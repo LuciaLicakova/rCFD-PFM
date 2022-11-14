@@ -135,7 +135,6 @@
         rCFD_types.h
         rCFD_globals.h
         rCFD_parallel.h
-        rCFD_memory.h
         rCFD_defaults.h
         rCFD_macros.h
         rCFD_init.h

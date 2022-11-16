@@ -246,7 +246,7 @@
     void rCFD_default_Data_Dict(void)
     {
 #if RP_NODE
-        int i_phase, i_data;
+        int i_phase, i_data, i_dim;
 
         loop_phases{
 

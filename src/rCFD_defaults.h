@@ -131,7 +131,7 @@
 #if RP_NODE
         int i_phase;
 
-        for(i_phase = 0; i_phase < Solver_Dict.number_of_phases; i_phase++){
+        loop_phases{
 
             Phase_Dict[i_phase].number_of_data = 1;
 

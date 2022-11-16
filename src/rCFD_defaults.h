@@ -151,6 +151,10 @@
 
             Phase_Dict[i_phase].hindered_drift_on = 0;
 
+            Phase_Dict[i_phase].local_drift_on = 0;
+
+            Phase_Dict[i_phase].d32_diam = 1.0;
+
             Phase_Dict[i_phase].number_of_user_vars = 0;
 
             Phase_Dict[i_phase].user = NULL;
@@ -274,7 +278,11 @@
                     Data_Dict[i_phase][i_data].drift_velocity = NULL;
                 }
 
-                Data_Dict[i_phase][i_data].drift_velocity = NULL;
+                Data_Dict[i_phase][i_data].d1_diam = 1.0;
+
+                Data_Dict[i_phase][i_data].d2_diam = 1.0;
+
+                Data_Dict[i_phase][i_data].d3_diam = 1.0; 
 
                 Data_Dict[i_phase][i_data].number_of_user_vars = 0;
 

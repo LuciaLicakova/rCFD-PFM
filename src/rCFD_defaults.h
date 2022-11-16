@@ -260,6 +260,20 @@
 
                 Data_Dict[i_phase][i_data].drifting_data = 0;
 
+                if(Solver_Dict.data_drifting_on){
+                    
+                    Data_Dict[i_phase][i_data].drift_velocity = (double*)malloc(3 * sizeof(double));
+                    
+                    loop_dim{
+                        
+                        Data_Dict[i_phase][i_data].drift_velocity[i_dim] = 0.0;
+                    }
+                }
+                else{
+                    
+                    Data_Dict[i_phase][i_data].drift_velocity = NULL;
+                }
+
                 Data_Dict[i_phase][i_data].drift_velocity = NULL;
 
                 Data_Dict[i_phase][i_data].number_of_user_vars = 0;

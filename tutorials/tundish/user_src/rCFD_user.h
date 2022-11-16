@@ -104,8 +104,6 @@
 
                     Data_Dict[i_phase][i_data].drifting_data = 1;
 
-                    Data_Dict[i_phase][i_data].drift_velocity = (double*)malloc( 3 * sizeof(double));
-
                     Data_Dict[i_phase][i_data].drift_velocity[0] = 0.0;
 
                     Data_Dict[i_phase][i_data].drift_velocity[1] = 0.0;
@@ -118,8 +116,6 @@
                     Data_Dict[i_phase][i_data].type = concentration_data;
 
                     Data_Dict[i_phase][i_data].drifting_data = 1;
-
-                    Data_Dict[i_phase][i_data].drift_velocity = (double*)malloc( 3 * sizeof(double));
 
                     Data_Dict[i_phase][i_data].drift_velocity[0] = 0.0;
 

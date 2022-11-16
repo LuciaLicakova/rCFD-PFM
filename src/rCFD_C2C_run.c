@@ -568,6 +568,7 @@ DEFINE_ON_DEMAND(rCFD_run)
     short       balance_error_exists;
 
     double      w0, data0, vol_flip, swap_per_loop, data_exchange;
+    double      d32_local_nom, d32_local_denom, d32_local, d32_bulk, d32_fraction, local_conc, **local_drift_adaption = NULL;   // used for Phase_Dict.local_drift_on
     double      drift_volume, local_drift_exchange, local_mass_c0, local_mass_c1, local_mass, hindering_factor, available_c1_mass;
     double      sum_of_conc, flux_in, flux_out, data_in_mean, data_out_mean, flux_mean;
     double      available_exchange, exchange_ratio;
@@ -1233,8 +1234,62 @@ DEFINE_ON_DEMAND(rCFD_run)
                         L2: drifting of tmperature_data not yet implemented
 
                         L3: drifting only implemented for i_layer == 0
+
+                        L4: local drift only implemented for concentration_data
                     */
 #if RP_NODE
+                    // set local_drift_adaption per face
+                    if(Phase_Dict[i_phase].local_drift_on){
+
+                        d32_fraction = Data_Dict[i_phase][i_data].d1_diam;  // better readability ...
+                        
+                        d32_bulk = Phase_Dict[i_phase].d32_diam;
+                        
+                        local_drift_adaption = malloc_r_2d(_Face_Dict.number_of_faces, Phase_Dict[i_phase].number_of_data);
+                        
+                        loop_faces{
+
+                            c0 = _F.c0[i_face];
+
+                            c1 = _F.c1[i_face];
+
+                            d32_local_nom = 0.0;
+
+                            d32_local_denom = 0.0;
+
+                            // local d23 
+                            loop_data{
+
+                                if((Data_Dict[i_phase][i_data].type == concentration_data) && (Data_Dict[i_phase][i_data].drifting_data)){
+  
+                                    local_conc = (_C.data[_c0_data] + _C.data[_c1_data]) / 2.0;
+
+                                    d32_local_nom += local_conc * Data_Dict[i_phase][i_data].d3_diam;
+
+                                    d32_local_denom += local_conc * Data_Dict[i_phase][i_data].d2_diam;
+
+                                }
+
+                                if(d32_local_denom > 0.0){
+
+                                    d32_local = d32_local_nom / d32_local_denom;
+                                }
+                                else{
+ 
+                                    d32_local = d32_fraction; // no drift
+                                }
+                            }
+
+                            loop_data{
+
+                                d32_fraction = Data_Dict[i_phase][i_data].d1_diam;
+
+                                local_drift_adaption[i_face][i_data] = (d32_fraction - d32_local) / (d32_fraction - d32_bulk);
+                            }
+                        }
+                    }
+    
+                    // for each data calculate drift exchange                    
                     loop_data{
 
                         if(Data_Dict[i_phase][i_data].drifting_data){
@@ -1345,7 +1400,9 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                                     loop_dim{
 
-                                                        drift_volume += Data_Dict[i_phase][i_data].drift_velocity[i_dim] * _F.area[i_face][i_dim] *
+                                                        drift_volume +=  local_drift_adaption[i_face][i_data] * 
+
+                                                            Data_Dict[i_phase][i_data].drift_velocity[i_dim] * _F.area[i_face][i_dim] *
 
                                                             Solver.timestep_width[i_layer] / (double)Solver_Dict.number_of_drift_loops;
 
@@ -1376,45 +1433,6 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                                         drift_volume *= hindering_factor;
                                                     }
-
-#if 0   /* code sketch changing_c2c_bulk_diameter_on */
-
-                                                    if(Phase_Dict[i_phase].changing_c2c_bulk_diameter_on){
-
-                                                        loop_data_2{
-
-                                                            if((_Data_Dict[i_phase][i_data].fractional_diameter > 0.0)&&(_C.data[i_phase][c0][i_data] > 0.0)){
-
-                                                                c0_mean_diam += _Data_Dict[i_phase][i_data].fractional_diameter * _C.data[i_phase][c0][i_data];
-
-                                                                c0_mass_fraction += _C.data[i_phase][c0][i_data];
-                                                            }
-                                                        }
-
-                                                        if(c0_mass_fraction > 0.0){
-
-                                                            c0_mean_diam /= c0_mass_fraction;
-                                                        }
-                                                        else{
-                                                            c0_mean_diam = Phase_Dict[i_phase].c2c_bulk_diameter;
-                                                        }
-
-                                                        fractional_diameter = _Data_Dict[i_phase][i_data].fractional_diameter;
-
-                                                        if(fractional_diameter != Phase_Dict[i_phase].c2c_bulk_diameter){
-
-                                                            drift_scale = (fractional_diameter - c0_mw_mean_diam)/(fractional_diameter - Phase_Dict[i_phase].c2c_bulk_diameter);
-                                                        }
-                                                        else{
-
-                                                            drift_scale = 1.0;
-                                                        }
-
-                                                        drift_volume *= drift_scale;
-                                                    }
-
-                                                    /* end of code sketch */
-#endif
 
                                                     if(drift_volume > _C.volume[c0]){
 
@@ -1476,6 +1494,8 @@ DEFINE_ON_DEMAND(rCFD_run)
                             }
                         }
                     }
+
+                    free_r_2d(local_drift_adaption);
 #endif
                 }
 

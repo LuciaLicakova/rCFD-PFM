@@ -325,6 +325,17 @@ void init_all_for_run(void)
                 }
             }
         }
+
+        /* add Data_Dict.d2_diam, d3_diam because of Data_Dict.d1_diam */
+        loop_phases{
+
+            loop_data{
+
+                Data_Dict[i_phase][i_data].d2_diam = Data_Dict[i_phase][i_data].d1_diam * Data_Dict[i_phase][i_data].d1_diam;
+
+                Data_Dict[i_phase][i_data].d3_diam = Data_Dict[i_phase][i_data].d2_diam * Data_Dict[i_phase][i_data].d1_diam;
+            }
+        }
 #endif
     }
 

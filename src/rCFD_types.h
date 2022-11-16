@@ -123,6 +123,10 @@
 
         short       hindered_drift_on;
 
+        short       local_drift_on;
+
+        double      d32_diam;
+
         int         number_of_user_vars;
 
         double      *user;
@@ -218,6 +222,8 @@
         short       drifting_data;
 
         double*     drift_velocity;
+
+        double      d1_diam, d2_diam, d3_diam;
 
         int         number_of_user_vars;
 

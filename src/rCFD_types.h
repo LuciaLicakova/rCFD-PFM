@@ -344,7 +344,9 @@
         int     *c0, *c1;
 
         double  **area;
-
+        
+        double  **local_drift_adaption;     // used by Phase_Dict.local_drift_on
+        
     } Face_type;
 
     typedef struct Topo_struct

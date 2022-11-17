@@ -707,6 +707,22 @@
             }end_f_loop_ext(f,t)
 
         }}
+        
+        if(Solver_Dict.data_drifting_on){
+            
+            int i_phase, i_data;
+            
+            loop_faces{
+            
+                loop_phases{    // in order to reach max of i_data;
+                    
+                    loop_data{
+                        
+                        _F.local_drift_adaption[i_face][i_data] = 1.0;
+                    }
+                }
+            }
+        }
 #endif
     }
 

@@ -142,6 +142,8 @@
                 free(_F.c1);
 
                 free_r_2d(_F.area);
+                
+                free_r_2d(_F.local_drift_adaption);
             }
 
             free(Topo.Face);

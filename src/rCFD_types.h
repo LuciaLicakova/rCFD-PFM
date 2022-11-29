@@ -507,6 +507,8 @@
 
         short (*_rCFD_user_set_layer)(const short current_layer);
 
+        void (*_rCFD_user_access_data_before_phase_loop)(const short i_layer);
+
         void (*_rCFD_user_access_data_before_shift)(const short i_phase, const short i_layer);
 
         void (*_rCFD_user_access_data_after_swap)(const short i_phase, const short i_layer);

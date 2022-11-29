@@ -35,6 +35,8 @@
 
     short rCFD_user_set_layer_default(const short current_layer){return 0;}
 
+    void rCFD_user_access_data_before_phase_loop_default(const short i_layer){}
+
     void rCFD_user_access_data_before_shift_default(const short i_phase, const short i_layer){}
 
     void rCFD_user_access_data_after_swap_default(const short i_phase, const short i_layer){}
@@ -61,6 +63,7 @@
         REGISTER_RCFD_UDF_DEFAULT( rCFD_user_pre_proc );
         REGISTER_RCFD_UDF_DEFAULT( rCFD_user_init_Data );
         REGISTER_RCFD_UDF_DEFAULT( rCFD_user_set_layer );
+        REGISTER_RCFD_UDF_DEFAULT( rCFD_user_access_data_before_phase_loop );
         REGISTER_RCFD_UDF_DEFAULT( rCFD_user_access_data_before_shift );
         REGISTER_RCFD_UDF_DEFAULT( rCFD_user_access_data_after_swap );
         REGISTER_RCFD_UDF_DEFAULT( rCFD_user_post );

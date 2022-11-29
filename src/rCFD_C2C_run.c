@@ -1030,6 +1030,13 @@ DEFINE_ON_DEMAND(rCFD_run)
             }
         }
 
+        /* Access data before phase loop */
+        {
+#if RP_NODE
+            rCFD_UDF._rCFD_user_access_data_before_phase_loop(i_layer);
+#endif
+        }
+
         loop_phases{
 
             /* I: Initialization (weights, data_shift, data_swap, mass_drift) */

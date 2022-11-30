@@ -50,6 +50,15 @@ void init_all_for_prep(void)
 
         }
 
+        /* never use data drifting in preparation mode */
+        if(Solver_Dict.data_drifting_on != 0){
+
+            Solver_Dict.data_drifting_on = 0;
+
+            Message0("\nWARNING: switching off data drifting for preparation step\n");
+
+        }
+
         rCFD_default_Solver();
     }
 
@@ -417,25 +426,25 @@ void init_all_for_run(void)
             _F.c1 = (int*)malloc(_Face_Dict.number_of_faces * sizeof(int));
 
             _F.area = malloc_r_2d(_Face_Dict.number_of_faces, 3);
-            
+
             if(Solver_Dict.data_drifting_on){
-                
+
                 int i_phase;
-                
+
                 int max_number_of_data = 0;
-                
+
                 loop_phases{
-                    
+
                     if(max_number_of_data < Phase_Dict[i_phase].number_of_data){
-                        
+
                         max_number_of_data = Phase_Dict[i_phase].number_of_data;
                     }
                 }
-                
+
                 _F.local_drift_adaption = malloc_r_2d(_Face_Dict.number_of_faces, max_number_of_data);
             }
             else{
-                
+
                 _F.local_drift_adaption = NULL;
             }
         }

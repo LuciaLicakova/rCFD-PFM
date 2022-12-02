@@ -182,6 +182,8 @@ void init_all_for_prep(void)
             _F.c1 = (int*)malloc(_Face_Dict.number_of_faces * sizeof(int));
 
             _F.area = malloc_r_2d(_Face_Dict.number_of_faces, 3);
+
+            _F.local_drift_adaption = NULL;
         }
 
         /* 9.4. set face default values for L0 */

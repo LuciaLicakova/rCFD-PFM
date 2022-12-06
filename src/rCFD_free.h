@@ -143,10 +143,7 @@
 
                 free_r_2d(_F.area);
 
-                if(Solver_Dict.data_drifting_on){
-
-                    free_r_2d(_F.local_drift_adaption);
-                }
+                free_r_2d(_F.local_drift_adaption);
             }
 
             free(Topo.Face);

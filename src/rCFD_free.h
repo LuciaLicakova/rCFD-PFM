@@ -143,7 +143,10 @@
 
                 free_r_2d(_F.area);
 
-                free_r_2d(_F.local_drift_adaption);
+                if(Solver_Dict.data_drifting_on){
+                    
+                    free_r_2d(_F.local_drift_adaption);
+                }
             }
 
             free(Topo.Face);
@@ -153,6 +156,9 @@
 
         free(Topo_Dict.Face_Dict);
 
+        free(Fluent_Topo.global_cell_thread_id);
+        
+        free_i_2d(Fluent_Topo.global_cell_id);
 
         free(Tracer.monitor_counter);
 

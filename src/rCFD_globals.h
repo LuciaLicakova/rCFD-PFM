@@ -38,6 +38,8 @@
     static  Balance_Dict_type   **Balance_Dict = NULL;
 
     static  Topo_type           Topo;
+    
+    static  Fluent_Topo_type    Fluent_Topo;
 
     static  Tracer_type         Tracer;
 

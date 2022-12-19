@@ -11,6 +11,7 @@
 */
 
 #if 1 /* global dicts & vars */
+    static  Report_type         Report;
 
     static  Solver_Dict_type    Solver_Dict;
 
@@ -47,6 +48,39 @@
 
     static  Balance_type        **Balance = NULL;
 #endif
+
+    const char* Timer_Names[] =
+    {
+        "(global) ",
+        "(run)    ",
+        "(user)   "
+    };
+
+    const char* Report_Category_Names[] =
+    {
+        "(generic)",
+        "(initialize)",
+        "(analyse_cfd)",
+        "(write_tracer_pos)",
+        "(init_tracers)",
+        "(write_c2c)",
+        "(convection)",
+        "(diffusion)",
+        "(balance)",
+        "(postprocess)",
+        "(unknown)"
+    };
+
+    const char* Report_Priority_Names[] =
+    {
+        "",
+        "[debug]   ",
+        "[info]    ",
+        "[warning] ",
+        "[error]   ",
+        "[fatal]   ",
+        "[unknown] "
+    };
 
 #endif
 

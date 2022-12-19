@@ -4,6 +4,7 @@
 #include "rCFD_types.h"
 #include "rCFD_globals.h"
 #include "rCFD_macros.h"
+#include "rCFD_report.h"
 
 /* (C)  2021
     Stefan Pirker
@@ -351,6 +352,15 @@
             }
 
             free(Phase_Dict);
+        }
+
+        {
+            int i;
+            if (Report.file_is_open) fclose(Report.report_file);
+            if (Report.file0_is_open) fclose(Report.report_file0);
+            free_i_2d(Report.number_of_reports);
+            for(i = 0; i < UT_MAX; ++i)
+                unit_timer_destroy(Report.timers[i]);
         }
 #endif
     }

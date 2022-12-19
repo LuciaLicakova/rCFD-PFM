@@ -344,9 +344,9 @@
         int     *c0, *c1;
 
         double  **area;
-        
+
         double  **local_drift_adaption;     // used by Phase_Dict.local_drift_on
-        
+
     } Face_type;
 
     typedef struct Topo_struct
@@ -518,5 +518,75 @@
         void (*_rCFD_user_set_Norm)(void);
 
     } rCFD_UDF_type;
+
+    typedef clock_t ticks_t;
+
+    typedef struct Timer_struct
+    {
+        ticks_t m_value;
+        ticks_t m_total_value;
+        short is_running;
+    } Timer_type;
+
+    typedef enum
+    {
+        TU_NANOSEC = 0,
+        TU_MICROSEC,
+        TU_MILLISEC,
+        TU_SEC
+    } TIME_UNITS;
+
+    typedef enum
+    {
+        UT_GLOBAL = 0,
+        UT_RUN,
+        UT_USER,
+        UT_MAX
+    } UNIT_TIMER;
+
+    typedef enum
+    {
+        RC_NOTSET = 0,
+        RC_INITIALIZE,
+        RC_ANALYSE_CFD,
+        RC_WRITE_TRACER_POS,
+        RC_INIT_TRACERS,
+        RC_WRITE_C2C,
+        RC_CONVECTION,
+        RC_DIFFUSION,
+        RC_BALANCE,
+        RC_POSTPROCESS,
+        RC_UNKNOWN,
+        RC_MAX
+    } REPORT_CATEGORY;
+
+    typedef enum
+    {
+        RP_NOTSET = 0,
+        RP_DEBUG,
+        RP_INFO,
+        RP_WARNING,
+        RP_ERROR,
+        RP_FATAL,
+        RP_UNKNOWN,
+        RP_MAX
+    } REPORT_PRIORITY;
+
+
+    typedef struct Report_struct
+    {
+        short       consol_output_on;
+        short       file_output_on;
+        short       timing_on;
+        short       file_is_open;
+        short       file0_is_open;
+        short       priority;
+        int         **number_of_reports;
+        double      ticks_2_time_unit;
+        FILE        *report_file;
+        FILE        *report_file0;
+        Timer_type  *timers[UT_MAX];
+    } Report_type;
+
 
 #endif

@@ -13,6 +13,8 @@
 #if 1   /* global definitions */
 
     #define     Transcript      ((myid == 0) && (Solver_Dict.verbose > 0))
+    #define     CLOCKTIME                       clock
+    #define     REPORT_BUFFER_SIZE              1024
 
 #endif
 

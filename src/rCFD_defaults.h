@@ -5,6 +5,7 @@
 #include <sys/stat.h>
 #include "rCFD_macros.h"
 #include "rCFD_globals.h"
+#include "rCFD_report.h"
 
 #include <time.h>
 #include <stdio.h>
@@ -27,6 +28,23 @@
     };
 
     #define     Global_Verbose          low_verbose
+
+
+    void rCFD_default_Report(void)
+    {
+        Report.timing_on            = 0;
+        Report.file_output_on       = 1;
+        Report.consol_output_on     = 1;
+        Report.file_is_open         = 0;
+        Report.file0_is_open        = 0;
+        Report.priority             = RP_NOTSET;
+        Report.report_file          = NULL;
+        Report.report_file          = NULL;
+        Report.ticks_2_time_unit    = 1.0/CLOCKS_PER_SEC;
+        Report.number_of_reports    = malloc_i_2d(RC_MAX, RP_MAX);
+        memset(Report.number_of_reports[0], 0, RC_MAX * RP_MAX * sizeof(int));
+        memset(Report.timers, 0, UT_MAX * sizeof(Timer_type*));
+    }
 
 
     /* A. default Dicts */
@@ -191,7 +209,7 @@
         }
 
         Tracer_Dict.C2C_format = c0_n0_c1_n1_w0;
-        
+
         Tracer_Dict.avoid_information_lock_cells_on = 0;
 #endif
     }
@@ -265,16 +283,16 @@
                 Data_Dict[i_phase][i_data].drifting_data = 0;
 
                 if(Solver_Dict.data_drifting_on){
-                    
+
                     Data_Dict[i_phase][i_data].drift_velocity = (double*)malloc(3 * sizeof(double));
-                    
+
                     loop_dim{
-                        
+
                         Data_Dict[i_phase][i_data].drift_velocity[i_dim] = 0.0;
                     }
                 }
                 else{
-                    
+
                     Data_Dict[i_phase][i_data].drift_velocity = NULL;
                 }
 
@@ -282,7 +300,7 @@
 
                 Data_Dict[i_phase][i_data].d2_diam = 1.0;
 
-                Data_Dict[i_phase][i_data].d3_diam = 1.0; 
+                Data_Dict[i_phase][i_data].d3_diam = 1.0;
 
                 Data_Dict[i_phase][i_data].number_of_user_vars = 0;
 
@@ -707,17 +725,17 @@
             }end_f_loop_ext(f,t)
 
         }}
-        
+
         if(Solver_Dict.data_drifting_on){
-            
+
             int i_phase, i_data;
-            
+
             loop_faces{
-            
+
                 loop_phases{    // in order to reach max of i_data;
-                    
+
                     loop_data{
-                        
+
                         _F.local_drift_adaption[i_face][i_data] = 1.0;
                     }
                 }

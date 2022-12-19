@@ -4,6 +4,7 @@
 #include "rCFD_types.h"
 #include "rCFD_globals.h"
 #include "rCFD_macros.h"
+#include "rCFD_report.h"
 #include "rCFD_parallel.h"
 #include "rCFD_user_defaults.h"
 #include "rCFD_user.h"
@@ -20,6 +21,10 @@ void init_all_for_prep(void)
 {
     rCFD_user_register_default_functions();
     rCFD_user_register_functions();
+
+    {
+        rCFD_default_Report();
+    }
 
     /* 1. Create dictionaries and define file names */
     {
@@ -248,6 +253,10 @@ void init_all_for_run(void)
 {
     rCFD_user_register_default_functions();
     rCFD_user_register_functions();
+
+    {
+        rCFD_default_Report();
+    }
 
     /* 1. Create dictionaries and define file names */
     {

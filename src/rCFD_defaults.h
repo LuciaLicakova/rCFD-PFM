@@ -39,7 +39,7 @@
         Report.file0_is_open        = 0;
         Report.priority             = RP_NOTSET;
         Report.report_file          = NULL;
-        Report.report_file          = NULL;
+        Report.report_file0         = NULL;
         Report.ticks_2_time_unit    = 1.0/CLOCKS_PER_SEC;
         Report.number_of_reports    = malloc_i_2d(RC_MAX, RP_MAX);
         memset(Report.number_of_reports[0], 0, RC_MAX * RP_MAX * sizeof(int));

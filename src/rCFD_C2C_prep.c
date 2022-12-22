@@ -9,6 +9,7 @@
 #include "rCFD_init.h"
 #include "rCFD_free.h"
 
+
 #include "rCFD_user.h"
 
 /* (C)  2021
@@ -547,6 +548,13 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
             if(f_trn){
 
+                if(CURRENT_TIMESTEP > Solver_Dict.global_time_step){
+                    
+                    fprintf(f_trn, "\n\nWARNING rcfd_init_tracers: CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)", 
+                    
+                        CURRENT_TIMESTEP, Solver_Dict.global_time_step);
+                }
+                
                 loop_phases{
 
                     if(i_phase == 0){
@@ -647,7 +655,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
             if(excess_Tracer_cell_crossing_time){
 
                 time_ratio = _C.crossing_time[i_phase][i_cell] / (2. * Phase_Dict[i_phase].time_step);  /* (time_ratio > 1.) */
-
+                
                 p->user[p_time_ratio] = time_ratio;
 
                 /* store c0_c0_tracer */
@@ -721,8 +729,6 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
     /* 4. Consider (i) RWM changes across cells  (ii) fast Tracer from slow cells */
     if(Tracer_has_crossed_cell_border){
 
-        p->user[p_c_old] = (double)i_cell;
-
         if(Tracer_Dict.random_walk[i_phase]){
 
             v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
@@ -742,12 +748,6 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
         if((Tracer_from_slow_cell) && (Tracer_Database_not_full) && (Tracer_not_stored_yet)){
 
-            p->user[p_invalid] = 1.;
-            p->state.mass = 0.;
-            p->type = 2;
-
-            MARK_TP(p, P_FL_REMOVED);
-
             i_tracer = Tracer.monitor_counter[i_phase];
 
             if((i_tracer < (Tracer.number_of_shifts[i_phase] - 1)) && (p->user[p_w0] > 0.0)){
@@ -760,17 +760,19 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
                 Tracer.monitor_counter[i_phase]++;
             }
+            
+            p->user[p_invalid] = 1.;
+            p->state.mass = 0.;
+            p->type = 2;
+
+            MARK_TP(p, P_FL_REMOVED);
         }
+
+        p->user[p_c_old] = (double)i_cell;
     }
 
     /* 5. store and kill tracers after lifetime */
     if((Tracer_lifetime_expired) && (Tracer_Database_not_full)){
-
-        p->user[p_invalid] = 2.;
-        p->state.mass = 0.;
-        p->type = 2;
-
-        MARK_TP(p, P_FL_REMOVED);
 
         i_tracer = Tracer.monitor_counter[i_phase];
 
@@ -783,9 +785,15 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
             Tracer.shifts[i_phase][i_tracer].node1 =    myid;
 
             Tracer.monitor_counter[i_phase]++;
-
+            
             Tracer.ready2write = 1;
         }
+        
+        p->user[p_invalid] = 2.;
+        p->state.mass = 0.;
+        p->type = 2;
+
+        MARK_TP(p, P_FL_REMOVED);       
     }
 
 #endif
@@ -848,6 +856,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
         case guide_by_value_format:
         {
             Thread* t = P_CELL_THREAD(p);
+            
             cell_t  c = P_CELL(p);
 
             if(Solver_Dict.number_of_phases == 1){
@@ -920,7 +929,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
         int     i_phase, i_state, i_tracer, i_cell, i_fluent_cell, i_thread, i_layer = 0, i_face;
 
-        int     total_number_of_stored_C2Cs, number_of_unhit_cells, number_of_fill_loops, number_of_lock_cells = 0;
+        int     total_number_of_stored_C2Cs, number_of_unhit_cells, number_of_fill_loops, number_of_lock_cells;
 
         int     c0, c1, c, node0, node1;
         
@@ -969,16 +978,13 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                     // avoid cells which point to themselves but do not receive information from other cells)
                     if(Tracer_Dict.avoid_information_lock_cells_on){
                         
+                        number_of_lock_cells = 0;
+                        
                         // initialize _C.hit_by_other_cell = 0 (all cells)
-                        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop(i_fluent_cell,t){
-
-                            i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
-
-                            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+                        loop_cells{
 
                             _C.hit_by_other_cell[i_cell] = 0;
-
-                        }end_c_loop(i_fluent_cell,t)}};
+                        }
 
                         // loop tracers and event. set _C.hit_by_other_cell = 1
                         for(i_tracer = 0; i_tracer < Tracer.monitor_counter[i_phase]; i_tracer++){
@@ -1021,6 +1027,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                             _C.hit_by_other_cell[i_cell] = 1;
 
                         }end_c_loop(i_fluent_cell,t)}};
+                        
+                        number_of_lock_cells = 0;
                     }
 
                     /* set _C.weight_after_shift = 0 (per phase, used for identifying unhit cells)*/
@@ -1031,7 +1039,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                         }
                     }               
                     
-                    /* write valid c2c shifts */
+                    /* write valid c2c shifts, update _C.weight_after_shift */
                     {
                         fprintf(f_out,"%d \n", (Tracer.monitor_counter[i_phase] - number_of_lock_cells));
 

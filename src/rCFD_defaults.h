@@ -535,7 +535,7 @@
                 
             }}
             
-            Fluent_Topo.global_cell_id = malloc_i_2d(number_of_fluent_cell_threads, max_fluent_cell_id);
+            Fluent_Topo.global_cell_id = malloc_i_2d(number_of_fluent_cell_threads, (max_fluent_cell_id + 1));
             
             i_cell_int = 0;
             
@@ -565,12 +565,12 @@
             }}
 
         }
+        
 #endif
     }
     
     void rCFD_default_Cell_L0(void)
     {
-
 #if RP_NODE
 
 #if 1   // local vars
@@ -583,31 +583,35 @@
         
         Thread  *t;
 #endif
+
         i_layer = 0;
         
         // set Fluent based cell values (x, vol, dx)
         {           
-            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_all(i_fluent_cell,t){
-                                
-                // set _C.x, _C.volume, _C.grid_spacing
-                {
-                    i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
-                    
-                    i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
-                    
-                    C_CENTROID(x, i_fluent_cell, t);
-
-                    loop_dim{
-
-                        _C.x[i_cell][i_dim] = x[i_dim];
-                    }
-
-                    _C.volume[i_cell] = C_VOLUME(i_fluent_cell, t);
-
-                    _C.grid_spacing[i_cell] = pow(C_VOLUME(i_fluent_cell, t), (1.0/3.0));
-                }
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
                 
-            }end_c_loop_all(i_fluent_cell,t)}}
+                i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+                        
+                begin_c_loop_all(i_fluent_cell, t){
+                                
+                    // set _C.x, _C.volume, _C.grid_spacing
+                    {
+                        i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+                        
+                        C_CENTROID(x, i_fluent_cell, t);
+
+                        loop_dim{
+
+                            _C.x[i_cell][i_dim] = x[i_dim];
+                        }
+
+                        _C.volume[i_cell] = C_VOLUME(i_fluent_cell, t);
+
+                        _C.grid_spacing[i_cell] = pow(_C.volume[i_cell], (1.0/3.0));
+                    }
+                
+                }end_c_loop_all(i_fluent_cell,t)
+            }}
         }
         
         loop_phases{

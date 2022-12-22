@@ -45,17 +45,17 @@
 
     } MPI_cells_type;
 
-    typedef struct MPI_faces_struct
+    /*typedef struct MPI_faces_struct
     {
         int     *principal_face;
 
-    } MPI_faces_type;
+    } MPI_faces_type;*/
 
     typedef struct MPI_topo_struct
     {
         MPI_cells_type  *MPI_Cell;
 
-        MPI_faces_type  *MPI_Face;
+        //MPI_faces_type  *MPI_Face;
 
     } MPI_topo_type;
 
@@ -99,20 +99,34 @@
 
     void rCFD_default_MPI_Cells_L0(void)
     {
-        int i_cell, i_layer;
+        
+#if 1   // local vars
+
+        int i_cell, i_fluent_cell, i_thread, i_layer;
+
+        Domain  *d = Get_Domain(1);
+        
+        Thread  *t;
+#endif
 
         i_layer = 0;
 
-        Domain  *d=Get_Domain(1);
-        Thread  *t;
+        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
+            
+            i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+            
+            begin_c_loop_all(i_fluent_cell,t){
+                
+                i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
 
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_all(i_cell,t){
+                _MPI_Cell.host_of_cell[i_cell] = C_PART(i_fluent_cell,t);
 
-                _MPI_Cell.host_of_cell[i_cell] = C_PART(i_cell,t);
-
-        }end_c_loop_all(i_cell,t)}}
+            }end_c_loop_all(i_fluent_cell,t)
+        
+        }}
     }
 
+#if 0
     void rCFD_default_MPI_Faces_L0(void)
     {
         Domain  *d=Get_Domain(1);
@@ -134,6 +148,7 @@
 
         }end_f_loop(i_face,t)}}
     }
+#endif
 
 #endif
 #endif
@@ -154,7 +169,7 @@
         {
             MPI_Topo.MPI_Cell = (MPI_cells_type*)malloc(Solver_Dict.number_of_layers * sizeof(MPI_cells_type));
 
-            MPI_Topo.MPI_Face = (MPI_faces_type*)malloc(Solver_Dict.number_of_layers * sizeof(MPI_faces_type));
+            //MPI_Topo.MPI_Face = (MPI_faces_type*)malloc(Solver_Dict.number_of_layers * sizeof(MPI_faces_type));
 
             /* allocate MPI_Cell vars for L0 */
 
@@ -206,14 +221,14 @@
 
             /* allocate MPI_Face vars for L0 */
 
-            _MPI_Face.principal_face = (int*)malloc(_Face_Dict.number_of_faces * sizeof(int));
+            //_MPI_Face.principal_face = (int*)malloc(_Face_Dict.number_of_faces * sizeof(int));
         }
 
         /* P.2  set defaults for cells and faces of layer-0 */
         {
             rCFD_default_MPI_Cells_L0();
 
-            rCFD_default_MPI_Faces_L0();
+            //rCFD_default_MPI_Faces_L0();
         }
 
         /* P.3  set up MPI_cell communication */
@@ -446,7 +461,7 @@
                 _MPI_Cell.host2ext_index =                  NULL;
                 _MPI_Cell.data =                            NULL;
 
-                _MPI_Face.principal_face =                  NULL;
+                //_MPI_Face.principal_face =                  NULL;
             }
         }
 
@@ -1718,7 +1733,7 @@
             free(MPI_Topo.MPI_Cell);
         }
 
-        if(MPI_Topo.MPI_Face != NULL){
+        /*if(MPI_Topo.MPI_Face != NULL){
 
             loop_layers{
 
@@ -1729,7 +1744,7 @@
             }
 
             free(MPI_Topo.MPI_Face);
-        }
+        }*/
     }
 
 #endif

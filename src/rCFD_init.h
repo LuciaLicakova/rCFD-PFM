@@ -400,13 +400,11 @@ void init_all_for_run(void)
 
         i_layer = 0;    
         
-        Message("\nmyid %d, _Cell_Dict.number_of_cells %d", _Cell_Dict.number_of_cells);
-        
 #endif
     }
 
     /* 9. Topo */
-    if(0==1){
+    {
         rCFD_default_Topo();
         
         rCFD_default_Fluent_Topo();
@@ -422,17 +420,16 @@ void init_all_for_run(void)
 
         /* 9.1. allocate cells for L0 */
         {
-            Message("\nmyid %d, _Cell_Dict.number_of_cells %d", _Cell_Dict.number_of_cells);
-            //rCFD_allocate_layer(i_layer);
+            rCFD_allocate_layer(i_layer);
         }
 
         /* 9.2. set cell default values for L0 */
-        if(0==1){
+        {
             rCFD_default_Cell_L0();
         }
 
         /* 9.3. allocate faces for L0 */
-        if(0==1){
+        {
             _F.c0 = (int*)malloc(_Face_Dict.number_of_faces * sizeof(int));
 
             _F.c1 = (int*)malloc(_Face_Dict.number_of_faces * sizeof(int));
@@ -462,7 +459,7 @@ void init_all_for_run(void)
         }
 
         /* 9.4. set face default values for L0 */
-        if(0==1){
+        {
             rCFD_default_Face_L0();
         }
 
@@ -510,7 +507,7 @@ void init_all_for_run(void)
     }
 
     /* 10. Rec */
-    if(0==1){
+    {
         int     i_island;
 
         Rec.global_frame = (int*)malloc(Solver_Dict.number_of_islands * sizeof(int));
@@ -531,7 +528,7 @@ void init_all_for_run(void)
     }
 
     /* 11. Balance (first initialization) */
-    if(0==1){
+    {
 #if RP_NODE
         int i_phase, i_data;
 
@@ -583,7 +580,7 @@ void init_all_for_run(void)
     }
 
     /* 12. Initialize data fields and update balances */
-    if(0==1){
+    {
 #if RP_NODE
         int i_layer, i_frame, i_phase, i_data, i_cell;
 
@@ -646,7 +643,7 @@ void init_all_for_run(void)
     }
 
     /* 13. Parallel grid communication */
-    if(0==1){
+    {
 #if RP_NODE
 
         init_parallel_grid_L0();

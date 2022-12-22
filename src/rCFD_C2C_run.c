@@ -8,7 +8,6 @@
 #include "rCFD_defaults.h"
 #include "rCFD_macros.h"
 #include "rCFD_init.h"
-#include "rCFD_layer.h"
 #include "rCFD_free.h"
 
 #include "rCFD_user.h"
@@ -573,7 +572,7 @@ DEFINE_ON_DEMAND(rCFD_run)
     double      sum_of_conc, flux_in, flux_out, data_in_mean, data_out_mean, flux_mean;
     double      available_exchange, exchange_ratio;
 
-    double      mixing_mass_before_stitching, mixing_mass_after_stitching, available_data_change, relax_adaption;
+    double      data_before_stitching, data_after_stitching, available_data_change, relax_adaption;
     double      *data_min_of_neighbors = NULL, *data_max_of_neighbors = NULL;
 
     FILE        *f_out = NULL;
@@ -718,11 +717,11 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                         loop_data{
 
-                            /* sum up mixing data before/after stitching */
+                            /* sum up data before/after stitching */
                             {
-                                mixing_mass_before_stitching = 0.0;
+                                data_before_stitching = 0.0;
 
-                                mixing_mass_after_stitching = 0.0;
+                                data_after_stitching = 0.0;
 
                                 loop_int_cells{
 
@@ -730,24 +729,24 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                     i_frame = Rec.global_frame[_C.island_id[i_cell]];
 
-                                    mixing_mass_before_stitching += _C.data[i_phase][i_cell][i_data] *
+                                    data_before_stitching += _C.data[i_phase][i_cell][i_data] *
 
                                         _C.vof[i_frame_prev][i_cell][i_phase] * _C.volume[i_cell] * Phase_Dict[i_phase].density;
 
-                                    mixing_mass_after_stitching += _C.data[i_phase][i_cell][i_data] *
+                                    data_after_stitching += _C.data[i_phase][i_cell][i_data] *
 
                                         _C.vof[i_frame][i_cell][i_phase] * _C.volume[i_cell] * Phase_Dict[i_phase].density;
                                 }
 
-                                mixing_mass_before_stitching = PRF_GRSUM1(mixing_mass_before_stitching);
+                                data_before_stitching = PRF_GRSUM1(data_before_stitching);
 
-                                mixing_mass_after_stitching = PRF_GRSUM1(mixing_mass_after_stitching);
+                                data_after_stitching = PRF_GRSUM1(data_after_stitching);
 
-                                //Message0("\nDEBUG sequence stitching mixing mass before/after %e/%e\n", mixing_mass_before_stitching, mixing_mass_after_stitching);
+                                Message0("\nDEBUG sequence stitching data before/after initial vof patch: %e/%e\n", data_before_stitching, data_after_stitching);
                             }
 
                             /* if data gain, reduce data in vof_gaining cells */
-                            if(mixing_mass_after_stitching > mixing_mass_before_stitching){
+                            if(data_after_stitching > data_before_stitching){
 
                                 /* calc available data change */
                                 {
@@ -772,7 +771,7 @@ DEFINE_ON_DEMAND(rCFD_run)
                                 {
                                     if(available_data_change > 0.0){
 
-                                        relax_adaption =  (mixing_mass_after_stitching - mixing_mass_before_stitching) / available_data_change;
+                                        relax_adaption =  (data_after_stitching - data_before_stitching) / available_data_change;
 
                                         if(relax_adaption > 1.0){
 
@@ -793,25 +792,25 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                 /* calc. mixing_after_adaption */
                                 {
-                                    mixing_mass_after_stitching = 0.0;
+                                    data_after_stitching = 0.0;
 
                                     i_frame = Rec.global_frame[_C.island_id[i_cell]];
 
                                     loop_int_cells{
 
-                                        mixing_mass_after_stitching += _C.data[i_phase][i_cell][i_data] *
+                                        data_after_stitching += _C.data[i_phase][i_cell][i_data] *
 
                                             _C.vof[i_frame][i_cell][i_phase] * _C.volume[i_cell] * Phase_Dict[i_phase].density;
                                     }
 
-                                    mixing_mass_after_stitching = PRF_GRSUM1(mixing_mass_after_stitching);
+                                    data_after_stitching = PRF_GRSUM1(data_after_stitching);
 
-                                    //Message0("\nDEBUG sequence stitching GAIN mixing mass corrected %e/%e\n", mixing_mass_before_stitching, mixing_mass_after_stitching);
+                                    //Message0("\nDEBUG sequence stitching GAIN mixing mass corrected %e/%e\n", data_before_stitching, data_after_stitching);
                                 }
                             }
 
                             /* if data loss, increase data in vof_gaining cells by neighboring data values */
-                            else if(mixing_mass_after_stitching < (1.0 - Balance_Dict[i_phase][i_data].accuracy_level) * mixing_mass_before_stitching){
+                            else if(data_after_stitching < (1.0 - Balance_Dict[i_phase][i_data].accuracy_level) * data_before_stitching){
 
                                 /* allocate  min/max of neighbors */
                                 {
@@ -825,9 +824,9 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                 while((i_adapt < Rec_Dict.number_of_adapt_vof_loops) &&
 
-                                        (fabs(mixing_mass_after_stitching - mixing_mass_before_stitching) >
+                                        (fabs(data_after_stitching - data_before_stitching) >
 
-                                        Balance_Dict[i_phase][i_data].accuracy_level * mixing_mass_before_stitching)){
+                                        Balance_Dict[i_phase][i_data].accuracy_level * data_before_stitching)){
 
                                     /* calc. min/max of neighbors */
                                     {
@@ -901,7 +900,7 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                             if(_C.vof_changed[i_phase][i_cell] > 0.0){
 
-                                                if(mixing_mass_after_stitching < mixing_mass_before_stitching){
+                                                if(data_after_stitching < data_before_stitching){
 
                                                     available_data_change += (data_max_of_neighbors[i_cell] - _C.data[_i_data]) *
 
@@ -919,7 +918,7 @@ DEFINE_ON_DEMAND(rCFD_run)
                                     {
                                         if(available_data_change > 0.0){
 
-                                            relax_adaption =  fabs(mixing_mass_before_stitching - mixing_mass_after_stitching) / available_data_change;
+                                            relax_adaption =  fabs(data_before_stitching - data_after_stitching) / available_data_change;
 
                                             if(relax_adaption > 1.0){
 
@@ -930,7 +929,7 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                                 if(_C.vof_changed[i_phase][i_cell] > 0.0){
 
-                                                    if(mixing_mass_after_stitching < mixing_mass_before_stitching){
+                                                    if(data_after_stitching < data_before_stitching){
 
                                                         _C.data[_i_data] = _C.data[_i_data] + relax_adaption * (data_max_of_neighbors[i_cell] - _C.data[_i_data]);
                                                     }
@@ -942,20 +941,20 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                     /* calc. mixing_after_stitching */
                                     {
-                                        mixing_mass_after_stitching = 0.0;
+                                        data_after_stitching = 0.0;
 
                                         i_frame = Rec.global_frame[_C.island_id[i_cell]];
 
                                         loop_int_cells{
 
-                                            mixing_mass_after_stitching += _C.data[i_phase][i_cell][i_data] *
+                                            data_after_stitching += _C.data[i_phase][i_cell][i_data] *
 
                                                 _C.vof[i_frame][i_cell][i_phase] * _C.volume[i_cell] * Phase_Dict[i_phase].density;
                                         }
 
-                                        mixing_mass_after_stitching = PRF_GRSUM1(mixing_mass_after_stitching);
+                                        data_after_stitching = PRF_GRSUM1(data_after_stitching);
 
-                                        //Message0("\nDEBUG sequence stitching mixing mass before/after corrected %e/%e\n", mixing_mass_before_stitching, mixing_mass_after_stitching);
+                                        //Message0("\nDEBUG sequence stitching mixing mass before/after corrected %e/%e\n", data_before_stitching, data_after_stitching);
                                     }
 
                                     i_adapt ++;
@@ -973,9 +972,9 @@ DEFINE_ON_DEMAND(rCFD_run)
                             /* node-0 checks for warnings & message */
                             if(myid == 0){
 
-                                if( fabs(mixing_mass_after_stitching - mixing_mass_before_stitching) >
+                                if( fabs(data_after_stitching - data_before_stitching) >
 
-                                    Balance_Dict[i_phase][i_data].accuracy_level * mixing_mass_before_stitching){
+                                    Balance_Dict[i_phase][i_data].accuracy_level * data_before_stitching){
 
                                     i_warn_next_frame_1 ++;
 
@@ -1142,20 +1141,25 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                     /* C3: fill holes */
                     {
+                        // we only consider holes in host cells
+                        
                         number_of_unhit_cells = 1;
 
                         number_of_fill_loops = 0;
 
+                        // fill holes with data_shift
                         while((number_of_unhit_cells > 0) && (number_of_fill_loops < Solver_Dict.max_fill_loops)){
 
                             number_of_fill_loops++;
 
                             /* fill holes by face swaps */
-                            loop_faces{
+                            loop_int_faces{
 
                                 c0 = _F.c0[i_face];
+                                
                                 c1 = _F.c1[i_face];
 
+                                // swap c0, c1
                                 if((_C.weight_after_shift[c0] > 0.)&&(_C.weight_after_shift[c1] == 0.0)){
 
                                     c = c0; c0 = c1; c1 = c;
@@ -1163,13 +1167,12 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                 if((_C.weight_after_shift[c1] > 0.)&&(_C.weight_after_shift[c0] == 0.0)){
 
+                                    // fill c0 with c1 data
                                     loop_data{
 
-                                        _C.data_swap[i_phase][c0][i_data] =
+                                        _C.data_swap[_c0_data] =
 
-                                            (_C.weight_after_shift[c1] * _C.data_shift[i_phase][c1][i_data] +
-
-                                             _C.weight_after_swap[c0] * _C.data_swap[i_phase][c0][i_data]) /
+                                            (_C.weight_after_shift[c1] * _C.data_shift[_c1_data] + _C.weight_after_swap[c0] * _C.data_swap[_c0_data]) /
 
                                             (_C.weight_after_shift[c1] + _C.weight_after_swap[c0]);
                                     }
@@ -1180,13 +1183,13 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                             number_of_unhit_cells = 0;
 
-                            loop_cells{
+                            loop_int_cells{
 
                                 if(_C.weight_after_swap[i_cell] > 0.0){
 
                                     loop_data{
 
-                                        _C.data_shift[i_phase][i_cell][i_data] = _C.data_swap[i_phase][i_cell][i_data];
+                                        _C.data_shift[_i_data] = _C.data_swap[_i_data];
                                     }
 
                                     _C.weight_after_shift[i_cell] = _C.weight_after_swap[i_cell];
@@ -1196,16 +1199,17 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                 i_frame = Rec.global_frame[_C.island_id[i_cell]];
 
-                                if((_C.weight_after_shift[i_cell] == 0.0) && (_C.vof[i_frame][i_cell][i_phase] > 0.0)){
+                                if((_C.weight_after_shift[i_cell] == 0.0) && (_C.vof[_i_vof] > 0.0)){
 
                                     number_of_unhit_cells++;
                                 }
 
                             }
+                        
                         }
 
-                        /* data = data_update */
-                        loop_cells{
+                        // data = data_shift
+                        loop_int_cells{
 
                             loop_data{
 
@@ -1318,56 +1322,53 @@ DEFINE_ON_DEMAND(rCFD_run)
                                         /* set _C.drift_exchange */
                                         loop_faces{
 
-                                            if(valid_parallel_face){
+                                            c0 = _F.c0[i_face];
+                                            c1 = _F.c1[i_face];
 
-                                                c0 = _F.c0[i_face];
-                                                c1 = _F.c1[i_face];
+                                            i_frame_c0 = Rec.global_frame[_C.island_id[c0]];
+                                            i_frame_c1 = Rec.global_frame[_C.island_id[c1]];
 
-                                                i_frame_c0 = Rec.global_frame[_C.island_id[c0]];
-                                                i_frame_c1 = Rec.global_frame[_C.island_id[c1]];
+                                            local_mass_c0 = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase] * Phase_Dict[i_phase].density;
+                                            local_mass_c1 = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase] * Phase_Dict[i_phase].density;
 
-                                                local_mass_c0 = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase] * Phase_Dict[i_phase].density;
-                                                local_mass_c1 = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase] * Phase_Dict[i_phase].density;
+                                            /* don't drift across interfaces */
+                                            if(local_mass_c0 * local_mass_c1 > 0.0){
 
-                                                /* don't drift across interfaces */
-                                                if(local_mass_c0 * local_mass_c1 > 0.0){
+                                                drift_volume = 0.0;
 
-                                                    drift_volume = 0.0;
+                                                loop_dim{
 
-                                                    loop_dim{
+                                                    drift_volume += Data_Dict[i_phase][i_data].drift_velocity[i_dim] * _F.area[i_face][i_dim] * Solver.timestep_width[i_layer] /
 
-                                                        drift_volume += Data_Dict[i_phase][i_data].drift_velocity[i_dim] * _F.area[i_face][i_dim] * Solver.timestep_width[i_layer] /
-
-                                                            (double)Solver_Dict.number_of_drift_loops;
-                                                    }
-
-                                                    /* flip cells, such that flux is from c0 to c1 */
-                                                    if(drift_volume < 0.0){
-
-                                                        c = c0; c0 = c1; c1 = c;
-
-                                                        i_frame = i_frame_c0; i_frame_c0 = i_frame_c1; i_frame_c1 = i_frame;
-
-                                                        local_mass = local_mass_c0; local_mass_c0 = local_mass_c1; local_mass_c1 = local_mass;
-
-                                                        drift_volume *= -1.0;
-                                                    }
-
-                                                    if(drift_volume > _C.volume[c0]){
-
-                                                        drift_volume = _C.volume[c0];
-                                                    }
-
-                                                    local_drift_exchange = 0.0;
-
-                                                    if(_C.volume[c0] > 0.0){
-
-                                                        local_drift_exchange = _C.data[i_phase][c0][i_data] * drift_volume /_C.volume[c0];
-                                                    }
-
-                                                    _C.drift_exchange[c0] -= local_drift_exchange;
-                                                    _C.drift_exchange[c1] += local_drift_exchange;
+                                                        (double)Solver_Dict.number_of_drift_loops;
                                                 }
+
+                                                /* flip cells, such that flux is from c0 to c1 */
+                                                if(drift_volume < 0.0){
+
+                                                    c = c0; c0 = c1; c1 = c;
+
+                                                    i_frame = i_frame_c0; i_frame_c0 = i_frame_c1; i_frame_c1 = i_frame;
+
+                                                    local_mass = local_mass_c0; local_mass_c0 = local_mass_c1; local_mass_c1 = local_mass;
+
+                                                    drift_volume *= -1.0;
+                                                }
+
+                                                if(drift_volume > _C.volume[c0]){
+
+                                                    drift_volume = _C.volume[c0];
+                                                }
+
+                                                local_drift_exchange = 0.0;
+
+                                                if(_C.volume[c0] > 0.0){
+
+                                                    local_drift_exchange = _C.data[i_phase][c0][i_data] * drift_volume /_C.volume[c0];
+                                                }
+
+                                                _C.drift_exchange[c0] -= local_drift_exchange;
+                                                _C.drift_exchange[c1] += local_drift_exchange;
                                             }
                                         }
 
@@ -1390,81 +1391,78 @@ DEFINE_ON_DEMAND(rCFD_run)
                                         /* set _C.drift_exchange */
                                         loop_faces{
 
-                                            if(valid_parallel_face){
+                                            c0 = _F.c0[i_face];
+                                            c1 = _F.c1[i_face];
 
-                                                c0 = _F.c0[i_face];
-                                                c1 = _F.c1[i_face];
+                                            i_frame_c0 = Rec.global_frame[_C.island_id[c0]];
+                                            i_frame_c1 = Rec.global_frame[_C.island_id[c1]];
 
-                                                i_frame_c0 = Rec.global_frame[_C.island_id[c0]];
-                                                i_frame_c1 = Rec.global_frame[_C.island_id[c1]];
+                                            local_mass_c0 = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase] * Phase_Dict[i_phase].density;
+                                            local_mass_c1 = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase] * Phase_Dict[i_phase].density;
 
-                                                local_mass_c0 = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase] * Phase_Dict[i_phase].density;
-                                                local_mass_c1 = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase] * Phase_Dict[i_phase].density;
+                                            /* don't drift across interfaces */
+                                            if(local_mass_c0 * local_mass_c1 > 0.0){
 
-                                                /* don't drift across interfaces */
-                                                if(local_mass_c0 * local_mass_c1 > 0.0){
+                                                drift_volume = 0.0;
 
-                                                    drift_volume = 0.0;
+                                                loop_dim{
 
-                                                    loop_dim{
+                                                    drift_volume +=  _F.local_drift_adaption[i_face][i_data] * 
 
-                                                        drift_volume +=  _F.local_drift_adaption[i_face][i_data] * 
+                                                        Data_Dict[i_phase][i_data].drift_velocity[i_dim] * _F.area[i_face][i_dim] *
 
-                                                            Data_Dict[i_phase][i_data].drift_velocity[i_dim] * _F.area[i_face][i_dim] *
+                                                        Solver.timestep_width[i_layer] / (double)Solver_Dict.number_of_drift_loops;
 
-                                                            Solver.timestep_width[i_layer] / (double)Solver_Dict.number_of_drift_loops;
-
-                                                        /* drift_volume is defined per face, w/o information of vof's of c0/c1 */
-                                                    }
-
-                                                    /* flip cells, such that flux is from c0 to c1 */
-                                                    if(drift_volume < 0.0){
-
-                                                        c = c0; c0 = c1; c1 = c;
-
-                                                        i_frame = i_frame_c0; i_frame_c0 = i_frame_c1; i_frame_c1 = i_frame;
-
-                                                        local_mass = local_mass_c0; local_mass_c0 = local_mass_c1; local_mass_c1 = local_mass;
-
-                                                        drift_volume *= -1.0;
-                                                    }
-
-                                                    /* in granular flow, drifting ability depend on solid volume fraction */
-                                                    if(Phase_Dict[i_phase].hindered_drift_on){
-
-                                                        hindering_factor = 1.0 - _C.vof[i_frame_c0][c0][i_phase] / Phase_Dict[i_phase].vof_max;
-
-                                                        if(hindering_factor < 0.0){
-
-                                                            hindering_factor = 0.0;
-                                                        }
-
-                                                        drift_volume *= hindering_factor;
-                                                    }
-
-                                                    if(drift_volume > _C.volume[c0]){
-
-                                                        drift_volume = _C.volume[c0];
-
-                                                        i_warn_drift_1 ++;
-                                                    }
-
-                                                    local_drift_exchange = _C.data[i_phase][c0][i_data] * drift_volume * _C.vof[i_frame_c0][c0][i_phase] *
-
-                                                        Phase_Dict[i_phase].density;     /* [kg] */
-
-                                                    available_c1_mass = (1.0 - _C.data[i_phase][c1][i_data]) * _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase] *
-
-                                                        Phase_Dict[i_phase].density;
-
-                                                    if(local_drift_exchange > available_c1_mass){
-
-                                                        local_drift_exchange = available_c1_mass;
-                                                    }
-
-                                                    _C.drift_exchange[c0] -= local_drift_exchange;
-                                                    _C.drift_exchange[c1] += local_drift_exchange;
+                                                    /* drift_volume is defined per face, w/o information of vof's of c0/c1 */
                                                 }
+
+                                                /* flip cells, such that flux is from c0 to c1 */
+                                                if(drift_volume < 0.0){
+
+                                                    c = c0; c0 = c1; c1 = c;
+
+                                                    i_frame = i_frame_c0; i_frame_c0 = i_frame_c1; i_frame_c1 = i_frame;
+
+                                                    local_mass = local_mass_c0; local_mass_c0 = local_mass_c1; local_mass_c1 = local_mass;
+
+                                                    drift_volume *= -1.0;
+                                                }
+
+                                                /* in granular flow, drifting ability depend on solid volume fraction */
+                                                if(Phase_Dict[i_phase].hindered_drift_on){
+
+                                                    hindering_factor = 1.0 - _C.vof[i_frame_c0][c0][i_phase] / Phase_Dict[i_phase].vof_max;
+
+                                                    if(hindering_factor < 0.0){
+
+                                                        hindering_factor = 0.0;
+                                                    }
+
+                                                    drift_volume *= hindering_factor;
+                                                }
+
+                                                if(drift_volume > _C.volume[c0]){
+
+                                                    drift_volume = _C.volume[c0];
+
+                                                    i_warn_drift_1 ++;
+                                                }
+
+                                                local_drift_exchange = _C.data[i_phase][c0][i_data] * drift_volume * _C.vof[i_frame_c0][c0][i_phase] *
+
+                                                    Phase_Dict[i_phase].density;     /* [kg] */
+
+                                                available_c1_mass = (1.0 - _C.data[i_phase][c1][i_data]) * _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase] *
+
+                                                    Phase_Dict[i_phase].density;
+
+                                                if(local_drift_exchange > available_c1_mass){
+
+                                                    local_drift_exchange = available_c1_mass;
+                                                }
+
+                                                _C.drift_exchange[c0] -= local_drift_exchange;
+                                                _C.drift_exchange[c1] += local_drift_exchange;
                                             }
                                         }
 
@@ -1976,7 +1974,7 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                             c0 = _F.c0[i_face];
                                             c1 = _F.c1[i_face];
-
+                                            
                                             if(_C.data[_c0_data] > _C.data[_c1_data]){
 
                                                 c = c0; c0 = c1; c1 = c;
@@ -2319,6 +2317,15 @@ DEFINE_ON_DEMAND(rCFD_run)
                             loop_data{
 
                                 if(Data_Dict[i_phase][i_data].type == concentration_data){
+                                    
+                                    if(_C.data[_i_data] < 0.0){
+                                        
+                                        _C.data[_i_data] = 0.0;
+                                    }
+                                    else if(_C.data[_i_data] > 1.0){
+                                        
+                                        _C.data[_i_data] = 1.0;
+                                    }
 
                                     sum_of_conc += _C.data[_i_data];
                                 }
@@ -2334,6 +2341,8 @@ DEFINE_ON_DEMAND(rCFD_run)
                                     }
                                 }
                             }
+                            
+                            
                         }
                     }
 #endif

@@ -18,7 +18,7 @@
     #if RP_NODE
 
         int i_cell, i_phase;
-
+        
         _C.x = malloc_r_2d(_Cell_Dict.number_of_cells, 3);
 
         _C.volume = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
@@ -103,7 +103,8 @@
             _C.number_of_children = NULL;
             _C.child_index =           NULL;
         }
-    #endif
+        
+#endif
     }
 
     void rCFD_map_parent(const short i_layer)

@@ -82,8 +82,6 @@
         
         Solver_Dict.face_swap_diffusion_on =               0;   // default 1
         
-        Solver_Dict.balance_correction_on =                1;   // default 1
-        
         Solver_Dict.number_of_runs =                       10;  // default 1
     }   
     
@@ -131,7 +129,7 @@
     void rCFD_user_set_Cell_Dict(const short i_layer)
     {
 #if RP_NODE
-        _Cell_Dict.number_of_user_vars = 10;
+        _Cell_Dict.number_of_user_vars = 3;
 #endif
     }
     
@@ -159,7 +157,10 @@
         
         loop_data{
             
-            Balance_Dict[_i_balance].max_correction_loops = -1; // no balance correction for gas phase, because gas through-flow is undefined
+            /* no balance correction for gas phase, 
+               because gas through-flow is undefined */
+            
+            Balance_Dict[_i_balance].max_correction_loops = -1; 
         }
 #endif      
     }
@@ -249,15 +250,6 @@
                     }
                     
                 }
-#if 0               
-                // get rid of numerical artifacts (entrained slugs of slag)
-                if(_C.x[i_cell][2] < 0.0){
-                    
-                    i_phase = slag;
-                    
-                    _C.vof[_i_vof] = 0.0;
-                }
-#endif              
             }
         }
         
@@ -292,17 +284,6 @@
     
 #endif
 
-        // TODO: host sends data to corona cells of neighboring partitions
-        {
-            /* 
-            
-                TODO: We will develop this functionality in spring 23...
-            
-                MPI_communication_all_data(i_layer, map_host_to_corona_cells_format);
-            
-            */
-        }
-        
         // initialize Balance.mass_source, cell user vars
         {   
             loop_phases{
@@ -323,16 +304,13 @@
         
         // reset gas species
         {
-            // reset gas_A,B conc. for submerged cells
+            // reset gas_A,B conc. for submerged cells (because gas phase velocity field is neglected)
             {
                 loop_cells{
+
+                    _C.data[gas][i_cell][c_gas_A] = 0.0;
                     
-                    if(1 == 1){ // always reset, because gas phase velocity field is missing in the freeboard
-                        
-                        _C.data[gas][i_cell][c_gas_A] = 0.0;
-                        
-                        _C.data[gas][i_cell][c_gas_B] = 1.0;
-                    }
+                    _C.data[gas][i_cell][c_gas_B] = 1.0;
                 }
             }
         }
@@ -394,7 +372,7 @@
                             
                             dm_react_copper_slag = mass_copper_A_c0;
                         }
-                        
+                                                
                         available_mass_for_slag_A_c1 = (1.0 - _C.data[slag][c1][c_slag_A]) * vof_slag_c1 * _C.volume[c1] * 
                         
                             Phase_Dict[slag].density;

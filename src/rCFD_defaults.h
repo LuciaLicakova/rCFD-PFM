@@ -543,9 +543,9 @@
             
             thread_loop_c(fluent_cell_thread, d){if(FLUID_CELL_THREAD_P(fluent_cell_thread)){
                 
+                i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(fluent_cell_thread)];
+				
                 begin_c_loop_all(i_fluent_cell, fluent_cell_thread){
-                    
-                    i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(fluent_cell_thread)];
                     
                     if(C_PART(i_fluent_cell, fluent_cell_thread) == myid){                      
                         

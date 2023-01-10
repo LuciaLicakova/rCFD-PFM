@@ -1374,7 +1374,8 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                         /* parallel exchange of local_drift_exchange */
                                         {
-                                            sum_up_parallel_corona_cells(_C.drift_exchange, i_layer);
+                                            //sum_up_parallel_corona_cells(_C.drift_exchange, i_layer);
+                                            MPI_corona_communication(_C.drift_exchange, i_layer, sum_cells_format);
                                         }
 
                                         /* adjust data by _C.drift_exchange */
@@ -1468,7 +1469,8 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                         /* parallel exchange of _C.drift_exchange */
                                         {
-                                            sum_up_parallel_corona_cells(_C.drift_exchange, i_layer);
+                                            //sum_up_parallel_corona_cells(_C.drift_exchange, i_layer);
+                                            MPI_corona_communication(_C.drift_exchange, i_layer, sum_cells_format);
                                         }
 
                                         /* adapt _C.data by _C.drift_exchange */

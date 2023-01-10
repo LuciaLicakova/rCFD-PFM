@@ -242,7 +242,28 @@ void init_all_for_prep(void)
     {
 #if RP_NODE
 
-        init_parallel_grid_L0();
+        short   i_layer = 0;
+        
+        while(i_layer < Solver_Dict.number_of_layers)
+        {
+            
+            init_MPI_topology(i_layer);
+            
+            /* not implemented yet
+            
+            if(_upper_layer < Solver_Dict.number_of_layers){
+                
+                create_parent_MPI_topology(i_layer);
+            }*/
+            
+            i_layer++;
+        }
+
+        if(Solver_Dict.verbose){
+            
+            Message0("\n...created MPI-grid topology");            
+        }
+
 #endif
     }
 
@@ -642,15 +663,7 @@ void init_all_for_run(void)
 #endif
     }
 
-    /* 13. Parallel grid communication */
-    {
-#if RP_NODE
-
-        init_parallel_grid_L0();
-#endif
-    }
-
-    /* 14. Initialize layers */
+    /* 13. Initialize layers */
     if(Solver_Dict.number_of_layers > 1){
 #if RP_NODE
 
@@ -1640,6 +1653,35 @@ void init_all_for_run(void)
             rCFD_UDF._rCFD_user_post();
             /* data[0] should visualize clusters */
         }
+#endif
+    }
+
+    /* 14. Parallel grid communication */
+    {
+#if RP_NODE
+
+        short   i_layer = 0;
+        
+        while(i_layer < Solver_Dict.number_of_layers)
+        {
+            
+            init_MPI_topology(i_layer);
+            
+            /* not implemented yet
+            
+            if(_upper_layer < Solver_Dict.number_of_layers){
+                
+                create_parent_MPI_topology(i_layer);
+            }*/
+            
+            i_layer++;
+        }
+
+        if(Solver_Dict.verbose){
+            
+            Message0("\n...created MPI-grid topology");            
+        }
+
 #endif
     }
 

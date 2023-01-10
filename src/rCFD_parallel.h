@@ -153,6 +153,251 @@
 #endif
 #endif
 
+#if 1 /* communication tools */
+#if RP_NODE
+
+	enum{ /* corona_communication_formats */
+	
+        map_host_to_corona_format,
+        sum_up_host_and_corona_format
+    };
+
+    void MPI_corona_communication(double *cell_data, const short i_layer, const short comm_format)
+    {
+        int     i_cell, i_list, i_node;
+
+        int     size;
+
+        double  *list_of_double;
+
+        /* MPI.1 Node-0 fills _MPI_Cell.data */
+        {
+            if(myid > 0){
+
+                list_of_double = (double*)malloc(_Cell_Dict.number_of_ext_cells * sizeof(double));
+
+                i_list = 0;
+
+                loop_ext_cells{
+
+                    list_of_double[i_list] = cell_data[i_cell];
+
+                    i_list++;
+                }
+
+                PRF_CSEND_INT(node_zero, &_Cell_Dict.number_of_ext_cells, 1, myid);
+
+                PRF_CSEND_REAL(node_zero, list_of_double, _Cell_Dict.number_of_ext_cells, myid);
+
+                free(list_of_double);
+            }
+
+            if(myid == 0){
+
+                i_list = 0;
+
+                loop_ext_cells{
+
+                    _MPI_Cell.data[i_list] = cell_data[i_cell];
+
+                    i_list++;
+                }
+
+                for(i_node = 1; i_node < (node_last+1); i_node++){
+
+                    PRF_CRECV_INT(i_node, &size, 1, i_node);
+
+                    list_of_double = (double*)malloc(size * sizeof(double));
+
+                    PRF_CRECV_REAL(i_node, list_of_double, size, i_node);
+
+                    for(i_cell = 0; i_cell < size; i_cell++){
+
+                        _MPI_Cell.data[i_list] = list_of_double[i_cell];
+
+                        i_list++;
+                    }
+
+                    free(list_of_double);
+                }
+            }
+        }
+
+        /* MPI.2 Node-0 sends _MPI_Cell.data to host-Nodes */
+        {
+            if(myid == 0){
+
+                i_list = _MPI_Cell.number_of_host_cells_per_node[0];
+
+                for(i_node = 1; i_node < (node_last+1); i_node++){
+
+                    PRF_CSEND_INT(i_node, &_MPI_Cell.number_of_host_cells_per_node[i_node], 1, node_zero);
+
+                    list_of_double = (double*)malloc(_MPI_Cell.number_of_host_cells_per_node[i_node] * sizeof(double));
+
+                    for(i_cell = 0; i_cell < _MPI_Cell.number_of_host_cells_per_node[i_node]; i_cell++){
+
+                        list_of_double[i_cell] = _MPI_Cell.data[_MPI_Cell.host2ext_index[i_list]];
+
+                        i_list++;
+                    }
+
+                    PRF_CSEND_REAL(i_node, list_of_double, _MPI_Cell.number_of_host_cells_per_node[i_node], node_zero);
+
+                    free(list_of_double);
+                }
+            }
+        }
+
+        /* MPI.3 all nodes update data based on hosting inner cells; Node-0 collects updated data into _MPI_Cell.data */
+        {
+            if(myid == 0){
+
+                /* Node-0 fills his own _MPI_Cell.data */
+
+                size = _MPI_Cell.number_of_host_cells_per_node[0];
+
+                list_of_double = (double*)malloc(size * sizeof(double));
+
+                for(i_cell = 0; i_cell < size; i_cell++){
+
+                    list_of_double[i_cell] = _MPI_Cell.data[_MPI_Cell.host2ext_index[i_cell]];
+                }
+
+                if(comm_format == sum_up_host_and_corona_format){
+					
+					for(i_list = 0; i_list < size; i_list++){
+
+						cell_data[_MPI_Cell.hosting_cell_index[i_list]] += list_of_double[i_list];
+					}
+                }
+
+                for(i_list = 0; i_list < size; i_list++){
+
+                    list_of_double[i_list] = cell_data[_MPI_Cell.hosting_cell_index[i_list]];
+                }
+
+                for(i_cell = 0; i_cell < size; i_cell++){
+
+                    _MPI_Cell.data[_MPI_Cell.host2ext_index[i_cell]] = list_of_double[i_cell];
+                }
+
+                free(list_of_double);
+
+                /* Node-0 collects _MPI_Cell.data from other nodes */
+
+                i_list = _MPI_Cell.number_of_host_cells_per_node[0];
+
+                for(i_node = 1; i_node < (node_last+1); i_node++){
+
+                    PRF_CRECV_INT(i_node, &size, 1, i_node);
+
+                    list_of_double = (double*)malloc(size * sizeof(double));
+
+                    PRF_CRECV_REAL(i_node, list_of_double, size, i_node);
+
+                    for(i_cell = 0; i_cell < size; i_cell++){
+
+                        _MPI_Cell.data[_MPI_Cell.host2ext_index[i_list]] = list_of_double[i_cell];
+
+                        i_list++;
+                    }
+
+                    free(list_of_double);
+                }
+            }
+
+            /* other nodes sum up data on their host cells */
+            if(myid > 0){
+
+                PRF_CRECV_INT(node_zero, &size, 1, node_zero);
+
+                list_of_double = (double*)malloc(size * sizeof(double));
+
+                PRF_CRECV_REAL(node_zero, list_of_double, size, node_zero);
+
+                if(comm_format == sum_up_host_and_corona_format){
+					
+					for(i_list = 0; i_list < size; i_list++){
+
+						cell_data[_MPI_Cell.hosting_cell_index[i_list]] += list_of_double[i_list];
+					}
+                }
+
+                for(i_list = 0; i_list < size; i_list++){
+
+                    list_of_double[i_list] = cell_data[_MPI_Cell.hosting_cell_index[i_list]];
+                }
+
+                PRF_CSEND_INT(node_zero, &size, 1, myid);
+
+                PRF_CSEND_REAL(node_zero, list_of_double, size, myid);
+
+                free(list_of_double);
+            }
+        }
+
+        /* MPI.4 Node-0 sends updated data to nodes */
+        {
+            if(myid == 0){
+
+                i_list = _MPI_Cell.number_of_ext_cells_per_node[0];
+
+                for(i_node = 1; i_node < (node_last+1); i_node++){
+
+                    PRF_CSEND_INT(i_node, &_MPI_Cell.number_of_ext_cells_per_node[i_node], 1, node_zero);
+
+                    list_of_double = (double*)malloc(_MPI_Cell.number_of_ext_cells_per_node[i_node] * sizeof(double));
+
+                    for(i_cell = 0; i_cell < _MPI_Cell.number_of_ext_cells_per_node[i_node]; i_cell++){
+
+                        list_of_double[i_cell] = _MPI_Cell.data[i_list];
+
+                        i_list++;
+                    }
+
+                    PRF_CSEND_REAL(i_node, list_of_double, _MPI_Cell.number_of_ext_cells_per_node[i_node], node_zero);
+
+                    free(list_of_double);
+                }
+
+                i_list = 0;
+
+                loop_ext_cells{
+
+                    cell_data[i_cell] = _MPI_Cell.data[i_list];
+
+                    i_list++;
+                }
+
+            }
+
+            if(myid > 0){
+
+                PRF_CRECV_INT(node_zero, &size, 1, node_zero);
+
+                list_of_double = (double*)malloc(size * sizeof(double));
+
+                PRF_CRECV_REAL(node_zero, list_of_double, size, node_zero);
+
+                i_list = 0;
+
+                loop_ext_cells{
+
+                    cell_data[i_cell] = list_of_double[i_list];
+
+                    i_list++;
+                }
+
+                free(list_of_double);
+            }
+        }
+
+    }
+
+#endif
+#endif
+
 #if 1 /* init */
 #if RP_NODE
 

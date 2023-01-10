@@ -850,13 +850,6 @@
 
                         i_face = _Face_Dict.number_of_int_faces + i_face_ext;
                         
-                        /*if(i_face >= _Face_Dict.number_of_faces){ 
-                        
-                            Message("\nWARNING myid %d, i_face %d, (ext) %d, _Face_Dict.number_of_faces %d (int) %d (ext) %d",
-                        
-                            myid, i_face, i_face_ext, _Face_Dict.number_of_faces, _Face_Dict.number_of_int_faces, _Face_Dict.number_of_ext_faces);
-                        }*/
-                        
                         i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(ct0)];
                         
                         i_cell = Fluent_Topo.global_cell_id[i_thread][c0];
@@ -868,6 +861,16 @@
                         i_cell = Fluent_Topo.global_cell_id[i_thread][c1];                      
 
                         _F.c1[i_face] = i_cell;
+
+						// eventually swap c0/c1 such that c1 is always corona cell
+						if(_F.c1[i_face] < _F.c0[i_face]){
+
+							i_cell = _F.c0[i_face];
+
+							_F.c0[i_face] = _F.c1[i_face];
+
+							_F.c1[i_face] = i_cell;
+						}
 
                         F_AREA(A, i_fluent_face, t);
 

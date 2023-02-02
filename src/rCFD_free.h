@@ -111,6 +111,8 @@
 
                 free(_C.drift_exchange);
 
+                free(_C.tmp);
+                
                 free_r_2d(_C.user);
 
                 free(_C.marked);

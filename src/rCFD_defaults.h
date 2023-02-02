@@ -47,13 +47,14 @@
         Solver_Dict.number_of_layers =     1;
         Solver_Dict.number_of_runs =       1;
 
-        Solver_Dict.recurrence_process_on =    1;
-        Solver_Dict.data_convection_on =       1;
-        Solver_Dict.face_swap_diffusion_on =   1;
-        Solver_Dict.data_binarization_on =     0;
-        Solver_Dict.data_drifting_on =         0;
-        Solver_Dict.balance_correction_on =    1;
-        Solver_Dict.on_the_fly_post_on =       1;
+        Solver_Dict.recurrence_process_on =     1;
+        Solver_Dict.data_convection_on =        1;
+        Solver_Dict.face_swap_diffusion_on =    1;
+        Solver_Dict.parallel_diffusion_on =     1;
+        Solver_Dict.data_binarization_on =      0;
+        Solver_Dict.data_drifting_on =          0;
+        Solver_Dict.balance_correction_on =     1;
+        Solver_Dict.on_the_fly_post_on =        1;
 
         Solver_Dict.analyse_CFD_count = 0;
 
@@ -544,7 +545,7 @@
             thread_loop_c(fluent_cell_thread, d){if(FLUID_CELL_THREAD_P(fluent_cell_thread)){
                 
                 i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(fluent_cell_thread)];
-				
+                
                 begin_c_loop_all(i_fluent_cell, fluent_cell_thread){
                     
                     if(C_PART(i_fluent_cell, fluent_cell_thread) == myid){                      
@@ -767,6 +768,11 @@
             }
         }
 
+        loop_cells{
+            
+            _C.tmp[i_cell] = 0.0;
+        }
+        
         if(_C.user != NULL){
 
             loop_cells{
@@ -862,15 +868,15 @@
 
                         _F.c1[i_face] = i_cell;
 
-						// eventually swap c0/c1 such that c1 is always corona cell
-						if(_F.c1[i_face] < _F.c0[i_face]){
+                        // eventually swap c0/c1 such that c1 is always corona cell
+                        if(C_PART(c0, ct0) != myid){
 
-							i_cell = _F.c0[i_face];
+                            i_cell = _F.c0[i_face];
 
-							_F.c0[i_face] = _F.c1[i_face];
+                            _F.c0[i_face] = _F.c1[i_face];
 
-							_F.c1[i_face] = i_cell;
-						}
+                            _F.c1[i_face] = i_cell;
+                        }
 
                         F_AREA(A, i_fluent_face, t);
 

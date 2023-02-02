@@ -1091,7 +1091,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                         }
 
                         // transfer fluent vars to temporal rCFD field
-                        {
+                        if(Solver_Dict.number_of_phases > 1){
+                            
                             _C_vof_tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
                             
                             thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
@@ -1165,7 +1166,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                         number_of_unhit_cells = PRF_GISUM1(number_of_unhit_cells);
                         
                         // free temporal rCFD field
-                        {
+                        if(Solver_Dict.number_of_phases > 1){
+                            
                             free(_C_vof_tmp);
                         }
                         
@@ -1176,7 +1178,9 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
                 if(Transcript){
 
-                    Message0("\n... wrote C2C frame # %d for phase %d with %d shifts ...", Tracer.frame_counter, i_phase, total_number_of_stored_C2Cs);
+                    Message0("\n... wrote C2C frame # %d for phase %d with %d shifts ...", 
+                    
+                        Tracer.frame_counter, i_phase, total_number_of_stored_C2Cs);
 
                     f_trn = fopen(File_Dict.Prep_Transscript_filename, "a" );
 
@@ -1187,12 +1191,17 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                             fprintf(f_trn, "\n\nrCFD_write_C2Cs");
                         }
 
-                        fprintf(f_trn, "\n\n    wrote C2C frame # %d of phase %d with %d shifts", Tracer.frame_counter, i_phase, total_number_of_stored_C2Cs);
+                        fprintf(f_trn, "\n\n    wrote C2C frame # %d of phase %d with %d shifts", 
+                        
+                            Tracer.frame_counter, i_phase, total_number_of_stored_C2Cs);
 
                         if(number_of_unhit_cells > 0){
 
                             fprintf(f_trn, "\n\n    WARNING: %d unhit cells after filling the holes, ", number_of_unhit_cells);
-                            fprintf(f_trn,   "\n             consider increasing Solver_Dict.max_fill_loops (current value = %d)", Solver_Dict.max_fill_loops);
+                            
+                            fprintf(f_trn,   "\n             consider increasing Solver_Dict.max_fill_loops (current value = %d)", 
+                            
+                                Solver_Dict.max_fill_loops);
                         }
 
                         fclose(f_trn);
@@ -1355,8 +1364,9 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                 fprintf(f_out,"%d \n", _Cell_Dict.number_of_cells);
 
-                // transfer fluent vars to temporal rCFD field
+                // transfer fluent vof to temporal rCFD_vof field
                 {
+                    
                     _C_vof_tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
                     
                     thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
@@ -1382,8 +1392,9 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                     fprintf(f_out,"%e \n", _C_vof_tmp[i_cell]);
                 }
 
-                // free temporal rCFD field
+                // free temporal rCFD_vof field
                 {
+                    
                     free(_C_vof_tmp);
                 }
                 

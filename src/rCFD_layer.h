@@ -71,6 +71,8 @@
             _C.drift_exchange = NULL;
         }
 
+        _C.tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double)); 
+        
         if(_Cell_Dict.number_of_user_vars > 0){
 
             _C.user = malloc_r_2d(_Cell_Dict.number_of_cells, _Cell_Dict.number_of_user_vars);

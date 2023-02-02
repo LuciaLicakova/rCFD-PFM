@@ -1468,8 +1468,8 @@ DEFINE_ON_DEMAND(rCFD_run)
                                         }
 
                                         /* parallel exchange of _C.drift_exchange */
-                                        {
-                                            //sum_up_parallel_corona_cells(_C.drift_exchange, i_layer);
+                                        if(Solver_Dict.parallel_diffusion_on){
+
                                             MPI_corona_communication(_C.drift_exchange, i_layer, sum_cells_format);
                                         }
 
@@ -1598,6 +1598,25 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                                             _C.data[_i_data] += _C.data_swap[_i_data] / (_C.volume[i_cell] * _C.vof[_i_vof]);
                                         }
+                                    }
+                                    
+                                    /* parallel diffusion: map host data to other nodes' corona cells */
+                                    if(Solver_Dict.parallel_diffusion_on){
+                                        
+                                        // fill _.tmp field with host and corona values
+                                        loop_cells{
+                                            
+                                            _C.tmp[i_cell] = _C.data[_i_data];
+                                        }
+                                        
+                                        MPI_corona_communication(_C.tmp, i_layer, map_host_format);
+
+                                        // re-fill ext cells with updated corona values
+                                        loop_ext_cells{
+                                            
+                                            _C.data[_i_data] = _C.tmp[i_cell];
+                                        }
+                                        
                                     }
 
                                 }

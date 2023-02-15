@@ -108,6 +108,8 @@
 
                     free(_C.data_swap);
                 }
+                
+                free_r_3d(_C.local_diff);
 
                 free(_C.drift_exchange);
 

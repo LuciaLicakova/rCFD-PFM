@@ -404,6 +404,25 @@
 
     }
 
+    void MPI_corona_communication_data(const short i_layer, const short i_phase, const short i_data, const short comm_format)
+    {
+        int     i_cell;
+        
+        // fill _.tmp field with host and corona values
+        loop_cells{
+            
+            _C.tmp[i_cell] = _C.data[_i_data];
+        }
+
+        MPI_corona_communication(_C.tmp, i_layer, map_host_format);
+
+        // re-fill ext cells with updated corona values
+        loop_ext_cells{
+            
+            _C.data[_i_data] = _C.tmp[i_cell];
+        }
+    }
+    
 #endif
 #endif
 

@@ -41,6 +41,7 @@
         short   recurrence_process_on;
         short   data_convection_on;
         short   face_swap_diffusion_on;
+        short   local_diff_on;
         short   parallel_diffusion_on;
         short   data_binarization_on;
         short   data_drifting_on;
@@ -93,6 +94,8 @@
         const char    *Norm_filename;
 
         const char    *vof_filename;
+
+        const char    *local_diff_filename;
 
         const char    *Jump_filename;
 
@@ -329,6 +332,8 @@
         double      ***data;            /* [i_phase][i_cell][i_data] */
         double      ***data_shift;
         double      ***data_swap;
+
+        double      ***local_diff;      /* [i_frame][i_cell][i_phase] */
 
         double      *drift_exchange;    /* [i_cell] */
 

@@ -50,6 +50,7 @@
         Solver_Dict.recurrence_process_on =     1;
         Solver_Dict.data_convection_on =        1;
         Solver_Dict.face_swap_diffusion_on =    1;
+        Solver_Dict.local_diff_on =             0;
         Solver_Dict.parallel_diffusion_on =     1;
         Solver_Dict.data_binarization_on =      0;
         Solver_Dict.data_drifting_on =          0;
@@ -98,6 +99,7 @@
             directory_error_indicator += mkdir("./data",0777);
             directory_error_indicator += mkdir("./data/tmp",0777);
             directory_error_indicator += mkdir("./data/vof",0777);
+            directory_error_indicator += mkdir("./data/local_diff",0777);
             directory_error_indicator += mkdir("./data/c2c",0777);
             directory_error_indicator += mkdir("./rec",0777);
             directory_error_indicator += mkdir("./post",0777);
@@ -120,6 +122,8 @@
 
         File_Dict.vof_filename =                       "./data/vof/vof";
 
+        File_Dict.local_diff_filename =                "./data/local_diff/local_diff";
+        
         File_Dict.Jump_filename =                      "./rec/jump";
 
         File_Dict.Matrix_filename =                    "./rec/matrix";
@@ -576,7 +580,7 @@
 
 #if 1   // local vars
 
-        int i_layer, i_phase, i_thread, i_cell, i_fluent_cell, i_frame, i_user, i_data, i_dim;
+        int     i_layer, i_phase, i_thread, i_cell, i_fluent_cell, i_frame, i_user, i_data, i_dim, i_tmp;
 
         double  x[3];
 
@@ -759,6 +763,62 @@
                 }
             }
         }
+        
+        if(Solver_Dict.local_diff_on){
+            
+            int     i_state; 
+            
+            char    local_diff_filename[80];
+            
+            FILE    *f_local_diff = NULL;
+                        
+            // read _C.local_diff
+            loop_frames{
+                
+                loop_phases{
+                    
+                    // open & check file
+                    {
+                        i_state = 0;    // TODO: How do we incorporate changes in operating conditions ?
+                        
+                        sprintf(local_diff_filename,"%s_%d_%d_%d", File_Dict.local_diff_filename, i_state, i_phase, myid);
+                        
+                        f_local_diff = fopen(local_diff_filename, "r");
+                        
+                        if(!f_local_diff){
+                            
+                            Message("\nERROR rCFD_default_Cell_L0 (myid %d): could not open %s", myid, local_diff_filename);
+                            
+                            return;
+                        }                   
+                    }
+                                        
+                    fscanf(f_local_diff, "%d \n", &i_tmp);
+                    
+                    if(i_tmp != _Cell_Dict.number_of_cells){
+                        
+                        Message("\nERROR rCFD_default_Cell_L0 (myid %d): number of cells in %s does not match _Cell.Dict", myid, local_diff_filename);
+                        
+                        return;
+                    }
+                    
+                    loop_cells{
+                        
+                        fscanf(f_local_diff, "%le \n", &_C.local_diff[i_frame][i_phase][i_cell]);
+                        
+                        if(_C.local_diff[i_frame][i_phase][i_cell] < 0.0){
+                            
+                            Message("\nERROR rCFD_default_Cell_L0 (myid %d): _C.local_diff < 0.0", myid);
+                            
+                            return;
+                        }   
+                    }
+                }
+            }
+            
+            fclose( f_local_diff);
+        }
+            
 
         if(_C.drift_exchange != NULL){
 
@@ -785,6 +845,7 @@
         }
 
 #endif
+    
     }
 
     void rCFD_default_Face_L0(void)

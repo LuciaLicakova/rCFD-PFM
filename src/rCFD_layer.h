@@ -62,6 +62,16 @@
             }
         }
 
+        if(Solver_Dict.local_diff_on){
+            
+            _C.local_diff = malloc_r_3d(Solver_Dict.number_of_frames, Solver_Dict.number_of_phases, _Cell_Dict.number_of_cells);
+            
+        }
+        else{
+            
+            _C.local_diff = NULL;
+        }
+        
         if(Solver_Dict.data_drifting_on){
 
             _C.drift_exchange = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
@@ -69,7 +79,7 @@
         else{
 
             _C.drift_exchange = NULL;
-        }
+        }       
 
         _C.tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double)); 
         

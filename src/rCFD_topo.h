@@ -11,11 +11,19 @@
     www.particulate-flow.at
 */
 
+	void topo_read(void)
+	{
 #if RP_NODE
 
-    double _cell_distance(const int i_layer, const int c0, const int c1)
-    {
+		Message0("\n\nWARNING topo_read: Not implemented yet !"\n);
+#endif		
+	}
 
+	
+#if RP_NODE
+
+    double cell_distance(const int i_layer, const int c0, const int c1)
+    {
         int     i_dim;
         
         double  cell_distance;
@@ -29,10 +37,10 @@
         
         cell_distance = sqrt(cell_distance);
     
-        return cell_distance;
+        return cell_distance;		
     }
     
-    double _face_area(const int i_layer, const int i_face)
+    double face_area(const int i_layer, const int i_face)
     {
         int     i_dim;
         

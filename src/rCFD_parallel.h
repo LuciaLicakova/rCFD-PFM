@@ -1502,11 +1502,14 @@
 #endif
 
 #if 1 /* communication */
+
+    void parallel_shift_data(const int i_layer, const int i_phase, const int i_island, const int i_frame)
+    {
 #if RP_NODE
 
-    void shift_parallel_C2C_data(const int i_state, const int i_phase, const int i_frame, const int i_island, const short i_layer)
-    {
-        int     i_list, i_data, i_shift, i_node;
+#if 1	// local vars
+		
+        int     i_state, i_list, i_data, i_shift, i_node;
 
         int     number_of_shifts, MPI_number_of_shifts, MPI_index, c0, c1, n0, n1, index_in_total_list, loop_offset_in0, loop_offset_in1;
 
@@ -1514,7 +1517,11 @@
 
         double  *list_of_double = NULL;
 
-        /* C2.a: fill local C2Cs.shifts_out and send it to Node-0 */
+#endif
+		
+		i_state = Solver.current_state;
+		
+        /* fill local C2Cs.shifts_out and send it to Node-0 */
         {
             if (myid > 0){
 
@@ -1626,7 +1633,7 @@
             }
         }
 
-        /* C2.b: Node-0 sends C2Cs.shifts_in to other Nodes; all nodes set _C.data_shift */
+        /* Node-0 sends C2Cs.shifts_in to other Nodes; all nodes set _C.data_shift */
         {
             if (myid == 0){
 
@@ -1755,15 +1762,34 @@
                }
             }
         }
-    }
+    
+#endif	
+	}
+
+	void parallel_monitor_data_fluxes(const int i_layer, const int i_phase, const int i_island, const int i_frame)
+	{
+#if RP_NODE
+		
+		int		i_data;
+		
+		loop_data{
+			
+			if(Balance_Dict[_i_balance].type == per_node_balancing){
+				
+				Message0("\n\nWARNING parallel_monitor_data_fluxes: Not implemented yet");
+			}
+		}		
 #endif
+	}
+	
 #endif
 
 #if 1 /* free */
+
+    void parallel_free_all(void)
+    {
 #if RP_NODE
 
-    void free_all_parallel(void)
-    {
         int i_layer;
 
         if(MPI_Topo.MPI_Cell != NULL){
@@ -1821,9 +1847,10 @@
 
             free(MPI_Topo.MPI_Face);
         }*/
-    }
+#endif   
+	}
 
-#endif
+
 #endif
 
 #endif

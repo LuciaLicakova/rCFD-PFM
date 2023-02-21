@@ -295,4 +295,9 @@
 #endif
     }
 
+	void layer_read(void)
+	{
+		Message0("\n\nWARNING default_read: Not implemented yet !\n");		
+	}
+
 #endif

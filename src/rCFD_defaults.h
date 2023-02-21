@@ -5,20 +5,21 @@
 #include <sys/stat.h>
 #include "rCFD_macros.h"
 #include "rCFD_globals.h"
+#include "rCFD_types.h"
 
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-/* (C)  2021-22
+/* (C)  2021-..
     Stefan Pirker
     Particulate Flow Modelling
     Johannes Kepler University, Linz, Austria
     www.particulate-flow.at
 */
 
-    #define     Global_Version_Year     2022
-    #define     Global_Version_Month    10
+    #define     Global_Version_Year     2023
+    #define     Global_Version_Month    02
 
     enum{
         no_verbose,
@@ -38,6 +39,8 @@
 
         Solver_Dict.verbose =          Global_Verbose;
 
+        Solver_Dict.profiling_on =         1;
+		
         Solver_Dict.mode = run_mode;
 
         Solver_Dict.number_of_frames =     1;
@@ -200,6 +203,9 @@
         Tracer_Dict.C2C_format = c0_n0_c1_n1_w0;
         
         Tracer_Dict.avoid_information_lock_cells_on = 0;
+
+        Tracer_Dict.conservative_cross_partition_shifts_on = 0;
+
 #endif
     }
 
@@ -464,6 +470,20 @@
         Solver.balance_file_opened = 0;
 
         Solver.rec_frames_monitor_file_opened = 0;
+		
+		Solver.clock = (clock_t*)malloc(_number_of_solver_clocks * sizeof(clock_t));
+		
+		Solver.CPU_time = (double*)malloc(_number_of_solver_clocks * sizeof(double));
+		
+		int i_clock;
+		
+		for(i_clock = 0; i_clock < _number_of_solver_clocks; i_clock++){
+			
+			Solver.clock[i_clock] = clock();
+			
+			Solver.CPU_time[i_clock] = 0.0;
+		}
+		
     }
 
     void rCFD_default_Topo(void)
@@ -1077,4 +1097,5 @@
         }
 
     }
+
 #endif

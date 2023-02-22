@@ -16,7 +16,7 @@
     {
 #if RP_NODE
 
-#define _local_debug_flag   1
+#define _local_debug_flag   0
 
 #if 1   // local vars
 
@@ -69,9 +69,9 @@
 							
 							average_local_diff = (_C.local_diff[i_frame_c0][i_phase][c0] + _C.local_diff[i_frame_c1][i_phase][c1]) / 2.0;
 							
-							local_cell_distance = _cell_distance(i_layer, c0, c1);
+							local_cell_distance = topo_cell_distance(i_layer, c0, c1);
 							
-							local_face_area = _face_area(i_layer, i_face);
+							local_face_area = topo_face_area(i_layer, i_face);
 							
 							local_swap_exchange[i_face] = average_local_diff * local_face_area / local_cell_distance * 
 							
@@ -184,6 +184,7 @@
 								}
 							
 							}   // if active face
+							
 						}
 
 						// update _C.data
@@ -202,16 +203,16 @@
 						// map host data to corona cells
 						if(Solver_Dict.parallel_diffusion_on){
 					
-							MPI_corona_communication_data(i_layer, i_phase, i_data, map_host_format);
+							parallel_communicate_data(i_layer, i_phase, i_data, map_host_format);
 
 						}
 
+						swap_exchange_active = PRF_GISUM1(swap_exchange_active);
+						
 						// local debug
 						if(_local_debug_flag){
 							
-							swap_exchange_active = PRF_GISUM1(swap_exchange_active);
-							
-							_local_debug0("\n\nDEBUG data_swap: i_while = %d, swap_exchange_active = %d", 
+							Message0("\n\nDEBUG data_swap: i_while = %d, swap_exchange_active = %d", 
 							
 								i_while, swap_exchange_active);
 						}
@@ -335,7 +336,7 @@
 						/* parallel diffusion: map host data to other nodes' corona cells */
 						if(Solver_Dict.parallel_diffusion_on){
 
-							MPI_corona_communication_data(i_layer, i_phase, i_data, map_host_format);
+							parallel_communicate_data(i_layer, i_phase, i_data, map_host_format);
 							
 						}
 
@@ -373,7 +374,15 @@
 
 #if 1   // local vars
 
-		int     i_layer, i_data;
+		int     i_layer, i_data, i_face, i_drift, i_cell, i_dim, i_frame;
+		
+		int		c0, c1, c, i_frame_c0, i_frame_c1;
+		
+		double	d32_fraction, d32_bulk, d32_local_nom, d32_local_denom, d32_local, local_conc;
+
+		double	local_mass_c0, local_mass_c1, local_mass, drift_volume, hindering_factor;
+		
+		double	local_drift_exchange, available_c1_mass;
 
 #endif
 
@@ -381,10 +390,8 @@
 		
 		// set local_drift_adaption per face
 		{
-
+			
 			if(Phase_Dict[i_phase].local_drift_on){
-
-				d32_fraction = Data_Dict[i_phase][i_data].d1_diam;  // better readability ...
 
 				d32_bulk = Phase_Dict[i_phase].d32_diam;
 
@@ -417,7 +424,7 @@
 						}
 						else{
 
-							d32_local = d32_fraction; // no drift
+							d32_local = Data_Dict[i_phase][i_data].d1_diam; // no drift
 						}
 					}
 
@@ -505,7 +512,7 @@
 							/* parallel exchange of local_drift_exchange */
 							{
 								//sum_up_parallel_corona_cells(_C.drift_exchange, i_layer);
-								MPI_corona_communication(_C.drift_exchange, i_layer, sum_cells_format);
+								parallel_communicate(_C.drift_exchange, i_layer, sum_cells_format);
 							}
 
 							/* adjust data by _C.drift_exchange */
@@ -576,7 +583,7 @@
 
 										drift_volume = _C.volume[c0];
 
-										i_warn_drift_1 ++;
+										//Solver.warning[code_swap_drift]++;
 									}
 
 									local_drift_exchange = _C.data[i_phase][c0][i_data] * drift_volume * _C.vof[i_frame_c0][c0][i_phase] *
@@ -600,7 +607,7 @@
 							/* parallel exchange of _C.drift_exchange */
 							if(Solver_Dict.parallel_diffusion_on){
 
-								MPI_corona_communication(_C.drift_exchange, i_layer, sum_cells_format);
+								parallel_communicate(_C.drift_exchange, i_layer, sum_cells_format);
 							}
 
 							/* adapt _C.data by _C.drift_exchange */
@@ -657,7 +664,7 @@
 		
 		int		c0, c1, c;
 		
-		double	vol_flip
+		double	vol_flip;
 
 #endif
 
@@ -726,5 +733,4 @@
 #endif		
 	}
 
-	
 #endif

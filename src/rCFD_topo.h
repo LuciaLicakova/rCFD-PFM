@@ -15,14 +15,14 @@
 	{
 #if RP_NODE
 
-		Message0("\n\nWARNING topo_read: Not implemented yet !"\n);
+		Message0("\n\nWARNING topo_read: Not implemented yet !\n");
 #endif		
 	}
 
 	
 #if RP_NODE
 
-    double cell_distance(const int i_layer, const int c0, const int c1)
+    double topo_cell_distance(const int i_layer, const int c0, const int c1)
     {
         int     i_dim;
         
@@ -40,7 +40,7 @@
         return cell_distance;		
     }
     
-    double face_area(const int i_layer, const int i_face)
+    double topo_face_area(const int i_layer, const int i_face)
     {
         int     i_dim;
         

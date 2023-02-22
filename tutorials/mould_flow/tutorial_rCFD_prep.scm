@@ -5,25 +5,26 @@
 ;;  www.particulate-flow.at 
 
 
-(define ANSYS_Fluent_case_dir 	"./ansys_fluent")
+(define ANSYS_Fluent_case_dir   "./ansys_fluent")
 
 (define ANSYS_Fluent_case_file  "mould_3M_conc")
 
 (define rCFD_src_dir  "../../src")
-(define rCFD_user_src_dir 	"./user_src")
+(define rCFD_user_src_dir   "./user_src")
 
-(define simulation_timestep_width 	0.001)
+(define simulation_timestep_width   0.001)
 
-(define monitoring_timesteps 		2600)	;; 2500 represents 2.5 seconds - hence, this should result into 250 frames
+(define monitoring_timesteps        1100)   ;; 2500/1000 represents 2.5/1 seconds - hence, 250/100 frames at dt_rec = 0.01
+;;(define monitoring_timesteps      30) ;; 1500 represents 1.5 seconds - hence, 100 frames at dt_rec = 0.015
 
 (define i 0)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_p1)		;; load all into main folder
+(define (rCFD_p1)       ;; load all into main folder
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_case_dir ANSYS_Fluent_case_file))    
-    (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_case_dir ANSYS_Fluent_case_file))    
+    ;;(ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_case_dir ANSYS_Fluent_case_file))    
+    ;;(ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_case_dir ANSYS_Fluent_case_file))    
     
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_src_dir))
@@ -31,7 +32,7 @@
 )   
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_p2)		;; compile everything into libudf_rcfd_prep
+(define (rCFD_p2)       ;; compile everything into libudf_rcfd_prep
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "/define/user-defined/compiled-functions compile 
@@ -49,12 +50,15 @@
         rCFD_init.h
         rCFD_memory.h       
         rCFD_layer.h
-        rCFD_free.h		
+        rCFD_balance.h
+        rCFD_topo.h
+        rCFD_swap.h
+        rCFD_free.h     
         \"\" ")
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_p3)		;; load start file, allocate UDMI's, load libudf_rcfd_prep and init rCFD vars
+(define (rCFD_p3)       ;; load start file, allocate UDMI's, load libudf_rcfd_prep and init rCFD vars
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string (format #f "/file/read-case ./~a.cas.h5 OK" ANSYS_Fluent_case_file))
@@ -70,7 +74,7 @@
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_p4)		;; write tracer_start_pos
+(define (rCFD_p4)       ;; write tracer_start_pos
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_write_Tracer_Positions::libudf_rcfd_prep\"")
@@ -122,13 +126,13 @@
         \"none\" 
         15"
     )   
-	
-	(ti-menu-load-string "/define/models/dpm/numerics/tracking-parameters 2000 no 5")
+    
+    (ti-menu-load-string "/define/models/dpm/numerics/tracking-parameters 2000 no 5")
     
     ;; we do not consider other case-specific (non rCFD) execute-at-end udf's   
     (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
         \"rCFD_write_fields::libudf_rcfd_prep\" 
-		\"rCFD_write_C2Cs::libudf_rcfd_prep\"
+        \"rCFD_write_C2Cs::libudf_rcfd_prep\"
         \"\""
     )
 ;;        \"rCFD_write_C2Cs::libudf_rcfd_prep\"
@@ -138,15 +142,15 @@
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_p6)  		;; run CFD for monitoring
+(define (rCFD_p6)       ;; run CFD for monitoring
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-	(ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
-	(ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" monitoring_timesteps))
+    (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
+    (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" monitoring_timesteps))
 )
     
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_p7)  		;; write file
+(define (rCFD_p7)       ;; write file
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string (format #f "/file/write-case-data ./~a_After_Monitoring.cas.h5 OK" ANSYS_Fluent_case_file))
@@ -169,10 +173,10 @@
 (define (rCFD_p10)     ;; clean-up folder
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-	(ti-menu-load-string "!mkdir ./rec")
-	
-	;; to be filled later
-	
+    (ti-menu-load-string "!mkdir ./rec")
+    
+    ;; to be filled later
+    
     (ti-menu-load-string "!rm  ./*.c")
     (ti-menu-load-string "!rm  ./*.h")
     (ti-menu-load-string "!rm  ./fluent*")
@@ -180,7 +184,7 @@
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_prep)		;; run all for preparation
+(define (rCFD_prep)     ;; run all for preparation
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
     
     (rCFD_p1)
@@ -189,15 +193,15 @@
     (rCFD_p4)
     (rCFD_p5)
     (rCFD_p6)
-    (rCFD_p7)
+    ;;(rCFD_p7)
     (rCFD_p8)
     (rCFD_p9)
-    (rCFD_p10)
+    ;;(rCFD_p10)
 
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_rec)		;; create jump path
+(define (rCFD_rec)      ;; create jump path
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
     
     (rCFD_p1)

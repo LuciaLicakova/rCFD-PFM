@@ -32,7 +32,7 @@
 
     /* A. default Dicts */
 
-    void rCFD_default_Solver_Dict(void)
+    void default_Solver_Dict(void)
     {
         Solver_Dict.version_year =     Global_Version_Year;
         Solver_Dict.version_month =    Global_Version_Month;
@@ -91,7 +91,7 @@
 
     }
 
-    void rCFD_default_File_Dict(void)
+    void default_File_Dict(void)
     {
 
         /* Node-0 generates folder structure */
@@ -109,7 +109,7 @@
 
             if(directory_error_indicator != 0){
 
-                Message0("\n\nWARNING rCFD_default_File_Dict: could not create all sub-directories (maybe because they already exist)\n");
+                Message0("\n\nWARNING default_File_Dict: could not create all sub-directories (maybe because they already exist)\n");
             }
         }
 
@@ -136,7 +136,7 @@
         File_Dict.Rec_Frames_filename =                "./post/rec_frames_monitor.out";
     }
 
-    void rCFD_default_Phase_Dict(void)
+    void default_Phase_Dict(void)
     {
 #if RP_NODE
         int i_phase;
@@ -172,7 +172,7 @@
 #endif
     }
 
-    void rCFD_default_Tracer_Dict(void)
+    void default_Tracer_Dict(void)
     {
 #if RP_NODE
 
@@ -209,7 +209,7 @@
 #endif
     }
 
-    void rCFD_default_Norm_Dict(void)
+    void default_Norm_Dict(void)
     {
 #if RP_NODE
         Norm_Dict.format = standard;
@@ -220,7 +220,7 @@
 #endif
     }
 
-    void rCFD_default_Rec_Dict(void)
+    void default_Rec_Dict(void)
     {
 
         Rec_Dict.format = quarter_jumps_format;
@@ -260,7 +260,7 @@
         Rec_Dict.number_of_adapt_vof_loops = 1;
     }
 
-    void rCFD_default_Data_Dict(void)
+    void default_Data_Dict(void)
     {
 #if RP_NODE
         int i_phase, i_data, i_dim;
@@ -305,7 +305,7 @@
 #endif
     }
 
-    void rCFD_default_Balance_Dict(void)
+    void default_Balance_Dict(void)
     {
 #if RP_NODE
         int i_phase, i_data;
@@ -328,14 +328,14 @@
 #endif
     }
 
-    void rCFD_default_Topo_Dict(void)
+    void default_Topo_Dict(void)
     {
         Topo_Dict.Cell_Dict = NULL;
 
         Topo_Dict.Face_Dict = NULL;
     }
 
-    void rCFD_default_Cell_Dict_L0(void)
+    void default_Cell_Dict_L0(void)
     {
 
 #if 1   // local vars
@@ -384,7 +384,7 @@
         }
     }
 
-    void rCFD_default_Face_Dict_L0(void)
+    void default_Face_Dict_L0(void)
     {
         
 #if 1   // local vars
@@ -448,10 +448,12 @@
 
     /* B. default vars settings */
 
-    void rCFD_default_Solver(void)
+    void default_Solver(void)
     {
         Solver.current_state = 0;
 
+        Solver.upcoming_state = 0;
+	
         Solver.current_layer = 0;
 
         Solver.global_run_counter = 0;
@@ -471,22 +473,22 @@
 
         Solver.rec_frames_monitor_file_opened = 0;
 		
-		Solver.clock = (clock_t*)malloc(_number_of_solver_clocks * sizeof(clock_t));
+		Solver.stopwatch = (clock_t*)malloc(_number_of_code_stopwatches * sizeof(clock_t));
 		
-		Solver.CPU_time = (double*)malloc(_number_of_solver_clocks * sizeof(double));
+		Solver.accumulated_time = (double*)malloc(_number_of_code_stopwatches * sizeof(double));
 		
-		int i_clock;
+		int i_stopwatch;
 		
-		for(i_clock = 0; i_clock < _number_of_solver_clocks; i_clock++){
+		for(i_stopwatch = 0; i_stopwatch < _number_of_code_stopwatches; i_stopwatch++){
 			
-			Solver.clock[i_clock] = clock();
+			Solver.stopwatch[i_stopwatch] = clock();
 			
-			Solver.CPU_time[i_clock] = 0.0;
+			Solver.accumulated_time[i_stopwatch] = 0.0;
 		}
 		
     }
 
-    void rCFD_default_Topo(void)
+    void default_Topo(void)
     {
 #if RP_NODE
         Topo.Cell = NULL;
@@ -495,7 +497,7 @@
 #endif
     }
 
-    void rCFD_default_Fluent_Topo(void)
+    void default_Fluent_Topo(void)
     {
 #if RP_NODE
 
@@ -594,7 +596,7 @@
 #endif
     }
     
-    void rCFD_default_Cell_L0(void)
+    void default_Cell_L0(void)
     {
 #if RP_NODE
 
@@ -739,7 +741,7 @@
 
                                 if(i_tmp != _Cell_Dict.number_of_cells){
 
-                                    Message("\nERROR: rCFD_default_Cell: _C.vof: i_tmp != _Cell_Dict.number_of_cells ...\n");
+                                    Message("\nERROR: default_Cell: _C.vof: i_tmp != _Cell_Dict.number_of_cells ...\n");
 
                                     return;
                                 }
@@ -765,7 +767,7 @@
 
                     if( ! vof_file_exisits){
 
-                        Message0("\nWARNING rCFD_default_Cell_L0: at least one vof file doesn't exist\n");
+                        Message0("\nWARNING default_Cell_L0: at least one vof file doesn't exist\n");
                     }
                 }
             }
@@ -807,7 +809,7 @@
                         
                         if(!f_local_diff){
                             
-                            Message("\nERROR rCFD_default_Cell_L0 (myid %d): could not open %s", myid, local_diff_filename);
+                            Message("\nERROR default_Cell_L0 (myid %d): could not open %s", myid, local_diff_filename);
                             
                             return;
                         }                   
@@ -817,7 +819,7 @@
                     
                     if(i_tmp != _Cell_Dict.number_of_cells){
                         
-                        Message("\nERROR rCFD_default_Cell_L0 (myid %d): number of cells in %s does not match _Cell.Dict", myid, local_diff_filename);
+                        Message("\nERROR default_Cell_L0 (myid %d): number of cells in %s does not match _Cell.Dict", myid, local_diff_filename);
                         
                         return;
                     }
@@ -828,7 +830,7 @@
                         
                         if(_C.local_diff[i_frame][i_phase][i_cell] < 0.0){
                             
-                            Message("\nERROR rCFD_default_Cell_L0 (myid %d): _C.local_diff < 0.0", myid);
+                            Message("\nERROR default_Cell_L0 (myid %d): _C.local_diff < 0.0", myid);
                             
                             return;
                         }   
@@ -868,7 +870,7 @@
     
     }
 
-    void rCFD_default_Face_L0(void)
+    void default_Face_L0(void)
     {
 #if RP_NODE
 
@@ -992,7 +994,7 @@
 #endif
     }
 
-    void rCFD_default_Tracer(void)
+    void default_Tracer(void)
     {
 #if RP_NODE
         Tracer.allocated =     0;
@@ -1014,14 +1016,14 @@
 #endif
     }
 
-    void rCFD_default_Norms(void)
+    void default_Norms(void)
     {
 #if RP_NODE
         Norms.frame_counter = 0;
 #endif
     }
 
-    void rCFD_default_Rec(void)
+    void default_Rec(void)
     {
         int i_state, i_state2, i_island, i_frame;
 
@@ -1086,14 +1088,14 @@
 
             if(f_trn){
 
-                fprintf(f_trn,"\n\nrCFD_default_Rec");
+                fprintf(f_trn,"\n\ndefault_Rec");
 
                 fprintf(f_trn,"\n\n   Read %d jump files from %s\n", number_of_jump_files, File_Dict.Jump_filename);
 
                 fclose(f_trn);
             }
 
-            Message("\n\n...rCFD_default_Rec: Read %d jump files from %s", number_of_jump_files, File_Dict.Jump_filename);
+            Message("\n\n...default_Rec: Read %d jump files from %s", number_of_jump_files, File_Dict.Jump_filename);
         }
 
     }

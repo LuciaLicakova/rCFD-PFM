@@ -14,11 +14,7 @@
 
 #if 1 /* macros */
 
-
     #define     _MPI_Cell               MPI_Topo.MPI_Cell[i_layer]
-    #define     _MPI_Face               MPI_Topo.MPI_Face[i_layer]
-
-    #define     valid_parallel_face     _MPI_Face.principal_face[i_face]
 
 #endif
 
@@ -47,17 +43,9 @@
 
     } MPI_cells_type;
 
-    /*typedef struct MPI_faces_struct
-    {
-        int     *principal_face;
-
-    } MPI_faces_type;*/
-
     typedef struct MPI_topo_struct
     {
         MPI_cells_type  *MPI_Cell;
-
-        //MPI_faces_type  *MPI_Face;
 
     } MPI_topo_type;
 
@@ -99,7 +87,7 @@
 #if 1 /* defaults for ANSYS/Fluent */
 #if RP_NODE
 
-    void rCFD_default_MPI_Cells(short i_layer)
+    void parallel_set_host_of_cell(short i_layer)
     {
         
 #if 1   // local vars
@@ -128,30 +116,6 @@
         }}
     }
 
-#if 0
-    void rCFD_default_MPI_Faces_L0(void)
-    {
-        Domain  *d=Get_Domain(1);
-        Thread  *t;
-        int     i_face, i_layer;
-
-        i_layer = 0;
-
-        thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){begin_f_loop(i_face,t){
-
-            if(PRINCIPAL_FACE_P(i_face,t)){
-
-                _MPI_Face.principal_face[i_face] = 1;
-            }
-            else{
-
-                _MPI_Face.principal_face[i_face] = 0;
-            }
-
-        }end_f_loop(i_face,t)}}
-    }
-#endif
-
 #endif
 #endif
 
@@ -164,7 +128,7 @@
         sum_cells_format
     };
 
-    void MPI_corona_communication(double *cell_data, const short i_layer, const short comm_format)
+    void parallel_communicate(double *cell_data, const short i_layer, const short comm_format)
     {
         int     i_cell, i_list, i_node;
 
@@ -404,7 +368,7 @@
 
     }
 
-    void MPI_corona_communication_data(const short i_layer, const short i_phase, const short i_data, const short comm_format)
+    void parallel_communicate_data(const short i_layer, const short i_phase, const short i_data, const short comm_format)
     {
         int     i_cell;
         
@@ -414,7 +378,7 @@
             _C.tmp[i_cell] = _C.data[_i_data];
         }
 
-        MPI_corona_communication(_C.tmp, i_layer, map_host_format);
+        parallel_communicate(_C.tmp, i_layer, map_host_format);
 
         // re-fill ext cells with updated corona values
         loop_ext_cells{
@@ -429,7 +393,7 @@
 #if 1 /* init */
 #if RP_NODE
 
-    void init_MPI_topology(short i_layer)
+    void parallel_init_topology(short i_layer)
     {
         
 #if 1   // local vars
@@ -503,7 +467,7 @@
 
         /* P.2  all nodes set _MPI_Cell.host_of_cell */
         {
-            rCFD_default_MPI_Cells(i_layer);
+            parallel_set_host_of_cell(i_layer);
         }
 
         /* P.3  set up MPI_cell communication */
@@ -1503,13 +1467,13 @@
 
 #if 1 /* communication */
 
-    void parallel_shift_data(const int i_layer, const int i_phase, const int i_island, const int i_frame)
+    void parallel_shift_data(const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
     {
 #if RP_NODE
 
 #if 1	// local vars
 		
-        int     i_state, i_list, i_data, i_shift, i_node;
+        int     i_list, i_data, i_shift, i_node;
 
         int     number_of_shifts, MPI_number_of_shifts, MPI_index, c0, c1, n0, n1, index_in_total_list, loop_offset_in0, loop_offset_in1;
 
@@ -1518,8 +1482,6 @@
         double  *list_of_double = NULL;
 
 #endif
-		
-		i_state = Solver.current_state;
 		
         /* fill local C2Cs.shifts_out and send it to Node-0 */
         {
@@ -1766,7 +1728,7 @@
 #endif	
 	}
 
-	void parallel_monitor_data_fluxes(const int i_layer, const int i_phase, const int i_island, const int i_frame)
+	void parallel_monitor_data_fluxes(const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
 	{
 #if RP_NODE
 		

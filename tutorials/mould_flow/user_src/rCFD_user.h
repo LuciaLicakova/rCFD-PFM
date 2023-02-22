@@ -109,29 +109,33 @@
    
 #if 1
     
-    void rCFD_user_set_Solver_Dict(void)
+    void user_set_Solver_Dict(void)
     {
-        Solver_Dict.global_time_step =                     0.01;
+        Solver_Dict.global_time_step =                     0.01;	// 0.01 or 0.015
         
-        Solver_Dict.time_steps_per_monitoring_interval =   10;
+        Solver_Dict.time_steps_per_monitoring_interval =   15;
         
-        Solver_Dict.number_of_frames =                     100;	// monitor 250, run: 100
+        Solver_Dict.number_of_frames =                     100;		// monitor: 100, run: 100
+				
+		Solver_Dict.local_diff_on = 					   1;
 		
+		Solver_Dict.face_swap_max_loops =				   10;
+
 		Solver_Dict.data_drifting_on =         			   1;
 		
-		Solver_Dict.control_conc_sum_on = 				   0; // since old steel is not explicitly tracked
+		Solver_Dict.control_conc_sum_on = 				   0; 		// since old steel is not explicitly tracked
 		
-		// Solver param's for batch mode
-		
+	
+#if 0	// batch mode
+	
 		Solver_Dict.verbose =							   no_verbose;
 		
 		Solver_Dict.number_of_runs = 					   100;
-		
-		Solver_Dict.balance_correction_on = 			   0;	// just test
-
+#endif
+	
 	}   
     
-    void rCFD_user_set_Phase_Dict(void)
+    void user_set_Phase_Dict(void)
     {
 #if RP_NODE
 
@@ -141,21 +145,23 @@
 #endif    
     }
 
-    void rCFD_user_set_Tracer_Dict(void)
+    void user_set_Tracer_Dict(void)
     {
 #if RP_NODE     
         Tracer_Dict.format = guide_by_value_format;
+		
+		Tracer_Dict.conservative_cross_partition_shifts_on = 1;		
 #endif
     }
 
-    void rCFD_user_set_Rec_Dict(void)
+    void user_set_Rec_Dict(void)
     {
         Rec_Dict.format = off_diagonal_band_format;
 
         Rec_Dict.off_diagonal_band_width = 20;  
     }
     
-    void rCFD_user_set_Data_Dict(void)
+    void user_set_Data_Dict(void)
     {
 #if RP_NODE
         int i_phase, i_data;
@@ -210,7 +216,7 @@
     
 #if 1
    
-    void rCFD_user_pre_proc(void)
+    void user_pre_proc(void)
     {
 #if RP_NODE
 
@@ -245,7 +251,7 @@
 #endif
     }
        
-    void rCFD_user_init_Data(const short i_layer)
+    void user_init_Data(const short i_layer)
     {
 #if RP_NODE
 
@@ -279,7 +285,7 @@
 			
         }
         
-        Message0("\n\n...rCFD_user_init_Data\n");               
+        Message0("\n\n...user_init_Data\n");               
 #endif
     }
 
@@ -290,18 +296,20 @@
 
 #if 1
 
-    void rCFD_user_access_data_after_swap(const short i_phase, const short i_layer)
+    void user_access_data_after_swap(const short i_phase)
     {
 #if RP_NODE
 
 #if 1	// local vars
 
-	int		i_cell;
+	int		i_layer, i_cell;
 	
 	double	radius, local_mass, local_inflow_volume, global_inflow_volume, local_inflow_volume_share;
 
 #endif
         
+		i_layer = Solver.current_layer;
+		
 		// account for BC
 		{
 			//inflow
@@ -379,13 +387,13 @@
 		
         if(Solver_Dict.verbose){
             
-            Message0("\n\nrCFD_user_access_data_after_swap");
+            Message0("\n\nuser_access_data_after_swap");
         }
         
 #endif
     }
 
-    void rCFD_user_post()
+    void user_post()
     {
 #if RP_NODE
 
@@ -539,7 +547,7 @@
 				
 				if(!f_out){
 					
-					Message("\nERROR rCFD_user_post: Could not open %s", _monitor_file_name);
+					Message("\nERROR user_post: Could not open %s", _monitor_file_name);
 					
 					return;
 				}
@@ -583,7 +591,7 @@
         
         if(Solver_Dict.verbose){
             
-            Message0("\n\nrCFD_user_post");
+            Message0("\n\nuser_post");
         }
 
 #endif
@@ -595,17 +603,17 @@
     /* register user functions */
     /*************************************************************************************/
 
-    void rCFD_user_register_functions()
+    void user_register_functions()
     {
-        REGISTER_RCFD_UDF( rCFD_user_set_Solver_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Phase_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Tracer_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Rec_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Data_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_pre_proc );
-        REGISTER_RCFD_UDF( rCFD_user_init_Data );       
-        REGISTER_RCFD_UDF( rCFD_user_access_data_after_swap );
-        REGISTER_RCFD_UDF( rCFD_user_post );
+        REGISTER_RCFD_UDF( user_set_Solver_Dict );
+        REGISTER_RCFD_UDF( user_set_Phase_Dict );
+        REGISTER_RCFD_UDF( user_set_Tracer_Dict );
+        REGISTER_RCFD_UDF( user_set_Rec_Dict );
+        REGISTER_RCFD_UDF( user_set_Data_Dict );
+        REGISTER_RCFD_UDF( user_pre_proc );
+        REGISTER_RCFD_UDF( user_init_Data );       
+        REGISTER_RCFD_UDF( user_access_data_after_swap );
+        REGISTER_RCFD_UDF( user_post );
     }
 
 #endif

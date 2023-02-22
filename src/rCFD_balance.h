@@ -1,5 +1,5 @@
-#ifndef RCFD_SWAP
-#define RCFD_SWAP
+#ifndef RCFD_BALANCE
+#define RCFD_BALANCE
 
 #include "rCFD_globals.h"
 #include "rCFD_macros.h"

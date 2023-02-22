@@ -10,33 +10,29 @@
     www.particulate-flow.at
 */
 
-	void post_update_clock(int _clock_type)
+	void post_update_stopwatch(int code_part)
 	{
-		if((_clock_type < 0) || (_clock_type >= _number_of_solver_clocks)){
-			
-			Message("\nWARNING post_update_clock (myid %d): _clock_type %d out of range", myid, _clock_type); 
-			
+		if((code_part < 0) || (code_part >= _number_of_code_stopwatches)){
+
+			Message("\nWARNING post_update_stopwatch (myid %d): code_part %d out of range", myid, code_part); 
+
 			return;
 		}
 		
 		double 		elapsed_time;
-		
-		clock_t		current_time = clock();
-			
-		elapsed_time = (double)(current_time - Solver.clock[_clock_type])/(double)CLOCKS_PER_SEC;	// (s)
-		
-		Solver.CPU_time[_clock_type] += elapsed_time;
 
-		Solver.clock[_clock_type] = clock();
-		
-		Message0("\npost_update_clock: _clock_type %d elapsed_time %e", _clock_type, elapsed_time);
+		elapsed_time = (double)(clock() - Solver.stopwatch[code_part])/(double)CLOCKS_PER_SEC;	// (s)
+	
+		elapsed_time = PRF_GRHIGH1(elapsed_time);
+	
+		Solver.accumulated_time[code_part] += elapsed_time;
 	}
 	
 	void post_init_all(void)
 	{
 #if RP_NODE
 		
-		post_update_clock(_clock_init);
+		post_update_stopwatch(code_init);
 		
 		Message0("\n\n...post_init_all\n");	
 	
@@ -47,7 +43,7 @@
 	{
 #if RP_NODE
 		
-		post_update_clock(_clock_read);
+		post_update_stopwatch(code_read);
 		
 #endif
 	}
@@ -56,7 +52,7 @@
 	{
 #if RP_NODE
 		
-		post_update_clock(_clock_read_shift);
+		post_update_stopwatch(code_read_shift);
 		
 		// Message & transcript
 		if(myid == 0){
@@ -71,14 +67,14 @@
 
 					Solver.total_number_of_C2Cs_read, File_Dict.C2C_filename,
 
-					Solver.CPU_time[_clock_read_shift]);
+					Solver.accumulated_time[code_read_shift]);
 
 				fclose(f_trn);
 			}
 
 			Message0("\n...post_shift_read ->  Read %d C2Cs from %s in %f seconds",
 
-				Solver.total_number_of_C2Cs_read, File_Dict.C2C_filename, Solver.CPU_time[_clock_read_shift]);
+				Solver.total_number_of_C2Cs_read, File_Dict.C2C_filename, Solver.accumulated_time[code_read_shift]);
 		}
 	
 #endif
@@ -88,7 +84,7 @@
 	{
 #if RP_NODE
 
-		post_update_clock(_clock_run);
+		post_update_stopwatch(code_run);
 		
         // Message & transcript
 		if(myid == 0){
@@ -105,24 +101,76 @@
 
                 fprintf(f_trn,"\n\n   ... global real world time %e and global compute time %e ...\n",
 
-                    Solver_Dict.global_time_step * (double)Solver.global_run_counter, Solver.CPU_time[_clock_run]);
+                    Solver_Dict.global_time_step * (double)Solver.global_run_counter, Solver.accumulated_time[code_run]);
 
                 fclose(f_trn);
             }
 
             Message("\n...rCFD_run -> global run counter %d, global time %e and global compute time %e\n",
 
-                Solver.global_run_counter, Solver.global_time, Solver.CPU_time[_clock_run]);
+                Solver.global_run_counter, Solver.global_time, Solver.accumulated_time[code_run]);
         }
 
 #endif
 	}
 
+	void post_run_update_frame(void)
+	{
+#if RP_NODE
+
+#if 1	// local vars
+
+		int 	i_island;
+		
+		FILE	*f_out = NULL;
+
+#endif
+		
+		post_update_stopwatch(code_run_update_frame);
+
+		/* write file */
+		if((Rec_Dict.monitor_rec_frames_on) && (myid == 0)){
+
+			// open file
+			{
+				if(Solver.rec_frames_monitor_file_opened == 0){
+
+					f_out = fopen(File_Dict.Rec_Frames_filename, "w");
+
+					Solver.rec_frames_monitor_file_opened = 1;
+				}
+				else{
+
+					f_out = fopen(File_Dict.Rec_Frames_filename, "a");
+				}
+			}
+
+			if(f_out){
+
+				loop_islands{
+
+					fprintf(f_out, "%d ", Rec.global_frame[i_island]);
+				}
+
+				fprintf(f_out, "\n");
+
+				fclose(f_out);
+			}
+		}
+		
+	    if(Solver_Dict.verbose){
+
+			Message0("\n\npost_run_update_frame: global_run_counter %d", Solver.global_run_counter);
+		}
+
+#endif
+	}	
+	
 	void post_run_shift(const int i_phase)
 	{
 #if RP_NODE
 		
-		post_update_clock(_clock_run_shift);
+		post_update_stopwatch(code_run_shift);
 
 	    if(Solver_Dict.verbose){
 
@@ -135,7 +183,7 @@
 	{
 #if RP_NODE
 		
-		post_update_clock(_clock_run_swap);
+		post_update_stopwatch(code_run_swap);
 		
 	    if(Solver_Dict.verbose){
 
@@ -148,7 +196,7 @@
 	{
 #if RP_NODE
 		
-		post_update_clock(_clock_run_balance);
+		post_update_stopwatch(code_run_balance);
 
 #if 1   // local vars
 
@@ -203,7 +251,7 @@
 	{
 #if RP_NODE
 
-		post_update_clock(_clock_overall);
+		post_update_stopwatch(code_overall);
 
 		/* Transcript and Message */
 		if(myid == 0){
@@ -239,14 +287,15 @@
 					
 					fprintf(f_trn,"\n\nrCFD wall-clock time summary:");
 					fprintf(f_trn,"\n");
-					fprintf(f_trn,"\n    _clock_overall:    %e", Solver.CPU_time[_clock_overall]);
-					fprintf(f_trn,"\n    _clock_init:           %e", Solver.CPU_time[_clock_init]);
-					fprintf(f_trn,"\n    _clock_read:           %e", Solver.CPU_time[_clock_read]);
-					fprintf(f_trn,"\n    _clock_read_shift:         %e", Solver.CPU_time[_clock_read_shift]);					
-					fprintf(f_trn,"\n    _clock_run:            %e", Solver.CPU_time[_clock_run]);
-					fprintf(f_trn,"\n    _clock_run_shift:          %e", Solver.CPU_time[_clock_run_shift]);
-					fprintf(f_trn,"\n    _clock_run_swap:           %e", Solver.CPU_time[_clock_run_shift]);
-					fprintf(f_trn,"\n    _clock_run_balance:        %e", Solver.CPU_time[_clock_run_shift]);
+					fprintf(f_trn,"\n    code_overall:    %e", Solver.accumulated_time[code_overall]);
+					fprintf(f_trn,"\n    code_init:           %e", Solver.accumulated_time[code_init]);
+					fprintf(f_trn,"\n    code_read:           %e", Solver.accumulated_time[code_read]);
+					fprintf(f_trn,"\n    code_read_shift:         %e", Solver.accumulated_time[code_read_shift]);					
+					fprintf(f_trn,"\n    code_run:            %e", Solver.accumulated_time[code_run]);
+					fprintf(f_trn,"\n    code_run_frame:          %e", Solver.accumulated_time[code_run_update_frame]);
+					fprintf(f_trn,"\n    code_run_shift:          %e", Solver.accumulated_time[code_run_shift]);
+					fprintf(f_trn,"\n    code_run_swap:           %e", Solver.accumulated_time[code_run_shift]);
+					fprintf(f_trn,"\n    code_run_balance:        %e", Solver.accumulated_time[code_run_shift]);
 				}	
 
 				fclose(f_trn);

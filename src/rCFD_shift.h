@@ -1,6 +1,8 @@
 #ifndef RCFD_SHIFT
 #define RCFD_SHIFT
 
+#include "rCFD_post.h"
+
 /* (C)  2023
     Stefan Pirker
     Particulate Flow Modelling
@@ -13,19 +15,20 @@
 #if RP_NODE
 
 #if 1	// local vars
-    int     i_state, i_phase, i_frame, i_shift, i_read, i_read_int, i_read_incoming, i_island, i_layer;
 
-    int     C2C_index;
+		int     i_state, i_phase, i_frame, i_shift, i_read, i_read_int, i_read_incoming, i_island, i_layer;
 
-    int     *i_island_int, *i_island_incoming;
+		int     C2C_index;
 
-    int     total_number_of_C2Cs_read = 0;
+		int     *i_island_int, *i_island_incoming;
 
-    tmp_C2C_type    tmp_C2Cs;
+		int     total_number_of_C2Cs_read = 0;
+
+		tmp_C2C_type    tmp_C2Cs;
 
 #endif
 
-		Solver.clock[_clock_read_shift] = clock();
+		Solver.stopwatch[code_read_shift] = clock();
 
 		/* A. Allocate C2C's and local indices */
 		{
@@ -446,18 +449,24 @@
 #endif
 		}
 
-		post_read_shift(void);
+		post_read_shift();
 #endif		
 	}
 
-	void shift_local_data(const int i_layer, const int i_phase, const int i_island, const int i_frame)
-	{
-		int i_state = Solver.current_state;
-		
+	void shift_local_data(const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
+	{		
 #if RP_NODE
 
-		loop_offset0    = C2Cs[_i_C2C].island_offsets[i_layer][i_island];
+#if 1	// local vars
 
+		int 	i_shift, i_data;
+		
+		int		loop_offset0, loop_offset1, c0, c1;
+		
+		double	w0, data0;
+#endif
+
+		loop_offset0    = C2Cs[_i_C2C].island_offsets[i_layer][i_island];
 		loop_offset1    = C2Cs[_i_C2C].island_offsets[i_layer][(i_island + 1)];
 
 		for(i_shift = loop_offset0; i_shift < loop_offset1; i_shift++){
@@ -489,19 +498,21 @@
 	{
 #if RP_NODE
 
-		int i_island, i_layer, i_frame;
+		int i_state, i_layer, i_island, i_frame;
 		
+		i_state = Solver.current_state;
+
 		i_layer = Solver.current_layer;
 	
 		loop_islands{
 
 			i_frame = Rec.global_frame[i_island];
 			
-			shift_local_data(i_layer, i_phase, i_island, i_frame);	                        
+			shift_local_data(i_state, i_layer, i_phase, i_island, i_frame);	                        
 
-			parallel_shift_data(i_layer, i_phase, i_island, i_frame);
+			parallel_shift_data(i_state, i_layer, i_phase, i_island, i_frame);
 			
-			parallel_monitor_data_fluxes(i_layer, i_phase, i_island, i_frame);
+			parallel_monitor_data_fluxes(i_state, i_layer, i_phase, i_island, i_frame);
 		}	
 #endif		
 	}
@@ -511,7 +522,7 @@
 #if RP_NODE
 
 #if 1	// local vars
-		int 	i_layer, i_frame, i_face, i_cell;
+		int 	i_layer, i_frame, i_face, i_data, i_cell;
 		
 		int		number_of_unhit_cells, number_of_fill_loops, c0, c1, c;
 #endif

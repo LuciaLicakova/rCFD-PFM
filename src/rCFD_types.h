@@ -294,26 +294,27 @@
 
     /* B. Global Vars */
 
-	enum{	// solver clocks
+	enum{	// code portions for stopwatches
 	
-		_clock_overall,	
+		code_overall,	
 		
-			_clock_init,
+			code_init,
 			
-			_clock_read,
-				_clock_read_shift,
+			code_read,
+				code_read_shift,
 				
-			_clock_run,
-				_clock_run_shift,
-				_clock_run_swap,
-				_clock_run_balance,
+			code_run,
+				code_run_update_frame,
+				code_run_shift,
+				code_run_swap,
+				code_run_balance,
 				
-		_number_of_solver_clocks
+		_number_of_code_stopwatches
 	};
 
     typedef struct Solver_struct
     {
-        int         current_state;
+        int         current_state, upcoming_state;
 
         int         current_layer;
 
@@ -329,9 +330,9 @@
 
         double      *timestep_width;
 
-        clock_t     *clock;
+        clock_t     *stopwatch;
 		
-		double		*CPU_time;
+		double		*accumulated_time;
 
     }Solver_type;
 
@@ -522,45 +523,45 @@
 
     typedef struct rCFD_UDF_struct
     {
-        void (*_rCFD_user_set_Solver_Dict)(void);
+        void (*_user_set_Solver_Dict)(void);
 
-        void (*_rCFD_user_set_File_Dict)(void);
+        void (*_user_set_File_Dict)(void);
 
-        void (*_rCFD_user_set_Phase_Dict)(void);
+        void (*_user_set_Phase_Dict)(void);
 
-        void (*_rCFD_user_set_Tracer_Dict)(void);
+        void (*_user_set_Tracer_Dict)(void);
 
-        void (*_rCFD_user_set_Norm_Dict)(void);
+        void (*_user_set_Norm_Dict)(void);
 
-        void (*_rCFD_user_set_Rec_Dict)(void);
+        void (*_user_set_Rec_Dict)(void);
 
-        void (*_rCFD_user_set_Data_Dict)(void);
+        void (*_user_set_Data_Dict)(void);
 
-        void (*_rCFD_user_set_Balance_Dict)(void);
+        void (*_user_set_Balance_Dict)(void);
 
-        void (*_rCFD_user_set_Topo_Dict)(void);
+        void (*_user_set_Topo_Dict)(void);
 
-        void (*_rCFD_user_set_Cell_Dict)(const short i_layer);
+        void (*_user_set_Cell_Dict)(const short i_layer);
 
-        void (*_rCFD_user_set_Face_Dict)(const short i_layer);
+        void (*_user_set_Face_Dict)(const short i_layer);
 
-        void (*_rCFD_user_pre_proc)(void);
+        void (*_user_pre_proc)(void);
 
-        void (*_rCFD_user_init_Data)(const short i_layer);
+        void (*_user_init_Data)(const short i_layer);
 
-        short (*_rCFD_user_set_layer)(const short current_layer);
+        short (*_user_set_layer)(const short current_layer);
 
-        void (*_rCFD_user_access_data_before_phase_loop)(const short i_layer);
+        void (*_user_access_data_before_phase_loop)(void);
 
-        void (*_rCFD_user_access_data_before_shift)(const short i_phase, const short i_layer);
+        void (*_user_access_data_before_shift)(const short i_phase);
 
-        void (*_rCFD_user_access_data_after_swap)(const short i_phase, const short i_layer);
+        void (*_user_access_data_after_swap)(const short i_phase);
 
-        void (*_rCFD_user_post)(void);
+        void (*_user_post)(void);
 
-        double (*_rCFD_user_set_random_walk_velocity)(void);
+        double (*_user_set_random_walk_velocity)(void);
 
-        void (*_rCFD_user_set_Norm)(void);
+        void (*_user_set_Norm)(void);
 
     } rCFD_UDF_type;
 

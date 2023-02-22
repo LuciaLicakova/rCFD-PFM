@@ -18,23 +18,24 @@
 
 void init_all_for_prep(void)
 {
-    rCFD_user_register_default_functions();
-    rCFD_user_register_functions();
+    user_register_default_functions();
+	
+    user_register_functions();
 
     /* 1. Create dictionaries and define file names */
     {
-        rCFD_default_File_Dict();
+        default_File_Dict();
 
-        rCFD_UDF._rCFD_user_set_File_Dict();
+        rCFD_UDF._user_set_File_Dict();
     }
 
     /* 2. Solver_Dict & Solver */
     {
-        rCFD_default_Solver_Dict();
+        default_Solver_Dict();
 
         Solver_Dict.mode = preparation_mode;
 
-        rCFD_UDF._rCFD_user_set_Solver_Dict();
+        rCFD_UDF._user_set_Solver_Dict();
 
         /*  TODO this might be changed in future,
             but at the moment we restrict ourselves to use
@@ -59,7 +60,7 @@ void init_all_for_prep(void)
 
         }
 
-        rCFD_default_Solver();
+        default_Solver();
     }
 
     /* 3. Start transcript file */
@@ -87,9 +88,9 @@ void init_all_for_prep(void)
 #if RP_NODE
         Phase_Dict = (Phase_Dict_type*)malloc(Solver_Dict.number_of_phases * sizeof(Phase_Dict_type));
 
-        rCFD_default_Phase_Dict();
+        default_Phase_Dict();
 
-        rCFD_UDF._rCFD_user_set_Phase_Dict();
+        rCFD_UDF._user_set_Phase_Dict();
 #endif
     }
 
@@ -100,63 +101,63 @@ void init_all_for_prep(void)
 
         Tracer_Dict.random_walk_velocity_ratio = (double*)malloc(Solver_Dict.number_of_phases * sizeof(double));
 
-        rCFD_default_Tracer_Dict();
+        default_Tracer_Dict();
 
-        rCFD_UDF._rCFD_user_set_Tracer_Dict();
+        rCFD_UDF._user_set_Tracer_Dict();
 #endif
     }
 
     /* 6. Norm_Dict */
     {
 #if RP_NODE
-        rCFD_default_Norm_Dict();
+        default_Norm_Dict();
 
-        rCFD_UDF._rCFD_user_set_Norm_Dict();
+        rCFD_UDF._user_set_Norm_Dict();
 #endif
     }
 
     /* 7. Rec_Dict */
     {
-        rCFD_default_Rec_Dict();
+        default_Rec_Dict();
 
-        rCFD_UDF._rCFD_user_set_Rec_Dict();
+        rCFD_UDF._user_set_Rec_Dict();
     }
 
     /* 8. Topo_Dict */
     {
-        rCFD_default_Topo_Dict();
+        default_Topo_Dict();
 
-        rCFD_UDF._rCFD_user_set_Topo_Dict();
+        rCFD_UDF._user_set_Topo_Dict();
 
 #if RP_NODE
 
         Topo_Dict.Cell_Dict = (Cell_Dict_type*)malloc(Solver_Dict.number_of_layers * sizeof(Cell_Dict_type));
 
-        rCFD_default_Cell_Dict_L0();
+        default_Cell_Dict_L0();
 
         int i_layer;
 
         loop_layers{
 
-            rCFD_UDF._rCFD_user_set_Cell_Dict(i_layer);
+            rCFD_UDF._user_set_Cell_Dict(i_layer);
         }
 
         Topo_Dict.Face_Dict = (Face_Dict_type*)malloc(Solver_Dict.number_of_layers * sizeof(Face_Dict_type));
 
-        rCFD_default_Face_Dict_L0();
+        default_Face_Dict_L0();
 
         loop_layers{
 
-            rCFD_UDF._rCFD_user_set_Face_Dict(i_layer);
+            rCFD_UDF._user_set_Face_Dict(i_layer);
         }
 #endif
     }
 
     /* 9. Topo */
     {
-        rCFD_default_Topo();
+        default_Topo();
         
-        rCFD_default_Fluent_Topo();
+        default_Fluent_Topo();
         
 #if RP_NODE
         int i_layer;
@@ -169,12 +170,12 @@ void init_all_for_prep(void)
 
         /* 9.1. allocate cells for L0 */
         {
-            rCFD_allocate_layer(i_layer);
+            layer_allocate(i_layer);
         }
 
         /* 9.2. set cell default values for L0 */
         {
-            rCFD_default_Cell_L0();
+            default_Cell_L0();
         }
 
         /* 9.3. allocate faces for L0 */
@@ -190,7 +191,7 @@ void init_all_for_prep(void)
 
         /* 9.4. set face default values for L0 */
         {
-            rCFD_default_Face_L0();
+            default_Face_L0();
         }
 
 #endif
@@ -206,7 +207,7 @@ void init_all_for_prep(void)
 
         Tracer.shifts = (C2C_shift_type**)malloc(Solver_Dict.number_of_phases * sizeof(C2C_shift_type*));
 
-        rCFD_default_Tracer();
+        default_Tracer();
 
 #endif
     }
@@ -233,7 +234,7 @@ void init_all_for_prep(void)
 
         Norms.norm = (double*)malloc(number_of_norms * sizeof(double));
 
-        rCFD_default_Norms();
+        default_Norms();
 
 #endif
     }
@@ -247,7 +248,7 @@ void init_all_for_prep(void)
         while(i_layer < Solver_Dict.number_of_layers)
         {
             
-            init_MPI_topology(i_layer);
+            parallel_init_topology(i_layer);
             
             /* not implemented yet
             
@@ -271,25 +272,26 @@ void init_all_for_prep(void)
 
 void init_all_for_run(void)
 {
-    rCFD_user_register_default_functions();
-    rCFD_user_register_functions();
+    user_register_default_functions();
+	
+    user_register_functions();
 
     /* 1. Create dictionaries and define file names */
     {
-        rCFD_default_File_Dict();
+        default_File_Dict();
 
-        rCFD_UDF._rCFD_user_set_File_Dict();
+        rCFD_UDF._user_set_File_Dict();
     }
 
     /* 2. Solver_Dict & Solver */
     {
-        rCFD_default_Solver_Dict();
+        default_Solver_Dict();
 
         Solver_Dict.mode = run_mode;
 
-        rCFD_UDF._rCFD_user_set_Solver_Dict();
+        rCFD_UDF._user_set_Solver_Dict();
 
-        rCFD_default_Solver();
+        default_Solver();
     }
 
     /* 3. Start transcript file */
@@ -317,17 +319,17 @@ void init_all_for_run(void)
 #if RP_NODE
         Phase_Dict = (Phase_Dict_type*)malloc(Solver_Dict.number_of_phases * sizeof(Phase_Dict_type));
 
-        rCFD_default_Phase_Dict();
+        default_Phase_Dict();
 
-        rCFD_UDF._rCFD_user_set_Phase_Dict();
+        rCFD_UDF._user_set_Phase_Dict();
 #endif
     }
 
     /* 5. Rec_Dict */
     {
-        rCFD_default_Rec_Dict();
+        default_Rec_Dict();
 
-        rCFD_UDF._rCFD_user_set_Rec_Dict();
+        rCFD_UDF._user_set_Rec_Dict();
     }
 
     /* 6. Data_Dict */
@@ -342,9 +344,9 @@ void init_all_for_run(void)
             Data_Dict[i_phase] = (Data_Dict_type*)malloc(Phase_Dict[i_phase].number_of_data * sizeof(Data_Dict_type));
         }
 
-        rCFD_default_Data_Dict();
+        default_Data_Dict();
 
-        rCFD_UDF._rCFD_user_set_Data_Dict();
+        rCFD_UDF._user_set_Data_Dict();
 
         /* adapt Phase_Dict because of user Data_Dict input */
         loop_phases{
@@ -385,38 +387,38 @@ void init_all_for_run(void)
             Balance_Dict[i_phase] = (Balance_Dict_type*)malloc(Phase_Dict[i_phase].number_of_data * sizeof(Balance_Dict_type));
         }
 
-        rCFD_default_Balance_Dict();
+        default_Balance_Dict();
 
-        rCFD_UDF._rCFD_user_set_Balance_Dict();
+        rCFD_UDF._user_set_Balance_Dict();
 #endif
     }
 
     /* 8. Topo_Dict */
     {
-        rCFD_default_Topo_Dict();
+        default_Topo_Dict();
 
-        rCFD_UDF._rCFD_user_set_Topo_Dict();
+        rCFD_UDF._user_set_Topo_Dict();
 
 #if RP_NODE
 
         Topo_Dict.Cell_Dict = (Cell_Dict_type*)malloc(Solver_Dict.number_of_layers * sizeof(Cell_Dict_type));
 
-        rCFD_default_Cell_Dict_L0();
+        default_Cell_Dict_L0();
 
         int i_layer;
 
         loop_layers{
 
-            rCFD_UDF._rCFD_user_set_Cell_Dict(i_layer);
+            rCFD_UDF._user_set_Cell_Dict(i_layer);
         }
 
         Topo_Dict.Face_Dict = (Face_Dict_type*)malloc(Solver_Dict.number_of_layers * sizeof(Face_Dict_type));
 
-        rCFD_default_Face_Dict_L0();
+        default_Face_Dict_L0();
 
         loop_layers{
 
-            rCFD_UDF._rCFD_user_set_Face_Dict(i_layer);
+            rCFD_UDF._user_set_Face_Dict(i_layer);
         }
 
         i_layer = 0;    
@@ -426,9 +428,9 @@ void init_all_for_run(void)
 
     /* 9. Topo */
     {
-        rCFD_default_Topo();
+        default_Topo();
         
-        rCFD_default_Fluent_Topo();
+        default_Fluent_Topo();
 
 #if RP_NODE
         int i_layer;
@@ -441,12 +443,12 @@ void init_all_for_run(void)
 
         /* 9.1. allocate cells for L0 */
         {
-            rCFD_allocate_layer(i_layer);
+            layer_allocate(i_layer);
         }
 
         /* 9.2. set cell default values for L0 */
         {
-            rCFD_default_Cell_L0();
+            default_Cell_L0();
         }
 
         /* 9.3. allocate faces for L0 */
@@ -481,7 +483,7 @@ void init_all_for_run(void)
 
         /* 9.4. set face default values for L0 */
         {
-            rCFD_default_Face_L0();
+            default_Face_L0();
         }
 
         /* 9.5. set pointers of upper grid layers to NULL */
@@ -545,7 +547,7 @@ void init_all_for_run(void)
         Rec.jumps = malloc_i_4d(Solver_Dict.number_of_states, Solver_Dict.number_of_states,
                                 Solver_Dict.number_of_islands, Solver_Dict.number_of_frames);
 
-        rCFD_default_Rec();
+        default_Rec();
     }
 
     /* 11. Balance (first initialization) */
@@ -607,7 +609,7 @@ void init_all_for_run(void)
 
         i_layer = 0;    /* user initialization just for base layer of grid, might be changed to loop_layers in future */
 
-        rCFD_UDF._rCFD_user_init_Data(i_layer);
+        rCFD_UDF._user_init_Data(i_layer);
 
         i_frame = 0;
 
@@ -659,7 +661,7 @@ void init_all_for_run(void)
             }
         }
 
-        rCFD_UDF._rCFD_user_post();    /* post-process initialization */
+        rCFD_UDF._user_post();    /* post-process initialization */
 #endif
     }
 
@@ -886,7 +888,7 @@ void init_all_for_run(void)
 
             /* 14.3 allocate and initialize upper layer grid vars */
             {
-                rCFD_allocate_layer(upper_layer);
+                layer_allocate(upper_layer);
 
                 /* initialize multi-layer vars */
                 loop_cells_of_upper_layer{
@@ -1620,37 +1622,37 @@ void init_all_for_run(void)
         if(0==1){
             i_layer = 0;
 
-            rCFD_map_parent(i_layer);
+            layer_map_parent(i_layer);
             /* layer-1 should have number of layer-0 children in data[0] */
 
             i_layer = 1;
 
-            rCFD_map_parent(i_layer);
+            layer_map_parent(i_layer);
             /* layer-2 should have number of their layer-0 children in data[0] */
 #if 0
             i_layer = 2;
 
-            rCFD_map_parent(i_layer);
+            layer_map_parent(i_layer);
             /* layer-3 cells should have their layer-2 siblings */
 
             i_layer = 3;
 
-            rCFD_map_children(i_layer);
+            layer_map_children(i_layer);
             /* layer-1 cells should have their layer-2 siblings */
 #endif
             i_layer = 2;
 
-            rCFD_map_children(i_layer);
+            layer_map_children(i_layer);
             /* layer-0 cells should have their layer-2 siblings */
 
             i_layer = 1;
 
-            rCFD_map_children(i_layer);
+            layer_map_children(i_layer);
             /* layer-0 cells should have their layer-2 siblings */
 
             i_layer = 0;
 
-            rCFD_UDF._rCFD_user_post();
+            rCFD_UDF._user_post();
             /* data[0] should visualize clusters */
         }
 #endif
@@ -1665,7 +1667,7 @@ void init_all_for_run(void)
         while(i_layer < Solver_Dict.number_of_layers)
         {
             
-            init_MPI_topology(i_layer);
+            parallel_init_topology(i_layer);
             
             /* not implemented yet
             

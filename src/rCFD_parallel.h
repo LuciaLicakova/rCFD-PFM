@@ -413,7 +413,7 @@
         // only implemented for base layer !
         if(i_layer > 0){
 
-            _MPI_Cell.number_of_ext_cells = 0;
+            _MPI_Cell.total_number_of_ext_cells = 0;
 
             _MPI_Cell.number_of_ext_cells_per_node = NULL;
 

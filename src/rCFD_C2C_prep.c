@@ -201,7 +201,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 
     Solver_Dict.analyse_CFD_count++;
 
-    rCFD_UDF._rCFD_user_pre_proc();
+    rCFD_UDF._user_pre_proc();
 
 #endif
 }
@@ -1575,7 +1575,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
             }
             else{
 
-                rCFD_UDF._rCFD_user_set_Norm();
+                rCFD_UDF._user_set_Norm();
             }
         }
 
@@ -2183,7 +2183,7 @@ DEFINE_ON_DEMAND(rCFD_free_all)
     free_all();
 
 #if RP_NODE
-    free_all_parallel();
+    parallel_free_all();
 #endif
 
     /* Transcript and Message */

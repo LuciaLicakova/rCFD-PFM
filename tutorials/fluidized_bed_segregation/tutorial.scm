@@ -371,16 +371,22 @@
         yes
         rCFD_C2C_run.c
         \"\"
-        rCFD_user.h
-        rCFD_types.h
-        rCFD_globals.h
-        rCFD_parallel.h
+        rCFD_balance.h
         rCFD_defaults.h
-        rCFD_macros.h
+        rCFD_free.h
+        rCFD_globals.h
         rCFD_init.h
         rCFD_layer.h
+        rCFD_macros.h
         rCFD_memory.h
-        rCFD_free.h
+        rCFD_parallel.h
+        rCFD_post.h
+        rCFD_run.h
+        rCFD_shift.h
+        rCFD_swap.h
+        rCFD_topo.h
+        rCFD_types.h
+        rCFD_user.h
         rCFD_user_defaults.h
         \"\" ")
 )

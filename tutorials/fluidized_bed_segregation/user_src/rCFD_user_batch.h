@@ -57,7 +57,7 @@
 
 #if 1
 
-    void rCFD_user_set_Solver_Dict(void)
+    void user_set_Solver_Dict(void)
     {
         Solver_Dict.verbose =                              high_verbose;
 
@@ -90,7 +90,7 @@
         Solver_Dict.balance_correction_on =                1;
     }
 
-    void rCFD_user_set_Phase_Dict(void)
+    void user_set_Phase_Dict(void)
     {
 #if RP_NODE
         int i_phase;
@@ -124,7 +124,7 @@
 #endif
     }
 
-    void rCFD_user_set_Tracer_Dict(void)
+    void user_set_Tracer_Dict(void)
     {
 #if RP_NODE
 
@@ -132,12 +132,12 @@
 #endif
     }
 
-    void rCFD_user_set_Rec_Dict(void)
+    void user_set_Rec_Dict(void)
     {
         Rec_Dict.format = replay_format;
     }
 
-    void rCFD_user_set_Data_Dict(void)
+    void user_set_Data_Dict(void)
     {
 #if RP_NODE
         int i_phase, i_data;
@@ -192,7 +192,7 @@
 
 #if 1
 
-    void rCFD_user_pre_proc(void)
+    void user_pre_proc(void)
     {
 #if RP_NODE
         Domain  *d=Get_Domain(1);
@@ -219,7 +219,7 @@
 #endif
     }
 
-    void rCFD_user_init_Data(const short i_layer)
+    void user_init_Data(const short i_layer)
     {
 #if RP_NODE
 
@@ -244,7 +244,7 @@
             }
         }
 
-        Message0("\n\n...rCFD_user_init_Data\n");
+        Message0("\n\n...user_init_Data\n");
 #endif
     }
 
@@ -255,7 +255,7 @@
 
 #if 1
 
-    void rCFD_user_access_data_before_shift(const short i_phase, const short i_layer)
+    void user_access_data_before_shift(const short i_phase, const short i_layer)
     {
 #if RP_NODE
 
@@ -266,7 +266,7 @@
 #endif
     }
 
-    void rCFD_user_post()
+    void user_post()
     {
 #if RP_NODE
 
@@ -445,17 +445,17 @@
     /* register user functions */
     /*************************************************************************************/
 
-    void rCFD_user_register_functions()
+    void user_register_functions()
     {
-        REGISTER_RCFD_UDF( rCFD_user_set_Solver_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Phase_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Tracer_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Rec_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Data_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_pre_proc );
-        REGISTER_RCFD_UDF( rCFD_user_init_Data );
-        REGISTER_RCFD_UDF( rCFD_user_access_data_before_shift );
-        REGISTER_RCFD_UDF( rCFD_user_post );
+        REGISTER_RCFD_UDF( user_set_Solver_Dict );
+        REGISTER_RCFD_UDF( user_set_Phase_Dict );
+        REGISTER_RCFD_UDF( user_set_Tracer_Dict );
+        REGISTER_RCFD_UDF( user_set_Rec_Dict );
+        REGISTER_RCFD_UDF( user_set_Data_Dict );
+        REGISTER_RCFD_UDF( user_pre_proc );
+        REGISTER_RCFD_UDF( user_init_Data );
+        REGISTER_RCFD_UDF( user_access_data_before_shift );
+        REGISTER_RCFD_UDF( user_post );
     }
 
 #endif

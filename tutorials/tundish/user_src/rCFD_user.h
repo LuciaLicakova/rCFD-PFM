@@ -453,7 +453,7 @@
 
         if(Solver.current_layer > 0){
 
-            rCFD_map_from_to_layer(Solver.current_layer, i_layer);
+            layer_map_from_to(Solver.current_layer, i_layer);
         }
 
         /* this loop only works for i_layer == 0 */

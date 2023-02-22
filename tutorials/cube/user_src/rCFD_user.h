@@ -297,7 +297,7 @@
 
         if(Solver.current_layer > 0){
 
-            rCFD_map_from_to_layer(Solver.current_layer, i_layer);
+            layer_map_from_to(Solver.current_layer, i_layer);
         }
 
         thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_cell, t){

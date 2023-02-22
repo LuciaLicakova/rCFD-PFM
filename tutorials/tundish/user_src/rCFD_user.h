@@ -284,7 +284,7 @@
 
 #if 1
 
-    void user_access_data_before_shift(const short i_phase, const short i_layer)
+    void user_access_data_before_shift(const short i_phase)
     {
 #if RP_NODE
         int     i_cell, i_data, i_dim;
@@ -294,6 +294,8 @@
         double  mean_value_in[Phase_Dict[i_phase].number_of_data], V_in, V_in_global;
 
         double  mean_value_out[Phase_Dict[i_phase].number_of_data], V_out, V_out_global;
+
+        int i_layer = Solver.current_layer;
 
         V_in = 0.0; V_out = 0.0;
 

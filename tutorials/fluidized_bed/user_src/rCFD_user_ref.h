@@ -316,7 +316,7 @@
 
 #if 1
 
-    void user_access_data_before_shift(const short i_phase, const short i_layer)
+    void user_access_data_before_shift(const short i_phase)
     {
 #if RP_NODE
 
@@ -329,6 +329,8 @@
             double  volume_in, volume_in_global, volume_in2, volume_in2_global, volume_out, volume_out_global;
 
             double  primary_inflow, secondary_inflow;
+
+            int i_layer = Solver.current_layer;
 
             mean_value[c_gas_A] = 0.0; mean_value[c_gas_B] = 0.0;
 
@@ -396,7 +398,7 @@
 
         if(Solver_Dict.verbose){
 
-            Message0("\n\nUser before Shift: i_phase %d, i_layer %d", i_phase, i_layer);
+            Message0("\n\nUser before Shift: i_phase %d, i_layer %d", i_phase, Solver.current_layer);
         }
 #endif
     }

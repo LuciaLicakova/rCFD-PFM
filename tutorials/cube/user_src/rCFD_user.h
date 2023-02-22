@@ -211,7 +211,7 @@
         return 1;
     }
 
-    void user_access_data_before_shift(const short i_phase, const short i_layer)
+    void user_access_data_before_shift(const short i_phase)
     {
 #if RP_NODE
         int     i_cell, i_data, i_dim;
@@ -219,6 +219,8 @@
         double  x[3];
 
         double  radius_in, tracer_gas_flowrate, V_in, V_in_global;
+
+        int i_layer = Solver.current_layer;
 
         V_in = 0.0;
 

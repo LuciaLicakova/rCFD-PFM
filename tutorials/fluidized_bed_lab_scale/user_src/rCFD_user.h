@@ -325,7 +325,7 @@
 
 #if 1
 
-    void user_access_data_before_shift(const short i_phase, const short i_layer)
+    void user_access_data_before_shift(const short i_phase)
     {
 #if RP_NODE
 
@@ -341,6 +341,7 @@
 
             double  primary_inflow, secondary_inflow;
 
+            int i_layer = Solver.current_layer;
 #endif
 
             // initializations
@@ -432,7 +433,7 @@
 
         if(Solver_Dict.verbose){
 
-            Message0("\n\nUser before Shift: i_phase %d, i_layer %d", i_phase, i_layer);
+            Message0("\n\nUser before Shift: i_phase %d, i_layer %d", i_phase, Solver.current_layer);
         }
 #endif
     }

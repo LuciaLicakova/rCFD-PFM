@@ -40,7 +40,7 @@
         Solver_Dict.verbose =          Global_Verbose;
 
         Solver_Dict.profiling_on =         1;
-		
+        
         Solver_Dict.mode = run_mode;
 
         Solver_Dict.number_of_frames =     1;
@@ -453,7 +453,7 @@
         Solver.current_state = 0;
 
         Solver.upcoming_state = 0;
-	
+    
         Solver.current_layer = 0;
 
         Solver.global_run_counter = 0;
@@ -472,20 +472,20 @@
         Solver.balance_file_opened = 0;
 
         Solver.rec_frames_monitor_file_opened = 0;
-		
-		Solver.stopwatch = (clock_t*)malloc(_number_of_code_stopwatches * sizeof(clock_t));
-		
-		Solver.accumulated_time = (double*)malloc(_number_of_code_stopwatches * sizeof(double));
-		
-		int i_stopwatch;
-		
-		for(i_stopwatch = 0; i_stopwatch < _number_of_code_stopwatches; i_stopwatch++){
-			
-			Solver.stopwatch[i_stopwatch] = clock();
-			
-			Solver.accumulated_time[i_stopwatch] = 0.0;
-		}
-		
+        
+        Solver.stopwatch = (clock_t*)malloc(_number_of_code_stopwatches * sizeof(clock_t));
+        
+        Solver.accumulated_time = (double*)malloc(_number_of_code_stopwatches * sizeof(double));
+        
+        int i_stopwatch;
+        
+        for(i_stopwatch = 0; i_stopwatch < _number_of_code_stopwatches; i_stopwatch++){
+            
+            Solver.stopwatch[i_stopwatch] = clock();
+            
+            Solver.accumulated_time[i_stopwatch] = 0.0;
+        }
+        
     }
 
     void default_Topo(void)
@@ -532,7 +532,7 @@
                 
             }}
             
-            Fluent_Topo.global_cell_thread_id = (int*)malloc(max_fluent_cell_threads_id * sizeof(int));
+            Fluent_Topo.global_cell_thread_id = (int*)malloc((max_fluent_cell_threads_id + 1) * sizeof(int));
             
             i_thread = 0;
             

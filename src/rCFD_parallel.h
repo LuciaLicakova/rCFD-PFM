@@ -92,14 +92,16 @@
         
 #if 1   // local vars
 
-        int i_cell, i_fluent_cell, i_thread;
+        int     i_cell, i_fluent_cell, i_thread;
 
         Domain  *d = Get_Domain(1);
         
         Thread  *t;
 #endif
-
-        i_layer = 0;    // only implemented for base layer !
+        if(i_layer > 0){    // only implemented for base layer
+            
+            return;
+        }
 
         thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
             
@@ -397,7 +399,7 @@
     {
         
 #if 1   // local vars
-        int         i_node, i_cell, /*i_face,*/ i_list, i_host;
+        int         i_node, i_cell, i_list, i_host;
         
         int         size;
         
@@ -407,9 +409,29 @@
         
         double      *list_of_double = NULL;
 #endif
+        
+        // only implemented for base layer !
+        if(i_layer > 0){
 
-        i_layer = 0;    // only implemented for base layer !
+            _MPI_Cell.number_of_ext_cells = 0;
 
+            _MPI_Cell.number_of_ext_cells_per_node = NULL;
+
+            _MPI_Cell.number_of_host_cells_per_node = NULL;
+
+            _MPI_Cell.host_of_cell = NULL;
+
+            _MPI_Cell.host_of_ext_cells = NULL;
+
+            _MPI_Cell.hosting_cell_index = NULL;
+
+            _MPI_Cell.host2ext_index = NULL;
+
+            _MPI_Cell.data = NULL;
+
+            return;
+        }               
+        
         /* P.1  allocate MPI_topo and _MPI_Cell  */
         {
             
@@ -1471,8 +1493,8 @@
     {
 #if RP_NODE
 
-#if 1	// local vars
-		
+#if 1   // local vars
+        
         int     i_list, i_data, i_shift, i_node;
 
         int     number_of_shifts, MPI_number_of_shifts, MPI_index, c0, c1, n0, n1, index_in_total_list, loop_offset_in0, loop_offset_in1;
@@ -1482,7 +1504,7 @@
         double  *list_of_double = NULL;
 
 #endif
-		
+        
         /* fill local C2Cs.shifts_out and send it to Node-0 */
         {
             if (myid > 0){
@@ -1725,25 +1747,25 @@
             }
         }
     
-#endif	
-	}
+#endif  
+    }
 
-	void parallel_monitor_data_fluxes(const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
-	{
+    void parallel_monitor_data_fluxes(const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
+    {
 #if RP_NODE
-		
-		int		i_data;
-		
-		loop_data{
-			
-			if(Balance_Dict[_i_balance].type == per_node_balancing){
-				
-				Message0("\n\nWARNING parallel_monitor_data_fluxes: Not implemented yet");
-			}
-		}		
+        
+        int     i_data;
+        
+        loop_data{
+            
+            if(Balance_Dict[_i_balance].type == per_node_balancing){
+                
+                Message0("\n\nWARNING parallel_monitor_data_fluxes: Not implemented yet");
+            }
+        }       
 #endif
-	}
-	
+    }
+    
 #endif
 
 #if 1 /* free */
@@ -1810,7 +1832,7 @@
             free(MPI_Topo.MPI_Face);
         }*/
 #endif   
-	}
+    }
 
 
 #endif

@@ -1,4 +1,5 @@
 #include <udf.h>
+#include <sys/stat.h>
 
 /* (C)  2022 
     Stefan Pirker
@@ -80,7 +81,12 @@ DEFINE_EXECUTE_AT_END(CFD_write_ip_at_end)
         /* node-0 tries to open ip file */
         {
             if(myid == 0){
+
+                // create output directory
+                mkdir("./data",0777);
                 
+                mkdir("./data/ip",0777);
+            
                 sprintf(ip_filename, "./data/ip/%05d.ip", ip_file_counter);
                 
                 f_ip = fopen(ip_filename, "w");

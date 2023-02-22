@@ -22,8 +22,8 @@
         short   version_year, version_month;
 
         short   verbose;
-		
-		short	profiling_on;
+        
+        short   profiling_on;
 
         char    run_transcript_filename[80];
 
@@ -170,8 +170,8 @@
         short   C2C_format;
 
         short   avoid_information_lock_cells_on;
-		
-		short	conservative_cross_partition_shifts_on;
+        
+        short   conservative_cross_partition_shifts_on;
 
     } Tracer_Dict_type;
 
@@ -294,23 +294,23 @@
 
     /* B. Global Vars */
 
-	enum{	// code portions for stopwatches
-	
-		code_overall,	
-		
-			code_init,
-			
-			code_read,
-				code_read_shift,
-				
-			code_run,
-				code_run_update_frame,
-				code_run_shift,
-				code_run_swap,
-				code_run_balance,
-				
-		_number_of_code_stopwatches
-	};
+    enum{   // code portions for stopwatches
+    
+        code_overall,   
+        
+            code_init,
+            
+            code_read,
+                code_read_shift,
+                
+            code_run,
+                code_run_update_frame,
+                code_run_shift,
+                code_run_swap,
+                code_run_balance,
+                
+        _number_of_code_stopwatches
+    };
 
     typedef struct Solver_struct
     {
@@ -323,16 +323,16 @@
         short       balance_file_opened;
 
         short       rec_frames_monitor_file_opened;
-		
-		int			total_number_of_C2Cs_read;
+        
+        int         total_number_of_C2Cs_read;
 
         double      global_time;
 
         double      *timestep_width;
 
         clock_t     *stopwatch;
-		
-		double		*accumulated_time;
+        
+        double      *accumulated_time;
 
     }Solver_type;
 

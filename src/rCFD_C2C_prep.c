@@ -1657,7 +1657,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                 fprintf(f_out,"%d \n", _Cell_Dict.number_of_cells);
 
                 // transfer fluent vof to temporal rCFD_vof field
-                {
+                if(Solver_Dict.number_of_phases > 1){{
                     
                     _C_vof_tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
                     

@@ -10,600 +10,600 @@
     www.particulate-flow.at
 */
 
-	void shift_read(void)
-	{
+    void shift_read(void)
+    {
 #if RP_NODE
 
-#if 1	// local vars
+#if 1   // local vars
 
-		int     i_state, i_phase, i_frame, i_shift, i_read, i_read_int, i_read_incoming, i_island, i_layer;
+        int     i_state, i_phase, i_frame, i_shift, i_read, i_read_int, i_read_incoming, i_island, i_layer;
 
-		int     C2C_index;
+        int     C2C_index;
 
-		int     *i_island_int, *i_island_incoming;
+        int     *i_island_int, *i_island_incoming;
 
-		int     total_number_of_C2Cs_read = 0;
+        int     total_number_of_C2Cs_read = 0;
 
-		tmp_C2C_type    tmp_C2Cs;
+        tmp_C2C_type    tmp_C2Cs;
 
 #endif
 
-		Solver.stopwatch[code_read_shift] = clock();
+        Solver.stopwatch[code_read_shift] = clock();
 
-		/* A. Allocate C2C's and local indices */
-		{
+        /* A. Allocate C2C's and local indices */
+        {
 #if RP_NODE
 
-			/* global C2Cs [state, phase, frame] */
-			{
-				C2Cs = (C2C_type***)malloc(Solver_Dict.number_of_states * sizeof(C2C_type**));
+            /* global C2Cs [state, phase, frame] */
+            {
+                C2Cs = (C2C_type***)malloc(Solver_Dict.number_of_states * sizeof(C2C_type**));
 
-				loop_states{
+                loop_states{
 
-					C2Cs[i_state] = (C2C_type**)malloc(Solver_Dict.number_of_phases * sizeof(C2C_type*));
+                    C2Cs[i_state] = (C2C_type**)malloc(Solver_Dict.number_of_phases * sizeof(C2C_type*));
 
-					loop_phases{
+                    loop_phases{
 
-						C2Cs[i_state][i_phase] = (C2C_type*)malloc(Solver_Dict.number_of_frames * sizeof(C2C_type));
+                        C2Cs[i_state][i_phase] = (C2C_type*)malloc(Solver_Dict.number_of_frames * sizeof(C2C_type));
 
-						loop_frames{
+                        loop_frames{
 
-							/* init C2Cs structs */
-							C2Cs[_i_C2C].format = c0_n0_c1_n1_w0;
+                            /* init C2Cs structs */
+                            C2Cs[_i_C2C].format = c0_n0_c1_n1_w0;
 
-							C2Cs[_i_C2C].number_of_shifts =        (int*)malloc(Solver_Dict.number_of_layers * sizeof(int));
-							C2Cs[_i_C2C].number_of_shifts_in =     (int*)malloc(Solver_Dict.number_of_layers * sizeof(int));
-							C2Cs[_i_C2C].number_of_shifts_out =    (int*)malloc(Solver_Dict.number_of_layers * sizeof(int));
+                            C2Cs[_i_C2C].number_of_shifts =        (int*)malloc(Solver_Dict.number_of_layers * sizeof(int));
+                            C2Cs[_i_C2C].number_of_shifts_in =     (int*)malloc(Solver_Dict.number_of_layers * sizeof(int));
+                            C2Cs[_i_C2C].number_of_shifts_out =    (int*)malloc(Solver_Dict.number_of_layers * sizeof(int));
 
-							loop_layers{
+                            loop_layers{
 
-								C2Cs[_i_C2C].number_of_shifts[i_layer] =        0;
-								C2Cs[_i_C2C].number_of_shifts_in[i_layer] =     0;
-								C2Cs[_i_C2C].number_of_shifts_out[i_layer] =    0;
-							}
+                                C2Cs[_i_C2C].number_of_shifts[i_layer] =        0;
+                                C2Cs[_i_C2C].number_of_shifts_in[i_layer] =     0;
+                                C2Cs[_i_C2C].number_of_shifts_out[i_layer] =    0;
+                            }
 
-							C2Cs[_i_C2C].shifts =       (C2C_shift_type**)malloc(Solver_Dict.number_of_layers * sizeof(C2C_shift_type*));
-							C2Cs[_i_C2C].shifts_in =    (C2C_shift_type**)malloc(Solver_Dict.number_of_layers * sizeof(C2C_shift_type*));
-							C2Cs[_i_C2C].shifts_out =   (C2C_shift_type**)malloc(Solver_Dict.number_of_layers * sizeof(C2C_shift_type*));
+                            C2Cs[_i_C2C].shifts =       (C2C_shift_type**)malloc(Solver_Dict.number_of_layers * sizeof(C2C_shift_type*));
+                            C2Cs[_i_C2C].shifts_in =    (C2C_shift_type**)malloc(Solver_Dict.number_of_layers * sizeof(C2C_shift_type*));
+                            C2Cs[_i_C2C].shifts_out =   (C2C_shift_type**)malloc(Solver_Dict.number_of_layers * sizeof(C2C_shift_type*));
 
-							loop_layers{
+                            loop_layers{
 
-								C2Cs[_i_C2C].shifts[i_layer] =      NULL;
-								C2Cs[_i_C2C].shifts_in[i_layer] =   NULL;
-								C2Cs[_i_C2C].shifts_out[i_layer] =  NULL;
-							}
+                                C2Cs[_i_C2C].shifts[i_layer] =      NULL;
+                                C2Cs[_i_C2C].shifts_in[i_layer] =   NULL;
+                                C2Cs[_i_C2C].shifts_out[i_layer] =  NULL;
+                            }
 
-							C2Cs[_i_C2C].island_offsets    = malloc_i_2d(Solver_Dict.number_of_layers, Solver_Dict.number_of_islands+1);
-							C2Cs[_i_C2C].island_offsets_in = malloc_i_2d(Solver_Dict.number_of_layers, Solver_Dict.number_of_islands+1);
+                            C2Cs[_i_C2C].island_offsets    = malloc_i_2d(Solver_Dict.number_of_layers, Solver_Dict.number_of_islands+1);
+                            C2Cs[_i_C2C].island_offsets_in = malloc_i_2d(Solver_Dict.number_of_layers, Solver_Dict.number_of_islands+1);
 
-							memset(C2Cs[_i_C2C].island_offsets[0],    0, Solver_Dict.number_of_layers * (Solver_Dict.number_of_islands+1) * sizeof(int));
-							memset(C2Cs[_i_C2C].island_offsets_in[0], 0, Solver_Dict.number_of_layers * (Solver_Dict.number_of_islands+1) * sizeof(int));
+                            memset(C2Cs[_i_C2C].island_offsets[0],    0, Solver_Dict.number_of_layers * (Solver_Dict.number_of_islands+1) * sizeof(int));
+                            memset(C2Cs[_i_C2C].island_offsets_in[0], 0, Solver_Dict.number_of_layers * (Solver_Dict.number_of_islands+1) * sizeof(int));
 
 
-							/* following vars will be allocated in rCFD_parallel.h */
+                            /* following vars will be allocated in rCFD_parallel.h */
 
-							C2Cs[_i_C2C].number_of_shifts_to_node_zero = NULL;
-							C2Cs[_i_C2C].number_of_shifts_from_node_zero = NULL;
-							C2Cs[_i_C2C].in2out = NULL;
-						}
-					}
-				}
-			}
+                            C2Cs[_i_C2C].number_of_shifts_to_node_zero = NULL;
+                            C2Cs[_i_C2C].number_of_shifts_from_node_zero = NULL;
+                            C2Cs[_i_C2C].in2out = NULL;
+                        }
+                    }
+                }
+            }
 
-			/* local island counters */
-			{
-				i_island_int = (int*)malloc(Solver_Dict.number_of_islands*sizeof(int));
-				i_island_incoming = (int*)malloc(Solver_Dict.number_of_islands*sizeof(int));
-			}
+            /* local island counters */
+            {
+                i_island_int = (int*)malloc(Solver_Dict.number_of_islands*sizeof(int));
+                i_island_incoming = (int*)malloc(Solver_Dict.number_of_islands*sizeof(int));
+            }
 
 #endif
-		}
+        }
 
-		/* B. Read files into tmp_shifts; on the fly analysis of number_of_shifts and island_offsets, write tmp_C2Cs into C2Cs */
-		{
+        /* B. Read files into tmp_shifts; on the fly analysis of number_of_shifts and island_offsets, write tmp_C2Cs into C2Cs */
+        {
 #if RP_NODE
-			char    filename[40];
-			FILE    *fi = NULL;
-			int     i_tmp, c0, node0, c1, node1, my_island_id, i_layer;
-			double  tmp, w0;
+            char    filename[40];
+            FILE    *fi = NULL;
+            int     i_tmp, c0, node0, c1, node1, my_island_id, i_layer;
+            double  tmp, w0;
 
-			i_layer = 0;
+            i_layer = 0;
 
-			loop_states{
+            loop_states{
 
-				loop_phases{
+                loop_phases{
 
-					/* try to open file[state][phase] */
-					{
-						sprintf(filename,"%s_%d_%d_%d", File_Dict.C2C_filename, i_state, i_phase, myid);
+                    /* try to open file[state][phase] */
+                    {
+                        sprintf(filename,"%s_%d_%d_%d", File_Dict.C2C_filename, i_state, i_phase, myid);
 
-						fi = fopen(filename,"r");
-					}
+                        fi = fopen(filename,"r");
+                    }
 
-					/* read C2Cs per [state, phase, frame] */
-					if(fi){
+                    /* read C2Cs per [state, phase, frame] */
+                    if(fi){
 
-						loop_frames{
+                        loop_frames{
 
-							/* B.1. initializations per frame */
-							{
-								i_read = 0; i_read_int = 0; i_read_incoming = 0;
+                            /* B.1. initializations per frame */
+                            {
+                                i_read = 0; i_read_int = 0; i_read_incoming = 0;
 
-								loop_islands{
+                                loop_islands{
 
-									i_island_int[i_island] = 0;
-									i_island_incoming[i_island] = 0;
-								}
-							}
+                                    i_island_int[i_island] = 0;
+                                    i_island_incoming[i_island] = 0;
+                                }
+                            }
 
-							/* B.2. allocate tmp_C2Cs, read tmp_C2Cs, count indices */
-							{
-								fscanf(fi,"%d \n",&tmp_C2Cs.number_of_shifts);
+                            /* B.2. allocate tmp_C2Cs, read tmp_C2Cs, count indices */
+                            {
+                                fscanf(fi,"%d \n",&tmp_C2Cs.number_of_shifts);
 
-								/* in future, we might read this from file */
-								tmp_C2Cs.format = c0_n0_c1_n1_w0;
+                                /* in future, we might read this from file */
+                                tmp_C2Cs.format = c0_n0_c1_n1_w0;
 
-								/* allocate tmp_C2Cs.shifts */
-								{
-									tmp_C2Cs.shifts = (C2C_shift_type*)malloc(tmp_C2Cs.number_of_shifts * sizeof(C2C_shift_type));
+                                /* allocate tmp_C2Cs.shifts */
+                                {
+                                    tmp_C2Cs.shifts = (C2C_shift_type*)malloc(tmp_C2Cs.number_of_shifts * sizeof(C2C_shift_type));
 
-									for(i_shift = 0; i_shift < tmp_C2Cs.number_of_shifts; i_shift++){
+                                    for(i_shift = 0; i_shift < tmp_C2Cs.number_of_shifts; i_shift++){
 
-										tmp_C2Cs.shifts[i_shift].c0 =     -1;
-										tmp_C2Cs.shifts[i_shift].node0 =  -1;
-										tmp_C2Cs.shifts[i_shift].c1 =     -1;
-										tmp_C2Cs.shifts[i_shift].node1 =  -1;
-										tmp_C2Cs.shifts[i_shift].w0 =     0.0;
-									}
+                                        tmp_C2Cs.shifts[i_shift].c0 =     -1;
+                                        tmp_C2Cs.shifts[i_shift].node0 =  -1;
+                                        tmp_C2Cs.shifts[i_shift].c1 =     -1;
+                                        tmp_C2Cs.shifts[i_shift].node1 =  -1;
+                                        tmp_C2Cs.shifts[i_shift].w0 =     0.0;
+                                    }
 
-									tmp_C2Cs.island_offsets =       (int*)malloc((Solver_Dict.number_of_islands+1) * sizeof(int));
-									tmp_C2Cs.island_offsets_in =    (int*)malloc((Solver_Dict.number_of_islands+1) * sizeof(int));
+                                    tmp_C2Cs.island_offsets =       (int*)malloc((Solver_Dict.number_of_islands+1) * sizeof(int));
+                                    tmp_C2Cs.island_offsets_in =    (int*)malloc((Solver_Dict.number_of_islands+1) * sizeof(int));
 
-									loop_islands{
+                                    loop_islands{
 
-										tmp_C2Cs.island_offsets[i_island] =     0;
-										tmp_C2Cs.island_offsets_in[i_island] =  0;
-									}
+                                        tmp_C2Cs.island_offsets[i_island] =     0;
+                                        tmp_C2Cs.island_offsets_in[i_island] =  0;
+                                    }
 
-								}
+                                }
 
-								/* fill tmp_C2Cs and monitor indices */
-								for(i_shift = 0; i_shift < tmp_C2Cs.number_of_shifts; i_shift++){
+                                /* fill tmp_C2Cs and monitor indices */
+                                for(i_shift = 0; i_shift < tmp_C2Cs.number_of_shifts; i_shift++){
 
-									if((i_shift % Solver_Dict.C2C_loading_reduction) == 0){
+                                    if((i_shift % Solver_Dict.C2C_loading_reduction) == 0){
 
-										if(tmp_C2Cs.format == c0_n0_c1_n1_w0){
+                                        if(tmp_C2Cs.format == c0_n0_c1_n1_w0){
 
-											fscanf(fi,"%d %d %d %d %le\n", &c0, &node0, &c1, &node1, &w0);
-										}
+                                            fscanf(fi,"%d %d %d %d %le\n", &c0, &node0, &c1, &node1, &w0);
+                                        }
 
-										tmp_C2Cs.shifts[i_read].c0 = c0;
-										tmp_C2Cs.shifts[i_read].node0 = node0;
-										tmp_C2Cs.shifts[i_read].c1 = c1;
-										tmp_C2Cs.shifts[i_read].node1 = node1;
-										tmp_C2Cs.shifts[i_read].w0 = w0;
+                                        tmp_C2Cs.shifts[i_read].c0 = c0;
+                                        tmp_C2Cs.shifts[i_read].node0 = node0;
+                                        tmp_C2Cs.shifts[i_read].c1 = c1;
+                                        tmp_C2Cs.shifts[i_read].node1 = node1;
+                                        tmp_C2Cs.shifts[i_read].w0 = w0;
 
-										i_read++;
+                                        i_read++;
 
-										my_island_id = _C.island_id[c1];
+                                        my_island_id = _C.island_id[c1];
 
-										if(node0 == node1){
+                                        if(node0 == node1){
 
-											i_read_int++;
-											i_island_int[my_island_id]++;
-										}
-										else{
+                                            i_read_int++;
+                                            i_island_int[my_island_id]++;
+                                        }
+                                        else{
 
-											i_read_incoming++;
-											i_island_incoming[my_island_id]++;
-										}
-									}
-									else{
+                                            i_read_incoming++;
+                                            i_island_incoming[my_island_id]++;
+                                        }
+                                    }
+                                    else{
 
-										if(tmp_C2Cs.format == c0_n0_c1_n1_w0){
+                                        if(tmp_C2Cs.format == c0_n0_c1_n1_w0){
 
-											fscanf(fi,"%d %d %d %d %le\n", &i_tmp, &i_tmp, &i_tmp, &i_tmp, &tmp);
-										}
-									}
-								}
-							}
+                                            fscanf(fi,"%d %d %d %d %le\n", &i_tmp, &i_tmp, &i_tmp, &i_tmp, &tmp);
+                                        }
+                                    }
+                                }
+                            }
 
-							/* B.3 set i_read_outgoing, set island indices */
-							{
-								tmp_C2Cs.island_offsets[0] =        0;
-								tmp_C2Cs.island_offsets_in[0] =     0;
+                            /* B.3 set i_read_outgoing, set island indices */
+                            {
+                                tmp_C2Cs.island_offsets[0] =        0;
+                                tmp_C2Cs.island_offsets_in[0] =     0;
 
-								loop_islands{
+                                loop_islands{
 
-									tmp_C2Cs.island_offsets[(i_island + 1)] =
-										tmp_C2Cs.island_offsets[i_island] + i_island_int[i_island];
+                                    tmp_C2Cs.island_offsets[(i_island + 1)] =
+                                        tmp_C2Cs.island_offsets[i_island] + i_island_int[i_island];
 
-									tmp_C2Cs.island_offsets_in[(i_island + 1)] =
-										tmp_C2Cs.island_offsets_in[i_island] + i_island_incoming[i_island];
-								}
-							}
+                                    tmp_C2Cs.island_offsets_in[(i_island + 1)] =
+                                        tmp_C2Cs.island_offsets_in[i_island] + i_island_incoming[i_island];
+                                }
+                            }
 
-							/* B.4 fill tmp_C2Cs into C2Cs.shifts ... */
-							{
-								/* B.4.1. initializations per frame */
-								{
-									loop_islands{
+                            /* B.4 fill tmp_C2Cs into C2Cs.shifts ... */
+                            {
+                                /* B.4.1. initializations per frame */
+                                {
+                                    loop_islands{
 
-										i_island_int[i_island] = 0;
-										i_island_incoming[i_island] = 0;
-									}
-								}
+                                        i_island_int[i_island] = 0;
+                                        i_island_incoming[i_island] = 0;
+                                    }
+                                }
 
-								/* B.4.2. C2C.numbers, allocate and init C2Cs.shifts/shifts_in */
-								{
-									C2Cs[_i_C2C].number_of_shifts[0] = i_read_int;
+                                /* B.4.2. C2C.numbers, allocate and init C2Cs.shifts/shifts_in */
+                                {
+                                    C2Cs[_i_C2C].number_of_shifts[0] = i_read_int;
 
-									C2Cs[_i_C2C].shifts[0] = (C2C_shift_type*)malloc(i_read_int * sizeof(C2C_shift_type));
+                                    C2Cs[_i_C2C].shifts[0] = (C2C_shift_type*)malloc(i_read_int * sizeof(C2C_shift_type));
 
-									for(i_shift = 0; i_shift < C2Cs[_i_C2C].number_of_shifts[0]; i_shift++){
+                                    for(i_shift = 0; i_shift < C2Cs[_i_C2C].number_of_shifts[0]; i_shift++){
 
-										C2Cs[_i_C2C].shifts[0][i_shift].c0 =        -1;
-										C2Cs[_i_C2C].shifts[0][i_shift].node0 =     -1;
-										C2Cs[_i_C2C].shifts[0][i_shift].c1 =        -1;
-										C2Cs[_i_C2C].shifts[0][i_shift].node1 =     -1;
-										C2Cs[_i_C2C].shifts[0][i_shift].w0 =        0.0;
-									}
+                                        C2Cs[_i_C2C].shifts[0][i_shift].c0 =        -1;
+                                        C2Cs[_i_C2C].shifts[0][i_shift].node0 =     -1;
+                                        C2Cs[_i_C2C].shifts[0][i_shift].c1 =        -1;
+                                        C2Cs[_i_C2C].shifts[0][i_shift].node1 =     -1;
+                                        C2Cs[_i_C2C].shifts[0][i_shift].w0 =        0.0;
+                                    }
 
-									C2Cs[_i_C2C].number_of_shifts_in[0] = i_read_incoming;
+                                    C2Cs[_i_C2C].number_of_shifts_in[0] = i_read_incoming;
 
-									C2Cs[_i_C2C].shifts_in[0] = (C2C_shift_type*)malloc(i_read_incoming * sizeof(C2C_shift_type));
+                                    C2Cs[_i_C2C].shifts_in[0] = (C2C_shift_type*)malloc(i_read_incoming * sizeof(C2C_shift_type));
 
-									for(i_shift = 0; i_shift < C2Cs[_i_C2C].number_of_shifts_in[0]; i_shift++){
+                                    for(i_shift = 0; i_shift < C2Cs[_i_C2C].number_of_shifts_in[0]; i_shift++){
 
-										C2Cs[_i_C2C].shifts_in[0][i_shift].c0 =     -1;
-										C2Cs[_i_C2C].shifts_in[0][i_shift].node0 =  -1;
-										C2Cs[_i_C2C].shifts_in[0][i_shift].c1 =     -1;
-										C2Cs[_i_C2C].shifts_in[0][i_shift].node1 =  -1;
-										C2Cs[_i_C2C].shifts_in[0][i_shift].w0 =     0.0;
-									}
+                                        C2Cs[_i_C2C].shifts_in[0][i_shift].c0 =     -1;
+                                        C2Cs[_i_C2C].shifts_in[0][i_shift].node0 =  -1;
+                                        C2Cs[_i_C2C].shifts_in[0][i_shift].c1 =     -1;
+                                        C2Cs[_i_C2C].shifts_in[0][i_shift].node1 =  -1;
+                                        C2Cs[_i_C2C].shifts_in[0][i_shift].w0 =     0.0;
+                                    }
 
-									total_number_of_C2Cs_read +=
+                                    total_number_of_C2Cs_read +=
 
-										C2Cs[_i_C2C].number_of_shifts[0] + C2Cs[_i_C2C].number_of_shifts_in[0];
-								}
+                                        C2Cs[_i_C2C].number_of_shifts[0] + C2Cs[_i_C2C].number_of_shifts_in[0];
+                                }
 
-								/* B.4.3. fill C2Cs.shifts/shifts_in by tmp_C2Cs*/
-								{
-									for(i_shift = 0; i_shift < tmp_C2Cs.number_of_shifts; i_shift++){
+                                /* B.4.3. fill C2Cs.shifts/shifts_in by tmp_C2Cs*/
+                                {
+                                    for(i_shift = 0; i_shift < tmp_C2Cs.number_of_shifts; i_shift++){
 
-										c1 = tmp_C2Cs.shifts[i_shift].c1;
+                                        c1 = tmp_C2Cs.shifts[i_shift].c1;
 
-										my_island_id = _C.island_id[c1];
+                                        my_island_id = _C.island_id[c1];
 
-										node0 = tmp_C2Cs.shifts[i_shift].node0;
-										node1 = tmp_C2Cs.shifts[i_shift].node1;
+                                        node0 = tmp_C2Cs.shifts[i_shift].node0;
+                                        node1 = tmp_C2Cs.shifts[i_shift].node1;
 
 
-										if(node0 == node1){
+                                        if(node0 == node1){
 
-											C2C_index = tmp_C2Cs.island_offsets[my_island_id] + i_island_int[my_island_id];
+                                            C2C_index = tmp_C2Cs.island_offsets[my_island_id] + i_island_int[my_island_id];
 
-											C2Cs[_i_C2C].shifts[0][C2C_index].c0 =    tmp_C2Cs.shifts[i_shift].c0;
-											C2Cs[_i_C2C].shifts[0][C2C_index].node0 = tmp_C2Cs.shifts[i_shift].node0;
-											C2Cs[_i_C2C].shifts[0][C2C_index].c1 =    tmp_C2Cs.shifts[i_shift].c1;
-											C2Cs[_i_C2C].shifts[0][C2C_index].node1 = tmp_C2Cs.shifts[i_shift].node1;
-											C2Cs[_i_C2C].shifts[0][C2C_index].w0 =    tmp_C2Cs.shifts[i_shift].w0;
+                                            C2Cs[_i_C2C].shifts[0][C2C_index].c0 =    tmp_C2Cs.shifts[i_shift].c0;
+                                            C2Cs[_i_C2C].shifts[0][C2C_index].node0 = tmp_C2Cs.shifts[i_shift].node0;
+                                            C2Cs[_i_C2C].shifts[0][C2C_index].c1 =    tmp_C2Cs.shifts[i_shift].c1;
+                                            C2Cs[_i_C2C].shifts[0][C2C_index].node1 = tmp_C2Cs.shifts[i_shift].node1;
+                                            C2Cs[_i_C2C].shifts[0][C2C_index].w0 =    tmp_C2Cs.shifts[i_shift].w0;
 
-											i_island_int[my_island_id]++;
-										}
-										else{
+                                            i_island_int[my_island_id]++;
+                                        }
+                                        else{
 
-											C2C_index = tmp_C2Cs.island_offsets_in[my_island_id] + i_island_incoming[my_island_id];
+                                            C2C_index = tmp_C2Cs.island_offsets_in[my_island_id] + i_island_incoming[my_island_id];
 
-											C2Cs[_i_C2C].shifts_in[0][C2C_index].c0 =     tmp_C2Cs.shifts[i_shift].c0;
-											C2Cs[_i_C2C].shifts_in[0][C2C_index].node0 =  tmp_C2Cs.shifts[i_shift].node0;
-											C2Cs[_i_C2C].shifts_in[0][C2C_index].c1 =     tmp_C2Cs.shifts[i_shift].c1;
-											C2Cs[_i_C2C].shifts_in[0][C2C_index].node1 =  tmp_C2Cs.shifts[i_shift].node1;
-											C2Cs[_i_C2C].shifts_in[0][C2C_index].w0 =     tmp_C2Cs.shifts[i_shift].w0;
+                                            C2Cs[_i_C2C].shifts_in[0][C2C_index].c0 =     tmp_C2Cs.shifts[i_shift].c0;
+                                            C2Cs[_i_C2C].shifts_in[0][C2C_index].node0 =  tmp_C2Cs.shifts[i_shift].node0;
+                                            C2Cs[_i_C2C].shifts_in[0][C2C_index].c1 =     tmp_C2Cs.shifts[i_shift].c1;
+                                            C2Cs[_i_C2C].shifts_in[0][C2C_index].node1 =  tmp_C2Cs.shifts[i_shift].node1;
+                                            C2Cs[_i_C2C].shifts_in[0][C2C_index].w0 =     tmp_C2Cs.shifts[i_shift].w0;
 
-											i_island_incoming[my_island_id]++;
-										}
-									}
+                                            i_island_incoming[my_island_id]++;
+                                        }
+                                    }
 
-									C2Cs[_i_C2C].island_offsets[0][0] = 0;
-									C2Cs[_i_C2C].island_offsets_in[0][0] = 0;
+                                    C2Cs[_i_C2C].island_offsets[0][0] = 0;
+                                    C2Cs[_i_C2C].island_offsets_in[0][0] = 0;
 
-									loop_islands{
+                                    loop_islands{
 
-										C2Cs[_i_C2C].island_offsets[0][(i_island + 1)] = tmp_C2Cs.island_offsets[(i_island + 1)];
-										C2Cs[_i_C2C].island_offsets_in[0][(i_island + 1)] = tmp_C2Cs.island_offsets_in[(i_island + 1)];
-									}
-								}
-							}
+                                        C2Cs[_i_C2C].island_offsets[0][(i_island + 1)] = tmp_C2Cs.island_offsets[(i_island + 1)];
+                                        C2Cs[_i_C2C].island_offsets_in[0][(i_island + 1)] = tmp_C2Cs.island_offsets_in[(i_island + 1)];
+                                    }
+                                }
+                            }
 
-							/* B.5 free tmp_C2Cs stuff */
-							{
-								free(tmp_C2Cs.shifts);
+                            /* B.5 free tmp_C2Cs stuff */
+                            {
+                                free(tmp_C2Cs.shifts);
 
-								free(tmp_C2Cs.island_offsets);
-								free(tmp_C2Cs.island_offsets_in);
-							}
-						}
+                                free(tmp_C2Cs.island_offsets);
+                                free(tmp_C2Cs.island_offsets_in);
+                            }
+                        }
 
-						fclose(fi);
-					}
-				}
-			}
+                        fclose(fi);
+                    }
+                }
+            }
 
 #endif
-		}
+        }
 
-		/* C. Free locally vars */
-		{
+        /* C. Free locally vars */
+        {
 #if RP_NODE
-			free(i_island_int);
-			free(i_island_incoming);
+            free(i_island_int);
+            free(i_island_incoming);
 #endif
-		}
+        }
 
-		/* D. Set-up C2Cs for upper layers */
-		{
+        /* D. Set-up C2Cs for upper layers */
+        {
 #if RP_NODE
 
-			short   debug_this_code = 0;
+            short   debug_this_code = 0;
 
-			if(Solver_Dict.number_of_layers > 1){
+            if(Solver_Dict.number_of_layers > 1){
 
 #if 1       /* local vars */
 
-				int     i_layer, i_upper_shift;
+                int     i_layer, i_upper_shift;
 
-				int     number_of_shifts, number_of_shifts_in_upper_layer, c0, c1, upper_c0, upper_c1;
+                int     number_of_shifts, number_of_shifts_in_upper_layer, c0, c1, upper_c0, upper_c1;
 
-				double  w0;
+                double  w0;
 #endif
 
-				loop_states{
+                loop_states{
 
-					loop_phases{
+                    loop_phases{
 
-						loop_frames{
+                        loop_frames{
 
-							i_layer = 0;
+                            i_layer = 0;
 
-							while(upper_layer < Solver_Dict.number_of_layers){
+                            while(upper_layer < Solver_Dict.number_of_layers){
 
-								/* D.1 fill shifts of upper_layer */
-								{
-									/* TODO remove doublets */
+                                /* D.1 fill shifts of upper_layer */
+                                {
+                                    /* TODO remove doublets */
 
-									number_of_shifts = C2Cs[_i_C2C].number_of_shifts[i_layer];
+                                    number_of_shifts = C2Cs[_i_C2C].number_of_shifts[i_layer];
 
-									number_of_shifts_in_upper_layer = 0;
+                                    number_of_shifts_in_upper_layer = 0;
 
-									loop_shifts{
+                                    loop_shifts{
 
-										c0 = C2Cs[_i_C2C].shifts[_i_shift].c0;
-										c1 = C2Cs[_i_C2C].shifts[_i_shift].c1;
+                                        c0 = C2Cs[_i_C2C].shifts[_i_shift].c0;
+                                        c1 = C2Cs[_i_C2C].shifts[_i_shift].c1;
 
-										upper_c0 = _C.parent_cell[c0];
-										upper_c1 = _C.parent_cell[c1];
+                                        upper_c0 = _C.parent_cell[c0];
+                                        upper_c1 = _C.parent_cell[c1];
 
-										if(upper_c0 != upper_c1){
+                                        if(upper_c0 != upper_c1){
 
-											number_of_shifts_in_upper_layer++;
-										}
-									}
+                                            number_of_shifts_in_upper_layer++;
+                                        }
+                                    }
 
-									C2Cs[_i_C2C].number_of_shifts[upper_layer] = number_of_shifts_in_upper_layer;
+                                    C2Cs[_i_C2C].number_of_shifts[upper_layer] = number_of_shifts_in_upper_layer;
 
-									/* TODO account for multiple islands */
-									C2Cs[_i_C2C].island_offsets[upper_layer][0] = 0;
-									C2Cs[_i_C2C].island_offsets[upper_layer][1] = number_of_shifts_in_upper_layer;
+                                    /* TODO account for multiple islands */
+                                    C2Cs[_i_C2C].island_offsets[upper_layer][0] = 0;
+                                    C2Cs[_i_C2C].island_offsets[upper_layer][1] = number_of_shifts_in_upper_layer;
 
-									C2Cs[_i_C2C].shifts[upper_layer] = (C2C_shift_type*)malloc(number_of_shifts_in_upper_layer * sizeof(C2C_shift_type));
+                                    C2Cs[_i_C2C].shifts[upper_layer] = (C2C_shift_type*)malloc(number_of_shifts_in_upper_layer * sizeof(C2C_shift_type));
 
-									i_upper_shift = 0;
+                                    i_upper_shift = 0;
 
-									loop_shifts{
+                                    loop_shifts{
 
-										c0 = C2Cs[_i_C2C].shifts[_i_shift].c0;
-										c1 = C2Cs[_i_C2C].shifts[_i_shift].c1;
+                                        c0 = C2Cs[_i_C2C].shifts[_i_shift].c0;
+                                        c1 = C2Cs[_i_C2C].shifts[_i_shift].c1;
 
-										upper_c0 = _C.parent_cell[c0];
-										upper_c1 = _C.parent_cell[c1];
+                                        upper_c0 = _C.parent_cell[c0];
+                                        upper_c1 = _C.parent_cell[c1];
 
-										w0 = C2Cs[_i_C2C].shifts[_i_shift].w0;
+                                        w0 = C2Cs[_i_C2C].shifts[_i_shift].w0;
 
-										if(upper_c0 != upper_c1){
+                                        if(upper_c0 != upper_c1){
 
-											C2Cs[_i_C2C].shifts[upper_layer][i_upper_shift].node0 = myid;
-											C2Cs[_i_C2C].shifts[upper_layer][i_upper_shift].c0 =    upper_c0;
-											C2Cs[_i_C2C].shifts[upper_layer][i_upper_shift].node1 = myid;
-											C2Cs[_i_C2C].shifts[upper_layer][i_upper_shift].c1 =    upper_c1;
-											C2Cs[_i_C2C].shifts[upper_layer][i_upper_shift].w0 =    w0;
+                                            C2Cs[_i_C2C].shifts[upper_layer][i_upper_shift].node0 = myid;
+                                            C2Cs[_i_C2C].shifts[upper_layer][i_upper_shift].c0 =    upper_c0;
+                                            C2Cs[_i_C2C].shifts[upper_layer][i_upper_shift].node1 = myid;
+                                            C2Cs[_i_C2C].shifts[upper_layer][i_upper_shift].c1 =    upper_c1;
+                                            C2Cs[_i_C2C].shifts[upper_layer][i_upper_shift].w0 =    w0;
 
-											i_upper_shift++;
-										}
-									}
+                                            i_upper_shift++;
+                                        }
+                                    }
 
-									if((debug_this_code)&&(i_frame == 0)){
+                                    if((debug_this_code)&&(i_frame == 0)){
 
-										Message("\nD.2 myid %d: i_layer %d, number_of_shifts %d/%d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer);
-									}
-								}
+                                        Message("\nD.2 myid %d: i_layer %d, number_of_shifts %d/%d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer);
+                                    }
+                                }
 
-								i_layer++;
-							}
-						}
-					}
-				}
-			}
+                                i_layer++;
+                            }
+                        }
+                    }
+                }
+            }
 #endif
-		}
+        }
 
-		/* E. set up parallel C2C communication */
-		{
+        /* E. set up parallel C2C communication */
+        {
 #if RP_NODE
-			if(Solver_Dict.number_of_layers > 1){
+            if(Solver_Dict.number_of_layers > 1){
 
-				init_upper_layer_parallel_C2Cs();
-			}
+                init_upper_layer_parallel_C2Cs();
+            }
 
-			init_parallel_C2Cs();
+            init_parallel_C2Cs();
 #endif
-		}
+        }
 
-		post_read_shift();
-#endif		
-	}
+        post_read_shift();
+#endif      
+    }
 
-	void shift_local_data(const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
-	{		
-#if RP_NODE
-
-#if 1	// local vars
-
-		int 	i_shift, i_data;
-		
-		int		loop_offset0, loop_offset1, c0, c1;
-		
-		double	w0, data0;
-#endif
-
-		loop_offset0    = C2Cs[_i_C2C].island_offsets[i_layer][i_island];
-		loop_offset1    = C2Cs[_i_C2C].island_offsets[i_layer][(i_island + 1)];
-
-		for(i_shift = loop_offset0; i_shift < loop_offset1; i_shift++){
-
-			c0 = C2Cs[_i_C2C].shifts[_i_shift].c0;
-			c1 = C2Cs[_i_C2C].shifts[_i_shift].c1;
-			w0 = C2Cs[_i_C2C].shifts[_i_shift].w0;
-
-			if(w0 > 0.0){
-
-				loop_data{
-
-					data0 = _C.data[i_phase][c0][i_data];
-
-					_C.data_shift[i_phase][c1][i_data] =
-
-						(w0 * data0 + _C.weight_after_shift[c1] * _C.data_shift[i_phase][c1][i_data])/
-
-						(w0 +  _C.weight_after_shift[c1]);
-				}
-
-				_C.weight_after_shift[c1] += w0;
-			}
-		}
-#endif		
-	}
-	
-	void shift_data(const int i_phase)
-	{
+    void shift_local_data(const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
+    {       
 #if RP_NODE
 
-		int i_state, i_layer, i_island, i_frame;
-		
-		i_state = Solver.current_state;
+#if 1   // local vars
 
-		i_layer = Solver.current_layer;
-	
-		loop_islands{
-
-			i_frame = Rec.global_frame[i_island];
-			
-			shift_local_data(i_state, i_layer, i_phase, i_island, i_frame);	                        
-
-			parallel_shift_data(i_state, i_layer, i_phase, i_island, i_frame);
-			
-			parallel_monitor_data_fluxes(i_state, i_layer, i_phase, i_island, i_frame);
-		}	
-#endif		
-	}
-
-	void shift_fill(const int i_phase)
-	{
-#if RP_NODE
-
-#if 1	// local vars
-		int 	i_layer, i_frame, i_face, i_data, i_cell;
-		
-		int		number_of_unhit_cells, number_of_fill_loops, c0, c1, c;
+        int     i_shift, i_data;
+        
+        int     loop_offset0, loop_offset1, c0, c1;
+        
+        double  w0, data0;
 #endif
 
-		i_layer = Solver.current_layer;
+        loop_offset0    = C2Cs[_i_C2C].island_offsets[i_layer][i_island];
+        loop_offset1    = C2Cs[_i_C2C].island_offsets[i_layer][(i_island + 1)];
 
-		number_of_unhit_cells = 1;
+        for(i_shift = loop_offset0; i_shift < loop_offset1; i_shift++){
 
-		number_of_fill_loops = 0;
+            c0 = C2Cs[_i_C2C].shifts[_i_shift].c0;
+            c1 = C2Cs[_i_C2C].shifts[_i_shift].c1;
+            w0 = C2Cs[_i_C2C].shifts[_i_shift].w0;
 
-		// fill holes with data_shift
-		while((number_of_unhit_cells > 0) && (number_of_fill_loops < Solver_Dict.max_fill_loops)){
+            if(w0 > 0.0){
 
-			number_of_fill_loops++;
+                loop_data{
 
-			/* fill holes by face swaps */
-			loop_int_faces{
+                    data0 = _C.data[i_phase][c0][i_data];
 
-				c0 = _F.c0[i_face];
-				
-				c1 = _F.c1[i_face];
+                    _C.data_shift[i_phase][c1][i_data] =
 
-				// swap c0, c1
-				if((_C.weight_after_shift[c0] > 0.)&&(_C.weight_after_shift[c1] == 0.0)){
+                        (w0 * data0 + _C.weight_after_shift[c1] * _C.data_shift[i_phase][c1][i_data])/
 
-					c = c0; c0 = c1; c1 = c;
-				}
+                        (w0 +  _C.weight_after_shift[c1]);
+                }
 
-				if((_C.weight_after_shift[c1] > 0.)&&(_C.weight_after_shift[c0] == 0.0)){
+                _C.weight_after_shift[c1] += w0;
+            }
+        }
+#endif      
+    }
+    
+    void shift_data(const int i_phase)
+    {
+#if RP_NODE
 
-					// fill c0 with c1 data
-					loop_data{
+        int i_state, i_layer, i_island, i_frame;
+        
+        i_state = Solver.current_state;
 
-						_C.data_swap[_c0_data] =
+        i_layer = Solver.current_layer;
+    
+        loop_islands{
 
-							(_C.weight_after_shift[c1] * _C.data_shift[_c1_data] + _C.weight_after_swap[c0] * _C.data_swap[_c0_data]) /
+            i_frame = Rec.global_frame[i_island];
+            
+            shift_local_data(i_state, i_layer, i_phase, i_island, i_frame);                         
 
-							(_C.weight_after_shift[c1] + _C.weight_after_swap[c0]);
-					}
+            parallel_shift_data(i_state, i_layer, i_phase, i_island, i_frame);
+            
+            parallel_monitor_data_fluxes(i_state, i_layer, i_phase, i_island, i_frame);
+        }   
+#endif      
+    }
 
-					_C.weight_after_swap[c0] += _C.weight_after_shift[c1];
-				}
-			}
+    void shift_fill(const int i_phase)
+    {
+#if RP_NODE
 
-			number_of_unhit_cells = 0;
+#if 1   // local vars
+        int     i_layer, i_frame, i_face, i_data, i_cell;
+        
+        int     number_of_unhit_cells, number_of_fill_loops, c0, c1, c;
+#endif
 
-			loop_int_cells{
+        i_layer = Solver.current_layer;
 
-				if(_C.weight_after_swap[i_cell] > 0.0){
+        number_of_unhit_cells = 1;
 
-					loop_data{
+        number_of_fill_loops = 0;
 
-						_C.data_shift[_i_data] = _C.data_swap[_i_data];
-					}
+        // fill holes with data_shift
+        while((number_of_unhit_cells > 0) && (number_of_fill_loops < Solver_Dict.max_fill_loops)){
 
-					_C.weight_after_shift[i_cell] = _C.weight_after_swap[i_cell];
+            number_of_fill_loops++;
 
-					_C.weight_after_swap[i_cell] = 0.0;
-				}
+            /* fill holes by face swaps */
+            loop_int_faces{
 
-				i_frame = Rec.global_frame[_C.island_id[i_cell]];
+                c0 = _F.c0[i_face];
+                
+                c1 = _F.c1[i_face];
 
-				if((_C.weight_after_shift[i_cell] == 0.0) && (_C.vof[_i_vof] > 0.0)){
+                // swap c0, c1
+                if((_C.weight_after_shift[c0] > 0.)&&(_C.weight_after_shift[c1] == 0.0)){
 
-					number_of_unhit_cells++;
-				}
+                    c = c0; c0 = c1; c1 = c;
+                }
 
-			}
-		
-		}
+                if((_C.weight_after_shift[c1] > 0.)&&(_C.weight_after_shift[c0] == 0.0)){
 
-		// data = data_shift
-		loop_int_cells{
+                    // fill c0 with c1 data
+                    loop_data{
 
-			loop_data{
+                        _C.data_swap[_c0_data] =
 
-				_C.data[_i_data] = _C.data_shift[_i_data];
-			}
-		}
+                            (_C.weight_after_shift[c1] * _C.data_shift[_c1_data] + _C.weight_after_swap[c0] * _C.data_swap[_c0_data]) /
 
-#endif		
-	}
-	
+                            (_C.weight_after_shift[c1] + _C.weight_after_swap[c0]);
+                    }
+
+                    _C.weight_after_swap[c0] += _C.weight_after_shift[c1];
+                }
+            }
+
+            number_of_unhit_cells = 0;
+
+            loop_int_cells{
+
+                if(_C.weight_after_swap[i_cell] > 0.0){
+
+                    loop_data{
+
+                        _C.data_shift[_i_data] = _C.data_swap[_i_data];
+                    }
+
+                    _C.weight_after_shift[i_cell] = _C.weight_after_swap[i_cell];
+
+                    _C.weight_after_swap[i_cell] = 0.0;
+                }
+
+                i_frame = Rec.global_frame[_C.island_id[i_cell]];
+
+                if((_C.weight_after_shift[i_cell] == 0.0) && (_C.vof[_i_vof] > 0.0)){
+
+                    number_of_unhit_cells++;
+                }
+
+            }
+        
+        }
+
+        // data = data_shift
+        loop_int_cells{
+
+            loop_data{
+
+                _C.data[_i_data] = _C.data_shift[_i_data];
+            }
+        }
+
+#endif      
+    }
+    
 #endif

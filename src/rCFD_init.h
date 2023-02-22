@@ -19,7 +19,7 @@
 void init_all_for_prep(void)
 {
     user_register_default_functions();
-	
+    
     user_register_functions();
 
     /* 1. Create dictionaries and define file names */
@@ -273,7 +273,7 @@ void init_all_for_prep(void)
 void init_all_for_run(void)
 {
     user_register_default_functions();
-	
+    
     user_register_functions();
 
     /* 1. Create dictionaries and define file names */
@@ -493,6 +493,7 @@ void init_all_for_run(void)
 
                 _C.x                    = NULL;
                 _C.volume               = NULL;
+                _C.grid_spacing         = NULL;
 
                 _C.average_velocity     = NULL;
                 _C.crossing_time        = NULL;
@@ -504,6 +505,7 @@ void init_all_for_run(void)
                 _C.weight_after_swap    = NULL;
 
                 _C.vof                  = NULL;
+                _C.vof_changed          = NULL;
 
                 _C.data                 = NULL;
                 _C.data_shift           = NULL;
@@ -517,12 +519,14 @@ void init_all_for_run(void)
                 _C.marked               = NULL;
                 _C.parent_cell          = NULL;
                 _C.number_of_children   = NULL;
-                _C.child_index             = NULL;
+                _C.child_index          = NULL;
 
                 _F.c0                   = NULL;
                 _F.c1                   = NULL;
 
                 _F.area                 = NULL;
+                
+                _F.local_drift_adaption = NULL;
             }
         }
 

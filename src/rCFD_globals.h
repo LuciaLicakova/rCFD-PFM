@@ -10,7 +10,7 @@
     www.particulate-flow.at
 */
 
-#if 1 	/* global dicts & vars */
+#if 1   /* global dicts & vars */
 
     static  Solver_Dict_type    Solver_Dict;
 

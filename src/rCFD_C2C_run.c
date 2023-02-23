@@ -113,7 +113,7 @@ DEFINE_ON_DEMAND(rCFD_run)
                     swap_data(i_phase);
                 }
 
-                if(Solver_Dict.data_drifting_on){
+                if(Solver_Dict.data_drifting_on && Solver.current_layer == 0){
 
                     swap_drift_data(i_phase);                   
                 }

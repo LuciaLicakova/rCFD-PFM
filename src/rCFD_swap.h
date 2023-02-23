@@ -201,7 +201,7 @@
                         }
                         
                         // map host data to corona cells
-                        if(Solver_Dict.parallel_diffusion_on){
+                        if(Solver_Dict.parallel_diffusion_on && i_layer == 0){
                     
                             parallel_communicate_data(i_layer, i_phase, i_data, map_host_format);
 
@@ -334,7 +334,7 @@
                         }
                         
                         /* parallel diffusion: map host data to other nodes' corona cells */
-                        if(Solver_Dict.parallel_diffusion_on){
+                        if(Solver_Dict.parallel_diffusion_on && i_layer == 0){
 
                             parallel_communicate_data(i_layer, i_phase, i_data, map_host_format);
                             

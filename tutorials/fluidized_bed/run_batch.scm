@@ -48,7 +48,7 @@
 (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rcfd_run\"")
 (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_init_all::libudf_rcfd_run\"")
 ;;
-(ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_read_C2Cs::libudf_rcfd_run\"")
+(ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_read_DB::libudf_rcfd_run\"")
 ;;
 (do  ((i  0 (+ i  1)))
     ((= i  number_of_rCFD_episodes))

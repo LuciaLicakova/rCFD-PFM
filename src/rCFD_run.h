@@ -47,8 +47,6 @@
 
 #if RP_HOST
 
-        unsigned int seed;
-        
         double  rand_real;
 #endif      
 
@@ -78,9 +76,11 @@
 
             if(Solver.global_run_counter == 0){
 
-                seed = (unsigned int)time(0);
-                
+                unsigned int seed = (unsigned int)time(0);
+
                 srand(seed);
+
+                Message("\n\nInitialized random generator with seed %u", seed);
             }
 #endif
 

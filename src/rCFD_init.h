@@ -511,7 +511,11 @@ void init_all_for_run(void)
                 _C.data_shift           = NULL;
                 _C.data_swap            = NULL;
 
+                _C.local_diff           = NULL;
+
                 _C.drift_exchange       = NULL;
+
+                _C.tmp                  = NULL;
 
                 _C.user                 = NULL;
                 _C.rec_user             = NULL;

@@ -23,7 +23,6 @@
     
     void run_update_layer(void)
     {
-#if RP_NODE
         int     prev_layer;
         
         prev_layer = Solver.current_layer;
@@ -34,7 +33,6 @@
 
             layer_map_from_to(prev_layer, Solver.current_layer);
         }
-#endif
     }
 
     void run_update_frame(void)

@@ -19,7 +19,7 @@
 void init_all_for_prep(void)
 {
     user_register_default_functions();
-    
+
     user_register_functions();
 
     /* 1. Create dictionaries and define file names */
@@ -156,9 +156,9 @@ void init_all_for_prep(void)
     /* 9. Topo */
     {
         default_Topo();
-        
+
         default_Fluent_Topo();
-        
+
 #if RP_NODE
         int i_layer;
 
@@ -244,25 +244,25 @@ void init_all_for_prep(void)
 #if RP_NODE
 
         short   i_layer = 0;
-        
+
         while(i_layer < Solver_Dict.number_of_layers)
         {
-            
+
             parallel_init_topology(i_layer);
-            
+
             /* not implemented yet
-            
+
             if(_upper_layer < Solver_Dict.number_of_layers){
-                
+
                 create_parent_MPI_topology(i_layer);
             }*/
-            
+
             i_layer++;
         }
 
         if(Solver_Dict.verbose){
-            
-            Message0("\n...created MPI-grid topology");            
+
+            Message0("\n...created MPI-grid topology");
         }
 
 #endif
@@ -273,7 +273,7 @@ void init_all_for_prep(void)
 void init_all_for_run(void)
 {
     user_register_default_functions();
-    
+
     user_register_functions();
 
     /* 1. Create dictionaries and define file names */
@@ -421,15 +421,15 @@ void init_all_for_run(void)
             rCFD_UDF._user_set_Face_Dict(i_layer);
         }
 
-        i_layer = 0;    
-        
+        i_layer = 0;
+
 #endif
     }
 
     /* 9. Topo */
     {
         default_Topo();
-        
+
         default_Fluent_Topo();
 
 #if RP_NODE
@@ -529,7 +529,7 @@ void init_all_for_run(void)
                 _F.c1                   = NULL;
 
                 _F.area                 = NULL;
-                
+
                 _F.local_drift_adaption = NULL;
             }
         }
@@ -1671,25 +1671,25 @@ void init_all_for_run(void)
 #if RP_NODE
 
         short   i_layer = 0;
-        
+
         while(i_layer < Solver_Dict.number_of_layers)
         {
-            
+
             parallel_init_topology(i_layer);
-            
+
             /* not implemented yet
-            
+
             if(_upper_layer < Solver_Dict.number_of_layers){
-                
+
                 create_parent_MPI_topology(i_layer);
             }*/
-            
+
             i_layer++;
         }
 
         if(Solver_Dict.verbose){
-            
-            Message0("\n...created MPI-grid topology");            
+
+            Message0("\n...created MPI-grid topology");
         }
 
 #endif

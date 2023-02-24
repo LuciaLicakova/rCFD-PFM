@@ -22,7 +22,7 @@
         short   version_year, version_month;
 
         short   verbose;
-        
+
         short   profiling_on;
 
         char    run_transcript_filename[80];
@@ -60,7 +60,7 @@
         double  start_time_for_monitoring;
 
         double  vof_cutoff_limit;
-        
+
         int     min_number_of_cells_per_layer;
         short   max_number_of_faces_per_cell;
         short   max_number_of_children;
@@ -170,7 +170,7 @@
         short   C2C_format;
 
         short   avoid_information_lock_cells_on;
-        
+
         short   conservative_cross_partition_shifts_on;
 
     } Tracer_Dict_type;
@@ -295,20 +295,20 @@
     /* B. Global Vars */
 
     enum{   // code portions for stopwatches
-    
-        code_overall,   
-        
+
+        code_overall,
+
             code_init,
-            
+
             code_read,
                 code_read_shift,
-                
+
             code_run,
                 code_run_update_frame,
                 code_run_shift,
                 code_run_swap,
                 code_run_balance,
-                
+
         _number_of_code_stopwatches
     };
 
@@ -323,7 +323,7 @@
         short       balance_file_opened;
 
         short       rec_frames_monitor_file_opened;
-        
+
         int         total_number_of_C2Cs_read;
 
         double      global_time;
@@ -331,7 +331,7 @@
         double      *timestep_width;
 
         clock_t     *stopwatch;
-        
+
         double      *accumulated_time;
 
     }Solver_type;
@@ -364,7 +364,7 @@
         double      *drift_exchange;    /* [i_cell] */
 
         double      *tmp;               /* [i_cell] */
-        
+
         double      **user;             /* [i_cell][i_user] */
         double      ***rec_user;        /* [i_frame][i_cell][i_rec_user] */
 
@@ -380,9 +380,9 @@
         int     *c0, *c1;
 
         double  **area;
-        
+
         double  **local_drift_adaption;     // used by Phase_Dict.local_drift_on
-        
+
     } Face_type;
 
     typedef struct Topo_struct
@@ -396,11 +396,11 @@
     typedef struct  Fluent_Topo_struct
     {
         int     *global_cell_thread_id;
-        
+
         int     **global_cell_id;
-        
+
     } Fluent_Topo_type;
-    
+
     enum{   /* C2C shift formats */
 
         c0_n0_c1_n1_w0,

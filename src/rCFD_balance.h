@@ -45,7 +45,7 @@
 
                         break;
                     }
-                    
+
                     case concentration_data:
                     {
                         Balance[_i_balance].mass_integral += _C.data[_i_data] *
@@ -54,14 +54,14 @@
 
                         break;
                     }
-                    
+
                     case generic_data:
                     {
                         Balance[i_phase][i_data].mass_integral += _C.data[i_phase][i_cell][i_data];
 
                         break;
                     }
-                    
+
                     default: break;
                 }
             }
@@ -73,7 +73,7 @@
             Balance[_i_balance].mass_integral_global = PRF_GRSUM1(Balance[_i_balance].mass_integral);
         }
 
-#endif      
+#endif
     }
 
     void balance_init_source(const int i_layer, const int i_phase)
@@ -86,7 +86,7 @@
         int     i_data;
 
 #endif
-        
+
         // reset Balance.mass_source
         loop_data{
 
@@ -95,7 +95,7 @@
             Balance[_i_balance].mass_source_global = 0.0;
         }
 
-#endif      
+#endif
     }
 
     void balance_update_source(const int i_layer, const int i_phase)
@@ -107,7 +107,7 @@
         int     i_data;
 
 #endif
-        
+
         // add sources to Balance.mass_integral_target
         loop_data{
 
@@ -117,8 +117,8 @@
 
             Balance[_i_balance].mass_integral_target_global += Balance[_i_balance].mass_source_global;
         }
-        
-#endif      
+
+#endif
     }
 
     void balance_init_cross_partition_fluxes(const int i_layer, const int i_phase)
@@ -130,7 +130,7 @@
         int     i_data, i_node, i_node2;
 
 #endif
-    
+
         // init Balance.node2node_flux
         loop_data{
 
@@ -146,7 +146,7 @@
             }
         }
 
-#endif      
+#endif
     }
 
     void balance_update_cross_partition_fluxes(const int i_layer, const int i_phase)
@@ -163,9 +163,9 @@
 
 #undef _local_debug_flag
 
-#endif      
+#endif
     }
-    
+
     void balance_update_error(const int i_layer, const int i_phase)
     {
 #if RP_NODE
@@ -186,24 +186,24 @@
             Balance[_i_balance].mass_error_global = PRF_GRSUM1(Balance[_i_balance].mass_error);
         }
 
-#endif      
+#endif
     }
 
     void balance_update(const int i_phase)
     {
 #if RP_NODE
         int i_layer;
-        
+
         i_layer = Solver.current_layer;
-        
+
         balance_update_mass(i_layer, i_phase);
-        
+
         balance_update_source(i_layer, i_phase);
-        
+
         balance_update_cross_partition_fluxes(i_layer, i_phase);
-        
+
         balance_update_error(i_layer, i_phase);
-#endif      
+#endif
     }
 
     void balance_correct(const int i_phase)
@@ -215,15 +215,15 @@
 #if 1   // local vars
 
     int     i_layer, i_data, i_while, i_frame, i_cell, i_face;
-    
+
     int     balance_error_exists, c0, c1, c, i_frame_c0, i_frame_c1;
-    
+
     double  available_exchange, vol_flip, exchange_ratio;
 
 #endif
 
         i_layer = Solver.current_layer;
-        
+
         if((Solver.global_run_counter % Solver_Dict.balance_correction_update) == 0){
 
             loop_data{
@@ -232,7 +232,7 @@
 
                     case generic_data:
                     {
-                        
+
                         i_while = 0;
 
                         balance_error_exists = 1;
@@ -351,7 +351,7 @@
 
                                 c0 = _F.c0[i_face];
                                 c1 = _F.c1[i_face];
-                                
+
                                 if(_C.data[_c0_data] > _C.data[_c1_data]){
 
                                     c = c0; c0 = c1; c1 = c;
@@ -472,9 +472,9 @@
 
                             i_while++;
                         }
-                        
+
                         // i_while = PRF_GIHIGH1(i_while);
-                        
+
                         if(i_while == Balance_Dict[i_phase][i_data].max_correction_loops){
 
                             Message0("\nWARNING: Balance for i_phase %d i_data %d beyond accuracy level %f", i_phase, i_data, Balance_Dict[i_phase][i_data].accuracy_level);
@@ -485,7 +485,7 @@
 
                     case temperature_data:
                     {
-                        
+
                         i_while = 0;
 
                         balance_error_exists = 1;
@@ -648,7 +648,7 @@
             }
         }
 
-#endif      
+#endif
     }
 
     void balance_control_conc_sum(const int i_phase)
@@ -658,7 +658,7 @@
 #if 1   // local vars
 
         int     i_layer, i_data, i_cell;
-        
+
         double  sum_of_conc;
 
 #endif
@@ -677,13 +677,13 @@
                     loop_data{
 
                         if(Data_Dict[i_phase][i_data].type == concentration_data){
-                            
+
                             if(_C.data[_i_data] < 0.0){
-                                
+
                                 _C.data[_i_data] = 0.0;
                             }
                             else if(_C.data[_i_data] > 1.0){
-                                
+
                                 _C.data[_i_data] = 1.0;
                             }
 
@@ -702,13 +702,13 @@
                             }
                         }
                     }
-                
+
                 }
             }
 
         }
 
-#endif      
+#endif
     }
-    
+
 #endif

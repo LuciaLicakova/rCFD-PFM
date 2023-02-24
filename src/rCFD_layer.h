@@ -18,7 +18,7 @@
     #if RP_NODE
 
         int i_cell, i_phase;
-        
+
         _C.x = malloc_r_2d(_Cell_Dict.number_of_cells, 3);
 
         _C.volume = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
@@ -63,15 +63,15 @@
         }
 
         if(Solver_Dict.local_diff_on){
-            
+
             _C.local_diff = malloc_r_3d(Solver_Dict.number_of_frames, Solver_Dict.number_of_phases, _Cell_Dict.number_of_cells);
-            
+
         }
         else{
-            
+
             _C.local_diff = NULL;
         }
-        
+
         if(Solver_Dict.data_drifting_on){
 
             _C.drift_exchange = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
@@ -79,10 +79,10 @@
         else{
 
             _C.drift_exchange = NULL;
-        }       
+        }
 
-        _C.tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double)); 
-        
+        _C.tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+
         if(_Cell_Dict.number_of_user_vars > 0){
 
             _C.user = malloc_r_2d(_Cell_Dict.number_of_cells, _Cell_Dict.number_of_user_vars);
@@ -115,7 +115,7 @@
             _C.number_of_children = NULL;
             _C.child_index =           NULL;
         }
-        
+
 #endif
     }
 
@@ -297,7 +297,7 @@
 
     void layer_read(void)
     {
-        Message0("\n\nWARNING default_read: Not implemented yet !\n");      
+        Message0("\n\nWARNING default_read: Not implemented yet !\n");
     }
 
     void layer_map_data_to_new_vof(void)
@@ -305,23 +305,23 @@
 #if RP_NODE
 
 #define local_debug_on  1
-        
+
 #if 1   // local vars
 
         int     i_layer, i_phase, i_cell, i_frame, i_frame_prev, i_data, i_adapt, i_face;
-        
+
         int     c0, c1;
-        
+
         double  data_before_stitching, data_after_stitching, available_data_change, relax_adaption;
-        
+
         double  *data_min_of_neighbors = NULL, *data_max_of_neighbors = NULL;
 
 #endif
-        
+
         if((Solver.global_run_counter > 0) && ((Rec.frame_in_sequence == 0) || (Rec.jumped_at_last_frame))){
 
             i_layer = Solver.current_layer;
-        
+
             loop_phases{
 
                 /* calc. _C.vof_changed */
@@ -364,7 +364,7 @@
                         data_after_stitching = PRF_GRSUM1(data_after_stitching);
 
                         if(local_debug_on){
-                            
+
                             Message0("\nDEBUG sequence stitching data before/after initial vof patch: %e/%e\n", data_before_stitching, data_after_stitching);
                         }
                     }
@@ -597,11 +597,11 @@
                     }
                 }
             }
-        }       
+        }
 
 #undef local_debug_on
-        
-#endif  
+
+#endif
     }
-    
+
 #endif

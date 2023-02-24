@@ -16,15 +16,15 @@
     {
 #if RP_NODE
         Solver.current_state = 0;
-        
+
         Solver.upcoming_state = 0;
 #endif
     }
-    
+
     void run_update_layer(void)
     {
         int     prev_layer;
-        
+
         prev_layer = Solver.current_layer;
 
         Solver.current_layer = rCFD_UDF._user_set_layer(Solver.current_layer);
@@ -38,26 +38,26 @@
     void run_update_frame(void)
     {
         Solver.stopwatch[code_run_update_frame] = clock();
-    
+
 #if 1   // local vars
 
         int     i_state, i_state2, i_layer, i_island, i_rec;
-        
+
         int     i_rec_max;
 
 #if RP_HOST
 
         double  rand_real;
-#endif      
+#endif
 
-#endif  
-        
+#endif
+
         i_state = Solver.current_state;
-        
+
         i_state2 = Solver.upcoming_state;
-        
+
         i_layer = Solver.current_layer;
-        
+
         Rec.jumped_at_last_frame = 0;
 
         loop_islands{
@@ -151,13 +151,13 @@
     #if RP_NODE
 
     #if 1   // local vars
-    
+
         int     i_layer, i_cell, i_data;
-        
+
     #endif
 
         i_layer = Solver.current_layer;
-    
+
         // init _C.weight_after_shift/swap and _C.data_shift/swap
         loop_cells{
 
@@ -174,7 +174,7 @@
 
         // init balance terms
         {
-            balance_init_source(i_layer, i_phase);      
+            balance_init_source(i_layer, i_phase);
             balance_init_cross_partition_fluxes(i_layer, i_phase);
         }
 

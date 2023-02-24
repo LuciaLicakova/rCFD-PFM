@@ -24,7 +24,7 @@
     typedef struct MPI_cells_struct
     {
         int     total_number_of_ext_cells;          // node-0
-        
+
         int     number_of_host_cells;
 
         int     *number_of_ext_cells_per_node;
@@ -39,7 +39,7 @@
 
         int     *host2ext_index;
 
-        double  *data;                              // all nodes: cell_data of corona cells             
+        double  *data;                              // all nodes: cell_data of corona cells
 
     } MPI_cells_type;
 
@@ -89,32 +89,32 @@
 
     void parallel_set_host_of_cell(short i_layer)
     {
-        
+
 #if 1   // local vars
 
         int     i_cell, i_fluent_cell, i_thread;
 
         Domain  *d = Get_Domain(1);
-        
+
         Thread  *t;
 #endif
         if(i_layer > 0){    // only implemented for base layer
-            
+
             return;
         }
 
         thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
-            
+
             i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
-            
+
             begin_c_loop_all(i_fluent_cell,t){
-                
+
                 i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
 
                 _MPI_Cell.host_of_cell[i_cell] = C_PART(i_fluent_cell,t);
 
             }end_c_loop_all(i_fluent_cell,t)
-        
+
         }}
     }
 
@@ -125,7 +125,7 @@
 #if RP_NODE
 
     enum{ /* corona_communication_formats */
-    
+
         map_host_format,
         sum_cells_format
     };
@@ -215,7 +215,7 @@
                     free(list_of_double);
                 }
             }
-            
+
         }
 
         /* MPI.3 all nodes update data based on hosting inner cells; Node-0 collects updated data into _MPI_Cell.data */
@@ -232,13 +232,13 @@
 
                 // eventually update host_cell data by corona cell values
                 if(comm_format == sum_cells_format){
-                    
+
                     for(i_list = 0; i_list < size; i_list++){
 
                         cell_data[_MPI_Cell.hosting_cell_index[i_list]] += list_of_double[i_list];
                     }
                 }
-                
+
                 // send host cell values back to node-0
                 for(i_list = 0; i_list < size; i_list++){
 
@@ -252,7 +252,7 @@
                 free(list_of_double);
             }
 
-            
+
             if(myid == 0){
 
                 /* Node-0 fills his own _MPI_Cell.data */
@@ -266,10 +266,10 @@
 
                     list_of_double[i_cell] = _MPI_Cell.data[_MPI_Cell.host2ext_index[i_cell]];
                 }
-                
-                // 
+
+                //
                 if(comm_format == sum_cells_format){
-                    
+
                     for(i_list = 0; i_list < size; i_list++){
 
                         cell_data[_MPI_Cell.hosting_cell_index[i_list]] += list_of_double[i_list];
@@ -310,12 +310,12 @@
                     free(list_of_double);
                 }
             }
-            
+
         }
 
         /* MPI.4 Node-0 sends updated data to nodes */
         {
-            
+
             if(myid == 0){
 
                 i_list = 0;
@@ -373,10 +373,10 @@
     void parallel_communicate_data(const short i_layer, const short i_phase, const short i_data, const short comm_format)
     {
         int     i_cell;
-        
+
         // fill _.tmp field with host and corona values
         loop_cells{
-            
+
             _C.tmp[i_cell] = _C.data[_i_data];
         }
 
@@ -384,11 +384,11 @@
 
         // re-fill ext cells with updated corona values
         loop_ext_cells{
-            
+
             _C.data[_i_data] = _C.tmp[i_cell];
         }
     }
-    
+
 #endif
 #endif
 
@@ -397,19 +397,19 @@
 
     void parallel_init_topology(short i_layer)
     {
-        
+
 #if 1   // local vars
         int         i_node, i_cell, i_list, i_host;
-        
+
         int         size;
-        
+
         short       local_debug_on = 0;
-        
+
         int         *list_of_int = NULL;
-        
+
         double      *list_of_double = NULL;
 #endif
-        
+
         // only implemented for base layer !
         if(i_layer > 0){
 
@@ -430,13 +430,13 @@
             _MPI_Cell.data = NULL;
 
             return;
-        }               
-        
+        }
+
         /* P.1  allocate MPI_topo and _MPI_Cell  */
         {
-            
+
             MPI_Topo.MPI_Cell = (MPI_cells_type*)malloc(Solver_Dict.number_of_layers * sizeof(MPI_cells_type));
-            
+
             _MPI_Cell.host_of_cell = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
 
             _MPI_Cell.hosting_cell_index = NULL;
@@ -461,7 +461,7 @@
             if(myid == 0){
 
                 // per node and total number corona cells
-                
+
                 _MPI_Cell.number_of_ext_cells_per_node = (int*)malloc((node_last+1) * sizeof(int));
 
                 _MPI_Cell.number_of_ext_cells_per_node[0] = _Cell_Dict.number_of_ext_cells;
@@ -474,9 +474,9 @@
 
                     _MPI_Cell.total_number_of_ext_cells += _MPI_Cell.number_of_ext_cells_per_node[i_node];
                 }
-                
+
                 // other node-0 MPI vars allocated, but not set yet
-                
+
                 _MPI_Cell.number_of_host_cells_per_node = (int*)malloc((node_last+1) * sizeof(int));
 
                 _MPI_Cell.host_of_ext_cells = (int*)malloc(_MPI_Cell.total_number_of_ext_cells * sizeof(int));
@@ -580,7 +580,7 @@
 
                         _MPI_Cell.number_of_host_cells_per_node[i_host] = 0;
                     }
-                    
+
                     // set number of host cells per node
                     for(i_cell = 0; i_cell < _MPI_Cell.total_number_of_ext_cells; i_cell++){
 
@@ -616,7 +616,7 @@
                 if(myid == 0){
 
                     _MPI_Cell.number_of_host_cells = _MPI_Cell.number_of_host_cells_per_node[0];
-                    
+
                     list_of_double = (double*)malloc( 3 * _MPI_Cell.number_of_host_cells_per_node[0] * sizeof(double));
 
                     i_list = 0;
@@ -636,11 +636,11 @@
                     }
 
                     _MPI_Cell.hosting_cell_index = (int*)malloc(_MPI_Cell.number_of_host_cells * sizeof(int));
-                                        
+
                     for(i_host = 0; i_host < _MPI_Cell.number_of_host_cells; i_host++){
-                        
+
                         _MPI_Cell.hosting_cell_index[i_host] = -1;
-                    }               
+                    }
 
                     for(i_list = 0; i_list < _MPI_Cell.number_of_host_cells_per_node[0]; i_list++){
 
@@ -693,13 +693,13 @@
                 if(myid > 0){
 
                     PRF_CRECV_INT(node_zero, &size, 1, node_zero);  /* size = number of host cells for this node */
-                    
+
                     _MPI_Cell.number_of_host_cells = size;
 
                     _MPI_Cell.hosting_cell_index = (int*)malloc(size * sizeof(int));
-                    
+
                     for(i_host = 0; i_host < _MPI_Cell.number_of_host_cells; i_host++){
-                        
+
                         _MPI_Cell.hosting_cell_index[i_host] = -1;
                     }
 
@@ -724,13 +724,13 @@
 
                     free(list_of_double);
                 }
-                
+
                 if(local_debug_on){
-                    
+
                     for(i_host = 0; i_host < _MPI_Cell.number_of_host_cells; i_host++){
-                        
+
                         if((_MPI_Cell.hosting_cell_index[i_host] < 0)||(_MPI_Cell.hosting_cell_index[i_host] > _Cell_Dict.number_of_int_cells)){
-                            
+
                             Message("\nmyid %d, _MPI_Cell.hosting_cell_index[%d] = %d", myid, i_host, _MPI_Cell.hosting_cell_index[i_host]);
                         }
                     }
@@ -740,15 +740,15 @@
         }
 
         if(local_debug_on){
-            
+
             if(myid == 0){
-            
+
                 Message("\ntotal_number_of_ext_cells = %d", _MPI_Cell.total_number_of_ext_cells);
-                
+
                 for(i_node = 0; i_node < (node_last + 1); i_node ++){
-                    
-                    Message("\nnumber_of_ext/host_cells_per_node[%d] = %d / %d", 
-                    
+
+                    Message("\nnumber_of_ext/host_cells_per_node[%d] = %d / %d",
+
                         i_node, _MPI_Cell.number_of_ext_cells_per_node[i_node], _MPI_Cell.number_of_host_cells_per_node[i_node]);
                 }
             }
@@ -1494,7 +1494,7 @@
 #if RP_NODE
 
 #if 1   // local vars
-        
+
         int     i_list, i_data, i_shift, i_node;
 
         int     number_of_shifts, MPI_number_of_shifts, MPI_index, c0, c1, n0, n1, index_in_total_list, loop_offset_in0, loop_offset_in1;
@@ -1504,7 +1504,7 @@
         double  *list_of_double = NULL;
 
 #endif
-        
+
         /* fill local C2Cs.shifts_out and send it to Node-0 */
         {
             if (myid > 0){
@@ -1746,26 +1746,26 @@
                }
             }
         }
-    
-#endif  
+
+#endif
     }
 
     void parallel_monitor_data_fluxes(const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
     {
 #if RP_NODE
-        
+
         int     i_data;
-        
+
         loop_data{
-            
+
             if(Balance_Dict[_i_balance].type == per_node_balancing){
-                
+
                 Message0("\n\nWARNING parallel_monitor_data_fluxes: Not implemented yet");
             }
-        }       
+        }
 #endif
     }
-    
+
 #endif
 
 #if 1 /* free */
@@ -1831,7 +1831,7 @@
 
             free(MPI_Topo.MPI_Face);
         }*/
-#endif   
+#endif
     }
 
 

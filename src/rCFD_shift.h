@@ -450,19 +450,19 @@
         }
 
         post_read_shift();
-#endif      
+#endif
     }
 
     void shift_local_data(const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
-    {       
+    {
 #if RP_NODE
 
 #if 1   // local vars
 
         int     i_shift, i_data;
-        
+
         int     loop_offset0, loop_offset1, c0, c1;
-        
+
         double  w0, data0;
 #endif
 
@@ -491,30 +491,30 @@
                 _C.weight_after_shift[c1] += w0;
             }
         }
-#endif      
+#endif
     }
-    
+
     void shift_data(const int i_phase)
     {
 #if RP_NODE
 
         int i_state, i_layer, i_island, i_frame;
-        
+
         i_state = Solver.current_state;
 
         i_layer = Solver.current_layer;
-    
+
         loop_islands{
 
             i_frame = Rec.global_frame[i_island];
-            
-            shift_local_data(i_state, i_layer, i_phase, i_island, i_frame);                         
+
+            shift_local_data(i_state, i_layer, i_phase, i_island, i_frame);
 
             parallel_shift_data(i_state, i_layer, i_phase, i_island, i_frame);
-            
+
             parallel_monitor_data_fluxes(i_state, i_layer, i_phase, i_island, i_frame);
-        }   
-#endif      
+        }
+#endif
     }
 
     void shift_fill(const int i_phase)
@@ -523,7 +523,7 @@
 
 #if 1   // local vars
         int     i_layer, i_frame, i_face, i_data, i_cell;
-        
+
         int     number_of_unhit_cells, number_of_fill_loops, c0, c1, c;
 #endif
 
@@ -542,7 +542,7 @@
             loop_int_faces{
 
                 c0 = _F.c0[i_face];
-                
+
                 c1 = _F.c1[i_face];
 
                 // swap c0, c1
@@ -591,7 +591,7 @@
                 }
 
             }
-        
+
         }
 
         // data = data_shift
@@ -603,7 +603,7 @@
             }
         }
 
-#endif      
+#endif
     }
-    
+
 #endif

@@ -41,13 +41,13 @@ DEFINE_ON_DEMAND(rCFD_read_DB)
 /*************************************************************************************/
 {
     Solver.stopwatch[code_read] = clock();
-    
+
     topo_read();
-    
+
     shift_read();
-    
+
     layer_read();
-    
+
     post_read();
 }
 
@@ -64,13 +64,13 @@ DEFINE_ON_DEMAND(rCFD_run)
 
         /* Update state, layer and frame */
         {
-            run_update_state(); 
+            run_update_state();
 
             run_update_layer();
-            
+
             run_update_frame();
         }
-        
+
         /* User access before phase loop */
         {
             rCFD_UDF._user_access_data_before_phase_loop();
@@ -95,11 +95,11 @@ DEFINE_ON_DEMAND(rCFD_run)
                 if(Solver_Dict.data_convection_on){
 
                     Solver.stopwatch[code_run_shift] = clock();
-                    
+
                     shift_data(i_phase);
-                    
-                    shift_fill(i_phase);                
-                    
+
+                    shift_fill(i_phase);
+
                     post_run_shift(i_phase);
                 }
             }
@@ -107,7 +107,7 @@ DEFINE_ON_DEMAND(rCFD_run)
             /* Face swaps */
             {
                 Solver.stopwatch[code_run_swap] = clock();
-                
+
                 if(Solver_Dict.face_swap_diffusion_on){
 
                     swap_data(i_phase);
@@ -115,14 +115,14 @@ DEFINE_ON_DEMAND(rCFD_run)
 
                 if(Solver_Dict.data_drifting_on && Solver.current_layer == 0){
 
-                    swap_drift_data(i_phase);                   
+                    swap_drift_data(i_phase);
                 }
-                
+
                 if(Solver_Dict.data_binarization_on){
 
                     swap_binarize_data(i_phase);
-                }                   
-                
+                }
+
                 post_run_swap(i_phase);
             }
 
@@ -130,28 +130,28 @@ DEFINE_ON_DEMAND(rCFD_run)
             {
                 rCFD_UDF._user_access_data_after_swap(i_phase);
             }
-            
+
             /* Balance correction */
             {
                 Solver.stopwatch[code_run_balance] = clock();
-                
+
                 balance_update(i_phase);
-                
+
                 balance_correct(i_phase);
-                
+
                 balance_control_conc_sum(i_phase);
-                
-                post_run_balance(i_phase);              
+
+                post_run_balance(i_phase);
             }
-       
+
         }
 
         /* User access after phase loop */
         {
-            
+
             rCFD_UDF._user_post();
         }
-        
+
         Solver.global_run_counter++;
 
         Solver.global_time += Solver.timestep_width[Solver.current_layer];

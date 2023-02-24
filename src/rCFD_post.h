@@ -287,15 +287,15 @@
                     
                     fprintf(f_trn,"\n\nrCFD wall-clock time summary:");
                     fprintf(f_trn,"\n");
-                    fprintf(f_trn,"\n    code_overall:    %e", Solver.accumulated_time[code_overall]);
+                    fprintf(f_trn,"\n    code_overall:        %e", Solver.accumulated_time[code_overall]);
                     fprintf(f_trn,"\n    code_init:           %e", Solver.accumulated_time[code_init]);
                     fprintf(f_trn,"\n    code_read:           %e", Solver.accumulated_time[code_read]);
-                    fprintf(f_trn,"\n    code_read_shift:         %e", Solver.accumulated_time[code_read_shift]);                   
+                    fprintf(f_trn,"\n    code_read_shift:     %e", Solver.accumulated_time[code_read_shift]);                   
                     fprintf(f_trn,"\n    code_run:            %e", Solver.accumulated_time[code_run]);
-                    fprintf(f_trn,"\n    code_run_frame:          %e", Solver.accumulated_time[code_run_update_frame]);
-                    fprintf(f_trn,"\n    code_run_shift:          %e", Solver.accumulated_time[code_run_shift]);
-                    fprintf(f_trn,"\n    code_run_swap:           %e", Solver.accumulated_time[code_run_shift]);
-                    fprintf(f_trn,"\n    code_run_balance:        %e", Solver.accumulated_time[code_run_shift]);
+                    fprintf(f_trn,"\n    code_run_frame:      %e", Solver.accumulated_time[code_run_update_frame]);
+                    fprintf(f_trn,"\n    code_run_shift:      %e", Solver.accumulated_time[code_run_shift]);
+                    fprintf(f_trn,"\n    code_run_swap:       %e", Solver.accumulated_time[code_run_shift]);
+                    fprintf(f_trn,"\n    code_run_balance:    %e", Solver.accumulated_time[code_run_shift]);
                 }   
 
                 fclose(f_trn);
@@ -306,6 +306,8 @@
         }
 
 #endif
+        free(Solver.stopwatch);
+        free(Solver.accumulated_time);
     }
     
 #endif

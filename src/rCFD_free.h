@@ -22,9 +22,9 @@
 
         free(Solver.timestep_width);
         
-        free(Solver.stopwatch);
+        //free(Solver.stopwatch); // do NOT free here but in post_free()!
         
-        free(Solver.accumulated_time);
+        //free(Solver.accumulated_time); // do NOT free here but in post_free()!
 
 #if RP_NODE
         int     i_phase, i_frame, i_data, i_shift, i_node, i_cell, i_layer;

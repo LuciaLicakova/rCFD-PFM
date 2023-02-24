@@ -1,7 +1,7 @@
 #include "slopping.h"
 
-#define HS 	0.18
-#define HSL 	0.28
+#define HS  0.18
+#define HSL 0.28
 
 /*************************************************************************************/
 DEFINE_INIT(set_VOF_slag,d)
@@ -26,14 +26,14 @@ DEFINE_INIT(set_VOF_slag,d)
       }else if(x[2]<HSL){
         C_VOF(c,t_copper)=0.;
         C_VOF(c,t_slag)=1.;
-        C_VOF(c,t_gas)=0.;     
+        C_VOF(c,t_gas)=0.;
       }else{
         C_VOF(c,t_copper)=0.;
         C_VOF(c,t_slag)=0.;
         C_VOF(c,t_gas)=1.;
   }}end_c_loop_all(c,t)}
 
-  
+
 }
 
 /*************************************************************************************/
@@ -58,5 +58,5 @@ DEFINE_INIT(set_VOF,d)
   }}end_c_loop_all(c,t)}
 
   Message0("\n...set_VOF...\n");
-  
+
 }

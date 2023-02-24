@@ -1,15 +1,15 @@
 #include "udf.h"
 
-enum			/* Species */
+enum            /* Species */
 {
  SPEC1_ID,
  SPEC2_ID,
  NUM_OF_MY_SPECS
 };
 
-enum			/* USER FIELDS */
+enum            /* USER FIELDS */
 {
- alpha_b,		
+ alpha_b,
  alpha_b_new,
  cu_source,
  slag_source,
@@ -21,7 +21,7 @@ enum			/* USER FIELDS */
  UDMI_NUM
 };
 
-enum			/* PARTICLE SCALARS */
+enum            /* PARTICLE SCALARS */
 {
   p_init,
   p_flowrate,

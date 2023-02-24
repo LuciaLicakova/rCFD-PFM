@@ -45,19 +45,19 @@
 (ti-menu-load-string (format #f "/file/read-data ./~a.dat.h5 OK" ANSYS_Fluent_case_file_ip))
 ;;
 ;; CFD_reset has to be called before CFD_monitor
-;;(ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-;;    \"init_bubble_UDMI::libudf_cfd\"
-;;    \"adjust_reaction_rates::libudf_cfd\"
-;;    \"adjust_mass_three_phase::libudf_cfd\"
-;;    \"CFD_write_ip_at_end::libudf_cfd\"
-;;    \"\""
-;;)
+(ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
+    \"init_bubble_UDMI::libudf_cfd\"
+    \"adjust_reaction_rates::libudf_cfd\"
+    \"adjust_mass_three_phase::libudf_cfd\"
+    \"CFD_write_ip_at_end::libudf_cfd\"
+    \"\""
+)
 ;;
-;;(do  ((i  0 (+ i  1)))
-;;    ((= i  number_of_CFD_episodes))
-;;    (ti-menu-load-string (format #f "/solve/set/time-step ~d" ANSYS_Fluent_simulation_timestep))
-;;    (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" number_of_timesteps_for_CFD_episode))
-;;)
+(do  ((i  0 (+ i  1)))
+    ((= i  number_of_CFD_episodes))
+    (ti-menu-load-string (format #f "/solve/set/time-step ~d" ANSYS_Fluent_simulation_timestep))
+    (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" number_of_timesteps_for_CFD_episode))
+)
 ;;
 ;; clean-up folder
 (ti-menu-load-string "!rm  ./*.c")

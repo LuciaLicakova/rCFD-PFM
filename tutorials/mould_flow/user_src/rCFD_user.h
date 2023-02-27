@@ -28,9 +28,9 @@
         // names of data
         enum{
             c_low_diff,
-            c_high_diff,
-            c_low_drift,
-            c_high_drift,
+            //c_high_diff,
+            //c_low_drift,
+            //c_high_drift,
             _number_of_data_names
         };
 
@@ -121,12 +121,12 @@
 
         Solver_Dict.face_swap_max_loops =                  10;
 
-        Solver_Dict.data_drifting_on =                     1;
+        Solver_Dict.data_drifting_on =                     0;
 
         Solver_Dict.control_conc_sum_on =                  0;       // since old steel is not explicitly tracked
 
 
-#if 0   // batch mode
+#if 1   // batch mode
 
         Solver_Dict.verbose =                              no_verbose;
 
@@ -139,7 +139,7 @@
     {
 #if RP_NODE
 
-        Phase_Dict[steel].number_of_data = 4;
+        Phase_Dict[steel].number_of_data = 1;
 
         Phase_Dict[steel].density = 7000.0;
 #endif
@@ -150,7 +150,7 @@
 #if RP_NODE
         Tracer_Dict.format = guide_by_value_format;
 
-        Tracer_Dict.conservative_cross_partition_shifts_on = 1;
+        Tracer_Dict.conservative_cross_partition_shifts_on = 0;
 #endif
     }
 
@@ -175,28 +175,6 @@
             if(i_data == c_low_diff){
 
                 Data_Dict[i_phase][i_data].drifting_data = 0;
-
-                Data_Dict[i_phase][i_data].face_swap_diffusion = _low_diff;
-            }
-            else if(i_data == c_high_diff){
-
-                Data_Dict[i_phase][i_data].drifting_data = 0;
-
-                Data_Dict[i_phase][i_data].face_swap_diffusion = _high_diff;
-            }
-            else if(i_data == c_low_drift){
-
-                Data_Dict[i_phase][i_data].drifting_data = 1;
-
-                Data_Dict[i_phase][i_data].drift_velocity[_z_dir] = _low_drift_velocity;
-
-                Data_Dict[i_phase][i_data].face_swap_diffusion = _low_diff;
-            }
-            else if(i_data == c_high_drift){
-
-                Data_Dict[i_phase][i_data].drifting_data = 1;
-
-                Data_Dict[i_phase][i_data].drift_velocity[_z_dir] = _high_drift_velocity;
 
                 Data_Dict[i_phase][i_data].face_swap_diffusion = _low_diff;
             }
@@ -270,17 +248,10 @@
             if((radius < _SEN_radius) && (_C.x[i_cell][1] > _y_top)){
 
                 _C.data[steel][i_cell][c_low_diff] =    1.0;
-                _C.data[steel][i_cell][c_high_diff] =   1.0;
-                _C.data[steel][i_cell][c_low_drift] =   1.0;
-                _C.data[steel][i_cell][c_high_drift] =  1.0;
-
             }
             else{
 
                 _C.data[steel][i_cell][c_low_diff] =    0.0;
-                _C.data[steel][i_cell][c_high_diff] =   0.0;
-                _C.data[steel][i_cell][c_low_drift] =   0.0;
-                _C.data[steel][i_cell][c_high_drift] =  0.0;
             }
 
         }
@@ -324,9 +295,6 @@
                     if((radius < _SEN_radius) && (_C.x[i_cell][1] > _y_top)){
 
                         _C.data[steel][i_cell][c_low_diff] = 	1.0;
-                        _C.data[steel][i_cell][c_high_diff] = 	1.0;
-                        _C.data[steel][i_cell][c_low_drift] = 	1.0;
-                        _C.data[steel][i_cell][c_high_drift] = 	1.0;
 
                     }
 
@@ -340,9 +308,6 @@
                     local_inflow_volume_share = local_inflow_volume / global_inflow_volume;
 
                     Balance[steel][c_low_diff].mass_source = 	_though_flow * local_inflow_volume_share * Solver_Dict.global_time_step * 1.0;
-                    Balance[steel][c_high_diff].mass_source = 	_though_flow * local_inflow_volume_share * Solver_Dict.global_time_step * 1.0;
-                    Balance[steel][c_low_drift].mass_source = 	_though_flow * local_inflow_volume_share * Solver_Dict.global_time_step * 1.0;
-                    Balance[steel][c_high_drift].mass_source = 	_though_flow * local_inflow_volume_share * Solver_Dict.global_time_step * 1.0;
                 }
             }
 
@@ -356,33 +321,11 @@
                         local_mass = _C.volume[i_cell] * Phase_Dict[steel].density;
 
                         Balance[steel][c_low_diff].mass_source -=   _C.data[steel][i_cell][c_low_diff] * local_mass;
-                        Balance[steel][c_high_diff].mass_source -=  _C.data[steel][i_cell][c_high_diff] * local_mass;
-                        Balance[steel][c_low_drift].mass_source -=  _C.data[steel][i_cell][c_low_drift] * local_mass;
-                        Balance[steel][c_high_drift].mass_source -= _C.data[steel][i_cell][c_high_drift] * local_mass;
 
                         _C.data[steel][i_cell][c_low_diff] = 	0.0;
-                        _C.data[steel][i_cell][c_high_diff] = 	0.0;
-                        _C.data[steel][i_cell][c_low_drift] = 	0.0;
-                        _C.data[steel][i_cell][c_high_drift] = 	0.0;
-
                     }
                 }
             }
-        }
-
-
-        // explore changing diffusivity
-        if(0==1){
-
-            if((Solver.global_run_counter % 2) == 0){
-
-                Data_Dict[steel][c_low_diff].face_swap_diffusion = 1.;
-            }
-            else{
-
-                Data_Dict[steel][c_low_diff].face_swap_diffusion = -1.;
-            }
-
         }
 
         if(Solver_Dict.verbose){
@@ -499,7 +442,6 @@
                     local_mass = _C.volume[i_cell] * Phase_Dict[steel].density;
 
                     loop_data{
-
 
                         mean_conc_fluc[i_region][i_data] += fabs(_C.data[steel][i_cell][i_data] - mean_conc[i_region][i_data]) * local_mass;
                     }

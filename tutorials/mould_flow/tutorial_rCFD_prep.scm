@@ -7,7 +7,7 @@
 
 (define ANSYS_Fluent_case_dir   "./ansys_fluent")
 
-(define ANSYS_Fluent_case_file  "mould_3M_conc")
+(define ANSYS_Fluent_case_file  "mould_3M")
 
 (define rCFD_src_dir  "../../src")
 (define rCFD_user_src_dir   "./user_src")

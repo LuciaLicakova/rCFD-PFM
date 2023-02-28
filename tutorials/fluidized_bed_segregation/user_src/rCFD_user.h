@@ -222,24 +222,28 @@
         Domain  *d=Get_Domain(1);
         Thread  *t;
 
-        int i_phase, i_cell, i_UDMI, i_layer;
+        int i_phase, i_cell, i_fluent_cell, i_thread, i_UDMI, i_layer;
 
         i_layer = 0;
 
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_cell, t){
+        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
+
+            i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
 
             i_UDMI = 0;     /* start index */
 
             loop_phases{
 
-                C_UDMI(i_cell, t, i_UDMI) = _C.average_velocity[i_phase][i_cell];
+                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.average_velocity[i_phase][i_cell];
 
-                C_UDMI(i_cell, t, (i_UDMI+1)) = _C.crossing_time[i_phase][i_cell];
+                C_UDMI(i_fluent_cell, t, (i_UDMI+1)) = _C.crossing_time[i_phase][i_cell];
 
                 i_UDMI += 2;
             }
 
-        }end_c_loop_int(i_cell, t)}}
+        }end_c_loop_int(i_fluent_cell, t)}}
 #endif
     }
 
@@ -295,7 +299,7 @@
 #if RP_NODE
 
 #if 1   /* local vars */
-        int     i_layer, i_phase, i_cell, i_data, i_frame, i_UDMI;
+        int     i_layer, i_phase, i_cell, i_fluent_cell, i_thread, i_data, i_frame, i_UDMI;
 
         int     number_of_large_part, number_of_small_part;
 
@@ -416,7 +420,11 @@
 
             volume_small = M_PI / 6.0 * diam_small * diam_small * diam_small;
 
-            loop_int_cells{
+            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
+
+                i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+                i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
 
                 i_frame = Rec.global_frame[_C.island_id[i_cell]];
 
@@ -424,13 +432,13 @@
 
                 i_data = c_drift_y_pos;  /* small particles */
 
-                C_UDMI(i_cell, t_mix, c_vof_small) = _C.data[_i_data] * _C.vof[_i_vof];
+                C_UDMI(i_fluent_cell, t_mix, c_vof_small) = _C.data[_i_data] * _C.vof[_i_vof];
 
                 i_data = c_drift_y_neg;  /* small particles */
 
-                C_UDMI(i_cell, t_mix, c_vof_large) = _C.data[_i_data] * _C.vof[_i_vof];
+                C_UDMI(i_fluent_cell, t_mix, c_vof_large) = _C.data[_i_data] * _C.vof[_i_vof];
 
-                C_UDMI(i_cell, t_mix, c_vof) = _C.vof[_i_vof];
+                C_UDMI(i_fluent_cell, t_mix, c_vof) = _C.vof[_i_vof];
 
                 /* Sauter mean diameter d32 */
                 if(_C.vof[_i_vof] > 0.1){
@@ -445,7 +453,7 @@
 
                     if((number_of_large_part + number_of_small_part) >= 1.0e-10){
 
-                        C_UDMI(i_cell, t_mix, c_d23) =
+                        C_UDMI(i_fluent_cell, t_mix, c_d23) =
 
                             (number_of_large_part * diam_large * diam_large * diam_large +
 
@@ -454,14 +462,14 @@
                             (number_of_large_part * diam_large * diam_large + number_of_small_part * diam_small * diam_small);
                     }
                     else{
-                        C_UDMI(i_cell, t_mix, c_d23) = 0.0;
+                        C_UDMI(i_fluent_cell, t_mix, c_d23) = 0.0;
                     }
                 }
                 else{
 
-                    C_UDMI(i_cell, t_mix, c_d23) = 0.0;
+                    C_UDMI(i_fluent_cell, t_mix, c_d23) = 0.0;
                 }
-            }
+            }end_c_loop_int(i_fluent_cell, t)}}
         }
 
         /* 4. average vof and conc in between 4s and 7s */
@@ -470,21 +478,26 @@
 
                 i_phase = ph_solid;
 
-                loop_int_cells{
+                thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
+
+                    i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+                    i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
 
                     i_frame = Rec.global_frame[_C.island_id[i_cell]];
 
-                    C_UDMI(i_cell, t_mix, c_vof_average) = (double)average_counter * C_UDMI(i_cell, t_mix, c_vof_average) + _C.vof[_i_vof];
+                    C_UDMI(i_fluent_cell, t_mix, c_vof_average) = (double)average_counter * C_UDMI(i_fluent_cell, t_mix, c_vof_average) + _C.vof[_i_vof];
 
-                    C_UDMI(i_cell, t_mix, c_vof_small_average) = (double)average_counter * C_UDMI(i_cell, t_mix, c_vof_small_average) + C_UDMI(i_cell, t_mix, c_vof_small);
+                    C_UDMI(i_fluent_cell, t_mix, c_vof_small_average) = (double)average_counter * C_UDMI(i_fluent_cell, t_mix, c_vof_small_average) + C_UDMI(i_fluent_cell, t_mix, c_vof_small);
 
-                    C_UDMI(i_cell, t_mix, c_vof_large_average) = (double)average_counter * C_UDMI(i_cell, t_mix, c_vof_large_average) + C_UDMI(i_cell, t_mix, c_vof_large);
+                    C_UDMI(i_fluent_cell, t_mix, c_vof_large_average) = (double)average_counter * C_UDMI(i_fluent_cell, t_mix, c_vof_large_average) + C_UDMI(i_fluent_cell, t_mix, c_vof_large);
 
                     for(i_UDMI = c_vof_average; i_UDMI <= c_vof_large_average; i_UDMI++){
 
-                        C_UDMI(i_cell, t_mix, i_UDMI) /= (double)(average_counter + 1);
+                        C_UDMI(i_fluent_cell, t_mix, i_UDMI) /= (double)(average_counter + 1);
                     }
-                }
+
+                }end_c_loop_int(i_fluent_cell, t)}}
 
                 average_counter++;
             }

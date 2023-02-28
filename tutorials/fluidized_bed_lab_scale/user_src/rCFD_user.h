@@ -206,24 +206,28 @@
         Domain  *d=Get_Domain(1);
         Thread  *t;
 
-        int i_phase, i_cell, i_UDMI, i_layer;
+        int i_phase, i_cell, i_fluent_cell, i_thread, i_UDMI, i_layer;
 
         i_layer = 0;
 
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_cell, t){
+        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
+
+            i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
 
             i_UDMI = 0;     /* start index */
 
             loop_phases{
 
-                C_UDMI(i_cell, t, i_UDMI) = _C.crossing_time[i_phase][i_cell];
+                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.crossing_time[i_phase][i_cell];
 
-                C_UDMI(i_cell, t, (i_UDMI+1)) = _C.average_velocity[i_phase][i_cell];
+                C_UDMI(i_fluent_cell, t, (i_UDMI+1)) = _C.average_velocity[i_phase][i_cell];
 
                 i_UDMI += 2;
             }
 
-        }end_c_loop_int(i_cell, t)}}
+        }end_c_loop_int(i_fluent_cell, t)}}
 #endif
     }
 
@@ -443,7 +447,7 @@
 #if RP_NODE
 
 #if 1   /* local vars */
-        int i_layer, i_phase, i_cell, i_dim, i_data, i_UDMI, i_frame;
+        int i_layer, i_phase, i_cell, i_fluent_cell, i_thread, i_dim, i_data, i_UDMI, i_frame;
 
         double x[3], mass_c_gas_A, mixing_index, mixing_nom, mixing_denom, volume, conc_volume;
 
@@ -647,7 +651,11 @@
         /* 4. nodes write species conc to UDMI */
         {
 
-            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_cell, t){
+            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
+
+                i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+                i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
 
                 i_frame = Rec.global_frame[_C.island_id[i_cell]];
 
@@ -657,7 +665,7 @@
 
                 i_data = c_gas_A;
 
-                C_UDMI(i_cell, t, i_UDMI) = _C.data[_i_data];
+                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.data[_i_data];
 
                 i_UDMI = 2;
 
@@ -665,9 +673,9 @@
 
                 i_data = c_drift_0;
 
-                C_UDMI(i_cell, t, i_UDMI) = _C.data[_i_data] * _C.vof[_i_vof];
+                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.data[_i_data] * _C.vof[_i_vof];
 
-            }end_c_loop_int(i_cell, t)}}
+            }end_c_loop_int(i_fluent_cell, t)}}
         }
 
         ref_species_initiated = 1;

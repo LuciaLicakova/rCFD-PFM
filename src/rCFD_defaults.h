@@ -786,7 +786,7 @@
             }
         }
 
-        if(Solver_Dict.local_diff_on){
+        if(Solver_Dict.local_diff_on && Solver_Dict.mode == run_mode){
 
             int     i_state;
 

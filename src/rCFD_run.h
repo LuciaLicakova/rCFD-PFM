@@ -146,7 +146,7 @@
         post_run_update_frame();
     }
 
-    void run_update_frame(void)
+    void run_update_balance(void)
     {
 #if RP_NODE
         int     i_layer, i_phase;

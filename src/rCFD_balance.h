@@ -141,6 +141,7 @@
                     for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
 
                         Balance[i_phase][i_data].node2node_flux[i_node][i_node2] = 0.0;
+                        Balance[i_phase][i_data].node2node_data_flux[i_node][i_node2] = 0.0;
                     }
                 }
             }

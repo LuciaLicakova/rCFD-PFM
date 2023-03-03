@@ -69,6 +69,8 @@ DEFINE_ON_DEMAND(rCFD_run)
             run_update_layer();
 
             run_update_frame();
+
+            run_update_source();
         }
 
         /* User access before phase loop */

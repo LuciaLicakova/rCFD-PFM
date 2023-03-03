@@ -146,6 +146,20 @@
         post_run_update_frame();
     }
 
+    void run_update_frame(void)
+    {
+#if RP_NODE
+        int     i_layer, i_phase;
+
+        i_layer = Solver.current_layer;
+
+        loop_phases{
+
+            balance_init_source(i_layer, i_phase);
+        }
+#endif
+    }
+
     void run_init_loop_phases(const int i_phase)
     {
     #if RP_NODE
@@ -174,7 +188,6 @@
 
         // init balance terms
         {
-            balance_init_source(i_layer, i_phase);
             balance_init_cross_partition_fluxes(i_layer, i_phase);
         }
 

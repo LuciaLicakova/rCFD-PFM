@@ -465,7 +465,7 @@
 
         /* 1. event. reset fields, mean conc. & balances */
         {
-            if((Solver.global_run_counter % _reset_data_fields_interval) == 0){
+            if(((Solver.global_run_counter + 1) % _reset_data_fields_interval) == 0){
 
                 /* data fields */
                 loop_cells{

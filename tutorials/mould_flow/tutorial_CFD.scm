@@ -11,6 +11,8 @@
 
 (define CFD_user_src_dir        "./user_src")
 
+(define CFD_post_dir   "./post/CFD")
+
 (define number_of_CFD_episodes          1000)
 
 (define simulation_timestep_width       0.001)
@@ -61,20 +63,38 @@
 (define (CFD_4)         ;; case-specific settings
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+    ;; define fluids
+    (ti-menu-load-string "/define/materials/change-create
+        steel steel-new no no no no no no no no")
+    
+    ;; define species transport
+    (ti-menu-load-string "/define/models/species/species-transport?
+        yes mixture-template")
+    
+    ;; define steel-mixture
+    (ti-menu-load-string "/define/materials/change-create
+        mixture-template steel-mixture yes
+        2 steel-new steel
+        0 0
+        yes volume-weighted-mixing-law
+        no no 
+        yes constant 1e-3
+        yes constant-dilute-appx 1 1e-5
+        no
+        yes ")
+    
+    ;; switch off energy    
+    (ti-menu-load-string "/define/models/energy? no")
+
+    ;; make one simultion time-step, such that C_YI is accessible (needed for subsequent patch)
+    (ti-menu-load-string "/solve/dual-time-iterate 1 30")
+    
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"CFD_patch_initial_conc::libudf_cfd\" ")
 
     (ti-menu-load-string "/define/boundary-conditions/pressure-inlet
         p_in
         yes no 0 no 0 no yes yes no no
         1"
-    )
-
-    (ti-menu-load-string "/define/materials/change-create
-        mixture-template
-        mixture-template
-        no no no no no
-        yes constant-dilute-appx 1 1e-3
-        no"
     )
 
     (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
@@ -115,7 +135,7 @@
         contour
         contour-conc
         field
-            steel_new
+            steel-new
         color-map
             visible yes
             q
@@ -166,11 +186,13 @@
 
     (ti-menu-load-string "!mkdir ./post")
 
-    (ti-menu-load-string "!mv ./*.out ./post")
+    (ti-menu-load-string (format #f "!mkdir ~a" CFD_post_dir))
+    
+    (ti-menu-load-string (format #f "!mv ./*.out ~a" CFD_post_dir))
 
-    (ti-menu-load-string "!mv ./*_After_Run* ./post")
+    (ti-menu-load-string (format #f "!mv ./*_After_Run* ~a" CFD_post_dir))
 
-    (ti-menu-load-string "!mv ./*.jpg ./post")
+    (ti-menu-load-string (format #f "!mv ./*.jpg ~a" CFD_post_dir))
 
     (ti-menu-load-string "!rm  ./*.c")
     (ti-menu-load-string "!rm  ./*.h")

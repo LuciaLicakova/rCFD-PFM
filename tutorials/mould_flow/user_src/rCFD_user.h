@@ -27,18 +27,12 @@
 
         // names of data
         enum{
-            c_low_diff,
-            //c_high_diff,
-            //c_low_drift,
-            //c_high_drift,
+            c_new_steel,
             _number_of_data_names
         };
 
         #define _low_diff               1.0e-2
         #define _high_diff              1.0e-1
-
-        #define _low_drift_velocity     1.0e-3
-        #define _high_drift_velocity    1.0e-1
 
         #define _z_dir                  2
 
@@ -50,7 +44,7 @@
 
         #define     _SEN_radius         0.06
 
-        #define     _monitor_file_name  "CFD_ref_monitor.out"
+        #define     _monitor_file_name  "rCFD_monitor.out"
 
         #define     _though_flow        63.24391    // (kg/s)
 
@@ -121,12 +115,10 @@
 
         Solver_Dict.face_swap_max_loops =                  10;
 
-        Solver_Dict.data_drifting_on =                     0;
-
         Solver_Dict.control_conc_sum_on =                  0;       // since old steel is not explicitly tracked
 
 
-#if 1   // batch mode
+#if 0   // batch mode
 
         Solver_Dict.verbose =                              no_verbose;
 
@@ -164,26 +156,12 @@
     void user_set_Data_Dict(void)
     {
 #if RP_NODE
-        int i_phase, i_data;
 
-        i_phase = steel;
+        Data_Dict[steel][c_new_steel].type = concentration_data;
 
-        loop_data{
+        Data_Dict[steel][c_new_steel].drifting_data = 0;
 
-            Data_Dict[i_phase][i_data].type = concentration_data;
-
-            if(i_data == c_low_diff){
-
-                Data_Dict[i_phase][i_data].drifting_data = 0;
-
-                Data_Dict[i_phase][i_data].face_swap_diffusion = _low_diff;
-            }
-            else{
-
-                // void
-            }
-        }
-
+        //Data_Dict[steel][c_new_steel].face_swap_diffusion = _low_diff;
 #endif
     }
 
@@ -193,41 +171,6 @@
     /*************************************************************************************/
 
 #if 1
-
-    void user_pre_proc(void)
-    {
-#if RP_NODE
-
-#if 1
-        int i_phase, i_fluent_cell, i_cell, i_thread, i_UDMI, i_layer;
-
-        Domain  *d=Get_Domain(1);
-
-        Thread  *t;
-#endif
-
-        i_layer = 0;
-
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
-
-            i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
-
-            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
-
-            i_UDMI = 0;     /* start index */
-
-            loop_phases{
-
-                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.crossing_time[i_phase][i_cell];
-
-                C_UDMI(i_fluent_cell, t, (i_UDMI+1)) = _C.average_velocity[i_phase][i_cell];
-
-                i_UDMI += 2;
-            }
-
-        }end_c_loop_int(i_fluent_cell, t)}}
-#endif
-    }
 
     void user_init_Data(const short i_layer)
     {
@@ -247,11 +190,11 @@
 
             if((radius < _SEN_radius) && (_C.x[i_cell][1] > _y_top)){
 
-                _C.data[steel][i_cell][c_low_diff] =    1.0;
+                _C.data[steel][i_cell][c_new_steel] =    1.0;
             }
             else{
 
-                _C.data[steel][i_cell][c_low_diff] =    0.0;
+                _C.data[steel][i_cell][c_new_steel] =    0.0;
             }
 
         }
@@ -271,11 +214,11 @@
     {
 #if RP_NODE
 
-#if 1	// local vars
+#if 1   // local vars
 
-    int		i_layer, i_cell;
+    int     i_layer, i_cell;
 
-    double	radius, local_mass, local_inflow_volume, global_inflow_volume, local_inflow_volume_share;
+    double  radius, local_mass, local_inflow_volume, global_inflow_volume, local_inflow_volume_share;
 
 #endif
 
@@ -294,7 +237,7 @@
 
                     if((radius < _SEN_radius) && (_C.x[i_cell][1] > _y_top)){
 
-                        _C.data[steel][i_cell][c_low_diff] = 	1.0;
+                        _C.data[steel][i_cell][c_new_steel] =   1.0;
 
                     }
 
@@ -307,25 +250,25 @@
 
                     local_inflow_volume_share = local_inflow_volume / global_inflow_volume;
 
-                    Balance[steel][c_low_diff].mass_source = 	_though_flow * local_inflow_volume_share * Solver_Dict.global_time_step * 1.0;
+                    Balance[steel][c_new_steel].mass_source =   _though_flow * local_inflow_volume_share * Solver_Dict.global_time_step * 1.0;
                 }
             }
 
             // outflow
             {
-
                 loop_int_cells{
 
                     if(_C.x[i_cell][1] < _y_bottom){
 
                         local_mass = _C.volume[i_cell] * Phase_Dict[steel].density;
 
-                        Balance[steel][c_low_diff].mass_source -=   _C.data[steel][i_cell][c_low_diff] * local_mass;
+                        Balance[steel][c_new_steel].mass_source -=   _C.data[steel][i_cell][c_new_steel] * local_mass;
 
-                        _C.data[steel][i_cell][c_low_diff] = 	0.0;
+                        _C.data[steel][i_cell][c_new_steel] =   0.0;
                     }
                 }
             }
+        
         }
 
         if(Solver_Dict.verbose){
@@ -342,17 +285,17 @@
 
 #if 1   /* local vars */
 
-        int 	i_layer, i_phase, i_region, i_cell, i_thread, i_UDMI, i_fluent_cell, i_data, i_dim;
+        int     i_layer, i_phase, i_region, i_cell, i_thread, i_UDMI, i_fluent_cell, i_data, i_dim;
 
-        double	mass[_number_of_regions], local_mass, x[3];
+        double  mass[_number_of_regions], local_mass, x[3];
 
-        double	mean_conc[_number_of_regions][_number_of_data_names], mean_conc_fluc[_number_of_regions][_number_of_data_names];
+        double  mean_conc[_number_of_regions][_number_of_data_names], mean_conc_fluc[_number_of_regions][_number_of_data_names];
 
         Domain  *d = Get_Domain(1);
 
         Thread  *t;
 
-        FILE	*f_out = NULL;
+        FILE    *f_out = NULL;
 #endif
 
         i_layer = 0;
@@ -552,7 +495,6 @@
         REGISTER_RCFD_UDF( user_set_Tracer_Dict );
         REGISTER_RCFD_UDF( user_set_Rec_Dict );
         REGISTER_RCFD_UDF( user_set_Data_Dict );
-        REGISTER_RCFD_UDF( user_pre_proc );
         REGISTER_RCFD_UDF( user_init_Data );
         REGISTER_RCFD_UDF( user_access_data_after_swap );
         REGISTER_RCFD_UDF( user_post );

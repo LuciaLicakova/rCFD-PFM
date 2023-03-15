@@ -10,17 +10,16 @@
 (define ANSYS_Fluent_case_file  "mould_3M")
 
 (define rCFD_src_dir  "../../src")
-(define user_src_dir   "./user_src")
 
-(define number_of_rCFD_episodes     10)      ;; 0.01/0.015 sec per rCFD timestep
+(define rCFD_user_src_dir   "./user_src")
+
+(define rCFD_post_dir   "./post/rCFD")
+
+(define number_of_rCFD_episodes     1000)
 
 (define i 0)
 
-(define img-1 "conc_low_diff_")
-(define img-2 "conc_high_diff_")
-(define img-3 "conc_low_drift_")
-(define img-4 "conc_high_drift_")
-
+(define img-1 "conc_")
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_r1)       ;; load all into main folder
@@ -31,7 +30,7 @@
 
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_src_dir))
-    (ti-menu-load-string (format  #f "!cp ~a/*.h ." user_src_dir))
+    (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -117,7 +116,7 @@
     ;; generate contour plots for conc
     (ti-menu-load-string "/display/objects/create
         contour
-        contour-conc-low-diff
+        contour-conc
         field
             udm-0
         color-map
@@ -136,127 +135,24 @@
         q "
     )
 
-    (ti-menu-load-string "/display/objects/create
-        contour
-        contour-conc-high-diff
-        field
-            udm-1
-        color-map
-            visible yes
-            q
-        boundary-values? no
-        node-values? no
-        range-option
-            auto-range-off
-            minimum 0.0
-            maximum 1.0
-            clip-to-range? no
-            q
-        surfaces-list
-            6 ()
-        q "
-    )
-
-    (ti-menu-load-string "/display/objects/create
-        contour
-        contour-conc-low-drift
-        field
-            udm-2
-        color-map
-            visible yes
-            q
-        boundary-values? no
-        node-values? no
-        range-option
-            auto-range-off
-            minimum 0.0
-            maximum 1.0
-            clip-to-range? no
-            q
-        surfaces-list
-            6 ()
-        q "
-    )
-
-    (ti-menu-load-string "/display/objects/create
-        contour
-        contour-conc-high-drift
-        field
-            udm-3
-        color-map
-            visible yes
-            q
-        boundary-values? no
-        node-values? no
-        range-option
-            auto-range-off
-            minimum 0.0
-            maximum 1.0
-            clip-to-range? no
-            q
-        surfaces-list
-            6 ()
-        q "
-    )
-
-
     (do  ((i  0 (+ i  1)))
         ((= i  number_of_rCFD_episodes))
 
         (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_run::libudf_rcfd_run\"")
 
         ;; contour plot
-        (ti-menu-load-string "/display/objects/display contour-conc-low-diff")
+        (ti-menu-load-string "/display/objects/display contour-conc")
         (ti-menu-load-string "/display/views/restore-view view_front")
         (ti-menu-load-string "/display/set/overlays no")
         (ti-menu-load-string "/display/set/lights/lights-on no")
-        (ti-menu-load-string "/display/update-scene/select-geometry yes contour-conc-low-diff-6 no no")
+        (ti-menu-load-string "/display/update-scene/select-geometry yes contour-conc-6 no no")
         (ti-menu-load-string "/display/update-scene/display yes no yes yes no no no no no 0 0 0 0")
         (ti-menu-load-string "/display/update-scene/transform no yes 0 0 0 yes 0 0 0 0 0 0 no")
-        (ti-menu-load-string "/display/update-scene/select-geometry no yes contour-conc-low-diff-6")
+        (ti-menu-load-string "/display/update-scene/select-geometry no yes contour-conc-6")
 
         (ti-menu-load-string "!rm temp1.tif")
         (ti-menu-load-string "display/hardcopy temp1.tif")
         (ti-menu-load-string (format #f "! convert temp1.tif ~a~04d.jpg &" img-1 i))
-
-        (ti-menu-load-string "/display/objects/display contour-conc-high-diff")
-        (ti-menu-load-string "/display/views/restore-view view_front")
-        (ti-menu-load-string "/display/set/overlays no")
-        (ti-menu-load-string "/display/set/lights/lights-on no")
-        (ti-menu-load-string "/display/update-scene/select-geometry yes contour-conc-high-diff-6 no no")
-        (ti-menu-load-string "/display/update-scene/display yes no yes yes no no no no no 0 0 0 0")
-        (ti-menu-load-string "/display/update-scene/transform no yes 0 0 0 yes 0 0 0 0 0 0 no")
-        (ti-menu-load-string "/display/update-scene/select-geometry no yes contour-conc-high-diff-6")
-
-        (ti-menu-load-string "!rm temp2.tif")
-        (ti-menu-load-string "display/hardcopy temp2.tif")
-        (ti-menu-load-string (format #f "! convert temp2.tif ~a~04d.jpg &" img-2 i))
-
-        (ti-menu-load-string "/display/objects/display contour-conc-low-drift")
-        (ti-menu-load-string "/display/views/restore-view view_front")
-        (ti-menu-load-string "/display/set/overlays no")
-        (ti-menu-load-string "/display/set/lights/lights-on no")
-        (ti-menu-load-string "/display/update-scene/select-geometry yes contour-conc-low-drift-6 no no")
-        (ti-menu-load-string "/display/update-scene/display yes no yes yes no no no no no 0 0 0 0")
-        (ti-menu-load-string "/display/update-scene/transform no yes 0 0 0 yes 0 0 0 0 0 0 no")
-        (ti-menu-load-string "/display/update-scene/select-geometry no yes contour-conc-low-drift-6")
-
-        (ti-menu-load-string "!rm temp3.tif")
-        (ti-menu-load-string "display/hardcopy temp3.tif")
-        (ti-menu-load-string (format #f "! convert temp3.tif ~a~04d.jpg &" img-3 i))
-
-        (ti-menu-load-string "/display/objects/display contour-conc-high-drift")
-        (ti-menu-load-string "/display/views/restore-view view_front")
-        (ti-menu-load-string "/display/set/overlays no")
-        (ti-menu-load-string "/display/set/lights/lights-on no")
-        (ti-menu-load-string "/display/update-scene/select-geometry yes contour-conc-high-drift-6 no no")
-        (ti-menu-load-string "/display/update-scene/display yes no yes yes no no no no no 0 0 0 0")
-        (ti-menu-load-string "/display/update-scene/transform no yes 0 0 0 yes 0 0 0 0 0 0 no")
-        (ti-menu-load-string "/display/update-scene/select-geometry no yes contour-conc-high-drift-6")
-
-        (ti-menu-load-string "!rm temp4.tif")
-        (ti-menu-load-string "display/hardcopy temp4.tif")
-        (ti-menu-load-string (format #f "! convert temp4.tif ~a~04d.jpg &" img-4 i))
 
     )
 
@@ -281,10 +177,18 @@
 
     (ti-menu-load-string "!mkdir ./post")
 
-    (ti-menu-load-string "!mv ./*.jpg ./post")
+    (ti-menu-load-string (format #f "!mkdir ~a" rCFD_post_dir))
+    
+    (ti-menu-load-string (format #f "!mv ./*.jpg ~a" rCFD_post_dir))
 
-    (ti-menu-load-string "!mv ./rCFD_run.trn ./post")
+    (ti-menu-load-string (format #f "!mv ./rCFD_run.trn ~a" rCFD_post_dir))
 
+    (ti-menu-load-string (format #f "!mv ./*After_Run.* ~a" rCFD_post_dir))
+    
+    (ti-menu-load-string (format #f "!mv ./*.out ~a" rCFD_post_dir))
+    
+    (ti-menu-load-string (format #f "!mv ./post/*.out ~a" rCFD_post_dir))
+    
     (ti-menu-load-string "!rm  ./*.c")
     (ti-menu-load-string "!rm  ./*.h")
     (ti-menu-load-string "!rm  ./*.h5")
@@ -303,9 +207,9 @@
     (rCFD_r3)
     (rCFD_r4)
     (rCFD_r5)
-    ;;(rCFD_r6)
+    (rCFD_r6)
     (rCFD_r7)
-    ;;(rCFD_r8)
+    (rCFD_r8)
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -317,8 +221,8 @@
     (rCFD_r3)
     (rCFD_r4)
     (rCFD_r5_post)
-    ;;(rCFD_r6)
+    (rCFD_r6)
     (rCFD_r7)
-    ;;(rCFD_r8)
+    (rCFD_r8)
 )
 

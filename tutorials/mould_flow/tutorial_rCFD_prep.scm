@@ -10,12 +10,14 @@
 (define ANSYS_Fluent_case_file  "mould_3M")
 
 (define rCFD_src_dir  "../../src")
+
 (define rCFD_user_src_dir   "./user_src")
+
+(define CFD_data_dir   "./data")
 
 (define simulation_timestep_width   0.001)
 
-(define monitoring_timesteps        1100)   ;; 2500/1000 represents 2.5/1 seconds - hence, 250/100 frames at dt_rec = 0.01
-;;(define monitoring_timesteps      30) ;; 1500 represents 1.5 seconds - hence, 100 frames at dt_rec = 0.015
+(define monitoring_timesteps        1545)       ;; 15 TSt/frame * 100 frames + 3 * 15 
 
 (define i 0)
 
@@ -135,7 +137,6 @@
         \"rCFD_write_C2Cs::libudf_rcfd_prep\"
         \"\""
     )
-;;        \"rCFD_write_C2Cs::libudf_rcfd_prep\"
 
     (ti-menu-load-string (format #f "/file/write-case-data ./~a_Before_Monitoring.cas.h5 OK" ANSYS_Fluent_case_file))
 )
@@ -173,13 +174,20 @@
 (define (rCFD_p10)     ;; clean-up folder
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string "!mkdir ./rec")
+    (ti-menu-load-string "!mkdir ./post")
+    
+    (ti-menu-load-string (format #f "!mv ./*_Monitoring.* ~a" CFD_data_dir))
 
-    ;; to be filled later
+    (ti-menu-load-string "!rm  ./fluent*")
+    
+    (ti-menu-load-string (format #f "!mv ./*.trn ~a" CFD_data_dir))
 
     (ti-menu-load-string "!rm  ./*.c")
     (ti-menu-load-string "!rm  ./*.h")
-    (ti-menu-load-string "!rm  ./fluent*")
+    (ti-menu-load-string "!rm  ./*.h5")
+    (ti-menu-load-string "!rm  ./*.tiff")
+    (ti-menu-load-string "!rm  ./*.tif")
+    (ti-menu-load-string "!rm  ./*.out")
     (ti-menu-load-string "!rm  ./log")
 )
 
@@ -193,10 +201,10 @@
     (rCFD_p4)
     (rCFD_p5)
     (rCFD_p6)
-    ;;(rCFD_p7)
+    (rCFD_p7)
     (rCFD_p8)
     (rCFD_p9)
-    ;;(rCFD_p10)
+    (rCFD_p10)
 
 )
 
@@ -210,7 +218,7 @@
 
     (rCFD_p8)
     (rCFD_p9)
-    ;;(rCFD_p10)
+    (rCFD_p10)
 
 )
 

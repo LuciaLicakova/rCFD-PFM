@@ -23,6 +23,8 @@
 
         short   verbose;
 
+        short   profiling_on;
+
         char    run_transcript_filename[80];
 
         /* main characteristics */
@@ -41,6 +43,8 @@
         short   recurrence_process_on;
         short   data_convection_on;
         short   face_swap_diffusion_on;
+        short   local_diff_on;
+        short   parallel_diffusion_on;
         short   data_binarization_on;
         short   data_drifting_on;
         short   balance_correction_on;
@@ -54,6 +58,8 @@
 
         int     time_steps_per_monitoring_interval;
         double  start_time_for_monitoring;
+
+        double  vof_cutoff_limit;
 
         int     min_number_of_cells_per_layer;
         short   max_number_of_faces_per_cell;
@@ -90,6 +96,8 @@
         const char    *Norm_filename;
 
         const char    *vof_filename;
+
+        const char    *local_diff_filename;
 
         const char    *Jump_filename;
 
@@ -162,6 +170,8 @@
         short   C2C_format;
 
         short   avoid_information_lock_cells_on;
+
+        short   conservative_cross_partition_shifts_on;
 
     } Tracer_Dict_type;
 
@@ -284,9 +294,27 @@
 
     /* B. Global Vars */
 
+    enum{   // code portions for stopwatches
+
+        code_overall,
+
+            code_init,
+
+            code_read,
+                code_read_shift,
+
+            code_run,
+                code_run_update_frame,
+                code_run_shift,
+                code_run_swap,
+                code_run_balance,
+
+        _number_of_code_stopwatches
+    };
+
     typedef struct Solver_struct
     {
-        int         current_state;
+        int         current_state, upcoming_state;
 
         int         current_layer;
 
@@ -296,11 +324,15 @@
 
         short       rec_frames_monitor_file_opened;
 
+        int         total_number_of_C2Cs_read;
+
         double      global_time;
 
         double      *timestep_width;
 
-        clock_t     clock;
+        clock_t     *stopwatch;
+
+        double      *accumulated_time;
 
     }Solver_type;
 
@@ -327,7 +359,11 @@
         double      ***data_shift;
         double      ***data_swap;
 
+        double      ***local_diff;      /* [i_frame][i_cell][i_phase] */
+
         double      *drift_exchange;    /* [i_cell] */
+
+        double      *tmp;               /* [i_cell] */
 
         double      **user;             /* [i_cell][i_user] */
         double      ***rec_user;        /* [i_frame][i_cell][i_rec_user] */
@@ -344,18 +380,26 @@
         int     *c0, *c1;
 
         double  **area;
-        
+
         double  **local_drift_adaption;     // used by Phase_Dict.local_drift_on
-        
+
     } Face_type;
 
     typedef struct Topo_struct
     {
-        Cell_type   *Cell;
+        Cell_type   *Cell;  // [i_layer]
 
         Face_type   *Face;
 
     } Topo_type;
+
+    typedef struct  Fluent_Topo_struct
+    {
+        int     *global_cell_thread_id;
+
+        int     **global_cell_id;
+
+    } Fluent_Topo_type;
 
     enum{   /* C2C shift formats */
 
@@ -479,43 +523,45 @@
 
     typedef struct rCFD_UDF_struct
     {
-        void (*_rCFD_user_set_Solver_Dict)(void);
+        void (*_user_set_Solver_Dict)(void);
 
-        void (*_rCFD_user_set_File_Dict)(void);
+        void (*_user_set_File_Dict)(void);
 
-        void (*_rCFD_user_set_Phase_Dict)(void);
+        void (*_user_set_Phase_Dict)(void);
 
-        void (*_rCFD_user_set_Tracer_Dict)(void);
+        void (*_user_set_Tracer_Dict)(void);
 
-        void (*_rCFD_user_set_Norm_Dict)(void);
+        void (*_user_set_Norm_Dict)(void);
 
-        void (*_rCFD_user_set_Rec_Dict)(void);
+        void (*_user_set_Rec_Dict)(void);
 
-        void (*_rCFD_user_set_Data_Dict)(void);
+        void (*_user_set_Data_Dict)(void);
 
-        void (*_rCFD_user_set_Balance_Dict)(void);
+        void (*_user_set_Balance_Dict)(void);
 
-        void (*_rCFD_user_set_Topo_Dict)(void);
+        void (*_user_set_Topo_Dict)(void);
 
-        void (*_rCFD_user_set_Cell_Dict)(const short i_layer);
+        void (*_user_set_Cell_Dict)(const short i_layer);
 
-        void (*_rCFD_user_set_Face_Dict)(const short i_layer);
+        void (*_user_set_Face_Dict)(const short i_layer);
 
-        void (*_rCFD_user_pre_proc)(void);
+        void (*_user_pre_proc)(void);
 
-        void (*_rCFD_user_init_Data)(const short i_layer);
+        void (*_user_init_Data)(const short i_layer);
 
-        short (*_rCFD_user_set_layer)(const short current_layer);
+        short (*_user_set_layer)(const short current_layer);
 
-        void (*_rCFD_user_access_data_before_shift)(const short i_phase, const short i_layer);
+        void (*_user_access_data_before_phase_loop)(void);
 
-        void (*_rCFD_user_access_data_after_swap)(const short i_phase, const short i_layer);
+        void (*_user_access_data_before_shift)(const short i_phase);
 
-        void (*_rCFD_user_post)(void);
+        void (*_user_access_data_after_swap)(const short i_phase);
 
-        double (*_rCFD_user_set_random_walk_velocity)(void);
+        void (*_user_post)(void);
 
-        void (*_rCFD_user_set_Norm)(void);
+        double (*_user_set_random_walk_velocity)(void);
+
+        void (*_user_set_Norm)(void);
 
     } rCFD_UDF_type;
 

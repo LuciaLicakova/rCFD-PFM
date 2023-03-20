@@ -5,20 +5,21 @@
 #include <sys/stat.h>
 #include "rCFD_macros.h"
 #include "rCFD_globals.h"
+#include "rCFD_types.h"
 
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-/* (C)  2021-22
+/* (C)  2021-..
     Stefan Pirker
     Particulate Flow Modelling
     Johannes Kepler University, Linz, Austria
     www.particulate-flow.at
 */
 
-    #define     Global_Version_Year     2022
-    #define     Global_Version_Month    10
+    #define     Global_Version_Year     2023
+    #define     Global_Version_Month    02
 
     enum{
         no_verbose,
@@ -31,12 +32,14 @@
 
     /* A. default Dicts */
 
-    void rCFD_default_Solver_Dict(void)
+    void default_Solver_Dict(void)
     {
         Solver_Dict.version_year =     Global_Version_Year;
         Solver_Dict.version_month =    Global_Version_Month;
 
         Solver_Dict.verbose =          Global_Verbose;
+
+        Solver_Dict.profiling_on =         1;
 
         Solver_Dict.mode = run_mode;
 
@@ -47,13 +50,15 @@
         Solver_Dict.number_of_layers =     1;
         Solver_Dict.number_of_runs =       1;
 
-        Solver_Dict.recurrence_process_on =    1;
-        Solver_Dict.data_convection_on =       1;
-        Solver_Dict.face_swap_diffusion_on =   1;
-        Solver_Dict.data_binarization_on =     0;
-        Solver_Dict.data_drifting_on =         0;
-        Solver_Dict.balance_correction_on =    1;
-        Solver_Dict.on_the_fly_post_on =       1;
+        Solver_Dict.recurrence_process_on =     1;
+        Solver_Dict.data_convection_on =        1;
+        Solver_Dict.face_swap_diffusion_on =    1;
+        Solver_Dict.local_diff_on =             0;
+        Solver_Dict.parallel_diffusion_on =     1;
+        Solver_Dict.data_binarization_on =      0;
+        Solver_Dict.data_drifting_on =          0;
+        Solver_Dict.balance_correction_on =     1;
+        Solver_Dict.on_the_fly_post_on =        1;
 
         Solver_Dict.analyse_CFD_count = 0;
 
@@ -61,6 +66,8 @@
 
         Solver_Dict.time_steps_per_monitoring_interval =   10;
         Solver_Dict.start_time_for_monitoring =            0.0;
+
+        Solver_Dict.vof_cutoff_limit =  1.0e-4;
 
         Solver_Dict.min_number_of_cells_per_layer =     100;
         Solver_Dict.max_number_of_faces_per_cell =      100;
@@ -84,7 +91,7 @@
 
     }
 
-    void rCFD_default_File_Dict(void)
+    void default_File_Dict(void)
     {
 
         /* Node-0 generates folder structure */
@@ -95,13 +102,14 @@
             directory_error_indicator += mkdir("./data",0777);
             directory_error_indicator += mkdir("./data/tmp",0777);
             directory_error_indicator += mkdir("./data/vof",0777);
+            directory_error_indicator += mkdir("./data/local_diff",0777);
             directory_error_indicator += mkdir("./data/c2c",0777);
             directory_error_indicator += mkdir("./rec",0777);
             directory_error_indicator += mkdir("./post",0777);
 
             if(directory_error_indicator != 0){
 
-                Message0("\nWARNING rCFD_default_File_Dict: could not create all sub-directories (maybe because they already exist)\n");
+                Message0("\n\nWARNING default_File_Dict: could not create all sub-directories (maybe because they already exist)\n");
             }
         }
 
@@ -117,6 +125,8 @@
 
         File_Dict.vof_filename =                       "./data/vof/vof";
 
+        File_Dict.local_diff_filename =                "./data/local_diff/local_diff";
+
         File_Dict.Jump_filename =                      "./rec/jump";
 
         File_Dict.Matrix_filename =                    "./rec/matrix";
@@ -126,7 +136,7 @@
         File_Dict.Rec_Frames_filename =                "./post/rec_frames_monitor.out";
     }
 
-    void rCFD_default_Phase_Dict(void)
+    void default_Phase_Dict(void)
     {
 #if RP_NODE
         int i_phase;
@@ -162,7 +172,7 @@
 #endif
     }
 
-    void rCFD_default_Tracer_Dict(void)
+    void default_Tracer_Dict(void)
     {
 #if RP_NODE
 
@@ -191,12 +201,15 @@
         }
 
         Tracer_Dict.C2C_format = c0_n0_c1_n1_w0;
-        
+
         Tracer_Dict.avoid_information_lock_cells_on = 0;
+
+        Tracer_Dict.conservative_cross_partition_shifts_on = 0;
+
 #endif
     }
 
-    void rCFD_default_Norm_Dict(void)
+    void default_Norm_Dict(void)
     {
 #if RP_NODE
         Norm_Dict.format = standard;
@@ -207,7 +220,7 @@
 #endif
     }
 
-    void rCFD_default_Rec_Dict(void)
+    void default_Rec_Dict(void)
     {
 
         Rec_Dict.format = quarter_jumps_format;
@@ -247,7 +260,7 @@
         Rec_Dict.number_of_adapt_vof_loops = 1;
     }
 
-    void rCFD_default_Data_Dict(void)
+    void default_Data_Dict(void)
     {
 #if RP_NODE
         int i_phase, i_data, i_dim;
@@ -265,16 +278,16 @@
                 Data_Dict[i_phase][i_data].drifting_data = 0;
 
                 if(Solver_Dict.data_drifting_on){
-                    
+
                     Data_Dict[i_phase][i_data].drift_velocity = (double*)malloc(3 * sizeof(double));
-                    
+
                     loop_dim{
-                        
+
                         Data_Dict[i_phase][i_data].drift_velocity[i_dim] = 0.0;
                     }
                 }
                 else{
-                    
+
                     Data_Dict[i_phase][i_data].drift_velocity = NULL;
                 }
 
@@ -282,7 +295,7 @@
 
                 Data_Dict[i_phase][i_data].d2_diam = 1.0;
 
-                Data_Dict[i_phase][i_data].d3_diam = 1.0; 
+                Data_Dict[i_phase][i_data].d3_diam = 1.0;
 
                 Data_Dict[i_phase][i_data].number_of_user_vars = 0;
 
@@ -292,7 +305,7 @@
 #endif
     }
 
-    void rCFD_default_Balance_Dict(void)
+    void default_Balance_Dict(void)
     {
 #if RP_NODE
         int i_phase, i_data;
@@ -315,111 +328,131 @@
 #endif
     }
 
-    void rCFD_default_Topo_Dict(void)
+    void default_Topo_Dict(void)
     {
         Topo_Dict.Cell_Dict = NULL;
 
         Topo_Dict.Face_Dict = NULL;
     }
 
-    void rCFD_default_Cell_Dict_L0(void)
+    void default_Cell_Dict_L0(void)
     {
-        int i_layer = 0;
 
-        Domain  *d=Get_Domain(1);
-        Thread  *t;
-        cell_t  c;
+#if 1   // local vars
 
-        int     number_of_local_cells = 0, number_of_local_internal_cells = 0;
+        int     i_layer, i_fluent_cell;
 
-        int     only_one_fluid_cell_thread = 0;
+        int     number_of_int_cells, number_of_ext_cells;
 
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
+        Domain  *d = Get_Domain(1);
 
-            only_one_fluid_cell_thread++;
+        Thread  *t = NULL;
+#endif
 
-            begin_c_loop_all(c,t){
+        i_layer = 0;
 
-                number_of_local_cells++;
+        // set number_of_int/ext_cells
+        {
+            number_of_int_cells = 0;
 
-            }end_c_loop_all(c,t)
+            number_of_ext_cells = 0;
 
-            begin_c_loop_int(c,t){
+            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_all(i_fluent_cell, t){
 
-                number_of_local_internal_cells++;
+                if(C_PART(i_fluent_cell, t) == myid){
 
-            }end_c_loop_int(c,t)
+                    number_of_int_cells ++;
+                }
+                else{
 
-        }}
+                    number_of_ext_cells ++;
+                }
 
-        only_one_fluid_cell_thread = PRF_GIHIGH1(only_one_fluid_cell_thread);
+            }end_c_loop_all(i_fluent_cell, t)}}
 
-        if(only_one_fluid_cell_thread > 1){
-
-            Message0("\n... WARNING: found more than one fluid cell thread ...\n");
         }
 
-        _Cell_Dict.number_of_cells = number_of_local_cells;
+        // set Cell_Dict Vars
+        {
+            _Cell_Dict.number_of_int_cells = number_of_int_cells;
 
-        _Cell_Dict.number_of_int_cells = number_of_local_internal_cells;
+            _Cell_Dict.number_of_ext_cells = number_of_ext_cells;
 
-        _Cell_Dict.number_of_ext_cells = number_of_local_cells - number_of_local_internal_cells;
+            _Cell_Dict.number_of_cells = number_of_int_cells + number_of_ext_cells;
 
-        _Cell_Dict.number_of_user_vars = 0;
+            _Cell_Dict.number_of_user_vars = 0;
+        }
     }
 
-    void rCFD_default_Face_Dict_L0(void)
+    void default_Face_Dict_L0(void)
     {
-        int i_layer = 0;
 
-        Domain  *d=Get_Domain(1);
-        Thread  *t;
-        face_t  f;
-        cell_t  c0, c1;
+#if 1   // local vars
 
-        int     number_of_local_int_faces = 0, number_of_local_ext_faces = 0;
+        int     i_layer, i_fluent_face;
 
-        thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){
+        int     number_of_int_faces, number_of_ext_faces;
 
-            begin_f_loop(f,t){
+        int     c0, c1;
 
-                c0 = (int)F_C0(f, t);
+        Domain  *d = Get_Domain(1);
 
-                c1 = (int)F_C1(f, t);
+        Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
+#endif
+
+        i_layer = 0;
+
+        // set number_of_int/ext_faces
+        {
+
+            number_of_int_faces = 0;
+
+            number_of_ext_faces = 0;
+
+            thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){begin_f_loop(i_fluent_face, t){
+
+                c0 = (int)F_C0(i_fluent_face, t);
+
+                c1 = (int)F_C1(i_fluent_face, t);
+
+                ct0 = F_C0_THREAD(i_fluent_face, t);
+
+                ct1 = F_C1_THREAD(i_fluent_face, t);
 
                 if((c0 >= 0)&&(c1 >= 0)){
 
-                    number_of_local_int_faces++;
+                    if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
+
+                        number_of_int_faces ++;
+                    }
+                    else if((C_PART(c0, ct0) == myid) || (C_PART(c1, ct1) == myid)){
+
+                        number_of_ext_faces ++;
+                    }
                 }
 
-            }end_f_loop(f,t)
+            }end_f_loop(i_fluent_face, t)}}
 
-            begin_f_loop_ext(f,t){
+        }
 
-                c0 = (int)F_C0(f, t);
+        // set Face_Dict vars
+        {
+            _Face_Dict.number_of_int_faces = number_of_int_faces;
 
-                c1 = (int)F_C1(f, t);
+            _Face_Dict.number_of_ext_faces = number_of_ext_faces;
 
-                if((c0 >= 0)&&(c1 >= 0)){
+            _Face_Dict.number_of_faces = (number_of_int_faces + number_of_ext_faces);
+        }
 
-                    number_of_local_ext_faces++;
-                }
-
-            }end_f_loop_ext(f,t)
-        }}
-
-        _Face_Dict.number_of_int_faces = number_of_local_int_faces;
-
-        _Face_Dict.number_of_ext_faces = number_of_local_ext_faces;
-
-        _Face_Dict.number_of_faces = (number_of_local_int_faces + number_of_local_ext_faces);
     }
 
     /* B. default vars settings */
 
-    void rCFD_default_Solver(void)
+    void default_Solver(void)
     {
         Solver.current_state = 0;
+
+        Solver.upcoming_state = 0;
 
         Solver.current_layer = 0;
 
@@ -439,9 +472,23 @@
         Solver.balance_file_opened = 0;
 
         Solver.rec_frames_monitor_file_opened = 0;
+
+        Solver.stopwatch = (clock_t*)malloc(_number_of_code_stopwatches * sizeof(clock_t));
+
+        Solver.accumulated_time = (double*)malloc(_number_of_code_stopwatches * sizeof(double));
+
+        int i_stopwatch;
+
+        for(i_stopwatch = 0; i_stopwatch < _number_of_code_stopwatches; i_stopwatch++){
+
+            Solver.stopwatch[i_stopwatch] = clock();
+
+            Solver.accumulated_time[i_stopwatch] = 0.0;
+        }
+
     }
 
-    void rCFD_default_Topo(void)
+    void default_Topo(void)
     {
 #if RP_NODE
         Topo.Cell = NULL;
@@ -450,31 +497,149 @@
 #endif
     }
 
-    void rCFD_default_Cell_L0(void)
+    void default_Fluent_Topo(void)
     {
 #if RP_NODE
-        int i_layer = 0;
 
-        int i_phase, i_cell, i_frame, i_user, i_data, i_dim;
+#if 1   // local vars
 
-        Domain  *d=Get_Domain(1);
-        Thread  *t;
-        double  x[3];
+        int     i_layer, i_thread, i_fluent_cell, i_cell_int, i_cell_ext;
 
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_all(i_cell,t){
+        int     max_fluent_cell_threads_id, number_of_fluent_cell_threads, max_fluent_cell_id;
 
-                C_CENTROID(x, i_cell, t);
+        Domain  *d = Get_Domain(1);
 
-                loop_dim{
+        Thread  *fluent_cell_thread = NULL;
 
-                    _C.x[i_cell][i_dim] = x[i_dim];
+#endif
+
+        i_layer = 0;
+
+        // get max_fluent_cell_threads_id, set Fluent_Topo.global_cell_thread_id
+        {
+            max_fluent_cell_threads_id = -1;
+
+            number_of_fluent_cell_threads = 0;
+
+            thread_loop_c(fluent_cell_thread, d){if(FLUID_CELL_THREAD_P(fluent_cell_thread)){
+
+                if(max_fluent_cell_threads_id < THREAD_ID(fluent_cell_thread)){
+
+                    max_fluent_cell_threads_id = THREAD_ID(fluent_cell_thread);
                 }
 
-                _C.volume[i_cell] = C_VOLUME(i_cell, t);
+                number_of_fluent_cell_threads ++;
 
-                _C.grid_spacing[i_cell] = pow(C_VOLUME(i_cell, t), (1.0/3.0));
+            }}
 
-        }end_c_loop_all(i_cell,t)}}
+            Fluent_Topo.global_cell_thread_id = (int*)malloc((max_fluent_cell_threads_id + 1) * sizeof(int));
+
+            i_thread = 0;
+
+            thread_loop_c(fluent_cell_thread, d){if(FLUID_CELL_THREAD_P(fluent_cell_thread)){
+
+                Fluent_Topo.global_cell_thread_id[THREAD_ID(fluent_cell_thread)] = i_thread;
+
+                i_thread ++;
+
+            }}
+        }
+
+        // get max of i_fluent_cell, set Fluent_Topo.global_cell_id
+        {
+            max_fluent_cell_id = -1;
+
+            thread_loop_c(fluent_cell_thread, d){if(FLUID_CELL_THREAD_P(fluent_cell_thread)){
+
+                begin_c_loop_all(i_fluent_cell, fluent_cell_thread){
+
+                    if(max_fluent_cell_id < i_fluent_cell){
+
+                        max_fluent_cell_id = i_fluent_cell;
+                    }
+
+                }end_c_loop_all(i_fluent_cell, fluent_cell_thread)
+
+            }}
+
+            Fluent_Topo.global_cell_id = malloc_i_2d(number_of_fluent_cell_threads, (max_fluent_cell_id + 1));
+
+            i_cell_int = 0;
+
+            i_cell_ext = 0;
+
+            thread_loop_c(fluent_cell_thread, d){if(FLUID_CELL_THREAD_P(fluent_cell_thread)){
+
+                i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(fluent_cell_thread)];
+
+                begin_c_loop_all(i_fluent_cell, fluent_cell_thread){
+
+                    if(C_PART(i_fluent_cell, fluent_cell_thread) == myid){
+
+                        Fluent_Topo.global_cell_id[i_thread][i_fluent_cell] = i_cell_int;
+
+                        i_cell_int ++;
+                    }
+                    else{
+
+                        Fluent_Topo.global_cell_id[i_thread][i_fluent_cell] = _Cell_Dict.number_of_int_cells + i_cell_ext;
+
+                        i_cell_ext ++;
+                    }
+
+                }end_c_loop_all(i_fluent_cell, fluent_cell_thread)
+
+            }}
+
+        }
+
+#endif
+    }
+
+    void default_Cell_L0(void)
+    {
+#if RP_NODE
+
+#if 1   // local vars
+
+        int     i_layer, i_phase, i_thread, i_cell, i_fluent_cell, i_frame, i_user, i_data, i_dim, i_tmp;
+
+        double  x[3];
+
+        Domain  *d=Get_Domain(1);
+
+        Thread  *t;
+#endif
+
+        i_layer = 0;
+
+        // set Fluent based cell values (x, vol, dx)
+        {
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
+
+                i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+                begin_c_loop_all(i_fluent_cell, t){
+
+                    // set _C.x, _C.volume, _C.grid_spacing
+                    {
+                        i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+
+                        C_CENTROID(x, i_fluent_cell, t);
+
+                        loop_dim{
+
+                            _C.x[i_cell][i_dim] = x[i_dim];
+                        }
+
+                        _C.volume[i_cell] = C_VOLUME(i_fluent_cell, t);
+
+                        _C.grid_spacing[i_cell] = pow(_C.volume[i_cell], (1.0/3.0));
+                    }
+
+                }end_c_loop_all(i_fluent_cell,t)
+            }}
+        }
 
         loop_phases{
 
@@ -576,7 +741,7 @@
 
                                 if(i_tmp != _Cell_Dict.number_of_cells){
 
-                                    Message("\nERROR: rCFD_default_Cell: _C.vof: i_tmp != _Cell_Dict.number_of_cells ...\n");
+                                    Message("\nERROR: default_Cell: _C.vof: i_tmp != _Cell_Dict.number_of_cells ...\n");
 
                                     return;
                                 }
@@ -602,7 +767,7 @@
 
                     if( ! vof_file_exisits){
 
-                        Message0("\nWARNING rCFD_default_Cell_L0: at least one vof file doesn't exist\n");
+                        Message0("\nWARNING default_Cell_L0: at least one vof file doesn't exist\n");
                     }
                 }
             }
@@ -621,12 +786,73 @@
             }
         }
 
+        if(Solver_Dict.local_diff_on && Solver_Dict.mode == run_mode){
+
+            int     i_state;
+
+            char    local_diff_filename[80];
+
+            FILE    *f_local_diff = NULL;
+
+            // read _C.local_diff
+            loop_frames{
+
+                loop_phases{
+
+                    // open & check file
+                    {
+                        i_state = 0;    // TODO: How do we incorporate changes in operating conditions ?
+
+                        sprintf(local_diff_filename,"%s_%d_%d_%d", File_Dict.local_diff_filename, i_state, i_phase, myid);
+
+                        f_local_diff = fopen(local_diff_filename, "r");
+
+                        if(!f_local_diff){
+
+                            Message("\nERROR default_Cell_L0 (myid %d): could not open %s", myid, local_diff_filename);
+
+                            return;
+                        }
+                    }
+
+                    fscanf(f_local_diff, "%d \n", &i_tmp);
+
+                    if(i_tmp != _Cell_Dict.number_of_cells){
+
+                        Message("\nERROR default_Cell_L0 (myid %d): number of cells in %s does not match _Cell.Dict", myid, local_diff_filename);
+
+                        return;
+                    }
+
+                    loop_cells{
+
+                        fscanf(f_local_diff, "%le \n", &_C.local_diff[i_frame][i_phase][i_cell]);
+
+                        if(_C.local_diff[i_frame][i_phase][i_cell] < 0.0){
+
+                            Message("\nERROR default_Cell_L0 (myid %d): _C.local_diff < 0.0", myid);
+
+                            return;
+                        }
+                    }
+                }
+            }
+
+            fclose( f_local_diff);
+        }
+
+
         if(_C.drift_exchange != NULL){
 
             loop_cells{
 
                 _C.drift_exchange[i_cell] = 0.0;
             }
+        }
+
+        loop_cells{
+
+            _C.tmp[i_cell] = 0.0;
         }
 
         if(_C.user != NULL){
@@ -641,92 +867,134 @@
         }
 
 #endif
+
     }
 
-    void rCFD_default_Face_L0(void)
+    void default_Face_L0(void)
     {
 #if RP_NODE
-        int i_layer = 0;
 
-        Domain  *d=Get_Domain(1);
-        Thread  *t;
-        int     f, i_face, c0, c1, i_dim;
+#if 1   // local vars
+
+        int     i_layer, i_fluent_face, i_face_int, i_face_ext, i_dim, i_phase, i_data, i_face, i_thread, i_cell;
+
+        int     c0, c1;
 
         double  A[3];
 
-        i_face = 0;
+        Domain  *d = Get_Domain(1);
 
-        thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){
+        Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
 
-            begin_f_loop(f,t){
+#endif
 
-                c0 = (int)F_C0(f, t);
+        i_layer = 0;
 
-                c1 = (int)F_C1(f, t);
+        // set _F.c0/c1 and _F.A
+        {
+            i_face_int = 0;
 
-                if((c0 >= 0)&&(c1 >= 0)){
+            i_face_ext = 0;
 
-                    _F.c0[i_face] = c0;
+            thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){begin_f_loop(i_fluent_face, t){
 
-                    _F.c1[i_face] = c1;
+                c0 = (int)F_C0(i_fluent_face, t);
 
-                    F_AREA(A, f, t);
+                c1 = (int)F_C1(i_fluent_face, t);
 
-                    loop_dim{
+                ct0 = F_C0_THREAD(i_fluent_face, t);
 
-                        _F.area[i_face][i_dim] = A[i_dim];
+                ct1 = F_C1_THREAD(i_fluent_face, t);
+
+                if((c0 >= 0) && (c1 >= 0)){
+
+                    if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
+
+                        i_face = i_face_int;
+
+                        i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(ct0)];
+
+                        i_cell = Fluent_Topo.global_cell_id[i_thread][c0];
+
+                        _F.c0[i_face] = i_cell;
+
+                        i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(ct1)];
+
+                        i_cell = Fluent_Topo.global_cell_id[i_thread][c1];
+
+                        _F.c1[i_face] = i_cell;
+
+                        F_AREA(A, i_fluent_face, t);
+
+                        loop_dim{
+
+                            _F.area[i_face][i_dim] = A[i_dim];
+                        }
+
+                        i_face_int++;
+
                     }
 
-                    i_face++;
-                }
+                    else if((C_PART(c0, ct0) == myid) || (C_PART(c1, ct1) == myid)){
 
-            }end_f_loop(f,t)
+                        i_face = _Face_Dict.number_of_int_faces + i_face_ext;
 
-            begin_f_loop_ext(f,t){
+                        i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(ct0)];
 
-                c0 = (int)F_C0(f, t);
+                        i_cell = Fluent_Topo.global_cell_id[i_thread][c0];
 
-                c1 = (int)F_C1(f, t);
+                        _F.c0[i_face] = i_cell;
 
-                if((c0 >= 0)&&(c1 >= 0)){
+                        i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(ct1)];
 
-                    _F.c0[i_face] = c0;
+                        i_cell = Fluent_Topo.global_cell_id[i_thread][c1];
 
-                    _F.c1[i_face] = c1;
+                        _F.c1[i_face] = i_cell;
 
-                    F_AREA(A, f, t);
+                        // eventually swap c0/c1 such that c1 is always corona cell
+                        if(C_PART(c0, ct0) != myid){
 
-                    loop_dim{
+                            i_cell = _F.c0[i_face];
 
-                        _F.area[i_face][i_dim] = A[i_dim];
+                            _F.c0[i_face] = _F.c1[i_face];
+
+                            _F.c1[i_face] = i_cell;
+                        }
+
+                        F_AREA(A, i_fluent_face, t);
+
+                        loop_dim{
+
+                            _F.area[i_face][i_dim] = A[i_dim];
+                        }
+
+                        i_face_ext++;
                     }
-
-                    i_face++;
                 }
 
-            }end_f_loop_ext(f,t)
+            }end_f_loop(i_fluent_face, t)}}
 
-        }}
-        
+        }
+
+        // eventually, set _F.local_drift_adaption
         if(Solver_Dict.data_drifting_on){
-            
-            int i_phase, i_data;
-            
+
             loop_faces{
-            
+
                 loop_phases{    // in order to reach max of i_data;
-                    
+
                     loop_data{
-                        
+
                         _F.local_drift_adaption[i_face][i_data] = 1.0;
                     }
                 }
             }
         }
+
 #endif
     }
 
-    void rCFD_default_Tracer(void)
+    void default_Tracer(void)
     {
 #if RP_NODE
         Tracer.allocated =     0;
@@ -748,14 +1016,14 @@
 #endif
     }
 
-    void rCFD_default_Norms(void)
+    void default_Norms(void)
     {
 #if RP_NODE
         Norms.frame_counter = 0;
 #endif
     }
 
-    void rCFD_default_Rec(void)
+    void default_Rec(void)
     {
         int i_state, i_state2, i_island, i_frame;
 
@@ -820,15 +1088,16 @@
 
             if(f_trn){
 
-                fprintf(f_trn,"\n\nrCFD_default_Rec");
+                fprintf(f_trn,"\n\ndefault_Rec");
 
                 fprintf(f_trn,"\n\n   Read %d jump files from %s\n", number_of_jump_files, File_Dict.Jump_filename);
 
                 fclose(f_trn);
             }
 
-            Message("\n\n...rCFD_default_Rec: Read %d jump files from %s", number_of_jump_files, File_Dict.Jump_filename);
+            Message("\n\n...default_Rec: Read %d jump files from %s", number_of_jump_files, File_Dict.Jump_filename);
         }
 
     }
+
 #endif

@@ -14,6 +14,9 @@
 
     #define     Transcript      ((myid == 0) && (Solver_Dict.verbose > 0))
 
+    #define     _local_debug0   if((myid == 0) && (_local_debug_flag)) Message0
+    #define     _local_debug    if(_local_debug_flag) Message
+
 #endif
 
 #if 1   /* loops */
@@ -33,6 +36,7 @@
 
     #define     loop_faces                      for(i_face = 0; i_face < _Face_Dict.number_of_faces; i_face++)
     #define     loop_int_faces                  for(i_face = 0; i_face < _Face_Dict.number_of_int_faces; i_face++)
+    #define     loop_ext_faces                  for(i_face = _Face_Dict.number_of_int_faces; i_face < _Face_Dict.number_of_faces; i_face++)
     #define     loop_faces_of_upper_layer       for(i_face = 0; i_face < Topo_Dict.Face_Dict[(i_layer + 1)].number_of_faces; i_face++)
 
     #define     loop_frames                     for(i_frame = 0; i_frame < Solver_Dict.number_of_frames; i_frame++)

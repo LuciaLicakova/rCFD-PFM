@@ -61,7 +61,7 @@
 
 #if 1
 
-    void rCFD_user_set_Solver_Dict(void)
+    void user_set_Solver_Dict(void)
     {
         Solver_Dict.number_of_phases =                     2;
 
@@ -88,7 +88,7 @@
         Solver_Dict.control_conc_sum_on =                  1;
     }
 
-    void rCFD_user_set_Phase_Dict(void)
+    void user_set_Phase_Dict(void)
     {
 #if RP_NODE
         int i_phase;
@@ -116,7 +116,7 @@
 #endif
     }
 
-    void rCFD_user_set_Tracer_Dict(void)
+    void user_set_Tracer_Dict(void)
     {
 #if RP_NODE
         Tracer_Dict.format = guide_by_value_format;
@@ -129,7 +129,7 @@
 #endif
     }
 
-    void rCFD_user_set_Rec_Dict(void)
+    void user_set_Rec_Dict(void)
     {
         Rec_Dict.monitor_rec_frames_on = 1;
 
@@ -142,7 +142,7 @@
         Rec_Dict.off_diagonal_band_width = 30;
     }
 
-    void rCFD_user_set_Data_Dict(void)
+    void user_set_Data_Dict(void)
     {
 #if RP_NODE
         int i_phase, i_data;
@@ -176,7 +176,7 @@
 #endif
     }
 
-    void rCFD_user_set_Balance_Dict(void)
+    void user_set_Balance_Dict(void)
     {
 #if RP_NODE
        int i_phase, i_data;
@@ -200,34 +200,38 @@
 
 #if 1
 
-    void rCFD_user_pre_proc(void)
+    void user_pre_proc(void)
     {
 #if RP_NODE
         Domain  *d=Get_Domain(1);
         Thread  *t;
 
-        int i_phase, i_cell, i_UDMI, i_layer;
+        int i_phase, i_cell, i_fluent_cell, i_thread, i_UDMI, i_layer;
 
         i_layer = 0;
 
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_cell, t){
+        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
+
+            i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
 
             i_UDMI = 0;     /* start index */
 
             loop_phases{
 
-                C_UDMI(i_cell, t, i_UDMI) = _C.crossing_time[i_phase][i_cell];
+                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.crossing_time[i_phase][i_cell];
 
-                C_UDMI(i_cell, t, (i_UDMI+1)) = _C.average_velocity[i_phase][i_cell];
+                C_UDMI(i_fluent_cell, t, (i_UDMI+1)) = _C.average_velocity[i_phase][i_cell];
 
                 i_UDMI += 2;
             }
 
-        }end_c_loop_int(i_cell, t)}}
+        }end_c_loop_int(i_fluent_cell, t)}}
 #endif
     }
 
-    void rCFD_user_init_Data(const short i_layer)
+    void user_init_Data(const short i_layer)
     {
 #if RP_NODE
 
@@ -314,7 +318,7 @@
             }
         }
 
-        Message0("\n\n...rCFD_user_init_Data\n");
+        Message0("\n\n...user_init_Data\n");
 #endif
     }
 
@@ -325,7 +329,7 @@
 
 #if 1
 
-    void rCFD_user_access_data_before_shift(const short i_phase, const short i_layer)
+    void user_access_data_before_shift(const short i_phase)
     {
 #if RP_NODE
 
@@ -341,6 +345,7 @@
 
             double  primary_inflow, secondary_inflow;
 
+            int i_layer = Solver.current_layer;
 #endif
 
             // initializations
@@ -432,17 +437,17 @@
 
         if(Solver_Dict.verbose){
 
-            Message0("\n\nUser before Shift: i_phase %d, i_layer %d", i_phase, i_layer);
+            Message0("\n\nUser before Shift: i_phase %d, i_layer %d", i_phase, Solver.current_layer);
         }
 #endif
     }
 
-    void rCFD_user_post()
+    void user_post()
     {
 #if RP_NODE
 
 #if 1   /* local vars */
-        int i_layer, i_phase, i_cell, i_dim, i_data, i_UDMI, i_frame;
+        int i_layer, i_phase, i_cell, i_fluent_cell, i_thread, i_dim, i_data, i_UDMI, i_frame;
 
         double x[3], mass_c_gas_A, mixing_index, mixing_nom, mixing_denom, volume, conc_volume;
 
@@ -455,12 +460,12 @@
 
         if(Solver.current_layer > 0){
 
-            rCFD_map_from_to_layer(Solver.current_layer, i_layer);
+            layer_map_from_to(Solver.current_layer, i_layer);
         }
 
         /* 1. event. reset fields, mean conc. & balances */
         {
-            if((Solver.global_run_counter % _reset_data_fields_interval) == 0){
+            if(((Solver.global_run_counter + 1) % _reset_data_fields_interval) == 0){
 
                 /* data fields */
                 loop_cells{
@@ -646,7 +651,11 @@
         /* 4. nodes write species conc to UDMI */
         {
 
-            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_cell, t){
+            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
+
+                i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+                i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
 
                 i_frame = Rec.global_frame[_C.island_id[i_cell]];
 
@@ -656,7 +665,7 @@
 
                 i_data = c_gas_A;
 
-                C_UDMI(i_cell, t, i_UDMI) = _C.data[_i_data];
+                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.data[_i_data];
 
                 i_UDMI = 2;
 
@@ -664,9 +673,9 @@
 
                 i_data = c_drift_0;
 
-                C_UDMI(i_cell, t, i_UDMI) = _C.data[_i_data] * _C.vof[_i_vof];
+                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.data[_i_data] * _C.vof[_i_vof];
 
-            }end_c_loop_int(i_cell, t)}}
+            }end_c_loop_int(i_fluent_cell, t)}}
         }
 
         ref_species_initiated = 1;
@@ -681,18 +690,18 @@
     /* register user functions */
     /*************************************************************************************/
 
-    void rCFD_user_register_functions()
+    void user_register_functions()
     {
-        REGISTER_RCFD_UDF( rCFD_user_set_Solver_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Phase_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Tracer_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Rec_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Data_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Balance_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_pre_proc );
-        REGISTER_RCFD_UDF( rCFD_user_init_Data );
-        REGISTER_RCFD_UDF( rCFD_user_access_data_before_shift );
-        REGISTER_RCFD_UDF( rCFD_user_post );
+        REGISTER_RCFD_UDF( user_set_Solver_Dict );
+        REGISTER_RCFD_UDF( user_set_Phase_Dict );
+        REGISTER_RCFD_UDF( user_set_Tracer_Dict );
+        REGISTER_RCFD_UDF( user_set_Rec_Dict );
+        REGISTER_RCFD_UDF( user_set_Data_Dict );
+        REGISTER_RCFD_UDF( user_set_Balance_Dict );
+        REGISTER_RCFD_UDF( user_pre_proc );
+        REGISTER_RCFD_UDF( user_init_Data );
+        REGISTER_RCFD_UDF( user_access_data_before_shift );
+        REGISTER_RCFD_UDF( user_post );
     }
 
 #endif

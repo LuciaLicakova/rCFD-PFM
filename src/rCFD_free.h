@@ -22,6 +22,10 @@
 
         free(Solver.timestep_width);
 
+        //free(Solver.stopwatch); // do NOT free here but in post_free()!
+
+        //free(Solver.accumulated_time); // do NOT free here but in post_free()!
+
 #if RP_NODE
         int     i_phase, i_frame, i_data, i_shift, i_node, i_cell, i_layer;
 
@@ -109,7 +113,11 @@
                     free(_C.data_swap);
                 }
 
+                free_r_3d(_C.local_diff);
+
                 free(_C.drift_exchange);
+
+                free(_C.tmp);
 
                 free_r_2d(_C.user);
 
@@ -143,7 +151,10 @@
 
                 free_r_2d(_F.area);
 
-                free_r_2d(_F.local_drift_adaption);
+                if(Solver_Dict.data_drifting_on){
+
+                    free_r_2d(_F.local_drift_adaption);
+                }
             }
 
             free(Topo.Face);
@@ -153,6 +164,9 @@
 
         free(Topo_Dict.Face_Dict);
 
+        free(Fluent_Topo.global_cell_thread_id);
+
+        free_i_2d(Fluent_Topo.global_cell_id);
 
         free(Tracer.monitor_counter);
 
@@ -351,4 +365,5 @@
         }
 #endif
     }
+
 #endif

@@ -42,7 +42,7 @@
 
 #if 1
 
-    void rCFD_user_set_Solver_Dict(void)
+    void user_set_Solver_Dict(void)
     {
         Solver_Dict.max_number_of_cells_per_time_step =    30;
 
@@ -63,7 +63,7 @@
         Solver_Dict.control_conc_sum_on =                  0;
     }
 
-    void rCFD_user_set_Phase_Dict(void)
+    void user_set_Phase_Dict(void)
     {
 #if RP_NODE
         int i_phase;
@@ -84,7 +84,7 @@
 #endif
     }
 
-    void rCFD_user_set_Data_Dict(void)
+    void user_set_Data_Dict(void)
     {
 #if RP_NODE
         int i_phase, i_data;
@@ -144,7 +144,7 @@
 #endif
     }
 
-    void rCFD_user_set_Balance_Dict(void)
+    void user_set_Balance_Dict(void)
     {
 #if RP_NODE
         int i_phase, i_data;
@@ -168,34 +168,38 @@
 
 #if 1
 
-    void rCFD_user_pre_proc(void)
+    void user_pre_proc(void)
     {
 #if RP_NODE
         Domain  *d=Get_Domain(1);
         Thread  *t;
 
-        int i_phase, i_cell, i_UDMI, i_layer;
+        int i_phase, i_cell, i_fluent_cell, i_thread, i_UDMI, i_layer;
 
         i_layer = 0;
 
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_cell, t){
+        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
+
+            i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
 
             i_UDMI = 0;     /* start index */
 
             loop_phases{
 
-                C_UDMI(i_cell, t, i_UDMI) = _C.crossing_time[i_phase][i_cell];
+                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.crossing_time[i_phase][i_cell];
 
-                C_UDMI(i_cell, t, (i_UDMI+1)) = _C.average_velocity[i_phase][i_cell];
+                C_UDMI(i_fluent_cell, t, (i_UDMI+1)) = _C.average_velocity[i_phase][i_cell];
 
                 i_UDMI += 2;
             }
 
-        }end_c_loop_int(i_cell, t)}}
+        }end_c_loop_int(i_fluent_cell, t)}}
 #endif
     }
 
-    void rCFD_user_init_Data(const short i_layer)
+    void user_init_Data(const short i_layer)
     {
 #if RP_NODE
         int     i_phase, i_cell, i_data, i_dim;
@@ -273,7 +277,7 @@
             }
         }
 
-        Message0("\n\n...rCFD_user_init_Data\n");
+        Message0("\n\n...user_init_Data\n");
 #endif
     }
 
@@ -284,7 +288,7 @@
 
 #if 1
 
-    void rCFD_user_access_data_before_shift(const short i_phase, const short i_layer)
+    void user_access_data_before_shift(const short i_phase)
     {
 #if RP_NODE
         int     i_cell, i_data, i_dim;
@@ -294,6 +298,8 @@
         double  mean_value_in[Phase_Dict[i_phase].number_of_data], V_in, V_in_global;
 
         double  mean_value_out[Phase_Dict[i_phase].number_of_data], V_out, V_out_global;
+
+        int i_layer = Solver.current_layer;
 
         V_in = 0.0; V_out = 0.0;
 
@@ -441,23 +447,27 @@
 #endif
     }
 
-    void rCFD_user_post(void)
+    void user_post(void)
     {
 #if RP_NODE
         Domain  *d=Get_Domain(1);
         Thread  *t;
 
-        int i_layer, i_phase, i_cell, i_data, i_UDMI;
+        int i_layer, i_phase, i_cell, i_fluent_cell, i_thread, i_data, i_UDMI;
 
         i_layer = 0;
 
         if(Solver.current_layer > 0){
 
-            rCFD_map_from_to_layer(Solver.current_layer, i_layer);
+            layer_map_from_to(Solver.current_layer, i_layer);
         }
 
         /* this loop only works for i_layer == 0 */
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_cell, t){
+        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
+
+            i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
 
             i_UDMI = 0;     /* start index */
 
@@ -465,18 +475,18 @@
 
                 loop_data{
 
-                    C_UDMI(i_cell, t, i_UDMI) = _C.data[_i_data];
+                    C_UDMI(i_fluent_cell, t, i_UDMI) = _C.data[_i_data];
 
                     if(i_data == c_steel_temp){
 
-                        C_UDMI(i_cell, t, i_UDMI) += Phase_Dict[i_phase].reference_temperature;
+                        C_UDMI(i_fluent_cell, t, i_UDMI) += Phase_Dict[i_phase].reference_temperature;
                     }
 
                     i_UDMI++;
                 }
             }
 
-        }end_c_loop_int(i_cell, t)}}
+        }end_c_loop_int(i_fluent_cell, t)}}
 #endif
     }
 #endif
@@ -484,16 +494,16 @@
     /* register user functions */
     /*************************************************************************************/
 
-    void rCFD_user_register_functions()
+    void user_register_functions()
     {
-        REGISTER_RCFD_UDF( rCFD_user_set_Solver_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Phase_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Data_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_set_Balance_Dict );
-        REGISTER_RCFD_UDF( rCFD_user_pre_proc );
-        REGISTER_RCFD_UDF( rCFD_user_init_Data );
-        REGISTER_RCFD_UDF( rCFD_user_access_data_before_shift );
-        REGISTER_RCFD_UDF( rCFD_user_post );
+        REGISTER_RCFD_UDF( user_set_Solver_Dict );
+        REGISTER_RCFD_UDF( user_set_Phase_Dict );
+        REGISTER_RCFD_UDF( user_set_Data_Dict );
+        REGISTER_RCFD_UDF( user_set_Balance_Dict );
+        REGISTER_RCFD_UDF( user_pre_proc );
+        REGISTER_RCFD_UDF( user_init_Data );
+        REGISTER_RCFD_UDF( user_access_data_before_shift );
+        REGISTER_RCFD_UDF( user_post );
     }
 
 #endif

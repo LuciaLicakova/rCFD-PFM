@@ -9,6 +9,7 @@
 #include "rCFD_init.h"
 #include "rCFD_free.h"
 
+
 #include "rCFD_user.h"
 
 /* (C)  2021
@@ -66,18 +67,21 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 
 #if 1   /* local vars */
 
-    Domain      *d=Get_Domain(1);
-    Thread      *t, *t_phase;
-
-    int         i_layer = 0, i_phase, i_cell;
+    int         i_layer, i_phase, i_cell, i_fluent_cell, i_thread;
 
     int         time_steps_per_monitoring_interval, number_of_monitoring_steps;
 
-    double      v_mag;
+    double      v_mag, dt_cross_min_global;
 
-    double      *dt_cross_min, *dt_cross_max, dt_cross_min_global;
+    double      *dt_cross_min, *dt_cross_max;
+
+    Domain      *d = Get_Domain(1);
+
+    Thread      *t = NULL, *t_phase = NULL;
 
 #endif
+
+    i_layer = 0;
 
     /* 1. allocate & initialize dt_cross */
     {
@@ -92,7 +96,11 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
     }
 
     /* 2. set C.average_velocity, C.crossing_time, dt_cross_min/max */
-    thread_loop_c(t,d){ begin_c_loop_int(i_cell, t){
+    thread_loop_c(t,d){ begin_c_loop_int(i_fluent_cell, t){
+
+        i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+        i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
 
         loop_phases{
 
@@ -116,9 +124,9 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 
             /* 2.2. set C.average_velocity, C.crossing_time */
             {
-                v_mag = sqrt( C_U(i_cell, t_phase) * C_U(i_cell, t_phase) +
-                              C_V(i_cell, t_phase) * C_V(i_cell, t_phase) +
-                              C_W(i_cell, t_phase) * C_W(i_cell, t_phase) );
+                v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
+                              C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
+                              C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
 
                 number_of_monitoring_steps = Solver_Dict.analyse_CFD_count;
 
@@ -150,7 +158,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
             }
         }
 
-    }end_c_loop_int(i_cell, t)}
+    }end_c_loop_int(i_fluent_cell, t)}
 
     /* 3. recommend recurrence time-step width */
     {
@@ -193,7 +201,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 
     Solver_Dict.analyse_CFD_count++;
 
-    rCFD_UDF._rCFD_user_pre_proc();
+    rCFD_UDF._user_pre_proc();
 
 #endif
 }
@@ -448,7 +456,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                     t_phase = THREAD_SUB_THREAD(t, i_phase);
 
-                    if(C_VOF(c, t_phase) > 0.0){
+                    if(C_VOF(c, t_phase) > Solver_Dict.vof_cutoff_limit){
 
                         p->user[p_phase_fraction] = C_VOF(c, t_phase);
                     }
@@ -540,6 +548,13 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
             if(f_trn){
 
+                if(CURRENT_TIMESTEP > Solver_Dict.global_time_step){
+
+                    fprintf(f_trn, "\n\nWARNING rcfd_init_tracers: CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
+
+                        CURRENT_TIMESTEP, Solver_Dict.global_time_step);
+                }
+
                 loop_phases{
 
                     if(i_phase == 0){
@@ -568,15 +583,15 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 }
 
 /*************************************************************************************/
-DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_cell,t,initialize,p)
+DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 /*************************************************************************************/
 {
 #if RP_NODE
 
 #if 1  /*local vars */
-    double  rand_real = 0., time_ratio, random_walk_velocity, v_mag;
+    int     i_thread, i_cell, i_phase, i_tracer, i_layer = 0;
 
-    int     i_phase, i_tracer, i_layer = 0;
+    double  rand_real = 0., time_ratio, random_walk_velocity, v_mag;
 
     Thread  *t_phase = NULL;
 
@@ -590,7 +605,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_cell,t,initialize,p)
         return;
     }
 
-    /* 2. Multiphase settings */
+    /* 2. Multiphase settings, Fluent to rCFD cell id */
     {
         if(Solver_Dict.number_of_phases == 1){
 
@@ -604,6 +619,11 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_cell,t,initialize,p)
 
             t_phase = THREAD_SUB_THREAD(t, i_phase);
         }
+
+        i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+        i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+
     }
 
     /* 3. Initialize Tracers */
@@ -613,15 +633,15 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_cell,t,initialize,p)
 
         p->user[p_c0]       = (double)i_cell;
         p->user[p_node0]    = (double)myid;
-        p->user[p_w0]       = C_VOLUME(i_cell,t) * p->user[p_phase_fraction];
+        p->user[p_w0]       = C_VOLUME(i_fluent_cell,t) * p->user[p_phase_fraction];
         p->user[p_c_old]    = (double)i_cell;
-        p->state.rho        = C_R(i_cell, t_phase);
+        p->state.rho        = C_R(i_fluent_cell, t_phase);
 
         /* tracer_splitting in slow cells */
         {
-            v_mag = sqrt( C_U(i_cell, t_phase) * C_U(i_cell, t_phase) +
-                          C_V(i_cell, t_phase) * C_V(i_cell, t_phase) +
-                          C_W(i_cell, t_phase) * C_W(i_cell, t_phase) );
+            v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
+                          C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
+                          C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
 
             if(v_mag < _C.grid_spacing[i_cell] / (100. * Solver_Dict.global_time_step)){
 
@@ -659,18 +679,18 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_cell,t,initialize,p)
                 {
                     p->user[p_w0] = (1./time_ratio) * p->user[p_w0];
 
-                    p->state.V[0] = time_ratio * C_U(i_cell,t_phase);
-                    p->state.V[1] = time_ratio * C_V(i_cell,t_phase);
-                    p->state.V[2] = time_ratio * C_W(i_cell,t_phase);
+                    p->state.V[0] = time_ratio * C_U(i_fluent_cell,t_phase);
+                    p->state.V[1] = time_ratio * C_V(i_fluent_cell,t_phase);
+                    p->state.V[2] = time_ratio * C_W(i_fluent_cell,t_phase);
                 }
             }
             else{
 
                 /* normal tracer initialization */
                 {
-                    p->state.V[0] = C_U(i_cell,t_phase);
-                    p->state.V[1] = C_V(i_cell,t_phase);
-                    p->state.V[2] = C_W(i_cell,t_phase);
+                    p->state.V[0] = C_U(i_fluent_cell,t_phase);
+                    p->state.V[1] = C_V(i_fluent_cell,t_phase);
+                    p->state.V[2] = C_W(i_fluent_cell,t_phase);
 
                     p->user[p_time_ratio] = 1.0;
                 }
@@ -709,13 +729,11 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_cell,t,initialize,p)
     /* 4. Consider (i) RWM changes across cells  (ii) fast Tracer from slow cells */
     if(Tracer_has_crossed_cell_border){
 
-        p->user[p_c_old] = (double)i_cell;
-
         if(Tracer_Dict.random_walk[i_phase]){
 
-            v_mag = sqrt( C_U(i_cell, t_phase) * C_U(i_cell, t_phase) +
-                          C_V(i_cell, t_phase) * C_V(i_cell, t_phase) +
-                          C_W(i_cell, t_phase) * C_W(i_cell, t_phase) );
+            v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
+                          C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
+                          C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
 
             random_walk_velocity = Tracer_Dict.random_walk_velocity_ratio[i_phase] * v_mag;
 
@@ -730,12 +748,6 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_cell,t,initialize,p)
 
         if((Tracer_from_slow_cell) && (Tracer_Database_not_full) && (Tracer_not_stored_yet)){
 
-            p->user[p_invalid] = 1.;
-            p->state.mass = 0.;
-            p->type = 2;
-
-            MARK_TP(p, P_FL_REMOVED);
-
             i_tracer = Tracer.monitor_counter[i_phase];
 
             if((i_tracer < (Tracer.number_of_shifts[i_phase] - 1)) && (p->user[p_w0] > 0.0)){
@@ -748,17 +760,19 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_cell,t,initialize,p)
 
                 Tracer.monitor_counter[i_phase]++;
             }
+
+            p->user[p_invalid] = 1.;
+            p->state.mass = 0.;
+            p->type = 2;
+
+            MARK_TP(p, P_FL_REMOVED);
         }
+
+        p->user[p_c_old] = (double)i_cell;
     }
 
     /* 5. store and kill tracers after lifetime */
     if((Tracer_lifetime_expired) && (Tracer_Database_not_full)){
-
-        p->user[p_invalid] = 2.;
-        p->state.mass = 0.;
-        p->type = 2;
-
-        MARK_TP(p, P_FL_REMOVED);
 
         i_tracer = Tracer.monitor_counter[i_phase];
 
@@ -774,6 +788,12 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_cell,t,initialize,p)
 
             Tracer.ready2write = 1;
         }
+
+        p->user[p_invalid] = 2.;
+        p->state.mass = 0.;
+        p->type = 2;
+
+        MARK_TP(p, P_FL_REMOVED);
     }
 
 #endif
@@ -836,6 +856,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
         case guide_by_value_format:
         {
             Thread* t = P_CELL_THREAD(p);
+
             cell_t  c = P_CELL(p);
 
             if(Solver_Dict.number_of_phases == 1){
@@ -898,7 +919,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 {
 #if RP_NODE
 
-    /* TODO (9/21) - adapt weights of MPI C2Cs such that they obey to actual mass fluxes */
+#define _local_debug_flag	0
 
     Tracer.ready2write = PRF_GIHIGH1(Tracer.ready2write);
 
@@ -906,13 +927,15 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
 #if 1   /* local vars */
 
-        int     i_phase, i_state, i_tracer, i_cell, i_layer = 0, i_face;
+        int     i_phase, i_state, i_tracer, i_cell, i_fluent_cell, i_thread, i_layer, i_face, i_fluent_face, i_node, i_node2;
 
-        int     total_number_of_stored_C2Cs, number_of_unhit_cells, number_of_fill_loops, number_of_lock_cells = 0;
+        int     total_number_of_stored_C2Cs, number_of_unhit_cells, number_of_fill_loops, number_of_lock_cells;
 
         int     c0, c1, c, node0, node1;
-        
-        double  w0;
+
+        double  w0, average_density, local_flux, local_shift_volume;
+
+        double  *_C_vof_tmp = NULL, **CFD_p2p_fluxes = NULL, **rCFD_p2p_fluxes = NULL;
 
         FILE    *f_out = NULL, *f_trn = NULL;
 
@@ -920,14 +943,10 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
         Domain  *d = Get_Domain(1);
 
-        Thread  *t, *t_mix = NULL, *t_phase;
+        Thread  *t = NULL, *t_phase = NULL, *ct0 = NULL, *ct1 = NULL, *ct0_phase = NULL, *ct1_phase = NULL, *ft = NULL, *ft_phase = NULL;
 #endif
 
-        /* get ANSYS fluid thread */
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
-
-            t_mix = t;
-        }}
+        i_layer = 0;
 
         loop_phases{
 
@@ -957,16 +976,326 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
             /* write C2C shifts */
             {
                 if(Tracer.monitor_counter[i_phase] > 0){
-                    
+
+                    // initializations (_C.hit_by_other_cell, _C.weight_after_shift, number_of_lock_cells)
+                    {
+                        // initialize _C.hit_by_other_cell = 1 (all cells)
+                        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop(i_fluent_cell,t){
+
+                            i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+                            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+
+                            _C.hit_by_other_cell[i_cell] = 1;
+
+                        }end_c_loop(i_fluent_cell,t)}};
+
+                        // _C.weight_after_shift (per phase, used for identifying unhit cells)
+                        loop_cells{
+
+                            _C.weight_after_shift[i_cell] = 0.0;
+                        }
+
+                        number_of_lock_cells = 0;
+                    }
+
+                    // make part2part fluxes mass conservative
+                    if(Tracer_Dict.conservative_cross_partition_shifts_on){
+
+                        // CFD fluxes
+                        {
+                            // allocate & initialize CFD_p2p_fluxes
+                            {
+                                CFD_p2p_fluxes = malloc_r_2d((node_last + 1), (node_last + 1));
+
+                                for(i_node = 0; i_node < (node_last + 1); i_node++){
+
+                                    for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+
+                                        CFD_p2p_fluxes[i_node][i_node2] = 0.0;
+                                    }
+                                }
+                            }
+
+                            // loop faces and accumulate fluxes
+                            {
+                                thread_loop_f(ft,d){if(THREAD_TYPE(ft)==THREAD_F_INTERIOR){begin_f_loop(i_fluent_face, ft){
+
+                                    // neighboring cells
+                                    {
+                                        c0 = (int)F_C0(i_fluent_face, ft);
+
+                                        c1 = (int)F_C1(i_fluent_face, ft);
+
+                                        ct0 = F_C0_THREAD(i_fluent_face, ft);
+
+                                        ct1 = F_C1_THREAD(i_fluent_face, ft);
+
+                                        if(Solver_Dict.number_of_phases > 1){
+
+                                            ct0_phase = THREAD_SUB_THREAD(ct0, i_phase);
+
+                                            ct1_phase = THREAD_SUB_THREAD(ct1, i_phase);
+
+                                            ft_phase = THREAD_SUB_THREAD(ft, i_phase);
+                                        }
+                                        else{
+
+                                            ct0_phase = ct0;
+
+                                            ct1_phase = ct1;
+
+                                            ft_phase = ft;
+                                        }
+                                    }
+
+                                    if((c0 >= 0)&&(c1 >= 0)){
+
+                                        if( ((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) != myid)) ||
+
+                                            ((C_PART(c0, ct0) != myid) && (C_PART(c1, ct1) == myid))){
+
+                                            average_density = (C_R(c0, ct0_phase) + C_R(c1, ct1_phase)) / 2.0;
+
+                                            local_flux = F_FLUX(i_fluent_face, ft_phase) / average_density;         // (m3/s)
+
+                                            local_shift_volume = local_flux * CURRENT_TIMESTEP;         			// (m3)
+                                        }
+
+                                        if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) != myid)){
+
+                                            if(myid < C_PART(c1, ct1)){
+
+                                                if(local_shift_volume > 0.0){
+
+                                                    CFD_p2p_fluxes[myid][C_PART(c1, ct1)] += local_shift_volume;    // from myid to node_of_c1
+                                                }
+                                                else if(local_shift_volume < 0.0){
+
+                                                    CFD_p2p_fluxes[C_PART(c1, ct1)][myid] -= local_shift_volume;    // from node_of_c1 to myid
+                                                }
+                                            }
+                                        }
+
+                                        else if((C_PART(c0, ct0) != myid) && (C_PART(c1, ct1) == myid)){
+
+                                            if(myid < C_PART(c0, ct0)){
+
+                                                if(local_shift_volume > 0.0){
+
+                                                    CFD_p2p_fluxes[myid][C_PART(c0, ct0)] += local_shift_volume;    // from myid to node_of_c0
+                                                }
+                                                else if(local_shift_volume < 0.0){
+
+                                                    CFD_p2p_fluxes[C_PART(c0, ct0)][myid] -= local_shift_volume;    // from node_of_c0 to myid
+                                                }
+                                            }
+                                        }
+
+                                    }
+
+                                }end_f_loop(i_fluent_face, ft)}}
+                            }
+
+                            // global sum of fluxes
+                            {
+                                for(i_node = 0; i_node < (node_last + 1); i_node++){
+
+                                    for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+
+                                        CFD_p2p_fluxes[i_node][i_node2] = PRF_GRSUM1(CFD_p2p_fluxes[i_node][i_node2]);
+                                    }
+                                }
+                            }
+
+                            // debug CFD fluxes
+                            if(_local_debug_flag){
+
+                                Message0("\n\n CFD-fluxes: i_phase = %d\n", i_phase);
+
+                                for(i_node = 0; i_node < (node_last + 1); i_node++){
+
+                                    for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+
+                                        Message0("%1.1e ", CFD_p2p_fluxes[i_node][i_node2]);
+                                    }
+                                    Message0("\n");
+                                }
+
+                                Message0("\n\n");
+                            }
+
+                        }
+
+                        // rCFD fluxes
+                        {
+                            // allocate & initialize rCFD_p2p_fluxes
+                            {
+                                rCFD_p2p_fluxes = malloc_r_2d((node_last + 1), (node_last + 1));
+
+                                for(i_node = 0; i_node < (node_last + 1); i_node++){
+
+                                    for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+
+                                        rCFD_p2p_fluxes[i_node][i_node2] = 0.0;
+                                    }
+                                }
+                            }
+
+                            // loop tracers and accumulate fluxes
+                            {
+                                for(i_tracer = 0; i_tracer < Tracer.monitor_counter[i_phase]; i_tracer++){
+
+                                    node0 =     Tracer.shifts[i_phase][i_tracer].node0;
+                                    node1 =     Tracer.shifts[i_phase][i_tracer].node1;
+                                    w0 =        Tracer.shifts[i_phase][i_tracer].w0;
+
+                                    if(node0 != node1){
+
+                                        rCFD_p2p_fluxes[node0][node1] += w0;    // (m3)
+                                    }
+                                }
+                            }
+
+                            // global sum of fluxes
+                            {
+                                for(i_node = 0; i_node < (node_last + 1); i_node++){
+
+                                    for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+
+                                        rCFD_p2p_fluxes[i_node][i_node2] = PRF_GRSUM1(rCFD_p2p_fluxes[i_node][i_node2]);
+                                    }
+                                }
+                            }
+
+                            // debug rCFD fluxes
+                            if(_local_debug_flag){
+
+                                Message0("\n\n rCFD-fluxes: i_phase = %d\n\n", i_phase);
+
+                                for(i_node = 0; i_node < (node_last + 1); i_node++){
+
+                                    for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+
+                                        Message0("%1.1e ", rCFD_p2p_fluxes[i_node][i_node2]);
+                                    }
+                                    Message0("\n");
+                                }
+
+                                Message0("\n\n");
+                            }
+
+                        }
+
+                        // check, if C2C shifts can represent all CFD fluxes
+                        if(myid == 0){
+
+                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+
+                                for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+
+                                    if((CFD_p2p_fluxes[i_node][i_node2] > 0.0) && (rCFD_p2p_fluxes[i_node][i_node2] == 0.0)){
+
+                                        Message0("\nWARNING rCFD_write_C2Cs: no rCFD representation of fluxes from node %d to node %d",
+
+                                            i_node, i_node2);
+                                    }
+                                }
+                            }
+                        }
+
+                        // adapt C2C shifts and re-calculate adapted rCFD fluxes
+                        {
+                            // loop tracers and adapt w0
+                            for(i_tracer = 0; i_tracer < Tracer.monitor_counter[i_phase]; i_tracer++){
+
+                                node0 =     Tracer.shifts[i_phase][i_tracer].node0;
+                                node1 =     Tracer.shifts[i_phase][i_tracer].node1;
+
+                                if(node0 != node1){
+
+                                    if(rCFD_p2p_fluxes[node0][node1] > 0.0){
+
+                                        Tracer.shifts[i_phase][i_tracer].w0 *= CFD_p2p_fluxes[node0][node1] / rCFD_p2p_fluxes[node0][node1];
+                                    }
+                                }
+                            }
+
+                            // initialize rCFD_p2p_fluxes (again)
+                            {
+                                for(i_node = 0; i_node < (node_last + 1); i_node++){
+
+                                    for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+
+                                        rCFD_p2p_fluxes[i_node][i_node2] = 0.0;
+                                    }
+                                }
+                            }
+
+                            // loop tracers and accumulate adapted fluxes
+                            {
+                                for(i_tracer = 0; i_tracer < Tracer.monitor_counter[i_phase]; i_tracer++){
+
+                                    node0 =     Tracer.shifts[i_phase][i_tracer].node0;
+                                    node1 =     Tracer.shifts[i_phase][i_tracer].node1;
+                                    w0 =        Tracer.shifts[i_phase][i_tracer].w0;
+
+                                    if(node0 != node1){
+
+                                        rCFD_p2p_fluxes[node0][node1] += w0;    // (m3)
+                                    }
+                                }
+                            }
+
+                            // global sum of fluxes
+                            {
+                                for(i_node = 0; i_node < (node_last + 1); i_node++){
+
+                                    for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+
+                                        rCFD_p2p_fluxes[i_node][i_node2] = PRF_GRSUM1(rCFD_p2p_fluxes[i_node][i_node2]);
+                                    }
+                                }
+                            }
+
+                            // debug adapted rCFD fluxes
+                            if(_local_debug_flag){
+
+                                Message0("\n\n rCFD-fluxes (adapted): i_phase = %d\n\n", i_phase);
+
+                                for(i_node = 0; i_node < (node_last + 1); i_node++){
+
+                                    for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+
+                                        Message0("%1.1e ", rCFD_p2p_fluxes[i_node][i_node2]);
+                                    }
+                                    Message0("\n");
+                                }
+
+                                Message0("\n\n");
+                            }
+
+                        }
+
+                        // free fluxes
+                        {
+                            free_r_2d( CFD_p2p_fluxes);
+
+                            free_r_2d( rCFD_p2p_fluxes);
+                        }
+
+                    }
+
                     // avoid cells which point to themselves but do not receive information from other cells)
                     if(Tracer_Dict.avoid_information_lock_cells_on){
-                        
+
+                        number_of_lock_cells = 0;
+
                         // initialize _C.hit_by_other_cell = 0 (all cells)
-                        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop(i_cell,t){
+                        loop_cells{
 
-                                _C.hit_by_other_cell[i_cell] = 0;
-
-                        }end_c_loop(i_cell,t)}};
+                            _C.hit_by_other_cell[i_cell] = 0;
+                        }
 
                         // loop tracers and event. set _C.hit_by_other_cell = 1
                         for(i_tracer = 0; i_tracer < Tracer.monitor_counter[i_phase]; i_tracer++){
@@ -995,27 +1324,10 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                                     number_of_lock_cells++;
                                 }
                             }
-                        }                       
-                    }
-                    else{
-                        
-                        // initialize _C.hit_by_other_cell = 1 (all cells)
-                        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop(i_cell,t){
-
-                                _C.hit_by_other_cell[i_cell] = 1;
-
-                        }end_c_loop(i_cell,t)}};
-                    }
-
-                    /* set _C.weight_after_shift = 0 (per phase, used for identifying unhit cells)*/
-                    {
-                        loop_cells{
-
-                            _C.weight_after_shift[i_cell] = 0.0;
                         }
-                    }               
-                    
-                    /* write valid c2c shifts */
+                    }
+
+                    /* write valid c2c shifts, update _C.weight_after_shift */
                     {
                         fprintf(f_out,"%d \n", (Tracer.monitor_counter[i_phase] - number_of_lock_cells));
 
@@ -1028,14 +1340,14 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                             w0 =        Tracer.shifts[i_phase][i_tracer].w0;
 
                             if(_C.hit_by_other_cell[c1]){
-                            
+
                                 fprintf(f_out,"%d %d %d %d %e\n", c0, node0, c1, node1, w0);
 
                                 _C.weight_after_shift[c1] += w0; // set per phase
                             }
                         }
                     }
-                    
+
                     total_number_of_stored_C2Cs = Tracer.monitor_counter[i_phase];
 
                     Tracer.monitor_counter[i_phase] = 0;
@@ -1048,7 +1360,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                 }
 
                 fclose(f_out);
-            }       
+            }
 
             /* check for unhit cells, message & transcript */
             {
@@ -1064,6 +1376,28 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                         loop_int_cells{
 
                             _C.weight_after_swap[i_cell] = 0.0;
+                        }
+
+                        // transfer fluent vars to temporal rCFD field
+                        if(Solver_Dict.number_of_phases > 1){
+
+                            _C_vof_tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+
+                            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
+
+                                t_phase = THREAD_SUB_THREAD(t, i_phase);
+
+                                i_thread =  Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+                                begin_c_loop_all(i_fluent_cell,t){
+
+                                    i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+
+                                    _C_vof_tmp[i_cell] = C_VOF(i_fluent_cell, t_phase);
+
+                                }end_c_loop_all(i_fluent_cell,t)
+
+                            }}
                         }
 
                         while((number_of_unhit_cells > 0) && (number_of_fill_loops < Solver_Dict.max_fill_loops)){
@@ -1107,17 +1441,23 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                                 }
                                 else{
 
-                                    t_phase = THREAD_SUB_THREAD(t_mix, i_phase);
-
-                                    if((_C.weight_after_shift[i_cell] == 0.0) && (C_VOF(i_cell, t_phase) > 0.0)){
+                                    if((_C.weight_after_shift[i_cell] == 0.0) && (_C_vof_tmp[i_cell] > Solver_Dict.vof_cutoff_limit)){
 
                                         number_of_unhit_cells++;
                                     }
+
                                 }
                             }
+
                         }
 
                         number_of_unhit_cells = PRF_GISUM1(number_of_unhit_cells);
+
+                        // free temporal rCFD field
+                        if(Solver_Dict.number_of_phases > 1){
+
+                            free(_C_vof_tmp);
+                        }
 
                     }
                 }
@@ -1126,7 +1466,9 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
                 if(Transcript){
 
-                    Message0("\n... wrote C2C frame # %d for phase %d with %d shifts ...", Tracer.frame_counter, i_phase, total_number_of_stored_C2Cs);
+                    Message0("\n... wrote C2C frame # %d for phase %d with %d shifts ...",
+
+                        Tracer.frame_counter, i_phase, total_number_of_stored_C2Cs);
 
                     f_trn = fopen(File_Dict.Prep_Transscript_filename, "a" );
 
@@ -1137,12 +1479,17 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                             fprintf(f_trn, "\n\nrCFD_write_C2Cs");
                         }
 
-                        fprintf(f_trn, "\n\n    wrote C2C frame # %d of phase %d with %d shifts", Tracer.frame_counter, i_phase, total_number_of_stored_C2Cs);
+                        fprintf(f_trn, "\n\n    wrote C2C frame # %d of phase %d with %d shifts",
+
+                            Tracer.frame_counter, i_phase, total_number_of_stored_C2Cs);
 
                         if(number_of_unhit_cells > 0){
 
                             fprintf(f_trn, "\n\n    WARNING: %d unhit cells after filling the holes, ", number_of_unhit_cells);
-                            fprintf(f_trn,   "\n             consider increasing Solver_Dict.max_fill_loops (current value = %d)", Solver_Dict.max_fill_loops);
+
+                            fprintf(f_trn,   "\n             consider increasing Solver_Dict.max_fill_loops (current value = %d)",
+
+                                Solver_Dict.max_fill_loops);
                         }
 
                         fclose(f_trn);
@@ -1160,6 +1507,9 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
        Message0("\n... no Tracer frame written; already wrote %d frames ...", Tracer.frame_counter);
     }
+
+#undef _local_debug_flag
+
 #endif
 }
 
@@ -1171,19 +1521,23 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
 #if 1   /*local vars */
 
-    int     i_state, i_norm, i_phase, i_cell, i_layer = 0;
+    int     i_state, i_norm, i_phase, i_cell, i_fluent_cell, i_thread, i_layer;
+
+    int     total_number_of_norms, total_number_of_cells;
+
+    double  *_C_vof_tmp = NULL, *_C_local_diff_tmp = NULL;
 
     Domain  *d=Get_Domain(1);
 
-    Thread  *t, *t_mix, *t_phase;
+    Thread  *t = NULL, *t_phase = NULL;
 
     FILE    *f_out = NULL, *f_trn = NULL;
 
     char    file_name[80];
 
-    int     total_number_of_norms = PRF_GISUM1(Norms.number_of_norms), total_number_of_cells = PRF_GISUM1(_Cell_Dict.number_of_cells);
-
 #endif
+
+    i_layer = 0;
 
     if ((Tracer.monitoring_started) && (Norms_write_interval) && (Norm_Database_not_full)){
 
@@ -1191,36 +1545,36 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
         {
             i_norm = 0;
 
-            t_mix = NULL;
-
             if(Norm_Dict.format == standard){
 
-                thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_cell,t){
+                thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell,t){
 
-                    if((i_cell % Norm_Dict.coarse_graining) == 0){
+                    if((i_fluent_cell % Norm_Dict.coarse_graining) == 0){
 
                         if(Solver_Dict.number_of_phases == 1){
 
-                            Norms.norm[i_norm] = sqrt(C_U(i_cell,t)*C_U(i_cell,t) + C_V(i_cell,t)*C_V(i_cell,t) + C_W(i_cell,t)*C_W(i_cell,t));
+                            Norms.norm[i_norm] = sqrt(C_U(i_fluent_cell,t) * C_U(i_fluent_cell,t) +
+
+                                C_V(i_fluent_cell,t) * C_V(i_fluent_cell,t) +
+
+                                C_W(i_fluent_cell,t) * C_W(i_fluent_cell,t));
                         }
                         else{
 
-                            t_mix = t;
-
                             t_phase = THREAD_SUB_THREAD(t, 0);
 
-                            Norms.norm[i_norm] = C_VOF(i_cell, t_phase);
+                            Norms.norm[i_norm] = C_VOF(i_fluent_cell, t_phase);
                         }
 
                         i_norm++;
                     }
 
-                }end_c_loop_int(i_cell,t)}}
+                }end_c_loop_int(i_fluent_cell,t)}}
 
             }
             else{
 
-                rCFD_UDF._rCFD_user_set_Norm();
+                rCFD_UDF._user_set_Norm();
             }
         }
 
@@ -1255,6 +1609,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
             fclose(f_out);
 
+            total_number_of_norms = PRF_GISUM1(Norms.number_of_norms);
+
             if(Transcript){
 
                 f_trn = fopen(File_Dict.Prep_Transscript_filename, "a" );
@@ -1272,7 +1628,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
             Message0("\n... Norm frame # %d written ...\n", Norms.frame_counter);
         }
 
-        /* 3. in case of multiphase, write vof Files */
+        /* 3. write vof Files */
         if(Solver_Dict.number_of_phases > 1){
 
             i_state = Solver.current_state;
@@ -1299,25 +1655,45 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                 fprintf(f_out,"%d \n", _Cell_Dict.number_of_cells);
 
-                t_phase = THREAD_SUB_THREAD(t_mix, i_phase);
+                // transfer fluent vof to temporal rCFD_vof field
+                {
 
-                if(t_phase == NULL){
+                    _C_vof_tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
 
-                    Message("\n... ERROR: rCFD_write_Norms: t_phase == NULL for i_phase = %d\n", i_phase);
+                    thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
-                    fclose(f_out);
+                        t_phase = THREAD_SUB_THREAD(t, i_phase);
 
-                    return;
+                        i_thread =  Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+                        begin_c_loop_all(i_fluent_cell,t){
+
+                            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+
+                            _C_vof_tmp[i_cell] = C_VOF(i_fluent_cell, t_phase);
+
+                        }end_c_loop_all(i_fluent_cell,t)
+
+                    }}
                 }
 
+                // write rCFD field
                 loop_cells{
 
-                    fprintf(f_out,"%e \n", C_VOF(i_cell, t_phase));
+                    fprintf(f_out,"%e \n", _C_vof_tmp[i_cell]);
+                }
+
+                // free temporal rCFD_vof field
+                {
+
+                    free(_C_vof_tmp);
                 }
 
                 fclose(f_out);
 
                 Message0("\n... vof frame # %d written for phase %d ...", Norms.frame_counter, i_phase);
+
+                total_number_of_cells = PRF_GISUM1(_Cell_Dict.number_of_cells);
 
                 if(Transcript){
 
@@ -1325,7 +1701,102 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                     if(f_trn){
 
-                        fprintf(f_trn, "\n\n    wrote vof frame # %d of phase %d with %d values (incl. corona cells)", Norms.frame_counter, i_phase, total_number_of_cells);
+                        fprintf(f_trn, "\n\n    wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
+
+                            Norms.frame_counter, i_phase, total_number_of_cells);
+
+                        fclose(f_trn);
+                    }
+                }
+            }
+        }
+
+        /* 4. write local_diff Files */
+        if(Solver_Dict.local_diff_on){
+
+            i_state = Solver.current_state;
+
+            loop_phases{
+
+                // open file
+                {
+                    sprintf(file_name,"%s_%d_%d_%d", File_Dict.local_diff_filename, i_state, i_phase, myid);
+
+                    if(Norms.frame_counter == 0){
+
+                        f_out = fopen(file_name, "w");
+                    }
+                    else{
+
+                        f_out = fopen(file_name, "a");
+                    }
+
+                    if(f_out == NULL){
+
+                        Message("\n... ERROR: rCFD_write_Norms: vof: f_out == NULL ...\n");
+
+                        return;
+                    }
+                }
+
+                fprintf(f_out,"%d \n", _Cell_Dict.number_of_cells);
+
+                // transfer fluent C_MU_EFF to temporal _C_local_diff field (sub-grid momentum diffusion)
+                {
+
+                    _C_local_diff_tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+
+                    thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
+
+                        if(Solver_Dict.number_of_phases > 1){
+
+                            t_phase = THREAD_SUB_THREAD(t, i_phase);
+                        }
+                        else{
+
+                            t_phase = t;
+                        }
+
+                        i_thread =  Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+
+                        begin_c_loop_all(i_fluent_cell, t){
+
+                            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+
+                            _C_local_diff_tmp[i_cell] = C_MU_EFF(i_fluent_cell, t_phase)/C_R(i_fluent_cell, t_phase);   // (m2/s)
+
+                        }end_c_loop_all(i_fluent_cell, t)
+
+                    }}
+                }
+
+                // write rCFD field
+                loop_cells{
+
+                    fprintf(f_out,"%e \n", _C_local_diff_tmp[i_cell]);
+                }
+
+                // free temporal rCFD_vof field
+                {
+
+                    free(_C_local_diff_tmp);
+                }
+
+                fclose(f_out);
+
+                Message0("\n... local_diff frame # %d written for phase %d ...", Norms.frame_counter, i_phase);
+
+                total_number_of_cells = PRF_GISUM1(_Cell_Dict.number_of_cells);
+
+                if(Transcript){
+
+                    f_trn = fopen(File_Dict.Prep_Transscript_filename, "a" );
+
+                    if(f_trn){
+
+                        fprintf(f_trn, "\n\n    wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
+
+                            Norms.frame_counter, i_phase, total_number_of_cells);
 
                         fclose(f_trn);
                     }
@@ -1711,7 +2182,7 @@ DEFINE_ON_DEMAND(rCFD_free_all)
     free_all();
 
 #if RP_NODE
-    free_all_parallel();
+    parallel_free_all();
 #endif
 
     /* Transcript and Message */

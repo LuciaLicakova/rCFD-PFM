@@ -16,7 +16,7 @@ DEFINE_ON_DEMAND(rCFD_init_all)
 {
     fluent_init_topo();
 
-    rcfd_open(&myrcfd);
+    rcfd_open_no_mpi(0, NULL, &myrcfd);
 
     rcfd_register_user_function(myrcfd, "user_init_cells",      (void(*)(void))fluent_init_cells);
     rcfd_register_user_function(myrcfd, "user_init_faces",      (void(*)(void))fluent_init_faces);

@@ -33,9 +33,11 @@
  * @brief create an instance of rCFD and return a pointer to it
  *        pass in command-line args and MPI communicator to run on
  *
+ * @param argc  number of command-line arguments
+ * @param argv  list of command-line arguments
  * @param ptr   pointer to a void pointer variable which serves as a handle
  */
-void rcfd_open(void **ptr)
+void rcfd_open(int argc, char **argv, void **ptr)
 {
     rCFD_type *rcfd = init_rcfd();
 

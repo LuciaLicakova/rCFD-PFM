@@ -198,9 +198,8 @@
 
             }end_c_loop_all(i_fluent_cell, t)}}
 
-            _Cell_Dict.number_of_int_cells = number_of_int_cells;
-            _Cell_Dict.number_of_ext_cells = number_of_ext_cells;
-            _Cell_Dict.number_of_cells     = number_of_int_cells + number_of_ext_cells;
+            rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_int_cells", number_of_int_cells);
+            rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_ext_cells", number_of_ext_cells);
         }
 #endif // RP_NODE
     }
@@ -250,9 +249,8 @@
 
                 }end_f_loop(i_fluent_face, t)}}
 
-                _Face_Dict.number_of_int_faces = number_of_int_faces;
-                _Face_Dict.number_of_ext_faces = number_of_ext_faces;
-                _Face_Dict.number_of_faces     = number_of_int_faces + number_of_ext_faces;
+                rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_int_faces", number_of_int_faces);
+                rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_ext_faces", number_of_ext_faces);
             }
         }
 #endif // RP_NODE

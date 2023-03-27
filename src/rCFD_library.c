@@ -15,6 +15,7 @@
 #include "rCFD_types.h"
 #include "rCFD_memory.h"
 #include "rCFD_macros.h"
+#include "rCFD_dict.h"
 #include "rCFD_parallel.h"
 #include "rCFD_defaults.h"
 #include "rCFD_init.h"
@@ -297,8 +298,11 @@ void rcfd_close(void *handle)
 /**
  * @brief register user defined functions
  *
+ * @param handle    pointer to previously created rCFD instance
  * @param udf       name of user defined function to register to
  * @param callback  user function to be registered
+ * @retval -1 Error (invalid udf string)
+ * @retval 0 OK
  */
 int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)(void))
 {
@@ -399,4 +403,242 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
 
     return 0;
 }
+
+
+/**
+ * @brief set integer dict property
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param dict      name of the dictonary holding the property
+ * @param i_layer   specifies the layer if the property is per-layer
+ * @param i_phase   specifies the phase if the property is per-phase
+ * @param i_data    specifies the data index if the property is per-data
+ * @param property  name of the property to be set
+ * @param value     integer value to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_set_dict_property_i(void *handle, const char *dict, int i_layer, int i_phase, int i_data, const char *property, int value)
+{
+    if(handle){
+
+        if(strcmp(dict, "File_Dict") == 0){
+
+            return -1;
+        }
+        else if(strcmp(dict, "Solver_Dict") == 0){
+
+            return set_solver_dict_property_i(handle, property, value);
+        }
+        else if(strcmp(dict, "Phase_Dict") == 0){
+
+            return set_phase_dict_property_i(handle, i_phase, property, value);
+        }
+        else if(strcmp(dict, "Tracer_Dict") == 0){
+
+            return set_tracer_dict_property_i(handle, i_phase, property, value);
+        }
+        else if(strcmp(dict, "Norm_Dict") == 0){
+
+            return set_norm_dict_property_i(handle, property, value);
+        }
+        else if(strcmp(dict, "Rec_Dict") == 0){
+
+            return set_rec_dict_property_i(handle, property, value);
+        }
+        else if(strcmp(dict, "Data_Dict") == 0){
+
+            return set_data_dict_property_i(handle, i_phase, i_data, property, value);
+        }
+        else if(strcmp(dict, "Balance_Dict") == 0){
+
+            return set_balance_dict_property_i(handle, i_phase, i_data, property, value);
+        }
+#if 0
+        else if(strcmp(dict, "Topo_Dict") == 0){
+
+            return -1;
+        }
+#endif
+        else if(strcmp(dict, "Cell_Dict") == 0){
+
+            return set_cell_dict_property_i(handle, i_layer, property, value);
+        }
+        else if(strcmp(dict, "Face_Dict") == 0){
+
+            return set_face_dict_property_i(handle, i_layer, property, value);
+        }
+    }
+
+    return -1;
+}
+
+/**
+ * @brief set floating point dict property
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param dict      name of the dictonary holding the property
+ * @param i_layer   specifies the layer if the property is per-layer
+ * @param i_phase   specifies the phase if the property is per-phase
+ * @param i_data    specifies the data index if the property is per-data
+ * @param property  name of the property to be set
+ * @param value     floating point value to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_set_dict_property_r(void *handle, const char *dict, int i_layer, int i_phase, int i_data, const char *property, double value)
+{
+    if(handle){
+
+        if(strcmp(dict, "File_Dict") == 0){
+
+            return -1;
+        }
+        else if(strcmp(dict, "Solver_Dict") == 0){
+
+            return set_solver_dict_property_r(handle, property, value);
+        }
+        else if(strcmp(dict, "Phase_Dict") == 0){
+
+            return set_phase_dict_property_r(handle, i_phase, i_data, property, value);
+        }
+        else if(strcmp(dict, "Tracer_Dict") == 0){
+
+            return set_tracer_dict_property_r(handle, property, value);
+        }
+#if 0
+        else if(strcmp(dict, "Norm_Dict") == 0){
+
+            return -1;
+        }
+        else if(strcmp(dict, "Rec_Dict") == 0){
+
+            return -1;
+        }
+#endif
+        else if(strcmp(dict, "Data_Dict") == 0){
+
+            return set_data_dict_property_r(handle, i_phase, i_data, property, value);
+        }
+        else if(strcmp(dict, "Balance_Dict") == 0){
+
+            return set_balance_dict_property_r(handle, i_phase, i_data, property, value);
+        }
+#if 0
+        else if(strcmp(dict, "Topo_Dict") == 0){
+
+            return -1;
+        }
+        else if(strcmp(dict, "Cell_Dict") == 0){
+
+            return -1;
+        }
+        else if(strcmp(dict, "Face_Dict") == 0){
+
+            return -1;
+        }
+#endif
+    }
+
+    return -1;
+}
+
+/**
+ * @brief set 3d vector dict property
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param dict      name of the dictonary holding the property
+ * @param i_layer   specifies the layer if the property is per-layer
+ * @param i_phase   specifies the phase if the property is per-phase
+ * @param i_data    specifies the data index if the property is per-data
+ * @param property  name of the property to be set
+ * @param value     3d array of double values to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_set_dict_property_r_3d(void *handle, const char *dict, int i_layer, int i_phase, int i_data, const char *property, double *value)
+{
+    if(handle){
+
+        if(strcmp(dict, "Data_Dict") == 0){
+
+            return set_data_dict_property_r_3d(handle, i_phase, i_data, property, value);
+        }
+    }
+
+    return -1;
+}
+
+/**
+ * @brief set string dict property
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param dict      name of the dictonary holding the property
+ * @param i_layer   specifies the layer if the property is per-layer
+ * @param i_phase   specifies the phase if the property is per-phase
+ * @param i_data    specifies the data index if the property is per-data
+ * @param property  name of the property to be set
+ * @param value     string value to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_set_dict_property_s(void *handle, const char *dict, int i_layer, int i_phase, int i_data, const char *property, const char *value)
+{
+    if(handle){
+
+        if(strcmp(dict, "File_Dict") == 0){
+
+            return set_file_dict_property_s(handle, property, value);
+        }
+#if 0
+        else if(strcmp(dict, "Solver_Dict") == 0){
+
+            return -1;
+        }
+        else if(strcmp(dict, "Phase_Dict") == 0){
+
+            return -1;
+        }
+#endif
+        else if(strcmp(dict, "Tracer_Dict") == 0){
+
+            return set_tracer_dict_property_s(handle, property, value);
+        }
+#if 0
+        else if(strcmp(dict, "Norm_Dict") == 0){
+
+            return -1;// only one format option ...
+        }
+#endif
+        else if(strcmp(dict, "Rec_Dict") == 0){
+
+            return set_rec_dict_property_s(handle, property, value);
+        }
+        else if(strcmp(dict, "Data_Dict") == 0){
+
+            return set_data_dict_property_s(handle, i_phase, i_data, property, value);
+        }
+        else if(strcmp(dict, "Balance_Dict") == 0){
+
+            return set_balance_dict_property_s(handle, i_phase, i_data, property, value);
+        }
+#if 0
+        else if(strcmp(dict, "Topo_Dict") == 0){
+
+            return -1;
+        }
+        else if(strcmp(dict, "Cell_Dict") == 0){
+
+            return -1;
+        }
+        else if(strcmp(dict, "Face_Dict") == 0){
+
+            return -1;
+        }
+#endif
+    }
+
+    return -1;
+}
+
 

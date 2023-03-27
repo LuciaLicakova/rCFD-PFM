@@ -31,6 +31,14 @@ void rcfd_read_db(void *handle);
 void rcfd_run(void *handle);
 void rcfd_close(void *handle);
 
+// setter methods
+// for _Dict_type
+// layer,phase, data = -1 if not applicable
+int rcfd_set_dict_property_i    (void *handle, const char *dict, int layer, int phase, int data, const char *key, int value);
+int rcfd_set_dict_property_r    (void *handle, const char *dict, int layer, int phase, int data, const char *key, double value);
+int rcfd_set_dict_property_r_3d (void *handle, const char *dict, int layer, int phase, int data, const char *key, double *value);
+int rcfd_set_dict_property_s    (void *handle, const char *dict, int layer, int phase, int data, const char *key, const char *value);
+
 #ifdef __cplusplus
 }
 #endif

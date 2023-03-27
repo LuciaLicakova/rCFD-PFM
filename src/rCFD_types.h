@@ -584,6 +584,9 @@
 
     typedef struct rCFD_struct
     {
+
+        int                 dict_write_permission_mask;
+
         Solver_Dict_type    *Solver_Dict;
 
         File_Dict_type      *File_Dict;

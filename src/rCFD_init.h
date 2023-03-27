@@ -19,6 +19,8 @@ rCFD_type* init_rcfd()
 {
     rCFD_type *rcfd     = (rCFD_type*)malloc(sizeof(rCFD_type));
 
+    rcfd->dict_write_permission_mask = 0xffff;
+
     rcfd->Solver_Dict   = (Solver_Dict_type*)malloc(sizeof(Solver_Dict_type));
 
     rcfd->File_Dict     = (File_Dict_type*)malloc(sizeof(File_Dict_type));

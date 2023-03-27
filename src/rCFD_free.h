@@ -164,9 +164,6 @@
 
         free(Topo_Dict.Face_Dict);
 
-        free(Fluent_Topo.global_cell_thread_id);
-
-        free_i_2d(Fluent_Topo.global_cell_id);
 
         free(Tracer.monitor_counter);
 

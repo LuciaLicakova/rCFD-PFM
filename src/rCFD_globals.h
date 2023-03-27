@@ -11,6 +11,8 @@
 */
 
 #if 1   /* global dicts & vars */
+// forward declaration
+typedef struct Fluent_Topo_struct Fluent_Topo_type;
 
     static  Solver_Dict_type    Solver_Dict;
 
@@ -39,8 +41,6 @@
 
     static  Topo_type           Topo;
 
-    static  Fluent_Topo_type    Fluent_Topo;
-
     static  Tracer_type         Tracer;
 
     static  Norm_type           Norms;
@@ -49,6 +49,7 @@
 
     static  Balance_type        **Balance = NULL;
 #endif
+static  Fluent_Topo_type    *Fluent_Topo = NULL;
 
 #endif
 

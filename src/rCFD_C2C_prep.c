@@ -6,6 +6,7 @@
 #include "rCFD_parallel.h"
 #include "rCFD_defaults.h"
 #include "rCFD_macros.h"
+#include "rCFD_fluent.h"
 #include "rCFD_init.h"
 #include "rCFD_free.h"
 
@@ -54,6 +55,8 @@
 DEFINE_ON_DEMAND(rCFD_init_all)
 /*************************************************************************************/
 {
+    fluent_init_topo();
+
     init_all_for_prep();
 
     Message0("\n\n...rCFD_init_all_for_prep\n");
@@ -98,9 +101,9 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
     /* 2. set C.average_velocity, C.crossing_time, dt_cross_min/max */
     thread_loop_c(t,d){ begin_c_loop_int(i_fluent_cell, t){
 
-        i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+        i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
-        i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+        i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
         loop_phases{
 
@@ -620,9 +623,9 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
             t_phase = THREAD_SUB_THREAD(t, i_phase);
         }
 
-        i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+        i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
-        i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+        i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
     }
 
@@ -982,9 +985,9 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                         // initialize _C.hit_by_other_cell = 1 (all cells)
                         thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop(i_fluent_cell,t){
 
-                            i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+                            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
-                            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+                            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
                             _C.hit_by_other_cell[i_cell] = 1;
 
@@ -1387,11 +1390,11 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
                                 t_phase = THREAD_SUB_THREAD(t, i_phase);
 
-                                i_thread =  Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+                                i_thread =  Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
                                 begin_c_loop_all(i_fluent_cell,t){
 
-                                    i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+                                    i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
                                     _C_vof_tmp[i_cell] = C_VOF(i_fluent_cell, t_phase);
 
@@ -1664,11 +1667,11 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                         t_phase = THREAD_SUB_THREAD(t, i_phase);
 
-                        i_thread =  Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+                        i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
                         begin_c_loop_all(i_fluent_cell,t){
 
-                            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+                            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
                             _C_vof_tmp[i_cell] = C_VOF(i_fluent_cell, t_phase);
 
@@ -1757,11 +1760,11 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                             t_phase = t;
                         }
 
-                        i_thread =  Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+                        i_thread =  Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
                         begin_c_loop_all(i_fluent_cell, t){
 
-                            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+                            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
                             _C_local_diff_tmp[i_cell] = C_MU_EFF(i_fluent_cell, t_phase)/C_R(i_fluent_cell, t_phase);   // (m2/s)
 
@@ -2211,4 +2214,6 @@ DEFINE_ON_DEMAND(rCFD_free_all)
         Message0("\n\n...rCFD_free_all");
 #endif
     }
+
+    fluent_free_topo();
 }

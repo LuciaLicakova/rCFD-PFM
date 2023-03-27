@@ -2,6 +2,7 @@
 #include <string.h> //memset
 #include <time.h>   // clock
 
+#include "rCFD_fluent.h"
 #include "rCFD_types.h"
 #include "rCFD_globals.h"
 #include "rCFD_memory.h"
@@ -31,6 +32,8 @@
 DEFINE_ON_DEMAND(rCFD_init_all)
 /*************************************************************************************/
 {
+    fluent_init_topo();
+
     init_all_for_run();
 
     post_init_all();
@@ -172,4 +175,6 @@ DEFINE_ON_DEMAND(rCFD_free_all)
     parallel_free_all();
 
     post_free();
+
+    fluent_free_topo();
 }

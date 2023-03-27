@@ -393,14 +393,6 @@
 
     } Topo_type;
 
-    typedef struct  Fluent_Topo_struct
-    {
-        int     *global_cell_thread_id;
-
-        int     **global_cell_id;
-
-    } Fluent_Topo_type;
-
     enum{   /* C2C shift formats */
 
         c0_n0_c1_n1_w0,

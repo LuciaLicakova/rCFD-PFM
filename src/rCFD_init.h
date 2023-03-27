@@ -157,8 +157,6 @@ void init_all_for_prep(void)
     {
         default_Topo();
 
-        default_Fluent_Topo();
-
 #if RP_NODE
         int i_layer;
 
@@ -429,8 +427,6 @@ void init_all_for_run(void)
     /* 9. Topo */
     {
         default_Topo();
-
-        default_Fluent_Topo();
 
 #if RP_NODE
         int i_layer;

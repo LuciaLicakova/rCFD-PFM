@@ -105,11 +105,11 @@
 
         thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
-            i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
             begin_c_loop_all(i_fluent_cell,t){
 
-                i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+                i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
                 _MPI_Cell.host_of_cell[i_cell] = C_PART(i_fluent_cell,t);
 

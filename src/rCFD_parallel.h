@@ -1,7 +1,7 @@
 #ifndef RCFD_PARALLEL
 #define RCFD_PARALLEL
 
-#include "udf.h"
+#include "rCFD.h"
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
 
@@ -72,6 +72,16 @@
      } C2C_MPI_type;
 
 #endif
+#endif
+
+
+#if defined(RCFD_LIB_MPI)
+    int    prf_gisum1 (int a)    { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,    MPI_SUM, MPI_COMM_WORLD); return a; }
+    int    prf_gihigh1(int a)    { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,    MPI_MAX, MPI_COMM_WORLD); return a; }
+    int    prf_gilow1 (int a)    { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,    MPI_MIN, MPI_COMM_WORLD); return a; }
+    double prf_grsum1 (double a) { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD); return a; }
+    double prf_grhigh1(double a) { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD); return a; }
+    double prf_grlow1 (double a) { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE, MPI_MIN, MPI_COMM_WORLD); return a; }
 #endif
 
     void parallel_init(rCFD_type *rcfd)

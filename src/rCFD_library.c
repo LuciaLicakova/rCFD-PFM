@@ -5,7 +5,7 @@
     www.particulate-flow.at
 */
 
-#include "udf.h"
+#include "rCFD.h"
 
 #include <stdio.h>
 #include <string.h> //memset, strcmp

@@ -168,6 +168,97 @@
     }
 
 
+    void fluent_set_cell_dict(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        if(i_layer == 0){
+
+            int     number_of_int_cells, number_of_ext_cells;
+
+            int     i_fluent_cell;
+
+            Domain  *d = Get_Domain(1);
+
+            Thread  *t = NULL;
+
+            number_of_int_cells = 0;
+
+            number_of_ext_cells = 0;
+
+            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_all(i_fluent_cell, t){
+
+                if(C_PART(i_fluent_cell, t) == myid){
+
+                    number_of_int_cells ++;
+                }
+                else{
+
+                    number_of_ext_cells ++;
+                }
+
+            }end_c_loop_all(i_fluent_cell, t)}}
+
+            _Cell_Dict.number_of_int_cells = number_of_int_cells;
+            _Cell_Dict.number_of_ext_cells = number_of_ext_cells;
+            _Cell_Dict.number_of_cells     = number_of_int_cells + number_of_ext_cells;
+        }
+#endif // RP_NODE
+    }
+
+
+    void fluent_set_face_dict(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        if(i_layer == 0){
+
+            int     number_of_int_faces, number_of_ext_faces;
+
+            int     i_fluent_face;
+
+            int     c0, c1;
+
+            Domain  *d = Get_Domain(1);
+
+            Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
+
+            {
+                number_of_int_faces = 0;
+
+                number_of_ext_faces = 0;
+
+                thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){begin_f_loop(i_fluent_face, t){
+
+                    c0 = (int)F_C0(i_fluent_face, t);
+
+                    c1 = (int)F_C1(i_fluent_face, t);
+
+                    ct0 = F_C0_THREAD(i_fluent_face, t);
+
+                    ct1 = F_C1_THREAD(i_fluent_face, t);
+
+                    if((c0 >= 0)&&(c1 >= 0)){
+
+                        if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
+
+                            number_of_int_faces ++;
+                        }
+                        else if((C_PART(c0, ct0) == myid) || (C_PART(c1, ct1) == myid)){
+
+                            number_of_ext_faces ++;
+                        }
+                    }
+
+                }end_f_loop(i_fluent_face, t)}}
+
+                _Face_Dict.number_of_int_faces = number_of_int_faces;
+                _Face_Dict.number_of_ext_faces = number_of_ext_faces;
+                _Face_Dict.number_of_faces     = number_of_int_faces + number_of_ext_faces;
+            }
+        }
+#endif // RP_NODE
+    }
+
+
     void fluent_init_cells(void *handle, const short i_layer)
     {
 #if RP_NODE

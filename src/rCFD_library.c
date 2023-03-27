@@ -34,9 +34,10 @@
  *
  * @param argc  number of command-line arguments
  * @param argv  list of command-line arguments
+ * @param comm  MPI communicator
  * @param ptr   pointer to a void pointer variable which serves as a handle
  */
-void rcfd_open(int argc, char **argv, void **ptr)
+void rcfd_open(int argc, char **argv, MPI_Comm comm, void **ptr)
 {
     rCFD_type *rcfd = init_rcfd();
 
@@ -44,7 +45,44 @@ void rcfd_open(int argc, char **argv, void **ptr)
 
     user_register_default_functions(rcfd);
 
-    parallel_init(rcfd);
+    parallel_init(rcfd, comm);
+}
+
+/**
+ * @brief create an instance of rCFD and return pointer to it
+ *        caller doesn't know MPI communicator, so use MPI_COMM_WORLD
+ *        intialize MPI if needed
+ *
+ * @param argc  number of command-line arguments
+ * @param argv  list of command-line arguments
+ * @param ptr   pointer to a void pointer variable which serves as a handle
+ */
+void rcfd_open_no_mpi(int argc, char **argv, void **ptr)
+{
+#if defined(RCFD_LIB_MPI)
+    int flag = 0;
+
+    MPI_Initialized(&flag);
+
+    if(!flag){
+
+        int argc = 0;
+        char **argv = NULL;
+
+        MPI_Init(&argc,&argv);
+    }
+#endif
+
+    rcfd_open(argc, argv, MPI_COMM_WORLD, ptr);
+
+#if defined(RCFD_LIB_MPI)
+    if(!flag){
+
+        rCFD_type *rcfd = (rCFD_type*)(*ptr);
+
+        rcfd->Parallel->finalize = 1;
+    }
+#endif
 }
 
 /**
@@ -230,6 +268,24 @@ void rcfd_close(void *handle)
     rCFD_type *rcfd = (rCFD_type*)handle;
 
     free_all(rcfd);
+
+#if defined(RCFD_LIB_MPI)
+    if(rcfd->Parallel->finalize){
+
+        int flag = 0;
+        MPI_Initialized(&flag);
+
+        if(flag){
+
+            MPI_Finalized(&flag);
+            if(!flag){
+
+                MPI_Barrier(MPI_COMM_WORLD);
+                MPI_Finalize();
+            }
+        }
+    }
+#endif
 
     parallel_free_all(rcfd);
 

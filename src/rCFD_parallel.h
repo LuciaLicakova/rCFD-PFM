@@ -84,7 +84,7 @@
     double prf_grlow1 (double a) { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE, MPI_MIN, MPI_COMM_WORLD); return a; }
 #endif
 
-    void parallel_init(rCFD_type *rcfd)
+    void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
     {
         rcfd->Parallel              = (Parallel_type*)malloc(sizeof(Parallel_type));
 #if RP_HOST
@@ -98,7 +98,9 @@
         rcfd->Parallel->C2Cs_MPI->shifts_in = NULL;
 #endif
         rcfd->Parallel->finalize = 0;
-        rcfd->Parallel->world = 0;
+        rcfd->Parallel->world = communicator;
+        MPI_Comm_rank(communicator, &rcfd->Parallel->rank);
+        MPI_Comm_size(communicator, &rcfd->Parallel->size);
     }
 
 #if 1 /* defaults for ANSYS/Fluent */

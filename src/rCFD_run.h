@@ -72,17 +72,22 @@
 
         if(rcfd->Solver_Dict->recurrence_process_on){
 
-#if RP_HOST     // init rand. generator
-
-            if(rcfd->Solver->global_run_counter == 0){
-
-                unsigned int seed = (unsigned int)time(0);
-
-                srand(seed);
-
-                Message("\n\nInitialized random generator with seed %u", seed);
-            }
+#if RP_HOST
+            // init rand. generator
+#ifdef RCFD_STANDALONE
+            if(myid == 0)
 #endif
+            {
+                if(rcfd->Solver->global_run_counter == 0){
+
+                    unsigned int seed = (unsigned int)time(0);
+
+                    srand(seed);
+
+                    Message("\n\nInitialized random generator with seed %u", seed);
+                }
+            }
+#endif // RP_HOST
 
             i_rec_max = 1;
 
@@ -114,10 +119,15 @@
 
                     rcfd->Rec->frame_in_sequence = 0;
 #if RP_HOST
-                    rand_real = (double)rand()/(double)RAND_MAX;
+#ifdef RCFD_STANDALONE
+                    if(myid == 0)
+#endif // RCFD_STANDALONE
+                    {
+                        rand_real = (double)rand()/(double)RAND_MAX;
 
-                    rcfd->Rec->sequence_length = rcfd->Rec_Dict->min_seq_length + (int)(rand_real*(double)(rcfd->Rec_Dict->max_seq_length - rcfd->Rec_Dict->min_seq_length));
-#endif
+                        rcfd->Rec->sequence_length = rcfd->Rec_Dict->min_seq_length + (int)(rand_real*(double)(rcfd->Rec_Dict->max_seq_length - rcfd->Rec_Dict->min_seq_length));
+                    }
+#endif // RP_HOST
                     host_to_node_int_1(rcfd->Rec->sequence_length);
 
                     /* set next frame (new sequence) */

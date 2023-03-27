@@ -1019,7 +1019,7 @@ double rcfd_get_time(void *handle)
  * @brief get timestep width for the specified layer
  *
  * @param handle    pointer to previously created rCFD instance
- * @param i_layer   specifies the layer if the property is per-layer
+ * @param i_layer   specifies the cell layer
  * @return timestep width or 0 if handle or i_layer is invalid
  */
 double rcfd_get_timestep(void *handle, int i_layer)
@@ -1039,6 +1039,13 @@ double rcfd_get_timestep(void *handle, int i_layer)
 
 // access methods
 // direct access to MPI_Cell_type arrays
+/**
+ * @brief get cell host array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return pointer to cell hosts or NULL if handle or i_layer is invalid
+ */
 int* rcfd_get_cell_host(void *handle, int i_layer)
 {
 #if RP_NODE
@@ -1057,6 +1064,13 @@ int* rcfd_get_cell_host(void *handle, int i_layer)
 }
 
 // direct access to Cell_type arrays
+/**
+ * @brief get cell center array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return pointer to cell centers or NULL if handle or i_layer is invalid
+ */
 double** rcfd_get_cell_center(void *handle, int i_layer)
 {
 #if RP_NODE
@@ -1074,6 +1088,13 @@ double** rcfd_get_cell_center(void *handle, int i_layer)
     return NULL;
 }
 
+/**
+ * @brief get cell volume array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return pointer to cell volumes or NULL if handle or i_layer is invalid
+ */
 double* rcfd_get_cell_volume(void *handle, int i_layer)
 {
 #if RP_NODE
@@ -1091,6 +1112,13 @@ double* rcfd_get_cell_volume(void *handle, int i_layer)
     return NULL;
 }
 
+/**
+ * @brief get cell island id array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return pointer to cell island ids or NULL if handle or i_layer is invalid
+ */
 short* rcfd_get_cell_island_id(void *handle, int i_layer)
 {
 #if RP_NODE
@@ -1108,6 +1136,14 @@ short* rcfd_get_cell_island_id(void *handle, int i_layer)
     return NULL;
 }
 
+/**
+ * @brief get cell data array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_phase   specifies the desired phase
+ * @return pointer to cell data or NULL if handle, i_layer or i_phase is invalid
+ */
 double** rcfd_get_cell_data(void *handle, int i_layer, int i_phase)
 {
 #if RP_NODE
@@ -1128,6 +1164,14 @@ double** rcfd_get_cell_data(void *handle, int i_layer, int i_phase)
     return NULL;
 }
 
+/**
+ * @brief get cell vof array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_frame   specifies the desired frame
+ * @return pointer to cell vof or NULL if handle, i_layer or i_frame is invalid
+ */
 double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
 {
 #if RP_NODE
@@ -1147,6 +1191,13 @@ double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
     return NULL;
 }
 
+/**
+ * @brief get cell user data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return pointer to cell user data or NULL if handle or i_layer is invalid
+ */
 double** rcfd_get_cell_user_data(void *handle, int i_layer)
 {
 #if RP_NODE

@@ -19,7 +19,7 @@ rCFD_type* init_rcfd()
 {
     rCFD_type *rcfd     = (rCFD_type*)malloc(sizeof(rCFD_type));
 
-    rcfd->dict_write_permission_mask = 0xffff;
+    rcfd->dict_write_permission_mask = 0;
 
     rcfd->Solver_Dict   = (Solver_Dict_type*)malloc(sizeof(Solver_Dict_type));
 
@@ -68,7 +68,9 @@ void init_all_for_prep(rCFD_type *rcfd)
     {
         default_File_Dict(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_FILE_DICT;
         rcfd->rCFD_UDF->_user_set_File_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
     }
 
     /* 2. Solver_Dict & Solver */
@@ -77,7 +79,9 @@ void init_all_for_prep(rCFD_type *rcfd)
 
         rcfd->Solver_Dict->mode = preparation_mode;
 
+        rcfd->dict_write_permission_mask = WRITE_SOLVER_DICT;
         rcfd->rCFD_UDF->_user_set_Solver_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
 
         /*  TODO this might be changed in future,
             but at the moment we restrict ourselves to use
@@ -132,7 +136,9 @@ void init_all_for_prep(rCFD_type *rcfd)
 
         default_Phase_Dict(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_PHASE_DICT;
         rcfd->rCFD_UDF->_user_set_Phase_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
 #endif
     }
 
@@ -145,7 +151,9 @@ void init_all_for_prep(rCFD_type *rcfd)
 
         default_Tracer_Dict(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_TRACER_DICT;
         rcfd->rCFD_UDF->_user_set_Tracer_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
 #endif
     }
 
@@ -154,7 +162,9 @@ void init_all_for_prep(rCFD_type *rcfd)
 #if RP_NODE
         default_Norm_Dict(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_NORM_DICT;
         rcfd->rCFD_UDF->_user_set_Norm_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
 #endif
     }
 
@@ -162,14 +172,18 @@ void init_all_for_prep(rCFD_type *rcfd)
     {
         default_Rec_Dict(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_REC_DICT;
         rcfd->rCFD_UDF->_user_set_Rec_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
     }
 
     /* 8. Topo_Dict */
     {
         default_Topo_Dict(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_TOPO_DICT;
         rcfd->rCFD_UDF->_user_set_Topo_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
 
 #if RP_NODE
 
@@ -179,19 +193,23 @@ void init_all_for_prep(rCFD_type *rcfd)
 
         int i_layer;
 
+        rcfd->dict_write_permission_mask = WRITE_CELL_DICT;
         loop_layers{
 
             rcfd->rCFD_UDF->_user_set_Cell_Dict(rcfd, i_layer);
         }
+        rcfd->dict_write_permission_mask = 0;
 
         rcfd->Topo_Dict->Face_Dict = (Face_Dict_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Face_Dict_type));
 
         default_Face_Dict_L0(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_FACE_DICT;
         loop_layers{
 
             rcfd->rCFD_UDF->_user_set_Face_Dict(rcfd, i_layer);
         }
+        rcfd->dict_write_permission_mask = 0;
 #endif
     }
 
@@ -325,7 +343,9 @@ void init_all_for_run(rCFD_type* rcfd)
     {
         default_File_Dict(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_FILE_DICT;
         rcfd->rCFD_UDF->_user_set_File_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
     }
 
     /* 2. Solver_Dict & Solver */
@@ -334,7 +354,9 @@ void init_all_for_run(rCFD_type* rcfd)
 
         rcfd->Solver_Dict->mode = run_mode;
 
+        rcfd->dict_write_permission_mask = WRITE_SOLVER_DICT;
         rcfd->rCFD_UDF->_user_set_Solver_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
 
         default_Solver(rcfd);
     }
@@ -366,7 +388,9 @@ void init_all_for_run(rCFD_type* rcfd)
 
         default_Phase_Dict(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_PHASE_DICT;
         rcfd->rCFD_UDF->_user_set_Phase_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
 #endif
     }
 
@@ -387,7 +411,9 @@ void init_all_for_run(rCFD_type* rcfd)
     {
         default_Rec_Dict(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_REC_DICT;
         rcfd->rCFD_UDF->_user_set_Rec_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
     }
 
     /* 6. Data_Dict */
@@ -404,7 +430,9 @@ void init_all_for_run(rCFD_type* rcfd)
 
         default_Data_Dict(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_DATA_DICT;
         rcfd->rCFD_UDF->_user_set_Data_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
 
         /* adapt Phase_Dict because of user Data_Dict input */
         loop_phases{
@@ -447,7 +475,9 @@ void init_all_for_run(rCFD_type* rcfd)
 
         default_Balance_Dict(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_BALANCE_DICT;
         rcfd->rCFD_UDF->_user_set_Balance_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
 #endif
     }
 
@@ -455,7 +485,9 @@ void init_all_for_run(rCFD_type* rcfd)
     {
         default_Topo_Dict(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_TOPO_DICT;
         rcfd->rCFD_UDF->_user_set_Topo_Dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
 
 #if RP_NODE
 
@@ -465,19 +497,23 @@ void init_all_for_run(rCFD_type* rcfd)
 
         int i_layer;
 
+        rcfd->dict_write_permission_mask = WRITE_CELL_DICT;
         loop_layers{
 
             rcfd->rCFD_UDF->_user_set_Cell_Dict(rcfd, i_layer);
         }
+        rcfd->dict_write_permission_mask = 0;
 
         rcfd->Topo_Dict->Face_Dict = (Face_Dict_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Face_Dict_type));
 
         default_Face_Dict_L0(rcfd);
 
+        rcfd->dict_write_permission_mask = WRITE_FACE_DICT;
         loop_layers{
 
             rcfd->rCFD_UDF->_user_set_Face_Dict(rcfd, i_layer);
         }
+        rcfd->dict_write_permission_mask = 0;
 
         i_layer = 0;
 

@@ -15,7 +15,6 @@
 #include "rCFD_types.h"
 #include "rCFD_memory.h"
 #include "rCFD_macros.h"
-#include "rCFD_dict.h"
 #include "rCFD_parallel.h"
 #include "rCFD_defaults.h"
 #include "rCFD_init.h"
@@ -45,7 +44,7 @@ void rcfd_open(int argc, char **argv, void **ptr)
 
     user_register_default_functions(rcfd);
 
-    parallel_init(rcfd, comm);
+    parallel_init(rcfd);
 }
 
 /**

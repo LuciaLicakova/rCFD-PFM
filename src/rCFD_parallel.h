@@ -74,7 +74,7 @@
 #endif
 #endif
 
-    void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
+    void parallel_init(rCFD_type *rcfd)
     {
         rcfd->Parallel              = (Parallel_type*)malloc(sizeof(Parallel_type));
 #if RP_HOST
@@ -88,7 +88,7 @@
         rcfd->Parallel->C2Cs_MPI->shifts_in = NULL;
 #endif
         rcfd->Parallel->finalize = 0;
-        rcfd->Parallel->world = communicator;
+        rcfd->Parallel->world = 0;
     }
 
 #if 1 /* defaults for ANSYS/Fluent */
@@ -98,7 +98,7 @@
     void parallel_set_host_of_cell(rCFD_type *rcfd, short i_layer)
     {
 
-        rCFD_UDF._user_init_cell_hosts(i_layer);
+        rcfd->rCFD_UDF->_user_init_cell_hosts(rcfd, i_layer);
     }
 
 #endif

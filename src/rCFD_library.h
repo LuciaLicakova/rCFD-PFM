@@ -16,12 +16,12 @@
 extern "C" {
 #endif
 
-void rcfd_open();
-int  rcfd_register_user_function(const char *udf, void (*callback)(void));
-void rcfd_init(int mode);
-void rcfd_read_db();
-void rcfd_run();
-void rcfd_close();
+void rcfd_open(void **ptr);
+int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)(void));
+void rcfd_init(void *handle, int mode);
+void rcfd_read_db(void *handle);
+void rcfd_run(void *handle, void *user_data);
+void rcfd_close(void *handle);
 
 #ifdef __cplusplus
 }

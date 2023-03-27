@@ -8,6 +8,8 @@
     www.particulate-flow.at
 */
 
+#include <stdlib.h>
+
 // 2d int array
 int **malloc_i_2d(int n1, int n2)
 {

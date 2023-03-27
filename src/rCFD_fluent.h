@@ -9,10 +9,13 @@
 #define RCFD_FLUENT_H
 
 #include "udf.h"
-#include "rCFD_macros.h"
-#include "rCFD_types.h"
-#include "rCFD_parallel.h"
+#include "rCFD_library.h"
 #include "rCFD_globals.h"
+
+#ifndef REGISTER_RCFD_UDF
+#define REGISTER_RCFD_UDF(funcName) \
+        rcfd_register_user_function(handle, #funcName, (void(*)(void))funcName)
+#endif
 
     typedef struct  Fluent_Topo_struct
     {
@@ -165,7 +168,7 @@
     }
 
 
-    void fluent_init_cells(const short i_layer)
+    void fluent_init_cells(void *handle, const short i_layer)
     {
 #if RP_NODE
 
@@ -216,7 +219,7 @@
     }
 
 
-    void fluent_init_faces(const short i_layer)
+    void fluent_init_faces(void *handle, const short i_layer)
     {
 #if RP_NODE
         if(i_layer == 0){
@@ -329,7 +332,7 @@
 #endif // RP_NODE
     }
 
-    void fluent_init_cell_hosts(const short i_layer)
+    void fluent_init_cell_hosts(void *handle, const short i_layer)
     {
         if(i_layer > 0){    // only implemented for base layer
 

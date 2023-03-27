@@ -16,36 +16,36 @@ DEFINE_ON_DEMAND(rCFD_init_all)
 {
     fluent_init_topo();
 
-    rcfd_open();
+    rcfd_open(&myrcfd);
 
-    rcfd_register_user_function("user_init_cells",      (void(*)(void))fluent_init_cells);
-    rcfd_register_user_function("user_init_faces",      (void(*)(void))fluent_init_faces);
-    rcfd_register_user_function("user_init_cell_hosts", (void(*)(void))fluent_init_cell_hosts);
+    rcfd_register_user_function(myrcfd, "user_init_cells",      (void(*)(void))fluent_init_cells);
+    rcfd_register_user_function(myrcfd, "user_init_faces",      (void(*)(void))fluent_init_faces);
+    rcfd_register_user_function(myrcfd, "user_init_cell_hosts", (void(*)(void))fluent_init_cell_hosts);
 
-    user_register_functions(); // defined in rCFD_user.h
+    user_register_functions(myrcfd); // defined in rCFD_user.h
 
-    rcfd_init(1);
+    rcfd_init(myrcfd, 1);
 }
 
 /*************************************************************************************/
 DEFINE_ON_DEMAND(rCFD_read_DB)
 /*************************************************************************************/
 {
-    rcfd_read_db();
+    rcfd_read_db(myrcfd);
 }
 
 /*************************************************************************************/
 DEFINE_ON_DEMAND(rCFD_run)
 /*************************************************************************************/
 {
-    rcfd_run();
+    rcfd_run(myrcfd, NULL);
 }
 
 /*************************************************************************************/
 DEFINE_ON_DEMAND(rCFD_free_all)
 /*************************************************************************************/
 {
-    rcfd_close();
+    rcfd_close(myrcfd);
 
     fluent_free_topo();
 }

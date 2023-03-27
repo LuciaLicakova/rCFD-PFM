@@ -1,9 +1,9 @@
 #ifndef RCFD_PARALLEL
 #define RCFD_PARALLEL
 
+#include "udf.h"
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
-#include "rCFD_globals.h"
 
 /* (C)  2021-22
     Stefan Pirker
@@ -14,7 +14,7 @@
 
 #if 1 /* macros */
 
-    #define     _MPI_Cell               MPI_Topo.MPI_Cell[i_layer]
+    #define     _MPI_Cell               rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer]
 
 #endif
 
@@ -74,20 +74,28 @@
 #endif
 #endif
 
-#if 1 /* global vars */
+    void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
+    {
+        rcfd->Parallel              = (Parallel_type*)malloc(sizeof(Parallel_type));
+#if RP_HOST
+        rcfd->Parallel->MPI_Topo    = NULL;
+        rcfd->Parallel->C2Cs_MPI    = NULL;
+#endif
 #if RP_NODE
-
-    static  MPI_topo_type       MPI_Topo;
-
-    static  C2C_MPI_type        C2Cs_MPI;
-
+        rcfd->Parallel->MPI_Topo    = (MPI_topo_type*)malloc(sizeof(MPI_topo_type));
+        rcfd->Parallel->C2Cs_MPI    = (C2C_MPI_type*)malloc(sizeof(C2C_MPI_type));
+        rcfd->Parallel->MPI_Topo->MPI_Cell = NULL;
+        rcfd->Parallel->C2Cs_MPI->shifts_in = NULL;
 #endif
-#endif
+        rcfd->Parallel->finalize = 0;
+        rcfd->Parallel->world = communicator;
+    }
 
 #if 1 /* defaults for ANSYS/Fluent */
 #if RP_NODE
 
-    void parallel_set_host_of_cell(short i_layer)
+
+    void parallel_set_host_of_cell(rCFD_type *rcfd, short i_layer)
     {
 
         rCFD_UDF._user_init_cell_hosts(i_layer);
@@ -105,7 +113,7 @@
         sum_cells_format
     };
 
-    void parallel_communicate(double *cell_data, const short i_layer, const short comm_format)
+    void parallel_communicate(rCFD_type *rcfd, double *cell_data, const short i_layer, const short comm_format)
     {
         int     i_cell, i_list, i_node;
 
@@ -345,7 +353,7 @@
 
     }
 
-    void parallel_communicate_data(const short i_layer, const short i_phase, const short i_data, const short comm_format)
+    void parallel_communicate_data(rCFD_type *rcfd, const short i_layer, const short i_phase, const short i_data, const short comm_format)
     {
         int     i_cell;
 
@@ -355,7 +363,7 @@
             _C.tmp[i_cell] = _C.data[_i_data];
         }
 
-        parallel_communicate(_C.tmp, i_layer, map_host_format);
+        parallel_communicate(rcfd, _C.tmp, i_layer, map_host_format);
 
         // re-fill ext cells with updated corona values
         loop_ext_cells{
@@ -370,7 +378,7 @@
 #if 1 /* init */
 #if RP_NODE
 
-    void parallel_init_topology(short i_layer)
+    void parallel_init_topology(rCFD_type *rcfd, short i_layer)
     {
 
 #if 1   // local vars
@@ -410,7 +418,7 @@
         /* P.1  allocate MPI_topo and _MPI_Cell  */
         {
 
-            MPI_Topo.MPI_Cell = (MPI_cells_type*)malloc(Solver_Dict.number_of_layers * sizeof(MPI_cells_type));
+            rcfd->Parallel->MPI_Topo->MPI_Cell = (MPI_cells_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(MPI_cells_type));
 
             _MPI_Cell.host_of_cell = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
 
@@ -464,7 +472,7 @@
 
         /* P.2  all nodes set _MPI_Cell.host_of_cell */
         {
-            parallel_set_host_of_cell(i_layer);
+            parallel_set_host_of_cell(rcfd, i_layer);
         }
 
         /* P.3  set up MPI_cell communication */
@@ -731,7 +739,7 @@
 
     }
 
-    void init_parallel_C2Cs(void)
+    void init_parallel_C2Cs(rCFD_type *rcfd)
     {
 
         int                 i_state, i_phase, i_frame, i_layer, i_out, i_node, i_shift;
@@ -754,7 +762,7 @@
 
                         loop_layers{
 
-                            number_of_shifts = PRF_GISUM1(C2Cs[_i_C2C].number_of_shifts_in[i_layer]);
+                            number_of_shifts = PRF_GISUM1(rcfd->C2Cs[_i_C2C].number_of_shifts_in[i_layer]);
 
                             if(number_of_shifts > max_number_of_shifts){
 
@@ -767,15 +775,15 @@
 
             if(myid == 0){
 
-                C2Cs_MPI.shifts_in = (C2C_MPI_shift_type*)malloc(max_number_of_shifts * sizeof(C2C_MPI_shift_type));
+                rcfd->Parallel->C2Cs_MPI->shifts_in = (C2C_MPI_shift_type*)malloc(max_number_of_shifts * sizeof(C2C_MPI_shift_type));
             }
             else{
-                C2Cs_MPI.shifts_in = NULL;
+                rcfd->Parallel->C2Cs_MPI->shifts_in = NULL;
             }
 
-            C2Cs_MPI.max_number_of_MPI_shifts = max_number_of_shifts;
+            rcfd->Parallel->C2Cs_MPI->max_number_of_MPI_shifts = max_number_of_shifts;
 
-            C2Cs_MPI.number_of_shifts_in = 0;
+            rcfd->Parallel->C2Cs_MPI->number_of_shifts_in = 0;
         }
 
         /* B. determine C2Cs.shift_out, C2Cs.in2out, C2Cs.number_of_shifts_to_node_zero */
@@ -787,9 +795,9 @@
 
                     loop_frames{
 
-                        C2Cs[_i_C2C].number_of_shifts_to_node_zero =    (int**)malloc(Solver_Dict.number_of_layers * sizeof(int*));
-                        C2Cs[_i_C2C].number_of_shifts_from_node_zero =  (int**)malloc(Solver_Dict.number_of_layers * sizeof(int*));
-                        C2Cs[_i_C2C].in2out =                           (int***)malloc(Solver_Dict.number_of_layers * sizeof(int**));
+                        rcfd->C2Cs[_i_C2C].number_of_shifts_to_node_zero =    (int**)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(int*));
+                        rcfd->C2Cs[_i_C2C].number_of_shifts_from_node_zero =  (int**)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(int*));
+                        rcfd->C2Cs[_i_C2C].in2out =                           (int***)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(int**));
 
                         loop_layers{
 
@@ -799,7 +807,7 @@
 
                                 if (myid > 0){
 
-                                    number_of_shifts = C2Cs[_i_C2C].number_of_shifts_in[i_layer];
+                                    number_of_shifts = rcfd->C2Cs[_i_C2C].number_of_shifts_in[i_layer];
 
                                     PRF_CSEND_INT(node_zero, &number_of_shifts, 1, myid);
 
@@ -810,35 +818,35 @@
 
                                         loop_shifts{
 
-                                            list_of_int[i_shift] = C2Cs[_i_C2C].shifts_in[_i_shift].c0;
+                                            list_of_int[i_shift] = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c0;
                                         }
 
                                         PRF_CSEND_INT(node_zero, list_of_int, number_of_shifts, myid);
 
                                         loop_shifts{
 
-                                            list_of_int[i_shift] = C2Cs[_i_C2C].shifts_in[_i_shift].node0;
+                                            list_of_int[i_shift] = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].node0;
                                         }
 
                                         PRF_CSEND_INT(node_zero, list_of_int, number_of_shifts, myid);
 
                                         loop_shifts{
 
-                                            list_of_int[i_shift] = C2Cs[_i_C2C].shifts_in[_i_shift].c1;
+                                            list_of_int[i_shift] = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c1;
                                         }
 
                                         PRF_CSEND_INT(node_zero, list_of_int, number_of_shifts, myid);
 
                                         loop_shifts{
 
-                                            list_of_int[i_shift] = C2Cs[_i_C2C].shifts_in[_i_shift].node1;
+                                            list_of_int[i_shift] = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].node1;
                                         }
 
                                         PRF_CSEND_INT(node_zero, list_of_int, number_of_shifts, myid);
 
                                         loop_shifts{
 
-                                            list_of_double[i_shift] = C2Cs[_i_C2C].shifts_in[_i_shift].w0;
+                                            list_of_double[i_shift] = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].w0;
                                         }
 
                                         PRF_CSEND_REAL(node_zero, list_of_double, number_of_shifts, myid);
@@ -851,20 +859,20 @@
                                 if (myid == 0){
 
                                     /* initiate for each frame */
-                                    for(i_shift = 0; i_shift < C2Cs[_i_C2C].number_of_shifts_in[i_layer]; i_shift++){
+                                    for(i_shift = 0; i_shift < rcfd->C2Cs[_i_C2C].number_of_shifts_in[i_layer]; i_shift++){
 
-                                        C2Cs_MPI.shifts_in[i_shift].c0=    C2Cs[_i_C2C].shifts_in[_i_shift].c0;
-                                        C2Cs_MPI.shifts_in[i_shift].node0= C2Cs[_i_C2C].shifts_in[_i_shift].node0;
-                                        C2Cs_MPI.shifts_in[i_shift].c1=    C2Cs[_i_C2C].shifts_in[_i_shift].c1;
-                                        C2Cs_MPI.shifts_in[i_shift].node1= C2Cs[_i_C2C].shifts_in[_i_shift].node1;
-                                        C2Cs_MPI.shifts_in[i_shift].w0=    C2Cs[_i_C2C].shifts_in[_i_shift].w0;
+                                        rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].c0     = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c0;
+                                        rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].node0  = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].node0;
+                                        rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].c1     = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c1;
+                                        rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].node1  = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].node1;
+                                        rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].w0     = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].w0;
                                     }
 
-                                    index_in_total_list = C2Cs[_i_C2C].number_of_shifts_in[i_layer];    /* first index from Node-0 */
+                                    index_in_total_list = rcfd->C2Cs[_i_C2C].number_of_shifts_in[i_layer];    /* first index from Node-0 */
 
-                                    C2Cs[_i_C2C].number_of_shifts_to_node_zero[i_layer] = (int*)malloc((node_last + 1) * sizeof(int));
+                                    rcfd->C2Cs[_i_C2C].number_of_shifts_to_node_zero[i_layer] = (int*)malloc((node_last + 1) * sizeof(int));
 
-                                    C2Cs[_i_C2C].number_of_shifts_to_node_zero[i_layer][0] = C2Cs[_i_C2C].number_of_shifts_in[i_layer];
+                                    rcfd->C2Cs[_i_C2C].number_of_shifts_to_node_zero[i_layer][0] = rcfd->C2Cs[_i_C2C].number_of_shifts_in[i_layer];
 
                                     for(i_node = 1; i_node < (node_last+1); i_node++){
 
@@ -873,53 +881,53 @@
                                         if(number_of_shifts > 0){
 
                                             list_of_int=(int*)malloc(number_of_shifts * sizeof(int));
-                                            list_of_double=(double*)malloc(number_of_shifts * sizeof(real));
+                                            list_of_double=(double*)malloc(number_of_shifts * sizeof(double));
 
                                             PRF_CRECV_INT(i_node, list_of_int, number_of_shifts, i_node);
 
                                             loop_shifts{
 
-                                                C2Cs_MPI.shifts_in[index_in_total_list + i_shift].c0 = list_of_int[i_shift];
+                                                rcfd->Parallel->C2Cs_MPI->shifts_in[index_in_total_list + i_shift].c0 = list_of_int[i_shift];
                                             }
 
                                             PRF_CRECV_INT(i_node, list_of_int, number_of_shifts, i_node);
 
                                             loop_shifts{
 
-                                                C2Cs_MPI.shifts_in[index_in_total_list + i_shift].node0 = list_of_int[i_shift];
+                                                rcfd->Parallel->C2Cs_MPI->shifts_in[index_in_total_list + i_shift].node0 = list_of_int[i_shift];
                                             }
 
                                             PRF_CRECV_INT(i_node, list_of_int, number_of_shifts, i_node);
 
                                             loop_shifts{
 
-                                                C2Cs_MPI.shifts_in[index_in_total_list + i_shift].c1 = list_of_int[i_shift];
+                                                rcfd->Parallel->C2Cs_MPI->shifts_in[index_in_total_list + i_shift].c1 = list_of_int[i_shift];
                                             }
 
                                             PRF_CRECV_INT(i_node, list_of_int, number_of_shifts, i_node);
 
                                             loop_shifts{
 
-                                                C2Cs_MPI.shifts_in[index_in_total_list + i_shift].node1 = list_of_int[i_shift];
+                                                rcfd->Parallel->C2Cs_MPI->shifts_in[index_in_total_list + i_shift].node1 = list_of_int[i_shift];
                                             }
 
                                             PRF_CRECV_REAL(i_node, list_of_double, number_of_shifts, i_node);
 
                                             loop_shifts{
 
-                                                C2Cs_MPI.shifts_in[index_in_total_list + i_shift].w0 = list_of_double[i_shift];
+                                                rcfd->Parallel->C2Cs_MPI->shifts_in[index_in_total_list + i_shift].w0 = list_of_double[i_shift];
                                             }
 
                                             free(list_of_int);
                                             free(list_of_double);
                                         }
 
-                                        C2Cs[_i_C2C].number_of_shifts_to_node_zero[i_layer][i_node] = number_of_shifts;
+                                        rcfd->C2Cs[_i_C2C].number_of_shifts_to_node_zero[i_layer][i_node] = number_of_shifts;
 
                                         index_in_total_list += number_of_shifts;
                                     }
 
-                                    C2Cs_MPI.number_of_shifts_in = index_in_total_list;
+                                    rcfd->Parallel->C2Cs_MPI->number_of_shifts_in = index_in_total_list;
                                 }
                             }
 
@@ -930,35 +938,35 @@
 
                                     i_out = 0;
 
-                                    for(i_shift = 0; i_shift < C2Cs_MPI.number_of_shifts_in; i_shift++){
+                                    for(i_shift = 0; i_shift < rcfd->Parallel->C2Cs_MPI->number_of_shifts_in; i_shift++){
 
-                                        if(C2Cs_MPI.shifts_in[i_shift].node0 == node_zero){
+                                        if(rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].node0 == node_zero){
 
                                             i_out++;
                                         }
                                     }
 
-                                    C2Cs[_i_C2C].number_of_shifts_out[i_layer] = i_out;
+                                    rcfd->C2Cs[_i_C2C].number_of_shifts_out[i_layer] = i_out;
 
-                                    C2Cs[_i_C2C].shifts_out[i_layer] = (C2C_shift_type*)malloc(i_out * sizeof(C2C_shift_type));
+                                    rcfd->C2Cs[_i_C2C].shifts_out[i_layer] = (C2C_shift_type*)malloc(i_out * sizeof(C2C_shift_type));
 
-                                    C2Cs[_i_C2C].number_of_shifts_from_node_zero[i_layer] = (int*)malloc((node_last + 1) * sizeof(int));
+                                    rcfd->C2Cs[_i_C2C].number_of_shifts_from_node_zero[i_layer] = (int*)malloc((node_last + 1) * sizeof(int));
 
-                                    C2Cs[_i_C2C].number_of_shifts_from_node_zero[i_layer][0] = i_out;
+                                    rcfd->C2Cs[_i_C2C].number_of_shifts_from_node_zero[i_layer][0] = i_out;
 
 
                                     i_out = 0;
 
                                     /* fill C2C.shifts_out */
-                                    for(i_shift = 0; i_shift < C2Cs_MPI.number_of_shifts_in; i_shift++){
+                                    for(i_shift = 0; i_shift < rcfd->Parallel->C2Cs_MPI->number_of_shifts_in; i_shift++){
 
-                                        if(C2Cs_MPI.shifts_in[i_shift].node0 == node_zero){
+                                        if(rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].node0 == node_zero){
 
-                                            C2Cs[_i_C2C].shifts_out[i_layer][i_out].c0 =    C2Cs_MPI.shifts_in[i_shift].c0;
-                                            C2Cs[_i_C2C].shifts_out[i_layer][i_out].node0 = C2Cs_MPI.shifts_in[i_shift].node0;
-                                            C2Cs[_i_C2C].shifts_out[i_layer][i_out].c1 =    C2Cs_MPI.shifts_in[i_shift].c1;
-                                            C2Cs[_i_C2C].shifts_out[i_layer][i_out].node1 = C2Cs_MPI.shifts_in[i_shift].node1;
-                                            C2Cs[_i_C2C].shifts_out[i_layer][i_out].w0 =    C2Cs_MPI.shifts_in[i_shift].w0;
+                                            rcfd->C2Cs[_i_C2C].shifts_out[i_layer][i_out].c0    = rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].c0;
+                                            rcfd->C2Cs[_i_C2C].shifts_out[i_layer][i_out].node0 = rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].node0;
+                                            rcfd->C2Cs[_i_C2C].shifts_out[i_layer][i_out].c1    = rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].c1;
+                                            rcfd->C2Cs[_i_C2C].shifts_out[i_layer][i_out].node1 = rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].node1;
+                                            rcfd->C2Cs[_i_C2C].shifts_out[i_layer][i_out].w0    = rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].w0;
 
                                             i_out++;
                                         }
@@ -970,15 +978,15 @@
                                         i_out = 0;
 
                                         /* get number of outgoing tracers */
-                                        for(i_shift = 0; i_shift < C2Cs_MPI.number_of_shifts_in; i_shift++){
+                                        for(i_shift = 0; i_shift < rcfd->Parallel->C2Cs_MPI->number_of_shifts_in; i_shift++){
 
-                                            if(C2Cs_MPI.shifts_in[i_shift].node0 == i_node){
+                                            if(rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].node0 == i_node){
 
                                                 i_out++;
                                             }
                                         }
 
-                                        C2Cs[_i_C2C].number_of_shifts_from_node_zero[i_layer][i_node] = i_out;
+                                        rcfd->C2Cs[_i_C2C].number_of_shifts_from_node_zero[i_layer][i_node] = i_out;
 
                                         /* wrong !! C2Cs[_i_C2C].number_of_shifts_out = i_out;*/
 
@@ -995,22 +1003,22 @@
                                             /* fill tmp storage for outgoing tracers */
                                             i_out = 0;
 
-                                            for(i_shift = 0; i_shift < C2Cs_MPI.number_of_shifts_in; i_shift++){
+                                            for(i_shift = 0; i_shift < rcfd->Parallel->C2Cs_MPI->number_of_shifts_in; i_shift++){
 
-                                                if(C2Cs_MPI.shifts_in[i_shift].node0 == i_node){
+                                                if(rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].node0 == i_node){
 
-                                                    tmp_C2Cs.shifts_out[i_out].c0 =    C2Cs_MPI.shifts_in[i_shift].c0;
-                                                    tmp_C2Cs.shifts_out[i_out].node0 = C2Cs_MPI.shifts_in[i_shift].node0;
-                                                    tmp_C2Cs.shifts_out[i_out].c1 =    C2Cs_MPI.shifts_in[i_shift].c1;
-                                                    tmp_C2Cs.shifts_out[i_out].node1 = C2Cs_MPI.shifts_in[i_shift].node1;
-                                                    tmp_C2Cs.shifts_out[i_out].w0 =    C2Cs_MPI.shifts_in[i_shift].w0;
+                                                    tmp_C2Cs.shifts_out[i_out].c0       = rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].c0;
+                                                    tmp_C2Cs.shifts_out[i_out].node0    = rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].node0;
+                                                    tmp_C2Cs.shifts_out[i_out].c1       = rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].c1;
+                                                    tmp_C2Cs.shifts_out[i_out].node1    = rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].node1;
+                                                    tmp_C2Cs.shifts_out[i_out].w0       = rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].w0;
 
                                                     i_out++;
                                                 }
                                             }
 
                                             list_of_int=(int*)malloc(number_of_shifts * sizeof(int));
-                                            list_of_double=(double*)malloc(number_of_shifts * sizeof(real));
+                                            list_of_double=(double*)malloc(number_of_shifts * sizeof(double));
 
                                             loop_shifts{
 
@@ -1063,48 +1071,48 @@
 
                                     PRF_CRECV_INT(node_zero, &number_of_shifts, 1, node_zero);
 
-                                    C2Cs[_i_C2C].number_of_shifts_out[i_layer] = number_of_shifts;
+                                    rcfd->C2Cs[_i_C2C].number_of_shifts_out[i_layer] = number_of_shifts;
 
                                     if(number_of_shifts > 0){
 
-                                        C2Cs[_i_C2C].shifts_out[i_layer] = (C2C_shift_type*)malloc(number_of_shifts * sizeof(C2C_shift_type));
+                                        rcfd->C2Cs[_i_C2C].shifts_out[i_layer] = (C2C_shift_type*)malloc(number_of_shifts * sizeof(C2C_shift_type));
 
                                         list_of_int=(int*)malloc(number_of_shifts * sizeof(int));
-                                        list_of_double=(double*)malloc(number_of_shifts * sizeof(real));
+                                        list_of_double=(double*)malloc(number_of_shifts * sizeof(double));
 
                                         PRF_CRECV_INT(node_zero, list_of_int, number_of_shifts, node_zero);
 
                                         loop_shifts{
 
-                                            C2Cs[_i_C2C].shifts_out[_i_shift].c0 = list_of_int[i_shift];
+                                            rcfd->C2Cs[_i_C2C].shifts_out[_i_shift].c0 = list_of_int[i_shift];
                                         }
 
                                         PRF_CRECV_INT(node_zero, list_of_int, number_of_shifts, node_zero);
 
                                         loop_shifts{
 
-                                            C2Cs[_i_C2C].shifts_out[_i_shift].node0 = list_of_int[i_shift];
+                                            rcfd->C2Cs[_i_C2C].shifts_out[_i_shift].node0 = list_of_int[i_shift];
                                         }
 
                                         PRF_CRECV_INT(node_zero, list_of_int, number_of_shifts, node_zero);
 
                                         loop_shifts{
 
-                                            C2Cs[_i_C2C].shifts_out[_i_shift].c1=list_of_int[i_shift];
+                                            rcfd->C2Cs[_i_C2C].shifts_out[_i_shift].c1 = list_of_int[i_shift];
                                         }
 
                                         PRF_CRECV_INT(node_zero, list_of_int, number_of_shifts, node_zero);
 
                                         loop_shifts{
 
-                                            C2Cs[_i_C2C].shifts_out[_i_shift].node1=list_of_int[i_shift];
+                                            rcfd->C2Cs[_i_C2C].shifts_out[_i_shift].node1 = list_of_int[i_shift];
                                         }
 
                                         PRF_CRECV_REAL(node_zero, list_of_double, number_of_shifts, node_zero);
 
                                         loop_shifts{
 
-                                            C2Cs[_i_C2C].shifts_out[_i_shift].w0=list_of_double[i_shift];
+                                            rcfd->C2Cs[_i_C2C].shifts_out[_i_shift].w0 = list_of_double[i_shift];
                                         }
 
                                         free(list_of_int);
@@ -1121,11 +1129,11 @@
 
                                 if(myid == 0){
 
-                                    C2Cs[_i_C2C].in2out[i_layer] = (int**)malloc((node_last+1) * sizeof(int*));
+                                    rcfd->C2Cs[_i_C2C].in2out[i_layer] = (int**)malloc((node_last+1) * sizeof(int*));
 
                                     for(i_node = 0; i_node < (node_last+1); i_node++){
 
-                                        C2Cs[_i_C2C].in2out[i_layer][i_node] = (int*)malloc(C2Cs[_i_C2C].number_of_shifts_from_node_zero[i_layer][i_node] * sizeof(int));
+                                        rcfd->C2Cs[_i_C2C].in2out[i_layer][i_node] = (int*)malloc(rcfd->C2Cs[_i_C2C].number_of_shifts_from_node_zero[i_layer][i_node] * sizeof(int));
                                     }
 
 
@@ -1133,11 +1141,11 @@
 
                                         i_out = 0;
 
-                                        for(i_shift = 0; i_shift < C2Cs_MPI.number_of_shifts_in; i_shift++){
+                                        for(i_shift = 0; i_shift < rcfd->Parallel->C2Cs_MPI->number_of_shifts_in; i_shift++){
 
-                                            if(C2Cs_MPI.shifts_in[i_shift].node0 == i_node){
+                                            if(rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].node0 == i_node){
 
-                                                C2Cs[_i_C2C].in2out[i_layer][i_node][i_out] = i_shift;
+                                                rcfd->C2Cs[_i_C2C].in2out[i_layer][i_node][i_out] = i_shift;
 
                                                 i_out++;
                                             }
@@ -1162,30 +1170,30 @@
 
             loop_phases{
 
-                if(max_number_of_data < Phase_Dict[i_phase].number_of_data){
+                if(max_number_of_data < rcfd->Phase_Dict[i_phase].number_of_data){
 
-                    max_number_of_data = Phase_Dict[i_phase].number_of_data;
+                    max_number_of_data = rcfd->Phase_Dict[i_phase].number_of_data;
                 }
             }
 
             if(myid == 0){
 
-                number_of_shifts = C2Cs_MPI.max_number_of_MPI_shifts;
+                number_of_shifts = rcfd->Parallel->C2Cs_MPI->max_number_of_MPI_shifts;
 
                 loop_shifts{
 
-                    C2Cs_MPI.shifts_in[i_shift].data = (double*)malloc(max_number_of_data * sizeof(double));
+                    rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].data = (double*)malloc(max_number_of_data * sizeof(double));
                 }
             }
         }
 
     }
 
-    void init_upper_layer_parallel_C2Cs(void)
+    void init_upper_layer_parallel_C2Cs(rCFD_type* rcfd)
     {
         short   debug_this_code = 0;
 
-        if(Solver_Dict.number_of_layers > 1){
+        if(rcfd->Solver_Dict->number_of_layers > 1){
 
 #if 1       /* local vars */
 
@@ -1204,7 +1212,7 @@
 
             i_tmp = 0;
 
-            while(upper_layer < Solver_Dict.number_of_layers){
+            while(upper_layer < rcfd->Solver_Dict->number_of_layers){
 
                 /* E.1 Node-0 collects parent_id's */
                 {
@@ -1259,45 +1267,45 @@
 
                         loop_frames{
 
-                            number_of_shifts = C2Cs[_i_C2C].number_of_shifts_in[i_layer];
+                            number_of_shifts = rcfd->C2Cs[_i_C2C].number_of_shifts_in[i_layer];
 
                             number_of_shifts_in_upper_layer = number_of_shifts;
 
-                            C2Cs[_i_C2C].number_of_shifts_in[upper_layer] = number_of_shifts;
+                            rcfd->C2Cs[_i_C2C].number_of_shifts_in[upper_layer] = number_of_shifts;
 
                             /* TODO: account for multiple islands */
-                            C2Cs[_i_C2C].island_offsets_in[upper_layer][0] = 0;
-                            C2Cs[_i_C2C].island_offsets_in[upper_layer][1] = number_of_shifts;
+                            rcfd->C2Cs[_i_C2C].island_offsets_in[upper_layer][0] = 0;
+                            rcfd->C2Cs[_i_C2C].island_offsets_in[upper_layer][1] = number_of_shifts;
 
-                            C2Cs[_i_C2C].shifts_in[upper_layer] = (C2C_shift_type*)malloc(number_of_shifts_in_upper_layer * sizeof(C2C_shift_type));
+                            rcfd->C2Cs[_i_C2C].shifts_in[upper_layer] = (C2C_shift_type*)malloc(number_of_shifts_in_upper_layer * sizeof(C2C_shift_type));
 
                             if(myid == 0){
 
                                 /* set upper_layer shifts_in for node-0 */
                                 loop_shifts{
 
-                                    node0 = C2Cs[_i_C2C].shifts_in[_i_shift].node0;
+                                    node0 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].node0;
 
-                                    c0 = C2Cs[_i_C2C].shifts_in[_i_shift].c0;
+                                    c0 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c0;
 
                                     upper_c0 = tmp_parent_ids[node0][c0];
 
-                                    c1 =    C2Cs[_i_C2C].shifts_in[_i_shift].c1;
+                                    c1 =  rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c1;
 
                                     upper_c1 = _C.parent_cell[c1];
 
-                                    w0 = C2Cs[_i_C2C].shifts_in[_i_shift].w0;
+                                    w0 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].w0;
 
                                     if(w0 == 0.0){
 
                                         i_tmp++;
                                     }
 
-                                    C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].node0 = node0;
-                                    C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].c0 =    upper_c0;
-                                    C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].node1 = myid;
-                                    C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].c1 =    upper_c1;
-                                    C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].w0 =    w0;
+                                    rcfd->C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].node0 = node0;
+                                    rcfd->C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].c0 =    upper_c0;
+                                    rcfd->C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].node1 = myid;
+                                    rcfd->C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].c1 =    upper_c1;
+                                    rcfd->C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].w0 =    w0;
                                 }
 
                                 /* send list_of_upper_c0 to nodes */
@@ -1344,9 +1352,9 @@
 
                                 loop_shifts{
 
-                                    list_of_node0[i_shift] = C2Cs[_i_C2C].shifts_in[_i_shift].node0;
+                                    list_of_node0[i_shift] = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].node0;
 
-                                    list_of_c0[i_shift] = C2Cs[_i_C2C].shifts_in[_i_shift].c0;
+                                    list_of_c0[i_shift] = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c0;
                                 }
 
                                 PRF_CSEND_INT(node_zero, list_of_node0, number_of_shifts, myid);
@@ -1363,15 +1371,15 @@
 
                                 loop_shifts{
 
-                                    node0 = C2Cs[_i_C2C].shifts_in[_i_shift].node0;
+                                    node0 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].node0;
 
                                     upper_c0 = list_of_upper_c0[i_shift];
 
-                                    c1 =    C2Cs[_i_C2C].shifts_in[_i_shift].c1;
+                                    c1 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c1;
 
                                     upper_c1 = _C.parent_cell[c1];
 
-                                    w0 = C2Cs[_i_C2C].shifts_in[_i_shift].w0;
+                                    w0 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].w0;
 
                                     if(w0 == 0.0){
 
@@ -1379,11 +1387,11 @@
                                     }
 
 
-                                    C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].node0 = node0;
-                                    C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].c0 =    upper_c0;
-                                    C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].node1 = myid;
-                                    C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].c1 =    upper_c1;
-                                    C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].w0 =    w0;
+                                    rcfd->C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].node0 = node0;
+                                    rcfd->C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].c0 =    upper_c0;
+                                    rcfd->C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].node1 = myid;
+                                    rcfd->C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].c1 =    upper_c1;
+                                    rcfd->C2Cs[_i_C2C].shifts_in[upper_layer][i_shift].w0 =    w0;
                                 }
 
                                 free(list_of_upper_c0);
@@ -1440,15 +1448,15 @@
 
                         loop_frames{
 
-                            number_of_shifts = C2Cs[_i_C2C].number_of_shifts_in[i_layer];
+                            number_of_shifts = rcfd->C2Cs[_i_C2C].number_of_shifts_in[i_layer];
 
                             fprintf(fi, "%d\n", number_of_shifts);
 
                             loop_shifts{
 
-                                fprintf(fi, "%d %d %d %d %e\n", C2Cs[_i_C2C].shifts_in[_i_shift].node0, C2Cs[_i_C2C].shifts_in[_i_shift].c0,
+                                fprintf(fi, "%d %d %d %d %e\n", rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].node0, rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c0,
 
-                                    C2Cs[_i_C2C].shifts_in[_i_shift].node1, C2Cs[_i_C2C].shifts_in[_i_shift].c1, C2Cs[_i_C2C].shifts_in[_i_shift].w0);
+                                    rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].node1, rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c1, rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].w0);
                             }
                         }
                     }
@@ -1464,7 +1472,7 @@
 
 #if 1 /* communication */
 
-    void parallel_shift_data(const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
+    void parallel_shift_data(rCFD_type *rcfd, const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
     {
 #if RP_NODE
 
@@ -1484,30 +1492,30 @@
         {
             if (myid > 0){
 
-                number_of_shifts = C2Cs[_i_C2C].number_of_shifts_out[i_layer];
+                number_of_shifts = rcfd->C2Cs[_i_C2C].number_of_shifts_out[i_layer];
 
                 PRF_CSEND_INT(node_zero, &number_of_shifts, 1, myid);
 
                 if(number_of_shifts > 0){
 
-                    MPI_number_of_shifts = number_of_shifts * Phase_Dict[i_phase].number_of_data;
+                    MPI_number_of_shifts = number_of_shifts * rcfd->Phase_Dict[i_phase].number_of_data;
 
                     list_of_double = (double*)malloc(MPI_number_of_shifts * sizeof(double));
 
                     loop_shifts{
 
-                        c0 = C2Cs[_i_C2C].shifts_out[_i_shift].c0;
+                        c0 = rcfd->C2Cs[_i_C2C].shifts_out[_i_shift].c0;
 
                         loop_data{
 
-                            i_list =  Phase_Dict[i_phase].number_of_data * i_shift + i_data;
+                            i_list = rcfd->Phase_Dict[i_phase].number_of_data * i_shift + i_data;
 
                             list_of_double[i_list] = _C.data[i_phase][c0][i_data];
 
-                            if(Balance_Dict[i_phase][i_data].type == per_node_balancing){
+                            if(rcfd->Balance_Dict[i_phase][i_data].type == per_node_balancing){
 
-                                w0 = C2Cs[_i_C2C].shifts_out[_i_shift].w0;
-                                n1 = C2Cs[_i_C2C].shifts_out[_i_shift].node1;
+                                w0 = rcfd->C2Cs[_i_C2C].shifts_out[_i_shift].w0;
+                                n1 = rcfd->C2Cs[_i_C2C].shifts_out[_i_shift].node1;
 
                                 if((n1<0) ||(n1>node_last)){
 
@@ -1518,8 +1526,8 @@
                                     Message("\n ERROR w0");
                                 }
 
-                                Balance[i_phase][i_data].node2node_flux[myid][n1] += w0;
-                                Balance[i_phase][i_data].node2node_data_flux[myid][n1] += w0 * _C.data[i_phase][c0][i_data];
+                                rcfd->Balance[i_phase][i_data].node2node_flux[myid][n1] += w0;
+                                rcfd->Balance[i_phase][i_data].node2node_data_flux[myid][n1] += w0 * _C.data[i_phase][c0][i_data];
                             }
                         }
                     }
@@ -1532,25 +1540,25 @@
 
             if (myid == 0){
 
-                number_of_shifts = C2Cs[_i_C2C].number_of_shifts_out[i_layer];
+                number_of_shifts = rcfd->C2Cs[_i_C2C].number_of_shifts_out[i_layer];
 
                 loop_shifts{
 
-                    c0 = C2Cs[_i_C2C].shifts_out[_i_shift].c0;
+                    c0 = rcfd->C2Cs[_i_C2C].shifts_out[_i_shift].c0;
 
-                    MPI_index = C2Cs[_i_C2C].in2out[i_layer][node_zero][i_shift];
+                    MPI_index = rcfd->C2Cs[_i_C2C].in2out[i_layer][node_zero][i_shift];
 
                     loop_data{
 
-                        C2Cs_MPI.shifts_in[MPI_index].data[i_data] = _C.data[_c0_data];
+                        rcfd->Parallel->C2Cs_MPI->shifts_in[MPI_index].data[i_data] = _C.data[_c0_data];
 
-                        if(Balance_Dict[i_phase][i_data].type == per_node_balancing){
+                        if(rcfd->Balance_Dict[i_phase][i_data].type == per_node_balancing){
 
-                            w0 = C2Cs[_i_C2C].shifts_out[_i_shift].w0;
-                            n1 = C2Cs[_i_C2C].shifts_out[_i_shift].node1;
+                            w0 = rcfd->C2Cs[_i_C2C].shifts_out[_i_shift].w0;
+                            n1 = rcfd->C2Cs[_i_C2C].shifts_out[_i_shift].node1;
 
-                            Balance[i_phase][i_data].node2node_flux[myid][n1] += w0;
-                            Balance[i_phase][i_data].node2node_data_flux[myid][n1] += w0 * _C.data[i_phase][c0][i_data];
+                            rcfd->Balance[i_phase][i_data].node2node_flux[myid][n1] += w0;
+                            rcfd->Balance[i_phase][i_data].node2node_data_flux[myid][n1] += w0 * _C.data[i_phase][c0][i_data];
 
                             if((n1<0) ||(n1>node_last)){
 
@@ -1568,7 +1576,7 @@
 
                     if(number_of_shifts > 0){
 
-                        MPI_number_of_shifts = number_of_shifts * Phase_Dict[i_phase].number_of_data;
+                        MPI_number_of_shifts = number_of_shifts * rcfd->Phase_Dict[i_phase].number_of_data;
 
                         list_of_double = (double*)malloc(MPI_number_of_shifts * sizeof(double));
 
@@ -1576,13 +1584,13 @@
 
                         loop_shifts{
 
-                            MPI_index = C2Cs[_i_C2C].in2out[i_layer][i_node][i_shift];
+                            MPI_index = rcfd->C2Cs[_i_C2C].in2out[i_layer][i_node][i_shift];
 
-                            for(i_data = 0; i_data < Phase_Dict[i_phase].number_of_data; i_data++){
+                            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                                i_list = Phase_Dict[i_phase].number_of_data * i_shift + i_data;
+                                i_list = rcfd->Phase_Dict[i_phase].number_of_data * i_shift + i_data;
 
-                                C2Cs_MPI.shifts_in[MPI_index].data[i_data] = list_of_double[i_list];
+                                rcfd->Parallel->C2Cs_MPI->shifts_in[MPI_index].data[i_data] = list_of_double[i_list];
                             }
                         }
 
@@ -1596,19 +1604,19 @@
         {
             if (myid == 0){
 
-                number_of_shifts = C2Cs[_i_C2C].number_of_shifts_in[i_layer];
+                number_of_shifts = rcfd->C2Cs[_i_C2C].number_of_shifts_in[i_layer];
 
                 index_in_total_list = number_of_shifts;
 
                 for(i_node = 1; i_node < (node_last+1); i_node++){
 
-                    number_of_shifts = C2Cs[_i_C2C].number_of_shifts_to_node_zero[i_layer][i_node];
+                    number_of_shifts = rcfd->C2Cs[_i_C2C].number_of_shifts_to_node_zero[i_layer][i_node];
 
                     PRF_CSEND_INT(i_node, &number_of_shifts, 1, node_zero);
 
                     if(number_of_shifts > 0){
 
-                        MPI_number_of_shifts = number_of_shifts * Phase_Dict[i_phase].number_of_data;
+                        MPI_number_of_shifts = number_of_shifts * rcfd->Phase_Dict[i_phase].number_of_data;
 
                         list_of_double = (double*)malloc(MPI_number_of_shifts * sizeof(double));
 
@@ -1616,9 +1624,9 @@
 
                             loop_data{
 
-                                i_list = Phase_Dict[i_phase].number_of_data * i_shift + i_data;
+                                i_list = rcfd->Phase_Dict[i_phase].number_of_data * i_shift + i_data;
 
-                                list_of_double[i_list] = C2Cs_MPI.shifts_in[(index_in_total_list + i_shift)].data[i_data];
+                                list_of_double[i_list] = rcfd->Parallel->C2Cs_MPI->shifts_in[(index_in_total_list + i_shift)].data[i_data];
                             }
                         }
 
@@ -1632,20 +1640,20 @@
 
                 }
 
-                loop_offset_in0 = C2Cs[_i_C2C].island_offsets_in[i_layer][i_island];
-                loop_offset_in1 = C2Cs[_i_C2C].island_offsets_in[i_layer][(i_island + 1)];
+                loop_offset_in0 = rcfd->C2Cs[_i_C2C].island_offsets_in[i_layer][i_island];
+                loop_offset_in1 = rcfd->C2Cs[_i_C2C].island_offsets_in[i_layer][(i_island + 1)];
 
                 for(i_shift = loop_offset_in0; i_shift < loop_offset_in1; i_shift++){
 
-                    c0 = C2Cs[_i_C2C].shifts_in[_i_shift].c0;
-                    c1 = C2Cs[_i_C2C].shifts_in[_i_shift].c1;
-                    w0 = C2Cs[_i_C2C].shifts_in[_i_shift].w0;
+                    c0 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c0;
+                    c1 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c1;
+                    w0 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].w0;
 
                     if(w0 > 0.0){
 
                         loop_data{
 
-                            data0 = C2Cs_MPI.shifts_in[i_shift].data[i_data];
+                            data0 = rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].data[i_data];
 
                             _C.data_shift[i_phase][c1][i_data] =
 
@@ -1654,12 +1662,12 @@
                                 (w0 + _C.weight_after_shift[c1]);
 
 
-                            if(Balance_Dict[i_phase][i_data].type == per_node_balancing){
+                            if(rcfd->Balance_Dict[i_phase][i_data].type == per_node_balancing){
 
-                                n0 = C2Cs[_i_C2C].shifts_in[_i_shift].node0;
+                                n0 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].node0;
 
-                                Balance[i_phase][i_data].node2node_flux[n0][myid] += w0;
-                                Balance[i_phase][i_data].node2node_data_flux[n0][myid] += w0 * data0;
+                                rcfd->Balance[i_phase][i_data].node2node_flux[n0][myid] += w0;
+                                rcfd->Balance[i_phase][i_data].node2node_data_flux[n0][myid] += w0 * data0;
                             }
                         }
 
@@ -1674,26 +1682,26 @@
 
                 if(number_of_shifts > 0){
 
-                    MPI_number_of_shifts = number_of_shifts * Phase_Dict[i_phase].number_of_data;
+                    MPI_number_of_shifts = number_of_shifts * rcfd->Phase_Dict[i_phase].number_of_data;
 
                     list_of_double=(double*)malloc(MPI_number_of_shifts * sizeof(double));
 
                     PRF_CRECV_REAL(node_zero, list_of_double, MPI_number_of_shifts, node_zero);
 
-                    loop_offset_in0 = C2Cs[_i_C2C].island_offsets_in[i_layer][i_island];
-                    loop_offset_in1 = C2Cs[_i_C2C].island_offsets_in[i_layer][(i_island + 1)];
+                    loop_offset_in0 = rcfd->C2Cs[_i_C2C].island_offsets_in[i_layer][i_island];
+                    loop_offset_in1 = rcfd->C2Cs[_i_C2C].island_offsets_in[i_layer][(i_island + 1)];
 
                     for(i_shift = loop_offset_in0; i_shift < loop_offset_in1; i_shift++){
 
-                        c0 = C2Cs[_i_C2C].shifts_in[_i_shift].c0;
-                        c1 = C2Cs[_i_C2C].shifts_in[_i_shift].c1;
-                        w0 = C2Cs[_i_C2C].shifts_in[_i_shift].w0;
+                        c0 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c0;
+                        c1 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].c1;
+                        w0 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].w0;
 
                         if((w0 > 0.0)){
 
                             loop_data{
 
-                                i_list = i_shift * Phase_Dict[i_phase].number_of_data + i_data;
+                                i_list = i_shift * rcfd->Phase_Dict[i_phase].number_of_data + i_data;
 
                                 data0 = list_of_double[i_list];
 
@@ -1703,13 +1711,13 @@
 
                                     (w0 + _C.weight_after_shift[c1]);
 
-                                if(Balance_Dict[i_phase][i_data].type == per_node_balancing){
+                                if(rcfd->Balance_Dict[i_phase][i_data].type == per_node_balancing){
 
-                                    n0 = C2Cs[_i_C2C].shifts_in[_i_shift].node0;
+                                    n0 = rcfd->C2Cs[_i_C2C].shifts_in[_i_shift].node0;
 
-                                    Balance[i_phase][i_data].node2node_flux[n0][myid] += w0;
+                                    rcfd->Balance[i_phase][i_data].node2node_flux[n0][myid] += w0;
 
-                                    Balance[i_phase][i_data].node2node_data_flux[n0][myid] += w0 * data0;
+                                    rcfd->Balance[i_phase][i_data].node2node_data_flux[n0][myid] += w0 * data0;
                                 }
                             }
 
@@ -1725,7 +1733,7 @@
 #endif
     }
 
-    void parallel_monitor_data_fluxes(const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
+    void parallel_monitor_data_fluxes(rCFD_type *rcfd, const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
     {
 #if RP_NODE
 
@@ -1733,7 +1741,7 @@
 
         loop_data{
 
-            if(Balance_Dict[_i_balance].type == per_node_balancing){
+            if(rcfd->Balance_Dict[_i_balance].type == per_node_balancing){
 
                 Message0("\n\nWARNING parallel_monitor_data_fluxes: Not implemented yet");
             }
@@ -1745,13 +1753,13 @@
 
 #if 1 /* free */
 
-    void parallel_free_all(void)
+    void parallel_free_all(rCFD_type *rcfd)
     {
 #if RP_NODE
 
         int i_layer;
 
-        if(MPI_Topo.MPI_Cell != NULL){
+        if(rcfd->Parallel->MPI_Topo->MPI_Cell != NULL){
 
             loop_layers{
 
@@ -1791,7 +1799,7 @@
                 }
             }
 
-            free(MPI_Topo.MPI_Cell);
+            free(rcfd->Parallel->MPI_Topo->MPI_Cell);
         }
 
         /*if(MPI_Topo.MPI_Face != NULL){
@@ -1806,7 +1814,25 @@
 
             free(MPI_Topo.MPI_Face);
         }*/
+
+        free(rcfd->Parallel->MPI_Topo);
+
+        if(rcfd->Parallel->C2Cs_MPI->shifts_in != NULL){
+
+            int i_shift;
+            int number_of_shifts = rcfd->Parallel->C2Cs_MPI->max_number_of_MPI_shifts;
+
+            loop_shifts{
+
+                free(rcfd->Parallel->C2Cs_MPI->shifts_in[i_shift].data);
+            }
+
+            free(rcfd->Parallel->C2Cs_MPI->shifts_in);
+        }
+
+        free(rcfd->Parallel->C2Cs_MPI);
 #endif
+        free(rcfd->Parallel);
     }
 
 

@@ -12,32 +12,32 @@
     www.particulate-flow.at
 */
 
-    void run_update_state(void)
+    void run_update_state(rCFD_type* rcfd)
     {
 #if RP_NODE
-        Solver.current_state = 0;
+        rcfd->Solver->current_state = 0;
 
-        Solver.upcoming_state = 0;
-#endif
+        rcfd->Solver->upcoming_state = 0;
+#endif // RP_NODE
     }
 
-    void run_update_layer(void)
+    void run_update_layer(rCFD_type* rcfd)
     {
         int     prev_layer;
 
-        prev_layer = Solver.current_layer;
+        prev_layer = rcfd->Solver->current_layer;
 
-        Solver.current_layer = rCFD_UDF._user_set_layer(Solver.current_layer);
+        rcfd->Solver->current_layer = rcfd->rCFD_UDF->_user_set_layer(rcfd, rcfd->Solver->current_layer);
 
-        if(Solver.current_layer != prev_layer){
+        if(rcfd->Solver->current_layer != prev_layer){
 
-            layer_map_from_to(prev_layer, Solver.current_layer);
+            layer_map_from_to(rcfd, prev_layer, rcfd->Solver->current_layer);
         }
     }
 
-    void run_update_frame(void)
+    void run_update_frame(rCFD_type* rcfd)
     {
-        Solver.stopwatch[code_run_update_frame] = clock();
+        rcfd->Solver->stopwatch[code_run_update_frame] = clock();
 
 #if 1   // local vars
 
@@ -48,33 +48,33 @@
 #if RP_HOST
 
         double  rand_real;
-#endif
+#endif // RP_HOST
 
 #endif
 
-        i_state = Solver.current_state;
+        i_state = rcfd->Solver->current_state;
 
-        i_state2 = Solver.upcoming_state;
+        i_state2 = rcfd->Solver->upcoming_state;
 
-        i_layer = Solver.current_layer;
+        i_layer = rcfd->Solver->current_layer;
 
-        Rec.jumped_at_last_frame = 0;
+        rcfd->Rec->jumped_at_last_frame = 0;
 
         loop_islands{
 
-            Rec.prev_global_frame[i_island] = Rec.global_frame[i_island];
+            rcfd->Rec->prev_global_frame[i_island] = rcfd->Rec->global_frame[i_island];
 
-            if (Rec.global_frame[i_island] == (Solver_Dict.number_of_frames - 1)){
+            if (rcfd->Rec->global_frame[i_island] == (rcfd->Solver_Dict->number_of_frames - 1)){
 
-                Rec.jumped_at_last_frame = 1;
+                rcfd->Rec->jumped_at_last_frame = 1;
             }
         }
 
-        if(Solver_Dict.recurrence_process_on){
+        if(rcfd->Solver_Dict->recurrence_process_on){
 
 #if RP_HOST     // init rand. generator
 
-            if(Solver.global_run_counter == 0){
+            if(rcfd->Solver->global_run_counter == 0){
 
                 unsigned int seed = (unsigned int)time(0);
 
@@ -93,37 +93,37 @@
 
             for(i_rec = 0; i_rec < i_rec_max; i_rec++){
 
-                if(Rec.frame_in_sequence < Rec.sequence_length){
+                if(rcfd->Rec->frame_in_sequence < rcfd->Rec->sequence_length){
 
-                    Rec.frame_in_sequence++;
+                    rcfd->Rec->frame_in_sequence++;
 
                     /* set next frame (within sequence) */
                     loop_islands{
 
-                        if(Rec.global_frame[i_island] < (Solver_Dict.number_of_frames - 1)){
+                        if(rcfd->Rec->global_frame[i_island] < (rcfd->Solver_Dict->number_of_frames - 1)){
 
-                            Rec.global_frame[i_island]++;
+                            rcfd->Rec->global_frame[i_island]++;
                         }
                         else{
 
-                            Rec.global_frame[i_island] = Rec.jumps[i_state][i_state2][i_island][(Solver_Dict.number_of_frames-1)];
+                            rcfd->Rec->global_frame[i_island] = rcfd->Rec->jumps[i_state][i_state2][i_island][(rcfd->Solver_Dict->number_of_frames-1)];
                         }
                     }
                 }
                 else{ /* new rCFD_seq */
 
-                    Rec.frame_in_sequence = 0;
+                    rcfd->Rec->frame_in_sequence = 0;
 #if RP_HOST
                     rand_real = (double)rand()/(double)RAND_MAX;
 
-                    Rec.sequence_length = Rec_Dict.min_seq_length + (int)(rand_real*(double)(Rec_Dict.max_seq_length - Rec_Dict.min_seq_length));
+                    rcfd->Rec->sequence_length = rcfd->Rec_Dict->min_seq_length + (int)(rand_real*(double)(rcfd->Rec_Dict->max_seq_length - rcfd->Rec_Dict->min_seq_length));
 #endif
-                    host_to_node_int_1(Rec.sequence_length);
+                    host_to_node_int_1(rcfd->Rec->sequence_length);
 
                     /* set next frame (new sequence) */
                     loop_islands{
 
-                        Rec.global_frame[i_island] = Rec.jumps[i_state][i_state2][i_island][Rec.global_frame[i_island]];
+                        rcfd->Rec->global_frame[i_island] = rcfd->Rec->jumps[i_state][i_state2][i_island][rcfd->Rec->global_frame[i_island]];
                     }
                 }
             }
@@ -132,35 +132,35 @@
 
             loop_islands{
 
-                Rec.global_frame[i_island] = 0;
+                rcfd->Rec->global_frame[i_island] = 0;
             }
         }
 
         /* eventually, redistribute data on stitched vof fields */
-        if(Rec_Dict.adapt_vof_stitching_on){
+        if(rcfd->Rec_Dict->adapt_vof_stitching_on){
 #if RP_NODE
-            layer_map_data_to_new_vof();
-#endif
+            layer_map_data_to_new_vof(rcfd);
+#endif // RP_NODE
         }
 
-        post_run_update_frame();
+        post_run_update_frame(rcfd);
     }
 
-    void run_update_balance(void)
+    void run_update_balance(rCFD_type* rcfd)
     {
 #if RP_NODE
         int     i_layer, i_phase;
 
-        i_layer = Solver.current_layer;
+        i_layer = rcfd->Solver->current_layer;
 
         loop_phases{
 
-            balance_init_source(i_layer, i_phase);
+            balance_init_source(rcfd, i_layer, i_phase);
         }
 #endif
     }
 
-    void run_init_loop_phases(const int i_phase)
+    void run_init_loop_phases(rCFD_type* rcfd, const int i_phase)
     {
     #if RP_NODE
 
@@ -170,7 +170,7 @@
 
     #endif
 
-        i_layer = Solver.current_layer;
+        i_layer = rcfd->Solver->current_layer;
 
         // init _C.weight_after_shift/swap and _C.data_shift/swap
         loop_cells{
@@ -188,7 +188,7 @@
 
         // init balance terms
         {
-            balance_init_cross_partition_fluxes(i_layer, i_phase);
+            balance_init_cross_partition_fluxes(rcfd, i_layer, i_phase);
         }
 
     #endif

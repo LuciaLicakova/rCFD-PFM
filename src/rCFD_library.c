@@ -30,30 +30,43 @@
 
 
 /**
+ * @brief create an instance of rCFD and return a pointer to it
+ *        pass in command-line args and MPI communicator to run on
+ *
+ * @param ptr   pointer to a void pointer variable which serves as a handle
  */
-void rcfd_open()
+void rcfd_open(void **ptr)
 {
-    user_register_default_functions();
+    rCFD_type *rcfd = init_rcfd();
+
+    if(ptr) *ptr = (void*)rcfd;
+
+    user_register_default_functions(rcfd);
+
+    parallel_init(rcfd, comm);
 }
 
 /**
  * @brief initialize all data structures for specified mode
  *
-  * @param mode      preparation (0) or run (1) mode
+ * @param handle    pointer to previously created rCFD instance
+ * @param mode      preparation (0) or run (1) mode
  */
-void rcfd_init(int mode)
+void rcfd_init(void *handle, int mode)
 {
-    if(rCFD_UDF._user_init_cells == NULL){
+    rCFD_type *rcfd = (rCFD_type*)handle;
+
+    if(rcfd->rCFD_UDF->_user_init_cells == NULL){
 
         Message0("\nERROR: Initialization requires user function 'user_init_cells'");
         return;
     }
-    if(rCFD_UDF._user_init_faces == NULL){
+    if(rcfd->rCFD_UDF->_user_init_faces == NULL){
 
         Message0("\nERROR: Initialization requires user function 'user_init_faces'");
         return;
     }
-    if(rCFD_UDF._user_init_cell_hosts == NULL){
+    if(rcfd->rCFD_UDF->_user_init_cell_hosts == NULL){
 
         Message0("\nERROR: Initialization requires user function 'user_init_cell_hosts'");
         return;
@@ -62,153 +75,166 @@ void rcfd_init(int mode)
     switch(mode){
 
     case preparation_mode:
-        init_all_for_prep();
+        init_all_for_prep(rcfd);
         break;
     case run_mode:
-        init_all_for_run();
-        post_init_all();
+        init_all_for_run(rcfd);
+        post_init_all(rcfd);
         break;
     }
 }
 
 /**
  * @brief read rCFD database (cell-to-cell shift pattern)
+ *
+ * @param handle    pointer to previously created rCFD instance
  */
-void rcfd_read_db()
+void rcfd_read_db(void *handle)
 {
-    Solver.stopwatch[code_read] = clock();
+    rCFD_type *rcfd = (rCFD_type*)handle;
 
-    topo_read();
+    rcfd->Solver->stopwatch[code_read] = clock();
 
-    shift_read();
+    topo_read(rcfd);
 
-    layer_read();
+    shift_read(rcfd);
 
-    post_read();
+    layer_read(rcfd);
+
+    post_read(rcfd);
 }
 
 /**
  * @brief run rCFD timestep cycles
+ *
+ * @param handle    pointer to previously created rCFD instance
  */
-void rcfd_run()
+void rcfd_run(void *handle)
 {
     int i_run, i_phase;
 
-    Solver.stopwatch[code_run] = clock();
+    rCFD_type *rcfd = (rCFD_type*)handle;
+
+    rcfd->Solver->stopwatch[code_run] = clock();
 
     loop_runs{
 
         /* Update state, layer and frame */
         {
-            run_update_state();
+            run_update_state(rcfd);
 
-            run_update_layer();
+            run_update_layer(rcfd);
 
-            run_update_frame();
+            run_update_frame(rcfd);
 
-            run_update_balance();
+            run_update_balance(rcfd);
         }
 
         /* User access before phase loop */
         {
-            rCFD_UDF._user_access_data_before_phase_loop();
+            rcfd->rCFD_UDF->_user_access_data_before_phase_loop(handle);
         }
 
         loop_phases{
 
             /* I: Initialization (weights, data_shift/swap, balance) */
             {
-                run_init_loop_phases(i_phase);
+                run_init_loop_phases(rcfd, i_phase);
             }
 
             /* User access before shift */
             {
 
-                rCFD_UDF._user_access_data_before_shift(i_phase);
+                rcfd->rCFD_UDF->_user_access_data_before_shift(handle, i_phase);
             }
 
             /* Cell shifts */
             {
 
-                if(Solver_Dict.data_convection_on){
+                if(rcfd->Solver_Dict->data_convection_on){
 
-                    Solver.stopwatch[code_run_shift] = clock();
+                    rcfd->Solver->stopwatch[code_run_shift] = clock();
 
-                    shift_data(i_phase);
+                    shift_data(rcfd, i_phase);
 
-                    shift_fill(i_phase);
+                    shift_fill(rcfd, i_phase);
 
-                    post_run_shift(i_phase);
+                    post_run_shift(rcfd, i_phase);
                 }
             }
 
             /* Face swaps */
             {
-                Solver.stopwatch[code_run_swap] = clock();
+                rcfd->Solver->stopwatch[code_run_swap] = clock();
 
-                if(Solver_Dict.face_swap_diffusion_on){
+                if(rcfd->Solver_Dict->face_swap_diffusion_on){
 
-                    swap_data(i_phase);
+                    swap_data(rcfd, i_phase);
                 }
 
-                if(Solver_Dict.data_drifting_on && Solver.current_layer == 0){
+                if(rcfd->Solver_Dict->data_drifting_on && rcfd->Solver->current_layer == 0){
 
-                    swap_drift_data(i_phase);
+                    swap_drift_data(rcfd, i_phase);
                 }
 
-                if(Solver_Dict.data_binarization_on){
+                if(rcfd->Solver_Dict->data_binarization_on){
 
-                    swap_binarize_data(i_phase);
+                    swap_binarize_data(rcfd, i_phase);
                 }
 
-                post_run_swap(i_phase);
+                post_run_swap(rcfd, i_phase);
             }
 
             /* User access after swap */
             {
-                rCFD_UDF._user_access_data_after_swap(i_phase);
+                rcfd->rCFD_UDF->_user_access_data_after_swap(handle, i_phase);
             }
 
             /* Balance correction */
             {
-                Solver.stopwatch[code_run_balance] = clock();
+                rcfd->Solver->stopwatch[code_run_balance] = clock();
 
-                balance_update(i_phase);
+                balance_update(rcfd, i_phase);
 
-                balance_correct(i_phase);
+                balance_correct(rcfd, i_phase);
 
-                balance_control_conc_sum(i_phase);
+                balance_control_conc_sum(rcfd, i_phase);
 
-                post_run_balance(i_phase);
+                post_run_balance(rcfd, i_phase);
             }
 
         }
 
         /* User access after phase loop */
         {
-            rCFD_UDF._user_post();
+            rcfd->rCFD_UDF->_user_post(handle);
         }
 
-        Solver.global_run_counter++;
+        rcfd->Solver->global_run_counter++;
 
-        Solver.global_time += Solver.timestep_width[Solver.current_layer];
+        rcfd->Solver->global_time += rcfd->Solver->timestep_width[rcfd->Solver->current_layer];
 
     }   // loop_runs
 
-    post_run();
+    post_run(rcfd);
 }
 
 /**
+ * @brief delete rCFD instance created by rcfd_open() or its variants
+ *
+ * @param handle    pointer to previously created rCFD instance
  */
-void rcfd_close()
+void rcfd_close(void *handle)
 {
-    free_all();
+    rCFD_type *rcfd = (rCFD_type*)handle;
 
-    parallel_free_all();
+    free_all(rcfd);
 
-    post_free();
+    parallel_free_all(rcfd);
 
-    free_rcfd();
+    post_free(rcfd);
+
+    free_rcfd(rcfd);
 }
 
 /**
@@ -217,96 +243,97 @@ void rcfd_close()
  * @param udf       name of user defined function to register to
  * @param callback  user function to be registered
  */
-int rcfd_register_user_function(const char *udf, void (*callback)(void))
+int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)(void))
 {
+    rCFD_type *rcfd = (rCFD_type*)handle;
 
     if(strcmp(udf, "user_set_Solver_Dict") == 0){
 
-        rCFD_UDF._user_set_Solver_Dict   = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_Solver_Dict   = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_File_Dict") == 0){
 
-        rCFD_UDF._user_set_File_Dict     = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_File_Dict     = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_Phase_Dict") == 0){
 
-        rCFD_UDF._user_set_Phase_Dict    = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_Phase_Dict    = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_Tracer_Dict") == 0){
 
-        rCFD_UDF._user_set_Tracer_Dict   = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_Tracer_Dict   = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_Norm_Dict") == 0){
 
-        rCFD_UDF._user_set_Norm_Dict     = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_Norm_Dict     = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_Rec_Dict") == 0){
 
-        rCFD_UDF._user_set_Rec_Dict      = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_Rec_Dict      = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_Data_Dict") == 0){
 
-        rCFD_UDF._user_set_Data_Dict     = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_Data_Dict     = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_Balance_Dict") == 0){
 
-        rCFD_UDF._user_set_Balance_Dict  = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_Balance_Dict  = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_Topo_Dict") == 0){
 
-        rCFD_UDF._user_set_Topo_Dict     = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_Topo_Dict     = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_Cell_Dict") == 0){
 
-        rCFD_UDF._user_set_Cell_Dict     = (void(*)(void*,const short))callback;
+        rcfd->rCFD_UDF->_user_set_Cell_Dict     = (void(*)(void*,const short))callback;
     }
     else if(strcmp(udf, "user_set_Face_Dict") == 0){
 
-        rCFD_UDF._user_set_Face_Dict     = (void(*)(void*,const short))callback;
+        rcfd->rCFD_UDF->_user_set_Face_Dict     = (void(*)(void*,const short))callback;
     }
     else if(strcmp(udf, "user_pre_proc") == 0){
 
-        rCFD_UDF._user_pre_proc          = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_pre_proc          = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_init_cells") == 0){
 
-        rCFD_UDF._user_init_cells        = (void(*)(void*,const short))callback;
+        rcfd->rCFD_UDF->_user_init_cells        = (void(*)(void*,const short))callback;
     }
     else if(strcmp(udf, "user_init_faces") == 0){
 
-        rCFD_UDF._user_init_faces        = (void(*)(void*,const short))callback;
+        rcfd->rCFD_UDF->_user_init_faces        = (void(*)(void*,const short))callback;
     }
     else if(strcmp(udf, "user_init_cell_hosts") == 0){
 
-        rCFD_UDF._user_init_cell_hosts   = (void(*)(void*,const short))callback;
+        rcfd->rCFD_UDF->_user_init_cell_hosts   = (void(*)(void*,const short))callback;
     }
     else if(strcmp(udf, "user_init_Data") == 0){
 
-        rCFD_UDF._user_init_Data         = (void(*)(void*,const short))callback;
+        rcfd->rCFD_UDF->_user_init_Data         = (void(*)(void*,const short))callback;
     }
     else if(strcmp(udf, "user_set_layer") == 0){
 
-        rCFD_UDF._user_set_layer         = (short(*)(void*,const short))callback;
+        rcfd->rCFD_UDF->_user_set_layer         = (short(*)(void*,const short))callback;
     }
     else if(strcmp(udf, "user_access_data_before_phase_loop") == 0){
 
-        rCFD_UDF._user_access_data_before_phase_loop = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_access_data_before_phase_loop = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_access_data_before_shift") == 0){
 
-        rCFD_UDF._user_access_data_before_shift = (void(*)(void*,const short))callback;
+        rcfd->rCFD_UDF->_user_access_data_before_shift  = (void(*)(void*,const short))callback;
     }
     else if(strcmp(udf, "user_access_data_after_swap") == 0){
 
-        rCFD_UDF._user_access_data_after_swap    = (void(*)(void*,const short))callback;
+        rcfd->rCFD_UDF->_user_access_data_after_swap    = (void(*)(void*,const short))callback;
     }
     else if(strcmp(udf, "user_post") == 0){
 
-        rCFD_UDF._user_post              = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_post              = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_Norm") == 0){
 
-        rCFD_UDF._user_set_Norm          = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_Norm          = (void(*)(void*))callback;
     }
     else{
 

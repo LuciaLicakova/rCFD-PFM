@@ -1,7 +1,7 @@
 #ifndef RCFD_TOPO
 #define RCFD_TOPO
 
-#include "rCFD_globals.h"
+#include "rCFD_types.h"
 #include "rCFD_macros.h"
 
 /* (C)  2023
@@ -11,7 +11,7 @@
     www.particulate-flow.at
 */
 
-    void topo_read(void)
+    void topo_read(rCFD_type* rcfd)
     {
 #if RP_NODE
 
@@ -22,7 +22,7 @@
 
 #if RP_NODE
 
-    double topo_cell_distance(const int i_layer, const int c0, const int c1)
+    double topo_cell_distance(rCFD_type* rcfd, const int i_layer, const int c0, const int c1)
     {
         int     i_dim;
 
@@ -40,7 +40,7 @@
         return cell_distance;
     }
 
-    double topo_face_area(const int i_layer, const int i_face)
+    double topo_face_area(rCFD_type* rcfd, const int i_layer, const int i_face)
     {
         int     i_dim;
 

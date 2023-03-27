@@ -1,17 +1,10 @@
 #include <stdio.h>
 
+#include "udf.h"
 #include "rCFD_library.h"
 #include "rCFD_types.h"
-#include "rCFD_globals.h"
-#include "rCFD_memory.h"
-#include "rCFD_parallel.h"
-#include "rCFD_defaults.h"
 #include "rCFD_macros.h"
 #include "rCFD_fluent.h"
-#include "rCFD_init.h"
-#include "rCFD_free.h"
-
-
 #include "rCFD_user.h"
 
 /* (C)  2021
@@ -58,11 +51,15 @@ DEFINE_ON_DEMAND(rCFD_init_all)
 {
     fluent_init_topo();
 
+    rcfd_open();
+
     rcfd_register_user_function("user_init_cells",      (void(*)(void))fluent_init_cells);
     rcfd_register_user_function("user_init_faces",      (void(*)(void))fluent_init_faces);
     rcfd_register_user_function("user_init_cell_hosts", (void(*)(void))fluent_init_cell_hosts);
 
-    init_all_for_prep();
+    user_register_functions();
+
+    rcfd_init(0);
 
     Message0("\n\n...rCFD_init_all_for_prep\n");
 }
@@ -1014,7 +1011,18 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                         {
                             // allocate & initialize CFD_p2p_fluxes
                             {
+#if 0
                                 CFD_p2p_fluxes = malloc_r_2d((node_last + 1), (node_last + 1));
+#else
+                                int i, n = 0;
+                                double *data = (double*)malloc(sizeof(double) * compute_node_count * compute_node_count);
+                                CFD_p2p_fluxes = (double**)malloc(sizeof(double*) * compute_node_count);
+
+                                for(i = 0; i < compute_node_count; ++i){
+                                    CFD_p2p_fluxes[i] = &data[n];
+                                    n += compute_node_count;
+                                }
+#endif
 
                                 for(i_node = 0; i_node < (node_last + 1); i_node++){
 
@@ -1139,7 +1147,18 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                         {
                             // allocate & initialize rCFD_p2p_fluxes
                             {
+#if 0
                                 rCFD_p2p_fluxes = malloc_r_2d((node_last + 1), (node_last + 1));
+#else
+                                int i, n = 0;
+                                double *data = (double*)malloc(sizeof(double) * compute_node_count * compute_node_count);
+                                rCFD_p2p_fluxes = (double**)malloc(sizeof(double*) * compute_node_count);
+
+                                for(i = 0; i < compute_node_count; ++i){
+                                    rCFD_p2p_fluxes[i] = &data[n];
+                                    n += compute_node_count;
+                                }
+#endif
 
                                 for(i_node = 0; i_node < (node_last + 1); i_node++){
 
@@ -1287,9 +1306,23 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
                         // free fluxes
                         {
+#if 0
                             free_r_2d( CFD_p2p_fluxes);
 
                             free_r_2d( rCFD_p2p_fluxes);
+#else
+                            if (CFD_p2p_fluxes){
+
+                                free(CFD_p2p_fluxes[0]);
+                                free(CFD_p2p_fluxes);
+                            }
+
+                            if (rCFD_p2p_fluxes){
+
+                                free(rCFD_p2p_fluxes[0]);
+                                free(rCFD_p2p_fluxes);
+                            }
+#endif
                         }
 
                     }
@@ -1857,7 +1890,18 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
     {
 #if RP_NODE
 
-        Norm_Database = malloc_r_2d(Solver_Dict.number_of_frames, Norms.number_of_norms);
+#if 0
+        Norm_Database = malloc_r_2d(rcfd->Solver_Dict->number_of_frames, rcfd->Norms->number_of_norms);
+#else
+        int i, n = 0;
+        double *data = (double*)malloc(sizeof(double) * rcfd->Solver_Dict->number_of_frames * rcfd->Norms->number_of_norms);
+        Norm_Database = (double**)malloc(sizeof(double*) * rcfd->Solver_Dict->number_of_frames);
+
+        for(i = 0; i < rcfd->Solver_Dict->number_of_frames; ++i){
+            Norm_Database[i] = &data[n];
+            n += rcfd->Norms->number_of_norms;
+        }
+#endif
 
         i_state = Solver.current_state;
 
@@ -2176,7 +2220,14 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
     /* free local vars */
     {
 #if RP_NODE
+#if 0
         free_r_2d(Norm_Database);
+#else
+        if(Norm_Database){
+            free(Norm_Database[0]);
+            free(Norm_Database);
+        }
+#endif
 #endif
     }
 

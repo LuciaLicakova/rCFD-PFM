@@ -18,10 +18,6 @@
 
 void init_all_for_prep(void)
 {
-    user_register_default_functions();
-
-    user_register_functions();
-
     /* 1. Create dictionaries and define file names */
     {
         default_File_Dict();
@@ -274,10 +270,6 @@ void init_all_for_prep(void)
 
 void init_all_for_run(void)
 {
-    user_register_default_functions();
-
-    user_register_functions();
-
     /* 1. Create dictionaries and define file names */
     {
         default_File_Dict();

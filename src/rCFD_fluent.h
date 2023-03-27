@@ -269,9 +269,9 @@
 
             double  x[3];
 
-            double  **cell_x    = _C.x;
+            double  **cell_x    = rcfd_get_cell_center(handle, i_layer);
 
-            double  *cell_volume= _C.volume;
+            double  *cell_volume= rcfd_get_cell_volume(handle, i_layer);
 
             Domain  *d = Get_Domain(1);
 
@@ -321,13 +321,13 @@
 
             double  A[3];
 
-            int     int_face_count = _Face_Dict.number_of_faces;
+            int     int_face_count = rcfd_get_int_face_count(handle, i_layer);
 
-            int     *face_c0    = _F.c0; // [i_face]
+            int     *face_c0    = rcfd_get_face_c0  (handle, i_layer); // [i_face]
 
-            int     *face_c1    = _F.c1; // [i_face]
+            int     *face_c1    = rcfd_get_face_c1  (handle, i_layer); // [i_face]
 
-            double  **face_area = _F.area; // [i_face][i_dim]
+            double  **face_area = rcfd_get_face_area(handle, i_layer); // [i_face][i_dim]
 
             Domain  *d = Get_Domain(1);
 
@@ -429,7 +429,7 @@
 
             int     i_cell, i_fluent_cell, i_thread;
 
-            int     *cell_host = _MPI_Cell.host_of_cell;
+            int     *cell_host = rcfd_get_cell_host(handle, i_layer);
 
             Domain  *d = Get_Domain(1);
 

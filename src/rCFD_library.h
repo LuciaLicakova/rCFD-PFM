@@ -39,6 +39,70 @@ int rcfd_set_dict_property_r    (void *handle, const char *dict, int layer, int 
 int rcfd_set_dict_property_r_3d (void *handle, const char *dict, int layer, int phase, int data, const char *key, double *value);
 int rcfd_set_dict_property_s    (void *handle, const char *dict, int layer, int phase, int data, const char *key, const char *value);
 
+// getter methods
+// from Solver_Dict_type
+double  rcfd_get_global_timestep(void *handle);
+double  rcfd_get_vof_cutoff_limit(void *handle);
+int     rcfd_get_frame_count    (void *handle);
+int     rcfd_get_phase_count    (void *handle);
+
+// from Cell_Dict_type
+int     rcfd_get_cell_count     (void *handle, int i_layer);
+int     rcfd_get_int_cell_count (void *handle, int i_layer);
+int     rcfd_get_cell_user_data_count(void *handle, int i_layer);
+
+// from Face_Dict_type
+int     rcfd_get_face_count     (void *handle, int i_layer);
+int     rcfd_get_int_face_count (void *handle, int i_layer);
+
+// from Phase_Dict_type
+int     rcfd_get_phase_data_count   (void *handle, int i_phase);
+double  rcfd_get_phase_density      (void *handle, int i_phase);
+double  rcfd_get_phase_heat_capacity(void *handle, int i_phase);
+double  rcfd_get_phase_reference_temperature(void *handle, int i_phase);
+
+// from Solver_type
+int     rcfd_get_current_state  (void *handle);
+int     rcfd_get_next_state     (void *handle);
+int     rcfd_get_current_layer  (void *handle);
+int     rcfd_get_run_counter    (void *handle);
+double  rcfd_get_time           (void *handle);
+double  rcfd_get_timestep       (void *handle, int i_layer);
+
+// access methods
+// direct access to Cell_type arrays
+int*     rcfd_get_cell_host         (void *handle, int i_layer); // [i_cell]
+double** rcfd_get_cell_center       (void *handle, int i_layer); // [i_cell][i_dim]
+double*  rcfd_get_cell_volume       (void *handle, int i_layer); // [i_cell]
+short*   rcfd_get_cell_island_id    (void *handle, int i_layer); // [i_cell]
+double** rcfd_get_cell_data         (void *handle, int i_layer, int i_phase); // [i_cell][i_data]
+double** rcfd_get_cell_vof          (void *handle, int i_layer, int i_frame); // [i_cell][i_phase]
+double** rcfd_get_cell_user_data    (void *handle, int i_layer); // [i_cell][i_user_data]
+// for preparation mode
+double* rcfd_get_cell_crossing_time (void *handle, int i_layer, int i_phase); // [i_cell]
+double* rcfd_get_cell_ave_velocity  (void *handle, int i_layer, int i_phase); // [i_cell]
+
+// direct access to Face_type arrays
+int*     rcfd_get_face_c0   (void *handle, int i_layer); // [i_face]
+int*     rcfd_get_face_c1   (void *handle, int i_layer); // [i_face]
+double** rcfd_get_face_area (void *handle, int i_layer); // [i_face][i_dim]
+
+// direct access to Rec_type arrays
+int* rcfd_get_rec_global_frame          (void *handle); // [i_island]
+int  rcfd_get_rec_jumped_at_last_frame  (void *handle);
+int  rcfd_get_rec_sequence_length       (void *handle);
+
+// indirect access to Balance_type members
+void rcfd_set_balance_mass_source_one (void *handle, int i_phase, int i_data, double ms);
+void rcfd_set_balance_mass_source_all (void *handle, int i_phase, double ms);
+void rcfd_set_balance_mass_source_each(void *handle, int i_phase, double *ms);
+
+void rcfd_modify_balance_mass_source_one (void *handle, int i_phase, int i_data, double dms);
+void rcfd_modify_balance_mass_source_all (void *handle, int i_phase, double dms);
+void rcfd_modify_balance_mass_source_each(void *handle, int i_phase, double *dms);
+
+double rcfd_get_balance_mass_integral_global(void *handle, int i_phase, int i_data);
+
 #ifdef __cplusplus
 }
 #endif

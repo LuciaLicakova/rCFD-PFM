@@ -503,43 +503,15 @@
 
 #if 1   // local vars
 
-        int     i_layer, i_phase, i_thread, i_cell, i_fluent_cell, i_frame, i_user, i_data, i_dim, i_tmp;
+        int     i_layer, i_phase, i_cell, i_frame, i_user, i_data, i_tmp;
 
-        double  x[3];
-
-        Domain  *d=Get_Domain(1);
-
-        Thread  *t;
 #endif
 
         i_layer = 0;
 
-        // set Fluent based cell values (x, vol, dx)
-        {
-            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
-
-                i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-
-                begin_c_loop_all(i_fluent_cell, t){
-
-                    // set _C.x, _C.volume, _C.grid_spacing
-                    {
-                        i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-                        C_CENTROID(x, i_fluent_cell, t);
-
-                        loop_dim{
-
-                            _C.x[i_cell][i_dim] = x[i_dim];
-                        }
-
-                        _C.volume[i_cell] = C_VOLUME(i_fluent_cell, t);
-
-                        _C.grid_spacing[i_cell] = pow(_C.volume[i_cell], (1.0/3.0));
-                    }
-
-                }end_c_loop_all(i_fluent_cell,t)
-            }}
+        // Note: user must have set _C.x, _C.volume
+        loop_cells{
+            _C.grid_spacing[i_cell] = pow(_C.volume[i_cell], (1.0/3.0));
         }
 
         loop_phases{
@@ -777,105 +749,13 @@
 
 #if 1   // local vars
 
-        int     i_layer, i_fluent_face, i_face_int, i_face_ext, i_dim, i_phase, i_data, i_face, i_thread, i_cell;
-
-        int     c0, c1;
-
-        double  A[3];
-
-        Domain  *d = Get_Domain(1);
-
-        Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
+        int     i_layer, i_phase, i_data, i_face;
 
 #endif
 
         i_layer = 0;
 
-        // set _F.c0/c1 and _F.A
-        {
-            i_face_int = 0;
-
-            i_face_ext = 0;
-
-            thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){begin_f_loop(i_fluent_face, t){
-
-                c0 = (int)F_C0(i_fluent_face, t);
-
-                c1 = (int)F_C1(i_fluent_face, t);
-
-                ct0 = F_C0_THREAD(i_fluent_face, t);
-
-                ct1 = F_C1_THREAD(i_fluent_face, t);
-
-                if((c0 >= 0) && (c1 >= 0)){
-
-                    if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
-
-                        i_face = i_face_int;
-
-                        i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(ct0)];
-
-                        i_cell = Fluent_Topo->global_cell_id[i_thread][c0];
-
-                        _F.c0[i_face] = i_cell;
-
-                        i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(ct1)];
-
-                        i_cell = Fluent_Topo->global_cell_id[i_thread][c1];
-
-                        _F.c1[i_face] = i_cell;
-
-                        F_AREA(A, i_fluent_face, t);
-
-                        loop_dim{
-
-                            _F.area[i_face][i_dim] = A[i_dim];
-                        }
-
-                        i_face_int++;
-
-                    }
-
-                    else if((C_PART(c0, ct0) == myid) || (C_PART(c1, ct1) == myid)){
-
-                        i_face = _Face_Dict.number_of_int_faces + i_face_ext;
-
-                        i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(ct0)];
-
-                        i_cell = Fluent_Topo->global_cell_id[i_thread][c0];
-
-                        _F.c0[i_face] = i_cell;
-
-                        i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(ct1)];
-
-                        i_cell = Fluent_Topo->global_cell_id[i_thread][c1];
-
-                        _F.c1[i_face] = i_cell;
-
-                        // eventually swap c0/c1 such that c1 is always corona cell
-                        if(C_PART(c0, ct0) != myid){
-
-                            i_cell = _F.c0[i_face];
-
-                            _F.c0[i_face] = _F.c1[i_face];
-
-                            _F.c1[i_face] = i_cell;
-                        }
-
-                        F_AREA(A, i_fluent_face, t);
-
-                        loop_dim{
-
-                            _F.area[i_face][i_dim] = A[i_dim];
-                        }
-
-                        i_face_ext++;
-                    }
-                }
-
-            }end_f_loop(i_fluent_face, t)}}
-
-        }
+        // Note: _F.c0/c1 and _F.area must be set by user
 
         // eventually, set _F.local_drift_adaption
         if(Solver_Dict.data_drifting_on){

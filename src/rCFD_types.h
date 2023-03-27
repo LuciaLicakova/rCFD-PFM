@@ -539,6 +539,12 @@
 
         void (*_user_pre_proc)(void);
 
+        void (*_user_init_cells)(const short i_layer); // no default function
+
+        void (*_user_init_faces)(const short i_layer); // no default function
+
+        void (*_user_init_cell_hosts)(const short i_layer); // no default function
+
         void (*_user_init_Data)(const short i_layer);
 
         short (*_user_set_layer)(const short current_layer);

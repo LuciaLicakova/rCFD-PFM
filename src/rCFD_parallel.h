@@ -90,32 +90,7 @@
     void parallel_set_host_of_cell(short i_layer)
     {
 
-#if 1   // local vars
-
-        int     i_cell, i_fluent_cell, i_thread;
-
-        Domain  *d = Get_Domain(1);
-
-        Thread  *t;
-#endif
-        if(i_layer > 0){    // only implemented for base layer
-
-            return;
-        }
-
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
-
-            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-
-            begin_c_loop_all(i_fluent_cell,t){
-
-                i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-                _MPI_Cell.host_of_cell[i_cell] = C_PART(i_fluent_cell,t);
-
-            }end_c_loop_all(i_fluent_cell,t)
-
-        }}
+        rCFD_UDF._user_init_cell_hosts(i_layer);
     }
 
 #endif

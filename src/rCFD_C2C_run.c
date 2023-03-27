@@ -2,6 +2,7 @@
 #include <string.h> //memset
 #include <time.h>   // clock
 
+#include "rCFD_library.h"
 #include "rCFD_fluent.h"
 #include "rCFD_types.h"
 #include "rCFD_globals.h"
@@ -33,6 +34,10 @@ DEFINE_ON_DEMAND(rCFD_init_all)
 /*************************************************************************************/
 {
     fluent_init_topo();
+
+    rcfd_register_user_function("user_init_cells",      (void(*)(void))fluent_init_cells);
+    rcfd_register_user_function("user_init_faces",      (void(*)(void))fluent_init_faces);
+    rcfd_register_user_function("user_init_cell_hosts", (void(*)(void))fluent_init_cell_hosts);
 
     init_all_for_run();
 

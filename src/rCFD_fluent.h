@@ -9,6 +9,9 @@
 #define RCFD_FLUENT_H
 
 #include "udf.h"
+#include "rCFD_macros.h"
+#include "rCFD_types.h"
+#include "rCFD_parallel.h"
 #include "rCFD_globals.h"
 
     typedef struct  Fluent_Topo_struct
@@ -159,6 +162,202 @@
             free(Fluent_Topo);
         }
 #endif
+    }
+
+
+    void fluent_init_cells(const short i_layer)
+    {
+#if RP_NODE
+
+        if(i_layer == 0){
+
+#if 1   // local vars
+
+            int     i_thread, i_cell, i_fluent_cell, i_dim;
+
+            double  x[3];
+
+            double  **cell_x    = _C.x;
+
+            double  *cell_volume= _C.volume;
+
+            Domain  *d = Get_Domain(1);
+
+            Thread  *t;
+#endif
+
+            // set Fluent based cell values (x, vol, dx)
+            {
+                thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
+
+                    i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+                    begin_c_loop_all(i_fluent_cell, t){
+
+                        // set _C.x, _C.volume
+                        {
+                            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+                            C_CENTROID(x, i_fluent_cell, t);
+
+                            for(i_dim = 0; i_dim < 3; ++i_dim){
+
+                                cell_x[i_cell][i_dim] = x[i_dim];
+                            }
+
+                            cell_volume[i_cell] = C_VOLUME(i_fluent_cell, t);
+                        }
+
+                    }end_c_loop_all(i_fluent_cell,t)
+                }}
+            }
+        }
+#endif // RP_NODE
+    }
+
+
+    void fluent_init_faces(const short i_layer)
+    {
+#if RP_NODE
+        if(i_layer == 0){
+
+#if 1   // local vars
+
+            int     i_face_int, i_face_ext, i_dim,i_face, i_thread, i_cell, i_fluent_face;
+
+            int     c0, c1;
+
+            double  A[3];
+
+            int     int_face_count = _Face_Dict.number_of_faces;
+
+            int     *face_c0    = _F.c0; // [i_face]
+
+            int     *face_c1    = _F.c1; // [i_face]
+
+            double  **face_area = _F.area; // [i_face][i_dim]
+
+            Domain  *d = Get_Domain(1);
+
+            Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
+#endif
+
+            // set _F.c0/c1 and _F.A
+            {
+                i_face_int = 0;
+
+                i_face_ext = 0;
+
+                thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){begin_f_loop(i_fluent_face, t){
+
+                    c0 = (int)F_C0(i_fluent_face, t);
+
+                    c1 = (int)F_C1(i_fluent_face, t);
+
+                    ct0 = F_C0_THREAD(i_fluent_face, t);
+
+                    ct1 = F_C1_THREAD(i_fluent_face, t);
+
+                    if((c0 >= 0) && (c1 >= 0)){
+
+                        if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
+
+                            i_face = i_face_int;
+
+                            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(ct0)];
+
+                            i_cell = Fluent_Topo->global_cell_id[i_thread][c0];
+
+                            face_c0[i_face] = i_cell;
+
+                            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(ct1)];
+
+                            i_cell = Fluent_Topo->global_cell_id[i_thread][c1];
+
+                            face_c1[i_face] = i_cell;
+
+                            F_AREA(A, i_fluent_face, t);
+
+                            for(i_dim = 0; i_dim < 3; ++i_dim){
+
+                                face_area[i_face][i_dim] = A[i_dim];
+                            }
+
+                            i_face_int++;
+
+                        }
+                        else if((C_PART(c0, ct0) == myid) || (C_PART(c1, ct1) == myid)){
+
+                            i_face = int_face_count + i_face_ext;
+
+                            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(ct0)];
+
+                            i_cell = Fluent_Topo->global_cell_id[i_thread][c0];
+
+                            face_c0[i_face] = i_cell;
+
+                            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(ct1)];
+
+                            i_cell = Fluent_Topo->global_cell_id[i_thread][c1];
+
+                            face_c1[i_face] = i_cell;
+
+                            // eventually swap c0/c1 such that c1 is always corona cell
+                            if(C_PART(c0, ct0) != myid){
+
+                                i_cell = face_c0[i_face];
+
+                                face_c0[i_face] = face_c1[i_face];
+
+                                face_c1[i_face] = i_cell;
+                            }
+
+                            F_AREA(A, i_fluent_face, t);
+
+                            for(i_dim = 0; i_dim < 3; ++i_dim){
+
+                                face_area[i_face][i_dim] = A[i_dim];
+                            }
+
+                            i_face_ext++;
+                        }
+                    }
+
+                }end_f_loop(i_fluent_face, t)}}
+            }
+        }
+#endif // RP_NODE
+    }
+
+    void fluent_init_cell_hosts(const short i_layer)
+    {
+        if(i_layer > 0){    // only implemented for base layer
+
+#if 1   // local vars
+
+            int     i_cell, i_fluent_cell, i_thread;
+
+            int     *cell_host = _MPI_Cell.host_of_cell;
+
+            Domain  *d = Get_Domain(1);
+
+            Thread  *t;
+#endif
+
+            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
+
+                i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+                begin_c_loop_all(i_fluent_cell,t){
+
+                    i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+                    cell_host[i_cell] = C_PART(i_fluent_cell,t);
+
+                }end_c_loop_all(i_fluent_cell,t)
+
+            }}
+        }
     }
 
 #endif // RCFD_FLUENT_H

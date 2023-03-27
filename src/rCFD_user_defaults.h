@@ -49,6 +49,9 @@
 
     void user_register_default_functions()
     {
+        rCFD_UDF._user_init_cells = NULL;
+        rCFD_UDF._user_init_faces = NULL;
+        rCFD_UDF._user_init_cell_hosts = NULL;
         REGISTER_RCFD_UDF_DEFAULT( user_set_Solver_Dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_File_Dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_Phase_Dict );

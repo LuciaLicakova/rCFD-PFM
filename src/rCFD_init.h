@@ -173,6 +173,8 @@ void init_all_for_prep(void)
 
         /* 9.2. set cell default values for L0 */
         {
+            rCFD_UDF._user_init_cells(i_layer);
+
             default_Cell_L0();
         }
 
@@ -189,6 +191,8 @@ void init_all_for_prep(void)
 
         /* 9.4. set face default values for L0 */
         {
+            rCFD_UDF._user_init_faces(i_layer);
+
             default_Face_L0();
         }
 
@@ -444,6 +448,8 @@ void init_all_for_run(void)
 
         /* 9.2. set cell default values for L0 */
         {
+            rCFD_UDF._user_init_cells(i_layer);
+
             default_Cell_L0();
         }
 
@@ -479,6 +485,8 @@ void init_all_for_run(void)
 
         /* 9.4. set face default values for L0 */
         {
+            rCFD_UDF._user_init_faces(i_layer);
+
             default_Face_L0();
         }
 

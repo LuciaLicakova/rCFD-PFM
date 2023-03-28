@@ -64,7 +64,7 @@
 
 #if 1
 
-    void user_set_Solver_Dict(void)
+    void user_set_Solver_Dict(void *handle)
     {
         Solver_Dict.number_of_phases =                     3;
 
@@ -85,7 +85,7 @@
         Solver_Dict.number_of_runs =                       10;  // default 1
     }
 
-    void user_set_Phase_Dict(void)
+    void user_set_Phase_Dict(void *handle)
     {
 #if RP_NODE
 
@@ -106,7 +106,7 @@
 #endif
     }
 
-    void user_set_Tracer_Dict(void)
+    void user_set_Tracer_Dict(void *handle)
     {
 #if RP_NODE
         Tracer_Dict.format = guide_by_value_format;
@@ -115,7 +115,7 @@
 #endif
     }
 
-    void user_set_Rec_Dict(void)
+    void user_set_Rec_Dict(void *handle)
     {
         Rec_Dict.adapt_vof_stitching_on = 0;
 
@@ -126,14 +126,14 @@
         Rec_Dict.off_diagonal_band_width = 20;
     }
 
-    void user_set_Cell_Dict(const short i_layer)
+    void user_set_Cell_Dict(void *handle, const short i_layer)
     {
 #if RP_NODE
         _Cell_Dict.number_of_user_vars = 3;
 #endif
     }
 
-    void user_set_Data_Dict(void)
+    void user_set_Data_Dict(void *handle)
     {
 #if RP_NODE
         int i_phase, i_data;
@@ -148,7 +148,7 @@
 #endif
     }
 
-    void user_set_Balance_Dict(void)
+    void user_set_Balance_Dict(void *handle)
     {
 #if RP_NODE
         int i_data, i_phase;
@@ -172,7 +172,7 @@
 
 #if 1
 
-    void user_pre_proc(void)
+    void user_pre_proc(void *handle)
     {
 #if RP_NODE
 
@@ -207,7 +207,7 @@
 #endif
     }
 
-    void user_init_Data(const short i_layer)
+    void user_init_Data(void *handle, const short i_layer)
     {
 #if RP_NODE
 
@@ -264,7 +264,7 @@
 
 #if 1
 
-    void user_access_data_before_phase_loop()
+    void user_access_data_before_phase_loop(void *handle)
     {
 #if RP_NODE
 
@@ -577,7 +577,7 @@
 #endif
     }
 
-    void user_post()
+    void user_post(void *handle)
     {
 #if RP_NODE
 
@@ -646,7 +646,7 @@
     /* register user functions */
     /*************************************************************************************/
 
-    void user_register_functions()
+    void user_register_functions(void *handle)
     {
         REGISTER_RCFD_UDF( user_set_Solver_Dict );
         REGISTER_RCFD_UDF( user_set_Phase_Dict );

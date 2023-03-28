@@ -133,6 +133,13 @@
 #endif
     }
 
+    void user_set_Face_Dict(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        fluent_set_face_dict(handle, i_layer);
+#endif
+    }
+
     void user_set_Data_Dict(void *handle)
     {
 #if RP_NODE
@@ -653,6 +660,7 @@
         REGISTER_RCFD_UDF( user_set_Tracer_Dict );
         REGISTER_RCFD_UDF( user_set_Rec_Dict );
         REGISTER_RCFD_UDF( user_set_Cell_Dict );
+        REGISTER_RCFD_UDF( user_set_Face_Dict );
         REGISTER_RCFD_UDF( user_set_Data_Dict );
         REGISTER_RCFD_UDF( user_set_Balance_Dict );
         REGISTER_RCFD_UDF( user_pre_proc );

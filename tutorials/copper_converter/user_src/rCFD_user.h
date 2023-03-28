@@ -6,6 +6,7 @@
 #include "rCFD_defaults.h"
 #include "rCFD_macros.h"
 #include "rCFD_layer.h"
+#include "rCFD_library.h"
 
 /* (C)  2021
     Stefan Pirker
@@ -66,70 +67,72 @@
 
     void user_set_Solver_Dict(void *handle)
     {
-        Solver_Dict.number_of_phases =                     3;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_phases", 3);
 
-        Solver_Dict.number_of_layers =                     1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_layers", 1);
 
-        Solver_Dict.max_number_of_cells_per_time_step =    30;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "max_number_of_cells_per_time_step", 30);
 
-        Solver_Dict.global_time_step =                     0.02;
+        rcfd_set_dict_property_r(handle, "Solver_Dict", -1, -1, -1, "global_time_step", 0.02);
 
-        Solver_Dict.time_steps_per_monitoring_interval =   1;   // in case of ip files, always write vof fields
+        // in case of ip files, always write vof fields
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 1);
 
-        Solver_Dict.number_of_frames =                     100;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_frames", 100);
 
-        Solver_Dict.vof_cutoff_limit =                     0.02;
+        rcfd_set_dict_property_r(handle, "Solver_Dict", -1, -1, -1, "vof_cutoff_limit", 0.02);
 
-        Solver_Dict.face_swap_diffusion_on =               0;   // default 1
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "face_swap_diffusion_on", 0);
 
-        Solver_Dict.number_of_runs =                       10;  // default 1
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_runs", 10);
     }
 
     void user_set_Phase_Dict(void *handle)
     {
 #if RP_NODE
 
-        Phase_Dict[slag].number_of_data = 2;
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, slag, -1, "number_of_data", 2);
 
-        Phase_Dict[slag].density = 2500.0;
-
-
-        Phase_Dict[copper].number_of_data = 3;
-
-        Phase_Dict[copper].density = 7800.0;
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, slag, -1, "density", 2500.0);
 
 
-        Phase_Dict[gas].number_of_data = 2;
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, copper, -1, "number_of_data", 3);
 
-        Phase_Dict[gas].density = 1.0;
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, copper, -1, "density", 7800.0);
 
+
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, gas, -1, "number_of_data", 2);
+
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, gas, -1, "density", 1.0);
 #endif
     }
 
     void user_set_Tracer_Dict(void *handle)
     {
 #if RP_NODE
-        Tracer_Dict.format = guide_by_value_format;
+        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "guide_by_value_format");
 
-        Tracer_Dict.avoid_information_lock_cells_on = 1;
+        rcfd_set_dict_property_i(handle, "Tracer_Dict", -1, -1, -1, "avoid_information_lock_cells_on", 1);
 #endif
     }
 
     void user_set_Rec_Dict(void *handle)
     {
-        Rec_Dict.adapt_vof_stitching_on = 0;
+        rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "adapt_vof_stitching_on", 0);
 
-        Rec_Dict.number_of_adapt_vof_loops = 10;
+        rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "number_of_adapt_vof_loops", 10);
 
-        Rec_Dict.format = off_diagonal_band_format;
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "off_diagonal_band_format");
 
-        Rec_Dict.off_diagonal_band_width = 20;
+        rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "off_diagonal_band_width", 20);
     }
 
     void user_set_Cell_Dict(void *handle, const short i_layer)
     {
 #if RP_NODE
-        _Cell_Dict.number_of_user_vars = 3;
+        fluent_set_cell_dict(handle, i_layer);
+
+        rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_user_vars", 3);
 #endif
     }
 
@@ -145,11 +148,17 @@
 #if RP_NODE
         int i_phase, i_data;
 
-        loop_phases{
+        int phase_count, phase_data_count;
 
-            loop_data{
+        phase_count = rcfd_get_phase_count(handle);
 
-                Data_Dict[i_phase][i_data].type = concentration_data;
+        for(i_phase = 0; i_phase < phase_count; ++i_phase){
+
+            phase_data_count = rcfd_get_phase_data_count(handle, i_phase);
+
+            for(i_data = 0; i_data < phase_data_count; ++i_data){
+
+                rcfd_set_dict_property_s(handle, "Data_Dict", -1, i_phase, i_data, "type", "concentration_data");
             }
         }
 #endif
@@ -158,16 +167,16 @@
     void user_set_Balance_Dict(void *handle)
     {
 #if RP_NODE
-        int i_data, i_phase;
+        int i_data, phase_data_count;
 
-        i_phase = gas;
+        phase_data_count = rcfd_get_phase_data_count(handle, gas);
 
-        loop_data{
+        for(i_data = 0; i_data < phase_data_count; ++i_data){
 
             /* no balance correction for gas phase,
                because gas through-flow is undefined */
 
-            Balance_Dict[_i_balance].max_correction_loops = -1;
+            rcfd_set_dict_property_i(handle, "Balance_Dict", -1, gas, i_data, "max_correction_loops", -1);
         }
 #endif
     }

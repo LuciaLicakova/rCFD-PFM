@@ -1,11 +1,7 @@
 #ifndef RCFD_USER
 #define RCFD_USER
 
-#include "rCFD_types.h"
-#include "rCFD_globals.h"
-#include "rCFD_defaults.h"
-#include "rCFD_macros.h"
-#include "rCFD_layer.h"
+#include "udf.h"
 #include "rCFD_library.h"
 
 /* (C)  2021
@@ -198,23 +194,28 @@
         Domain  *d=Get_Domain(1);
 
         Thread  *t;
+
+        int phase_count = rcfd_get_phase_count(handle);
 #endif
 
         i_layer = 0;
 
         thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
 
-            i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
-            i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
             i_UDMI = 0;     /* start index */
 
-            loop_phases{
+            for(i_phase = 0; i_phase < phase_count; ++i_phase){
 
-                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.crossing_time[i_phase][i_cell];
+                double* crossing_time = rcfd_get_cell_crossing_time(handle, i_layer, i_phase);
+                double* ave_velocity = rcfd_get_cell_ave_velocity(handle, i_layer, i_phase);
 
-                C_UDMI(i_fluent_cell, t, (i_UDMI+1)) = _C.average_velocity[i_phase][i_cell];
+                C_UDMI(i_fluent_cell, t, i_UDMI) = crossing_time[i_cell];
+
+                C_UDMI(i_fluent_cell, t, (i_UDMI+1)) = ave_velocity[i_cell];
 
                 i_UDMI += 2;
             }
@@ -229,42 +230,53 @@
 
         int i_cell, i_frame, i_phase;
 
+        int cell_count = rcfd_get_cell_count(handle, i_layer);
+        int frame_count = rcfd_get_frame_count(handle);
+        int phase_count = rcfd_get_phase_count(handle);
+
+        double vof_cutoff_limit = rcfd_get_vof_cutoff_limit(handle);
+
+        double **slag_data      = rcfd_get_cell_data(handle, i_layer, slag);
+        double **copper_data    = rcfd_get_cell_data(handle, i_layer, copper);
+        double **gas_data       = rcfd_get_cell_data(handle, i_layer, gas);
+
         // initialize data fields
-        loop_cells{
+        for(i_cell = 0; i_cell < cell_count; ++i_cell){
 
             // slag
 
-            _C.data[slag][i_cell][c_slag_A] = 0.0;
+            slag_data[i_cell][c_slag_A] = 0.0;
 
-            _C.data[slag][i_cell][c_slag_B] = (1.0 - _C.data[slag][i_cell][c_slag_A]);
+            slag_data[i_cell][c_slag_B] = (1.0 - slag_data[i_cell][c_slag_A]);
 
             // copper
 
-            _C.data[copper][i_cell][c_copper_A] = 0.01;
+            copper_data[i_cell][c_copper_A] = 0.01;
 
-            _C.data[copper][i_cell][c_copper_B] = 0.0001;
+            copper_data[i_cell][c_copper_B] = 0.0001;
 
-            _C.data[copper][i_cell][c_copper_C] = (1.0 - _C.data[copper][i_cell][c_copper_A] - _C.data[copper][i_cell][c_copper_B]);
+            copper_data[i_cell][c_copper_C] = (1.0 - copper_data[i_cell][c_copper_A] - copper_data[i_cell][c_copper_B]);
 
             // gas
 
-            _C.data[gas][i_cell][c_gas_A] = 0.0;
+            gas_data[i_cell][c_gas_A] = 0.0;
 
-            _C.data[gas][i_cell][c_gas_B] = (1.0 - _C.data[gas][i_cell][c_gas_A]);
+            gas_data[i_cell][c_gas_B] = (1.0 - gas_data[i_cell][c_gas_A]);
         }
 
         // cut off small _C.vof's
-        loop_frames{
+        for(i_frame = 0; i_frame < frame_count; ++i_frame){
 
-            loop_cells{
+            double** cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
-                loop_phases{
+            for(i_cell = 0; i_cell < cell_count; ++i_cell){
 
-                    if(_C.vof[_i_vof] < Solver_Dict.vof_cutoff_limit){
+                for(i_phase = 0; i_phase < phase_count; ++i_phase){
 
-                        _C.vof[_i_vof] = 0.0;
+                    if(cell_vof_iframe[i_cell][i_phase] < vof_cutoff_limit){
+
+                        cell_vof_iframe[i_cell][i_phase] = 0.0;
                     }
-
                 }
             }
         }
@@ -298,24 +310,46 @@
 
         double  vof_copper_c0, vof_copper_c1,  vof_copper, vof_slag_c0, vof_slag_c1, vof_gas;
 
-        int i_layer = Solver.current_layer;
+        int     i_layer = rcfd_get_current_layer(handle);
+
+        int     phase_count     = rcfd_get_phase_count      (handle);
+        int     cell_count      = rcfd_get_cell_count       (handle, i_layer);
+        int     int_cell_count  = rcfd_get_int_cell_count   (handle, i_layer);
+        int     int_face_count  = rcfd_get_int_face_count   (handle, i_layer);
+
+        double  slag_density    = rcfd_get_phase_density    (handle, slag);
+        double  copper_density  = rcfd_get_phase_density    (handle, copper);
+        double  gas_density     = rcfd_get_phase_density    (handle, gas);
+
+        short   *island_id      = rcfd_get_cell_island_id   (handle, i_layer); // [i_cell]
+
+        int     *face_c0        = rcfd_get_face_c0          (handle, i_layer); // [i_face]
+        int     *face_c1        = rcfd_get_face_c1          (handle, i_layer); // [i_face]
+        int     *global_frame   = rcfd_get_rec_global_frame (handle);
+
+        double  *cell_volume    = rcfd_get_cell_volume      (handle, i_layer); // [i_cell]
+
+        double  **cell_user_data= rcfd_get_cell_user_data   (handle, i_layer);
+        double  **slag_data     = rcfd_get_cell_data        (handle, i_layer, slag);
+        double  **copper_data   = rcfd_get_cell_data        (handle, i_layer, copper);
+        double  **gas_data      = rcfd_get_cell_data        (handle, i_layer, gas); // [i_cell][i_data]
+
+        double  **cell_vof_iframe_c0 = NULL;
+        double  **cell_vof_iframe_c1 = NULL;
 #endif
 
         // initialize Balance.mass_source, cell user vars
         {
-            loop_phases{
+            for(i_phase = 0; i_phase < phase_count; ++i_phase){
 
-                loop_data{
-
-                    Balance[_i_balance].mass_source = 0.0;
-                }
+                rcfd_set_balance_mass_source_all(handle, i_phase, 0.0);
             }
 
-            loop_cells{
+            for(i_cell = 0; i_cell < cell_count; ++i_cell){
 
-                _C.user[i_cell][c_react_copper_slag] = 0.0;
+                cell_user_data[i_cell][c_react_copper_slag] = 0.0;
 
-                _C.user[i_cell][c_react_copper_gas] = 0.0;
+                cell_user_data[i_cell][c_react_copper_gas] = 0.0;
             }
         }
 
@@ -323,11 +357,11 @@
         {
             // reset gas_A,B conc. for submerged cells (because gas phase velocity field is neglected)
             {
-                loop_cells{
+                for(i_cell = 0; i_cell < cell_count; ++i_cell){
 
-                    _C.data[gas][i_cell][c_gas_A] = 0.0;
+                    gas_data[i_cell][c_gas_A] = 0.0;
 
-                    _C.data[gas][i_cell][c_gas_B] = 1.0;
+                    gas_data[i_cell][c_gas_B] = 1.0;
                 }
             }
         }
@@ -335,25 +369,29 @@
         // account for heterogeneous inter-phase reactions
         {
             // copper -> slag
-            loop_int_faces{
+            for(i_face = 0; i_face < int_face_count; ++i_face){
 
                 // define neighboring c0,1, i_frame_c0/1, vol_copper/slag_c0/1
                 {
-                    c0 = _F.c0[i_face];
+                    c0 = face_c0[i_face];
 
-                    c1 = _F.c1[i_face];
+                    c1 = face_c1[i_face];
 
-                    i_frame_c0 = Rec.global_frame[_C.island_id[c0]];
+                    i_frame_c0 = global_frame[island_id[c0]];
 
-                    i_frame_c1 = Rec.global_frame[_C.island_id[c1]];
+                    i_frame_c1 = global_frame[island_id[c1]];
 
-                    vof_copper_c0 = _C.vof[i_frame_c0][c0][copper];
+                    cell_vof_iframe_c0 = rcfd_get_cell_vof(handle, i_layer, i_frame_c0);
 
-                    vof_copper_c1 = _C.vof[i_frame_c1][c1][copper];
+                    cell_vof_iframe_c1 = rcfd_get_cell_vof(handle, i_layer, i_frame_c1);
 
-                    vof_slag_c0 = _C.vof[i_frame_c0][c0][slag];
+                    vof_copper_c0 = cell_vof_iframe_c0[c0][copper];
 
-                    vof_slag_c1 = _C.vof[i_frame_c1][c1][slag];
+                    vof_copper_c1 = cell_vof_iframe_c1[c1][copper];
+
+                    vof_slag_c0 = cell_vof_iframe_c0[c0][slag];
+
+                    vof_slag_c1 = cell_vof_iframe_c1[c1][slag];
                 }
 
                 // eventually, swap c0, c1
@@ -361,11 +399,9 @@
 
                     i_cell = c0; c0 = c1; c1 = i_cell;
 
-                    i_frame = i_frame_c0; i_frame_c0 = i_frame_c1; i_frame_c1 = i_frame;
+                    vof_copper_c0 = vof_copper_c1;
 
-                    vof_copper_c0 = _C.vof[i_frame_c0][c0][copper];
-
-                    vof_slag_c1 = _C.vof[i_frame_c1][c1][slag];
+                    vof_slag_c1 = vof_slag_c0;
                 }
 
                 // consider interface reaction
@@ -373,13 +409,13 @@
 
                     // define reaction rate
                     {
-                        area_copper_slag = pow((_C.volume[c0] + _C.volume[c1]), 2./3.);
+                        area_copper_slag = pow((cell_volume[c0] + cell_volume[c1]), 2./3.);
 
-                        mass_copper_A_c0  = _C.data[copper][c0][c_copper_A] * vof_copper_c0 * _C.volume[c0] * Phase_Dict[copper].density;
+                        mass_copper_A_c0  = copper_data[c0][c_copper_A] * vof_copper_c0 * cell_volume[c0] * copper_density;
 
-                        dm_react_copper_slag = _k_react_copper_slag * area_copper_slag * (mass_copper_A_c0 / _C.volume[c0]) *
+                        dm_react_copper_slag = _k_react_copper_slag * area_copper_slag * (mass_copper_A_c0 / cell_volume[c0]) *
 
-                            Solver_Dict.global_time_step;  // (m/s).(m2).(kg/m3).(s) = (kg)
+                            rcfd_get_global_timestep(handle);  // (m/s).(m2).(kg/m3).(s) = (kg)
                     }
 
                     // limit reaction rate
@@ -390,9 +426,7 @@
                             dm_react_copper_slag = mass_copper_A_c0;
                         }
 
-                        available_mass_for_slag_A_c1 = (1.0 - _C.data[slag][c1][c_slag_A]) * vof_slag_c1 * _C.volume[c1] *
-
-                            Phase_Dict[slag].density;
+                        available_mass_for_slag_A_c1 = (1.0 - slag_data[c1][c_slag_A]) * vof_slag_c1 * cell_volume[c1] * slag_density;
 
                         // don't take more than fits into slag
                         if(dm_react_copper_slag > available_mass_for_slag_A_c1){
@@ -403,79 +437,82 @@
 
                     // set user vars
                     {
-                        _C.user[c0][c_react_copper_slag] -= dm_react_copper_slag;
+                        cell_user_data[c0][c_react_copper_slag] -= dm_react_copper_slag;
 
-                        _C.user[c1][c_react_copper_slag] += dm_react_copper_slag;
+                        cell_user_data[c1][c_react_copper_slag] += dm_react_copper_slag;
                     }
 
                     // adapt concentrations
                     {
-                        _C.data[copper][c0][c_copper_A] =
+                        copper_data[c0][c_copper_A] =
 
-                            (_C.data[copper][c0][c_copper_A] * vof_copper_c0 * _C.volume[c0] * Phase_Dict[copper].density - dm_react_copper_slag) /
+                            (copper_data[c0][c_copper_A] * vof_copper_c0 * cell_volume[c0] * copper_density - dm_react_copper_slag) /
 
-                            (vof_copper_c0 * _C.volume[c0] * Phase_Dict[copper].density);   // (kg)/(kg)
+                            (vof_copper_c0 * cell_volume[c0] * copper_density);   // (kg)/(kg)
 
-                        _C.data[slag][c1][c_slag_A] =
+                        slag_data[c1][c_slag_A] =
 
-                            (_C.data[slag][c1][c_slag_A] * vof_slag_c1 * _C.volume[c1] * Phase_Dict[slag].density + dm_react_copper_slag) /
+                            (slag_data[c1][c_slag_A] * vof_slag_c1 * cell_volume[c1] * slag_density + dm_react_copper_slag) /
 
-                            (vof_slag_c1 * _C.volume[c1] * Phase_Dict[slag].density);
-
+                            (vof_slag_c1 * cell_volume[c1] * slag_density);
 
                         // adapt inactive species in order to stay mass-neutral
                         {
-                            _C.data[copper][c0][c_copper_C] =
+                            copper_data[c0][c_copper_C] =
 
-                                (_C.data[copper][c0][c_copper_C] * vof_copper_c0 * _C.volume[c0] * Phase_Dict[copper].density + dm_react_copper_slag) /
+                                (copper_data[c0][c_copper_C] * vof_copper_c0 * cell_volume[c0] * copper_density + dm_react_copper_slag) /
 
-                                (vof_copper_c0 * _C.volume[c0] * Phase_Dict[copper].density);
+                                (vof_copper_c0 * cell_volume[c0] * copper_density);
 
-                            _C.data[slag][c1][c_slag_B] =
+                            slag_data[c1][c_slag_B] =
 
-                                (_C.data[slag][c1][c_slag_B] * vof_slag_c1 * _C.volume[c1] * Phase_Dict[slag].density - dm_react_copper_slag) /
+                                (slag_data[c1][c_slag_B] * vof_slag_c1 * cell_volume[c1] * slag_density - dm_react_copper_slag) /
 
-                                (vof_slag_c1 * _C.volume[c1] * Phase_Dict[slag].density);
+                                (vof_slag_c1 * cell_volume[c1] * slag_density);
                         }
                     }
 
                     // update balance sources
                     {
-                        Balance[copper][c_copper_A].mass_source -= dm_react_copper_slag;
+                        rcfd_modify_balance_mass_source_one (handle, copper, c_copper_A, -dm_react_copper_slag);
 
-                        Balance[slag][c_slag_A].mass_source += dm_react_copper_slag;
+                        rcfd_modify_balance_mass_source_one (handle, slag, c_slag_A, dm_react_copper_slag);
 
                         // inactive species
-                        Balance[copper][c_copper_C].mass_source += dm_react_copper_slag;
+                        rcfd_modify_balance_mass_source_one (handle, copper, c_copper_C, dm_react_copper_slag);
 
-                        Balance[slag][c_slag_B].mass_source -= dm_react_copper_slag;
+                        rcfd_modify_balance_mass_source_one (handle, slag, c_slag_B, -dm_react_copper_slag);
                     }
                 }
             }
 
             // copper -> gas
-            loop_int_cells{
+            for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
 
                 // define gas-solid interface area
                 {
-                    i_frame = Rec.global_frame[_C.island_id[i_cell]];
+                    double** cell_vof_iframe;
 
-                    vof_copper = _C.vof[i_frame][i_cell][copper];
+                    i_frame = global_frame[island_id[i_cell]];
 
-                    vof_gas = _C.vof[i_frame][i_cell][gas];
+                    cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
-                    area_copper_gas = 6.0 / _d_bubble * vof_copper * vof_gas * _C.volume [i_cell];
+                    vof_copper = cell_vof_iframe[i_cell][copper];
 
-                    _C.user[i_cell][c_area_copper_gas] = area_copper_gas;
+                    vof_gas = cell_vof_iframe[i_cell][gas];
+
+                    area_copper_gas = 6.0 / _d_bubble * vof_copper * vof_gas * cell_volume[i_cell];
+
+                    cell_user_data[i_cell][c_area_copper_gas] = area_copper_gas;
                 }
 
                 // define reaction rate
                 {
-                    mass_copper_B  = _C.data[copper][i_cell][c_copper_B] * vof_copper * _C.volume[i_cell] * Phase_Dict[copper].density;
+                    mass_copper_B  = copper_data[i_cell][c_copper_B] * vof_copper * cell_volume[i_cell] * copper_density;
 
-                    dm_react_copper_gas = _k_react_copper_gas * area_copper_gas * (mass_copper_B / _C.volume[i_cell]) *
+                    dm_react_copper_gas = _k_react_copper_gas * area_copper_gas * (mass_copper_B / cell_volume[i_cell]) *
 
-                        Solver_Dict.global_time_step;  // (m/s).(m2).(kg/m3).(s) = (kg)
+                        rcfd_get_global_timestep(handle);  // (m/s).(m2).(kg/m3).(s) = (kg)
                 }
 
                 // limit reaction rate, write into user var
@@ -486,9 +523,7 @@
                         dm_react_copper_gas = mass_copper_B;
                     }
 
-                    available_mass_for_gas_A = (1.0 - _C.data[gas][i_cell][c_gas_A]) * vof_gas * _C.volume[i_cell] *
-
-                        Phase_Dict[gas].density;
+                    available_mass_for_gas_A = (1.0 - gas_data[i_cell][c_gas_A]) * vof_gas * cell_volume[i_cell] * gas_density;
 
                     // don't take more than fits into slag
                     if(dm_react_copper_gas > available_mass_for_gas_A){
@@ -496,7 +531,7 @@
                         dm_react_copper_gas = available_mass_for_gas_A;
                     }
 
-                    _C.user[i_cell][c_react_copper_gas] = dm_react_copper_gas;
+                    cell_user_data[i_cell][c_react_copper_gas] = dm_react_copper_gas;
                 }
 
                 // adapt concentrations
@@ -505,46 +540,46 @@
 
                         if(vof_copper > 0.0){
 
-                            _C.data[copper][i_cell][c_copper_B] =
+                            copper_data[i_cell][c_copper_B] =
 
-                                (_C.data[copper][i_cell][c_copper_B] * vof_copper * _C.volume[i_cell] * Phase_Dict[copper].density - dm_react_copper_gas) /
+                                (copper_data[i_cell][c_copper_B] * vof_copper * cell_volume[i_cell] * copper_density - dm_react_copper_gas) /
 
-                                (vof_copper * _C.volume[i_cell] * Phase_Dict[copper].density);  // (kg)/(kg)
+                                (vof_copper * cell_volume[i_cell] * copper_density);  // (kg)/(kg)
 
                             // inactive species
-                            _C.data[copper][i_cell][c_copper_C] =
+                            copper_data[i_cell][c_copper_C] =
 
-                                (_C.data[copper][i_cell][c_copper_C] * vof_copper * _C.volume[i_cell] * Phase_Dict[copper].density + dm_react_copper_gas) /
+                                (copper_data[i_cell][c_copper_C] * vof_copper * cell_volume[i_cell] * copper_density + dm_react_copper_gas) /
 
-                                (vof_copper * _C.volume[i_cell] * Phase_Dict[copper].density);
+                                (vof_copper * cell_volume[i_cell] * copper_density);
                             }
 
                         if(vof_gas > 0.0){
 
-                            _C.data[gas][i_cell][c_gas_A] =
+                            gas_data[i_cell][c_gas_A] =
 
-                                (_C.data[gas][i_cell][c_gas_A] * vof_gas * _C.volume[i_cell] * Phase_Dict[gas].density + dm_react_copper_gas) /
+                                (gas_data[i_cell][c_gas_A] * vof_gas * cell_volume[i_cell] * gas_density + dm_react_copper_gas) /
 
-                                (vof_gas * _C.volume[i_cell] * Phase_Dict[gas].density);
+                                (vof_gas * cell_volume[i_cell] * gas_density);
 
                             // inactive species
-                            _C.data[gas][i_cell][c_gas_B] =
+                            gas_data[i_cell][c_gas_B] =
 
-                                (_C.data[gas][i_cell][c_gas_B] * vof_gas * _C.volume[i_cell] * Phase_Dict[gas].density - dm_react_copper_gas) /
+                                (gas_data[i_cell][c_gas_B] * vof_gas * cell_volume[i_cell] * gas_density - dm_react_copper_gas) /
 
-                                (vof_gas * _C.volume[i_cell] * Phase_Dict[gas].density);
+                                (vof_gas * cell_volume[i_cell] * gas_density);
                         }
                     }
                 }
 
                 // update balance sources
                 {
-                    Balance[copper][c_copper_B].mass_source -= dm_react_copper_gas;
+                    rcfd_modify_balance_mass_source_one(handle, copper, c_copper_B, -dm_react_copper_gas);
 
                     // Balance[gas][c_gas_A].mass_source += dm_react_copper_gas;    // no gas through-flow defined
 
                     // inactive species
-                    Balance[copper][c_copper_C].mass_source += dm_react_copper_gas;
+                    rcfd_modify_balance_mass_source_one(handle, copper, c_copper_C, dm_react_copper_gas);
 
                     //Balance[gas][c_gas_B].mass_source -= dm_react_copper_gas;     // no gas through-flow defined
                 }
@@ -557,7 +592,7 @@
 
             FILE *f_out = NULL;
 
-            if(Solver.global_run_counter == 0){
+            if(rcfd_get_run_counter(handle) == 0){
 
                 f_out = fopen("./post/mass_int_of_specs.out", "w");
             }
@@ -568,13 +603,15 @@
 
             if(f_out){
 
-                fprintf(f_out, "%e ", Solver.global_time);
+                fprintf(f_out, "%e ", rcfd_get_time(handle));
 
-                loop_phases{
+                for(i_phase = 0; i_phase < phase_count; ++i_phase){
 
-                    loop_data{
+                    int phase_data_count = rcfd_get_phase_data_count(handle, i_phase);
 
-                        fprintf(f_out, "%e ", Balance[_i_balance].mass_integral_global);
+                    for(i_data = 0; i_data < phase_data_count; ++i_data){
+
+                        fprintf(f_out, "%e ", rcfd_get_balance_mass_integral_global(handle, i_phase, i_data));
                     }
                 }
 
@@ -585,10 +622,12 @@
 
         }
 
-        if(Solver_Dict.verbose){
+#if 0
+        if(rcfd->Solver_Dict->verbose){
 
             Message0("\n\nuser_access_data_before_phase_loop");
         }
+#endif
 
 #endif
     }
@@ -609,42 +648,56 @@
 
         /* nodes write species conc to UDMI */
         {
+#if 1
+            int     phase_count         = rcfd_get_phase_count      (handle);
+            int     cell_user_data_count= rcfd_get_cell_user_data_count(handle, i_layer);
+            int     *global_frame       = rcfd_get_rec_global_frame (handle);
+            short   *island_id          = rcfd_get_cell_island_id   (handle, i_layer);
+            double  **cell_user_data    = rcfd_get_cell_user_data   (handle, i_layer);
+            double  **cell_vof_iframe   = NULL;
+#endif
 
             thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
 
-                i_thread = Fluent_Topo.global_cell_thread_id[THREAD_ID(t)];
+                i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
-                i_cell = Fluent_Topo.global_cell_id[i_thread][i_fluent_cell];
+                i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
-                i_frame = Rec.global_frame[_C.island_id[i_cell]];
+                i_frame = global_frame[island_id[i_cell]];
+
+                cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
                 i_UDMI = 0;     /* start index */
 
-                loop_phases{
+                for(i_phase = 0; i_phase < phase_count; ++i_phase){
 
-                    loop_data{
+                    int     phase_data_count = rcfd_get_phase_data_count(handle, i_phase);
+                    double  **cell_data      = rcfd_get_cell_data       (handle, i_layer, i_phase);
 
-                        C_UDMI(i_fluent_cell, t, i_UDMI + i_data) = _C.data[_i_data] * _C.vof[_i_vof];
+                    for(i_data = 0; i_data < phase_data_count; ++i_data){
+
+                        C_UDMI(i_fluent_cell, t, i_UDMI + i_data) = cell_data[i_cell][i_data] * cell_vof_iframe[i_cell][i_phase];
+
                     }
 
                     i_UDMI += i_data;
                 }
 
-                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.vof[i_frame][i_cell][slag];
+                C_UDMI(i_fluent_cell, t, i_UDMI) = cell_vof_iframe[i_cell][slag];
 
                 i_UDMI ++;
 
-                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.vof[i_frame][i_cell][copper];
+                C_UDMI(i_fluent_cell, t, i_UDMI) = cell_vof_iframe[i_cell][copper];
 
                 i_UDMI ++;
 
-                C_UDMI(i_fluent_cell, t, i_UDMI) = _C.vof[i_frame][i_cell][gas];
+                C_UDMI(i_fluent_cell, t, i_UDMI) = cell_vof_iframe[i_cell][gas];
 
                 i_UDMI ++;
 
-                for(i_user = 0; i_user < _Cell_Dict.number_of_user_vars; i_user++){
+                for(i_user = 0; i_user < cell_user_data_count; i_user++){
 
-                    C_UDMI(i_fluent_cell, t, i_UDMI) = _C.user[i_cell][i_user];
+                    C_UDMI(i_fluent_cell, t, i_UDMI) = cell_user_data[i_cell][i_user];
 
                     i_UDMI ++;
                 }

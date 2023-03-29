@@ -5,7 +5,6 @@
 #include "rCFD_macros.h"
 #include "rCFD_parallel.h"
 #include "rCFD_defaults.h"
-#include "rCFD_user_defaults.h"
 #include "rCFD_layer.h"
 
 /* (C)  2021

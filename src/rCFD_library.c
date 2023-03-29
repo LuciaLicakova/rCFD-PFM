@@ -27,6 +27,7 @@
 #include "rCFD_balance.h"
 #include "rCFD_post.h"
 #include "rCFD_free.h"
+#include "rCFD_user_defaults.h"
 
 
 /**

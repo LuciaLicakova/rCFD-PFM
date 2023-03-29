@@ -23,19 +23,29 @@
 (ti-menu-load-string "/define/user-defined/compiled-functions compile
     libudf_rcfd_prep
     yes
+    rCFD_library.c
     rCFD_C2C_prep.c
     \"\"
-    rCFD_user.h
-    rCFD_types.h
-    rCFD_globals.h
-    rCFD_parallel.h
+    rCFD_balance.h
     rCFD_defaults.h
-    rCFD_user_defaults.h
-    rCFD_macros.h
-    rCFD_init.h
-    rCFD_memory.h
-    rCFD_layer.h
+    rCFD_dict.h
+    rCFD_fluent.h
     rCFD_free.h
+    rCFD_globals.h
+    rCFD_init.h
+    rCFD_layer.h
+    rCFD_library.h
+    rCFD_macros.h
+    rCFD_memory.h
+    rCFD_parallel.h
+    rCFD_post.h
+    rCFD_run.h
+    rCFD_shift.h
+    rCFD_swap.h
+    rCFD_topo.h
+    rCFD_types.h
+    rCFD_user.h
+    rCFD_user_defaults.h
     \"\" ")
 ;;
 (ti-menu-load-string (format #f "/file/read-case-data ./~a.cas.h5 OK" ANSYS_Fluent_case_file))

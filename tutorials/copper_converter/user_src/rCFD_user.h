@@ -552,7 +552,7 @@
                                 (copper_data[i_cell][c_copper_C] * vof_copper * cell_volume[i_cell] * copper_density + dm_react_copper_gas) /
 
                                 (vof_copper * cell_volume[i_cell] * copper_density);
-                            }
+                        }
 
                         if(vof_gas > 0.0){
 

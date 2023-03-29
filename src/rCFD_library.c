@@ -1037,6 +1037,27 @@ double rcfd_get_timestep(void *handle, int i_layer)
     return 0.0;
 }
 
+// dealing with multiple cell layers
+/**
+ * @brief get timestep width for the specified layer
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param from      layer to map from
+ * @param to        layer to map to
+ */
+void rcfd_map_cell_layer(void *handle, int from, int to)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        layer_map_from_to(rcfd, from, to);
+    }
+#endif // RP_NODE
+}
+
+
 // access methods
 // direct access to MPI_Cell_type arrays
 /**
@@ -1456,6 +1477,119 @@ void rcfd_modify_balance_mass_source_each(void *handle, int i_phase, double *dms
 }
 
 
+void rcfd_set_balance_mass_integral(void *handle, int i_phase, int i_data, double mi)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            return;
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+            return;
+
+        rcfd->Balance[i_phase][i_data].mass_integral = mi;
+    }
+#endif // RP_NODE
+}
+
+void rcfd_set_balance_mass_integral_target(void *handle, int i_phase, int i_data, double mit)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            return;
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+            return;
+
+        rcfd->Balance[i_phase][i_data].mass_integral_target = mit;
+    }
+#endif // RP_NODE
+}
+
+void rcfd_set_balance_mass_integral_global(void *handle, int i_phase, int i_data, double mig)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            return;
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+            return;
+
+        rcfd->Balance[i_phase][i_data].mass_integral_global = mig;
+    }
+#endif // RP_NODE
+}
+
+void rcfd_set_balance_mass_integral_target_global(void *handle, int i_phase, int i_data, double mitg)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            return;
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+            return;
+
+        rcfd->Balance[i_phase][i_data].mass_integral_target_global = mitg;
+    }
+#endif // RP_NODE
+}
+
+
+double rcfd_get_balance_mass_integral(void *handle, int i_phase, int i_data)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            return 0.0;
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+            return 0.0;
+
+        return rcfd->Balance[i_phase][i_data].mass_integral;
+    }
+#endif // RP_NODE
+
+    return 0.0;
+}
+
+double rcfd_get_balance_mass_integral_target(void *handle, int i_phase, int i_data)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            return 0.0;
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+            return 0.0;
+
+        return rcfd->Balance[i_phase][i_data].mass_integral_target;
+    }
+#endif // RP_NODE
+
+    return 0.0;
+}
+
 double rcfd_get_balance_mass_integral_global(void *handle, int i_phase, int i_data)
 {
 #if RP_NODE
@@ -1470,6 +1604,26 @@ double rcfd_get_balance_mass_integral_global(void *handle, int i_phase, int i_da
             return 0.0;
 
         return rcfd->Balance[i_phase][i_data].mass_integral_global;
+    }
+#endif // RP_NODE
+
+    return 0.0;
+}
+
+double rcfd_get_balance_mass_integral_target_global(void *handle, int i_phase, int i_data)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            return 0.0;
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+            return 0.0;
+
+        return rcfd->Balance[i_phase][i_data].mass_integral_target_global;
     }
 #endif // RP_NODE
 

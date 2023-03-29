@@ -68,6 +68,7 @@ int     rcfd_get_current_layer  (void *handle);
 int     rcfd_get_run_counter    (void *handle);
 double  rcfd_get_time           (void *handle);
 double  rcfd_get_timestep       (void *handle, int i_layer);
+void    rcfd_map_layer          (void *handle, int from, int to);
 
 // access methods
 // direct access to Cell_type arrays
@@ -101,7 +102,15 @@ void rcfd_modify_balance_mass_source_one (void *handle, int i_phase, int i_data,
 void rcfd_modify_balance_mass_source_all (void *handle, int i_phase, double dms);
 void rcfd_modify_balance_mass_source_each(void *handle, int i_phase, double *dms);
 
+void rcfd_set_balance_mass_integral(void *handle, int i_phase, int i_data, double mi);
+void rcfd_set_balance_mass_integral_target(void *handle, int i_phase, int i_data, double mit);
+void rcfd_set_balance_mass_integral_global(void *handle, int i_phase, int i_data, double mig);
+void rcfd_set_balance_mass_integral_target_global(void *handle, int i_phase, int i_data, double mitg);
+
+double rcfd_get_balance_mass_integral(void *handle, int i_phase, int i_data);
+double rcfd_get_balance_mass_integral_target(void *handle, int i_phase, int i_data);
 double rcfd_get_balance_mass_integral_global(void *handle, int i_phase, int i_data);
+double rcfd_get_balance_mass_integral_target_global(void *handle, int i_phase, int i_data);
 
 #ifdef __cplusplus
 }

@@ -1,8 +1,8 @@
-;; (C)  2021-22 
+;; (C)  2021-22
 ;;  Stefan Pirker
 ;;  Particulate Flow Modelling
 ;;  Johannes Kepler University, Linz, Austria
-;;  www.particulate-flow.at 
+;;  www.particulate-flow.at
 
 
 (define rCFD_src_dir  "../../src")
@@ -25,29 +25,29 @@
 (define number_of_rCFD_prep_episodes 110)   ;; just more than number_of_frames (100)
 (define ANSYS_Fluent_prep_timestep 0.019)   ;; just smaller than rCFD time-step (0.02)
 
-(define i 0) 
+(define i 0)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_P1)       ;; prep.1   load all you need in tutorial's main folder
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_case_dir ANSYS_Fluent_case_file))    
-    (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_case_dir ANSYS_Fluent_case_file))    
-    
+    (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_case_dir ANSYS_Fluent_case_file))
+    (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_case_dir ANSYS_Fluent_case_file))
+
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
 
     (ti-menu-load-string "!rm -r libudf_rcfd_prep")
-    
-)   
+
+)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_P2)       ;; prep.2   compile everything needed for monitoring
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string "/define/user-defined/compiled-functions compile 
-        libudf_rcfd_prep 
+    (ti-menu-load-string "/define/user-defined/compiled-functions compile
+        libudf_rcfd_prep
         yes
         rCFD_library.c
         rCFD_C2C_prep.c
@@ -80,11 +80,11 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string (format #f "/file/read-case-data ./~a.cas.h5 OK" ANSYS_Fluent_case_file))
-    
+
     (ti-menu-load-string "/define/user-defined/user-defined-memory 50 q" )
-    
+
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rcfd_prep\"")
-    
+
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_init_all::libudf_rcfd_prep\"")
 )
 
@@ -92,22 +92,22 @@
 (define (rCFD_P4)       ;; prep.4:  run fluent simulations for analyzing time-scales
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
+    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
         \"init_bubble_UDMI::libudf_cfd\"
         \"adjust_reaction_rates::libudf_cfd\"
-        \"adjust_mass_three_phase::libudf_cfd\" 
-        \"rCFD_analyse_CFD::libudf_rcfd_prep\" 
+        \"adjust_mass_three_phase::libudf_cfd\"
+        \"rCFD_analyse_CFD::libudf_rcfd_prep\"
         \"\""
     )
 
-    (ti-menu-load-string (format #f "/solve/set/time-step ~d" ANSYS_Fluent_simulation_timestep)) 
+    (ti-menu-load-string (format #f "/solve/set/time-step ~d" ANSYS_Fluent_simulation_timestep))
     (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" number_of_Timesteps_for_rCFD_analyse_CFD))
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_P5)       ;; prep.5:  write intermediate fluent case
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-    
+
     (ti-menu-load-string (format #f "/file/write-case-data ./data/tmp/~a_After_Analyzing.cas.h5 OK" ANSYS_Fluent_case_file))
 )
 
@@ -125,57 +125,57 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     ;; Note: injection name "rcfd_tracer" must not be already defined
-    
+
     (ti-menu-load-string "/define/models/dpm/unsteady-tracking yes yes")
 
-    (ti-menu-load-string "/define/models/dpm/injections/create-injection 
-        rcfd_tracer 
-        no yes file no 
+    (ti-menu-load-string "/define/models/dpm/injections/create-injection
+        rcfd_tracer
+        no yes file no
         \"./data/tmp/tracer_start_pos.inj\"
         no no yes
-        \"rcfd_init_tracers::libudf_rcfd_prep\" 
-        no no 
+        \"rcfd_init_tracers::libudf_rcfd_prep\"
+        no no
         0 9999"
     )
-    
-    (ti-menu-load-string "/define/materials/change-create 
-        tracer 
-        tracer 
-        yes 
-        constant 1. 
+
+    (ti-menu-load-string "/define/materials/change-create
+        tracer
+        tracer
+        yes
+        constant 1.
         no"
     )
-    
+
     (ti-menu-load-string "/define/models/dpm/injections/set-injection-properties
         rcfd_tracer rcfd_tracer
         no no no \"./data/tmp/tracer_start_pos.inj\"
-        yes no 1 0.15  
+        yes no 1 0.15
         no no no no 0 100000"
     )
 
     (ti-menu-load-string "/define/injection/injection-properties/set/pick-injections-to-set no rcfd_tracer")
     (ti-menu-load-string "/define/injection/injection-properties/set/physical-models/drag-parameters rcfd_no_standard_drag::libudf_rcfd_prep")
-    
+
     (ti-menu-load-string "/define/models/dpm/user-defined
-        \"rCFD_guide_Tracers::libudf_rcfd_prep\" 
-        \"none\" 
-        \"none\" 
-        \"rCFD_update_Tracers::libudf_rcfd_prep\"            
-        \"none\" 
+        \"rCFD_guide_Tracers::libudf_rcfd_prep\"
+        \"none\"
+        \"none\"
+        \"rCFD_update_Tracers::libudf_rcfd_prep\"
+        \"none\"
         15"
-    )   
-    
+    )
+
     ;; At the moment, we do not consider other case-specific (non rCFD) execute-at-end udf's
-    
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
-        \"rCFD_write_fields::libudf_rcfd_prep\" 
+
+    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
+        \"rCFD_write_fields::libudf_rcfd_prep\"
         \"rCFD_write_C2Cs::libudf_rcfd_prep\"
         \"\""
     )
 
     (ti-menu-load-string (format #f "/file/write-case-data ./data/tmp/~a_Before_Monitoring.cas.h5 OK" ANSYS_Fluent_case_file))
 )
-    
+
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_P8)       ;; prep.8:  run fluent simulations for monitoring C2C paths and norms,
@@ -186,22 +186,22 @@
     (ti-menu-load-string "/file/interpolate/read-data data.ip")
 
     (do  ((i  1 (+ i  1)))
-        ((= i  number_of_rCFD_prep_episodes))              
+        ((= i  number_of_rCFD_prep_episodes))
 
         ;; here, no equations are solved
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" ANSYS_Fluent_prep_timestep)) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" ANSYS_Fluent_prep_timestep))
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 1" 1))
-        
+
         (ti-menu-load-string (format #f "!cp ./data/ip/~05d.ip ./data.ip" i ))
-        (ti-menu-load-string "/file/interpolate/read-data yes data.ip") 
+        (ti-menu-load-string "/file/interpolate/read-data yes data.ip")
     )
-    
+
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_P9)       ;; prep.9:  analyze and write recurrence path,
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-    
+
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_write_Rec::libudf_rcfd_prep\"")
 )
 
@@ -210,7 +210,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_free_all::libudf_rcfd_prep\"")
-    
+
     (ti-menu-load-string "/define/injections/delete-injection rcfd_tracer")
 )
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -219,25 +219,25 @@
 
     (ti-menu-load-string "!rm -r ./*.c")
     (ti-menu-load-string "!rm -r ./*.h")
-    (ti-menu-load-string "!rm -r ./*.h5")   
+    (ti-menu-load-string "!rm -r ./*.h5")
 )
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_prep)     ;; prep.1-11
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-    
+
     (rCFD_P1)
-    (rCFD_P2) 
-    (rCFD_P3)       
+    (rCFD_P2)
+    (rCFD_P3)
     ;;(rCFD_P4)
-    ;;(rCFD_P5) 
-    (rCFD_P6)       
+    ;;(rCFD_P5)
+    (rCFD_P6)
     (rCFD_P7)
-    (rCFD_P8) 
-    (rCFD_P9) 
-    (rCFD_P10)      
-    (rCFD_P11)      
+    (rCFD_P8)
+    (rCFD_P9)
+    (rCFD_P10)
+    (rCFD_P11)
 )
 
 

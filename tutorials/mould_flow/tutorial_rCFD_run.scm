@@ -182,17 +182,17 @@
     (ti-menu-load-string "!mkdir ./post")
 
     (ti-menu-load-string (format #f "!mkdir ~a" rCFD_post_dir))
-    
+
     (ti-menu-load-string (format #f "!mv ./*.jpg ~a" rCFD_post_dir))
 
     (ti-menu-load-string (format #f "!mv ./rCFD_run.trn ~a" rCFD_post_dir))
 
     (ti-menu-load-string (format #f "!mv ./*After_Run.* ~a" rCFD_post_dir))
-    
+
     (ti-menu-load-string (format #f "!mv ./*.out ~a" rCFD_post_dir))
-    
+
     (ti-menu-load-string (format #f "!mv ./post/*.out ~a" rCFD_post_dir))
-    
+
     (ti-menu-load-string "!rm  ./*.c")
     (ti-menu-load-string "!rm  ./*.h")
     (ti-menu-load-string "!rm  ./*.h5")

@@ -17,7 +17,7 @@
 
 (define simulation_timestep_width   0.001)
 
-(define monitoring_timesteps        1545)       ;; 15 TSt/frame * 100 frames + 3 * 15 
+(define monitoring_timesteps        1545)       ;; 15 TSt/frame * 100 frames + 3 * 15
 
 (define i 0)
 
@@ -182,11 +182,11 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!mkdir ./post")
-    
+
     (ti-menu-load-string (format #f "!mv ./*_Monitoring.* ~a" CFD_data_dir))
 
     (ti-menu-load-string "!rm  ./fluent*")
-    
+
     (ti-menu-load-string (format #f "!mv ./*.trn ~a" CFD_data_dir))
 
     (ti-menu-load-string "!rm  ./*.c")

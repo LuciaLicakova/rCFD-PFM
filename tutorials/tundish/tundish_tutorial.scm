@@ -54,6 +54,7 @@
         rCFD_library.c
         rCFD_C2C_prep.c
         \"\"
+        rCFD.h
         rCFD_balance.h
         rCFD_defaults.h
         rCFD_dict.h
@@ -268,6 +269,7 @@
         rCFD_library.c
         rCFD_C2C_run.c
         \"\"
+        rCFD.h
         rCFD_balance.h
         rCFD_defaults.h
         rCFD_dict.h

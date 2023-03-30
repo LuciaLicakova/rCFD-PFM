@@ -423,7 +423,7 @@
 
     void fluent_init_cell_hosts(void *handle, const short i_layer)
     {
-        if(i_layer > 0){    // only implemented for base layer
+        if(i_layer == 0){    // only implemented for base layer
 
 #if 1   // local vars
 

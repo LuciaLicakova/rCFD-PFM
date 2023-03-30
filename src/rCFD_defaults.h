@@ -88,7 +88,7 @@
 
         Solver_Dict.balance_correction_update = 1;
         Solver_Dict.control_conc_sum_on = 1;
-
+        
     }
 
     void default_File_Dict(void)
@@ -162,6 +162,8 @@
             Phase_Dict[i_phase].hindered_drift_on = 0;
 
             Phase_Dict[i_phase].local_drift_on = 0;
+
+            Phase_Dict[i_phase].drift_control_conc_sum_on = 1;
 
             Phase_Dict[i_phase].d32_diam = 1.0;
 

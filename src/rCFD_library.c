@@ -1046,7 +1046,7 @@ double rcfd_get_timestep(void *handle, int i_layer)
  * @param from      layer to map from
  * @param to        layer to map to
  */
-void rcfd_map_cell_layer(void *handle, int from, int to)
+void rcfd_map_layer(void *handle, int from, int to)
 {
 #if RP_NODE
     if(handle){

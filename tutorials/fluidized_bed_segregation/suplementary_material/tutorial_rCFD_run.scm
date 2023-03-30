@@ -173,8 +173,6 @@
 (define (rCFD_run_replay)       ;; run single replay case
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (set! rCFD_data_case_dir "I110_114")
-
     (set! rCFD_data_case "BD")  ;; take data from bi-disperse simulation (full dataset, 496 frames)
 
     (set! rCFD_ref_case "BD")
@@ -199,13 +197,11 @@
 (define (rCFD_run_jump)         ;; run single jump case
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (set! rCFD_data_case_dir "I110_114")
-
-    (set! rCFD_data_case "BD_J")    ;; take data from bi-disperse simulation (cropped dataset, 150 frames)
+    (set! rCFD_data_case "MS")      ;; take data from bi-disperse simulation (cropped dataset, 150 frames, MS or BD_J)
 
     (set! rCFD_ref_case "BD")
 
-    (set! rCFD_post_case "BD_J")
+    (set! rCFD_post_case "MS")      ;; MS or PD_J
 
     (rCFD_R1)
     (rCFD_R2)
@@ -225,8 +221,6 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_run_jump_psd2)    ;; run single jump case for poly-disperse (narrow part.-size-distr.)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (set! rCFD_data_case_dir "I110_114")
 
     (set! rCFD_data_case "BD_J")    ;; take data from bi-disperse simulation (cropped dataset, 150 frames)
 
@@ -253,8 +247,6 @@
 (define (rCFD_run_jump_psd4)    ;; run single jump case for poly-disperse (wide part.-size-distr.)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (set! rCFD_data_case_dir "I110_114")
-
     (set! rCFD_data_case "BD_J")    ;; take data from bi-disperse simulation (cropped dataset, 150 frames)
 
     (set! rCFD_ref_case "PD4")
@@ -277,9 +269,107 @@
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(define (rCFD_run_jump_psd2_long)    ;; run single jump case for poly-disperse (narrow part.-size-distr.)
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (set! rCFD_data_case "BD_J")    ;; take data from bi-disperse simulation (cropped dataset, 150 frames)
+
+    (set! rCFD_post_case "PD2_L")
+
+    (set! number_of_rCFD_episodes 2000)
+    
+    (rCFD_R1)
+    ;;(rCFD_R2)
+    
+    ;; rCFD database (no ref data)
+    
+    (ti-menu-load-string "!rm ./data/c2c/*")
+
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/c2c/* ./data/c2c" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case)) 
+
+    (ti-menu-load-string "!rm ./data/vof/*")
+    
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/vof/* ./data/vof" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case))
+
+    (ti-menu-load-string "!rm ./data/rec/*")
+    
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/rec/* ./data/rec" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case))
+    
+    
+    (ti-menu-load-string "!mv rCFD_user_jump_penta2_run.h rCFD_user.h")
+    
+    (rCFD_R3)
+    (rCFD_R4)
+    (rCFD_R5)
+    ;;(rCFD_R6)
+    
+    (do  ((i_run  0 (+ i_run  1)))
+        ((= i_run  number_of_rCFD_episodes))              
+
+        ;; no ref. data
+         
+        (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_run::libudf_rcfd_run\"")    
+    )
+    
+    (rCFD_R7)   
+    (rCFD_R8)   
+    (rCFD_R9)
+)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(define (rCFD_run_jump_psd4_long)    ;; run single jump case for poly-disperse (narrow part.-size-distr.)
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (set! rCFD_data_case "BD_J")    ;; take data from bi-disperse simulation (cropped dataset, 150 frames)
+
+    (set! rCFD_post_case "PD4_L")
+
+    (set! number_of_rCFD_episodes 2000)
+    
+    (rCFD_R1)
+    ;;(rCFD_R2)
+    
+    ;; rCFD database (no ref data)
+    
+    (ti-menu-load-string "!rm ./data/c2c/*")
+
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/c2c/* ./data/c2c" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case)) 
+
+    (ti-menu-load-string "!rm ./data/vof/*")
+    
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/vof/* ./data/vof" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case))
+
+    (ti-menu-load-string "!rm ./data/rec/*")
+    
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/rec/* ./data/rec" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case))
+    
+    
+    (ti-menu-load-string "!mv rCFD_user_jump_penta4_run.h rCFD_user.h")
+    
+    (rCFD_R3)
+    (rCFD_R4)
+    (rCFD_R5)
+    ;;(rCFD_R6)
+    
+    (do  ((i_run  0 (+ i_run  1)))
+        ((= i_run  number_of_rCFD_episodes))              
+
+        ;; no ref. data
+         
+        (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_run::libudf_rcfd_run\"")    
+    )
+    
+    (rCFD_R7)   
+    (rCFD_R8)   
+    (rCFD_R9)
+)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_run_all)          ;; run single case (bi-disp. replay, bi-disp. jump, psd2 jump, psd4 jump)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+    (set! rCFD_data_case_dir "I110_114")
+    
     (rCFD_run_replay)
     
     (rCFD_run_jump)
@@ -287,4 +377,9 @@
     (rCFD_run_jump_psd2)
     
     (rCFD_run_jump_psd4) 
+    
+    (rCFD_run_jump_psd2_long)
+    
+    (rCFD_run_jump_psd4_long)
 )
+

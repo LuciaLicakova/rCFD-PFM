@@ -35,7 +35,7 @@ plot(data(:,1), data(:,3),'r--','LineWidth',LW);
 plot(data(:,1), data(:,4),'k-','LineWidth',LW);
 plot(data(:,1), data(:,5),'k--','LineWidth',LW);
 
-data = importdata('./I110_114MS/profiles.out',' ',NHEADERLINES);
+%data = importdata('./I110_114MS/profiles.out',' ',NHEADERLINES);
 
 %plot(data(:,1), data(:,2),'m-','LineWidth',LW);
 %plot(data(:,1), data(:,3),'m--','LineWidth',LW);
@@ -118,34 +118,4 @@ ylabel('Fractional concentration (.)','FontSize',FS);
 %title('rCFD results (replay mode)','FontSize',FS);
 %legend('bulk','d = 4 mm','d = 2 mm','Location','northeast','FontSize',FS);
 %axis([0 0.3 0.0 0.6]);
-
-%% gas velocity 150
-
-data = importdata('./I150_114BD/profiles.out',' ',NHEADERLINES);
-        
-[N_lines, N_columns] = size(data)
-
-figure(4);
-
-plot(data(:,1), data(:,2),'r-','LineWidth',LW);
-
-hold on;
-grid on;
-
-plot(data(:,1), data(:,3),'r--','LineWidth',LW);
-
-plot(data(:,1), data(:,4),'k-','LineWidth',LW);
-plot(data(:,1), data(:,5),'k--','LineWidth',LW);
-
-data = importdata('./I150_114MS/profiles.out',' ',NHEADERLINES);
-
-plot(data(:,1), data(:,2),'m-','LineWidth',LW);
-plot(data(:,1), data(:,3),'m--','LineWidth',LW);
-
-xlabel('Vertical coordinate (m)','FontSize',FS);
-ylabel('Fractional concentration (.)','FontSize',FS);
-%title('rCFD results (replay mode)','FontSize',FS);
-%legend('bulk','d = 4 mm','d = 2 mm','Location','northeast','FontSize',FS);
-%axis([0 0.3 0.0 0.6]);
-
 

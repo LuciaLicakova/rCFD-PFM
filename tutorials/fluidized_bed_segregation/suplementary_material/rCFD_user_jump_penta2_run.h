@@ -24,7 +24,7 @@
 
     #define     _diam_23    (2.0 * 0.001142)
     
-    #define     _k_diam     5.0
+    #define     _k_diam     0.5
     
     #define     _number_of_particle_fractions   5
     
@@ -188,6 +188,10 @@
                 Phase_Dict[i_phase].vof_max = 0.65;
 
                 Phase_Dict[i_phase].hindered_drift_on = 1;
+                
+                Phase_Dict[i_phase].drift_control_conc_sum_on = 1;
+
+                Phase_Dict[i_phase].local_drift_on = 1;
             }
         }
 #endif

@@ -32,7 +32,7 @@
     
     #define     _diam_23    (2.0 * 0.001142)
     
-    #define     _k_diam     5.0
+    #define     _k_diam     0.5
     
     #define     _m_diam_1   0.25
     #define     _m_diam_2   0.75
@@ -94,6 +94,11 @@
 
 #if 1
 
+    void user_set_File_Dict(void)
+    {
+        File_Dict.Jump_filename = "./data/rec/jump";
+    }
+
     void user_set_Solver_Dict(void)
     {
         Solver_Dict.verbose =                              high_verbose;
@@ -152,6 +157,10 @@
                 Phase_Dict[i_phase].vof_max = 0.65;
 
                 Phase_Dict[i_phase].hindered_drift_on = 1;
+                
+                Phase_Dict[i_phase].drift_control_conc_sum_on = 1;
+
+                Phase_Dict[i_phase].local_drift_on = 1;
             }
         }
 #endif
@@ -680,6 +689,7 @@
 
     void user_register_functions()
     {
+        REGISTER_RCFD_UDF( user_set_File_Dict );
         REGISTER_RCFD_UDF( user_set_Solver_Dict );
         REGISTER_RCFD_UDF( user_set_Phase_Dict );
         REGISTER_RCFD_UDF( user_set_Rec_Dict );

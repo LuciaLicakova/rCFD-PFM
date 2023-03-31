@@ -450,7 +450,7 @@
         }
 
         Solver.total_number_of_C2Cs_read = PRF_GISUM1(total_number_of_C2Cs_read);
-        
+
         post_read_shift();
 #endif
     }

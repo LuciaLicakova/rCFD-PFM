@@ -195,6 +195,10 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
 
             rcfd->Phase_Dict[i_phase].local_drift_on = value;
         }
+        else if(strcmp(property, "drift_control_conc_sum_on") == 0){
+
+            rcfd->Phase_Dict[i_phase].drift_control_conc_sum_on = value;
+        }
         else if(strcmp(property, "number_of_user_vars") == 0){
 
             rcfd->Phase_Dict[i_phase].number_of_user_vars = value;

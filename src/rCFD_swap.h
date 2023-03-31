@@ -377,11 +377,13 @@
 
         int     i_layer, i_data, i_face, i_drift, i_cell, i_dim, i_frame;
 
-        int     c0, c1, c, i_frame_c0, i_frame_c1;
+        int     c0, c1, c, i_frame_c0, i_frame_c1, current_data_index;
 
         double  d32_fraction, d32_bulk, d32_local_nom, d32_local_denom, d32_local, local_conc;
 
         double  local_mass_c0, local_mass_c1, local_mass, drift_volume, hindering_factor;
+
+        double  current_conc, sum_of_other_concs, conc_error;
 
         double  local_drift_exchange, available_c1_mass;
 
@@ -409,7 +411,7 @@
                     // local d23
                     loop_data{
 
-                        if((rcfd->Data_Dict[i_phase][i_data].type == concentration_data) && (rcfd->Data_Dict[i_phase][i_data].drifting_data)){
+                        if(rcfd->Data_Dict[i_phase][i_data].type == concentration_data){
 
                             local_conc = (_C.data[_c0_data] + _C.data[_c1_data]) / 2.0;
 
@@ -618,9 +620,46 @@
 
                                 local_mass = _C.volume[i_cell] * _C.vof[_i_vof] * rcfd->Phase_Dict[i_phase].density;
 
-                                if(local_mass > 1.0e-10){
+                                if(_C.vof[_i_vof] > rcfd->Solver_Dict->vof_cutoff_limit){
 
                                     _C.data[_i_data] = ((_C.data[_i_data] * local_mass) + _C.drift_exchange[i_cell]) / local_mass;
+
+                                    // adjust other conc's such that they still sum up to one
+                                    if(rcfd->Phase_Dict[i_phase].drift_control_conc_sum_on)
+                                    {
+                                        current_data_index = i_data;
+
+                                        current_conc = _C.data[_i_data];
+
+                                        sum_of_other_concs = 0.0;
+
+                                        loop_data{
+
+                                            if(i_data != current_data_index){
+
+                                                sum_of_other_concs += _C.data[_i_data];
+                                            }
+                                        }
+
+                                        if(sum_of_other_concs > 1.0e-6){
+
+                                            conc_error = 1.0 - (sum_of_other_concs + current_conc);
+
+                                            loop_data{
+
+                                                if(i_data != current_data_index){
+
+                                                    _C.data[_i_data] += _C.data[_i_data] / sum_of_other_concs * conc_error;
+
+                                                    if(_C.data[_i_data] < 0.0) _C.data[_i_data] = 0.0;
+
+                                                    if(_C.data[_i_data] > 1.0) _C.data[_i_data] = 1.0;
+                                                }
+                                            }
+                                        }
+
+                                        i_data = current_data_index;
+                                    }
                                 }
                             }
 

@@ -164,6 +164,8 @@
 
             rcfd->Phase_Dict[i_phase].local_drift_on = 0;
 
+            rcfd->Phase_Dict[i_phase].drift_control_conc_sum_on = 1;
+
             rcfd->Phase_Dict[i_phase].d32_diam = 1.0;
 
             rcfd->Phase_Dict[i_phase].number_of_user_vars = 0;

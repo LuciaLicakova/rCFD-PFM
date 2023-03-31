@@ -133,6 +133,8 @@
 
         short       local_drift_on;
 
+        short       drift_control_conc_sum_on;
+
         double      d32_diam;
 
         int         number_of_user_vars;

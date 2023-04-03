@@ -420,22 +420,29 @@
                             d32_local_denom += local_conc * rcfd->Data_Dict[i_phase][i_data].d2_diam;
 
                         }
+                    }
 
-                        if(d32_local_denom > 0.0){
+                    if(d32_local_denom > 0.0){
 
-                            d32_local = d32_local_nom / d32_local_denom;
-                        }
-                        else{
+                        d32_local = d32_local_nom / d32_local_denom;
+                    }
+                    else{
 
-                            d32_local = rcfd->Data_Dict[i_phase][i_data].d1_diam; // no drift
-                        }
+                        d32_local = rcfd->Data_Dict[i_phase][i_data].d1_diam; // no drift
                     }
 
                     loop_data{
 
                         d32_fraction = rcfd->Data_Dict[i_phase][i_data].d1_diam;
 
-                        _F.local_drift_adaption[i_face][i_data] = (d32_fraction - d32_local) / (d32_fraction - d32_bulk);
+                        if(d32_fraction != d32_bulk){
+
+                            _F.local_drift_adaption[i_face][i_data] = (d32_fraction - d32_local) / (d32_fraction - d32_bulk);
+                        }
+                        else{
+
+                            _F.local_drift_adaption[i_face][i_data] = 1.0;
+                        }
                     }
                 }
             }

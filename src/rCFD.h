@@ -30,16 +30,16 @@
 #define node_last           (compute_node_count - 1)
 
 #define PRF_CSEND_INT(to, buffer, nelem, tag) \
-    MPI_Send(buffer, nelem, MPI_INT, to, tag, MPI_COMM_WORLD)
+    MPI_Send(buffer, nelem, MPI_INT, to, tag, rcfd->Parallel->world)
 
 #define PRF_CRECV_INT(from, buffer, nelem, tag) \
-    MPI_Recv(buffer, nelem, MPI_INT, from, tag, MPI_COMM_WORLD, NULL)
+    MPI_Recv(buffer, nelem, MPI_INT, from, tag, rcfd->Parallel->world, NULL)
 
 #define PRF_CSEND_REAL(to, buffer, nelem, tag) \
-    MPI_Send(buffer, nelem, MPI_DOUBLE, to, tag, MPI_COMM_WORLD)
+    MPI_Send(buffer, nelem, MPI_DOUBLE, to, tag, rcfd->Parallel->world)
 
 #define PRF_CRECV_REAL(from, buffer, nelem, tag) \
-    MPI_Recv(buffer, nelem, MPI_DOUBLE, from, tag, MPI_COMM_WORLD, NULL)
+    MPI_Recv(buffer, nelem, MPI_DOUBLE, from, tag, rcfd->Parallel->world, NULL)
 
 int prf_gisum1(int a);
 int prf_gihigh1(int a);
@@ -56,9 +56,14 @@ double prf_grlow1(double a);
 #define PRF_GRLOW1(a)  prf_grlow1(a)  // prep
 
 #define host_to_node_int_1(a) \
-    MPI_Bcast(&a, 1, MPI_INT, node_zero, MPI_COMM_WORLD)
+    MPI_Bcast(&a, 1, MPI_INT, node_zero, rcfd->Parallel->world)
 
 #else // RCFD_SERIAL
+
+#define MPI_Comm int
+#define MPI_COMM_WORLD      0
+#define MPI_Comm_rank(world, rankptr)   if(rankptr) *(rankptr) = myid
+#define MPI_Comm_size(world, sizeptr)   if(sizeptr) *(sizeptr) = compute_node_count
 
 #define myid                (0)
 #define node_zero           (0)

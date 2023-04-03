@@ -276,6 +276,7 @@ void init_all_for_prep(rCFD_type *rcfd)
     /* 11. Norms */
     {
 #if RP_NODE
+#ifndef RCFD_STANDALONE
         Domain  *d=Get_Domain(1);
         Thread  *t;
         cell_t  i_cell;
@@ -290,6 +291,11 @@ void init_all_for_prep(rCFD_type *rcfd)
             }
 
         }end_c_loop_int(i_cell,t)}}
+#else
+        int i_layer = 0;
+
+        int number_of_norms = _Cell_Dict.number_of_int_cells/rcfd->Norm_Dict->coarse_graining;
+#endif
 
         rcfd->Norms->number_of_norms = number_of_norms;
 

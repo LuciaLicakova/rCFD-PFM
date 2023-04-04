@@ -1,9 +1,12 @@
-/* (C)  2021-23
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
+/******************************************************************************
+ * @file        rCFD_library.c
+ * @copyright   (C) 2021-23
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ * @authors     Daniel Queteschiner
+ *****************************************************************************/
 
 #include "rCFD.h"
 
@@ -31,7 +34,7 @@
 
 
 /**
- * @brief create an instance of rCFD and return a pointer to it
+ * @brief create an instance of rCFD and return a pointer to it;
  *        pass in command-line args and MPI communicator to run on
  *
  * @param argc  number of command-line arguments
@@ -51,8 +54,8 @@ void rcfd_open(int argc, char **argv, MPI_Comm comm, void **ptr)
 }
 
 /**
- * @brief create an instance of rCFD and return pointer to it
- *        caller doesn't know MPI communicator, so use MPI_COMM_WORLD
+ * @brief create an instance of rCFD and return pointer to it;
+ *        caller doesn't know MPI communicator, so use MPI_COMM_WORLD;
  *        intialize MPI if needed
  *
  * @param argc  number of command-line arguments
@@ -718,7 +721,7 @@ int rcfd_get_phase_count(void *handle)
 
 // from Cell_Dict_type
 /**
- * @brief get number of cells in specified layer
+ * @brief get number of (process-local) cells in specified layer
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
@@ -740,7 +743,7 @@ int rcfd_get_cell_count(void *handle, int i_layer)
 }
 
 /**
- * @brief get number of interal cells in specified layer
+ * @brief get number of (process-local) interal cells in specified layer
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
@@ -785,7 +788,7 @@ int rcfd_get_cell_user_data_count(void *handle, int i_layer)
 
 // from Face_Dict_type
 /**
- * @brief get number of faces in specified layer
+ * @brief get number of (process-local) faces in specified layer
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
@@ -807,7 +810,7 @@ int rcfd_get_face_count(void *handle, int i_layer)
 }
 
 /**
- * @brief get number of internal faces in specified layer
+ * @brief get number of (process-local) internal faces in specified layer
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
@@ -1062,7 +1065,7 @@ void rcfd_map_layer(void *handle, int from, int to)
 // access methods
 // direct access to MPI_Cell_type arrays
 /**
- * @brief get cell host array
+ * @brief get (process-local) cell host array
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
@@ -1087,7 +1090,7 @@ int* rcfd_get_cell_host(void *handle, int i_layer)
 
 // direct access to Cell_type arrays
 /**
- * @brief get cell center array
+ * @brief get (process-local) cell center array
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
@@ -1111,7 +1114,7 @@ double** rcfd_get_cell_center(void *handle, int i_layer)
 }
 
 /**
- * @brief get cell volume array
+ * @brief get (process-local) cell volume array
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
@@ -1135,7 +1138,7 @@ double* rcfd_get_cell_volume(void *handle, int i_layer)
 }
 
 /**
- * @brief get cell island id array
+ * @brief get (process-local) cell island id array
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
@@ -1159,7 +1162,7 @@ short* rcfd_get_cell_island_id(void *handle, int i_layer)
 }
 
 /**
- * @brief get cell data array
+ * @brief get (process-local) cell data array
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
@@ -1187,7 +1190,7 @@ double** rcfd_get_cell_data(void *handle, int i_layer, int i_phase)
 }
 
 /**
- * @brief get cell vof array
+ * @brief get (process-local) cell vof array
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
@@ -1214,7 +1217,7 @@ double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
 }
 
 /**
- * @brief get cell user data
+ * @brief get (process-local) cell user data
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
@@ -1237,6 +1240,14 @@ double** rcfd_get_cell_user_data(void *handle, int i_layer)
     return NULL;
 }
 
+/**
+ * @brief get (process-local) cell crossing time array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_phase   specifies the desired phase
+ * @return pointer to cell crossing times or NULL if handle, i_layer or i_phase is invalid
+ */
 double* rcfd_get_cell_crossing_time(void *handle, int i_layer, int i_phase)
 {
 #if RP_NODE
@@ -1257,6 +1268,14 @@ double* rcfd_get_cell_crossing_time(void *handle, int i_layer, int i_phase)
     return NULL;
 }
 
+/**
+ * @brief get (process-local) cell average velocity array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_phase   specifies the desired phase
+ * @return pointer to cell average velocities or NULL if handle, i_layer or i_phase is invalid
+ */
 double* rcfd_get_cell_ave_velocity(void *handle, int i_layer, int i_phase)
 {
 #if RP_NODE
@@ -1278,6 +1297,13 @@ double* rcfd_get_cell_ave_velocity(void *handle, int i_layer, int i_phase)
 }
 
 // direct access to Face_type arrays
+/**
+ * @brief get (process-local) face c0 array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return pointer to face c0 or NULL if handle or i_layer is invalid
+ */
 int* rcfd_get_face_c0(void *handle, int i_layer)
 {
 #if RP_NODE
@@ -1295,6 +1321,13 @@ int* rcfd_get_face_c0(void *handle, int i_layer)
     return NULL;
 }
 
+/**
+ * @brief get (process-local) face c1 array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return pointer to face c1 or NULL if handle or i_layer is invalid
+ */
 int* rcfd_get_face_c1(void *handle, int i_layer)
 {
 #if RP_NODE
@@ -1312,6 +1345,13 @@ int* rcfd_get_face_c1(void *handle, int i_layer)
     return NULL;
 }
 
+/**
+ * @brief get (process-local) face area-vector array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return pointer to face area-vectors or NULL if handle or i_layer is invalid
+ */
 double** rcfd_get_face_area(void *handle, int i_layer)
 {
 #if RP_NODE
@@ -1330,6 +1370,12 @@ double** rcfd_get_face_area(void *handle, int i_layer)
 }
 
 // direct access to Rec_type arrays
+/**
+ * @brief get (process-local) global frame array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return pointer to global frames or NULL if handle is invalid
+ */
 int* rcfd_get_rec_global_frame(void *handle)
 {
     if(handle){
@@ -1342,6 +1388,14 @@ int* rcfd_get_rec_global_frame(void *handle)
     return NULL;
 }
 
+/**
+ * @brief get jump state
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 no jump
+ * @retval 1 jumped
+ */
 int rcfd_get_rec_jumped_at_last_frame(void *handle)
 {
     if(handle){
@@ -1354,6 +1408,12 @@ int rcfd_get_rec_jumped_at_last_frame(void *handle)
     return -1;
 }
 
+/**
+ * @brief get current sequence length
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return current sequence length or -1 if handle is invalid
+ */
 int rcfd_get_rec_sequence_length(void *handle)
 {
     if(handle){
@@ -1368,6 +1428,14 @@ int rcfd_get_rec_sequence_length(void *handle)
 
 
 // indirect access to Balance_type members
+/**
+ * @brief set the mass source for the given phase and data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param i_data    specifies the desired data
+ * @param ms        mass source value
+ */
 void rcfd_set_balance_mass_source_one(void *handle, int i_phase, int i_data, double ms)
 {
 #if RP_NODE
@@ -1386,6 +1454,13 @@ void rcfd_set_balance_mass_source_one(void *handle, int i_phase, int i_data, dou
 #endif // RP_NODE
 }
 
+/**
+ * @brief set the mass source for all data of the given phase
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param ms        mass source value
+ */
 void rcfd_set_balance_mass_source_all(void *handle, int i_phase, double ms)
 {
 #if RP_NODE
@@ -1404,6 +1479,13 @@ void rcfd_set_balance_mass_source_all(void *handle, int i_phase, double ms)
 #endif // RP_NODE
 }
 
+/**
+ * @brief set the mass source for each data of the given phase
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param ms        mass source values for each data
+ */
 void rcfd_set_balance_mass_source_each(void *handle, int i_phase, double *ms)
 {
 #if RP_NODE
@@ -1423,6 +1505,14 @@ void rcfd_set_balance_mass_source_each(void *handle, int i_phase, double *ms)
 }
 
 
+/**
+ * @brief modify the mass source for the given phase and data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param i_data    specifies the desired data
+ * @param dms       increment value to add to specified mass source
+ */
 void rcfd_modify_balance_mass_source_one(void *handle, int i_phase, int i_data, double dms)
 {
 #if RP_NODE
@@ -1441,6 +1531,13 @@ void rcfd_modify_balance_mass_source_one(void *handle, int i_phase, int i_data, 
 #endif // RP_NODE
 }
 
+/**
+ * @brief modify all mass sources for the given phase
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param dms       increment value to add to all data mass sources
+ */
 void rcfd_modify_balance_mass_source_all(void *handle, int i_phase, double dms)
 {
 #if RP_NODE
@@ -1459,6 +1556,13 @@ void rcfd_modify_balance_mass_source_all(void *handle, int i_phase, double dms)
 #endif // RP_NODE
 }
 
+/**
+ * @brief modify each mass source for the given phase
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param dms       increment values to add to each data mass source
+ */
 void rcfd_modify_balance_mass_source_each(void *handle, int i_phase, double *dms)
 {
 #if RP_NODE
@@ -1478,6 +1582,14 @@ void rcfd_modify_balance_mass_source_each(void *handle, int i_phase, double *dms
 }
 
 
+/**
+ * @brief set the (process-local) mass integral for the given phase and data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param i_data    specifies the desired data
+ * @param mi        (process-local) mass integral value
+ */
 void rcfd_set_balance_mass_integral(void *handle, int i_phase, int i_data, double mi)
 {
 #if RP_NODE
@@ -1496,6 +1608,14 @@ void rcfd_set_balance_mass_integral(void *handle, int i_phase, int i_data, doubl
 #endif // RP_NODE
 }
 
+/**
+ * @brief set the (process-local) mass integral target for the given phase and data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param i_data    specifies the desired data
+ * @param mit       (process-local) mass integral target value
+ */
 void rcfd_set_balance_mass_integral_target(void *handle, int i_phase, int i_data, double mit)
 {
 #if RP_NODE
@@ -1514,6 +1634,14 @@ void rcfd_set_balance_mass_integral_target(void *handle, int i_phase, int i_data
 #endif // RP_NODE
 }
 
+/**
+ * @brief set the global mass integral for the given phase and data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param i_data    specifies the desired data
+ * @param mig       global mass integral value
+ */
 void rcfd_set_balance_mass_integral_global(void *handle, int i_phase, int i_data, double mig)
 {
 #if RP_NODE
@@ -1532,6 +1660,14 @@ void rcfd_set_balance_mass_integral_global(void *handle, int i_phase, int i_data
 #endif // RP_NODE
 }
 
+/**
+ * @brief set the global mass integral target for the given phase and data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param i_data    specifies the desired data
+ * @param mitg      global mass integral target value
+ */
 void rcfd_set_balance_mass_integral_target_global(void *handle, int i_phase, int i_data, double mitg)
 {
 #if RP_NODE
@@ -1551,6 +1687,14 @@ void rcfd_set_balance_mass_integral_target_global(void *handle, int i_phase, int
 }
 
 
+/**
+ * @brief get the (process-local) mass integral for the given phase and data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param i_data    specifies the desired data
+ * @return (process-local) mass integral value or 0 if handle is invalid
+ */
 double rcfd_get_balance_mass_integral(void *handle, int i_phase, int i_data)
 {
 #if RP_NODE
@@ -1571,6 +1715,14 @@ double rcfd_get_balance_mass_integral(void *handle, int i_phase, int i_data)
     return 0.0;
 }
 
+/**
+ * @brief get the (process-local) mass integral target for the given phase and data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param i_data    specifies the desired data
+ * @return (process-local) mass integral target value or 0 if handle is invalid
+ */
 double rcfd_get_balance_mass_integral_target(void *handle, int i_phase, int i_data)
 {
 #if RP_NODE
@@ -1591,6 +1743,14 @@ double rcfd_get_balance_mass_integral_target(void *handle, int i_phase, int i_da
     return 0.0;
 }
 
+/**
+ * @brief get the global mass integral for the given phase and data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param i_data    specifies the desired data
+ * @return global mass integral value or 0 if handle is invalid
+ */
 double rcfd_get_balance_mass_integral_global(void *handle, int i_phase, int i_data)
 {
 #if RP_NODE
@@ -1611,6 +1771,14 @@ double rcfd_get_balance_mass_integral_global(void *handle, int i_phase, int i_da
     return 0.0;
 }
 
+/**
+ * @brief get the global mass integral target for the given phase and data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the desired phase
+ * @param i_data    specifies the desired data
+ * @return global mass integral target value or 0 if handle is invalid
+ */
 double rcfd_get_balance_mass_integral_target_global(void *handle, int i_phase, int i_data)
 {
 #if RP_NODE

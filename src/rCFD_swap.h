@@ -420,7 +420,7 @@
 
                         }
                     }
-                    
+
                     if(d32_local_denom > 0.0){
 
                         d32_local = d32_local_nom / d32_local_denom;
@@ -433,14 +433,14 @@
                     loop_data{
 
                         d32_fraction = Data_Dict[i_phase][i_data].d1_diam;
-                        
+
                         if(d32_fraction != d32_bulk){
 
                             _F.local_drift_adaption[i_face][i_data] = (d32_fraction - d32_local) / (d32_fraction - d32_bulk);
                         }
                         else{
 
-                            _F.local_drift_adaption[i_face][i_data] = 1.0;                          
+                            _F.local_drift_adaption[i_face][i_data] = 1.0;
                         }
                     }
                 }

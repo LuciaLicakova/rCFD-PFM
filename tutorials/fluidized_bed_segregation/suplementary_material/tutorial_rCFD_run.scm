@@ -365,6 +365,155 @@
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(define (rCFD_run_jump_psd2_no_agg)    ;; run single jump case for agglomeration (narrow part.-size-distr.)
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (set! rCFD_data_case_dir "I120_114")
+    
+    (set! rCFD_data_case "BD_J")    ;; take data from bi-disperse simulation (cropped dataset, 150 frames)
+
+    (set! rCFD_post_case "PD2_AGG0")
+
+    (set! number_of_rCFD_episodes 2000)
+    
+    (rCFD_R1)
+    ;;(rCFD_R2)
+    
+    ;; rCFD database (no ref data)
+    
+    (ti-menu-load-string "!rm ./data/c2c/*")
+
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/c2c/* ./data/c2c" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case)) 
+
+    (ti-menu-load-string "!rm ./data/vof/*")
+    
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/vof/* ./data/vof" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case))
+
+    (ti-menu-load-string "!rm ./data/rec/*")
+    
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/rec/* ./data/rec" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case))
+    
+    
+    (ti-menu-load-string "!mv rCFD_user_jump_no_agglo_run.h rCFD_user.h")
+    
+    (rCFD_R3)
+    (rCFD_R4)
+    (rCFD_R5)
+    ;;(rCFD_R6)
+    
+    (do  ((i_run  0 (+ i_run  1)))
+        ((= i_run  number_of_rCFD_episodes))              
+
+        ;; no ref. data
+         
+        (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_run::libudf_rcfd_run\"")    
+    )
+    
+    (rCFD_R7)   
+    (rCFD_R8)   
+    (rCFD_R9)
+)
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(define (rCFD_run_jump_psd2_agg)    ;; run single jump case for agglomeration (narrow part.-size-distr.)
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (set! rCFD_data_case_dir "I120_114")
+    
+    (set! rCFD_data_case "BD_J")    ;; take data from bi-disperse simulation (cropped dataset, 150 frames)
+
+    (set! rCFD_post_case "PD2_AGG")
+
+    (set! number_of_rCFD_episodes 2000)
+    
+    (rCFD_R1)
+    ;;(rCFD_R2)
+    
+    ;; rCFD database (no ref data)
+    
+    (ti-menu-load-string "!rm ./data/c2c/*")
+
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/c2c/* ./data/c2c" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case)) 
+
+    (ti-menu-load-string "!rm ./data/vof/*")
+    
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/vof/* ./data/vof" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case))
+
+    (ti-menu-load-string "!rm ./data/rec/*")
+    
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/rec/* ./data/rec" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case))
+    
+    
+    (ti-menu-load-string "!mv rCFD_user_jump_agglo_run.h rCFD_user.h")
+    
+    (rCFD_R3)
+    (rCFD_R4)
+    (rCFD_R5)
+    ;;(rCFD_R6)
+    
+    (do  ((i_run  0 (+ i_run  1)))
+        ((= i_run  number_of_rCFD_episodes))              
+
+        ;; no ref. data
+         
+        (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_run::libudf_rcfd_run\"")    
+    )
+    
+    (rCFD_R7)   
+    (rCFD_R8)   
+    (rCFD_R9)
+)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(define (rCFD_run_jump_psd2_agg_cont)    ;; run single jump case for agglomeration (narrow part.-size-distr.)
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (set! rCFD_data_case_dir "I120_114")
+    
+    (set! rCFD_data_case "BD_J")    ;; take data from bi-disperse simulation (cropped dataset, 150 frames)
+
+    (set! rCFD_post_case "PD2_AGG_C")
+
+    (set! number_of_rCFD_episodes 2000)
+    
+    (rCFD_R1)
+    ;;(rCFD_R2)
+    
+    ;; rCFD database (no ref data)
+    
+    (ti-menu-load-string "!rm ./data/c2c/*")
+
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/c2c/* ./data/c2c" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case)) 
+
+    (ti-menu-load-string "!rm ./data/vof/*")
+    
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/vof/* ./data/vof" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case))
+
+    (ti-menu-load-string "!rm ./data/rec/*")
+    
+    (ti-menu-load-string (format  #f "!cp ~a/~a~a/rec/* ./data/rec" rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case))
+    
+    
+    (ti-menu-load-string "!mv rCFD_user_jump_agglo_cont_run.h rCFD_user.h")
+    
+    (rCFD_R3)
+    (rCFD_R4)
+    (rCFD_R5)
+    ;;(rCFD_R6)
+    
+    (do  ((i_run  0 (+ i_run  1)))
+        ((= i_run  number_of_rCFD_episodes))              
+
+        ;; no ref. data
+         
+        (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_run::libudf_rcfd_run\"")    
+    )
+    
+    (rCFD_R7)   
+    (rCFD_R8)   
+    (rCFD_R9)
+)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_run_all)          ;; run single case (bi-disp. replay, bi-disp. jump, psd2 jump, psd4 jump)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 

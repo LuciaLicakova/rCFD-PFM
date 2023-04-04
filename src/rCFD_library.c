@@ -8,7 +8,7 @@
 #include "rCFD.h"
 
 #include <stdio.h>
-#include <string.h> //memset, strcmp
+#include <string.h> // memset, strcmp
 #include <time.h>   // clock
 
 #include "rCFD_library.h"
@@ -1257,7 +1257,7 @@ double* rcfd_get_cell_crossing_time(void *handle, int i_layer, int i_phase)
     return NULL;
 }
 
-double* rcfd_get_cell_ave_velocity  (void *handle, int i_layer, int i_phase)
+double* rcfd_get_cell_ave_velocity(void *handle, int i_layer, int i_phase)
 {
 #if RP_NODE
     if(handle){
@@ -1368,7 +1368,7 @@ int rcfd_get_rec_sequence_length(void *handle)
 
 
 // indirect access to Balance_type members
-void rcfd_set_balance_mass_source_one (void *handle, int i_phase, int i_data, double ms)
+void rcfd_set_balance_mass_source_one(void *handle, int i_phase, int i_data, double ms)
 {
 #if RP_NODE
     if(handle){
@@ -1386,7 +1386,7 @@ void rcfd_set_balance_mass_source_one (void *handle, int i_phase, int i_data, do
 #endif // RP_NODE
 }
 
-void rcfd_set_balance_mass_source_all (void *handle, int i_phase, double ms)
+void rcfd_set_balance_mass_source_all(void *handle, int i_phase, double ms)
 {
 #if RP_NODE
     if(handle){
@@ -1423,7 +1423,7 @@ void rcfd_set_balance_mass_source_each(void *handle, int i_phase, double *ms)
 }
 
 
-void rcfd_modify_balance_mass_source_one (void *handle, int i_phase, int i_data, double dms)
+void rcfd_modify_balance_mass_source_one(void *handle, int i_phase, int i_data, double dms)
 {
 #if RP_NODE
     if(handle){
@@ -1441,7 +1441,7 @@ void rcfd_modify_balance_mass_source_one (void *handle, int i_phase, int i_data,
 #endif // RP_NODE
 }
 
-void rcfd_modify_balance_mass_source_all (void *handle, int i_phase, double dms)
+void rcfd_modify_balance_mass_source_all(void *handle, int i_phase, double dms)
 {
 #if RP_NODE
     if(handle){

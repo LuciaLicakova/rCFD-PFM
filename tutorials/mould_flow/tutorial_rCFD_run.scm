@@ -40,14 +40,19 @@
     (ti-menu-load-string "/define/user-defined/compiled-functions compile
         libudf_rcfd_run
         yes
+        rCFD_library.c
         rCFD_C2C_run.c
         \"\"
+        rCFD.h
         rCFD_balance.h
         rCFD_defaults.h
+        rCFD_dict.h
+        rCFD_fluent.h
         rCFD_free.h
         rCFD_globals.h
         rCFD_init.h
         rCFD_layer.h
+        rCFD_library.h
         rCFD_macros.h
         rCFD_memory.h
         rCFD_parallel.h
@@ -178,17 +183,17 @@
     (ti-menu-load-string "!mkdir ./post")
 
     (ti-menu-load-string (format #f "!mkdir ~a" rCFD_post_dir))
-    
+
     (ti-menu-load-string (format #f "!mv ./*.jpg ~a" rCFD_post_dir))
 
     (ti-menu-load-string (format #f "!mv ./rCFD_run.trn ~a" rCFD_post_dir))
 
     (ti-menu-load-string (format #f "!mv ./*After_Run.* ~a" rCFD_post_dir))
-    
+
     (ti-menu-load-string (format #f "!mv ./*.out ~a" rCFD_post_dir))
-    
+
     (ti-menu-load-string (format #f "!mv ./post/*.out ~a" rCFD_post_dir))
-    
+
     (ti-menu-load-string "!rm  ./*.c")
     (ti-menu-load-string "!rm  ./*.h")
     (ti-menu-load-string "!rm  ./*.h5")

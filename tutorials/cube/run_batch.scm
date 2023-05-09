@@ -24,14 +24,19 @@
 (ti-menu-load-string "/define/user-defined/compiled-functions compile
     libudf_rcfd_run
     yes
+    rCFD_library.c
     rCFD_C2C_run.c
     \"\"
+    rCFD.h
     rCFD_balance.h
     rCFD_defaults.h
+    rCFD_dict.h
+    rCFD_fluent.h
     rCFD_free.h
     rCFD_globals.h
     rCFD_init.h
     rCFD_layer.h
+    rCFD_library.h
     rCFD_macros.h
     rCFD_memory.h
     rCFD_parallel.h

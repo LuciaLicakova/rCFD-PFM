@@ -1,8 +1,6 @@
 #ifndef RCFD_GLOBALS
 #define RCFD_GLOBALS
 
-#include "rCFD_types.h"
-
 /* (C)  2021
     Stefan Pirker
     Particulate Flow Modelling
@@ -10,45 +8,13 @@
     www.particulate-flow.at
 */
 
-#if 1   /* global dicts & vars */
+// forward declaration
+typedef struct Fluent_Topo_struct Fluent_Topo_type;
 
-    static  Solver_Dict_type    Solver_Dict;
+#if 1   /* global vars */
 
-    static  File_Dict_type      File_Dict;
-
-    static  Rec_Dict_type       Rec_Dict;
-
-    static  Solver_type         Solver;
-
-    static  Rec_type            Rec;
-
-    static  Topo_Dict_type      Topo_Dict;
-
-    static  rCFD_UDF_type       rCFD_UDF;
-
-#if RP_NODE
-    static  Tracer_Dict_type    Tracer_Dict;
-
-    static  Norm_Dict_type      Norm_Dict;
-
-    static  Phase_Dict_type     *Phase_Dict = NULL;
-
-    static  Data_Dict_type      **Data_Dict = NULL;
-
-    static  Balance_Dict_type   **Balance_Dict = NULL;
-
-    static  Topo_type           Topo;
-
-    static  Fluent_Topo_type    Fluent_Topo;
-
-    static  Tracer_type         Tracer;
-
-    static  Norm_type           Norms;
-
-    static  C2C_type            ***C2Cs = NULL;             /* [states, phases, frames] */
-
-    static  Balance_type        **Balance = NULL;
-#endif
+static void *myrcfd = NULL;
+static Fluent_Topo_type *Fluent_Topo = NULL;
 
 #endif
 

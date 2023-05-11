@@ -166,7 +166,7 @@
     void user_set_Data_Dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_i(handle, "Data_Dict", -1, steel, c_new_steel, "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_new_steel, "type", "concentration_data");
 
         rcfd_set_dict_property_i(handle, "Data_Dict", -1, steel, c_new_steel, "drifting_data", 0);
 #endif

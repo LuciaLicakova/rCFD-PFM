@@ -103,7 +103,7 @@
             directory_error_indicator += mkdir("./data/vof",0777);
             directory_error_indicator += mkdir("./data/local_diff",0777);
             directory_error_indicator += mkdir("./data/c2c",0777);
-            directory_error_indicator += mkdir("./rec",0777);
+            directory_error_indicator += mkdir("./data/rec",0777);
             directory_error_indicator += mkdir("./post",0777);
 
             if(directory_error_indicator != 0){
@@ -131,8 +131,8 @@
         strcpy(rcfd->File_Dict->Norm_filename,                  "./data/tmp/norm");
         strcpy(rcfd->File_Dict->vof_filename,                   "./data/vof/vof");
         strcpy(rcfd->File_Dict->local_diff_filename,            "./data/local_diff/local_diff");
-        strcpy(rcfd->File_Dict->Jump_filename,                  "./rec/jump");
-        strcpy(rcfd->File_Dict->Matrix_filename,                "./rec/matrix");
+        strcpy(rcfd->File_Dict->Jump_filename,                  "./data/rec/jump");
+        strcpy(rcfd->File_Dict->Matrix_filename,                "./data/rec/matrix");
         strcpy(rcfd->File_Dict->Balance_filename,               "./post/balance_monitor.out");
         strcpy(rcfd->File_Dict->Rec_Frames_filename,            "./post/rec_frames_monitor.out");
     }

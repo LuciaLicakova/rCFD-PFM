@@ -4,7 +4,7 @@
 ;;  Johannes Kepler University, Linz, Austria
 ;;  www.particulate-flow.at
 
-(define ANSYS_Fluent_dir 	"./ansys_fluent")
+(define ANSYS_Fluent_dir    "./ansys_fluent")
 
 (define ANSYS_Fluent_case_file  "02_CFD")
 
@@ -29,14 +29,11 @@
 
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_src_dir))
-	
+    
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_user_src_dir))
-	
-	(ti-menu-load-string "!mv rCFD_macros_user.h rCFD_macros.h")
-	(ti-menu-load-string "!mv rCFD_fluent_user.h rCFD_fluent.h")
-	(ti-menu-load-string "!mv rCFD_C2C_prep_user.c rCFD_C2C_prep.c")
-
+    
+    (ti-menu-load-string "!mv rCFD_C2C_prep_user.c rCFD_C2C_prep.c")
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -44,8 +41,8 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!rm -r libudf_rcfd_prep")
-	
-	(ti-menu-load-string "/define/user-defined/compiled-functions compile
+    
+    (ti-menu-load-string "/define/user-defined/compiled-functions compile
         libudf_rcfd_prep
         yes
         rCFD_library.c
@@ -72,8 +69,8 @@
         rCFD_types.h
         rCFD_user.h
         rCFD_user_defaults.h
-		udfs.h
-		udfsDPM.h
+        udfs.h
+        udfsDPM.h
         \"\" ")
 )
 
@@ -126,16 +123,16 @@
         yes
         constant 7800.
         no
-		no"
+        no"
     )
 
     (ti-menu-load-string "/define/models/dpm/injections/set-injection-properties
         rcfd_tracer rcfd_tracer
         no no
-		yes tracer_material
-		\"./data/tmp/tracer_start_pos.inj\"
+        yes tracer_material
+        \"./data/tmp/tracer_start_pos.inj\"
         no no
-		yes \"rcfd_init_tracers::libudf_rcfd_prep\"
+        yes \"rcfd_init_tracers::libudf_rcfd_prep\"
         no no 0 100000"
     )
 
@@ -152,9 +149,9 @@
     )
 
     (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-		\"setDPMvalues::libudf_CFD\"
-		\"DPM_4way_coupling::libudf_CFD\"
-		\"VOF_LES_values::libudf_CFD\"
+        \"setDPMvalues::libudf_CFD\"
+        \"DPM_4way_coupling::libudf_CFD\"
+        \"VOF_LES_values::libudf_CFD\"
         \"rCFD_write_fields::libudf_rcfd_prep\"
         \"rCFD_write_C2Cs::libudf_rcfd_prep\"
         \"\""

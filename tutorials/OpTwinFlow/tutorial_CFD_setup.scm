@@ -1,6 +1,6 @@
-; (C) 	Damir Kahrimanovic, K1MET GmbH, (2023)
+; (C)   Damir Kahrimanovic, K1MET GmbH, (2023)
 
-;		minor additions {(set00), (set13)} by Stefan Pirker, JKU|PFM (5/23)
+;       minor additions {(set00), (set13)} by Stefan Pirker, JKU|PFM (5/23)
 
 
 ; -------------- important: start Fluent new! (serial or parallel, version 21)
@@ -373,7 +373,7 @@
 ; -------------------------------------------------------------------- SET ALL
 
 (define (set_case)
-	(set00)
+    (set00)
     (set01)
     (set02)
     (set03)
@@ -386,7 +386,7 @@
     (set10)
     (set11)
     (set12)
-	(set13)
+    (set13)
 )
 
 ; ----------------------------------------------------------------------------

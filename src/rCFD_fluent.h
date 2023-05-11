@@ -17,6 +17,22 @@
         rcfd_register_user_function(handle, #funcName, (void(*)(void))funcName)
 #endif
 
+// Fluent Particle Vars
+#define     p_just_started                  (0 + p_vars_used_by_case)
+#define     p_start_time                    (1 + p_vars_used_by_case)
+#define     p_invalid                       (2 + p_vars_used_by_case)
+#define     p_phase_id                      (3 + p_vars_used_by_case)
+#define     p_phase_fraction                (4 + p_vars_used_by_case)
+#define     p_c0                            (5 + p_vars_used_by_case)
+#define     p_node0                         (6 + p_vars_used_by_case)
+#define     p_w0                            (7 + p_vars_used_by_case)
+#define     p_c_old                         (8 + p_vars_used_by_case)
+#define     p_time_ratio                    (9 + p_vars_used_by_case)
+#define     p_u_rwm                         (10 + p_vars_used_by_case)
+#define     p_v_rwm                         (11 + p_vars_used_by_case)
+#define     p_w_rwm                         (12 + p_vars_used_by_case)
+#define     p_vel_rwm_old                   (13 + p_vars_used_by_case)
+
     typedef struct  Fluent_Topo_struct
     {
         int     *global_cell_thread_id;

@@ -355,17 +355,13 @@
 
   (ti-menu-load-string "!mv 01_setup.* ./ansys_fluent/")
   
+  (ti-menu-load-string "!mv *.trn ./ansys_fluent/")
+  
   (ti-menu-load-string "!rm *.msh")
    
   (ti-menu-load-string "!rm udf*")
    
   (ti-menu-load-string "!rm *.vw")
-  
-  (ti-menu-load-string "!mkdir ./post")
- 
-  (ti-menu-load-string "!mkdir ./post/CFD")
- 
-  (ti-menu-load-string "!mv *.trn ./post/CFD")
   
 )
 

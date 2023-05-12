@@ -12,7 +12,7 @@
 
 (define rCFD_user_src_dir   "./user_src")
 
-(define CFD_data_dir   "./data")
+(define rCFD_data_dir   "./data")
 
 (define simulation_timestep_width   0.005)
 
@@ -193,20 +193,13 @@
 (define (rCFD_p10)     ;; clean-up folder
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string "!mkdir ./post")
-
-    (ti-menu-load-string (format #f "!mv ./*_Monitoring.* ~a" CFD_data_dir))
-
-    (ti-menu-load-string "!rm  ./fluent*")
-
-    (ti-menu-load-string (format #f "!mv ./*.trn ~a" CFD_data_dir))
-
+    (ti-menu-load-string (format #f "!mv  ./*.h5 ~a" ANSYS_Fluent_dir))
+    
+    (ti-menu-load-string (format #f "!mv  ./*.trn ~a" rCFD_data_dir))
+    
     (ti-menu-load-string "!rm  ./*.c")
     (ti-menu-load-string "!rm  ./*.h")
-    (ti-menu-load-string "!rm  ./*.h5")
-    (ti-menu-load-string "!rm  ./*.tiff")
-    (ti-menu-load-string "!rm  ./*.tif")
-    (ti-menu-load-string "!rm  ./*.out")
+
     (ti-menu-load-string "!rm  ./log")
 )
 

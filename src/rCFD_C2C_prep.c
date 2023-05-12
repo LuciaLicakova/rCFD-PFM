@@ -7,9 +7,6 @@
 #include "rCFD_fluent.h"
 #include "rCFD_user.h"
 
-// case-specific additional include files
-
-
 /* (C)  2021
     Stefan Pirker
     Particulate Flow Modelling
@@ -51,6 +48,8 @@
 
 // case-specific udf extensions
 #if 1
+
+    // #include "case-specific include files"
 
     static short p_vars_used_by_case = 0;
     

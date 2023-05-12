@@ -51,6 +51,7 @@
 
     // #include "case-specific include files"
 
+#if RP_NODE 
     static short p_vars_used_by_case = 0;
     
     void case_specific_scalar_update(int i_fluent_cell, Thread *t, int initialize, Tracked_Particle *p){
@@ -62,7 +63,8 @@
 
         return 0.0;
     }
-
+    
+#endif
 #endif
 
 /*************************************************************************************/
@@ -436,7 +438,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
     cell_t      c;
 
-    int         i_phase;
+    int         i_phase, i_phase_fluent;
 
     int         *number_of_valid_tracers = NULL, *number_of_invalid_tracers = NULL;
 
@@ -477,17 +479,15 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                 p->state.rho = rcfd->Phase_Dict[i_phase].density;
 
-                if(rcfd->Solver_Dict->number_of_phases == 1){
-
-                    p->user[p_phase_fraction] = 1.0;
-                }
-                else{
-
+                if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Phase_Dict[0].write_single_phase_vof)){
+    
                     c = P_CELL(p);
 
                     t = P_CELL_THREAD(p);
 
-                    t_phase = THREAD_SUB_THREAD(t, i_phase);
+                    i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
+                    
+                    t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
 
                     if(C_VOF(c, t_phase) > rcfd->Solver_Dict->vof_cutoff_limit){
 
@@ -499,6 +499,11 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                         p->user[p_invalid] = 1.0;
                     }
+                    
+                }
+                else{
+
+                    p->user[p_phase_fraction] = 1.0;
                 }
             }
 
@@ -1635,7 +1640,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
 #endif
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
-
+    
     i_layer = 0;
 
     if ((rcfd->Tracer->monitoring_started) && (Norms_write_interval) && (Norm_Database_not_full)){
@@ -1734,40 +1739,35 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
             loop_phases{
 
-                sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->vof_filename, i_state, i_phase, myid);
+                // open file
+                {
+                    sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->vof_filename, i_state, i_phase, myid);
 
-                if(rcfd->Norms->frame_counter == 0){
+                    if(rcfd->Norms->frame_counter == 0){
 
-                    f_out = fopen(file_name, "w");
+                        f_out = fopen(file_name, "w");
+                    }
+                    else{
+
+                        f_out = fopen(file_name, "a");
+                    }
+
+                    if(f_out == NULL){
+
+                        Message("\n... ERROR: rCFD_write_Norms: vof: f_out == NULL ...\n");
+
+                        return;
+                    }
                 }
-                else{
-
-                    f_out = fopen(file_name, "a");
-                }
-
-                if(f_out == NULL){
-
-                    Message("\n... ERROR: rCFD_write_Norms: vof: f_out == NULL ...\n");
-
-                    return;
-                }
-
+                
                 fprintf(f_out,"%d \n", _Cell_Dict.number_of_cells);
 
                 // transfer fluent vof to temporal rCFD_vof field
                 {
-
-                    if(rcfd->Solver_Dict->number_of_phases > 1){
-                        
-                        i_phase_fluent = i_phase;
-                    }
-                    else{
-                        
-                        i_phase_fluent = rcfd->Phase_Dict[i_phase].write_single_phase_vof_id;
-                    }
-                
                     _C_vof_tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
-
+                    
+                    i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
+                    
                     thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
                         t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);

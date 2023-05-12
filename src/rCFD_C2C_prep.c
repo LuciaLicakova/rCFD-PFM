@@ -1619,7 +1619,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
 #if 1   /*local vars */
 
-    int     i_state, i_norm, i_phase, i_cell, i_fluent_cell, i_thread, i_layer;
+    int     i_state, i_norm, i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_layer;
 
     int     total_number_of_norms, total_number_of_cells;
 
@@ -1728,7 +1728,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
         }
 
         /* 3. write vof Files */
-        if(rcfd->Solver_Dict->number_of_phases > 1){
+        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Phase_Dict[0].write_single_phase_vof)){
 
             i_state = rcfd->Solver->current_state;
 
@@ -1757,11 +1757,20 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                 // transfer fluent vof to temporal rCFD_vof field
                 {
 
+                    if(rcfd->Solver_Dict->number_of_phases > 1){
+                        
+                        i_phase_fluent = i_phase;
+                    }
+                    else{
+                        
+                        i_phase_fluent = rcfd->Phase_Dict[i_phase].write_single_phase_vof_id;
+                    }
+                
                     _C_vof_tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
 
                     thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
-                        t_phase = THREAD_SUB_THREAD(t, i_phase);
+                        t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
 
                         i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 

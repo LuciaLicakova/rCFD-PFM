@@ -24,7 +24,8 @@
 
         // names of data
         enum{
-            c_new_steel,
+            c_marked_steel,
+            c_unmarked_steel,
             _number_of_data_names
         };
 
@@ -71,6 +72,13 @@
         rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "number_of_data", 2);
 
         rcfd_set_dict_property_r(handle, "Phase_Dict", -1, steel, -1, "density", 7000.0);
+        
+        //  perform rCFD just for the steel-phase of Fluent's VOF simulations 
+        //  (i.e. no C2C patterns for the gas phase in the freeboard)
+        
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "write_single_phase_vof", 1);
+        
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "write_single_phase_vof_id", 0);
 #endif
     }
 
@@ -107,7 +115,8 @@
     void user_set_Data_Dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_new_steel, "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_marked_steel,    "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_unmarked_steel,  "type", "concentration_data");
 #endif
     }
 

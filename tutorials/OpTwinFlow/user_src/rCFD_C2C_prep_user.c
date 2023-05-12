@@ -7,11 +7,6 @@
 #include "rCFD_fluent.h"
 #include "rCFD_user.h"
 
-// case-specific additional include files
-#include "udfs.h"
-#include "udfsDPM.h"
-
-
 /* (C)  2021
     Stefan Pirker
     Particulate Flow Modelling
@@ -50,8 +45,12 @@
     rCFD_free_all
 */
 
-// case-specific udf's
+
+// case-specific udf extensions
 #if 1
+
+#include "udfs.h"
+#include "udfsDPM.h"
 
     static short p_vars_used_by_case = 7;
     
@@ -1081,8 +1080,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
     
 #endif
 
-    return 0.0;
-}
+    return 0.0;}
 
 /*************************************************************************************/
 DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
@@ -1730,7 +1728,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
 #if 1   /*local vars */
 
-    int     i_state, i_norm, i_phase, i_cell, i_fluent_cell, i_thread, i_layer;
+    int     i_state, i_norm, i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_layer;
 
     int     total_number_of_norms, total_number_of_cells;
 
@@ -1746,7 +1744,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
 #endif
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
-
+    
     i_layer = 0;
 
     if ((rcfd->Tracer->monitoring_started) && (Norms_write_interval) && (Norm_Database_not_full)){
@@ -1839,40 +1837,51 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
         }
 
         /* 3. write vof Files */
-        if(rcfd->Solver_Dict->number_of_phases > 1){
+        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Phase_Dict[0].write_single_phase_vof)){
 
             i_state = rcfd->Solver->current_state;
 
             loop_phases{
 
-                sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->vof_filename, i_state, i_phase, myid);
+                // open file
+                {
+                    sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->vof_filename, i_state, i_phase, myid);
 
-                if(rcfd->Norms->frame_counter == 0){
+                    if(rcfd->Norms->frame_counter == 0){
 
-                    f_out = fopen(file_name, "w");
+                        f_out = fopen(file_name, "w");
+                    }
+                    else{
+
+                        f_out = fopen(file_name, "a");
+                    }
+
+                    if(f_out == NULL){
+
+                        Message("\n... ERROR: rCFD_write_Norms: vof: f_out == NULL ...\n");
+
+                        return;
+                    }
                 }
-                else{
-
-                    f_out = fopen(file_name, "a");
-                }
-
-                if(f_out == NULL){
-
-                    Message("\n... ERROR: rCFD_write_Norms: vof: f_out == NULL ...\n");
-
-                    return;
-                }
-
+                
                 fprintf(f_out,"%d \n", _Cell_Dict.number_of_cells);
 
                 // transfer fluent vof to temporal rCFD_vof field
                 {
-
                     _C_vof_tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+                    
+                    if(rcfd->Solver_Dict->number_of_phases > 1){
+                        
+                        i_phase_fluent = i_phase;
+                    }
+                    else{
+                        
+                        i_phase_fluent = rcfd->Phase_Dict[i_phase].write_single_phase_vof_id;
+                    }
 
                     thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
-                        t_phase = THREAD_SUB_THREAD(t, i_phase);
+                        t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
 
                         i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 

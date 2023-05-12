@@ -159,6 +159,10 @@
             rcfd->Phase_Dict[i_phase].reference_temperature = 300.0;
 
             rcfd->Phase_Dict[i_phase].vof_max = 1.0;
+                    
+            rcfd->Phase_Dict[i_phase].write_single_phase_vof = 0;
+        
+            rcfd->Phase_Dict[i_phase].write_single_phase_vof_id = 0;
 
             rcfd->Phase_Dict[i_phase].hindered_drift_on = 0;
 

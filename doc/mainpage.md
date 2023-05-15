@@ -55,12 +55,12 @@ previous step (e.g., **lnamd64**).
 8. In the *architecture* directory, create directories named after the ANSYS
 Fluent versions for which you want to build shared libraries (e.g.,
 **lnamd64/3ddp_node** and **lnamd64/3ddp_host**). Possible versions are:
-  | Node/Host Version Names     | Meaning             |
-  |-----------------------------|---------------------|
-  | *2d_node* and *2d_host*     | single-precision 2D |
-  | *3d_node* and *3d_host*     | single-precision 3D |
-  | *2ddp_node* and *2ddp_host* | double-precision 2D |
-  | *3ddp_node* and *3ddp_host* | double-precision 3D |
+    | Node/Host Version Names     | Meaning             |
+    |-----------------------------|---------------------|
+    | *2d_node* and *2d_host*     | single-precision 2D |
+    | *3d_node* and *3d_host*     | single-precision 3D |
+    | *2ddp_node* and *2ddp_host* | double-precision 2D |
+    | *3ddp_node* and *3ddp_host* | double-precision 3D |
 
 9. Edit the **user_run.udf** file in **rCFD-PFM/src/user_run.udf** to set the
 ANSYS Fluent path.

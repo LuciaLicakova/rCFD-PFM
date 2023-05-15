@@ -11,6 +11,7 @@
 #include "udf.h"
 #include "rCFD_library.h"
 #include "rCFD_globals.h"
+#include "rCFD_types.h"
 
 #ifndef REGISTER_RCFD_UDF
 #define REGISTER_RCFD_UDF(funcName) \

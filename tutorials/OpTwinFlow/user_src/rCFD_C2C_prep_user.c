@@ -1753,6 +1753,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
     
     i_layer = 0;
 
+    rcfd->Tracer->monitoring_started = PRF_GIHIGH1(rcfd->Tracer->monitoring_started);
+
     if ((rcfd->Tracer->monitoring_started) && (Norms_write_interval) && (Norm_Database_not_full)){
 
         /* 1. calc norms */

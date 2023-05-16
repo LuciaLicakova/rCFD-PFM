@@ -24,8 +24,8 @@
 
         // names of data
         enum{
-            c_marked_steel,
-            c_unmarked_steel,
+            c_titanium,
+            c_rest_of_steel,
             _number_of_data_names
         };
 
@@ -64,6 +64,10 @@
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 20);
 
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_frames", 100);
+
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "face_swap_diffusion_on", 0);
+
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "balance_correction_on", 1);
     }
 
     void user_set_Phase_Dict(void *handle)
@@ -96,6 +100,8 @@
         rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "off_diagonal_band_format");
 
         rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "off_diagonal_band_width", 20);
+        
+        //rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "number_of_adapt_vof_loops", 3);
     }
     
     void user_set_Cell_Dict(void *handle, const short i_layer)
@@ -115,8 +121,8 @@
     void user_set_Data_Dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_marked_steel,    "type", "concentration_data");
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_unmarked_steel,  "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_titanium,       "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_rest_of_steel,  "type", "concentration_data");
 #endif
     }
 
@@ -125,7 +131,7 @@
     /* user initialization */
     /*************************************************************************************/
 
-#if 0
+#if 1
 
     void user_init_Data(void *handle, const short i_layer)
     {
@@ -135,25 +141,29 @@
 
         int     i_cell;
 
-        double  radius;
-
         int     int_cell_count  = rcfd_get_int_cell_count(handle, i_layer);
-        double  **cell_center   = rcfd_get_cell_center(handle, i_layer);
-        double  **steel_data    = rcfd_get_cell_data(handle, i_layer, steel);
+        
+        double  radius;
+        
+        double  **x = rcfd_get_cell_center(handle, i_layer);
+        
+        double  **steel_data = rcfd_get_cell_data(handle, i_layer, steel);
 #endif
 
-        // initialize data fields
+        // initialize titanium addition
         for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
 
-            radius = sqrt(cell_center[i_cell][0] * cell_center[i_cell][0] + cell_center[i_cell][2] * cell_center[i_cell][2]);
+            radius = sqrt(x[i_cell][0] * x[i_cell][0] + x[i_cell][1] * x[i_cell][1]);
 
-            if((radius < _SEN_radius) && (cell_center[i_cell][1] > _y_top)){
+            if((radius < 0.2) && (x[i_cell][2] > 4.0) && (x[i_cell][2] < 4.3)){
 
-                steel_data[i_cell][c_new_steel] =    1.0;
+                steel_data[i_cell][c_titanium] =      1.0;
+                steel_data[i_cell][c_rest_of_steel] = 0.0;
             }
             else{
-
-                steel_data[i_cell][c_new_steel] =    0.0;
+                
+                steel_data[i_cell][c_titanium] =      0.0;
+                steel_data[i_cell][c_rest_of_steel] = 1.0;
             }
 
         }
@@ -167,8 +177,9 @@
     /* user data access */
     /*************************************************************************************/
 
-#if 0
+#if 1
 
+#if 0
     void user_access_data_after_swap(void *handle, const short i_phase)
     {
 #if RP_NODE
@@ -245,6 +256,7 @@
 #endif
 #endif
     }
+#endif
 
     void user_post(void *handle)
     {
@@ -252,190 +264,39 @@
 
 #if 1   /* local vars */
 
-        int     i_layer, i_phase, i_region, i_cell, i_thread, i_UDMI, i_fluent_cell, i_data, i_dim;
+        int     i_layer, i_phase, i_cell, i_island, i_thread, i_UDMI, i_fluent_cell, i_data, i_frame;
+        
+        int     phase_data_count;
+        
+        int     *i_frame_ptr = NULL;
 
-        double  mass[_number_of_regions], local_mass, x[3];
+        short   *i_island_ptr = NULL;
 
-        double  mean_conc[_number_of_regions][_number_of_data_names], mean_conc_fluc[_number_of_regions][_number_of_data_names];
+        double  **steel_data = NULL, ***vof = NULL;
 
         Domain  *d = Get_Domain(1);
 
         Thread  *t;
-
-        FILE    *f_out = NULL;
-
-        int int_cell_count, phase_data_count;
-
-        double  steel_density;
-        double  *cell_volume;
-        double  **cell_center;
-        double  **steel_data;
 #endif
 
-        i_layer = 0;
-
-        i_phase = steel;
-
-        int_cell_count  = rcfd_get_int_cell_count   (handle, i_layer);
-        phase_data_count= rcfd_get_phase_data_count (handle, i_phase);
-
-        steel_density   = rcfd_get_phase_density    (handle, i_phase);
-        cell_volume     = rcfd_get_cell_volume      (handle, i_layer);
-        cell_center     = rcfd_get_cell_center      (handle, i_layer);
-        steel_data      = rcfd_get_cell_data        (handle, i_layer, i_phase);
-
-        // 1. initialize local vars
+        // 1. access rCFD vars, init local vars
         {
-            for(i_region = 0; i_region < _number_of_regions; i_region++){
+            i_layer = 0;
 
-                mass[i_region] = 0.0;
+            i_phase = steel;
+            
+            i_frame_ptr = rcfd_get_rec_global_frame(handle);
+            
+            i_island_ptr = rcfd_get_cell_island_id(handle, i_layer);
 
-                for(i_data = 0; i_data < phase_data_count; ++i_data){
+            phase_data_count = rcfd_get_phase_data_count (handle, i_phase);
 
-                    mean_conc[i_region][i_data] = 0.0;
-
-                    mean_conc_fluc[i_region][i_data] = 0.0;
-                }
-            }
+            steel_data = rcfd_get_cell_data(handle, i_layer, i_phase);
+            
+            vof = rcfd_get_cell_vof(handle, i_layer);
         }
-
-        // 2. calculate mass, mean_conc per region
-        {
-            // accumulate mass, mean_conc
-            for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
-
-                for(i_dim = 0; i_dim < 3; ++i_dim){
-
-                    x[i_dim] = cell_center[i_cell][i_dim];
-                }
-
-                i_region = get_region_id(x);
-
-                if(valid_region(i_region)){
-
-                    local_mass = cell_volume[i_cell] * steel_density;
-
-                    mass[i_region] += local_mass;
-
-                    for(i_data = 0; i_data < phase_data_count; ++i_data){
-
-                        mean_conc[i_region][i_data] += steel_data[i_cell][i_data] * local_mass;
-                    }
-                }
-
-            }
-
-            // global sum
-            for(i_region = 0; i_region < _number_of_regions; i_region++){
-
-                mass[i_region] = PRF_GRSUM1(mass[i_region]);
-
-                for(i_data = 0; i_data < phase_data_count; ++i_data){
-
-                    mean_conc[i_region][i_data] = PRF_GRSUM1(mean_conc[i_region][i_data]);
-                }
-            }
-
-            // mean conc
-            for(i_region = 0; i_region < _number_of_regions; i_region++){
-
-                if(mass[i_region] >= 0.0){
-
-                    for(i_data = 0; i_data < phase_data_count; ++i_data){
-
-                        mean_conc[i_region][i_data] /= mass[i_region];
-                    }
-                }
-            }
-
-        }
-
-        // 3. calculate mean_conc_fluc per region
-        {
-            // accumulate mean_conc_fluc
-            for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
-
-                for(i_dim = 0; i_dim < 3; ++i_dim){
-
-                    x[i_dim] = cell_center[i_cell][i_dim];
-                }
-
-                i_region = get_region_id(x);
-
-                if(valid_region(i_region)){
-
-                    local_mass = cell_volume[i_cell] * steel_density;
-
-                    for(i_data = 0; i_data < phase_data_count; ++i_data){
-
-                        mean_conc_fluc[i_region][i_data] += fabs(steel_data[i_cell][i_data] - mean_conc[i_region][i_data]) * local_mass;
-                    }
-                }
-
-            }
-
-            // global sum
-            for(i_region = 0; i_region < _number_of_regions; i_region++){
-
-                for(i_data = 0; i_data < phase_data_count; ++i_data){
-
-                    mean_conc_fluc[i_region][i_data] = PRF_GRSUM1(mean_conc_fluc[i_region][i_data]);
-                }
-            }
-
-            // mean conc_fluc
-            for(i_region = 0; i_region < _number_of_regions; i_region++){
-
-                if(mass[i_region] >= 0.0){
-
-                    for(i_data = 0; i_data < phase_data_count; ++i_data){
-
-                        mean_conc_fluc[i_region][i_data] /= mass[i_region];
-                    }
-                }
-            }
-
-        }
-
-        // 4. node-0 writes monitor
-        {
-            if(myid == 0){
-
-                if(_monitor_file_initialized == 0){
-
-                    f_out = fopen(_monitor_file_name, "w");
-
-                    _monitor_file_initialized = 1;
-                }
-                else{
-
-                    f_out = fopen(_monitor_file_name, "a");
-                }
-
-                if(!f_out){
-
-                    Message("\nERROR user_post: Could not open %s", _monitor_file_name);
-
-                    return;
-                }
-
-                fprintf(f_out, "%e ", rcfd_get_time(handle));
-
-                for(i_region = 0; i_region < _number_of_regions; i_region++){
-
-                    for(i_data = 0; i_data < phase_data_count; ++i_data){
-
-                        fprintf(f_out, "%e %e ", mean_conc[i_region][i_data], mean_conc_fluc[i_region][i_data]);
-                    }
-                }
-
-                fprintf(f_out, "\n");
-
-                fclose(f_out);
-            }
-        }
-
-        // 5. nodes write species conc to UDMI
+        
+        // 2. nodes write data to UDMI
         {
 
             thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
@@ -443,15 +304,19 @@
                 i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
                 i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+                
+                i_island = i_island_ptr[i_cell];
+                
+                i_frame = i_frame_ptr[i_island];
 
                 i_UDMI = 0;     /* start index */
 
-                i_phase = steel;
-
                 for(i_data = 0; i_data < phase_data_count; ++i_data){
 
-                    C_UDMI(i_fluent_cell, t, (i_UDMI + i_data)) = steel_data[i_cell][i_data];
+                    C_UDMI(i_fluent_cell, t, (i_UDMI + i_data)) = steel_data[i_cell][i_data] * vof[i_frame][i_cell][i_phase];
                 }
+                
+                C_UDMI(i_fluent_cell, t, (i_UDMI + phase_data_count)) = vof[i_frame][i_cell][i_phase];
 
             }end_c_loop_int(i_fluent_cell, t)}}
         }
@@ -464,7 +329,6 @@
 #endif
 #endif
     }
-
 
 #endif
 
@@ -480,9 +344,9 @@
         REGISTER_RCFD_UDF( user_set_Cell_Dict );
         REGISTER_RCFD_UDF( user_set_Face_Dict );
         REGISTER_RCFD_UDF( user_set_Data_Dict );
-        //REGISTER_RCFD_UDF( user_init_Data );
+        REGISTER_RCFD_UDF( user_init_Data );
         //REGISTER_RCFD_UDF( user_access_data_after_swap );
-        //REGISTER_RCFD_UDF( user_post );
+        REGISTER_RCFD_UDF( user_post );
     }
 
 #endif

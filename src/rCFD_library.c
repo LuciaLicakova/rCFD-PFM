@@ -1194,10 +1194,9 @@ double** rcfd_get_cell_data(void *handle, int i_layer, int i_phase)
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
- * @param i_frame   specifies the desired frame
- * @return pointer to cell vof or NULL if handle, i_layer or i_frame is invalid
+ * @return pointer to cell vof or NULL if handle or i_layer is invalid
  */
-double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
+double*** rcfd_get_cell_vof(void *handle, int i_layer)
 {
 #if RP_NODE
     if(handle){
@@ -1206,10 +1205,8 @@ double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
 
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
-        if(i_frame < 0 || i_frame >= rcfd->Solver_Dict->number_of_frames)
-            return NULL;
 
-        return _C.vof[i_frame]; //[i_cell][i_phase]
+        return _C.vof; //[i_frame][i_cell][i_phase]
     }
 #endif // RP_NODE
 

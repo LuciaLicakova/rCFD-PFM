@@ -72,13 +72,13 @@ void    rcfd_map_layer          (void *handle, int from, int to);
 
 // access methods
 // direct access to Cell_type arrays
-int*     rcfd_get_cell_host         (void *handle, int i_layer); // [i_cell]
-double** rcfd_get_cell_center       (void *handle, int i_layer); // [i_cell][i_dim]
-double*  rcfd_get_cell_volume       (void *handle, int i_layer); // [i_cell]
-short*   rcfd_get_cell_island_id    (void *handle, int i_layer); // [i_cell]
-double** rcfd_get_cell_data         (void *handle, int i_layer, int i_phase); // [i_cell][i_data]
-double** rcfd_get_cell_vof          (void *handle, int i_layer, int i_frame); // [i_cell][i_phase]
-double** rcfd_get_cell_user_data    (void *handle, int i_layer); // [i_cell][i_user_data]
+int*      rcfd_get_cell_host         (void *handle, int i_layer); // [i_cell]
+double**  rcfd_get_cell_center       (void *handle, int i_layer); // [i_cell][i_dim]
+double*   rcfd_get_cell_volume       (void *handle, int i_layer); // [i_cell]
+short*    rcfd_get_cell_island_id    (void *handle, int i_layer); // [i_cell]
+double**  rcfd_get_cell_data         (void *handle, int i_layer, int i_phase); // [i_cell][i_data]
+double*** rcfd_get_cell_vof          (void *handle, int i_layer); // [i_frame][i_cell][i_phase]
+double**  rcfd_get_cell_user_data    (void *handle, int i_layer); // [i_cell][i_user_data]
 // for preparation mode
 double* rcfd_get_cell_crossing_time (void *handle, int i_layer, int i_phase); // [i_cell]
 double* rcfd_get_cell_ave_velocity  (void *handle, int i_layer, int i_phase); // [i_cell]

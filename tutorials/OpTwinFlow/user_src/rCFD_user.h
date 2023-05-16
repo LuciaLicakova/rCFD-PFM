@@ -264,15 +264,11 @@
 
 #if 1   /* local vars */
 
-        int     i_layer, i_phase, i_cell, i_island, i_thread, i_UDMI, i_fluent_cell, i_data, i_frame;
+        int     i_layer, i_phase, i_cell, i_thread, i_UDMI, i_fluent_cell, i_data, i_frame;
         
         int     phase_data_count;
         
-        int     *i_frame_ptr = NULL;
-
-        short   *i_island_ptr = NULL;
-
-        double  **steel_data = NULL, ***vof = NULL;
+        double  **steel_data = NULL, **vof = NULL;
 
         Domain  *d = Get_Domain(1);
 
@@ -285,15 +281,13 @@
 
             i_phase = steel;
             
-            i_frame_ptr = rcfd_get_rec_global_frame(handle);
-            
-            i_island_ptr = rcfd_get_cell_island_id(handle, i_layer);
+            i_frame = rcfd_get_rec_global_frame(handle);
 
             phase_data_count = rcfd_get_phase_data_count (handle, i_phase);
 
             steel_data = rcfd_get_cell_data(handle, i_layer, i_phase);
             
-            vof = rcfd_get_cell_vof(handle, i_layer);
+            vof = rcfd_get_cell_vof(handle, i_layer, i_frame);
         }
         
         // 2. nodes write data to UDMI
@@ -304,19 +298,15 @@
                 i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
                 i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-                
-                i_island = i_island_ptr[i_cell];
-                
-                i_frame = i_frame_ptr[i_island];
 
                 i_UDMI = 0;     /* start index */
 
                 for(i_data = 0; i_data < phase_data_count; ++i_data){
 
-                    C_UDMI(i_fluent_cell, t, (i_UDMI + i_data)) = steel_data[i_cell][i_data] * vof[i_frame][i_cell][i_phase];
+                    C_UDMI(i_fluent_cell, t, (i_UDMI + i_data)) = steel_data[i_cell][i_data] * vof[i_cell][i_phase];
                 }
                 
-                C_UDMI(i_fluent_cell, t, (i_UDMI + phase_data_count)) = vof[i_frame][i_cell][i_phase];
+                C_UDMI(i_fluent_cell, t, (i_UDMI + phase_data_count)) = vof[i_cell][i_phase];
 
             }end_c_loop_int(i_fluent_cell, t)}}
         }

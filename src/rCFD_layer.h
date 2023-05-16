@@ -307,6 +307,13 @@
 
 #define local_debug_on  1
 
+        if(rcfd->Solver_Dict->number_of_islands > 1){
+
+            Message0("\nWARNING: layer_map_data_to_new_vof: not yet implemented for rec islands");
+
+            return;
+        }
+
 #if 1   // local vars
 
         int     i_layer, i_phase, i_cell, i_frame, i_frame_prev, i_data, i_adapt, i_face;
@@ -325,16 +332,14 @@
 
             loop_phases{
 
+                i_frame = rcfd->Rec->global_frame;
+                
+                i_frame_prev = rcfd->Rec->prev_global_frame;
+
                 /* calc. _C.vof_changed */
-                {
-                    loop_cells{     // all cells, because of subsequent face loop
+                loop_cells{     // all cells, because of subsequent face loop
 
-                        i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
-
-                        i_frame_prev = rcfd->Rec->prev_global_frame[_C.island_id[i_cell]];
-
-                        _C.vof_changed[i_phase][i_cell] = _C.vof[i_frame][i_cell][i_phase] - _C.vof[i_frame_prev][i_cell][i_phase];
-                    }
+                    _C.vof_changed[i_phase][i_cell] = _C.vof[i_frame][i_cell][i_phase] - _C.vof[i_frame_prev][i_cell][i_phase];
                 }
 
                 loop_data{
@@ -346,10 +351,6 @@
                         data_after_stitching = 0.0;
 
                         loop_int_cells{
-
-                            i_frame_prev = rcfd->Rec->prev_global_frame[_C.island_id[i_cell]];
-
-                            i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
 
                             data_before_stitching += _C.data[i_phase][i_cell][i_data] *
 
@@ -403,8 +404,6 @@
 
                                 loop_int_cells{
 
-                                    i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
-
                                     if(_C.vof_changed[i_phase][i_cell] > 0.0){
 
                                         _C.data[_i_data] *= 1.0 + relax_adaption *((_C.vof[_i_vof] - _C.vof_changed[i_phase][i_cell]) / _C.vof[_i_vof] - 1.0);
@@ -416,8 +415,6 @@
                         /* calc. mixing_after_adaption */
                         {
                             data_after_stitching = 0.0;
-
-                            i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
 
                             loop_int_cells{
 
@@ -517,8 +514,6 @@
 
                                 loop_int_cells{
 
-                                    i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
-
                                     if(_C.vof_changed[i_phase][i_cell] > 0.0){
 
                                         if(data_after_stitching < data_before_stitching){
@@ -561,8 +556,6 @@
                             /* calc. mixing_after_stitching */
                             {
                                 data_after_stitching = 0.0;
-
-                                i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
 
                                 loop_int_cells{
 

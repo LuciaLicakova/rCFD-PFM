@@ -768,9 +768,18 @@
 
         int number_of_jump_files = 0;
 
-        loop_islands{
+        rcfd->Rec->global_frame = 0;
 
-            rcfd->Rec->global_frame[i_island] = 0;
+        rcfd->Rec->prev_global_frame = 0;       
+
+        if(rcfd->Solver_Dict->number_of_islands > 1){
+            
+            loop_islands{
+
+                rcfd->Rec->global_frame_of_island[i_island] = 0;
+                
+                rcfd->Rec->prev_global_frame_of_island[i_island] = 0;
+            }
         }
 
         rcfd->Rec->frame_in_sequence = 0;

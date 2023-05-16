@@ -149,9 +149,16 @@
 
             if(f_out){
 
-                loop_islands{
+                if(rcfd->Solver_Dict-> number_of_islands > 1){
+                    
+                    loop_islands{
 
-                    fprintf(f_out, "%d ", rcfd->Rec->global_frame[i_island]);
+                        fprintf(f_out, "%d ", rcfd->Rec->global_frame_of_island[i_island]);
+                    }
+                }
+                else{
+                    
+                    fprintf(f_out, "%d ", rcfd->Rec->global_frame);
                 }
 
                 fprintf(f_out, "\n");

@@ -506,9 +506,13 @@
 
     typedef struct Rec_struct
     {
-        int     *global_frame;              /* [i_island] */
+        int     global_frame;
 
-        int     *prev_global_frame;
+        int     prev_global_frame;
+
+        int     *global_frame_of_island;     /* [i_island] */
+
+        int     *prev_global_frame_of_island;
 
         int     frame_in_sequence;
 

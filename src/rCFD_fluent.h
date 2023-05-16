@@ -469,6 +469,7 @@
         }
     }
 
+
     short fluent_get_phase_id(rCFD_type *rcfd, const short i_phase)
     {
 #if RP_NODE     
@@ -483,5 +484,6 @@
 #endif
         return 0;       
     }
-
+    
+    
 #endif // RCFD_FLUENT_H

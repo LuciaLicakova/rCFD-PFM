@@ -1194,9 +1194,10 @@ double** rcfd_get_cell_data(void *handle, int i_layer, int i_phase)
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
- * @return pointer to cell vof or NULL if handle or i_layer is invalid
+ * @param i_frame   specifies the rec frame
+ * @return pointer to cell vof or NULL if handle, i_layer or i_frame is invalid
  */
-double*** rcfd_get_cell_vof(void *handle, int i_layer)
+double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
 {
 #if RP_NODE
     if(handle){
@@ -1206,7 +1207,10 @@ double*** rcfd_get_cell_vof(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _C.vof; //[i_frame][i_cell][i_phase]
+        if(i_frame < 0 || i_frame >= rcfd->Solver_Dict->number_of_frames)
+            return NULL;
+
+        return _C.vof[i_frame]; //[i_cell][i_phase]
     }
 #endif // RP_NODE
 
@@ -1368,18 +1372,36 @@ double** rcfd_get_face_area(void *handle, int i_layer)
 
 // direct access to Rec_type arrays
 /**
- * @brief get (process-local) global frame array
+ * @brief get (process-local) global frame
  *
  * @param handle    pointer to previously created rCFD instance
- * @return pointer to global frames or NULL if handle is invalid
+ * @return global frame or -1 if handle is invalid
  */
-int* rcfd_get_rec_global_frame(void *handle)
+int rcfd_get_rec_global_frame(void *handle)
 {
     if(handle){
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        return rcfd->Rec->global_frame; //[island]
+        return rcfd->Rec->global_frame;
+    }
+
+    return -1;
+}
+
+/**
+ * @brief get (process-local) global frame array of islands
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return pointer to global frames or NULL if handle is invalid
+ */
+int* rcfd_get_rec_global_frame_of_island(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Rec->global_frame_of_island; //[island]
     }
 
     return NULL;

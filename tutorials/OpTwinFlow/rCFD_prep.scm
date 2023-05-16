@@ -16,7 +16,7 @@
 
 (define simulation_timestep_width   0.005)
 
-(define monitoring_timesteps        2060)       ;; 20 TSt/frame * 100 frames + 3 * 20
+(define monitoring_timesteps        2060)     ;; 20 TSt/frame * 100 frames + 3 * 20
 
 (define i 0)
 

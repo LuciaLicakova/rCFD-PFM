@@ -105,7 +105,7 @@ void getMappingParameters(Particle *tp, cell_t c, Thread *t)
   
   real r = sigma / 0.329;
   
-  struct pMapping *myP = (int)TP_USER_REAL(tp,p_map);
+  struct pMapping *myP = (pMapping *)(long)TP_USER_REAL(tp,p_map);
   myP->pSigma = sigma;
   myP->pr = r;
 }

@@ -25,13 +25,13 @@ DEFINE_DPM_SCALAR_UPDATE(particle_scalar_update,c,t,initialize,tp)
   else
   {
     real uRel[3];
-	
-	uRel[0] = C_U(c,t) - TP_VEL(tp)[0];
-  	uRel[1] = C_V(c,t) - TP_VEL(tp)[1];
-  	uRel[2] = C_W(c,t) - TP_VEL(tp)[2];
-	  
-	  TP_USER_REAL(tp,part_Re) = RHO_METAL * TP_DIAM(tp) * NV_MAG(uRel) 
-	                                                                 / MU_METAL;
+    
+    uRel[0] = C_U(c,t) - TP_VEL(tp)[0];
+    uRel[1] = C_V(c,t) - TP_VEL(tp)[1];
+    uRel[2] = C_W(c,t) - TP_VEL(tp)[2];
+      
+      TP_USER_REAL(tp,part_Re) = RHO_METAL * TP_DIAM(tp) * NV_MAG(uRel) 
+                                                                     / MU_METAL;
     
     TP_USER_REAL(tp,part_Eo) = GRAVITY * (RHO_METAL - RHO_PART) 
                                            * pow(TP_DIAM(tp),2.0) / SURF_TENS;
@@ -89,7 +89,7 @@ DEFINE_EXECUTE_AT_END(setDPMvalues)
       loop(tp,I->p)
       {
         aNode = create_pMapping_Node();
-        adressNew = aNode;
+        adressNew = (long)aNode;
         TP_USER_REAL(tp,p_map) = adressNew;
         
         aNode->pos[0] = TP_POS(tp)[0];
@@ -152,7 +152,7 @@ DEFINE_EXECUTE_AT_END(setDPMvalues)
     {
       loop(tp,I->p)
       {
-        aNode = (int)TP_USER_REAL(tp,p_map);
+        aNode = (pMapping*)(long)TP_USER_REAL(tp,p_map);
         delete_pMapping_Node(aNode);
       }
     }
@@ -176,75 +176,75 @@ DEFINE_EXECUTE_AT_END(setDPMvalues)
 DEFINE_EXECUTE_AT_END(DPM_4way_coupling)
 {
   Domain *d = Get_Domain(1);
-	cell_t c, cNext;
-	Thread *t, *tNext, *tf;
-	face_t f;
-	
-	real alphaP = 0.0;
-	real denom = 0.0;
-	int n, i;
-	real x0[3], x1[3], n01[3];
-	real nMag;
-	real A[ND_ND];
-	real Amag;
-	real wTerm;
-	real sumTerm[ND_ND];
-	
-	thread_loop_c(t,d)                                          /* calc. tauS */
-	{
-		begin_c_loop_int(c,t)
-		{
-		  alphaP = C_UDMI(c,t,alpha_p);
-		  denom = MAX((ALPHACP-alphaP),1.0e-06);
-		  C_UDMI(c,t,tauS) = PS * pow(alphaP,BETA) / denom;
-		}
-		end_c_loop_int(c,t)
-	}
-	
-	thread_loop_c(t,d)                      /* calc. Nabla tauS - Green-Gauss */
-	{
-		begin_c_loop_int(c,t)
-		{
-		  C_CENTROID(x0,c,t);
-		  for (i=0; i<ND_ND; i++) sumTerm[i] = 0.0;
-		  
-		  c_face_loop(c,t,n)
-		  {
-		    f  = C_FACE(c,t,n);
-		    tf = C_FACE_THREAD(c,t,n);
-		    
-		    if (NNULLP(THREAD_T1(tf)))                  /* if not boundary face */
-		    {
-		      F_AREA(A,f,tf);
-		      Amag = NV_MAG(A);
-		      
-		      if (F_C0(f,tf) == c)
-		      {
-		        tNext = THREAD_T1(tf);
-		        cNext = F_C1(f,tf);
-		      }
-		      else
-		      {
-		        tNext = THREAD_T0(tf);
-		        cNext = F_C0(f,tf);
-		      }
-		      
-		      C_CENTROID(x1,cNext,tNext);
-		      NV_VV(n01, =, x1, -, x0);
-		      nMag = NV_MAG(n01);
-		      for (i=0; i<ND_ND; i++) n01[i] /= nMag;
-		      
-		      wTerm = 0.5 * (C_UDMI(c,t,tauS) + C_UDMI(cNext,tNext,tauS)) * Amag;
-		      for (i=0; i<ND_ND; i++) sumTerm[i] += wTerm * n01[i];
-		    }
-		  }
-		  
-		  C_UDMI(c,t,dtauSdx) = sumTerm[0] / C_VOLUME(c,t);
-		  C_UDMI(c,t,dtauSdy) = sumTerm[1] / C_VOLUME(c,t);
-		  C_UDMI(c,t,dtauSdz) = sumTerm[2] / C_VOLUME(c,t);
-		}
-		end_c_loop_int(c,t)
-	}
+    cell_t c, cNext;
+    Thread *t, *tNext, *tf;
+    face_t f;
+    
+    real alphaP = 0.0;
+    real denom = 0.0;
+    int n, i;
+    real x0[3], x1[3], n01[3];
+    real nMag;
+    real A[ND_ND];
+    real Amag;
+    real wTerm;
+    real sumTerm[ND_ND];
+    
+    thread_loop_c(t,d)                                          /* calc. tauS */
+    {
+        begin_c_loop_int(c,t)
+        {
+          alphaP = C_UDMI(c,t,alpha_p);
+          denom = MAX((ALPHACP-alphaP),1.0e-06);
+          C_UDMI(c,t,tauS) = PS * pow(alphaP,BETA) / denom;
+        }
+        end_c_loop_int(c,t)
+    }
+    
+    thread_loop_c(t,d)                      /* calc. Nabla tauS - Green-Gauss */
+    {
+        begin_c_loop_int(c,t)
+        {
+          C_CENTROID(x0,c,t);
+          for (i=0; i<ND_ND; i++) sumTerm[i] = 0.0;
+          
+          c_face_loop(c,t,n)
+          {
+            f  = C_FACE(c,t,n);
+            tf = C_FACE_THREAD(c,t,n);
+            
+            if (NNULLP(THREAD_T1(tf)))                  /* if not boundary face */
+            {
+              F_AREA(A,f,tf);
+              Amag = NV_MAG(A);
+              
+              if (F_C0(f,tf) == c)
+              {
+                tNext = THREAD_T1(tf);
+                cNext = F_C1(f,tf);
+              }
+              else
+              {
+                tNext = THREAD_T0(tf);
+                cNext = F_C0(f,tf);
+              }
+              
+              C_CENTROID(x1,cNext,tNext);
+              NV_VV(n01, =, x1, -, x0);
+              nMag = NV_MAG(n01);
+              for (i=0; i<ND_ND; i++) n01[i] /= nMag;
+              
+              wTerm = 0.5 * (C_UDMI(c,t,tauS) + C_UDMI(cNext,tNext,tauS)) * Amag;
+              for (i=0; i<ND_ND; i++) sumTerm[i] += wTerm * n01[i];
+            }
+          }
+          
+          C_UDMI(c,t,dtauSdx) = sumTerm[0] / C_VOLUME(c,t);
+          C_UDMI(c,t,dtauSdy) = sumTerm[1] / C_VOLUME(c,t);
+          C_UDMI(c,t,dtauSdz) = sumTerm[2] / C_VOLUME(c,t);
+        }
+        end_c_loop_int(c,t)
+    }
 }
 
 /* ------------------------------------------------------------------------ */
@@ -284,8 +284,8 @@ DEFINE_DPM_DRAG(drag_singh_dp,Re,tp)
 
 DEFINE_DPM_BODY_FORCE(DPM_body_force,tp,i)
 {
-	cell_t c = TP_CELL(tp);
-	Thread *t = TP_CELL_THREAD(tp);
+    cell_t c = TP_CELL(tp);
+    Thread *t = TP_CELL_THREAD(tp);
   
   /* ------------------------- collisional force */
   
@@ -332,11 +332,11 @@ DEFINE_DPM_BODY_FORCE(DPM_body_force,tp,i)
   }
   
   real uRel[3];
-	uRel[0] = C_U(c,t) - TP_VEL(tp)[0];
-	uRel[1] = C_V(c,t) - TP_VEL(tp)[1];
-	uRel[2] = C_W(c,t) - TP_VEL(tp)[2];
-	
-	real nablaCrossUf[3];
+    uRel[0] = C_U(c,t) - TP_VEL(tp)[0];
+    uRel[1] = C_V(c,t) - TP_VEL(tp)[1];
+    uRel[2] = C_W(c,t) - TP_VEL(tp)[2];
+    
+    real nablaCrossUf[3];
   nablaCrossUf[0] = C_DWDY(c,t) - C_DVDZ(c,t);
   nablaCrossUf[1] = C_DUDZ(c,t) - C_DWDX(c,t);
   nablaCrossUf[2] = C_DVDX(c,t) - C_DUDY(c,t);

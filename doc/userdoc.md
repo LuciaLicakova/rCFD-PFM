@@ -1,0 +1,373 @@
+# User Documentation {#userdoc}
+
+[TOC]
+
+## Terminology
+
+| Term                 | Meaning                                               |
+|----------------------|-------------------------------------------------------|
+| c0, c1               | the cells on either side of a face                    |
+| cell host            | the partition owning/hosting the cell                 |
+| internal cell        | a cell hosted by the actual partition                 |
+| external cell        | duplicate of a cell hosted by a neighboring partition |
+| tracer               | a massless particle tracking flow patterns            |
+| (cell) crossing time | the time a tracer needs to cross a cell               |
+| frame                | a snapshot of a CFD timestep                          |
+| norm                 | the recurrence norm determining the similarity of two frames |
+| sequence             | a number of consecutive frames                        |
+| jump                 | the switchover to a new sequence                      |
+| state                | the current flow state, i.e. the current database used |
+| island               | a subregion of the simulation domain with an individual recurrence pattern |
+| layer                | cell resolution level, where higher layers mean lower resolution |
+| (cell-to-cell) shift | an operation to mimic the convection process          |
+| (face) swap          | an operation to mimic the diffusion process           |
+
+
+## Library Usage
+
+An rCFD simulation is governed on the one hand by the database provided by the
+user (which must at least include a cell-to-cell shift pattern file and a jump
+vector file) and the settings in the [rCFD dictionaries](#dictionaries).
+These dictionary settings can be modified during the initialization of rCFD by
+defining corresponding user functions (cf. [Registering User Defined Functions](#register_user_defined_functions))
+and using the various `rcfd_set_dict_property_*()` functions.
+The usage of the rCFD library can be divided into six major steps:
+
+1. Creating an rCFD instance
+2. Registering user defined functions
+3. Initializing the rCFD instance
+4. Loading the rCFD database
+5. Running the rCFD simulation
+6. Destroying the rCFD instance
+
+In the first step an instance of the main rCFD object is created via `rcfd_open()`
+or `rcfd_open_no_mpi()` - depending if one wants to use the rCFD library with
+support for parallel MPI communication.
+In a second step one may register user defined functions to change dictionary
+settings or invoke custome code during an rCFD time step.
+Currently, there are five functions that must be provided by the user:
+
+1. `"user_set_Cell_Dict"` to set the number of internal and external mesh cells
+2. `"user_set_Face_Dict"` to set the number of internal and external mesh face
+3. `"user_init_cells"` to set the center coordinates and volume of each cell
+4. `"user_init_faces"` to set the cells on either side of each face as well as the face area vector
+5. `"user_init_cell_hosts"` to set the host partition of each cell
+
+...
+
+
+### Registering User Defined Functions {#register_user_defined_functions}
+
+To register a user defined function use the `rcfd_register_user_function()`
+function with the user function name you want to subscribe to ans a pointer to
+the function you want to register (which must have the correct function
+signature) cast to a function pointer of the form `void(*)(void)`, e.g. define
+a function like
+
+    void my_set_solver_dict(void *handle) { /* set solver dict options */ }
+
+and register it like
+
+    rcfd_register_user_function(myrcfd, "user_set_Solver_Dict", (void(*)(void))my_set_solver_dict);
+
+where `myrcfd` is a handle to the main rCFD object.
+
+
+| User Function Name                     | User Function Signature        | Invocation       |
+|----------------------------------------|--------------------------------|------------------|
+| `"user_set_File_Dict"`                 | `void udf(void*)`              | in `rcfd_init()` |
+| `"user_set_Solver_Dict"`               | `void udf(void*)`              | in `rcfd_init()` |
+| `"user_set_Phase_Dict"`                | `void udf(void*)`              | in `rcfd_init()` |
+| `"user_set_Tracer_Dict"`               | `void udf(void*)`              | in `rcfd_init()`; only used in (ANSYS Fluent) preparation mode |
+| `"user_set_Norm_Dict"`                 | `void udf(void*)`              | in `rcfd_init()`; only used in (ANSYS Fluent) preparation mode |
+| `"user_set_Rec_Dict"`                  | `void udf(void*)`              | in `rcfd_init()` |
+| `"user_set_Data_Dict"`                 | `void udf(void*)`              | in `rcfd_init()`; only used in run mode |
+| `"user_set_Balance_Dict"`              | `void udf(void*)`              | in `rcfd_init()`; only used in run mode |
+| `"user_set_Topo_Dict"`                 | `void udf(void*)`              | in `rcfd_init()` |
+| `"user_set_Cell_Dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()` |
+| `"user_set_Face_Dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()` |
+| `"user_pre_proc"`                      | `void udf(void*)`              | only used in (ANSYS Fluent) preparation mode |
+| `"user_init_cells"`                    | `void udf(void*,const short)`  | in `rcfd_init()` |
+| `"user_init_faces"`                    | `void udf(void*,const short)`  | in `rcfd_init()` |
+| `"user_init_Data"`                     | `void udf(void*,const short)`  | in `rcfd_init()` |
+| `"user_post"`                          | `void udf(void*)`              | in `rcfd_init()` |
+| `"user_init_cell_hosts"`               | `void udf(void*,const short)`  | in `rcfd_init()` |
+| `"user_set_layer"`                     | `short udf(void*,const short)` | in `rcfd_run()` at the beginning of each rCFD time step |
+| `"user_access_data_before_phase_loop"` | `void udf(void*)`              | in `rcfd_run()` at each rCFD time step after basic setup |
+| `"user_access_data_before_shift"`      | `void udf(void*,const short)`  | in `rcfd_run()` at each rCFD time step for each phase before shift operation |
+| `"user_access_data_after_swap"`        | `void udf(void*,const short)`  | in `rcfd_run()` at each rCFD time step for each phase after face swap operation |
+| `"user_set_Norm"`                      | `void udf(void*)`              | only used in (ANSYS Fluent) preparation mode |
+
+
+## File Formats
+
+All files are written in plain text format.
+Floating point numbers are stored in scientific notation.
+The base names of the files can be customized via the File dictionary
+
+### Input Files
+
+#### Mandatory Files
+
+##### Cell-To-Cell Shift Pattern Files
+
+These files describe the pattern of information transport between cells for a
+specific state and phase.
+Each partition loads a partition-specific file.
+The naming scheme for these files is as follows:
+
+*c2c_{state}_{phase}_{partition}*
+
+The content of these files is structured as follows:
+
+- for each frame:
+    - tracer count
+    - for each tracer:
+        - start cell, start partition, end cell, end partition, weight
+
+
+##### Jump Vector File
+
+These files define the end and start frames of a jump between sequences.
+The naming scheme for these files is as follows:
+
+*jump_{state0}_{state1}_{island}*
+
+The content of these files is structured as follows:
+
+- for each frame:
+    - the frame with minimum distance (i.e. the start frame of the next sequence)
+
+#### Case-Specific Files
+
+##### VOF Files
+
+These files store the volume of fluid field information for a specific state and
+phase.
+Each partition loads a partition-specific file.
+The naming scheme for these files is as follows:
+
+*vof_{state}_{phase}_{partition}*
+
+The content of these files is structured as follows:
+
+- for each frame:
+    - cell count
+    - for each cell:
+        - the volume fraction of the phase
+
+##### Local Diffusion Files
+
+These files store the diffusivity field information for a specific state and
+phase.
+Each partition loads a partition-specific file.
+The naming scheme for these files is as follows:
+
+*local_diff_{state}_{phase}_{partition}*
+
+The content of these files is structured as follows:
+
+- for each frame
+    - cell count
+    - for each cell:
+        - the momentum diffusivity (i.e. the kinematic viscosity (m<sup>2</sup>/s))
+
+### Output Files
+
+#### Balance File
+
+...
+
+#### Recurrence Frame File
+
+...
+
+
+## Dictionaries {#dictionaries}
+
+Dictionary entries can be set by registering user defined functions after
+creating an instance of rCFD via `rcfd_open()` or `rcfd_open_no_mpi()` and prior to
+initializing rCFD via `rcfd_init()`.
+
+### File_Dict
+
+To modify `File_Dict` options register the user defined function `"user_set_File_Dict"`
+(cf. [Registering User Defined Functions]) via the `rcfd_register_user_function()`
+function and use the `rcfd_set_dict_property_s()` function to modify the desired
+entry. Possible options are:
+
+| Dictionary Entry                   | Default Value                       | Note                                                   |
+|------------------------------------|-------------------------------------|--------------------------------------------------------|
+| `"tracer_start_position_filename"` | `"./data/tmp/tracer_start_pos.inj"` | only used in (ANSYS Fluent) preparation mode           |
+| `"C2C_filename"`                   | `"./data/c2c/c2c"`                  | base name; state, phase and partition IDs are appended |
+| `"Prep_Transscript_filename"`      | `"./rCFD_prep.trn"`                 | only used in (ANSYS Fluent) preparation mode           |
+| `"Run_Transscript_filename"`       | `"./rCFD_run.trn"`                  | only used in run mode                                  |
+| `"Norm_filename"`                  | `"./data/tmp/norm"`                 | base name; state and partition IDs are appended; only used in (ANSYS Fluent) preparation mode |
+| `"vof_filename"`                   | `"./data/vof/vof"`                  | base name; state, phase and partition IDs are appended |
+| `"local_diff_filename"`            | `"./data/local_diff/local_diff"`    | base name; state, phase and partition IDs are appended |
+| `"Jump_filename"`                  | `"./data/rec/jump"`                 | base name; states and island IDs are appended          |
+| `"Matrix_filename"`                | `"./data/rec/matrix"`               | base name; states and island IDs are appended; only used in (ANSYS Fluent) preparation mode |
+| `"Balance_filename"`               | `"./post/balance_monitor.out"`      | only used in run mode if `write_balance_to_file` is set in `Balance_Dict` |
+| `"Rec_Frames_filename"`            | `"./post/rec_frames_monitor.out"`   | only used in run mode if `monitor_rec_frames_on` is set in `Rec_Dict` |
+
+
+### Solver_Dict
+
+| Dictionary Entry                 | Default Value                     | Note                                         |
+|----------------------------------|-----------------------------------|----------------------------------------------|
+| | | |
+
+### Phase_Dict
+
+| Dictionary Entry                 | Default Value                     | Note                                         |
+|----------------------------------|-----------------------------------|----------------------------------------------|
+| | | |
+
+### Tracer_Dict
+
+| Dictionary Entry                 | Default Value                     | Note                                         |
+|----------------------------------|-----------------------------------|----------------------------------------------|
+| | | |
+
+### Norm_Dict
+
+| Dictionary Entry                 | Default Value                     | Note                                         |
+|----------------------------------|-----------------------------------|----------------------------------------------|
+| | | |
+
+### Rec_Dict
+
+| Dictionary Entry                 | Default Value                     | Note                                         |
+|----------------------------------|-----------------------------------|----------------------------------------------|
+| | | |
+
+### Data_Dict
+
+| Dictionary Entry                 | Default Value                     | Note                                         |
+|----------------------------------|-----------------------------------|----------------------------------------------|
+| | | |
+
+### Balance_Dict
+
+| Dictionary Entry                 | Default Value                     | Note                                         |
+|----------------------------------|-----------------------------------|----------------------------------------------|
+| | | |
+
+<!--
+[comment]: # (###Topo_Dict)
+-->
+
+### Cell_Dict
+
+| Dictionary Entry                 | Default Value                     | Note                                         |
+|----------------------------------|-----------------------------------|----------------------------------------------|
+| | | |
+
+### Face_Dict
+
+| Dictionary Entry                 | Default Value                     | Note                                         |
+|----------------------------------|-----------------------------------|----------------------------------------------|
+| | | |
+
+
+## Example of Program Structure
+
+
+    #include "rCFD_library.h"
+
+    void my_set_solver_dict(void *handle)
+    {
+        rcfd_set_dict_property_r(handle, "Solver_Dict", -1, -1, -1, "global_time_step", 0.005);
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_frames", 100);
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_runs", 100);
+    }
+
+    void my_set_cell_dict(void *handle, const short i_layer)
+    {
+        int number_of_int_cells, number_of_ext_cells;
+
+        // set internal and external cell count
+        ...
+
+        rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_int_cells", number_of_int_cells);
+        rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_ext_cells", number_of_ext_cells);
+    }
+
+    void my_set_face_dict(void *handle, const short i_layer)
+    {
+        int number_of_int_faces, number_of_ext_faces;
+
+        // set internal and external face count
+        ...
+
+        rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_int_faces", number_of_int_faces);
+        rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_ext_faces", number_of_ext_faces);
+    }
+
+    void my_init_cells(void *handle)
+    {
+        int i_cell;
+        int cell_count      = rcfd_get_cell_count (handle, i_layer);
+        double **cell_x     = rcfd_get_cell_center(handle, i_layer);
+        double *cell_volume = rcfd_get_cell_volume(handle, i_layer);
+
+        for (i_cell = 0; i_cell < cell_count; ++i_cell) {
+
+            // set cell position and volume
+            ...
+        }
+    }
+
+    void my_init_faces(void *handle, const short i_layer)
+    {
+        int i_face;
+        int face_count      = rcfd_get_face_count(handle, i_layer);
+        int *face_c0        = rcfd_get_face_c0   (handle, i_layer);
+        int *face_c1        = rcfd_get_face_c1   (handle, i_layer);
+        double  **face_area = rcfd_get_face_area (handle, i_layer);
+
+        for (i_face = 0; i_face < face_count; ++i_face) {
+
+            // set c0, c1, face area vector
+            ...
+        }
+    }
+
+    void my_init_cell_hosts(void *handle, const short i_layer)
+    {
+        int i_cell;
+        int cell_count = rcfd_get_cell_count(handle, i_layer);
+        int *cell_host = rcfd_get_cell_host (handle, i_layer);
+
+        for (i_cell = 0; i_cell < cell_count; ++i_cell) {
+
+            // set cell host
+            ...
+        }
+    }
+
+    int main(int argc, char **argv)
+    {
+        void *myrcfd;
+
+        rcfd_open_no_mpi(0, NULL, &myrcfd);
+
+        rcfd_register_user_function(myrcfd, "user_set_Solver_Dict", (void(*)(void))my_set_solver_dict);
+        rcfd_register_user_function(myrcfd, "user_set_Cell_Dict",   (void(*)(void))my_set_cell_dict);
+        rcfd_register_user_function(myrcfd, "user_set_Face_Dict",   (void(*)(void))my_set_face_dict);
+        rcfd_register_user_function(myrcfd, "user_init_cells",      (void(*)(void))my_init_cells);
+        rcfd_register_user_function(myrcfd, "user_init_faces",      (void(*)(void))my_init_faces);
+        rcfd_register_user_function(myrcfd, "user_init_cell_hosts", (void(*)(void))my_init_cell_hosts);
+
+        rcfd_init(myrcfd, 1);
+
+        rcfd_read_db(myrcfd);
+
+        rcfd_run(myrcfd);
+
+        rcfd_close(myrcfd);
+
+        return 0;
+    }
+
+

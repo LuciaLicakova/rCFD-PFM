@@ -9,7 +9,12 @@ html {
     --toc-background: #fbfbfb;
     --toc-foreground: var(--page-foreground-color);
 
+    --content-maxwidth: auto;
     --side-nav-fixed-width: 300px;
+}
+
+div.contents, div.header .title  {
+    margin: calc(var(--spacing-medium) + .2em) var(--spacing-medium) var(--spacing-medium) var(--spacing-medium);
 }
 
 #nav-tree div.item:hover {

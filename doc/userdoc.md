@@ -27,11 +27,16 @@
 
 An rCFD simulation is governed on the one hand by the database provided by the
 user (which must at least include a cell-to-cell shift pattern file and a jump
-vector file) and the settings in the [rCFD dictionaries](#dictionaries).
+vector file (cf. [File Formats](#file_formats))) and on the other hand by the
+settings in the [rCFD dictionaries](#dictionaries).
 These dictionary settings can be modified during the initialization of rCFD by
 defining corresponding user functions (cf. [Registering User Defined Functions](#register_user_defined_functions))
 and using the various `rcfd_set_dict_property_*()` functions.
-The usage of the rCFD library can be divided into six major steps:
+
+
+### Overview
+
+Generally, the usage of the rCFD library can be divided into six major steps:
 
 1. Creating an rCFD instance
 2. Registering user defined functions
@@ -44,8 +49,8 @@ In the first step an instance of the main rCFD object is created via `rcfd_open(
 or `rcfd_open_no_mpi()` - depending if one wants to use the rCFD library with
 support for parallel MPI communication.
 In a second step one may register user defined functions to change dictionary
-settings or invoke custome code during an rCFD time step.
-Currently, there are five functions that must be provided by the user:
+settings or invoke custom code during an rCFD time step.
+Currently, there are five functions that must be provided by the user in any case:
 
 1. `"user_set_Cell_Dict"` to set the number of internal and external mesh cells
 2. `"user_set_Face_Dict"` to set the number of internal and external mesh face
@@ -53,10 +58,20 @@ Currently, there are five functions that must be provided by the user:
 4. `"user_init_faces"` to set the cells on either side of each face as well as the face area vector
 5. `"user_init_cell_hosts"` to set the host partition of each cell
 
-...
+After this setup steps rCFD can properly initialize its internal data structures
+when the `rcfd_init()` function is invoked.
+Once the database has been loaded via `rcfd_read_db()` the library is ready to
+run the rCFD simulation.
+Start the time stepping of the simulation by calling `rcfd_run()` to execute the
+number of time steps defined in the [Solver_Dict](#solver_dict) dictionary.
+This run step can be repeated for as many episodes as desired.
+A call to `rcfd_close()` destroys the given rCFD object and shuts down the library.
 
 
-### Registering User Defined Functions {#register_user_defined_functions}
+### Customization of Simulations
+
+
+#### Registering User Defined Functions {#register_user_defined_functions}
 
 To register a user defined function use the `rcfd_register_user_function()`
 function with the user function name you want to subscribe to ans a pointer to
@@ -99,7 +114,17 @@ where `myrcfd` is a handle to the main rCFD object.
 | `"user_set_Norm"`                      | `void udf(void*)`              | only used in (ANSYS Fluent) preparation mode |
 
 
-## File Formats
+#### Simulation Setup Customization {#customize_setup}
+
+...
+
+
+#### Simulation Run Customization {#customize_run}
+
+...
+
+
+## File Formats {#file_formats}
 
 All files are written in plain text format.
 Floating point numbers are stored in scientific notation.
@@ -189,7 +214,7 @@ Dictionary entries can be set by registering user defined functions after
 creating an instance of rCFD via `rcfd_open()` or `rcfd_open_no_mpi()` and prior to
 initializing rCFD via `rcfd_init()`.
 
-### File_Dict
+### File_Dict {#file_dict}
 
 To modify `File_Dict` options register the user defined function `"user_set_File_Dict"`
 (cf. [Registering User Defined Functions]) via the `rcfd_register_user_function()`
@@ -211,13 +236,13 @@ entry. Possible options are:
 | `"Rec_Frames_filename"`            | `"./post/rec_frames_monitor.out"`   | only used in run mode if `monitor_rec_frames_on` is set in `Rec_Dict` |
 
 
-### Solver_Dict
+### Solver_Dict {#solver_dict}
 
 | Dictionary Entry                 | Default Value                     | Note                                         |
 |----------------------------------|-----------------------------------|----------------------------------------------|
 | | | |
 
-### Phase_Dict
+### Phase_Dict {#phase_dict}
 
 | Dictionary Entry                 | Default Value                     | Note                                         |
 |----------------------------------|-----------------------------------|----------------------------------------------|
@@ -304,7 +329,7 @@ entry. Possible options are:
         rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_ext_faces", number_of_ext_faces);
     }
 
-    void my_init_cells(void *handle)
+    void my_init_cells(void *handle, const short i_layer)
     {
         int i_cell;
         int cell_count      = rcfd_get_cell_count (handle, i_layer);

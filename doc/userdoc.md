@@ -297,6 +297,7 @@ entry. Possible options are:
 
 ## Example of Program Structure
 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
 
     #include "rCFD_library.h"
 
@@ -395,4 +396,5 @@ entry. Possible options are:
         return 0;
     }
 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

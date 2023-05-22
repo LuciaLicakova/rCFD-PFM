@@ -54,7 +54,7 @@ previous step (e.g., **lnamd64**).
 
 8. In the *architecture* directory, create directories named after the ANSYS
 Fluent versions for which you want to build shared libraries (e.g.,
-**lnamd64/3ddp_node** and **lnamd64/3ddp_host**). Possible versions are:
+**lnamd64/3ddp_node** and **lnamd64/3ddp_host**). Possible versions are:  
     | Node/Host Version Names     | Meaning             |
     |-----------------------------|---------------------|
     | *2d_node* and *2d_host*     | single-precision 2D |

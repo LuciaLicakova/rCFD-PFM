@@ -74,7 +74,7 @@ A call to `rcfd_close()` destroys the given rCFD object and shuts down the libra
 #### Registering User Defined Functions {#register_user_defined_functions}
 
 To register a user defined function use the `rcfd_register_user_function()`
-function with the user function name you want to subscribe to ans a pointer to
+function with the user function name you want to subscribe to and a pointer to
 the function you want to register (which must have the correct function
 signature) cast to a function pointer of the form `void(*)(void)`, e.g. define
 a function like
@@ -201,7 +201,15 @@ The content of these files is structured as follows:
 
 #### Balance File
 
-...
+This file records the actual global mass integral and the targeted global mass
+integral for each data of each phase every write step.
+
+The content of these files is structured as follows:
+
+- for each write step
+    - for each phase
+        - for each data
+            - global run counter, phase index, data index, global mass integral, global mass integral target
 
 #### Recurrence Frame File
 

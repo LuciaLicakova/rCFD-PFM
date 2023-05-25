@@ -204,7 +204,7 @@ The content of these files is structured as follows:
 This file records the actual global mass integral and the targeted global mass
 integral for each data of each phase every write step.
 
-The content of these files is structured as follows:
+The content of this file is structured as follows:
 
 - for each write step
     - for each phase
@@ -224,67 +224,113 @@ initializing rCFD via `rcfd_init()`.
 
 ### File_Dict {#file_dict}
 
-To modify `File_Dict` options register the user defined function `"user_set_File_Dict"`
-(cf. [Registering User Defined Functions]) via the `rcfd_register_user_function()`
-function and use the `rcfd_set_dict_property_s()` function to modify the desired
-entry. Possible options are:
+To modify [File_Dict](@ref File_Dict_type) options register the user defined
+function `"user_set_File_Dict"` (cf. [Registering User Defined Functions](#register_user_defined_functions))
+via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_s()`
+function to modify the desired entry. Possible options are:
 
-| Dictionary Entry                   | Default Value                       | Note                                                   |
-|------------------------------------|-------------------------------------|--------------------------------------------------------|
-| `"tracer_start_position_filename"` | `"./data/tmp/tracer_start_pos.inj"` | only used in (ANSYS Fluent) preparation mode           |
-| `"C2C_filename"`                   | `"./data/c2c/c2c"`                  | base name; state, phase and partition IDs are appended |
-| `"Prep_Transscript_filename"`      | `"./rCFD_prep.trn"`                 | only used in (ANSYS Fluent) preparation mode           |
-| `"Run_Transscript_filename"`       | `"./rCFD_run.trn"`                  | only used in run mode                                  |
-| `"Norm_filename"`                  | `"./data/tmp/norm"`                 | base name; state and partition IDs are appended; only used in (ANSYS Fluent) preparation mode |
-| `"vof_filename"`                   | `"./data/vof/vof"`                  | base name; state, phase and partition IDs are appended |
-| `"local_diff_filename"`            | `"./data/local_diff/local_diff"`    | base name; state, phase and partition IDs are appended |
-| `"Jump_filename"`                  | `"./data/rec/jump"`                 | base name; states and island IDs are appended          |
-| `"Matrix_filename"`                | `"./data/rec/matrix"`               | base name; states and island IDs are appended; only used in (ANSYS Fluent) preparation mode |
-| `"Balance_filename"`               | `"./post/balance_monitor.out"`      | only used in run mode if `write_balance_to_file` is set in `Balance_Dict` |
-| `"Rec_Frames_filename"`            | `"./post/rec_frames_monitor.out"`   | only used in run mode if `monitor_rec_frames_on` is set in `Rec_Dict` |
+| Dictionary Entry                   | Type   | Default Value                       | Note                                                   |
+|------------------------------------|--------|-------------------------------------|--------------------------------------------------------|
+| `"tracer_start_position_filename"` | string | `"./data/tmp/tracer_start_pos.inj"` | only used in (ANSYS Fluent) preparation mode           |
+| `"C2C_filename"`                   | string | `"./data/c2c/c2c"`                  | base name; state, phase and partition IDs are appended |
+| `"Prep_Transscript_filename"`      | string | `"./rCFD_prep.trn"`                 | only used in (ANSYS Fluent) preparation mode           |
+| `"Run_Transscript_filename"`       | string | `"./rCFD_run.trn"`                  | only used in run mode                                  |
+| `"Norm_filename"`                  | string | `"./data/tmp/norm"`                 | base name; state and partition IDs are appended; only used in (ANSYS Fluent) preparation mode |
+| `"vof_filename"`                   | string | `"./data/vof/vof"`                  | base name; state, phase and partition IDs are appended |
+| `"local_diff_filename"`            | string | `"./data/local_diff/local_diff"`    | base name; state, phase and partition IDs are appended |
+| `"Jump_filename"`                  | string | `"./data/rec/jump"`                 | base name; states and island IDs are appended          |
+| `"Matrix_filename"`                | string | `"./data/rec/matrix"`               | base name; states and island IDs are appended; only used in (ANSYS Fluent) preparation mode |
+| `"Balance_filename"`               | string | `"./post/balance_monitor.out"`      | only used in run mode if `write_balance_to_file` is set in `Balance_Dict` |
+| `"Rec_Frames_filename"`            | string | `"./post/rec_frames_monitor.out"`   | only used in run mode if `monitor_rec_frames_on` is set in `Rec_Dict` |
 
 
 ### Solver_Dict {#solver_dict}
 
-| Dictionary Entry                 | Default Value                     | Note                                         |
-|----------------------------------|-----------------------------------|----------------------------------------------|
-| | | |
+To modify [Solver_Dict](@ref Solver_Dict_type) options register the user defined
+function `"user_set_Solver_Dict"` (cf. [Registering User Defined Functions](#register_user_defined_functions))
+via the `rcfd_register_user_function()` function.
+Within that user defined function call one of the `rcfd_set_dict_property_*`
+functions, i.e.:
+- `rcfd_set_dict_property_i()`
+- `rcfd_set_dict_property_r()`
+
+to modify the desired entry. Possible options are:
+
+| Dictionary Entry                       | Type     | Default Value   | Note                                                                   |
+|----------------------------------------|----------|:---------------:|------------------------------------------------------------------------|
+| `"verbose"`                            | integer  | `1`             | verbosity level of screen output: `0` (none), `1` (low), `2` (high)    |
+| `"profiling_on"`                       | integer  | `1`             | switch on/off timing: `0` (off), `1` (on)                              |
+| **Main Characteristics**               ||||
+| `"number_of_frames"`                   | integer  | `1`             | must be > 0                                                            |
+| `"number_of_states"`                   | integer  | `1`             | must be > 0                                                            |
+| `"number_of_phases"`                   | integer  | `1`             | must be > 0                                                            |
+| `"number_of_islands"`                  | integer  | `1`             | must be > 0                                                            |
+| `"number_of_layers"`                   | integer  | `1`             | must be > 0                                                            |
+| `"number_of_runs"`                     | integer  | `1`             | number of time steps to execute in one call to `rcfd_run()`            |
+| **Sub-Model Flags**                    ||||
+| `"recurrence_process_on"`              | integer  | `1`             | switch on/off frame sequences: `0` (off, stay at frame 0), `1` (on)    |
+| `"data_convection_on"`                 | integer  | `1`             | switch on/off cell shift operation: `0` (off), `1` (on)                |
+| `"face_swap_diffusion_on"`             | integer  | `1`             | switch on/off face swap operation: `0` (off), `1` (on)                 |
+| `"local_diff_on"`                      | integer  | `0`             | switch between global/local diffusion: `0` (global), `1` (local)       |
+| `"parallel_diffusion_on"`              | integer  | `1`             | switch on/off diffusion across process boundaries: `0` (off), `1` (on) |
+| `"data_binarization_on"`               | integer  | `0`             | switch on/off binarization of binary data after diffusion operation: `0` (off), `1` (on) |
+| `"data_drifting_on"`                   | integer  | `0`             | switch on/off drifting of generic and concentration data after diffusion operation: `0` (off), `1` (on) |
+| `"balance_correction_on"`              | integer  | `1`             | currently unused                                                       |
+| **Sub-Model Parameters**               ||||
+| `"max_number_of_cells_per_time_step"`  | integer  | `10`            | only used in (ANSYS Fluent) preparation mode                           |
+| `"time_steps_per_monitoring_interval"` | integer  | `10`            | only used in (ANSYS Fluent) preparation mode                           |
+| `"start_time_for_monitoring"`          | real     | `0.0`           | only used in (ANSYS Fluent) preparation mode                           |
+| `"vof_cutoff_limit"`                   | real     | `1e-4`          | volume fractions below the cutoff limit are ignored                    |
+| `"min_number_of_cells_per_layer"`      | integer  | `100`           | used for consistency check of coarser cell layers                      |
+| `"max_number_of_faces_per_cell"`       | integer  | `100`           | used for consistency check of coarser cell layers                      |
+| `"max_number_of_children"`             | integer  | `100`           | used for consistency check of coarser cell layers                      |
+| `"number_redist_loops_per_layer"`      | integer  | `5`             | maximum number of iterations for optimizing inter-layer cell mapping   |
+| `"C2C_loading_reduction"`              | integer  | `1`             | only load every nth frame of cell-to-cell shift patterns, must be > 0  |
+| `"global_time_step"`                   | real     | `1.0`           | rCFD time step size in seconds                                         |
+| `"max_fill_loops"`                     | integer  | `10`            | maximum number of loops to fill holes in imperfect cell-to-cell shift patterns via diffusion |
+| `"face_swap_max_per_loop"`             | real     | `0.125`         | maximum fraction of data to exchange during face swap operation        |
+| `"face_swap_min"`                      | real     | `0.015625`      | currently unused                                                       |
+| `"face_swap_max_loops"`                | integer  | `4`             | maximum number of loops for face swap operations                       |
+| `"number_of_drift_loops"`              | integer  | `1`             | number of loops for applying data drifting                             |
+| `"balance_correction_update"`          | integer  | `1`             | every how many time steps balance corrections are applied              |
+| `"control_conc_sum_on"`                | integer  | `1`             | adjust concentration data such that their sum is one: `0` (off), `1` (on) |
+
 
 ### Phase_Dict {#phase_dict}
 
-| Dictionary Entry                 | Default Value                     | Note                                         |
-|----------------------------------|-----------------------------------|----------------------------------------------|
-| | | |
+| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
+|----------------------------------|----------|-----------------------------------|----------------------------------------------|
+| | | | |
 
 ### Tracer_Dict
 
-| Dictionary Entry                 | Default Value                     | Note                                         |
-|----------------------------------|-----------------------------------|----------------------------------------------|
-| | | |
+| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
+|----------------------------------|----------|-----------------------------------|----------------------------------------------|
+| | | | |
 
 ### Norm_Dict
 
-| Dictionary Entry                 | Default Value                     | Note                                         |
-|----------------------------------|-----------------------------------|----------------------------------------------|
-| | | |
+| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
+|----------------------------------|----------|-----------------------------------|----------------------------------------------|
+| | | | |
 
 ### Rec_Dict
 
-| Dictionary Entry                 | Default Value                     | Note                                         |
-|----------------------------------|-----------------------------------|----------------------------------------------|
-| | | |
+| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
+|----------------------------------|----------|-----------------------------------|----------------------------------------------|
+| | | | |
 
 ### Data_Dict
 
-| Dictionary Entry                 | Default Value                     | Note                                         |
-|----------------------------------|-----------------------------------|----------------------------------------------|
-| | | |
+| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
+|----------------------------------|----------|-----------------------------------|----------------------------------------------|
+| | | | |
 
 ### Balance_Dict
 
-| Dictionary Entry                 | Default Value                     | Note                                         |
-|----------------------------------|-----------------------------------|----------------------------------------------|
-| | | |
+| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
+|----------------------------------|----------|-----------------------------------|----------------------------------------------|
+| | | | |
 
 <!--
 [comment]: # (###Topo_Dict)
@@ -292,15 +338,15 @@ entry. Possible options are:
 
 ### Cell_Dict
 
-| Dictionary Entry                 | Default Value                     | Note                                         |
-|----------------------------------|-----------------------------------|----------------------------------------------|
-| | | |
+| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
+|----------------------------------|----------|-----------------------------------|----------------------------------------------|
+| | | | |
 
 ### Face_Dict
 
-| Dictionary Entry                 | Default Value                     | Note                                         |
-|----------------------------------|-----------------------------------|----------------------------------------------|
-| | | |
+| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
+|----------------------------------|----------|-----------------------------------|----------------------------------------------|
+| | | | |
 
 
 ## Example of Program Structure

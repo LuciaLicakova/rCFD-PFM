@@ -924,6 +924,9 @@ int set_data_dict_property_r_3d(void *handle, int i_phase, int i_data, const cha
 
         if(strcmp(property, "drift_velocity") == 0){
 
+            if(rcfd->Data_Dict[i_phase][i_data].drift_velocity == NULL)
+                return -1;
+
             rcfd->Data_Dict[i_phase][i_data].drift_velocity[0] = value[0];
             rcfd->Data_Dict[i_phase][i_data].drift_velocity[1] = value[1];
             rcfd->Data_Dict[i_phase][i_data].drift_velocity[2] = value[2];

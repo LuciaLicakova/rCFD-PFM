@@ -1,7 +1,7 @@
 #ifndef RCFD_TYPES
 #define RCFD_TYPES
 
-#include "udf.h"
+#include "rCFD.h"
 
 /* (C)  2021
     Stefan Pirker
@@ -23,6 +23,8 @@
 
         short   verbose;
 
+        short   profiling_on;
+
         char    run_transcript_filename[80];
 
         /* main characteristics */
@@ -41,6 +43,8 @@
         short   recurrence_process_on;
         short   data_convection_on;
         short   face_swap_diffusion_on;
+        short   local_diff_on;
+        short   parallel_diffusion_on;
         short   data_binarization_on;
         short   data_drifting_on;
         short   balance_correction_on;
@@ -54,6 +58,8 @@
 
         int     time_steps_per_monitoring_interval;
         double  start_time_for_monitoring;
+
+        double  vof_cutoff_limit;
 
         int     min_number_of_cells_per_layer;
         short   max_number_of_faces_per_cell;
@@ -79,27 +85,29 @@
 
     typedef struct File_Dict_struct
     {
-        const char    *tracer_start_position_filename;
+        char *tracer_start_position_filename;
 
-        const char    *Prep_Transscript_filename;
+        char *Prep_Transscript_filename;
 
-        const char    *Run_Transscript_filename;
+        char *Run_Transscript_filename;
 
-        const char    *C2C_filename;
+        char *C2C_filename;
 
-        const char    *Norm_filename;
+        char *Norm_filename;
 
-        const char    *vof_filename;
+        char *vof_filename;
 
-        const char    *Jump_filename;
+        char *local_diff_filename;
 
-        const char    *Matrix_filename;
+        char *Jump_filename;
 
-        const char    *Balance_filename;
+        char *Matrix_filename;
 
-        const char    *Rec_Frames_filename;
+        char *Balance_filename;
 
-        const char    *Dict_filename;
+        char *Rec_Frames_filename;
+
+        char *Dict_filename;
 
     } File_Dict_type;
 
@@ -125,6 +133,8 @@
 
         short       local_drift_on;
 
+        short       drift_control_conc_sum_on;
+
         double      d32_diam;
 
         int         number_of_user_vars;
@@ -135,7 +145,8 @@
 
     enum{ /* tracer guiding format */
         guide_by_force_format,
-        guide_by_value_format
+        guide_by_value_format,
+        number_of_tracer_formats
     };
 
     typedef struct Tracer_Dict_struct
@@ -162,6 +173,8 @@
         short   C2C_format;
 
         short   avoid_information_lock_cells_on;
+
+        short   conservative_cross_partition_shifts_on;
 
     } Tracer_Dict_type;
 
@@ -284,9 +297,27 @@
 
     /* B. Global Vars */
 
+    enum{   // code portions for stopwatches
+
+        code_overall,
+
+            code_init,
+
+            code_read,
+                code_read_shift,
+
+            code_run,
+                code_run_update_frame,
+                code_run_shift,
+                code_run_swap,
+                code_run_balance,
+
+        _number_of_code_stopwatches
+    };
+
     typedef struct Solver_struct
     {
-        int         current_state;
+        int         current_state, upcoming_state;
 
         int         current_layer;
 
@@ -296,11 +327,15 @@
 
         short       rec_frames_monitor_file_opened;
 
+        int         total_number_of_C2Cs_read;
+
         double      global_time;
 
         double      *timestep_width;
 
-        clock_t     clock;
+        clock_t     *stopwatch;
+
+        double      *accumulated_time;
 
     }Solver_type;
 
@@ -327,7 +362,11 @@
         double      ***data_shift;
         double      ***data_swap;
 
+        double      ***local_diff;      /* [i_frame][i_cell][i_phase] */
+
         double      *drift_exchange;    /* [i_cell] */
+
+        double      *tmp;               /* [i_cell] */
 
         double      **user;             /* [i_cell][i_user] */
         double      ***rec_user;        /* [i_frame][i_cell][i_rec_user] */
@@ -351,7 +390,7 @@
 
     typedef struct Topo_struct
     {
-        Cell_type   *Cell;
+        Cell_type   *Cell;  // [i_layer]
 
         Face_type   *Face;
 
@@ -477,47 +516,73 @@
 
     } Rec_type;
 
+
+    typedef struct Parallel_struct{
+
+        int     rank;
+        int     size;
+
+        MPI_Comm world;
+
+        int     finalize;
+
+        struct MPI_topo_struct *MPI_Topo;
+
+        struct C2C_MPI_struct  *C2Cs_MPI;
+
+    } Parallel_type;
+
+
     typedef struct rCFD_UDF_struct
     {
-        void (*_rCFD_user_set_Solver_Dict)(void);
+        void (*_user_set_Solver_Dict)(void *);
 
-        void (*_rCFD_user_set_File_Dict)(void);
+        void (*_user_set_File_Dict)(void *);
 
-        void (*_rCFD_user_set_Phase_Dict)(void);
+        void (*_user_set_Phase_Dict)(void *);
 
-        void (*_rCFD_user_set_Tracer_Dict)(void);
+        void (*_user_set_Tracer_Dict)(void *);
 
-        void (*_rCFD_user_set_Norm_Dict)(void);
+        void (*_user_set_Norm_Dict)(void *);
 
-        void (*_rCFD_user_set_Rec_Dict)(void);
+        void (*_user_set_Rec_Dict)(void *);
 
-        void (*_rCFD_user_set_Data_Dict)(void);
+        void (*_user_set_Data_Dict)(void *);
 
-        void (*_rCFD_user_set_Balance_Dict)(void);
+        void (*_user_set_Balance_Dict)(void *);
 
-        void (*_rCFD_user_set_Topo_Dict)(void);
+        void (*_user_set_Topo_Dict)(void *);
 
-        void (*_rCFD_user_set_Cell_Dict)(const short i_layer);
+        void (*_user_set_Cell_Dict)(void *, const short i_layer);
 
-        void (*_rCFD_user_set_Face_Dict)(const short i_layer);
+        void (*_user_set_Face_Dict)(void *, const short i_layer);
 
-        void (*_rCFD_user_pre_proc)(void);
+        void (*_user_pre_proc)(void *); // preparation only
 
-        void (*_rCFD_user_init_Data)(const short i_layer);
+        void (*_user_init_cells)(void *, const short i_layer); // no default function
 
-        short (*_rCFD_user_set_layer)(const short current_layer);
+        void (*_user_init_faces)(void *, const short i_layer); // no default function
 
-        void (*_rCFD_user_access_data_before_shift)(const short i_phase, const short i_layer);
+        void (*_user_init_cell_hosts)(void *, const short i_layer); // no default function
 
-        void (*_rCFD_user_access_data_after_swap)(const short i_phase, const short i_layer);
+        void (*_user_init_Data)(void *, const short i_layer); // run only
 
-        void (*_rCFD_user_post)(void);
+        short (*_user_set_layer)(void *, const short current_layer); // run only
 
-        double (*_rCFD_user_set_random_walk_velocity)(void);
+        void (*_user_access_data_before_phase_loop)(void *); // run only
 
-        void (*_rCFD_user_set_Norm)(void);
+        void (*_user_access_data_before_shift)(void *, const short i_phase); // run only
+
+        void (*_user_access_data_after_swap)(void *, const short i_phase); // run only
+
+        void (*_user_post)(void *); // run only
+
+        double (*_user_set_random_walk_velocity)(void *);
+
+        void (*_user_set_Norm)(void *); // preparation only
 
     } rCFD_UDF_type;
+
 
     typedef clock_t ticks_t;
 
@@ -588,5 +653,50 @@
         Timer_type  *timers[UT_MAX];
     } Report_type;
 
+
+    typedef struct rCFD_struct
+    {
+        Report_type         *Report;
+
+        int                 dict_write_permission_mask;
+
+        Solver_Dict_type    *Solver_Dict;
+
+        File_Dict_type      *File_Dict;
+
+        Rec_Dict_type       *Rec_Dict;
+
+        Solver_type         *Solver;
+
+        Rec_type            *Rec;
+
+        Topo_Dict_type      *Topo_Dict;
+
+        rCFD_UDF_type       *rCFD_UDF;
+
+        Parallel_type       *Parallel;
+
+#if RP_NODE
+        Tracer_Dict_type    *Tracer_Dict;
+
+        Norm_Dict_type      *Norm_Dict;
+
+        Phase_Dict_type     *Phase_Dict;
+
+        Data_Dict_type      **Data_Dict;
+
+        Balance_Dict_type   **Balance_Dict;
+
+        Topo_type           *Topo;
+
+        Tracer_type         *Tracer;
+
+        Norm_type           *Norms;
+
+        C2C_type            ***C2Cs;             /* [states, phases, frames] */
+
+        Balance_type        **Balance;
+#endif
+    } rCFD_type;
 
 #endif

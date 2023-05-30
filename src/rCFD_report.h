@@ -19,6 +19,39 @@
  www.particulate-flow.at
 */
 
+const char* Timer_Names[] =
+{
+    "(global) ",
+    "(run)    ",
+    "(user)   "
+};
+
+const char* Report_Category_Names[] =
+{
+    "(generic)",
+    "(initialize)",
+    "(analyse_cfd)",
+    "(write_tracer_pos)",
+    "(init_tracers)",
+    "(write_c2c)",
+    "(convection)",
+    "(diffusion)",
+    "(balance)",
+    "(postprocess)",
+    "(unknown)"
+};
+
+const char* Report_Priority_Names[] =
+{
+    "",
+    "[debug]   ",
+    "[info]    ",
+    "[warning] ",
+    "[error]   ",
+    "[fatal]   ",
+    "[unknown] "
+};
+
 
 Timer_type* unit_timer_create()
 {

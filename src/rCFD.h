@@ -1,0 +1,103 @@
+#ifndef RCFD_H
+#define RCFD_H
+
+/* (C) 2023
+    Daniel Queteschiner
+    Particulate Flow Modelling
+    Johannes Kepler University, Linz, Austria
+    www.particulate-flow.at
+*/
+
+
+#if defined(RCFD_STANDALONE)
+
+#include <math.h>
+
+#define RP_NODE 1
+#define RP_HOST 1
+
+// Fluent functions
+#define Message  printf
+#define Message0 if (myid == 0) printf
+
+#if defined(RCFD_LIB_MPI)
+
+#include <mpi.h>
+
+#define myid                (rcfd->Parallel->rank)
+#define node_zero           (0)
+#define compute_node_count  (rcfd->Parallel->size)
+#define node_last           (compute_node_count - 1)
+
+#define PRF_CSEND_INT(to, buffer, nelem, tag) \
+    MPI_Send(buffer, nelem, MPI_INT, to, tag, rcfd->Parallel->world)
+
+#define PRF_CRECV_INT(from, buffer, nelem, tag) \
+    MPI_Recv(buffer, nelem, MPI_INT, from, tag, rcfd->Parallel->world, NULL)
+
+#define PRF_CSEND_REAL(to, buffer, nelem, tag) \
+    MPI_Send(buffer, nelem, MPI_DOUBLE, to, tag, rcfd->Parallel->world)
+
+#define PRF_CRECV_REAL(from, buffer, nelem, tag) \
+    MPI_Recv(buffer, nelem, MPI_DOUBLE, from, tag, rcfd->Parallel->world, NULL)
+
+int prf_gisum1(int a);
+int prf_gihigh1(int a);
+int prf_gilow1(int a);
+double prf_grsum1(double a);
+double prf_grhigh1(double a);
+double prf_grlow1(double a);
+
+#define PRF_GISUM1(a)  prf_gisum1(a)
+#define PRF_GIHIGH1(a) prf_gihigh1(a)
+#define PRF_GILOW1(a)  prf_gilow1(a)
+#define PRF_GRSUM1(a)  prf_grsum1(a)
+#define PRF_GRHIGH1(a) prf_grhigh1(a)
+#define PRF_GRLOW1(a)  prf_grlow1(a)  // prep
+
+#define host_to_node_int_1(a) \
+    MPI_Bcast(&a, 1, MPI_INT, node_zero, rcfd->Parallel->world)
+
+#else // RCFD_SERIAL
+
+#define MPI_Comm int
+#define MPI_COMM_WORLD      0
+#define MPI_Comm_rank(world, rankptr)   if(rankptr) *(rankptr) = myid
+#define MPI_Comm_size(world, sizeptr)   if(sizeptr) *(sizeptr) = compute_node_count
+
+#define myid                (0)
+#define node_zero           (0)
+#define compute_node_count  (1)
+#define node_last           (0)
+
+#define PRF_CSEND_INT(to, buffer, nelem, tag)
+#define PRF_CRECV_INT(from, buffer, nelem, tag)
+#define PRF_CSEND_REAL(to, buffer, nelem, tag)
+#define PRF_CRECV_REAL(from, buffer, nelem, tag)
+
+#define PRF_GISUM1(a)  (a)
+#define PRF_GIHIGH1(a) (a)
+#define PRF_GILOW1(a)  (a)
+#define PRF_GRSUM1(a)  (a)
+#define PRF_GRHIGH1(a) (a)
+#define PRF_GRLOW1(a)  (a)
+
+#define host_to_node_int_1(a)
+
+#endif // RCFD_LIB_MPI
+
+#else
+
+#include "udf.h"
+
+#ifndef MPI_Comm
+#define MPI_Comm int
+#endif
+#define MPI_COMM_WORLD                  0
+#define MPI_Initialized(flagptr)        if(flagptr) *(flagptr) = 1
+#define MPI_Init(x, y)
+#define MPI_Comm_rank(world, rankptr)   if(rankptr) *(rankptr) = myid
+#define MPI_Comm_size(world, sizeptr)   if(sizeptr) *(sizeptr) = compute_node_count
+#endif
+
+#endif // RCFD_H

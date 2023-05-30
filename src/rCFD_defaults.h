@@ -29,20 +29,20 @@
     #define     Global_Verbose          low_verbose
 
 
-    void rCFD_default_Report(void)
+    void default_Report(rCFD_type* rcfd)
     {
-        Report.timing_on            = 0;
-        Report.file_output_on       = 1;
-        Report.consol_output_on     = 1;
-        Report.file_is_open         = 0;
-        Report.file0_is_open        = 0;
-        Report.priority             = RP_NOTSET;
-        Report.report_file          = NULL;
-        Report.report_file0         = NULL;
-        Report.ticks_2_time_unit    = 1.0/CLOCKS_PER_SEC;
-        Report.number_of_reports    = malloc_i_2d(RC_MAX, RP_MAX);
-        memset(Report.number_of_reports[0], 0, RC_MAX * RP_MAX * sizeof(int));
-        memset(Report.timers, 0, UT_MAX * sizeof(Timer_type*));
+        rcfd->Report->timing_on         = 0;
+        rcfd->Report->file_output_on    = 1;
+        rcfd->Report->consol_output_on  = 1;
+        rcfd->Report->file_is_open      = 0;
+        rcfd->Report->file0_is_open     = 0;
+        rcfd->Report->priority          = RP_NOTSET;
+        rcfd->Report->report_file       = NULL;
+        rcfd->Report->report_file0      = NULL;
+        rcfd->Report->ticks_2_time_unit = 1.0/CLOCKS_PER_SEC;
+        rcfd->Report->number_of_reports = malloc_i_2d(RC_MAX, RP_MAX);
+        memset(rcfd->Report->number_of_reports[0], 0, RC_MAX * RP_MAX * sizeof(int));
+        memset(rcfd->Report->timers, 0, UT_MAX * sizeof(Timer_type*));
     }
 
 

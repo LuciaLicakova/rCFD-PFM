@@ -12,6 +12,7 @@
 #if defined(RCFD_STANDALONE)
 
 #include <math.h>
+#include <stdint.h>
 
 #define RP_NODE 1
 #define RP_HOST 1
@@ -41,19 +42,32 @@
 #define PRF_CRECV_REAL(from, buffer, nelem, tag) \
     MPI_Recv(buffer, nelem, MPI_DOUBLE, from, tag, rcfd->Parallel->world, NULL)
 
+#define PRF_GISUM(a,b,c) \
+    MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_INT, MPI_SUM, rcfd->Parallel->world); \
+    memcpy(c, a, b*sizeof(int))
+
+#define PRF_GSYNC() \
+    MPI_Barrier(rcfd->Parallel->world)
+
 int prf_gisum1(int a);
 int prf_gihigh1(int a);
 int prf_gilow1(int a);
 double prf_grsum1(double a);
 double prf_grhigh1(double a);
 double prf_grlow1(double a);
+int64_t prf_gi64sum1(int64_t a);
+int64_t prf_gi64high1(int64_t a);
+int64_t prf_gi64low1(int64_t a);
 
-#define PRF_GISUM1(a)  prf_gisum1(a)
-#define PRF_GIHIGH1(a) prf_gihigh1(a)
-#define PRF_GILOW1(a)  prf_gilow1(a)
-#define PRF_GRSUM1(a)  prf_grsum1(a)
-#define PRF_GRHIGH1(a) prf_grhigh1(a)
-#define PRF_GRLOW1(a)  prf_grlow1(a)  // prep
+#define PRF_GISUM1(a)    prf_gisum1(a)
+#define PRF_GIHIGH1(a)   prf_gihigh1(a)
+#define PRF_GILOW1(a)    prf_gilow1(a)
+#define PRF_GRSUM1(a)    prf_grsum1(a)
+#define PRF_GRHIGH1(a)   prf_grhigh1(a)
+#define PRF_GRLOW1(a)    prf_grlow1(a)  // prep
+#define PRF_GI64SUM1(a)  prf_gi64sum1(a)
+#define PRF_GI64HIGH1(a) prf_gi64high1(a)
+#define PRF_GI64LOW1(a)  prf_gi64low1(a)
 
 #define host_to_node_int_1(a) \
     MPI_Bcast(&a, 1, MPI_INT, node_zero, rcfd->Parallel->world)
@@ -74,13 +88,19 @@ double prf_grlow1(double a);
 #define PRF_CRECV_INT(from, buffer, nelem, tag)
 #define PRF_CSEND_REAL(to, buffer, nelem, tag)
 #define PRF_CRECV_REAL(from, buffer, nelem, tag)
+#define PRF_GSYNC()
 
-#define PRF_GISUM1(a)  (a)
-#define PRF_GIHIGH1(a) (a)
-#define PRF_GILOW1(a)  (a)
-#define PRF_GRSUM1(a)  (a)
-#define PRF_GRHIGH1(a) (a)
-#define PRF_GRLOW1(a)  (a)
+#define PRF_GISUM1(a)    (a)
+#define PRF_GIHIGH1(a)   (a)
+#define PRF_GILOW1(a)    (a)
+#define PRF_GRSUM1(a)    (a)
+#define PRF_GRHIGH1(a)   (a)
+#define PRF_GRLOW1(a)    (a)
+#define PRF_GI64SUM1(a)  (a)
+#define PRF_GI64HIGH1(a) (a)
+#define PRF_GI64LOW1(a)  (a)
+
+#define PRF_GISUM(a,b,c) memcpy(c, a, b*sizeof(int))
 
 #define host_to_node_int_1(a)
 

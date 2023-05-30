@@ -116,6 +116,8 @@ void rcfd_init(void *handle, int mode)
         return;
     }
 
+    default_Report(rcfd);
+
     switch(mode){
 
     case preparation_mode:

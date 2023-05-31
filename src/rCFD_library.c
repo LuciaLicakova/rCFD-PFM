@@ -292,6 +292,10 @@ void rcfd_close(void *handle)
 
     free_all(rcfd);
 
+    parallel_free_all(rcfd);
+
+    post_free(rcfd);
+
 #if defined(RCFD_LIB_MPI)
     if(rcfd->Parallel->finalize){
 
@@ -309,10 +313,6 @@ void rcfd_close(void *handle)
         }
     }
 #endif
-
-    parallel_free_all(rcfd);
-
-    post_free(rcfd);
 
     free_rcfd(rcfd);
 }

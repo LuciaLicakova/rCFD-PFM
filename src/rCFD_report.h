@@ -453,13 +453,13 @@ void report_summary(rCFD_type* rcfd)
 
     buffer_offset = snprintf(buffer, REPORT_BUFFER_SIZE, "node \\ timer ");
     for (j = 0; j < UT_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
-        buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "| %-9s ", Timer_Names[j]);
+        buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "| %-11s ", Timer_Names[j]);
     }
     report_print0(rcfd, buffer);
 
     buffer_offset = snprintf(buffer, REPORT_BUFFER_SIZE, "-------------");
     for (j = 0; j < UT_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
-        buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "+-----------");
+        buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "+-------------");
     }
     report_print0(rcfd, buffer);
 
@@ -468,9 +468,9 @@ void report_summary(rCFD_type* rcfd)
         buffer_offset = snprintf(buffer, REPORT_BUFFER_SIZE, "node %3d     ", i);
         for (j = 0; j < UT_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
             if (rcfd->Report->timers[j])
-                buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "| %.3e ", total_ticks_all[j][i]*rcfd->Report->ticks_2_time_unit);
+                buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|  %.3e  ", total_ticks_all[j][i]*rcfd->Report->ticks_2_time_unit);
             else
-                buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|     -     ");
+                buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|      -      ");
         }
         report_print0(rcfd, buffer);
     }
@@ -479,9 +479,9 @@ void report_summary(rCFD_type* rcfd)
     buffer_offset = snprintf(buffer, REPORT_BUFFER_SIZE, "node min     ");
     for (j = 0; j < UT_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
         if (rcfd->Report->timers[j])
-            buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "| %.3e ", total_ticks_min[j]*rcfd->Report->ticks_2_time_unit);
+            buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|  %.3e  ", total_ticks_min[j]*rcfd->Report->ticks_2_time_unit);
         else
-            buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|     -     ");
+            buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|      -      ");
     }
     report_print0(rcfd, buffer);
 
@@ -489,9 +489,9 @@ void report_summary(rCFD_type* rcfd)
     buffer_offset = snprintf(buffer, REPORT_BUFFER_SIZE, "node max     ");
     for (j = 0; j < UT_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
         if (rcfd->Report->timers[j])
-            buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "| %.3e ", total_ticks_max[j]*rcfd->Report->ticks_2_time_unit);
+            buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|  %.3e  ", total_ticks_max[j]*rcfd->Report->ticks_2_time_unit);
         else
-            buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|     -     ");
+            buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|      -      ");
     }
     report_print0(rcfd, buffer);
 
@@ -499,9 +499,9 @@ void report_summary(rCFD_type* rcfd)
     buffer_offset = snprintf(buffer, REPORT_BUFFER_SIZE, "node ave     ");
     for (j = 0; j < UT_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
         if (rcfd->Report->timers[j])
-            buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "| %.3e ", total_ticks_ave[j]/compute_node_count*rcfd->Report->ticks_2_time_unit);
+            buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|  %.3e  ", total_ticks_ave[j]/compute_node_count*rcfd->Report->ticks_2_time_unit);
         else
-            buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|     -     ");
+            buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|      -      ");
     }
     report_print0(rcfd, buffer);
 

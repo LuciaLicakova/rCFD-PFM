@@ -522,7 +522,7 @@
 
                 else{   /* load vof files in rCFD_run mode */
 
-                    short   vof_file_exisits = 1;
+                    short   vof_file_exists = 1;
 
                     i_state = 0;
 
@@ -549,7 +549,7 @@
                                 }
                             }
 
-                            vof_file_exisits = 0;
+                            vof_file_exists = 0;
                         }
                         else{
 
@@ -581,9 +581,9 @@
                         }
                     }
 
-                    vof_file_exisits = PRF_GILOW1(vof_file_exisits);
+                    vof_file_exists = PRF_GILOW1(vof_file_exists);
 
-                    if(!vof_file_exisits){
+                    if(!vof_file_exists){
 
                         report_warning0(rcfd, RC_INITIALIZE, " default_Cell_L0: at least one vof file doesn't exist\n");
                     }

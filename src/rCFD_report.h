@@ -20,9 +20,16 @@
 
 static const char* Timer_Names[] =
 {
-    "(global) ",
-    "(run)    ",
-    "(user)   "
+    "(global)",
+    "(init)",
+    "(read_db)",
+    "(read_c2c)",
+    "(run)",
+    "(run_upd.)",
+    "(run_shift)",
+    "(run_swap)",
+    "(run_bal.)",
+    "(user)"
 };
 
 static const char* Report_Category_Names[] =
@@ -33,6 +40,8 @@ static const char* Report_Category_Names[] =
     "(write_tracer_pos)",
     "(init_tracers)",
     "(write_c2c)",
+    "(read_database)",
+    "(run_update)",
     "(convection)",
     "(diffusion)",
     "(balance)",

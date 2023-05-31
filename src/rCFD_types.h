@@ -604,7 +604,14 @@
     typedef enum
     {
         UT_GLOBAL = 0,
+        UT_INIT,
+        UT_READ_DB,
+        UT_READ_C2C,
         UT_RUN,
+        UT_RUN_UPDATE,
+        UT_RUN_SHIFT,
+        UT_RUN_SWAP,
+        UT_RUN_BALANCE,
         UT_USER,
         UT_MAX
     } UNIT_TIMER;
@@ -617,9 +624,11 @@
         RC_WRITE_TRACER_POS,
         RC_INIT_TRACERS,
         RC_WRITE_C2C,
-        RC_CONVECTION,
-        RC_DIFFUSION,
-        RC_BALANCE,
+        RC_READ_DB,
+        RC_RUN_UPDATE,
+        RC_RUN_SHIFT,
+        RC_RUN_SWAP,
+        RC_RUN_BALANCE,
         RC_POSTPROCESS,
         RC_UNKNOWN,
         RC_MAX

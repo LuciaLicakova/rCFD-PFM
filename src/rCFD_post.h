@@ -310,6 +310,22 @@
 #endif
         free(rcfd->Solver->stopwatch);
         free(rcfd->Solver->accumulated_time);
+        {
+            int i;
+            if (rcfd->Report->file_is_open) {
+                fclose(rcfd->Report->report_file);
+                rcfd->Report->report_file = NULL;
+                rcfd->Report->file_is_open = 0;
+            }
+            if (rcfd->Report->file0_is_open) {
+                fclose(rcfd->Report->report_file0);
+                rcfd->Report->report_file0 = NULL;
+                rcfd->Report->file0_is_open = 0;
+            }
+            free_i_2d(rcfd->Report->number_of_reports);
+            for(i = 0; i < UT_MAX; ++i)
+                unit_timer_destroy(rcfd->Report->timers[i]);
+        }
 
         free(rcfd->File_Dict->tracer_start_position_filename);
         free(rcfd->File_Dict->C2C_filename);

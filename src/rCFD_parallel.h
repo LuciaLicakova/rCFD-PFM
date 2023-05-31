@@ -1847,7 +1847,6 @@
 
         free(rcfd->Parallel->C2Cs_MPI);
 #endif
-        free(rcfd->Parallel);
     }
 
 

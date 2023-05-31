@@ -16,6 +16,8 @@
     {
         free(rcfd->Report);
 
+        free(rcfd->Parallel);
+
         free(rcfd->Solver_Dict);
 
         free(rcfd->File_Dict);

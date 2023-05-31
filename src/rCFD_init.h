@@ -6,6 +6,7 @@
 #include "rCFD_parallel.h"
 #include "rCFD_defaults.h"
 #include "rCFD_layer.h"
+#include "rCFD_report.h"
 
 /* (C)  2021
     Stefan Pirker
@@ -72,6 +73,8 @@ void init_all_for_prep(rCFD_type *rcfd)
         rcfd->dict_write_permission_mask = WRITE_FILE_DICT;
         rcfd->rCFD_UDF->_user_set_File_Dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
+
+        report_set_file0(rcfd, rcfd->File_Dict->Prep_Transscript_filename, "w");
     }
 
     /* 2. Solver_Dict & Solver */
@@ -83,6 +86,9 @@ void init_all_for_prep(rCFD_type *rcfd)
         rcfd->dict_write_permission_mask = WRITE_SOLVER_DICT;
         rcfd->rCFD_UDF->_user_set_Solver_Dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
+
+        report_set_priority(rcfd, rcfd->Solver_Dict->verbose);
+        report_toggle_timing(rcfd, rcfd->Solver_Dict->profiling_on);
 
         /*  TODO this might be changed in future,
             but at the moment we restrict ourselves to use
@@ -353,6 +359,8 @@ void init_all_for_run(rCFD_type* rcfd)
         rcfd->dict_write_permission_mask = WRITE_FILE_DICT;
         rcfd->rCFD_UDF->_user_set_File_Dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
+
+        report_set_file0(rcfd, rcfd->File_Dict->Run_Transscript_filename, "w");
     }
 
     /* 2. Solver_Dict & Solver */
@@ -364,6 +372,9 @@ void init_all_for_run(rCFD_type* rcfd)
         rcfd->dict_write_permission_mask = WRITE_SOLVER_DICT;
         rcfd->rCFD_UDF->_user_set_Solver_Dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
+
+        report_set_priority(rcfd, rcfd->Solver_Dict->verbose);
+        report_toggle_timing(rcfd, rcfd->Solver_Dict->profiling_on);
 
         default_Solver(rcfd);
     }

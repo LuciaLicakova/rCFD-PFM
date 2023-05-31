@@ -49,25 +49,25 @@
 #define PRF_GSYNC() \
     MPI_Barrier(rcfd->Parallel->world)
 
-int prf_gisum1(int a);
-int prf_gihigh1(int a);
-int prf_gilow1(int a);
-double prf_grsum1(double a);
-double prf_grhigh1(double a);
-double prf_grlow1(double a);
-int64_t prf_gi64sum1(int64_t a);
-int64_t prf_gi64high1(int64_t a);
-int64_t prf_gi64low1(int64_t a);
+int prf_gisum1(void *handle, int a);
+int prf_gihigh1(void *handle, int a);
+int prf_gilow1(void *handle, int a);
+double prf_grsum1(void *handle, double a);
+double prf_grhigh1(void *handle, double a);
+double prf_grlow1(void *handle, double a);
+int64_t prf_gi64sum1(void *handle, int64_t a);
+int64_t prf_gi64high1(void *handle, int64_t a);
+int64_t prf_gi64low1(void *handle, int64_t a);
 
-#define PRF_GISUM1(a)    prf_gisum1(a)
-#define PRF_GIHIGH1(a)   prf_gihigh1(a)
-#define PRF_GILOW1(a)    prf_gilow1(a)
-#define PRF_GRSUM1(a)    prf_grsum1(a)
-#define PRF_GRHIGH1(a)   prf_grhigh1(a)
-#define PRF_GRLOW1(a)    prf_grlow1(a)  // prep
-#define PRF_GI64SUM1(a)  prf_gi64sum1(a)
-#define PRF_GI64HIGH1(a) prf_gi64high1(a)
-#define PRF_GI64LOW1(a)  prf_gi64low1(a)
+#define PRF_GISUM1(a)    prf_gisum1(rcfd, a)
+#define PRF_GIHIGH1(a)   prf_gihigh1(rcfd, a)
+#define PRF_GILOW1(a)    prf_gilow1(rcfd, a)
+#define PRF_GRSUM1(a)    prf_grsum1(rcfd, a)
+#define PRF_GRHIGH1(a)   prf_grhigh1(rcfd, a)
+#define PRF_GRLOW1(a)    prf_grlow1(rcfd, a)
+#define PRF_GI64SUM1(a)  prf_gi64sum1(rcfd, a)
+#define PRF_GI64HIGH1(a) prf_gi64high1(rcfd, a)
+#define PRF_GI64LOW1(a)  prf_gi64low1(rcfd, a)
 
 #define host_to_node_int_1(a) \
     MPI_Bcast(&a, 1, MPI_INT, node_zero, rcfd->Parallel->world)

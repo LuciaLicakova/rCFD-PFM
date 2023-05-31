@@ -77,15 +77,15 @@
 
 
 #if defined(RCFD_LIB_MPI)
-    int     prf_gisum1  (int a)     { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,       MPI_SUM, MPI_COMM_WORLD); return a; }
-    int     prf_gihigh1 (int a)     { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,       MPI_MAX, MPI_COMM_WORLD); return a; }
-    int     prf_gilow1  (int a)     { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,       MPI_MIN, MPI_COMM_WORLD); return a; }
-    double  prf_grsum1  (double a)  { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE,    MPI_SUM, MPI_COMM_WORLD); return a; }
-    double  prf_grhigh1 (double a)  { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE,    MPI_MAX, MPI_COMM_WORLD); return a; }
-    double  prf_grlow1  (double a)  { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE,    MPI_MIN, MPI_COMM_WORLD); return a; }
-    int64_t prf_gi64sum1(int64_t a) { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_SUM, MPI_COMM_WORLD); return a; }
-    int64_t prf_gi64high1(int64_t a){ MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_MAX, MPI_COMM_WORLD); return a; }
-    int64_t prf_gi64low1(int64_t a) { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_MIN, MPI_COMM_WORLD); return a; }
+    int     prf_gisum1  (void *handle, int a)     { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,       MPI_SUM, rcfd->Parallel->world); return a; }
+    int     prf_gihigh1 (void *handle, int a)     { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,       MPI_MAX, rcfd->Parallel->world); return a; }
+    int     prf_gilow1  (void *handle, int a)     { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,       MPI_MIN, rcfd->Parallel->world); return a; }
+    double  prf_grsum1  (void *handle, double a)  { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE,    MPI_SUM, rcfd->Parallel->world); return a; }
+    double  prf_grhigh1 (void *handle, double a)  { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE,    MPI_MAX, rcfd->Parallel->world); return a; }
+    double  prf_grlow1  (void *handle, double a)  { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE,    MPI_MIN, rcfd->Parallel->world); return a; }
+    int64_t prf_gi64sum1(void *handle, int64_t a) { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_SUM, rcfd->Parallel->world); return a; }
+    int64_t prf_gi64high1(void *handle, int64_t a){ rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_MAX, rcfd->Parallel->world); return a; }
+    int64_t prf_gi64low1(void *handle, int64_t a) { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_MIN, rcfd->Parallel->world); return a; }
 #endif
 
     void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)

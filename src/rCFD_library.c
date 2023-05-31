@@ -100,6 +100,8 @@ void rcfd_init(void *handle, int mode)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
+    default_Report(rcfd);
+
     if(rcfd->rCFD_UDF->_user_init_cells == NULL){
 
         Message0("\nERROR: Initialization requires user function 'user_init_cells'");
@@ -115,8 +117,6 @@ void rcfd_init(void *handle, int mode)
         Message0("\nERROR: Initialization requires user function 'user_init_cell_hosts'");
         return;
     }
-
-    default_Report(rcfd);
 
     switch(mode){
 

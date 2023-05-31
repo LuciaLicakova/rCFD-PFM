@@ -423,7 +423,7 @@
 
                                     if((debug_this_code)&&(i_frame == 0)){
 
-                                        Message("\nD.2 myid %d: i_layer %d, number_of_shifts %d/%d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer);
+                                        Message("\nDEBUG D.2 myid %d: i_layer %d, number_of_shifts %d/%d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer);
                                     }
                                 }
 

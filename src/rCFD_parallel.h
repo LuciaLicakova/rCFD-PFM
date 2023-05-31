@@ -730,7 +730,7 @@
 
                         if((_MPI_Cell.hosting_cell_index[i_host] < 0)||(_MPI_Cell.hosting_cell_index[i_host] > _Cell_Dict.number_of_int_cells)){
 
-                            Message("\nmyid %d, _MPI_Cell.hosting_cell_index[%d] = %d", myid, i_host, _MPI_Cell.hosting_cell_index[i_host]);
+                            Message("\nDEBUG myid %d, _MPI_Cell.hosting_cell_index[%d] = %d", myid, i_host, _MPI_Cell.hosting_cell_index[i_host]);
                         }
                     }
                 }
@@ -742,11 +742,11 @@
 
             if(myid == 0){
 
-                Message("\ntotal_number_of_ext_cells = %d", _MPI_Cell.total_number_of_ext_cells);
+                Message("\nDEBUG total_number_of_ext_cells = %d", _MPI_Cell.total_number_of_ext_cells);
 
                 for(i_node = 0; i_node < (node_last + 1); i_node ++){
 
-                    Message("\nnumber_of_ext/host_cells_per_node[%d] = %d / %d",
+                    Message("\nDEBUG number_of_ext/host_cells_per_node[%d] = %d / %d",
 
                         i_node, _MPI_Cell.number_of_ext_cells_per_node[i_node], _MPI_Cell.number_of_host_cells_per_node[i_node]);
                 }
@@ -1271,7 +1271,7 @@
 
                     if(debug_this_code){
 
-                        Message("\nE.1 myid %d:", myid);
+                        Message("\nDEBUG E.1 myid %d:", myid);
                     }
                 }
 
@@ -1415,7 +1415,7 @@
 
                             if((debug_this_code)&&(i_frame == 0)){
 
-                                Message("\nE.2 myid %d: i_layer %d, number_of_shifts %d/%d w0==0 %d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer, i_tmp);
+                                Message("\nDEBUG E.2 myid %d: i_layer %d, number_of_shifts %d/%d w0==0 %d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer, i_tmp);
 
 
                             }
@@ -1440,7 +1440,7 @@
 
                     if(debug_this_code){
 
-                        Message("\nE.3 myid %d:", myid);
+                        Message("\nDEBUG E.3 myid %d:", myid);
                     }
                 }
 
@@ -1535,11 +1535,11 @@
 
                                 if((n1<0) ||(n1>node_last)){
 
-                                    Message("\n ERROR");
+                                    report_error(rcfd, RC_RUN_SHIFT, "[%d] invalid node1", myid);
                                 }
                                 if((w0 < 0) || (w0 > 1e5)){
 
-                                    Message("\n ERROR w0");
+                                    report_error(rcfd, RC_RUN_SHIFT, "[%d] invalid w0", myid);
                                 }
 
                                 rcfd->Balance[i_phase][i_data].node2node_flux[myid][n1] += w0;
@@ -1578,7 +1578,7 @@
 
                             if((n1<0) ||(n1>node_last)){
 
-                                Message("\n ERROR");
+                                report_error(rcfd, RC_RUN_SHIFT, "[%d] invalid node1", myid);
                             }
                         }
 

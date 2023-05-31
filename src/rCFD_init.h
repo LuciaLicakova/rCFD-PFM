@@ -1714,11 +1714,11 @@ void init_all_for_run(rCFD_type* rcfd)
 
         if(rcfd->Solver_Dict->verbose){
 
-            Message("\nmulti-layer grid: myid %d\n", myid);
+            report_info(rcfd, RC_INITIALIZE, "[%d] multi-layer grid:", myid);
 
             loop_layers{
 
-                Message("   Layer %d: Cells %d Faces %d\n", i_layer, _Cell_Dict.number_of_cells, _Face_Dict.number_of_faces);
+                report_info(rcfd, RC_INITIALIZE, "[%d]   Layer %d: Cells %d Faces %d\n", myid, i_layer, _Cell_Dict.number_of_cells, _Face_Dict.number_of_faces);
             }
         }
 

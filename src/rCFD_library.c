@@ -105,17 +105,17 @@ void rcfd_init(void *handle, int mode)
 
     if(rcfd->rCFD_UDF->_user_init_cells == NULL){
 
-        Message0("\nERROR: Initialization requires user function 'user_init_cells'");
+        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_cells'", myid);
         return;
     }
     if(rcfd->rCFD_UDF->_user_init_faces == NULL){
 
-        Message0("\nERROR: Initialization requires user function 'user_init_faces'");
+        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_faces'", myid);
         return;
     }
     if(rcfd->rCFD_UDF->_user_init_cell_hosts == NULL){
 
-        Message0("\nERROR: Initialization requires user function 'user_init_cell_hosts'");
+        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_cell_hosts'", myid);
         return;
     }
 

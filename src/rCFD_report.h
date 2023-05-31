@@ -346,6 +346,7 @@ void report_info(rCFD_type* rcfd, int category, const char* format, ...)
 
 void report_warning0(rCFD_type* rcfd, int category, const char* format,...)
 {
+    if (myid != 0) return;
     rcfd->Report->number_of_reports[category][RP_WARNING]++;
     if (rcfd->Report->priority > RP_WARNING) return;
     va_list args;

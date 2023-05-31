@@ -404,13 +404,13 @@ void report_summary(rCFD_type* rcfd)
     report_print0(rcfd, "category \\ priority | %-9s| %-9s| %-9s| %-9s| %-9s| %-9s| [generic]",
                         Report_Priority_Names[RP_UNKNOWN], Report_Priority_Names[RP_FATAL],
                         Report_Priority_Names[RP_ERROR],   Report_Priority_Names[RP_WARNING],
-                        Report_Priority_Names[RP_DEBUG],   Report_Priority_Names[RP_INFO]);
+                        Report_Priority_Names[RP_INFO],    Report_Priority_Names[RP_DEBUG]);
     report_print0(rcfd, "--------------------+-----------+-----------+-----------+-----------+-----------+-----------+-----------");
     for (i = 0; i < RC_MAX; ++i){
         report_print0(rcfd, "%-19s | %9d | %9d | %9d | %9d | %9d | %9d | %9d",Report_Category_Names[ i],
                             number_of_reports_all[i][RP_UNKNOWN], number_of_reports_all[i][RP_FATAL],
-                            number_of_reports_all[i][RP_ERROR],   number_of_reports_all[i][RP_DEBUG],
-                            number_of_reports_all[i][RP_WARNING], number_of_reports_all[i][RP_INFO],
+                            number_of_reports_all[i][RP_ERROR],   number_of_reports_all[i][RP_WARNING],
+                            number_of_reports_all[i][RP_INFO],    number_of_reports_all[i][RP_DEBUG],
                             number_of_reports_all[i][RP_NOTSET]);
     }
     free_i_2d(number_of_reports_all);

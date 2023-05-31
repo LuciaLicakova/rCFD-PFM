@@ -251,11 +251,15 @@ const char* report_get_priority_name(int priority)
 void report_write_line(rCFD_type* rcfd, int priority, const char *message)
 {
 #if RP_NODE
-    if (rcfd->Report->file_output_on && rcfd->Report->file_is_open)
+    if (rcfd->Report->file_output_on && rcfd->Report->file_is_open){
         fprintf(rcfd->Report->report_file, "%s%s\n", report_get_priority_name(priority), message);
+        if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(rcfd->Report->report_file);
+    }
 
-    if (rcfd->Report->consol_output_on)
+    if (rcfd->Report->consol_output_on){
         Message("%s%s\n", report_get_priority_name(priority), message);
+        if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(stdout);
+    }
 #endif
 }
 
@@ -264,11 +268,15 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
 #if RP_NODE
     if (myid != 0) return;
 
-    if (rcfd->Report->file_output_on && rcfd->Report->file0_is_open)
+    if (rcfd->Report->file_output_on && rcfd->Report->file0_is_open){
         fprintf(rcfd->Report->report_file0, "%s%s\n", report_get_priority_name(priority), message);
+        if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(rcfd->Report->report_file0);
+    }
 
-    if (rcfd->Report->consol_output_on)
+    if (rcfd->Report->consol_output_on){
         Message0("%s%s\n", report_get_priority_name(priority), message);
+        if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(stdout);
+    }
 #endif
 }
 

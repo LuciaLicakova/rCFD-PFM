@@ -35,6 +35,7 @@
         rcfd->Report->timing_on         = 1;
         rcfd->Report->file_output_on    = 1;
         rcfd->Report->consol_output_on  = 1;
+        rcfd->Report->fflush_on         = 0;
         rcfd->Report->file_is_open      = 0;
         rcfd->Report->file0_is_open     = 0;
         rcfd->Report->priority          = RP_NOTSET;

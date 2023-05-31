@@ -630,6 +630,7 @@
         short       consol_output_on;
         short       file_output_on;
         short       timing_on;
+        short       fflush_on;
         short       file_is_open;
         short       file0_is_open;
         short       priority;

@@ -31,7 +31,7 @@
 
     void default_Report(rCFD_type* rcfd)
     {
-        rcfd->Report->timing_on         = 0;
+        rcfd->Report->timing_on         = 1;
         rcfd->Report->file_output_on    = 1;
         rcfd->Report->consol_output_on  = 1;
         rcfd->Report->file_is_open      = 0;

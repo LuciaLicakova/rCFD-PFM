@@ -313,6 +313,17 @@ void report_print(rCFD_type* rcfd, const char *format, ...)
     va_end(args);
 }
 
+void report_debug0(rCFD_type* rcfd, int category, const char *format, ...)
+{
+    if (myid != 0) return;
+    rcfd->Report->number_of_reports[category][RP_DEBUG]++;
+    if (rcfd->Report->priority > RP_DEBUG) return;
+    va_list args;
+    va_start(args, format);
+    report_write_line0(rcfd, RP_DEBUG, vform(format, args));
+    va_end(args);
+}
+
 void report_debug(rCFD_type* rcfd, int category, const char *format, ...)
 {
     rcfd->Report->number_of_reports[category][RP_DEBUG]++;

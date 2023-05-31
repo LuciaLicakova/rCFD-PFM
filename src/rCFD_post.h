@@ -19,7 +19,7 @@
 
         report_stop_timer(rcfd, UT_INIT);
 
-        report_print0(rcfd, "...post_init_all");
+        report_print0(rcfd, "\n...post_init_all");
 
 #endif
     }
@@ -40,7 +40,7 @@
         report_stop_timer(rcfd, UT_READ_C2C);
 
         // Message & transcript
-        report_print0(rcfd, "...post_shift_read");
+        report_print0(rcfd, "\n...post_shift_read");
 
         if(rcfd->Solver_Dict->profiling_on){
 
@@ -67,15 +67,16 @@
         report_stop_timer(rcfd, UT_RUN);
 
         // Message & transcript
-        report_print0(rcfd, "...post_run");
+        report_print0(rcfd, "\n...post_run");
 
         if(rcfd->Solver_Dict->profiling_on){
 
+            double global_time_all = PRF_GRHIGH1(report_get_timer_total(rcfd, UT_GLOBAL));
             report_print0(rcfd, "   --> global run counter %d (of %d), global time %e and global compute time %.3e %s",
                           rcfd->Solver->global_run_counter,
                           rcfd->Solver_Dict->number_of_runs,
                           rcfd->Solver_Dict->global_time_step * rcfd->Solver->global_run_counter,
-                          report_get_timer_total(rcfd, UT_GLOBAL),
+                          global_time_all,
                           report_get_time_unit_name(rcfd));
         }
         else{
@@ -206,7 +207,7 @@
             }
         }
 
-        report_info0(rcfd, RC_RUN_SWAP,"post_run_balance: global_run_counter %d, i_phase %d\n", rcfd->Solver->global_run_counter, i_phase);
+        report_info0(rcfd, RC_RUN_SWAP,"post_run_balance: global_run_counter %d, i_phase %d", rcfd->Solver->global_run_counter, i_phase);
 #endif
     }
 
@@ -217,7 +218,7 @@
         report_stop_timer(rcfd, UT_GLOBAL);
 
         /* Transcript and Message */
-        report_print0(rcfd, "...post_free\n");
+        report_print0(rcfd, "\n...post_free\n");
 
         report_summary(rcfd);
 

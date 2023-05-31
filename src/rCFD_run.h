@@ -83,7 +83,7 @@
                     srand(seed);
 
 #ifdef RCFD_STANDALONE
-                    report_print0(rcfd, "Initialized random generator with seed %u", seed);
+                    report_print0(rcfd, "   --> Initialized random generator with seed %u", seed);
 #else
                     Message("\n\nInitialized random generator with seed %u", seed);
 #endif

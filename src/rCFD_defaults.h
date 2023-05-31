@@ -127,7 +127,7 @@
 
             if(directory_error_indicator != 0){
 
-                report_warning0(rcfd, RC_INITIALIZE, "default_File_Dict: could not create all sub-directories (maybe because they already exist)\n");
+                report_warning0(rcfd, RC_INITIALIZE, "default_File_Dict: could not create all sub-directories (maybe because they already exist)");
             }
         }
 
@@ -559,7 +559,7 @@
 
                                 if(i_tmp != _Cell_Dict.number_of_cells){
 
-                                    report_error(rcfd, RC_INITIALIZE, "default_Cell: _C.vof: i_tmp != _Cell_Dict.number_of_cells ...\n");
+                                    report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell: _C.vof: i_tmp != _Cell_Dict.number_of_cells ...", myid);
 
                                     return;
                                 }
@@ -585,7 +585,7 @@
 
                     if(!vof_file_exists){
 
-                        report_warning0(rcfd, RC_INITIALIZE, " default_Cell_L0: at least one vof file doesn't exist\n");
+                        report_warning0(rcfd, RC_INITIALIZE, " default_Cell_L0: at least one vof file doesn't exist");
                     }
                 }
             }
@@ -627,7 +627,7 @@
 
                         if(!f_local_diff){
 
-                            Message("\nERROR default_Cell_L0 (myid %d): could not open %s", myid, local_diff_filename);
+                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: could not open %s", myid, local_diff_filename);
 
                             return;
                         }
@@ -637,7 +637,7 @@
 
                     if(i_tmp != _Cell_Dict.number_of_cells){
 
-                        Message("\nERROR default_Cell_L0 (myid %d): number of cells in %s does not match _Cell.Dict", myid, local_diff_filename);
+                        report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of cells in %s does not match _Cell.Dict", myid, local_diff_filename);
 
                         return;
                     }
@@ -648,7 +648,7 @@
 
                         if(_C.local_diff[i_frame][i_phase][i_cell] < 0.0){
 
-                            Message("\nERROR default_Cell_L0 (myid %d): _C.local_diff < 0.0", myid);
+                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: _C.local_diff < 0.0", myid);
 
                             return;
                         }
@@ -808,7 +808,7 @@
         host_to_node_int_1(number_of_jump_files);
 
         /* Message & Transcript */
-        report_print0(rcfd, "...default_Rec: Read %d jump files from %s", number_of_jump_files, rcfd->File_Dict->Jump_filename);
+        report_print0(rcfd, "\n...default_Rec: Read %d jump files from %s", number_of_jump_files, rcfd->File_Dict->Jump_filename);
     }
 
 #endif

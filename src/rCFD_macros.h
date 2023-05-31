@@ -16,9 +16,6 @@
     #define     CLOCKTIME                       clock
     #define     REPORT_BUFFER_SIZE              1024
 
-    #define     _local_debug0   if((myid == 0) && (_local_debug_flag)) Message0
-    #define     _local_debug    if(_local_debug_flag) Message
-
 #endif
 
 #if 1   /* loops */

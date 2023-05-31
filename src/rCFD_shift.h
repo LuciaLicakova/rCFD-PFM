@@ -423,7 +423,7 @@
 
                                     if((debug_this_code)&&(i_frame == 0)){
 
-                                        Message("\nDEBUG D.2 myid %d: i_layer %d, number_of_shifts %d/%d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer);
+                                        report_debug(rcfd, RC_READ_DB, "[%d] D.2: i_layer %d, number_of_shifts %d/%d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer);
                                     }
                                 }
 

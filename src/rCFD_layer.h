@@ -366,7 +366,7 @@
 
                         if(local_debug_on){
 
-                            Message0("\nDEBUG sequence stitching data before/after initial vof patch: %e/%e\n", data_before_stitching, data_after_stitching);
+                            report_debug0(rcfd, RC_NOTSET, "sequence stitching data before/after initial vof patch: %e/%e\n", data_before_stitching, data_after_stitching);
                         }
                     }
 

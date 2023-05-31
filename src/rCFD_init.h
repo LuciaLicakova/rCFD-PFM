@@ -892,7 +892,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.1 myid %d i_layer %d max_number_of_faces_per_cell %d", myid, i_layer, max_number_of_faces_per_cell);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.1 i_layer %d max_number_of_faces_per_cell %d", myid, i_layer, max_number_of_faces_per_cell);
                 }
             }
 
@@ -987,7 +987,7 @@ void init_all_for_run(rCFD_type* rcfd)
                         }
                     }
 
-                    Message("\nDEBUG L.2 myid %d Topo_Dict.Cell_Dict[%d].number_of_cells %d; unused neighbors %d",
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.2 Topo_Dict.Cell_Dict[%d].number_of_cells %d; unused neighbors %d",
 
                         myid, upper_layer, rcfd->Topo_Dict->Cell_Dict[upper_layer].number_of_cells, i_tmp);
                 }
@@ -1026,7 +1026,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.3 myid %d i_layer %d", myid, i_layer);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.3 i_layer %d", myid, i_layer);
                 }
             }
 
@@ -1076,7 +1076,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.4 myid %d i_layer %d, max/min_number_of_children %d/%d", myid, i_layer, max_number_of_children, min_number_of_children);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.4 i_layer %d, max/min_number_of_children %d/%d", myid, i_layer, max_number_of_children, min_number_of_children);
                 }
 
             }
@@ -1181,7 +1181,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.5 myid %d i_layer %d, added cells %d unassigned cells %d max_number_of_children %d", myid, i_layer, i_tmp2, i_tmp, max_number_of_children);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.5 i_layer %d, added cells %d unassigned cells %d max_number_of_children %d", myid, i_layer, i_tmp2, i_tmp, max_number_of_children);
                 }
 
             }
@@ -1306,7 +1306,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.6 myid %d i_layer %d number_of_unassigned_parents %d, number_of_unassigned_children %d neg_child_index %d",
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.6 i_layer %d number_of_unassigned_parents %d, number_of_unassigned_children %d neg_child_index %d",
 
                         myid, i_layer, number_of_unassigned_parents, number_of_unassigned_children, number_of_negative_child_indices);
 
@@ -1506,7 +1506,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                     if(debug_this_code){
 
-                        Message("\nDEBUG myid %d: L.6.a: i_redist %d, min/max number_of_children %d/%d", myid, i_redist, min_number_of_children, max_number_of_children);
+                        report_debug(rcfd, RC_INITIALIZE, "[%d] L.6.a: i_redist %d, min/max number_of_children %d/%d", myid, i_redist, min_number_of_children, max_number_of_children);
                     }
 
                     i_redist++;
@@ -1544,7 +1544,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.7 myid %d i_layer %d", myid, i_layer);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.7 i_layer %d", myid, i_layer);
                 }
 
             }
@@ -1625,7 +1625,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.8 myid %d, upper_layer %d, number of faces in upper layer %d", myid, upper_layer, parent_face_count);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.8 upper_layer %d, number of faces in upper layer %d", myid, upper_layer, parent_face_count);
                 }
             }
 
@@ -1659,7 +1659,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.9 myid %d i_layer %d", myid, i_layer);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.9 i_layer %d", myid, i_layer);
                 }
 
             }
@@ -1687,7 +1687,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.10 myid %d i_layer %d", myid, i_layer);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.10 i_layer %d", myid, i_layer);
                 }
             }
 
@@ -1704,7 +1704,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.11 myid %d i_layer %d ", myid, i_layer);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.11 i_layer %d ", myid, i_layer);
                 }
 
             }

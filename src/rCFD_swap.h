@@ -95,7 +95,10 @@
 
                         max_local_swap_exchange = PRF_GRSUM1(max_local_swap_exchange);
 
-                        _local_debug0("\n\nDEBUG swap_data: max_local_swap_exchange = %e\n", max_local_swap_exchange);
+                        if(_local_debug_flag){
+
+                            report_debug0(rcfd, RC_RUN_SWAP, "swap_data: max_local_swap_exchange = %e\n", max_local_swap_exchange);
+                        }
                     }
 
                     while((swap_exchange_active) && (i_while < rcfd->Solver_Dict->face_swap_max_loops)){
@@ -213,7 +216,7 @@
                         // local debug
                         if(_local_debug_flag){
 
-                            Message0("\n\nDEBUG data_swap: i_while = %d, swap_exchange_active = %d",
+                            report_debug0(rcfd, RC_RUN_SWAP, "data_swap: i_while = %d, swap_exchange_active = %d",
 
                                 i_while, swap_exchange_active);
                         }

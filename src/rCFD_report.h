@@ -225,6 +225,15 @@ void report_stop_timer(rCFD_type* rcfd, UNIT_TIMER unit)
     unit_timer_stop(rcfd->Report->timers[unit]);
 }
 
+double report_get_timer_total(rCFD_type* rcfd, UNIT_TIMER unit)
+{
+    if (!rcfd->Report->timing_on)
+        return -1.0;
+    if (rcfd->Report->timers[unit] == NULL)
+        return -1.0;
+    return unit_timer_get_total(rcfd->Report->timers[unit]) * rcfd->Report->ticks_2_time_unit;
+}
+
 /*************************************************************************************/
 
 const char* vform(const char *format, va_list args)
@@ -306,6 +315,17 @@ void report_debug(rCFD_type* rcfd, int category, const char *format, ...)
     va_end(args);
 }
 
+void report_info0(rCFD_type* rcfd, int category, const char* format, ...)
+{
+    if (myid != 0) return;
+    rcfd->Report->number_of_reports[category][RP_INFO]++;
+    if (rcfd->Report->priority > RP_INFO) return;
+    va_list args;
+    va_start(args, format);
+    report_write_line0(rcfd, RP_INFO, vform(format, args));
+    va_end(args);
+}
+
 void report_info(rCFD_type* rcfd, int category, const char* format, ...)
 {
     rcfd->Report->number_of_reports[category][RP_INFO]++;
@@ -313,6 +333,16 @@ void report_info(rCFD_type* rcfd, int category, const char* format, ...)
     va_list args;
     va_start(args, format);
     report_write_line(rcfd, RP_INFO, vform(format, args));
+    va_end(args);
+}
+
+void report_warning0(rCFD_type* rcfd, int category, const char* format,...)
+{
+    rcfd->Report->number_of_reports[category][RP_WARNING]++;
+    if (rcfd->Report->priority > RP_WARNING) return;
+    va_list args;
+    va_start(args, format);
+    report_write_line0(rcfd, RP_WARNING, vform(format, args));
     va_end(args);
 }
 
@@ -384,6 +414,8 @@ void report_summary(rCFD_type* rcfd)
                             number_of_reports_all[i][RP_NOTSET]);
     }
     free_i_2d(number_of_reports_all);
+
+    if (!rcfd->Report->timing_on) return;
 
     int64_t total_ticks[UT_MAX];
     int64_t total_ticks_min[UT_MAX];

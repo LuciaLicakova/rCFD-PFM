@@ -29,8 +29,6 @@
 
 #endif
 
-        rcfd->Solver->stopwatch[code_read_shift] = clock();
-
         /* A. Allocate C2C's and local indices */
         {
 #if RP_NODE
@@ -451,8 +449,6 @@
         }
 
         rcfd->Solver->total_number_of_C2Cs_read = PRF_GISUM1(total_number_of_C2Cs_read);
-
-        post_read_shift(rcfd);
 #endif
     }
 

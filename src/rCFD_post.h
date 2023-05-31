@@ -4,6 +4,7 @@
 #include <time.h>
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
+#include "rCFD_report.h"
 
 /* (C)  2023
     Stefan Pirker
@@ -12,31 +13,13 @@
     www.particulate-flow.at
 */
 
-    void post_update_stopwatch(rCFD_type* rcfd, int code_part)
-    {
-        if((code_part < 0) || (code_part >= _number_of_code_stopwatches)){
-
-            Message("\nWARNING post_update_stopwatch (myid %d): code_part %d out of range", myid, code_part);
-
-            return;
-        }
-
-        double      elapsed_time;
-
-        elapsed_time = (double)(clock() - rcfd->Solver->stopwatch[code_part])/(double)CLOCKS_PER_SEC;  // (s)
-
-        elapsed_time = PRF_GRHIGH1(elapsed_time);
-
-        rcfd->Solver->accumulated_time[code_part] += elapsed_time;
-    }
-
     void post_init_all(rCFD_type* rcfd)
     {
 #if RP_NODE
 
-        post_update_stopwatch(rcfd, code_init);
+        report_stop_timer(rcfd, UT_INIT);
 
-        Message0("\n\n...post_init_all\n");
+        report_print0(rcfd, "...post_init_all");
 
 #endif
     }
@@ -45,7 +28,7 @@
     {
 #if RP_NODE
 
-        post_update_stopwatch(rcfd, code_read);
+        report_stop_timer(rcfd, UT_READ_DB);
 
 #endif
     }
@@ -54,29 +37,24 @@
     {
 #if RP_NODE
 
-        post_update_stopwatch(rcfd, code_read_shift);
+        report_stop_timer(rcfd, UT_READ_C2C);
 
         // Message & transcript
-        if(myid == 0){
+        report_print0(rcfd, "...post_shift_read");
 
-            FILE    *f_trn = fopen(rcfd->File_Dict->Run_Transscript_filename, "a");
+        if(rcfd->Solver_Dict->profiling_on){
 
-            if(f_trn){
+            report_print0(rcfd, "   --> Read %d C2Cs from %s in %.3e %s",
+                          rcfd->Solver->total_number_of_C2Cs_read,
+                          rcfd->File_Dict->C2C_filename,
+                          report_get_timer_total(rcfd, UT_READ_C2C),
+                          report_get_time_unit_name(rcfd));
+        }
+        else{
 
-                fprintf(f_trn,"\n\nrCFD_read_C2Cs");
-
-                fprintf(f_trn,"\n\n   Read %d C2Cs from %s in %f seconds",
-
-                    rcfd->Solver->total_number_of_C2Cs_read, rcfd->File_Dict->C2C_filename,
-
-                    rcfd->Solver->accumulated_time[code_read_shift]);
-
-                fclose(f_trn);
-            }
-
-            Message0("\n...post_shift_read ->  Read %d C2Cs from %s in %f seconds",
-
-                rcfd->Solver->total_number_of_C2Cs_read, rcfd->File_Dict->C2C_filename, rcfd->Solver->accumulated_time[code_read_shift]);
+            report_print0(rcfd, "   --> Read %d C2Cs from %s",
+                          rcfd->Solver->total_number_of_C2Cs_read,
+                          rcfd->File_Dict->C2C_filename);
         }
 
 #endif
@@ -86,31 +64,26 @@
     {
 #if RP_NODE
 
-        post_update_stopwatch(rcfd, code_run);
+        report_stop_timer(rcfd, UT_RUN);
 
         // Message & transcript
-        if(myid == 0){
+        report_print0(rcfd, "...post_run");
 
-            FILE    *f_trn = fopen(rcfd->File_Dict->Run_Transscript_filename, "a");
+        if(rcfd->Solver_Dict->profiling_on){
 
-            if(f_trn){
+            report_print0(rcfd, "   --> global run counter %d (of %d), global time %e and global compute time %.3e %s",
+                          rcfd->Solver->global_run_counter,
+                          rcfd->Solver_Dict->number_of_runs,
+                          rcfd->Solver_Dict->global_time_step * rcfd->Solver->global_run_counter,
+                          report_get_timer_total(rcfd, UT_GLOBAL),
+                          report_get_time_unit_name(rcfd));
+        }
+        else{
 
-                fprintf(f_trn,"\n\nrCFD_run");
-
-                fprintf(f_trn,"\n\n   %d Runs @ global run counter %d",
-
-                    rcfd->Solver_Dict->number_of_runs, rcfd->Solver->global_run_counter);
-
-                fprintf(f_trn,"\n\n   ... global real world time %e and global compute time %e ...\n",
-
-                    rcfd->Solver_Dict->global_time_step * (double)rcfd->Solver->global_run_counter, rcfd->Solver->accumulated_time[code_run]);
-
-                fclose(f_trn);
-            }
-
-            Message("\n...rCFD_run -> global run counter %d, global time %e and global compute time %e\n",
-
-                rcfd->Solver->global_run_counter, rcfd->Solver->global_time, rcfd->Solver->accumulated_time[code_run]);
+            report_print0(rcfd, "   --> global run counter %d (of %d), global time %.3e",
+                          rcfd->Solver->global_run_counter,
+                          rcfd->Solver_Dict->number_of_runs,
+                          rcfd->Solver_Dict->global_time_step * rcfd->Solver->global_run_counter);
         }
 
 #endif
@@ -128,7 +101,7 @@
 
 #endif
 
-        post_update_stopwatch(rcfd, code_run_update_frame);
+        report_stop_timer(rcfd, UT_RUN_UPDATE);
 
         /* write file */
         if((rcfd->Rec_Dict->monitor_rec_frames_on) && (myid == 0)){
@@ -160,10 +133,7 @@
             }
         }
 
-        if(rcfd->Solver_Dict->verbose){
-
-            Message0("\n\npost_run_update_frame: global_run_counter %d", rcfd->Solver->global_run_counter);
-        }
+        report_info0(rcfd, RC_RUN_UPDATE, "post_run_update_frame: global_run_counter %d", rcfd->Solver->global_run_counter);
 
 #endif
     }
@@ -172,12 +142,9 @@
     {
 #if RP_NODE
 
-        post_update_stopwatch(rcfd, code_run_shift);
+        report_stop_timer(rcfd, UT_RUN_SHIFT);
 
-        if(rcfd->Solver_Dict->verbose){
-
-            Message0("\n\npost_run_shift: global_run_counter %d, i_phase %d", rcfd->Solver->global_run_counter, i_phase);
-        }
+        report_info0(rcfd, RC_RUN_SHIFT, "post_run_shift: global_run_counter %d, i_phase %d", rcfd->Solver->global_run_counter, i_phase);
 #endif
     }
 
@@ -185,12 +152,9 @@
     {
 #if RP_NODE
 
-        post_update_stopwatch(rcfd, code_run_swap);
+        report_stop_timer(rcfd, UT_RUN_SWAP);
 
-        if(rcfd->Solver_Dict->verbose){
-
-            Message0("\n\npost_run_swap: global_run_counter %d, i_phase %d\n", rcfd->Solver->global_run_counter, i_phase);
-        }
+        report_info0(rcfd, RC_RUN_SWAP, "post_run_swap: global_run_counter %d, i_phase %d", rcfd->Solver->global_run_counter, i_phase);
 #endif
     }
 
@@ -198,7 +162,7 @@
     {
 #if RP_NODE
 
-        post_update_stopwatch(rcfd, code_run_balance);
+        report_stop_timer(rcfd, UT_RUN_BALANCE);
 
 #if 1   // local vars
 
@@ -232,7 +196,7 @@
                     // write balance and close file
                     if(f_balance){
 
-                        fprintf(f_balance, "%d, %d, %d, %e, %e\n", rcfd->Solver->global_run_counter, i_phase, i_data,
+                        fprintf(f_balance, "%d, %d, %d, %e, %e", rcfd->Solver->global_run_counter, i_phase, i_data,
 
                             rcfd->Balance[_i_balance].mass_integral_global, rcfd->Balance[_i_balance].mass_integral_target_global);
 
@@ -242,10 +206,7 @@
             }
         }
 
-        if(rcfd->Solver_Dict->verbose){
-
-            Message0("\n\npost_run_balance: global_run_counter %d, i_phase %d\n", rcfd->Solver->global_run_counter, i_phase);
-        }
+        report_info0(rcfd, RC_RUN_SWAP,"post_run_balance: global_run_counter %d, i_phase %d\n", rcfd->Solver->global_run_counter, i_phase);
 #endif
     }
 
@@ -253,63 +214,25 @@
     {
 #if RP_NODE
 
-        post_update_stopwatch(rcfd, code_overall);
+        report_stop_timer(rcfd, UT_GLOBAL);
 
         /* Transcript and Message */
+        report_print0(rcfd, "...post_free\n");
+
+        report_summary(rcfd);
+
         if(myid == 0){
 
-            FILE    *f_trn = NULL;
+            time_t  current_time = time(NULL);
+            char    *c_time_string =  ctime(&current_time);
 
-            if(rcfd->Solver_Dict->mode == preparation_mode){
-
-                f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a" );
-            }
-            else{
-
-                f_trn = fopen(rcfd->File_Dict->Run_Transscript_filename, "a" );
-            }
-
-            if(f_trn){
-
-                time_t      current_time = time(NULL);
-
-                char        *c_time_string =  ctime(&current_time);
-
-                if(rcfd->Solver_Dict->mode == preparation_mode){
-
-                    fprintf(f_trn,"\n\nrCFD_prep ends @ %s", c_time_string);
-                }
-                else{
-
-                    fprintf(f_trn,"\n\nrCFD_run ends @ %s", c_time_string);
-                }
-
-                // write wall clock times
-                if(rcfd->Solver_Dict->profiling_on){
-
-                    fprintf(f_trn,"\n\nrCFD wall-clock time summary:");
-                    fprintf(f_trn,"\n");
-                    fprintf(f_trn,"\n    code_overall:        %e", rcfd->Solver->accumulated_time[code_overall]);
-                    fprintf(f_trn,"\n    code_init:           %e", rcfd->Solver->accumulated_time[code_init]);
-                    fprintf(f_trn,"\n    code_read:           %e", rcfd->Solver->accumulated_time[code_read]);
-                    fprintf(f_trn,"\n    code_read_shift:     %e", rcfd->Solver->accumulated_time[code_read_shift]);
-                    fprintf(f_trn,"\n    code_run:            %e", rcfd->Solver->accumulated_time[code_run]);
-                    fprintf(f_trn,"\n    code_run_frame:      %e", rcfd->Solver->accumulated_time[code_run_update_frame]);
-                    fprintf(f_trn,"\n    code_run_shift:      %e", rcfd->Solver->accumulated_time[code_run_shift]);
-                    fprintf(f_trn,"\n    code_run_swap:       %e", rcfd->Solver->accumulated_time[code_run_shift]);
-                    fprintf(f_trn,"\n    code_run_balance:    %e", rcfd->Solver->accumulated_time[code_run_shift]);
-                }
-
-                fclose(f_trn);
-            }
-
-            Message0("\n\n...rCFD_free_all");
-
+            report_print0(rcfd, "\n...rCFD_%s finished at %s",
+                          (rcfd->Solver_Dict->mode == run_mode) ? "run" : "prep",
+                          c_time_string);
         }
 
 #endif
-        free(rcfd->Solver->stopwatch);
-        free(rcfd->Solver->accumulated_time);
+
         {
             int i;
             if (rcfd->Report->file_is_open) {
@@ -326,6 +249,7 @@
             for(i = 0; i < UT_MAX; ++i)
                 unit_timer_destroy(rcfd->Report->timers[i]);
         }
+
 
         free(rcfd->File_Dict->tracer_start_position_filename);
         free(rcfd->File_Dict->C2C_filename);

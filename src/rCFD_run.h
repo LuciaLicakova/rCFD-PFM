@@ -37,8 +37,6 @@
 
     void run_update_frame(rCFD_type* rcfd)
     {
-        rcfd->Solver->stopwatch[code_run_update_frame] = clock();
-
 #if 1   // local vars
 
         int     i_state, i_state2, i_layer, i_island, i_rec;
@@ -152,8 +150,6 @@
             layer_map_data_to_new_vof(rcfd);
 #endif // RP_NODE
         }
-
-        post_run_update_frame(rcfd);
     }
 
     void run_update_balance(rCFD_type* rcfd)

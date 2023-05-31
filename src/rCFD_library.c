@@ -101,6 +101,7 @@ void rcfd_init(void *handle, int mode)
     rCFD_type *rcfd = (rCFD_type*)handle;
 
     default_Report(rcfd);
+    report_start_timer(rcfd, UT_GLOBAL);
 
     if(rcfd->rCFD_UDF->_user_init_cells == NULL){
 
@@ -124,6 +125,7 @@ void rcfd_init(void *handle, int mode)
         init_all_for_prep(rcfd);
         break;
     case run_mode:
+        report_start_timer(rcfd, UT_INIT);
         init_all_for_run(rcfd);
         post_init_all(rcfd);
         break;
@@ -139,11 +141,13 @@ void rcfd_read_db(void *handle)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    rcfd->Solver->stopwatch[code_read] = clock();
+    report_start_timer(rcfd, UT_READ_DB);
 
     topo_read(rcfd);
 
+    report_start_timer(rcfd, UT_READ_C2C);
     shift_read(rcfd);
+    post_read_shift(rcfd);
 
     layer_read(rcfd);
 
@@ -161,9 +165,11 @@ void rcfd_run(void *handle)
 
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    rcfd->Solver->stopwatch[code_run] = clock();
+    report_start_timer(rcfd, UT_RUN);
 
     loop_runs{
+
+        report_print0(rcfd, "\n...run %d", i_run);
 
         /* Update state, layer and frame */
         {
@@ -171,14 +177,18 @@ void rcfd_run(void *handle)
 
             run_update_layer(rcfd);
 
+            report_start_timer(rcfd, UT_RUN_UPDATE);
             run_update_frame(rcfd);
+            post_run_update_frame(rcfd);
 
             run_update_balance(rcfd);
         }
 
         /* User access before phase loop */
         {
+            report_start_timer(rcfd, UT_USER);
             rcfd->rCFD_UDF->_user_access_data_before_phase_loop(handle);
+            report_stop_timer(rcfd, UT_USER);
         }
 
         loop_phases{
@@ -191,7 +201,9 @@ void rcfd_run(void *handle)
             /* User access before shift */
             {
 
+                report_start_timer(rcfd, UT_USER);
                 rcfd->rCFD_UDF->_user_access_data_before_shift(handle, i_phase);
+                report_stop_timer(rcfd, UT_USER);
             }
 
             /* Cell shifts */
@@ -199,7 +211,7 @@ void rcfd_run(void *handle)
 
                 if(rcfd->Solver_Dict->data_convection_on){
 
-                    rcfd->Solver->stopwatch[code_run_shift] = clock();
+                    report_start_timer(rcfd, UT_RUN_SHIFT);
 
                     shift_data(rcfd, i_phase);
 
@@ -211,7 +223,7 @@ void rcfd_run(void *handle)
 
             /* Face swaps */
             {
-                rcfd->Solver->stopwatch[code_run_swap] = clock();
+                report_start_timer(rcfd, UT_RUN_SWAP);
 
                 if(rcfd->Solver_Dict->face_swap_diffusion_on){
 
@@ -233,12 +245,14 @@ void rcfd_run(void *handle)
 
             /* User access after swap */
             {
+                report_start_timer(rcfd, UT_USER);
                 rcfd->rCFD_UDF->_user_access_data_after_swap(handle, i_phase);
+                report_stop_timer(rcfd, UT_USER);
             }
 
             /* Balance correction */
             {
-                rcfd->Solver->stopwatch[code_run_balance] = clock();
+                report_start_timer(rcfd, UT_RUN_BALANCE);
 
                 balance_update(rcfd, i_phase);
 
@@ -253,7 +267,9 @@ void rcfd_run(void *handle)
 
         /* User access after phase loop */
         {
+            report_start_timer(rcfd, UT_USER);
             rcfd->rCFD_UDF->_user_post(handle);
+            report_stop_timer(rcfd, UT_USER);
         }
 
         rcfd->Solver->global_run_counter++;

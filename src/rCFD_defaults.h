@@ -430,19 +430,6 @@
 
         rcfd->Solver->rec_frames_monitor_file_opened = 0;
 
-        rcfd->Solver->stopwatch = (clock_t*)malloc(_number_of_code_stopwatches * sizeof(clock_t));
-
-        rcfd->Solver->accumulated_time = (double*)malloc(_number_of_code_stopwatches * sizeof(double));
-
-        int i_stopwatch;
-
-        for(i_stopwatch = 0; i_stopwatch < _number_of_code_stopwatches; i_stopwatch++){
-
-            rcfd->Solver->stopwatch[i_stopwatch] = clock();
-
-            rcfd->Solver->accumulated_time[i_stopwatch] = 0.0;
-        }
-
     }
 
     void default_Topo(rCFD_type* rcfd)

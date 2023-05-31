@@ -39,6 +39,7 @@
         rcfd->Report->priority          = RP_NOTSET;
         rcfd->Report->report_file       = NULL;
         rcfd->Report->report_file0      = NULL;
+        rcfd->Report->time_unit         = TU_SEC;
         rcfd->Report->ticks_2_time_unit = 1.0/CLOCKS_PER_SEC;
         rcfd->Report->number_of_reports = malloc_i_2d(RC_MAX, RP_MAX);
         memset(rcfd->Report->number_of_reports[0], 0, RC_MAX * RP_MAX * sizeof(int));

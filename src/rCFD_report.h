@@ -18,6 +18,14 @@
  www.particulate-flow.at
 */
 
+static const char* Time_Unit_Names[] =
+{
+    "ns",
+    "mus",
+    "ms",
+    "s"
+};
+
 static const char* Timer_Names[] =
 {
     "(global)",
@@ -106,19 +114,28 @@ void report_set_time_unit(rCFD_type* rcfd, int unit)
     switch (unit){
     case TU_NANOSEC:
         rcfd->Report->ticks_2_time_unit = 1e9;
-         break;
+        rcfd->Report->time_unit = TU_NANOSEC;
+        break;
     case TU_MICROSEC:
         rcfd->Report->ticks_2_time_unit = 1e6;
+        rcfd->Report->time_unit = TU_MICROSEC;
         break;
     case TU_MILLISEC:
         rcfd->Report->ticks_2_time_unit = 1e3;
+        rcfd->Report->time_unit = TU_MILLISEC;
         break;
     case TU_SEC:
     default:
         rcfd->Report->ticks_2_time_unit = 1.0;
+        rcfd->Report->time_unit = TU_SEC;
         break;
     }
     rcfd->Report->ticks_2_time_unit /= CLOCKS_PER_SEC;
+}
+
+const char* report_get_time_unit_name(rCFD_type* rcfd)
+{
+    return Time_Unit_Names[rcfd->Report->time_unit];
 }
 
 int report_set_file(rCFD_type* rcfd, const char *filename, const char *mode)

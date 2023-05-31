@@ -655,6 +655,7 @@
         short       file_is_open;
         short       file0_is_open;
         short       priority;
+        short       time_unit;
         int         **number_of_reports;
         double      ticks_2_time_unit;
         FILE        *report_file;

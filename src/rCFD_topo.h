@@ -3,6 +3,7 @@
 
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
+#include "rCFD_report.h"
 
 /* (C)  2023
     Stefan Pirker
@@ -15,7 +16,7 @@
     {
 #if RP_NODE
 
-        Message0("\n\nWARNING topo_read: Not implemented yet !\n");
+        report_warning0(rcfd, RC_READ_DB, "topo_read: Not implemented yet !\n");
 #endif
     }
 

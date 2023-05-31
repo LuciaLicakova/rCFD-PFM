@@ -4,6 +4,7 @@
 #include "rCFD.h"
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
+#include "rCFD_report.h"
 
 /* (C)  2021-22
     Stefan Pirker
@@ -1758,7 +1759,7 @@
 
             if(rcfd->Balance_Dict[_i_balance].type == per_node_balancing){
 
-                Message0("\n\nWARNING parallel_monitor_data_fluxes: Not implemented yet");
+                report_warning0(rcfd, RC_RUN_BALANCE, "parallel_monitor_data_fluxes: Not implemented yet");
             }
         }
 #endif

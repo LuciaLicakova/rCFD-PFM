@@ -5,6 +5,7 @@
 #include <sys/stat.h>
 #include "rCFD_macros.h"
 #include "rCFD_types.h"
+#include "rCFD_report.h"
 
 #include <time.h>
 #include <stdio.h>
@@ -126,7 +127,7 @@
 
             if(directory_error_indicator != 0){
 
-                Message0("\n\nWARNING default_File_Dict: could not create all sub-directories (maybe because they already exist)\n");
+                report_warning0(rcfd, RC_INITIALIZE, "default_File_Dict: could not create all sub-directories (maybe because they already exist)\n");
             }
         }
 
@@ -558,7 +559,7 @@
 
                                 if(i_tmp != _Cell_Dict.number_of_cells){
 
-                                    Message("\nERROR: default_Cell: _C.vof: i_tmp != _Cell_Dict.number_of_cells ...\n");
+                                    report_error(rcfd, RC_INITIALIZE, "default_Cell: _C.vof: i_tmp != _Cell_Dict.number_of_cells ...\n");
 
                                     return;
                                 }
@@ -569,7 +570,7 @@
 
                                     if((_C.vof[_i_vof] < 0.0) || (_C.vof[_i_vof] > 1.0)){
 
-                                        Message("\nERROR myid %d i_frame %d i_cell %d i_phase %d vof %e", myid, i_frame, i_cell, i_phase, _C.vof[_i_vof]);
+                                        report_error(rcfd, RC_INITIALIZE, "[%d] i_frame %d i_cell %d i_phase %d vof %e", myid, i_frame, i_cell, i_phase, _C.vof[_i_vof]);
 
                                         return;
                                     }
@@ -582,9 +583,9 @@
 
                     vof_file_exisits = PRF_GILOW1(vof_file_exisits);
 
-                    if( ! vof_file_exisits){
+                    if(!vof_file_exisits){
 
-                        Message0("\nWARNING default_Cell_L0: at least one vof file doesn't exist\n");
+                        report_warning0(rcfd, RC_INITIALIZE, " default_Cell_L0: at least one vof file doesn't exist\n");
                     }
                 }
             }
@@ -807,22 +808,7 @@
         host_to_node_int_1(number_of_jump_files);
 
         /* Message & Transcript */
-        if(myid == 0){
-
-            FILE    *f_trn = fopen(rcfd->File_Dict->Run_Transscript_filename, "a");
-
-            if(f_trn){
-
-                fprintf(f_trn,"\n\ndefault_Rec");
-
-                fprintf(f_trn,"\n\n   Read %d jump files from %s\n", number_of_jump_files, rcfd->File_Dict->Jump_filename);
-
-                fclose(f_trn);
-            }
-
-            Message("\n\n...default_Rec: Read %d jump files from %s", number_of_jump_files, rcfd->File_Dict->Jump_filename);
-        }
-
+        report_print0(rcfd, "...default_Rec: Read %d jump files from %s", number_of_jump_files, rcfd->File_Dict->Jump_filename);
     }
 
 #endif

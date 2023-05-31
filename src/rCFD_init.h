@@ -100,7 +100,7 @@ void init_all_for_prep(rCFD_type *rcfd)
 
             rcfd->Solver_Dict->number_of_layers = number_of_layers_for_preparation;
 
-            Message0("\nWARNING: reducing number of layers to %d for preparation step\n",number_of_layers_for_preparation);
+            report_warning0(rcfd, RC_INITIALIZE, "reducing number of layers to %d for preparation step\n",number_of_layers_for_preparation);
 
         }
 
@@ -109,7 +109,7 @@ void init_all_for_prep(rCFD_type *rcfd)
 
             rcfd->Solver_Dict->data_drifting_on = 0;
 
-            Message0("\nWARNING: switching off data drifting for preparation step\n");
+            report_warning0(rcfd, RC_INITIALIZE, "switching off data drifting for preparation step\n");
 
         }
 
@@ -118,21 +118,15 @@ void init_all_for_prep(rCFD_type *rcfd)
 
     /* 3. Start transcript file */
     {
-        FILE    *f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "w" );
+        report_print0(rcfd, "rCFD %4d.%02d", rcfd->Solver_Dict->version_year, rcfd->Solver_Dict->version_month);
 
-        if(f_trn){
+        if(myid == 0){
 
-            fprintf(f_trn,"rCFD_prep");
+            time_t  current_time = time(NULL);
+            char    *c_time_string = ctime(&current_time);
 
-            fprintf(f_trn,"\n\n   Version: %4d.%02d", rcfd->Solver_Dict->version_year, rcfd->Solver_Dict->version_month);
+            report_print0(rcfd, "\n...rCFD_prep started at %s", c_time_string);
 
-            time_t      current_time = time(NULL);
-
-            char        *c_time_string = ctime(&current_time);
-
-            fprintf(f_trn,"\n\n   rCFD_prep starts @ %s", c_time_string);
-
-            fclose(f_trn);
         }
     }
 
@@ -335,10 +329,7 @@ void init_all_for_prep(rCFD_type *rcfd)
             i_layer++;
         }
 
-        if(rcfd->Solver_Dict->verbose){
-
-            Message0("\n...created MPI-grid topology");
-        }
+        report_info0(rcfd, RC_INITIALIZE, "...created MPI-grid topology");
 
 #endif
     }
@@ -381,21 +372,15 @@ void init_all_for_run(rCFD_type* rcfd)
 
     /* 3. Start transcript file */
     {
-        FILE    *f_trn = fopen(rcfd->File_Dict->Run_Transscript_filename, "w" );
+        report_print0(rcfd, "rCFD %4d.%02d", rcfd->Solver_Dict->version_year, rcfd->Solver_Dict->version_month);
 
-        if(f_trn){
+        if(myid == 0){
 
-            fprintf(f_trn,"rCFD_run");
+            time_t  current_time = time(NULL);
+            char    *c_time_string = ctime(&current_time);
 
-            fprintf(f_trn,"\n\n   Version: %4d.%02d", rcfd->Solver_Dict->version_year, rcfd->Solver_Dict->version_month);
+            report_print0(rcfd, "\n...rCFD_run started at %s", c_time_string);
 
-            time_t      current_time = time(NULL);
-
-            char        *c_time_string = ctime(&current_time);
-
-            fprintf(f_trn,"\n\n   rCFD_run starts @ %s", c_time_string);
-
-            fclose(f_trn);
         }
     }
 
@@ -873,7 +858,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                     if(i_cell_face == rcfd->Solver_Dict->max_number_of_faces_per_cell){
 
-                        Message("\nWARNING: init layers, L1: myid %d  i_layer %d c0 %d i_cell_face %d\n", myid, i_layer, c0, i_cell_face);
+                        report_warning(rcfd, RC_INITIALIZE, "[%d] init layers, L1: i_layer %d c0 %d i_cell_face %d\n", myid, i_layer, c0, i_cell_face);
                     }
 
 
@@ -900,7 +885,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                     if(i_cell_face == rcfd->Solver_Dict->max_number_of_faces_per_cell){
 
-                        Message("\nWARNING: init layers, L1: myid %d  i_layer %d c1 %d i_cell_face %d\n", myid, i_layer, c1, i_cell_face);
+                        report_warning(rcfd, RC_INITIALIZE, "[%d] init layers, L1: i_layer %d c1 %d i_cell_face %d\n", myid, i_layer, c1, i_cell_face);
                     }
 
                 }
@@ -1190,7 +1175,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                     if(i_tmp > 0){
 
-                        Message("\nWARNING Initialize layers, myid %d: %d unassigned cells exist in layer %d\n", myid, i_tmp, i_layer);
+                        report_warning(rcfd, RC_INITIALIZE, "[%d] Initialize layers, %d unassigned cells exist in layer %d\n", myid, i_tmp, i_layer);
                     }
                 }
 
@@ -1684,21 +1669,21 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(rcfd->Topo_Dict->Cell_Dict[upper_layer].number_of_cells < rcfd->Solver_Dict->min_number_of_cells_per_layer){
 
-                    Message("\nWARNING - myid %d: layer-%d number_of_cells (%d) is smaller than Solver_Dict.min_number_of_cells_per_layer (%d)\n",
+                    report_warning(rcfd, RC_INITIALIZE, "[%d] layer-%d number_of_cells (%d) is smaller than Solver_Dict.min_number_of_cells_per_layer (%d)\n",
 
                         myid, upper_layer, rcfd->Topo_Dict->Cell_Dict[upper_layer].number_of_cells, rcfd->Solver_Dict->min_number_of_cells_per_layer);
                 }
 
                 if(max_number_of_children > rcfd->Solver_Dict->max_number_of_children){
 
-                    Message0("\nWARNING - myid %d: layer-%d number_of_children (%d) is larger than Solver_Dict.max_number_of_children (%d)\n",
+                    report_warning(rcfd, RC_INITIALIZE, "[%d] layer-%d number_of_children (%d) is larger than Solver_Dict.max_number_of_children (%d)\n",
 
                         myid, upper_layer, max_number_of_children, rcfd->Solver_Dict->max_number_of_children);
                 }
 
                 if((number_of_unassigned_children + number_of_unassigned_parents + number_of_negative_child_indices) > 0){
 
-                    Message("\nWARNING - myid %d: Inconsistency between layer %d and %d:  unassigned_children (%d) unassigned_parents (%d) negative_child_indices (%d)\n",
+                    report_warning(rcfd, RC_INITIALIZE, "[%d] Inconsistency between layer %d and %d:  unassigned_children (%d) unassigned_parents (%d) negative_child_indices (%d)\n",
 
                         myid, i_layer, upper_layer, number_of_unassigned_children, number_of_unassigned_parents, number_of_negative_child_indices);
                 }
@@ -1801,10 +1786,7 @@ void init_all_for_run(rCFD_type* rcfd)
             i_layer++;
         }
 
-        if(rcfd->Solver_Dict->verbose){
-
-            Message0("\n...created MPI-grid topology");
-        }
+        report_info0(rcfd, RC_INITIALIZE, "...created MPI-grid topology");
 
 #endif
     }

@@ -533,8 +533,6 @@ void report_summary(rCFD_type* rcfd)
 
 /*************************************************************************************/
 
-#define UNIT_TEST_REPORT
-
 #ifdef UNIT_TEST_REPORT
 int64_t test_reporting(rCFD_type* rcfd)
 {

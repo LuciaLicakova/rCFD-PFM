@@ -571,6 +571,9 @@
         short is_running;
     } Timer_type;
 
+    /**
+     * Time units usable in reporting module
+     */
     typedef enum
     {
         TU_NANOSEC = 0,
@@ -579,6 +582,9 @@
         TU_SEC
     } TIME_UNITS;
 
+    /**
+     * Code units timeable in reporting module
+     */
     typedef enum
     {
         UT_GLOBAL = 0,
@@ -594,6 +600,9 @@
         UT_MAX
     } UNIT_TIMER;
 
+    /**
+     * Code section categories for reporting module
+     */
     typedef enum
     {
         RC_NOTSET = 0,
@@ -612,34 +621,39 @@
         RC_MAX
     } REPORT_CATEGORY;
 
+    /**
+     * Log priorities for reporting module in increasing order of severity
+     */
     typedef enum
     {
-        RP_NOTSET = 0,
-        RP_DEBUG,
-        RP_INFO,
-        RP_WARNING,
-        RP_ERROR,
-        RP_FATAL,
-        RP_UNKNOWN,
+        RP_NOTSET = 0,  /**< most detailed information */
+        RP_DEBUG,       /**< for detailed information on the flow through the system */
+        RP_INFO,        /**< important runtime events (startup, shutdown, ...) */
+        RP_WARNING,     /**< use of deprecated functions, poor use of functions, 'almost' errors,
+                         *   other runtime situations that are undesirable or unexpected,
+                         *   but not necessarily 'wrong' */
+        RP_ERROR,       /**< runtime errors or unexpected conditions from which the program may recover */
+        RP_FATAL,       /**< severe errors that cause premature program termination */
+        RP_UNKNOWN,     /**< messages of unknown severity */
         RP_MAX
     } REPORT_PRIORITY;
 
 
     typedef struct Report_struct
     {
-        short       console_output_on;
-        short       file_output_on;
-        short       timing_on;
-        short       fflush_on;
-        short       file_is_open;
-        short       file0_is_open;
-        short       priority;
-        short       time_unit;
-        int         **number_of_reports;
-        double      ticks_2_time_unit;
-        FILE        *report_file;
-        FILE        *report_file0;
-        Timer_type  *timers[UT_MAX];
+        short       console_output_on;      /**< flag indicating on/off status of console output */
+        short       file_output_on;         /**< flag indicating on/off status of file output */
+        short       timing_on;              /**< flag indicating on/off status of timing */
+        short       fflush_on;              /**< flag indicating on/off status of stream flush */
+        short       file_is_open;           /**< flag indicating if per-process output file is open */
+        short       file0_is_open;          /**< flag indicating if node0 output file is open */
+        short       priority;               /**< report priority determining visibility of messages in output stream */
+        short       time_unit;              /**< unit of measured time, one of @ref TIME_UNITS */
+        int         **number_of_reports;    /**< statistics of the number of messages and their priority for each report category */
+        double      ticks_2_time_unit;      /**< conversion factor from clock ticks to time unit */
+        FILE        *report_file;           /**< pointer to per-process output FILE object */
+        FILE        *report_file0;          /**< pointer to node0 output FILE object */
+        Timer_type  *timers[UT_MAX];        /**< array of timers for all timeable code units */
     } Report_type;
 
 

@@ -207,7 +207,7 @@
             }
         }
 
-        report_info0(rcfd, RC_RUN_SWAP,"post_run_balance: global_run_counter %d, i_phase %d", rcfd->Solver->global_run_counter, i_phase);
+        report_info0(rcfd, RC_RUN_BALANCE,"post_run_balance: global_run_counter %d, i_phase %d", rcfd->Solver->global_run_counter, i_phase);
 #endif
     }
 

@@ -623,7 +623,7 @@ void report_summary(rCFD_type* rcfd)
                         Report_Priority_Names[RP_INFO],    Report_Priority_Names[RP_DEBUG]);
     report_print0(rcfd, "--------------------+-----------+-----------+-----------+-----------+-----------+-----------+-----------");
     for (i = 0; i < RC_MAX; ++i){
-        report_print0(rcfd, "%-19s | %9d | %9d | %9d | %9d | %9d | %9d | %9d",Report_Category_Names[ i],
+        report_print0(rcfd, "%-19s | %9d | %9d | %9d | %9d | %9d | %9d | %9d", Report_Category_Names[ i],
                             number_of_reports_all[i][RP_UNKNOWN], number_of_reports_all[i][RP_FATAL],
                             number_of_reports_all[i][RP_ERROR],   number_of_reports_all[i][RP_WARNING],
                             number_of_reports_all[i][RP_INFO],    number_of_reports_all[i][RP_DEBUG],

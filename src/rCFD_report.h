@@ -96,7 +96,7 @@ void report_set_priority(rCFD_type* rcfd, int priority)
 
 void report_toggle_console_output(rCFD_type* rcfd, int on)
 {
-    rcfd->Report->consol_output_on = on;
+    rcfd->Report->console_output_on = on;
 }
 
 void report_toggle_file_output(rCFD_type* rcfd, int on)
@@ -256,7 +256,7 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
         if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(rcfd->Report->report_file);
     }
 
-    if (rcfd->Report->consol_output_on){
+    if (rcfd->Report->console_output_on){
         Message("%s%s\n", report_get_priority_name(priority), message);
         if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(stdout);
     }
@@ -273,7 +273,7 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
         if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(rcfd->Report->report_file0);
     }
 
-    if (rcfd->Report->consol_output_on){
+    if (rcfd->Report->console_output_on){
         Message0("%s%s\n", report_get_priority_name(priority), message);
         if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(stdout);
     }

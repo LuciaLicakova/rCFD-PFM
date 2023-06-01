@@ -627,7 +627,7 @@
 
     typedef struct Report_struct
     {
-        short       consol_output_on;
+        short       console_output_on;
         short       file_output_on;
         short       timing_on;
         short       fflush_on;

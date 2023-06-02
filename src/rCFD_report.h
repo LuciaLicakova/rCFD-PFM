@@ -220,24 +220,31 @@ int report_set_file(rCFD_type* rcfd, const char *filename, const char *mode)
 int report_set_file0(rCFD_type* rcfd, const char *filename, const char *mode)
 {
 #if RP_NODE
-    if (myid != 0) return 1;
+    if (myid == 0){
 
-    if (rcfd->Report->file0_is_open){
-        fclose(rcfd->Report->report_file0);
+        if (rcfd->Report->file0_is_open){
+            fclose(rcfd->Report->report_file0);
+            rcfd->Report->file0_is_open = 0;
+        }
+
+        if (filename){
+            rcfd->Report->report_file0 = fopen(filename, mode);
+
+            if (rcfd->Report->report_file0){
+                rcfd->Report->file0_is_open = 1;
+            }
+            else{
+                Message0("Failed to open report file0!\n");
+            }
+        }
+    }
+    else{
         rcfd->Report->file0_is_open = 0;
     }
 
-    if (filename){
-        rcfd->Report->report_file0 = fopen(filename, mode);
+    rcfd->Report->file0_is_open = PRF_GIHIGH1(rcfd->Report->file0_is_open);
 
-        if (rcfd->Report->report_file0){
-            rcfd->Report->file0_is_open = 1;
-            return 1;
-        }
-        else{
-            Message0("Failed to open report file0!\n");
-        }
-    }
+    return rcfd->Report->file0_is_open;
 #endif
     return 0;
 }
@@ -251,6 +258,17 @@ int report_set_file0(rCFD_type* rcfd, const char *filename, const char *mode)
 int report_is_open(rCFD_type* rcfd)
 {
     return rcfd->Report->file_is_open;
+}
+
+/**
+ * @brief Check if node0 output file is open
+ * @param rcfd  pointer to rCFD instance
+ * @retval 0 output file is not open
+ * @retval 1 output file is open
+ */
+int report_is_open0(rCFD_type* rcfd)
+{
+    return rcfd->Report->file0_is_open;
 }
 
 /**
@@ -337,27 +355,6 @@ const char* report_get_priority_name(int priority)
 }
 
 /**
- * @brief Write a single message line to the report output stream
- * @param rcfd      pointer to rCFD instance
- * @param priority  message priority (cf. @ref REPORT_PRIORITY)
- * @param message   string that contains the text to be written
- */
-void report_write_line(rCFD_type* rcfd, int priority, const char *message)
-{
-#if RP_NODE
-    if (rcfd->Report->file_output_on && rcfd->Report->file_is_open){
-        fprintf(rcfd->Report->report_file, "%s%s\n", report_get_priority_name(priority), message);
-        if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(rcfd->Report->report_file);
-    }
-
-    if (rcfd->Report->console_output_on){
-        Message("%s%s\n", report_get_priority_name(priority), message);
-        if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(stdout);
-    }
-#endif
-}
-
-/**
  * @brief Write a single message line to the node0 report output stream
  * @param rcfd      pointer to rCFD instance
  * @param priority  message priority (cf. @ref REPORT_PRIORITY)
@@ -375,6 +372,53 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
 
     if (rcfd->Report->console_output_on){
         Message0("%s%s\n", report_get_priority_name(priority), message);
+        if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(stdout);
+    }
+#endif
+}
+
+/**
+ * @brief Write a single message line to the report output stream
+ *
+ * If per-process files have not been opened, the messages are rerouted to
+ * the node0 output stream.
+ * @param rcfd      pointer to rCFD instance
+ * @param priority  message priority (cf. @ref REPORT_PRIORITY)
+ * @param message   string that contains the text to be written
+ */
+void report_write_line(rCFD_type* rcfd, int priority, const char *message)
+{
+#if RP_NODE
+    if (rcfd->Report->file_output_on){
+
+        if (rcfd->Report->file_is_open){
+            fprintf(rcfd->Report->report_file, "%s%s\n", report_get_priority_name(priority), message);
+            if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(rcfd->Report->report_file);
+        }
+        else if (rcfd->Report->file0_is_open){
+
+            if (myid == 0){
+
+                int i_node;
+
+                report_write_line0(rcfd, priority, message);
+
+                for(i_node = 1; i_node < compute_node_count; ++i_node){
+                    char buffer[REPORT_BUFFER_SIZE] = {0};
+                    PRF_CRECV_CHAR(i_node, buffer, REPORT_BUFFER_SIZE, i_node);
+                    report_write_line0(rcfd, priority, buffer);
+                }
+            }
+            else{
+                PRF_CSEND_CHAR(node_zero, message, strlen(message)+1, myid);
+            }
+
+            return;
+        }
+    }
+
+    if (rcfd->Report->console_output_on){
+        Message("%s%s\n", report_get_priority_name(priority), message);
         if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(stdout);
     }
 #endif

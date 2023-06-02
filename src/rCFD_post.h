@@ -242,7 +242,9 @@
                 rcfd->Report->file_is_open = 0;
             }
             if (rcfd->Report->file0_is_open) {
-                fclose(rcfd->Report->report_file0);
+                if (myid == 0) {
+                    fclose(rcfd->Report->report_file0);
+                }
                 rcfd->Report->report_file0 = NULL;
                 rcfd->Report->file0_is_open = 0;
             }

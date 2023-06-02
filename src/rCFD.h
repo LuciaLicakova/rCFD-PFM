@@ -30,6 +30,12 @@
 #define compute_node_count  (rcfd->Parallel->size)
 #define node_last           (compute_node_count - 1)
 
+#define PRF_CSEND_CHAR(to, buffer, nelem, tag) \
+    MPI_Send(buffer, nelem, MPI_CHAR, to, tag, rcfd->Parallel->world)
+
+#define PRF_CRECV_CHAR(from, buffer, nelem, tag) \
+    MPI_Recv(buffer, nelem, MPI_CHAR, from, tag, rcfd->Parallel->world, NULL)
+
 #define PRF_CSEND_INT(to, buffer, nelem, tag) \
     MPI_Send(buffer, nelem, MPI_INT, to, tag, rcfd->Parallel->world)
 
@@ -84,6 +90,8 @@ int64_t prf_gi64low1(void *handle, int64_t a);
 #define compute_node_count  (1)
 #define node_last           (0)
 
+#define PRF_CSEND_CHAR(to, buffer, nelem, tag)
+#define PRF_CRECV_CHAR(from, buffer, nelem, tag)
 #define PRF_CSEND_INT(to, buffer, nelem, tag)
 #define PRF_CRECV_INT(from, buffer, nelem, tag)
 #define PRF_CSEND_REAL(to, buffer, nelem, tag)

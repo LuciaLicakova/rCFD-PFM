@@ -134,7 +134,7 @@ void report_toggle_timing(rCFD_type* rcfd, int on)
 }
 
 /**
- * @brief Set the time unit use by the report module
+ * @brief Set the time unit used by the report module
  * @param rcfd  pointer to rCFD instance
  * @param unit  time unit, one of @ref TIME_UNITS
  */
@@ -270,7 +270,7 @@ void report_reset_number_of_reports(rCFD_type* rcfd)
 /**
  * @brief Start/continue the given timer
  * @param rcfd  pointer to rCFD instance
- * @param unit  timer for the desired unit of code
+ * @param unit  timer ID for the desired unit of code
  */
 void report_start_timer(rCFD_type* rcfd, UNIT_TIMER unit)
 {
@@ -284,7 +284,7 @@ void report_start_timer(rCFD_type* rcfd, UNIT_TIMER unit)
 /**
  * @brief Stop/pause the given timer
  * @param rcfd  pointer to rCFD instance
- * @param unit  timer for the desired unit of code
+ * @param unit  timer ID for the desired unit of code
  */
 void report_stop_timer(rCFD_type* rcfd, UNIT_TIMER unit)
 {
@@ -298,9 +298,9 @@ void report_stop_timer(rCFD_type* rcfd, UNIT_TIMER unit)
 /**
  * @brief Get the total time measured by the given timer
  * @param rcfd  pointer to rCFD instance
- * @param unit  timer for the desired unit of code
+ * @param unit  timer ID for the desired unit of code
  * @return the total time measured by the given timer or -1 if timing is off or
- *         unit is invalid
+ *         the unit timer has not been started
  */
 double report_get_timer_total(rCFD_type* rcfd, UNIT_TIMER unit)
 {
@@ -327,9 +327,9 @@ const char* vform(const char *format, va_list args)
 }
 
 /**
- * @brief report_get_priority_name
+ * @brief Get a human-readable message priority string for the given priority
  * @param priority  message priority (cf. @ref REPORT_PRIORITY)
- * @return a human-readable message priority string
+ * @return a human-readable message priority string ('[unknown]' if priority is not recognized)
  */
 const char* report_get_priority_name(int priority)
 {
@@ -588,7 +588,7 @@ void report_fatal(rCFD_type* rcfd, int category, const char* format,...)
 /**
  * @brief Write timing information of the specified timer to the report output stream
  * @param rcfd  pointer to rCFD instance
- * @param unit  timer for the desired unit of code
+ * @param unit  timer ID for the desired unit of code
  */
 void report_timing(rCFD_type* rcfd, UNIT_TIMER unit)
 {

@@ -89,6 +89,9 @@ void init_all_for_prep(rCFD_type *rcfd)
 
         report_set_priority(rcfd, rcfd->Solver_Dict->verbose);
         report_toggle_timing(rcfd, rcfd->Solver_Dict->profiling_on);
+        if(compute_node_count > 1 && rcfd->Solver_Dict->multifile_output_on){
+            report_set_file(rcfd, rcfd->File_Dict->Prep_Transscript_filename, "w");
+        }
 
         /*  TODO this might be changed in future,
             but at the moment we restrict ourselves to use
@@ -366,6 +369,9 @@ void init_all_for_run(rCFD_type* rcfd)
 
         report_set_priority(rcfd, rcfd->Solver_Dict->verbose);
         report_toggle_timing(rcfd, rcfd->Solver_Dict->profiling_on);
+        if(compute_node_count > 1 && rcfd->Solver_Dict->multifile_output_on){
+            report_set_file(rcfd, rcfd->File_Dict->Prep_Transscript_filename, "w");
+        }
 
         default_Solver(rcfd);
     }

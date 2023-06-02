@@ -25,6 +25,8 @@
 
         short   profiling_on;
 
+        short   multifile_output_on;            /**< flag indicating on/off status of multifile output */
+
         char    run_transcript_filename[80];
 
         /* main characteristics */

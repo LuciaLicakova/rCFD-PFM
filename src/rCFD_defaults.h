@@ -59,6 +59,7 @@
         rcfd->Solver_Dict->verbose =          Global_Verbose;
 
         rcfd->Solver_Dict->profiling_on =         1;
+        rcfd->Solver_Dict->multifile_output_on =  0;
 
         rcfd->Solver_Dict->mode = run_mode;
 

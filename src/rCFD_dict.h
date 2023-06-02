@@ -38,6 +38,10 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->profiling_on = value;
         }
+        else if(strcmp(property, "multifile_output_on") == 0){
+
+            rcfd->Solver_Dict->multifile_output_on = value;
+        }
         else if(strcmp(property, "number_of_frames") == 0){
 
             rcfd->Solver_Dict->number_of_frames = value;

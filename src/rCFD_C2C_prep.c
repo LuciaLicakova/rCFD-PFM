@@ -1637,21 +1637,9 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
             total_number_of_norms = PRF_GISUM1(rcfd->Norms->number_of_norms);
 
-            if(Transcript){
+            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_UNKNOWN, "\n...rCFD_write_fields");
 
-                f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a" );
-
-                if(f_trn){
-
-                    fprintf(f_trn, "\n\nrCFD_write_fields");
-
-                    fprintf(f_trn, "\n\n    wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
-
-                    fclose(f_trn);
-                }
-            }
-
-            Message0("\n... Norm frame # %d written ...\n", rcfd->Norms->frame_counter);
+            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
         }
 
         /* 3. write vof Files */
@@ -1717,23 +1705,10 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                 fclose(f_out);
 
-                Message0("\n... vof frame # %d written for phase %d ...", rcfd->Norms->frame_counter, i_phase);
-
                 total_number_of_cells = PRF_GISUM1(_Cell_Dict.number_of_cells);
 
-                if(Transcript){
-
-                    f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a" );
-
-                    if(f_trn){
-
-                        fprintf(f_trn, "\n\n    wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
-
-                            rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
-
-                        fclose(f_trn);
-                    }
-                }
+                rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
+                             rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
             }
         }
 
@@ -1810,23 +1785,10 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                 fclose(f_out);
 
-                Message0("\n... local_diff frame # %d written for phase %d ...", rcfd->Norms->frame_counter, i_phase);
-
                 total_number_of_cells = PRF_GISUM1(_Cell_Dict.number_of_cells);
 
-                if(Transcript){
-
-                    f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a" );
-
-                    if(f_trn){
-
-                        fprintf(f_trn, "\n\n    wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
-
-                            rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
-
-                        fclose(f_trn);
-                    }
-                }
+                rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
+                             rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
             }
         }
 

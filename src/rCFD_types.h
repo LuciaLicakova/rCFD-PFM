@@ -613,6 +613,7 @@
         RC_WRITE_TRACER_POS,
         RC_INIT_TRACERS,
         RC_WRITE_C2C,
+        RC_WRITE_FIELDS,
         RC_READ_DB,
         RC_RUN_UPDATE,
         RC_RUN_SHIFT,

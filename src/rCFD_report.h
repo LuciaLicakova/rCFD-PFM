@@ -51,6 +51,7 @@ static const char* Report_Category_Names[] =
     "(write_tracer_pos)",
     "(init_tracers)",
     "(write_c2c)",
+    "(write_fields)",
     "(read_database)",
     "(run_update)",
     "(convection)",

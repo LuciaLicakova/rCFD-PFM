@@ -28,23 +28,19 @@
             c_rest_of_steel,
             _number_of_data_names
         };
+        
+        #define     _postprocessing_interval    100 // every 10 seconds ...
+        
+        #define     _number_of_bins     20
+        #define     _c_titanium_min     0.0
+        #define     _c_titanium_max     5.0e-3
+        
+        #define     loop_bins           for(i_bin = 0; i_bin < _number_of_bins; i_bin ++)
 
-        #define _low_diff               1.0e-2
-        #define _high_diff              1.0e-1
-
-        #define _z_dir                  2
-
-        #define     _x_side             0.5
-        #define     _y_top              -0.15
-        #define     _y_bottom           -1.8
-
-        #define     _number_of_regions  4
-
-        #define     _SEN_radius         0.06
-
-        #define     _monitor_file_name  "rCFD_monitor.out"
-
-        #define     _though_flow        63.24391    // (kg/s)
+#if RP_NODE 
+    
+        static int  _histogram_files_initialized = 0;
+#endif
 
 #if RP_NODE
 
@@ -61,11 +57,11 @@
     {
         rcfd_set_dict_property_r(handle, "Solver_Dict", -1, -1, -1, "global_time_step", 0.1);
 
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 20);
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 40);
 
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_frames", 100);
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_frames", 50);
 
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "face_swap_diffusion_on", 0);
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "face_swap_diffusion_on", 1);
 
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "balance_correction_on", 1);
     }
@@ -75,7 +71,7 @@
 #if RP_NODE
         rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "number_of_data", 2);
 
-        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, steel, -1, "density", 7000.0);
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, steel, -1, "density", 7800.0);
         
         //  perform rCFD just for the steel-phase of Fluent's VOF simulations 
         //  (i.e. no C2C patterns for the gas phase in the freeboard)
@@ -97,11 +93,9 @@
 
     void user_set_Rec_Dict(void *handle)
     {
-        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "off_diagonal_band_format");
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "quarter_jumps_format");
 
-        rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "off_diagonal_band_width", 20);
-        
-        //rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "number_of_adapt_vof_loops", 3);
+        //rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "off_diagonal_band_width", 5);
     }
     
     void user_set_Cell_Dict(void *handle, const short i_layer)
@@ -151,7 +145,7 @@
 #endif
 
         // initialize titanium addition
-        for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
+        for(i_cell = 0; i_cell < int_cell_count; i_cell ++){
 
             radius = sqrt(x[i_cell][0] * x[i_cell][0] + x[i_cell][1] * x[i_cell][1]);
 
@@ -179,94 +173,19 @@
 
 #if 1
 
-#if 0
-    void user_access_data_after_swap(void *handle, const short i_phase)
-    {
-#if RP_NODE
-
-#if 1   // local vars
-
-    int     i_layer, i_cell;
-
-    double  radius, local_mass, local_inflow_volume, global_inflow_volume, local_inflow_volume_share;
-
-#endif
-
-        i_layer = rcfd_get_current_layer(handle);
-
-        // account for BC
-        {
-            int     int_cell_count  = rcfd_get_int_cell_count(handle, i_layer);
-            double  global_timestep = rcfd_get_global_timestep(handle);
-            double  steel_density   = rcfd_get_phase_density(handle, steel);
-            double  *cell_volume    = rcfd_get_cell_volume      (handle, i_layer); // [i_cell]
-            double  **cell_center   = rcfd_get_cell_center(handle, i_layer);
-            double  **steel_data    = rcfd_get_cell_data(handle, i_layer, steel);
-
-            //inflow
-            {
-                local_inflow_volume = 0.0;
-
-                // set concentrations, local_inflow_volume
-                for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
-
-                    radius = sqrt(cell_center[i_cell][0] * cell_center[i_cell][0] + cell_center[i_cell][2] * cell_center[i_cell][2]);
-
-                    if((radius < _SEN_radius) && (cell_center[i_cell][1] > _y_top)){
-
-                        steel_data[i_cell][c_new_steel] =   1.0;
-
-                    }
-
-                    local_inflow_volume += cell_volume[i_cell];
-                }
-
-                global_inflow_volume = PRF_GRSUM1(local_inflow_volume);
-
-                if(global_inflow_volume > 0.0){
-
-                    local_inflow_volume_share = local_inflow_volume / global_inflow_volume;
-
-                    rcfd_set_balance_mass_source_one(handle, steel, c_new_steel, _though_flow * local_inflow_volume_share * global_timestep * 1.0);
-                }
-            }
-
-            // outflow
-            {
-                for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
-
-                    if(cell_center[i_cell][1] < _y_bottom){
-
-                        local_mass = cell_volume[i_cell] * steel_density;
-
-                        rcfd_modify_balance_mass_source_one(handle, steel, c_new_steel, -steel_data[i_cell][c_new_steel] * local_mass);
-
-                        steel_data[i_cell][c_low_diff] = 0.0;
-                    }
-                }
-            }
-
-        }
-
-#if 0
-        if(Solver_Dict.verbose){
-
-            Message0("\n\nuser_access_data_after_swap");
-        }
-#endif
-#endif
-    }
-#endif
-
     void user_post(void *handle)
     {
 #if RP_NODE
 
 #if 1   /* local vars */
 
-        int     i_layer, i_phase, i_cell, i_thread, i_UDMI, i_fluent_cell, i_data, i_frame;
+        int     i_layer, i_phase, i_cell, i_thread, i_UDMI, i_fluent_cell, i_data, i_frame, i_bin;
         
-        int     phase_data_count;
+        int     int_cell_count, phase_data_count, global_run_counter;
+        
+        double  steel_mass, steel_density, global_time, local_mass;
+        
+        double  *bin_c_titanium = NULL, *cell_volume = NULL;
         
         double  **steel_data = NULL, **vof = NULL;
 
@@ -281,13 +200,23 @@
 
             i_phase = steel;
             
+            global_run_counter = rcfd_get_run_counter(handle);
+            
+            int_cell_count = rcfd_get_int_cell_count(handle, i_layer);
+            
             i_frame = rcfd_get_rec_global_frame(handle);
 
             phase_data_count = rcfd_get_phase_data_count (handle, i_phase);
+            
+            cell_volume = rcfd_get_cell_volume(handle, i_layer);
 
             steel_data = rcfd_get_cell_data(handle, i_layer, i_phase);
             
             vof = rcfd_get_cell_vof(handle, i_layer, i_frame);
+            
+            steel_density = rcfd_get_phase_density(handle, steel);
+            
+            global_time = rcfd_get_time(handle);
         }
         
         // 2. nodes write data to UDMI
@@ -311,12 +240,114 @@
             }end_c_loop_int(i_fluent_cell, t)}}
         }
 
-#if 0
-        if(Solver_Dict.verbose){
+        // 3. write histograms 
+        {
 
-            Message0("\n\nuser_post");
+            if((global_run_counter % _postprocessing_interval) == 0){
+                
+                // 3.1. accumulate histogram bins
+                {
+                    // allocate & initialize bins
+                    {
+                        bin_c_titanium = (double*)malloc(_number_of_bins * sizeof(double));
+
+                        loop_bins{
+                            
+                            bin_c_titanium[i_bin] = 0.0;
+                        }
+                    }
+                    
+                    // loop int cells and accumulate bins
+                    {
+                        steel_mass = 0.0;
+                        
+                        for(i_cell = 0; i_cell < int_cell_count; i_cell ++){
+                            
+                            i_bin = (int) floor((steel_data[i_cell][c_titanium] - _c_titanium_min) / (_c_titanium_max - _c_titanium_min) * (double) _number_of_bins);
+                            
+                            if(i_bin < 0) i_bin = 0;
+                            if(i_bin >= _number_of_bins) i_bin = (_number_of_bins - 1);
+                            
+                            local_mass = cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                            
+                            bin_c_titanium[i_bin] += steel_data[i_cell][c_titanium] * local_mass;
+                            
+                            steel_mass += local_mass;
+                        }
+                    }
+                    
+                    // global reduction and mass-weighted averaging
+                    {
+                        steel_mass = PRF_GRSUM1(steel_mass);
+                        
+                        loop_bins{
+                            
+                            bin_c_titanium[i_bin] = PRF_GRSUM1(bin_c_titanium[i_bin]);
+                        }
+                        
+                        if(steel_mass > 0.0){
+                            
+                            loop_bins{
+                                
+                                bin_c_titanium[i_bin] /= steel_mass;
+                            }
+                        }
+                    }
+
+                }
+
+                // 3.2. write to file
+                if(myid == 0){
+                    
+                    // c_titanium
+                    {
+                        FILE    *f_out = NULL;
+
+                        // open file
+                        {
+                            if(_histogram_files_initialized == 0){
+                                
+                                f_out = fopen("./hist_titanium.out", "w");
+                                
+                                _histogram_files_initialized = 1;
+                            }
+                            else{
+                                
+                                f_out = fopen("./hist_titanium.out", "a");
+                            }
+                                
+                            if(f_out == NULL){
+
+                                Message0("\nERROR: Could not open ./hist_titanium.out");
+
+                                return;
+                            }
+                        }
+    
+                        // write to file
+                        {
+                            fprintf(f_out, "%e ", global_time);
+                        
+                            loop_bins{
+                                
+                                fprintf(f_out, "%e ", bin_c_titanium[i_bin]);
+                            }
+
+                            fprintf(f_out, "\n");
+                        }
+                        
+                        fclose(f_out);
+                    }
+                }
+
+            }
         }
-#endif
+        
+        // 4. free local vars
+        {
+            
+            free(bin_c_titanium);
+        }
 #endif
     }
 

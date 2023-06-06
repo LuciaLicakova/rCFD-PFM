@@ -196,7 +196,7 @@
                     // write balance and close file
                     if(f_balance){
 
-                        fprintf(f_balance, "%d, %d, %d, %e, %e", rcfd->Solver->global_run_counter, i_phase, i_data,
+                        fprintf(f_balance, "%d, %d, %d, %e, %e\n", rcfd->Solver->global_run_counter, i_phase, i_data,
 
                             rcfd->Balance[_i_balance].mass_integral_global, rcfd->Balance[_i_balance].mass_integral_target_global);
 

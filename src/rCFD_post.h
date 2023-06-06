@@ -4,7 +4,6 @@
 #include <time.h>
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
-#include "rCFD_report.h"
 
 /* (C)  2023
     Stefan Pirker

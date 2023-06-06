@@ -18,6 +18,7 @@
 #include "rCFD_types.h"
 #include "rCFD_memory.h"
 #include "rCFD_macros.h"
+#include "rCFD_report.h"
 #include "rCFD_dict.h"
 #include "rCFD_parallel.h"
 #include "rCFD_defaults.h"

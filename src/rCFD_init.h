@@ -6,7 +6,6 @@
 #include "rCFD_parallel.h"
 #include "rCFD_defaults.h"
 #include "rCFD_layer.h"
-#include "rCFD_report.h"
 
 /* (C)  2021
     Stefan Pirker

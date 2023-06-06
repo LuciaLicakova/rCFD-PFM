@@ -5,7 +5,6 @@
 #include <sys/stat.h>
 #include "rCFD_macros.h"
 #include "rCFD_types.h"
-#include "rCFD_report.h"
 
 #include <time.h>
 #include <stdio.h>

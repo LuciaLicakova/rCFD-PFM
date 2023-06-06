@@ -565,7 +565,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
         loop_phases{
 
-            rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "    i_phase = %d: initialized %d valid and %d invalid tracers",
+            rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "i_phase = %d: initialized %d valid and %d invalid tracers",
                          i_phase, number_of_valid_tracers[i_phase], number_of_invalid_tracers[i_phase]);
         }
     }
@@ -1506,7 +1506,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
                 if(i_phase == 0){
 
-                    rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO, "rCFD_write_C2Cs");
+                    rcfd_report0(rcfd, RC_WRITE_C2C, RP_UNKNOWN, "\n...rCFD_write_C2Cs");
                 }
 
                 rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO, "wrote C2C frame # %d for phase %d with %d shifts",

@@ -427,6 +427,29 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
     return 0;
 }
 
+/**
+ * @brief Write a message to the node0 report output stream, depending on the message priority
+ * @param handle    pointer to previously created rCFD instance
+ * @param category  code section category, indicating message origin
+ * @param priority  message priority determining visibility in output
+ * @param format    string that contains the text to be written; it may contain
+ *                  format specifiers that are replaced by the values specified
+ *                  in subsequent additional arguments and formatted as requested
+ */
+void rcfd_report0(void* handle, int category, int priority, const char *format, ...)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+        rcfd->Report->number_of_reports[category][priority]++;
+        if (rcfd->Report->priority > priority) return;
+        va_list args;
+        va_start(args, format);
+        report_write_line0(rcfd, priority, vform(format, args));
+        va_end(args);
+    }
+}
+
 
 /**
  * @brief set integer dict property

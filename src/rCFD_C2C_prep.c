@@ -555,36 +555,19 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
             number_of_invalid_tracers[i_phase] = PRF_GISUM1(number_of_invalid_tracers[i_phase]);
         }
 
-#if 0
-        if((Transcript) && (rcfd->Solver_Dict->verbose == high_verbose)){
+        if(CURRENT_TIMESTEP > rcfd->Solver_Dict->global_time_step){
 
-            FILE    *f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a");
-
-            if(f_trn){
-
-                if(CURRENT_TIMESTEP > rcfd->Solver_Dict->global_time_step){
-
-                    fprintf(f_trn, "\n\nWARNING rcfd_init_tracers: CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
-
-                        CURRENT_TIMESTEP, rcfd->Solver_Dict->global_time_step);
-                }
-
-                loop_phases{
-
-                    if(i_phase == 0){
-
-                        fprintf(f_trn, "\n\nrcfd_init_tracers @ time-step %ld", N_TIME);
-                    }
-
-                    fprintf(f_trn, "\n\n    i_phase = %d: initialized %d valid and %d invalid tracers",
-
-                        i_phase, number_of_valid_tracers[i_phase], number_of_invalid_tracers[i_phase]);
-                }
-
-                fclose(f_trn);
-            }
+            rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
+                          CURRENT_TIMESTEP, rcfd->Solver_Dict->global_time_step);
         }
-#endif
+
+        rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "rcfd_init_tracers at timestep %ld", N_TIME);
+
+        loop_phases{
+
+            rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "    i_phase = %d: initialized %d valid and %d invalid tracers",
+                         i_phase, number_of_valid_tracers[i_phase], number_of_invalid_tracers[i_phase]);
+        }
     }
 
     /* 4. free local vars */
@@ -1521,36 +1504,21 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
                 total_number_of_stored_C2Cs = PRF_GISUM1(total_number_of_stored_C2Cs);
 
-                if(Transcript){
+                if(i_phase == 0){
 
-                    Message0("\n... wrote C2C frame # %d for phase %d with %d shifts ...",
+                    rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO, "rCFD_write_C2Cs");
+                }
 
-                        rcfd->Tracer->frame_counter, i_phase, total_number_of_stored_C2Cs);
+                rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO, "wrote C2C frame # %d for phase %d with %d shifts",
+                             rcfd->Tracer->frame_counter, i_phase, total_number_of_stored_C2Cs);
 
-                    f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a" );
+                if(number_of_unhit_cells > 0){
 
-                    if(f_trn){
+                    rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "%d unhit cells after filling the holes",
+                                    number_of_unhit_cells);
 
-                        if(i_phase == 0){
-
-                            fprintf(f_trn, "\n\nrCFD_write_C2Cs");
-                        }
-
-                        fprintf(f_trn, "\n\n    wrote C2C frame # %d of phase %d with %d shifts",
-
-                            rcfd->Tracer->frame_counter, i_phase, total_number_of_stored_C2Cs);
-
-                        if(number_of_unhit_cells > 0){
-
-                            fprintf(f_trn, "\n\n    WARNING: %d unhit cells after filling the holes, ", number_of_unhit_cells);
-
-                            fprintf(f_trn,   "\n             consider increasing Solver_Dict.max_fill_loops (current value = %d)",
-
-                                rcfd->Solver_Dict->max_fill_loops);
-                        }
-
-                        fclose(f_trn);
-                    }
+                    rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "consider increasing Solver_Dict.max_fill_loops (current value = %d)",
+                                    rcfd->Solver_Dict->max_fill_loops);
                 }
             }
 

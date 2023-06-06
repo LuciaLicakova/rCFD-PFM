@@ -6,7 +6,7 @@
 
 (define ANSYS_Fluent_dir    "./ansys_fluent")
 
-(define ANSYS_Fluent_case_file  "02_CFD")
+(define ANSYS_Fluent_case_file  "03_CFD_1.5M")
 
 (define rCFD_src_dir  "../../src")
 
@@ -14,9 +14,10 @@
 
 (define rCFD_data_dir   "./data")
 
-(define simulation_timestep_width   0.005)
+(define simulation_timestep_width   0.0025)
 
-(define monitoring_timesteps        2060)     ;; 20 TSt/frame * 100 frames + 3 * 20
+;;(define monitoring_timesteps        4120)     ;; 4120 = 40 TSt/frame * 100 frames + 3 * 40
+(define monitoring_timesteps        920)      ;; 920 = 40 TSt/frame * 20 frames + 3 * 40
 
 (define i 0)
 
@@ -149,9 +150,10 @@
     )
 
     (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-        \"setDPMvalues::libudf_CFD\"
-        \"DPM_4way_coupling::libudf_CFD\"
-        \"VOF_LES_values::libudf_CFD\"
+        \"setDPMvalues::libudf_cfd\"
+        \"DPM_4way_coupling::libudf_cfd\"
+        \"VOF_LES_values::libudf_cfd\"
+        \"limit_vel::libudf_cfd\"
         \"rCFD_write_fields::libudf_rcfd_prep\"
         \"rCFD_write_C2Cs::libudf_rcfd_prep\"
         \"\""
@@ -218,6 +220,62 @@
     (rCFD_p9)
     (rCFD_p10)
 
+)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(define (rCFD_prep_1.5M_50f)     ;; run all for preparation
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (set! ANSYS_Fluent_case_file  "03_CFD_1.5M")
+
+    (set! simulation_timestep_width   0.0025)
+    
+    (set! monitoring_timesteps        2120)      ;; 2120 = 40 TSt/frame * 50 frames + 3 * 40
+    
+    (rCFD_p1)
+    
+    (ti-menu-load-string "!cp rCFD_user_1.5M.h rCFD_user.h")
+    
+    (rCFD_p2)
+    (rCFD_p3)
+    (rCFD_p4)
+    (rCFD_p5)
+    (rCFD_p6)
+    (rCFD_p7)
+    (rCFD_p8)
+    (rCFD_p9)
+    (rCFD_p10)
+    
+    ;;(ti-menu-load-string "!cp -R  ./data ./data_1.5M_50f")
+    
+)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(define (rCFD_prep_190k_50f)     ;; run all for preparation
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (set! ANSYS_Fluent_case_file  "02_CFD_190k")
+
+    (set! simulation_timestep_width   0.005)
+    
+    (set! monitoring_timesteps        1120)      ;; 1120 = 20 TSt/frame * 50 frames + 3 * 40
+    
+    (rCFD_p1)
+    
+    (ti-menu-load-string "!cp rCFD_user_190k.h rCFD_user.h")
+
+    (rCFD_p2)
+    (rCFD_p3)
+    (rCFD_p4)
+    (rCFD_p5)
+    (rCFD_p6)
+    (rCFD_p7)
+    (rCFD_p8)
+    (rCFD_p9)
+    (rCFD_p10)
+    
+    (ti-menu-load-string "!cp -R  ./data ./data_190k_50f")
+    
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

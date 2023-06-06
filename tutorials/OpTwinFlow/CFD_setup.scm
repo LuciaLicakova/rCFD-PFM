@@ -1,6 +1,6 @@
 ; (C)   Damir Kahrimanovic, K1MET GmbH, (2023)
 
-;       minor additions {(set00), (set13)} by Stefan Pirker, JKU|PFM (5/23)
+;       minor additions {(set00), (set01), (set04), (set07), (set10), (set13)} by Stefan Pirker, JKU|PFM (6/23)
 
 
 ; -------------- important: start Fluent new! (serial or parallel, version 21)
@@ -8,8 +8,8 @@
 
 (define mesh_name  "01-mesh.msh")
 
-(define UDM_places 29)
-(define DPM_places 7)
+(define UDM_places 30)
+(define DPM_places 14)
 
 ; ----------------------------------------------------- load everything
 
@@ -25,12 +25,17 @@
 ; ----------------------------------------------------- compile and load udf's
 
 (define (set01)
-  (ti-menu-load-string "!rm -r libudf_cfd")
-  (ti-menu-load-string "/define/user-defined/compiled-functions compile 
+  
+    (ti-menu-load-string "!rm -r libudf_cfd")
+    
+    (ti-menu-load-string "/define/user-defined/compiled-functions compile 
                         \"libudf_cfd\" yes 
                         \"udf1_init.c\" 
                         \"udf2_DPM.c\" 
                         \"udf5_VOF_LES.c\" 
+                        \"udf6_limit_velocity.c\"                       
+                        \"udf7_limit_gas_in_melt.c\"                        
+                        \"udf8_adjust_mass.c\"                      
                         \"\" 
                         \"udfs.h\" 
                         \"udfsDPM.h\" 
@@ -51,12 +56,11 @@
   (ti-menu-load-string "/define/operating-conditions/gravity yes 0 0 -9.81")
 )
 
-; ------------------------------------------------------------------------ LES
+; ------------------------------------------------------------------------ SAS
 
 (define (set03)
-  (ti-menu-load-string "/define/models/viscous/large-eddy-simulation? yes")
-  (ti-menu-load-string "/define/models/viscous/les-subgrid-smagorinsky? 
-                        yes no")
+  (ti-menu-load-string "/define/models/viscous/sas? yes")
+  (ti-menu-load-string "/define/models/viscous/curvature-correction? yes")
 )
 
 ; --------------------------------------------------- materials and multiphase
@@ -77,10 +81,8 @@
   (ti-menu-load-string "/define/models/multiphase/interface-modeling-options 
                         0 no")
                                                                       ; phases
-  (ti-menu-load-string "/define/phases/phase-domain phase-1 phase1-metal 
-                        fluid yes metal")
-  (ti-menu-load-string "/define/phases/phase-domain phase-2 phase2-gas 
-                        fluid yes gas")
+  (ti-menu-load-string "/define/phases/phase-domain phase-1 phase1-metal yes metal")
+  (ti-menu-load-string "/define/phases/phase-domain phase-2 phase2-gas yes gas")
 )
 
 ; ------------------------------------------------------------------------ DPM
@@ -221,13 +223,17 @@
                         int_down_1_slave () int_down")
   (ti-menu-load-string "/mesh/modify-zones/fuse-face-zones int_up_1 
                         int_up_1_slave () int_up")
+                        
   (ti-menu-load-string "/define/boundary-conditions/modify-zones/zone-type 
                         sym_ladle_surf symmetry")
   
   (ti-menu-load-string "/define/boundary-conditions/pressure-outlet p_out 
-                        mixture no 0 no yes no yes no")
-  (ti-menu-load-string "/define/boundary-conditions/pressure-outlet p_out 
-                        phase1-metal no no 0")
+                        mixture no 0 no yes 
+                        no no yes 5 10
+                        no
+                        yes
+                        no")
+                        
   (ti-menu-load-string "/define/boundary-conditions/pressure-outlet p_out 
                         phase2-gas yes no 1")
 )
@@ -273,20 +279,27 @@
                         \"setDPMvalues::libudf_cfd\" 
                         \"DPM_4way_coupling::libudf_cfd\" 
                         \"VOF_LES_values::libudf_cfd\" 
+                        \"limit_vel::libudf_cfd\"
+                        \"limit_gas_in_melt::libudf_cfd\"
+                        \"adjust_global_steel_mass::libudf_cfd\"
                         \"\"")
   (ti-menu-load-string (format #f "/define/models/dpm/user-defined 
                                    \"DPM_body_force::libudf_cfd\" 
                                    \"none\" \"none\" 
                                    \"particle_scalar_update::libudf_cfd\" 
                                    \"none\" ~d" DPM_places))
-  (ti-menu-load-string "/define/models/viscous/user-defined 
-                        \"muSGS::libudf_cfd\"")
   (ti-menu-load-string "/define/boundary-conditions/fluid fluid-1 mixture 
-                        yes 1 no yes 
-                        \"xmom_source::libudf_cfd\" 1 no yes 
-                        \"ymom_source::libudf_cfd\" 1 no yes 
-                        \"zmom_source::libudf_cfd\" 
+                        yes 
+                        1 no yes \"xmom_source::libudf_cfd\" 
+                        1 no yes \"ymom_source::libudf_cfd\"  
+                        1 no yes \"zmom_source::libudf_cfd\" 
+                        0
+                        0
                         no no no 0 no 0 no 0 no 0 no 0 no 1 no no no no")
+                        
+  (ti-menu-load-string "/define/boundary-conditions/fluid fluid-1 phase1-metal 
+                        yes 1 no yes \"steel_mass_control_source::libudf_cfd\" 
+                        no no 0 no 0 no 0 no 0 no 0 no 1 no no no no no")
 )
 
 ; -------------------------------------------------------------- miscellaneous

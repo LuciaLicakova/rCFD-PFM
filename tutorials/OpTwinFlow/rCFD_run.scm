@@ -7,7 +7,7 @@
 
 (define ANSYS_Fluent_dir   "./ansys_fluent")
 
-(define ANSYS_Fluent_case_file  "02_CFD")
+(define ANSYS_Fluent_case_file  "03_CFD_1.5M")
 
 (define rCFD_src_dir  "../../src")
 
@@ -15,27 +15,29 @@
 
 (define rCFD_post_dir   "./post/rCFD")
 
-(define number_of_rCFD_episodes     100)
+(define number_of_rCFD_episodes     250)
 
 (define i 0)
 
-(define img-1 "conc_")
+(define img-1 "c_titanium_")
+
+(define post_on 1)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_r1)       ;; load all into main folder
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!rm ./*.h5")
-	
-	(ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))
+    
+    (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))
     (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))
 
-	(ti-menu-load-string "!rm ./*.c")
-	(ti-menu-load-string "!rm ./*.h")
-	
+    (ti-menu-load-string "!rm ./*.c")
+    (ti-menu-load-string "!rm ./*.h")
+    
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_src_dir))
-	
+    
     (ti-menu-load-string (format  #f "!cp ~a/rCFD_user.h ." rCFD_user_src_dir))
 )
 
@@ -44,7 +46,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!rm -r libudf_rcfd_run")
-	
+    
     (ti-menu-load-string "/define/user-defined/compiled-functions compile
         libudf_rcfd_run
         yes
@@ -129,22 +131,23 @@
     ;; generate contour plots for conc
     (ti-menu-load-string "/display/objects/create
         contour
-        contour-conc
-        field
+        c_titanium
+        field mixture
             udm-0
         color-map
             visible yes
+            log-scale? yes
             q
         boundary-values? no
         node-values? no
         range-option
             auto-range-off
-            minimum 0.0
-            maximum 1.0
+            minimum 0.0001
+            maximum 0.01
             clip-to-range? no
             q
         surfaces-list
-            6 ()
+            0 ()
         q "
     )
 
@@ -154,14 +157,14 @@
         (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_run::libudf_rcfd_run\"")
 
         ;; contour plot
-        (ti-menu-load-string "/display/objects/display contour-conc")
-        (ti-menu-load-string "/display/views/restore-view view_front")
+        (ti-menu-load-string "/display/objects/display c_titanium")
+        (ti-menu-load-string "/display/views/restore-view view_x=0")
         (ti-menu-load-string "/display/set/overlays no")
         (ti-menu-load-string "/display/set/lights/lights-on no")
-        (ti-menu-load-string "/display/update-scene/select-geometry yes contour-conc-6 no no")
+        (ti-menu-load-string "/display/update-scene/select-geometry yes c_titanium-0 no no")
         (ti-menu-load-string "/display/update-scene/display yes no yes yes no no no no no 0 0 0 0")
         (ti-menu-load-string "/display/update-scene/transform no yes 0 0 0 yes 0 0 0 0 0 0 no")
-        (ti-menu-load-string "/display/update-scene/select-geometry no yes contour-conc-6")
+        (ti-menu-load-string "/display/update-scene/select-geometry no yes c_titanium-0")
 
         (ti-menu-load-string "!rm temp1.tif")
         (ti-menu-load-string "display/hardcopy temp1.tif")
@@ -189,7 +192,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!mkdir ./post")
-	
+    
     (ti-menu-load-string (format #f "!mkdir ~a" rCFD_post_dir))
 
     (ti-menu-load-string (format #f "!mv ./*.jpg ~a" rCFD_post_dir))
@@ -217,6 +220,76 @@
     (rCFD_r2)
     (rCFD_r3)
     (rCFD_r4)
+    (rCFD_r5)
+    (rCFD_r6)
+    (rCFD_r7)
+    (rCFD_r8)
+)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(define (rCFD_run_190k_50f)          ;; run.1-8
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (set! ANSYS_Fluent_case_file  "02_CFD_190k")
+
+    (set! rCFD_src_dir  "../../src")
+
+    (set! rCFD_user_src_dir   "./user_src")
+
+    (set! rCFD_post_dir   "./post/rCFD_190k_50f")
+    
+    (set! post_on 1)
+    
+    (set! number_of_rCFD_episodes 600)  ;; 1 min
+
+    (rCFD_r1)
+    
+    (ti-menu-load-string "!cp ./rCFD_user_190k.h  ./rCFD_user.h")
+    
+    (rCFD_r2)
+    
+    ;;(ti-menu-load-string "!cp -R ./data_190k_50f ./data")
+    
+    (rCFD_r3)
+    (rCFD_r4)
+    
+    (if (= post_on 1) (rCFD_r5_post) (rCFD_r5))
+    
+    (rCFD_r5)
+    (rCFD_r6)
+    (rCFD_r7)
+    (rCFD_r8)
+)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(define (rCFD_run_1.5M_50f)          ;; run.1-8
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (set! ANSYS_Fluent_case_file  "03_CFD_1.5M")
+
+    (set! rCFD_src_dir  "../../src")
+
+    (set! rCFD_user_src_dir   "./user_src")
+
+    (set! rCFD_post_dir   "./post/rCFD_1.5M_50f")
+    
+    (set! post_on 1)
+    
+    (set! number_of_rCFD_episodes 600)  ;; 1 min
+
+    (rCFD_r1)
+    
+    (ti-menu-load-string "!cp ./rCFD_user_1.5M.h  ./rCFD_user.h")
+    
+    (rCFD_r2)
+    
+    ;;(ti-menu-load-string "!cp -R ./data_1.5M_50f ./data")
+    
+    (rCFD_r3)   
+    (rCFD_r4)
+    
+    (if (= post_on 1) (rCFD_r5_post) (rCFD_r5))
+    
     (rCFD_r5)
     (rCFD_r6)
     (rCFD_r7)

@@ -941,7 +941,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
         double  *_C_vof_tmp = NULL, **CFD_p2p_fluxes = NULL, **rCFD_p2p_fluxes = NULL;
 
-        FILE    *f_out = NULL, *f_trn = NULL;
+        FILE    *f_out = NULL;
 
         char    file_name[80];
 
@@ -1556,7 +1556,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
     Thread  *t = NULL, *t_phase = NULL;
 
-    FILE    *f_out = NULL, *f_trn = NULL;
+    FILE    *f_out = NULL;
 
     char    file_name[80];
 

@@ -30,9 +30,9 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         if(!(rcfd->dict_write_permission_mask & WRITE_SOLVER_DICT))
             return -1;
 
-        if(strcmp(property, "verbose") == 0){
+        if(strcmp(property, "report_priority") == 0){
 
-            rcfd->Solver_Dict->verbose = value;
+            rcfd->Solver_Dict->report_priority = value;
         }
         else if(strcmp(property, "profiling_on") == 0){
 

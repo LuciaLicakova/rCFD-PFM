@@ -86,7 +86,7 @@ void init_all_for_prep(rCFD_type *rcfd)
         rcfd->rCFD_UDF->_user_set_Solver_Dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
-        report_set_priority(rcfd, rcfd->Solver_Dict->verbose);
+        report_set_priority(rcfd, rcfd->Solver_Dict->report_priority);
         report_toggle_timing(rcfd, rcfd->Solver_Dict->profiling_on);
         if(compute_node_count > 1 && rcfd->Solver_Dict->multifile_output_on){
             report_set_file(rcfd, rcfd->File_Dict->Prep_Transscript_filename, "w");
@@ -366,7 +366,7 @@ void init_all_for_run(rCFD_type* rcfd)
         rcfd->rCFD_UDF->_user_set_Solver_Dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
-        report_set_priority(rcfd, rcfd->Solver_Dict->verbose);
+        report_set_priority(rcfd, rcfd->Solver_Dict->report_priority);
         report_toggle_timing(rcfd, rcfd->Solver_Dict->profiling_on);
         if(compute_node_count > 1 && rcfd->Solver_Dict->multifile_output_on){
             report_set_file(rcfd, rcfd->File_Dict->Prep_Transscript_filename, "w");
@@ -1717,7 +1717,7 @@ void init_all_for_run(rCFD_type* rcfd)
             i_layer++;
         }
 
-        if(rcfd->Solver_Dict->verbose){
+        if(rcfd->Solver_Dict->report_priority){
 
             report_info(rcfd, RC_INITIALIZE, "[%d] multi-layer grid:", myid);
 

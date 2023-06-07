@@ -55,7 +55,7 @@
         rcfd->Solver_Dict->version_year =     Global_Version_Year;
         rcfd->Solver_Dict->version_month =    Global_Version_Month;
 
-        rcfd->Solver_Dict->verbose =          Global_Verbose;
+        rcfd->Solver_Dict->report_priority =  RP_WARNING;
 
         rcfd->Solver_Dict->profiling_on =         1;
         rcfd->Solver_Dict->multifile_output_on =  0;

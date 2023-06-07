@@ -254,12 +254,10 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
         start_position_coords = (double*)malloc( number_of_start_position_coords * sizeof(double));
 
-#if 0
-        if(rcfd->Solver_Dict->verbose == high_verbose){
+        if(rcfd->Solver_Dict->report_priority == RP_NOTSET){
 
             Message("\nmyid %d number_of_start_positions %d", myid, number_of_start_positions);
         }
-#endif
 #endif
     }
 

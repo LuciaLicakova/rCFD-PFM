@@ -21,7 +21,7 @@
     {
         short   version_year, version_month;
 
-        short   verbose;
+        short   report_priority;
 
         short   profiling_on;
 

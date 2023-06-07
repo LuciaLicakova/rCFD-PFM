@@ -20,14 +20,6 @@
     #define     Global_Version_Year     2023
     #define     Global_Version_Month    02
 
-    enum{
-        no_verbose,
-        low_verbose,
-        high_verbose
-    };
-
-    #define     Global_Verbose          low_verbose
-
 
     void default_Report(rCFD_type* rcfd)
     {

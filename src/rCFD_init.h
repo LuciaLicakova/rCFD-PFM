@@ -1717,7 +1717,7 @@ void init_all_for_run(rCFD_type* rcfd)
             i_layer++;
         }
 
-        if(rcfd->Solver_Dict->report_priority){
+        if(rcfd->Solver_Dict->report_priority <= RP_INFO){
 
             report_info(rcfd, RC_INITIALIZE, "[%d] multi-layer grid:", myid);
 

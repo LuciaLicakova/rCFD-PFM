@@ -4,10 +4,9 @@
 ;;  Johannes Kepler University, Linz, Austria
 ;;  www.particulate-flow.at
 
-
 (define ANSYS_Fluent_dir   "./ansys_fluent")
 
-(define ANSYS_Fluent_case_file  "03_CFD_1.5M")
+(define ANSYS_Fluent_case_file  "CFD_2.5M_dynLES_t=156s")
 
 (define rCFD_src_dir  "../../src")
 
@@ -15,11 +14,11 @@
 
 (define rCFD_post_dir   "./post/rCFD")
 
-(define number_of_rCFD_episodes     250)
+(define number_of_rCFD_episodes     100)
 
 (define i 0)
 
-(define img-1 "c_titanium_")
+(define img-1 "conc_ti_")
 
 (define post_on 1)
 
@@ -142,12 +141,12 @@
         node-values? no
         range-option
             auto-range-off
-            minimum 0.0001
-            maximum 0.01
+            minimum 0.00001
+            maximum 0.1
             clip-to-range? no
             q
         surfaces-list
-            0 ()
+            10 ()
         q "
     )
 
@@ -161,10 +160,10 @@
         (ti-menu-load-string "/display/views/restore-view view_x=0")
         (ti-menu-load-string "/display/set/overlays no")
         (ti-menu-load-string "/display/set/lights/lights-on no")
-        (ti-menu-load-string "/display/update-scene/select-geometry yes c_titanium-0 no no")
+        (ti-menu-load-string "/display/update-scene/select-geometry yes c_titanium-10 no no")
         (ti-menu-load-string "/display/update-scene/display yes no yes yes no no no no no 0 0 0 0")
         (ti-menu-load-string "/display/update-scene/transform no yes 0 0 0 yes 0 0 0 0 0 0 no")
-        (ti-menu-load-string "/display/update-scene/select-geometry no yes c_titanium-0")
+        (ti-menu-load-string "/display/update-scene/select-geometry no yes c_titanium-10")
 
         (ti-menu-load-string "!rm temp1.tif")
         (ti-menu-load-string "display/hardcopy temp1.tif")
@@ -212,101 +211,36 @@
     (ti-menu-load-string "!rm  ./log")
 )
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_run)          ;; run.1-8
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (rCFD_r1)
-    (rCFD_r2)
-    (rCFD_r3)
-    (rCFD_r4)
-    (rCFD_r5)
-    (rCFD_r6)
-    (rCFD_r7)
-    (rCFD_r8)
-)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_run_190k_50f)          ;; run.1-8
+(define (rCFD_run_2.5M_50f)          ;; run.1-8
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (set! ANSYS_Fluent_case_file  "02_CFD_190k")
+    (set! ANSYS_Fluent_case_file  "CFD_2.5M_dynLES_t=156s")
 
     (set! rCFD_src_dir  "../../src")
 
     (set! rCFD_user_src_dir   "./user_src")
 
-    (set! rCFD_post_dir   "./post/rCFD_190k_50f")
+    (set! rCFD_post_dir   "./post/rCFD_2.5M_50f")
     
     (set! post_on 1)
     
     (set! number_of_rCFD_episodes 600)  ;; 1 min
 
     (rCFD_r1)
-    
-    (ti-menu-load-string "!cp ./rCFD_user_190k.h  ./rCFD_user.h")
-    
     (rCFD_r2)
     
-    ;;(ti-menu-load-string "!cp -R ./data_190k_50f ./data")
-    
-    (rCFD_r3)
-    (rCFD_r4)
-    
-    (if (= post_on 1) (rCFD_r5_post) (rCFD_r5))
-    
-    (rCFD_r5)
-    (rCFD_r6)
-    (rCFD_r7)
-    (rCFD_r8)
-)
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_run_1.5M_50f)          ;; run.1-8
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (set! ANSYS_Fluent_case_file  "03_CFD_1.5M")
-
-    (set! rCFD_src_dir  "../../src")
-
-    (set! rCFD_user_src_dir   "./user_src")
-
-    (set! rCFD_post_dir   "./post/rCFD_1.5M_50f")
-    
-    (set! post_on 1)
-    
-    (set! number_of_rCFD_episodes 600)  ;; 1 min
-
-    (rCFD_r1)
-    
-    (ti-menu-load-string "!cp ./rCFD_user_1.5M.h  ./rCFD_user.h")
-    
-    (rCFD_r2)
-    
-    ;;(ti-menu-load-string "!cp -R ./data_1.5M_50f ./data")
+    ;;(ti-menu-load-string "!cp -R ./data_2.5M_50f ./data")
     
     (rCFD_r3)   
     (rCFD_r4)
     
     (if (= post_on 1) (rCFD_r5_post) (rCFD_r5))
     
-    (rCFD_r5)
     (rCFD_r6)
     (rCFD_r7)
     (rCFD_r8)
+    
+    ;;(ti-menu-load-string "!cp -R  ./data ./data_2.5M_50f")
 )
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_run_post)      ;; run.1-8
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (rCFD_r1)
-    (rCFD_r2)
-    (rCFD_r3)
-    (rCFD_r4)
-    (rCFD_r5_post)
-    (rCFD_r6)
-    (rCFD_r7)
-    (rCFD_r8)
-)
-

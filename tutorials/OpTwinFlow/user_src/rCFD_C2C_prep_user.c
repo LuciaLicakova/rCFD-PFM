@@ -49,129 +49,71 @@
 // case-specific udf extensions
 #if 1
 
-#include "udfs.h"
-#include "udfsDPM.h"
+#include "rh_plant.h"
 
 #if RP_NODE
 
-    static short p_vars_used_by_case = 7;
-    
+    static int p_vars_used_by_case = 0;
+
     void case_specific_scalar_update(int i_fluent_cell, Thread *t, int initialize, Tracked_Particle *p){
 
-        Thread *t_gas = THREAD_SUB_THREAD(t,1);
-  
-        if (initialize)
-        {
-            TP_USER_REAL(p,part_volume)  = 1./6. * M_PI * TP_DIAM(p) * TP_DIAM(p) * TP_DIAM(p);
-            
-            TP_USER_REAL(p,part_surface) = M_PI * TP_DIAM(p) * TP_DIAM(p);
+        double  mp, d_alpha, k, vp[3], x[3], my_rho;
         
-            TP_USER_REAL(p,part_num_in_parcel) = p->number_in_parcel;
+        Thread  *tg = NULL;
+  
+
+        /* Initialization */
+        /******************/
+      
+        if(p->user[p_init] > 0.){ 
+        
+            p->user[p_init] = -1.;
+        
+            p->user[p_flowrate] = P_FLOW_RATE(p);
         }
-        else
-        {
-            real uRel[3];
+        
+        mp = P_FLOW_RATE(p) * P_DT(p);
+        
+        C_CENTROID(x, i_fluent_cell, t);
+        
+        my_rho = fabs(LIQ_VC_LEVEL - x[2])/1.1 * 0.8 + 0.2;
+        
+        d_alpha = mp / my_rho / C_VOLUME(i_fluent_cell, t); 
+
+        C_UDMI(i_fluent_cell, t, alpha_b_new) += d_alpha;   /* dpm volume fraction (.) */   
+    
+        
+        /* particle velocity limiter */ 
+        /*****************************/             
+    
+        NV_D(vp, =, p->state.V[0], p->state.V[1], p->state.V[2]);
+    
+        if(NV_MAG(vp) > PART_V_MAX){
             
-            uRel[0] = C_U(i_fluent_cell,t) - TP_VEL(p)[0];
-            uRel[1] = C_V(i_fluent_cell,t) - TP_VEL(p)[1];
-            uRel[2] = C_W(i_fluent_cell,t) - TP_VEL(p)[2];
-              
-            TP_USER_REAL(p,part_Re) = RHO_METAL * TP_DIAM(p) * NV_MAG(uRel) / MU_METAL;
-    
-            TP_USER_REAL(p,part_Eo) = GRAVITY * (RHO_METAL - RHO_PART) * pow(TP_DIAM(p),2.0) / SURF_TENS;
-    
-            if (C_VOF(i_fluent_cell,t_gas) > 0.1)
-            {
-                MARK_TP(p,P_FL_REMOVED);
-            }
+            k = PART_V_MAX / NV_MAG(vp);  /* 0..1 */
+            
+            p->state.V[0] *= k; 
+            p->state.V[1] *= k;
+            p->state.V[2] *= k;
         }
-    
+      
+      
+        /* kill bubbles */
+        /****************/
+
+        tg = THREAD_SUB_THREAD(t,1);
+
+        if(C_VOF(i_fluent_cell, tg) > 0.5){ 
+        
+            p->stream_index = -1;
+        }
+
         return;
     }
     
     double case_specific_body_forces(Tracked_Particle *p, int i){
-
-        cell_t c = TP_CELL(p);
-        
-        Thread *t = TP_CELL_THREAD(p);
-  
-        /* ------------------------- collisional force */
       
-        double colforce[3];
-      
-        if (C_UDMI(c,t,alpha_p) == 0.0)
-        {
-            colforce[0] = 0.0;
-            colforce[1] = 0.0;
-            colforce[2] = 0.0;
-        }
-        else
-        {
-            double partConc = C_UDMI(c,t,alpha_p) * RHO_PART;
-            
-            colforce[0] = -1.0 / partConc * C_UDMI(c,t,dtauSdx);
-            colforce[1] = -1.0 / partConc * C_UDMI(c,t,dtauSdy);
-            colforce[2] = -1.0 / partConc * C_UDMI(c,t,dtauSdz);
-        }
-      
-        colforce[0] *= PART_F_FACT;
-        colforce[1] *= PART_F_FACT;
-        colforce[2] *= PART_F_FACT;
-  
-        /* --------------------- lift force - Tomiyama */
-      
-        double Eo = TP_USER_REAL(p,part_Eo);
-        double dh = TP_DIAM(p) * pow((1. + 0.163 * pow(Eo,0.757)),1./3.);
-        double Eod = GRAVITY * (RHO_METAL - RHO_PART) * pow(dh,2.0) / SURF_TENS;
-        double fEod = 0.00105 * pow(Eod,3.) - 0.0159 * pow(Eod,2.) - 0.0204 * Eod + 0.474;
-        double CLTomiyama;
-        
-        if (Eod < 4.0)
-        {
-            CLTomiyama = MIN(0.288 * tanh(0.121*TP_USER_REAL(p,part_Re)),fEod);
-        }
-        else if (Eod <= 10)
-        {
-            CLTomiyama = fEod;
-        }
-        else
-        {
-            CLTomiyama = -0.27;
-        }
-      
-        double uRel[3];
-        
-        uRel[0] = C_U(c,t) - TP_VEL(p)[0];
-        uRel[1] = C_V(c,t) - TP_VEL(p)[1];
-        uRel[2] = C_W(c,t) - TP_VEL(p)[2];
-        
-        double nablaCrossUf[3];
-        
-        nablaCrossUf[0] = C_DWDY(c,t) - C_DVDZ(c,t);
-        nablaCrossUf[1] = C_DUDZ(c,t) - C_DWDX(c,t);
-        nablaCrossUf[2] = C_DVDX(c,t) - C_DUDY(c,t);
-      
-        double aHelp[3];
-        
-        NV_CROSS(aHelp,uRel,nablaCrossUf);
-      
-        double flTomiyama[3]; /* m/s^2 */
-        
-        flTomiyama[0] = -CLTomiyama * RHO_METAL / RHO_PART * aHelp[0];
-        flTomiyama[1] = -CLTomiyama * RHO_METAL / RHO_PART * aHelp[1];
-        flTomiyama[2] = -CLTomiyama * RHO_METAL / RHO_PART * aHelp[2];
-      
-        /* ------------------------------------------- */
-      
-        double bodyforce;
-        
-        if (i==0)      bodyforce = colforce[0] + flTomiyama[0];
-        else if (i==1) bodyforce = colforce[1] + flTomiyama[1];
-        else if (i==2) bodyforce = colforce[2] + flTomiyama[2];
-        else bodyforce = 0.0;
-      
-        return bodyforce;       
-
+        return 0.0;
     }
 
 #endif

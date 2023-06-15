@@ -6,7 +6,7 @@
 
 (define ANSYS_Fluent_dir    "./ansys_fluent")
 
-(define ANSYS_Fluent_case_file  "03_CFD_1.5M")
+(define ANSYS_Fluent_case_file  "CFD_2.5M_dynLES_t=156s")
 
 (define rCFD_src_dir  "../../src")
 
@@ -14,10 +14,9 @@
 
 (define rCFD_data_dir   "./data")
 
-(define simulation_timestep_width   0.0025)
+(define simulation_timestep_width   0.01)
 
-;;(define monitoring_timesteps        4120)     ;; 4120 = 40 TSt/frame * 100 frames + 3 * 40
-(define monitoring_timesteps        920)      ;; 920 = 40 TSt/frame * 20 frames + 3 * 40
+(define monitoring_timesteps        100)
 
 (define i 0)
 
@@ -70,8 +69,7 @@
         rCFD_types.h
         rCFD_user.h
         rCFD_user_defaults.h
-        udfs.h
-        udfsDPM.h
+        rh_plant.h
         \"\" ")
 )
 
@@ -100,7 +98,7 @@
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_p5)       ;; define anysy_fluent model settings for discrete phase,
+(define (rCFD_p5)       ;; define anysy_fluent model settings for discrete phase (tracers)
                         ;; write intermediate fluent file
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -150,10 +148,11 @@
     )
 
     (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-        \"setDPMvalues::libudf_cfd\"
-        \"DPM_4way_coupling::libudf_cfd\"
-        \"VOF_LES_values::libudf_cfd\"
-        \"limit_vel::libudf_cfd\"
+        \"adjust_gas_velocity::libudf_rh\"
+        \"init_bubble_UDMI::libudf_rh\"
+        \"remove_gas_from_steel::libudf_rh\"
+        \"write_circ_rate::libudf_rh\"
+        \"adjust_mass::libudf_rh\"
         \"rCFD_write_fields::libudf_rcfd_prep\"
         \"rCFD_write_C2Cs::libudf_rcfd_prep\"
         \"\""
@@ -163,6 +162,47 @@
 )
 
 
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(define (rCFD_p5a)      ;; define anysy_fluent model settings for species (calibration)
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
+                        \"setDPMvalues::libudf_cfd\" 
+                        \"DPM_4way_coupling::libudf_cfd\" 
+                        \"VOF_LES_values::libudf_cfd\" 
+                        \"limit_vel::libudf_cfd\"
+                        \"limit_gas_in_melt::libudf_cfd\"
+                        \"adjust_global_steel_mass::libudf_cfd\"
+                        \"run_calibration::libudf_cfd\"
+                        \"rCFD_write_fields::libudf_rcfd_prep\"
+                        \"rCFD_write_C2Cs::libudf_rcfd_prep\"
+                        \"\"")
+
+    (ti-menu-load-string "/define/materials/change-create metal metal_cal_x
+        no no no no no no no  no")
+    
+    (ti-menu-load-string "/define/materials/change-create metal metal_cal_y
+        no no no no no no no  no")
+
+    (ti-menu-load-string "/define/materials/change-create metal metal_cal_z
+        no no no no no no no  no")
+    
+    (ti-menu-load-string "/define/models/species-transport? yes") 
+    
+    (ti-menu-load-string "/define/models/species/species-transport? yes mixture-template gas") 
+    
+    (ti-menu-load-string "/define/materials/change-create mixture-template metal_cal_mix
+        yes 4 metal_cal_x metal_cal_y metal_cal_z metal 
+        0 0
+        yes volume-weighted-mixing-law
+        no
+        no
+        yes constant 0.05
+        yes constant-dilute-appx 1 1e-10
+        no yes")
+        
+    (ti-menu-load-string "/define/models/energy? no")
+)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_p6)       ;; run CFD for monitoring
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -203,80 +243,42 @@
     (ti-menu-load-string "!rm  ./*.h")
 
     (ti-menu-load-string "!rm  ./log")
+    
+    (ti-menu-load-string "!mkdir ./data/cal")
+    
+    (ti-menu-load-string "!mv cal* ./data/cal")
+
+    (ti-menu-load-string "!rm udf*")
+
 )
 
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_prep)     ;; run all for preparation
+(define (rCFD_prep_2.5M_50f)     ;; run all for preparation
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (set! ANSYS_Fluent_case_file  "CFD_2.5M_dynLES_t=156s")
 
     (rCFD_p1)
     (rCFD_p2)
     (rCFD_p3)
     (rCFD_p4)
     (rCFD_p5)
-    (rCFD_p6)
-    (rCFD_p7)
-    (rCFD_p8)
-    (rCFD_p9)
-    (rCFD_p10)
-
-)
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_prep_1.5M_50f)     ;; run all for preparation
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (set! ANSYS_Fluent_case_file  "03_CFD_1.5M")
-
-    (set! simulation_timestep_width   0.0025)
     
-    (set! monitoring_timesteps        2120)      ;; 2120 = 40 TSt/frame * 50 frames + 3 * 40
+    (set! simulation_timestep_width   0.01)
     
-    (rCFD_p1)
+    (set! monitoring_timesteps        530)      ;; 550 = 10 TSt/frame * 50 frames + 3 * 10
     
-    (ti-menu-load-string "!cp rCFD_user_1.5M.h rCFD_user.h")
-    
-    (rCFD_p2)
-    (rCFD_p3)
-    (rCFD_p4)
-    (rCFD_p5)
     (rCFD_p6)
     (rCFD_p7)
     (rCFD_p8)
     (rCFD_p9)
     (rCFD_p10)
     
-    ;;(ti-menu-load-string "!cp -R  ./data ./data_1.5M_50f")
+    (ti-menu-load-string "!cp -R  ./data ./data_2.5M_50f")
     
 )
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_prep_190k_50f)     ;; run all for preparation
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (set! ANSYS_Fluent_case_file  "02_CFD_190k")
-
-    (set! simulation_timestep_width   0.005)
-    
-    (set! monitoring_timesteps        1120)      ;; 1120 = 20 TSt/frame * 50 frames + 3 * 40
-    
-    (rCFD_p1)
-    
-    (ti-menu-load-string "!cp rCFD_user_190k.h rCFD_user.h")
-
-    (rCFD_p2)
-    (rCFD_p3)
-    (rCFD_p4)
-    (rCFD_p5)
-    (rCFD_p6)
-    (rCFD_p7)
-    (rCFD_p8)
-    (rCFD_p9)
-    (rCFD_p10)
-    
-    (ti-menu-load-string "!cp -R  ./data ./data_190k_50f")
-    
-)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_rec)      ;; create jump path

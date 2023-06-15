@@ -42,10 +42,6 @@
         static int  _histogram_files_initialized = 0;
 #endif
 
-#if RP_NODE
-
-#endif
-
 #endif
 
     /* user dictionaries */
@@ -57,7 +53,7 @@
     {
         rcfd_set_dict_property_r(handle, "Solver_Dict", -1, -1, -1, "global_time_step", 0.1);
 
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 40);
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 10);
 
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_frames", 50);
 
@@ -94,8 +90,6 @@
     void user_set_Rec_Dict(void *handle)
     {
         rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "quarter_jumps_format");
-
-        //rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "off_diagonal_band_width", 5);
     }
     
     void user_set_Cell_Dict(void *handle, const short i_layer)
@@ -115,8 +109,14 @@
     void user_set_Data_Dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_titanium,       "type", "concentration_data");
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_rest_of_steel,  "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_titanium, "type", "concentration_data");
+
+        rcfd_set_dict_property_r(handle, "Data_Dict", -1, steel, c_titanium, "face_swap_diffusion", 0.01);      
+        
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_rest_of_steel, "type", "concentration_data");
+
+        rcfd_set_dict_property_r(handle, "Data_Dict", -1, steel, c_rest_of_steel, "face_swap_diffusion", 0.01);     
+        
 #endif
     }
 

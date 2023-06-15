@@ -51,19 +51,19 @@
 
     // #include "case-specific include files"
 
-#if RP_NODE 
+#if RP_NODE
     static short p_vars_used_by_case = 0;
-    
+
     void case_specific_scalar_update(int i_fluent_cell, Thread *t, int initialize, Tracked_Particle *p){
 
         return;
     }
-    
+
     double case_specific_body_forces(Tracked_Particle *p, int i){
 
         return 0.0;
     }
-    
+
 #endif
 #endif
 
@@ -480,13 +480,13 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
                 p->state.rho = rcfd->Phase_Dict[i_phase].density;
 
                 if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Phase_Dict[0].write_single_phase_vof)){
-    
+
                     c = P_CELL(p);
 
                     t = P_CELL_THREAD(p);
 
                     i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
-                    
+
                     t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
 
                     if(C_VOF(c, t_phase) > rcfd->Solver_Dict->vof_cutoff_limit){
@@ -499,7 +499,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                         p->user[p_invalid] = 1.0;
                     }
-                    
+
                 }
                 else{
 
@@ -637,7 +637,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
         double  rand_real = 0., time_ratio, random_walk_velocity, v_mag;
 
         Thread  *t_phase = NULL;
-        
+
         rCFD_type *rcfd = (rCFD_type*)myrcfd;
 #endif
 
@@ -841,15 +841,15 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
         }
 
     }
-    
+
     // case-specific user input
     else{
-        
-        case_specific_scalar_update(i_fluent_cell,t,initialize,p);  
+
+        case_specific_scalar_update(i_fluent_cell,t,initialize,p);
     }
 
     return;
-    
+
 #endif
 }
 
@@ -868,7 +868,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 
     // rCFD tracers
     if(!strcmp(p->injection->name,"rcfd_tracer")){
-        
+
         rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
         /* in case particle is declared dead: V[i], f[i] = 0 */
@@ -967,13 +967,13 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
             }
         }
     }
-    
+
     // case-specific user input
     else{
-        
+
         case_specific_body_forces(p, i);
     }
-    
+
 #endif
 
     return 0.0;}
@@ -1640,7 +1640,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
 #endif
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
-    
+
     i_layer = 0;
 
     rcfd->Tracer->monitoring_started = PRF_GIHIGH1(rcfd->Tracer->monitoring_started);
@@ -1761,15 +1761,15 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                         return;
                     }
                 }
-                
+
                 fprintf(f_out,"%d \n", _Cell_Dict.number_of_cells);
 
                 // transfer fluent vof to temporal rCFD_vof field
                 {
                     _C_vof_tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
-                    
+
                     i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
-                    
+
                     thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
                         t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);

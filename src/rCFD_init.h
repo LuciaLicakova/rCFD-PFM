@@ -641,7 +641,7 @@ void init_all_for_run(rCFD_type* rcfd)
     /* 10. Rec */
     {
         if(rcfd->Solver_Dict->number_of_islands > 1){
-    
+
             rcfd->Rec->global_frame_of_island =      (int*)malloc(rcfd->Solver_Dict->number_of_islands * sizeof(int));
             rcfd->Rec->prev_global_frame_of_island = (int*)malloc(rcfd->Solver_Dict->number_of_islands * sizeof(int));
         }
@@ -650,7 +650,7 @@ void init_all_for_run(rCFD_type* rcfd)
             rcfd->Rec->global_frame_of_island =      NULL;
             rcfd->Rec->prev_global_frame_of_island = NULL;
         }
-        
+
         rcfd->Rec->jumps = malloc_i_4d(rcfd->Solver_Dict->number_of_states, rcfd->Solver_Dict->number_of_states,
                                 rcfd->Solver_Dict->number_of_islands, rcfd->Solver_Dict->number_of_frames);
 

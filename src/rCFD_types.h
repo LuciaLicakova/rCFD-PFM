@@ -128,9 +128,9 @@
         double      reference_temperature;
 
         double      vof_max;
-        
+
         short       write_single_phase_vof;
-        
+
         short       write_single_phase_vof_id;
 
         short       hindered_drift_on;

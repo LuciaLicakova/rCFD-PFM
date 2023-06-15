@@ -337,7 +337,7 @@
                         i_while = 0;
 
                         balance_error_exists = 1;
-						
+
 						i_frame_c0 = rcfd->Rec->global_frame;
 						i_frame_c1 = rcfd->Rec->global_frame;
 
@@ -364,7 +364,7 @@
                                 if(_C.data[_c1_data] > _C.data[_c0_data]){
 
                                     if(rcfd->Solver_Dict->number_of_islands > 1){
-										
+
 										i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
 										i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
 									}
@@ -422,7 +422,7 @@
                                 if(_C.data[_c0_data] < _C.data[_c1_data]){
 
                                     if(rcfd->Solver_Dict->number_of_islands > 1){
-										
+
 										i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
 										i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
 									}
@@ -454,11 +454,11 @@
                             rcfd->Balance[_i_balance].mass_integral = 0.0;
 
                             i_frame = rcfd->Rec->global_frame;
-							
+
 							loop_int_cells{
 
 								if(rcfd->Solver_Dict->number_of_islands > 1){
-									
+
 									i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
 								}
 
@@ -504,7 +504,7 @@
                         i_while = 0;
 
                         balance_error_exists = 1;
-						
+
 						i_frame_c0 = rcfd->Rec->global_frame;
 						i_frame_c1 = rcfd->Rec->global_frame;
 
@@ -530,7 +530,7 @@
                                 if(_C.data[_c1_data] > _C.data[_c0_data]){
 
                                     if(rcfd->Solver_Dict->number_of_islands > 1){
-										
+
 										i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
 										i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
 									}
@@ -590,7 +590,7 @@
                                 if(_C.data[_c0_data] < _C.data[_c1_data]){
 
                                     if(rcfd->Solver_Dict->number_of_islands > 1){
-										
+
 										i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
 										i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
 									}
@@ -626,11 +626,11 @@
                             rcfd->Balance[i_phase][i_data].mass_integral = 0.0;
 
                             i_frame = rcfd->Rec->global_frame;
-							
+
 							loop_int_cells{
 
 								if(rcfd->Solver_Dict->number_of_islands > 1){
-									
+
 									i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
 								}
 

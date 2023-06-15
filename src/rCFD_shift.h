@@ -508,11 +508,11 @@
         i_layer = rcfd->Solver->current_layer;
 
         i_frame = rcfd->Rec->global_frame;
-        
+
         loop_islands{
 
             if(rcfd->Solver_Dict->number_of_islands > 1){
-                
+
                 i_frame = rcfd->Rec->global_frame_of_island[i_island];
             }
 
@@ -536,7 +536,7 @@
 #endif
 
         i_layer = rcfd->Solver->current_layer;
-        
+
         i_frame = rcfd->Rec->global_frame;
 
         number_of_unhit_cells = 1;
@@ -594,7 +594,7 @@
                 }
 
                 if(rcfd->Solver_Dict->number_of_islands > 1){
-                    
+
                     i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
                 }
 

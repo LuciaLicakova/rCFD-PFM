@@ -38,10 +38,10 @@
     i_layer = rcfd->Solver->current_layer;
 
     i_frame = rcfd->Rec->global_frame;
-    
+
     i_frame_c0 = i_frame;
     i_frame_c1 = i_frame;
-    
+
     if(rcfd->Solver_Dict->local_diff_on){
 
         loop_data{
@@ -71,7 +71,7 @@
                             c1 = _F.c1[i_face];
 
                             if(rcfd->Solver_Dict->number_of_islands > 1){
-                                
+
                                 i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
                                 i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
                             }
@@ -131,7 +131,7 @@
                                     c1 = _F.c1[i_face];
 
                                     if(rcfd->Solver_Dict->number_of_islands > 1){
-                                        
+
                                         i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
                                         i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
                                     }
@@ -204,7 +204,7 @@
                             loop_cells{
 
                                 if(rcfd->Solver_Dict->number_of_islands > 1){
-                                    
+
                                     i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
                                 }
 
@@ -300,9 +300,9 @@
                                 // flip volume
                                 {
                                     if(rcfd->Solver_Dict->number_of_islands > 1){
-                                        
+
                                         if(rcfd->Solver_Dict->number_of_islands > 1){
-                                            
+
                                             i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
                                             i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
                                         }
@@ -347,7 +347,7 @@
                         loop_int_cells{
 
                             if(rcfd->Solver_Dict->number_of_islands > 1){
-                                
+
                                 i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
                             }
 
@@ -415,7 +415,7 @@
         i_layer = rcfd->Solver->current_layer;
 
         i_frame = rcfd->Rec->global_frame;
-        
+
         i_frame_c0 = i_frame;
         i_frame_c1 = i_frame;
 
@@ -501,9 +501,9 @@
                                 c1 = _F.c1[i_face];
 
                                 if(rcfd->Solver_Dict->number_of_islands > 1){
-                                    
+
                                     if(rcfd->Solver_Dict->number_of_islands > 1){
-                                        
+
                                         i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
                                         i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
                                     }
@@ -577,7 +577,7 @@
                                 c1 = _F.c1[i_face];
 
                                 if(rcfd->Solver_Dict->number_of_islands > 1){
-                                    
+
                                     i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
                                     i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
                                 }
@@ -661,7 +661,7 @@
                             loop_cells{
 
                                 if(rcfd->Solver_Dict->number_of_islands > 1){
-                                    
+
                                     i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
                                 }
 

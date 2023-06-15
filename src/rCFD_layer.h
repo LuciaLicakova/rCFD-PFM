@@ -333,7 +333,7 @@
             loop_phases{
 
                 i_frame = rcfd->Rec->global_frame;
-                
+
                 i_frame_prev = rcfd->Rec->prev_global_frame;
 
                 /* calc. _C.vof_changed */

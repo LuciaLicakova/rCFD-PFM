@@ -61,16 +61,16 @@
         rcfd->Rec->jumped_at_last_frame = 0;
 
         if(rcfd->Solver_Dict->number_of_islands == 1){
-                        
+
             rcfd->Rec->prev_global_frame = rcfd->Rec->global_frame;
-            
+
             if (rcfd->Rec->global_frame == (rcfd->Solver_Dict->number_of_frames - 1)){
 
                 rcfd->Rec->jumped_at_last_frame = 1;
-            }           
+            }
         }
         else{
-            
+
             loop_islands{
 
                 rcfd->Rec->prev_global_frame_of_island[i_island] = rcfd->Rec->global_frame_of_island[i_island];
@@ -80,8 +80,8 @@
                     rcfd->Rec->jumped_at_last_frame = 1;
                 }
             }
-        }    
-        
+        }
+
         if(rcfd->Solver_Dict->recurrence_process_on){
 
 #if RP_HOST
@@ -116,7 +116,7 @@
 
                     /* set next frame (within sequence) */
                     if(rcfd->Solver_Dict->number_of_islands == 1){
-                        
+
                         if(rcfd->Rec->global_frame < (rcfd->Solver_Dict->number_of_frames - 1)){
 
                             rcfd->Rec->global_frame++;
@@ -127,9 +127,9 @@
                         }
                     }
                     else{
-                        
+
                         loop_islands{
-                            
+
                             if(rcfd->Rec->global_frame_of_island[i_island] < (rcfd->Solver_Dict->number_of_frames - 1)){
 
                                 rcfd->Rec->global_frame_of_island[i_island]++;

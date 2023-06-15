@@ -7,23 +7,15 @@
 
 (define ANSYS_Fluent_dir    "./ansys_fluent")
 
-(define ANSYS_Fluent_setup_file  "01_setup")
-
-(define ANSYS_Fluent_case_file_1  "02_CFD_190k")
-
-(define ANSYS_Fluent_case_file_2  "03_CFD_1.5M")
+(define ANSYS_Fluent_case_file  "CFD_2.5M_dynLES_t=156s")
 
 (define CFD_user_src_dir    "./user_src")
 
-(define number_of_CFD_episodes_1      1000)      ;; 12000 = 1 min = 200 * 60
+(define number_of_CFD_episodes 1000)
 
-(define number_of_CFD_episodes_2      1000)       ;; 6000 = 30 s
+(define simulation_timestep_width 0.01)
 
-(define simulation_timestep_width_1  0.01)
-
-(define simulation_timestep_width_2  0.01)
-
-(define timesteps_per_CFD_episode   10)
+(define timesteps_per_CFD_episode 10)
 
 (define i 0)
 
@@ -31,54 +23,43 @@
 
 (define img-1 "v_mag_")
 
+(define img-2 "dz_")
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (CFD_1)     ;; load all into main folder
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_setup_file))    
-    (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_setup_file))    
+    (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))    
+    (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))    
     
-    (ti-menu-load-string (format  #f "!cp ~a/udf* ." CFD_user_src_dir))
+    (ti-menu-load-string (format  #f "!cp ~a/user_src_case_specific/*.c ." CFD_user_src_dir))
+    (ti-menu-load-string (format  #f "!cp ~a/user_src_case_specific/*.h ." CFD_user_src_dir))
 )   
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_1a)     ;; load all into main folder
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file_1))    
-    (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file_1))    
-    
-    (ti-menu-load-string (format  #f "!cp ~a/udf* ." CFD_user_src_dir))
-)   
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_1b)     ;; load all into main folder
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file_2))    
-    (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file_2))    
-    
-    (ti-menu-load-string (format  #f "!cp ~a/udf* ." CFD_user_src_dir))
-)   
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (CFD_2)     ;; compile everything into libudf_cfd
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string "!rm -r libudf_cfd")
+    (ti-menu-load-string "!rm -r libudf_rh")
     
     (ti-menu-load-string "/define/user-defined/compiled-functions compile 
-                        \"libudf_cfd\" yes 
-                        \"udf1_init.c\" 
-                        \"udf2_DPM.c\" 
-                        \"udf5_VOF_LES.c\" 
-                        \"udf6_limit_velocity.c\"                       
-                        \"udf7_limit_gas_in_melt.c\"                        
-                        \"udf8_adjust_mass.c\"                      
+                        \"libudf_rh\" yes 
+                        \"adjust_mass.c\" 
+                        \"bubbles.c\" 
+                        \"d_alpha.c\" 
+                        \"get_circ_rate.c\"                       
+                        \"limit_concentration.c\"                        
+                        \"reactions.c\"
+                        \"remove_gas_from_steel.c\"
+                        \"reset_gas_velocity.c\" 
+                        \"rh_init.c\"                       
+                        \"write_global_monitors.c\"                        
+                        \"write_probes.c\"
+                        \"write_timestamp.c\"
                         \"\" 
-                        \"udfs.h\" 
-                        \"udfsDPM.h\" 
-                        \"udfsVOFLES.h\" 
+                        \"rh_plant.h\" 
+                        \"rh_rec.h\" 
                         \"\"")
 )
 
@@ -86,55 +67,28 @@
 (define (CFD_3)     ;; load start file, allocate UDMI's and load libudf_cfd
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string (format #f "/file/read-case ./~a.cas.h5 OK" ANSYS_Fluent_setup_file))
+    (ti-menu-load-string (format #f "/file/read-case ./~a.cas.h5 OK" ANSYS_Fluent_case_file))
     
-    (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_cfd\"")
+    (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rh\"")
+    
+    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
+        \"adjust_gas_velocity::libudf_rh\"
+        \"init_bubble_UDMI::libudf_rh\"
+        \"remove_gas_from_steel::libudf_rh\"
+        \"write_circ_rate::libudf_rh\"
+        \"adjust_mass::libudf_rh\"
+        \"\""
+    )   
 
-    (ti-menu-load-string (format #f "/file/read-data ./~a.dat.h5 OK" ANSYS_Fluent_setup_file))
+    (ti-menu-load-string (format #f "/file/read-data ./~a.dat.h5 OK" ANSYS_Fluent_case_file))
 )
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_3a)     ;; load start file, allocate UDMI's and load libudf_cfd
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string (format #f "/file/read-case ./~a.cas.h5 OK" ANSYS_Fluent_case_file_1))
-    
-    (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_cfd\"")
-    
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
-                        \"setDPMvalues::libudf_cfd\" 
-                        \"DPM_4way_coupling::libudf_cfd\" 
-                        \"VOF_LES_values::libudf_cfd\" 
-                        \"limit_vel::libudf_cfd\"
-                        \"\"")
-    
-    (ti-menu-load-string (format #f "/file/read-data ./~a.dat.h5 OK" ANSYS_Fluent_case_file_1))
 
-)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_3b)     ;; load start file, allocate UDMI's and load libudf_cfd
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (ti-menu-load-string (format #f "/file/read-case ./~a.cas.h5 OK" ANSYS_Fluent_case_file_2))
-    
-    (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_cfd\"")
-    
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
-                        \"setDPMvalues::libudf_cfd\" 
-                        \"DPM_4way_coupling::libudf_cfd\" 
-                        \"VOF_LES_values::libudf_cfd\" 
-                        \"limit_vel::libudf_cfd\"
-                        \"\"")
-    
-    (ti-menu-load-string (format #f "/file/read-data ./~a.dat.h5 OK" ANSYS_Fluent_case_file_2))
-
-)
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_4)     ;; start with small timesteps
+(define (CFD_4)     ;; (optionally) start with small timesteps
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;    
 
-        (ti-menu-load-string "/solve/initialize/initialize-flow")
-        
         (ti-menu-load-string (format #f "/solve/set/time-step ~d" (/ simulation_timestep_width_1 100))) 
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" 10))
 
@@ -150,9 +104,9 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (do  ((i  0 (+ i  1)))
-        ((= i  number_of_CFD_episodes_1))              
+        ((= i  number_of_CFD_episodes))              
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width_1)) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" timesteps_per_CFD_episode))
     )
 )
@@ -196,9 +150,9 @@
     )
 
     (do  ((i  0 (+ i  1)))
-        ((= i  number_of_CFD_episodes_1))
+        ((= i  number_of_CFD_episodes))
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width_1)) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" timesteps_per_CFD_episode))
 
         ;; contour plot
@@ -222,96 +176,40 @@
 (define (CFD_6)     ;; write file
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string (format #f "/file/write-case-data ./~a.cas.h5 OK" ANSYS_Fluent_case_file_1))
+    (ti-menu-load-string (format #f "/file/write-case-data ./~a_After_CFD_Run.cas.h5 OK" ANSYS_Fluent_case_file))
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_7)     ;; refine mesh
+(define (CFD_7)     ;; clean-up folder
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (ti-menu-load-string "/mesh/adapt/cell-registers/add
-        \"all_cells\"
-        type 
-            hexahedron
-            inside yes
-            min-point -111 -111 -111
-            max-point 111 111 111
-            q
-        q"
-    )
-    
-    (ti-menu-load-string "/mesh/adapt/cell-registers/refine \"all_cells\" ")
-)
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_8)     ;; run simulation
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (do  ((i  0 (+ i  1)))
-        ((= i  number_of_CFD_episodes_2))              
-
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width_2)) 
-        (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" timesteps_per_CFD_episode))
-    )
-)
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_9)     ;; write file
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (ti-menu-load-string (format #f "/file/write-case-data ./~a.cas.h5 OK" ANSYS_Fluent_case_file_2))
-)
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_10)     ;; clean-up folder
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    
+  
     (ti-menu-load-string (format #f "!mv *.h5 ./~a" ANSYS_Fluent_dir))
     
     (ti-menu-load-string (format #f "!mv ./*.trn ./~a" ANSYS_Fluent_dir))
 
-    (ti-menu-load-string "!rm udf*")
+    (ti-menu-load-string "!rm *.c *.h")
 )
 
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_run_from_setup_to_coarse)       ;; set up and run cfd simulation w/o post-processing
+(define (CFD_run)       ;; run cfd simulation
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (set! ANSYS_Fluent_case_file_1 "CFD_2.5M_dynLES_t=156s")
     
     (CFD_1)
     (CFD_2)
     (CFD_3)
-    (CFD_4)
-    (CFD_5)
-    (CFD_6)
 
-    (CFD_10)    
-)
+    (set! number_of_CFD_episodes 2)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_run_from_coarse)       ;; set up and run cfd simulation w/o post-processing
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+    (set! simulation_timestep_width 0.01)
+
+    (set! timesteps_per_CFD_episode 10)
     
-    (CFD_1a)
-    (CFD_2)
-    (CFD_3a)
-
+    ;;(CFD_4)   (optional, not necessary in this case)
+    
     (CFD_5)
     (CFD_6)
     (CFD_7)
-    (CFD_8)
-    (CFD_9)
-    (CFD_10)    
-)
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_run_from_fine)       ;; set up and run cfd simulation w/o post-processing
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-    
-    (CFD_1b)
-    (CFD_2)
-    (CFD_3b)
-    
-    (CFD_8)
-    (CFD_9)
-    (CFD_10)    
 )

@@ -52,7 +52,8 @@
     // #include "case-specific include files"
 
 #if RP_NODE
-    static short p_vars_used_by_case = 0;
+
+    static int p_vars_used_by_case = 0;
 
     void case_specific_scalar_update(int i_fluent_cell, Thread *t, int initialize, Tracked_Particle *p){
 
@@ -629,7 +630,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 #if RP_NODE
 
     // rCFD tracers
-    if(!strcmp(p->injection->name,"rcfd_tracer")){
+    if(strcmp(p->injection->name,"rcfd_tracer") == 0){
 
 #if 1  /*local vars */
         int     i_thread, i_cell, i_phase, i_tracer, i_layer = 0;
@@ -675,11 +676,14 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
             rcfd->Tracer->monitoring_started = 1;
 
-            p->user[p_c0]       = (double)i_cell;
-            p->user[p_node0]    = (double)myid;
-            p->user[p_w0]       = C_VOLUME(i_fluent_cell,t) * p->user[p_phase_fraction];
-            p->user[p_c_old]    = (double)i_cell;
-            p->state.rho        = C_R(i_fluent_cell, t_phase);
+            // standard initialization
+            {
+                p->user[p_c0]       = (double)i_cell;
+                p->user[p_node0]    = (double)myid;
+                p->user[p_w0]       = C_VOLUME(i_fluent_cell,t) * p->user[p_phase_fraction];
+                p->user[p_c_old]    = (double)i_cell;
+                p->state.rho        = C_R(i_fluent_cell, t_phase);
+            }
 
             /* tracer_splitting in slow cells */
             {
@@ -741,30 +745,33 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 }
             }
 
-            if(rcfd->Tracer_Dict->random_walk[i_phase]){
+            // random walk initialization
+            {
+                if(rcfd->Tracer_Dict->random_walk[i_phase]){
 
-                random_walk_velocity = rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] * v_mag;
+                    random_walk_velocity = rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] * v_mag;
 
-                rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
-                p->user[p_u_rwm] =  rand_real * random_walk_velocity;
+                    rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
+                    p->user[p_u_rwm] =  rand_real * random_walk_velocity;
 
-                rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
-                p->user[p_v_rwm] =  rand_real * random_walk_velocity;
+                    rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
+                    p->user[p_v_rwm] =  rand_real * random_walk_velocity;
 
-                rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
-                p->user[p_w_rwm] =  rand_real * random_walk_velocity;
+                    rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
+                    p->user[p_w_rwm] =  rand_real * random_walk_velocity;
 
-                p->state.V[0] += p->user[p_u_rwm];
-                p->state.V[1] += p->user[p_v_rwm];
-                p->state.V[2] += p->user[p_w_rwm];
+                    p->state.V[0] += p->user[p_u_rwm];
+                    p->state.V[1] += p->user[p_v_rwm];
+                    p->state.V[2] += p->user[p_w_rwm];
 
-                p->user[p_vel_rwm_old] = random_walk_velocity;
-            }
-            else{
+                    p->user[p_vel_rwm_old] = random_walk_velocity;
+                }
+                else{
 
-                p->user[p_u_rwm] = 0.0;
-                p->user[p_v_rwm] = 0.0;
-                p->user[p_w_rwm] = 0.0;
+                    p->user[p_u_rwm] = 0.0;
+                    p->user[p_v_rwm] = 0.0;
+                    p->user[p_w_rwm] = 0.0;
+                }
             }
 
             p->user[p_just_started] = 0.;
@@ -867,7 +874,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 #if RP_NODE
 
     // rCFD tracers
-    if(!strcmp(p->injection->name,"rcfd_tracer")){
+    if(strcmp(p->injection->name,"rcfd_tracer") == 0){
 
         rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
@@ -976,7 +983,8 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 
 #endif
 
-    return 0.0;}
+    return 0.0;
+}
 
 /*************************************************************************************/
 DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)

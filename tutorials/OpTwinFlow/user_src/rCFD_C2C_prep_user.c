@@ -531,7 +531,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                 p->state.rho = rcfd->Phase_Dict[i_phase].density;
 
-                if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Phase_Dict[0].write_single_phase_vof)){
+                if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Phase_Dict[0].single_phase_vof)){
 
                     c = P_CELL(p);
 
@@ -705,7 +705,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
         /* 2. Multiphase settings, Fluent to rCFD cell id */
         {
-            if((rcfd->Solver_Dict->number_of_phases == 1) || (rcfd->Phase_Dict[0].write_single_phase_vof)){
+            if((rcfd->Solver_Dict->number_of_phases == 1) || (rcfd->Phase_Dict[0].single_phase_vof)){
 
                 i_phase = 0;
 
@@ -1799,7 +1799,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
         }
 
         /* 3. write vof Files */
-        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Phase_Dict[0].write_single_phase_vof)){
+        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Phase_Dict[0].single_phase_vof)){
 
             i_state = rcfd->Solver->current_state;
 

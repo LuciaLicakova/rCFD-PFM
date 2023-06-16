@@ -187,13 +187,13 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
 
             rcfd->Phase_Dict[i_phase].number_of_concentration_data = value;
         }
-        else if(strcmp(property, "write_single_phase_vof") == 0){
+        else if(strcmp(property, "single_phase_vof") == 0){
 
-            rcfd->Phase_Dict[i_phase].write_single_phase_vof = value;
+            rcfd->Phase_Dict[i_phase].single_phase_vof = value;
         }
-        else if(strcmp(property, "write_single_phase_vof_id") == 0){
+        else if(strcmp(property, "single_phase_vof_id") == 0){
 
-            rcfd->Phase_Dict[i_phase].write_single_phase_vof_id = value;
+            rcfd->Phase_Dict[i_phase].single_phase_vof_id = value;
         }
         else if(strcmp(property, "hindered_drift_on") == 0){
 

@@ -72,9 +72,9 @@
         //  perform rCFD just for the steel-phase of Fluent's VOF simulations
         //  (i.e. no C2C patterns for the gas phase in the freeboard)
 
-        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "write_single_phase_vof", 1);
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "single_phase_vof", 1);
 
-        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "write_single_phase_vof_id", 0);
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "single_phase_vof_id", 0);
 #endif
     }
 

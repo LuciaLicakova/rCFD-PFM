@@ -129,9 +129,9 @@
 
         double      vof_max;
 
-        short       write_single_phase_vof;
+        short       single_phase_vof;
 
-        short       write_single_phase_vof_id;
+        short       single_phase_vof_id;
 
         short       hindered_drift_on;
 

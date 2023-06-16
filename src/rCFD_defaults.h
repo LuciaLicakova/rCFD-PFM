@@ -160,9 +160,9 @@
 
             rcfd->Phase_Dict[i_phase].vof_max = 1.0;
 
-            rcfd->Phase_Dict[i_phase].write_single_phase_vof = 0;
+            rcfd->Phase_Dict[i_phase].single_phase_vof = 0;
 
-            rcfd->Phase_Dict[i_phase].write_single_phase_vof_id = 0;
+            rcfd->Phase_Dict[i_phase].single_phase_vof_id = 0;
 
             rcfd->Phase_Dict[i_phase].hindered_drift_on = 0;
 
@@ -236,13 +236,13 @@
 
         // rcfd->Rec_Dict->adapt_vof_stitching_on
         {
-            int write_single_phase_vof = 0;
+            int single_phase_vof = 0;
 #if RP_NODE
-            write_single_phase_vof = rcfd->Phase_Dict[0].write_single_phase_vof; // Phase_Dict exists only on Nodes
+            single_phase_vof = rcfd->Phase_Dict[0].single_phase_vof; // Phase_Dict exists only on Nodes
 #endif
-            node_to_host_int_1(write_single_phase_vof);
+            node_to_host_int_1(single_phase_vof);
 
-            if((rcfd->Solver_Dict->number_of_phases > 1) || (write_single_phase_vof)){
+            if((rcfd->Solver_Dict->number_of_phases > 1) || (single_phase_vof)){
 
                 rcfd->Rec_Dict->adapt_vof_stitching_on = 1;
             }
@@ -498,7 +498,7 @@
 
             int     i_state, i_tmp;
 
-            if((rcfd->Solver_Dict->number_of_phases == 1) && (rcfd->Phase_Dict[0].write_single_phase_vof == 0)){
+            if((rcfd->Solver_Dict->number_of_phases == 1) && (rcfd->Phase_Dict[0].single_phase_vof == 0)){
 
                 i_phase = 0;
 

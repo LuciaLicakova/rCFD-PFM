@@ -682,7 +682,6 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 p->user[p_node0]    = (double)myid;
                 p->user[p_w0]       = C_VOLUME(i_fluent_cell,t) * p->user[p_phase_fraction];
                 p->user[p_c_old]    = (double)i_cell;
-                p->state.rho        = C_R(i_fluent_cell, t_phase);
             }
 
             /* tracer_splitting in slow cells */

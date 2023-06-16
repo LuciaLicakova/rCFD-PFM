@@ -652,7 +652,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
         /* 2. Multiphase settings, Fluent to rCFD cell id */
         {
-            if(rcfd->Solver_Dict->number_of_phases == 1){
+            if((rcfd->Solver_Dict->number_of_phases == 1) || (rcfd->Phase_Dict[0].write_single_phase_vof)){
 
                 i_phase = 0;
 

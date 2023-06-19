@@ -27,16 +27,16 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!rm ./*.h5")
-    
+
     (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))
     (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))
 
     (ti-menu-load-string "!rm ./*.c")
     (ti-menu-load-string "!rm ./*.h")
-    
+
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_src_dir))
-    
+
     (ti-menu-load-string (format  #f "!cp ~a/rCFD_user.h ." rCFD_user_src_dir))
 )
 
@@ -45,7 +45,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!rm -r libudf_rcfd_run")
-    
+
     (ti-menu-load-string "/define/user-defined/compiled-functions compile
         libudf_rcfd_run
         yes
@@ -191,7 +191,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!mkdir ./post")
-    
+
     (ti-menu-load-string (format #f "!mkdir ~a" rCFD_post_dir))
 
     (ti-menu-load-string (format #f "!mv ./*.jpg ~a" rCFD_post_dir))
@@ -223,24 +223,24 @@
     (set! rCFD_user_src_dir   "./user_src")
 
     (set! rCFD_post_dir   "./post/rCFD_2.5M_50f")
-    
+
     (set! post_on 1)
-    
+
     (set! number_of_rCFD_episodes 600)  ;; 1 min
 
     (rCFD_r1)
     (rCFD_r2)
-    
+
     ;;(ti-menu-load-string "!cp -R ./data_2.5M_50f ./data")
-    
-    (rCFD_r3)   
+
+    (rCFD_r3)
     (rCFD_r4)
-    
+
     (if (= post_on 1) (rCFD_r5_post) (rCFD_r5))
-    
+
     (rCFD_r6)
     (rCFD_r7)
     (rCFD_r8)
-    
+
     ;;(ti-menu-load-string "!cp -R  ./data ./data_2.5M_50f")
 )

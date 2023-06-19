@@ -1,8 +1,8 @@
-;; (C)  2023 
+;; (C)  2023
 ;;  Stefan Pirker
 ;;  Particulate Flow Modelling
 ;;  Johannes Kepler University, Linz, Austria
-;;  www.particulate-flow.at 
+;;  www.particulate-flow.at
 
 
 (define ANSYS_Fluent_dir    "./ansys_fluent")
@@ -29,12 +29,12 @@
 (define (CFD_1)     ;; load all into main folder
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))    
-    (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))    
-    
+    (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))
+    (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))
+
     (ti-menu-load-string (format  #f "!cp ~a/user_src_case_specific/*.c ." CFD_user_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/user_src_case_specific/*.h ." CFD_user_src_dir))
-)   
+)
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -42,24 +42,24 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!rm -r libudf_rh")
-    
-    (ti-menu-load-string "/define/user-defined/compiled-functions compile 
-                        \"libudf_rh\" yes 
-                        \"adjust_mass.c\" 
-                        \"bubbles.c\" 
-                        \"d_alpha.c\" 
-                        \"get_circ_rate.c\"                       
-                        \"limit_concentration.c\"                        
+
+    (ti-menu-load-string "/define/user-defined/compiled-functions compile
+                        \"libudf_rh\" yes
+                        \"adjust_mass.c\"
+                        \"bubbles.c\"
+                        \"d_alpha.c\"
+                        \"get_circ_rate.c\"
+                        \"limit_concentration.c\"
                         \"reactions.c\"
                         \"remove_gas_from_steel.c\"
-                        \"reset_gas_velocity.c\" 
-                        \"rh_init.c\"                       
-                        \"write_global_monitors.c\"                        
+                        \"reset_gas_velocity.c\"
+                        \"rh_init.c\"
+                        \"write_global_monitors.c\"
                         \"write_probes.c\"
                         \"write_timestamp.c\"
-                        \"\" 
-                        \"rh_plant.h\" 
-                        \"rh_rec.h\" 
+                        \"\"
+                        \"rh_plant.h\"
+                        \"rh_rec.h\"
                         \"\"")
 )
 
@@ -68,9 +68,9 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string (format #f "/file/read-case ./~a.cas.h5 OK" ANSYS_Fluent_case_file))
-    
+
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rh\"")
-    
+
     (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
         \"adjust_gas_velocity::libudf_rh\"
         \"init_bubble_UDMI::libudf_rh\"
@@ -78,7 +78,7 @@
         \"write_circ_rate::libudf_rh\"
         \"adjust_mass::libudf_rh\"
         \"\""
-    )   
+    )
 
     (ti-menu-load-string (format #f "/file/read-data ./~a.dat.h5 OK" ANSYS_Fluent_case_file))
 )
@@ -87,15 +87,15 @@
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (CFD_4)     ;; (optionally) start with small timesteps
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;    
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" (/ simulation_timestep_width_1 100))) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" (/ simulation_timestep_width_1 100)))
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" 10))
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" (/ simulation_timestep_width_1 10))) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" (/ simulation_timestep_width_1 10)))
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" 10))
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" (/ simulation_timestep_width_1 2))) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" (/ simulation_timestep_width_1 2)))
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" 10))
 )
 
@@ -104,9 +104,9 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (do  ((i  0 (+ i  1)))
-        ((= i  number_of_CFD_episodes))              
+        ((= i  number_of_CFD_episodes))
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width))
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" timesteps_per_CFD_episode))
     )
 )
@@ -152,7 +152,7 @@
     (do  ((i  0 (+ i  1)))
         ((= i  number_of_CFD_episodes))
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width))
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" timesteps_per_CFD_episode))
 
         ;; contour plot
@@ -182,9 +182,9 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (CFD_7)     ;; clean-up folder
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-  
+
     (ti-menu-load-string (format #f "!mv *.h5 ./~a" ANSYS_Fluent_dir))
-    
+
     (ti-menu-load-string (format #f "!mv ./*.trn ./~a" ANSYS_Fluent_dir))
 
     (ti-menu-load-string "!rm *.c *.h")
@@ -196,7 +196,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (set! ANSYS_Fluent_case_file_1 "CFD_2.5M_dynLES_t=156s")
-    
+
     (CFD_1)
     (CFD_2)
     (CFD_3)
@@ -206,9 +206,9 @@
     (set! simulation_timestep_width 0.01)
 
     (set! timesteps_per_CFD_episode 10)
-    
+
     ;;(CFD_4)   (optional, not necessary in this case)
-    
+
     (CFD_5)
     (CFD_6)
     (CFD_7)

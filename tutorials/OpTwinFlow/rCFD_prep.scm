@@ -29,10 +29,10 @@
 
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_src_dir))
-    
+
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_user_src_dir))
-    
+
     (ti-menu-load-string "!mv rCFD_C2C_prep_user.c rCFD_C2C_prep.c")
 )
 
@@ -41,7 +41,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!rm -r libudf_rcfd_prep")
-    
+
     (ti-menu-load-string "/define/user-defined/compiled-functions compile
         libudf_rcfd_prep
         yes
@@ -166,10 +166,10 @@
 (define (rCFD_p5a)      ;; define anysy_fluent model settings for species (calibration)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
-                        \"setDPMvalues::libudf_cfd\" 
-                        \"DPM_4way_coupling::libudf_cfd\" 
-                        \"VOF_LES_values::libudf_cfd\" 
+    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
+                        \"setDPMvalues::libudf_cfd\"
+                        \"DPM_4way_coupling::libudf_cfd\"
+                        \"VOF_LES_values::libudf_cfd\"
                         \"limit_vel::libudf_cfd\"
                         \"limit_gas_in_melt::libudf_cfd\"
                         \"adjust_global_steel_mass::libudf_cfd\"
@@ -180,19 +180,19 @@
 
     (ti-menu-load-string "/define/materials/change-create metal metal_cal_x
         no no no no no no no  no")
-    
+
     (ti-menu-load-string "/define/materials/change-create metal metal_cal_y
         no no no no no no no  no")
 
     (ti-menu-load-string "/define/materials/change-create metal metal_cal_z
         no no no no no no no  no")
-    
-    (ti-menu-load-string "/define/models/species-transport? yes") 
-    
-    (ti-menu-load-string "/define/models/species/species-transport? yes mixture-template gas") 
-    
+
+    (ti-menu-load-string "/define/models/species-transport? yes")
+
+    (ti-menu-load-string "/define/models/species/species-transport? yes mixture-template gas")
+
     (ti-menu-load-string "/define/materials/change-create mixture-template metal_cal_mix
-        yes 4 metal_cal_x metal_cal_y metal_cal_z metal 
+        yes 4 metal_cal_x metal_cal_y metal_cal_z metal
         0 0
         yes volume-weighted-mixing-law
         no
@@ -200,7 +200,7 @@
         yes constant 0.05
         yes constant-dilute-appx 1 1e-10
         no yes")
-        
+
     (ti-menu-load-string "/define/models/energy? no")
 )
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -236,16 +236,16 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string (format #f "!mv  ./*.h5 ~a" ANSYS_Fluent_dir))
-    
+
     (ti-menu-load-string (format #f "!mv  ./*.trn ~a" rCFD_data_dir))
-    
+
     (ti-menu-load-string "!rm  ./*.c")
     (ti-menu-load-string "!rm  ./*.h")
 
     (ti-menu-load-string "!rm  ./log")
-    
+
     (ti-menu-load-string "!mkdir ./data/cal")
-    
+
     (ti-menu-load-string "!mv cal* ./data/cal")
 
     (ti-menu-load-string "!rm udf*")
@@ -264,19 +264,19 @@
     (rCFD_p3)
     (rCFD_p4)
     (rCFD_p5)
-    
+
     (set! simulation_timestep_width   0.01)
-    
+
     (set! monitoring_timesteps        530)      ;; 550 = 10 TSt/frame * 50 frames + 3 * 10
-    
+
     (rCFD_p6)
     (rCFD_p7)
     (rCFD_p8)
     (rCFD_p9)
     (rCFD_p10)
-    
+
     (ti-menu-load-string "!cp -R  ./data ./data_2.5M_50f")
-    
+
 )
 
 

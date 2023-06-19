@@ -623,6 +623,8 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 #endif
 }
 
+#define _tracer_splitting_on 1
+
 /*************************************************************************************/
 DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 /*************************************************************************************/
@@ -635,7 +637,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 #if 1  /*local vars */
         int     i_thread, i_cell, i_phase, i_tracer, i_layer = 0;
 
-        double  rand_real = 0., time_ratio, random_walk_velocity, v_mag;
+        double  rand_real = 0., time_ratio, random_walk_velocity, v_mag = -1.0;
 
         Thread  *t_phase = NULL;
 
@@ -682,10 +684,17 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 p->user[p_node0]    = (double)myid;
                 p->user[p_w0]       = C_VOLUME(i_fluent_cell,t) * p->user[p_phase_fraction];
                 p->user[p_c_old]    = (double)i_cell;
+
+                p->state.V[0] = C_U(i_fluent_cell,t_phase);
+                p->state.V[1] = C_V(i_fluent_cell,t_phase);
+                p->state.V[2] = C_W(i_fluent_cell,t_phase);
+
+                p->user[p_time_ratio] = 1.0;
             }
 
             /* tracer_splitting in slow cells */
-            {
+            if(_tracer_splitting_on){
+
                 v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
                               C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
                               C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
@@ -731,22 +740,18 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                         p->state.V[2] = time_ratio * C_W(i_fluent_cell,t_phase);
                     }
                 }
-                else{
-
-                    /* normal tracer initialization */
-                    {
-                        p->state.V[0] = C_U(i_fluent_cell,t_phase);
-                        p->state.V[1] = C_V(i_fluent_cell,t_phase);
-                        p->state.V[2] = C_W(i_fluent_cell,t_phase);
-
-                        p->user[p_time_ratio] = 1.0;
-                    }
-                }
             }
 
             // random walk initialization
             {
                 if(rcfd->Tracer_Dict->random_walk[i_phase]){
+
+                    if(v_mag < 0.0){
+
+                        v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
+                              C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
+                              C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
+                    }
 
                     random_walk_velocity = rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] * v_mag;
 

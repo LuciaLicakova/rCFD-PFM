@@ -688,7 +688,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 #if 1  /*local vars */
         int     i_thread, i_cell, i_phase, i_tracer, i_layer = 0;
 
-        double  rand_real = 0., time_ratio, random_walk_velocity, v_mag;
+        double  rand_real = 0., time_ratio, random_walk_velocity, v_mag = -1.0;
 
         Thread  *t_phase = NULL;
 
@@ -722,7 +722,6 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
             i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
-            v_mag = -1.0;
         }
 
         /* 3. Initialize Tracers */

@@ -33,6 +33,10 @@
         // accumulate Balance.mass_integral
         loop_int_cells{
 
+            if(rcfd->Solver_Dict->number_of_islands > 1){
+                i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+            }
+
             loop_data{
 
                 switch (rcfd->Data_Dict[i_phase][i_data].type){

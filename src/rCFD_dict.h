@@ -50,10 +50,12 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->number_of_phases = value;
         }
+#ifdef RCFD_LIB_ISLANDS
         else if(strcmp(property, "number_of_islands") == 0){
 
             rcfd->Solver_Dict->number_of_islands = value;
         }
+#endif
         else if(strcmp(property, "number_of_layers") == 0){
 
             rcfd->Solver_Dict->number_of_layers = value;

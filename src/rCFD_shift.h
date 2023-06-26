@@ -511,10 +511,10 @@
 
         loop_islands{
 
-            if(rcfd->Solver_Dict->number_of_islands > 1){
+#ifdef RCFD_LIB_ISLANDS
 
-                i_frame = rcfd->Rec->global_frame_of_island[i_island];
-            }
+            i_frame = rcfd->Rec->global_frame_of_island[i_island];
+#endif
 
             shift_local_data(rcfd, i_state, i_layer, i_phase, i_island, i_frame);
 
@@ -593,10 +593,10 @@
                     _C.weight_after_swap[i_cell] = 0.0;
                 }
 
-                if(rcfd->Solver_Dict->number_of_islands > 1){
+#ifdef RCFD_LIB_ISLANDS
 
-                    i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
-                }
+                i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+#endif
 
                 if((_C.weight_after_shift[i_cell] == 0.0) && (_C.vof[_i_vof] > 0.0)){
 

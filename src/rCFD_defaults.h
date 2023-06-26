@@ -772,15 +772,14 @@
 
         rcfd->Rec->prev_global_frame = 0;
 
-        if(rcfd->Solver_Dict->number_of_islands > 1){
+#ifdef RCFD_LIB_ISLANDS
+        loop_islands{
 
-            loop_islands{
+            rcfd->Rec->global_frame_of_island[i_island] = 0;
 
-                rcfd->Rec->global_frame_of_island[i_island] = 0;
-
-                rcfd->Rec->prev_global_frame_of_island[i_island] = 0;
-            }
+            rcfd->Rec->prev_global_frame_of_island[i_island] = 0;
         }
+#endif
 
         rcfd->Rec->frame_in_sequence = 0;
 

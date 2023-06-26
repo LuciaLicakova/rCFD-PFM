@@ -60,27 +60,26 @@
 
         rcfd->Rec->jumped_at_last_frame = 0;
 
-        if(rcfd->Solver_Dict->number_of_islands == 1){
+#ifndef RCFD_LIB_ISLANDS
 
-            rcfd->Rec->prev_global_frame = rcfd->Rec->global_frame;
+        rcfd->Rec->prev_global_frame = rcfd->Rec->global_frame;
 
-            if (rcfd->Rec->global_frame == (rcfd->Solver_Dict->number_of_frames - 1)){
+        if (rcfd->Rec->global_frame == (rcfd->Solver_Dict->number_of_frames - 1)){
+
+            rcfd->Rec->jumped_at_last_frame = 1;
+        }
+#else
+
+        loop_islands{
+
+            rcfd->Rec->prev_global_frame_of_island[i_island] = rcfd->Rec->global_frame_of_island[i_island];
+
+            if (rcfd->Rec->global_frame_of_island[i_island] == (rcfd->Solver_Dict->number_of_frames - 1)){
 
                 rcfd->Rec->jumped_at_last_frame = 1;
             }
         }
-        else{
-
-            loop_islands{
-
-                rcfd->Rec->prev_global_frame_of_island[i_island] = rcfd->Rec->global_frame_of_island[i_island];
-
-                if (rcfd->Rec->global_frame_of_island[i_island] == (rcfd->Solver_Dict->number_of_frames - 1)){
-
-                    rcfd->Rec->jumped_at_last_frame = 1;
-                }
-            }
-        }
+#endif
 
         if(rcfd->Solver_Dict->recurrence_process_on){
 
@@ -115,31 +114,30 @@
                     rcfd->Rec->frame_in_sequence++;
 
                     /* set next frame (within sequence) */
-                    if(rcfd->Solver_Dict->number_of_islands == 1){
+#ifndef RCFD_LIB_ISLANDS
 
-                        if(rcfd->Rec->global_frame < (rcfd->Solver_Dict->number_of_frames - 1)){
+                    if(rcfd->Rec->global_frame < (rcfd->Solver_Dict->number_of_frames - 1)){
 
-                            rcfd->Rec->global_frame++;
-                        }
-                        else{
-
-                            rcfd->Rec->global_frame = rcfd->Rec->jumps[i_state][i_state2][0][(rcfd->Solver_Dict->number_of_frames-1)];
-                        }
+                        rcfd->Rec->global_frame++;
                     }
                     else{
 
-                        loop_islands{
+                        rcfd->Rec->global_frame = rcfd->Rec->jumps[i_state][i_state2][0][(rcfd->Solver_Dict->number_of_frames-1)];
+                    }
+#else
 
-                            if(rcfd->Rec->global_frame_of_island[i_island] < (rcfd->Solver_Dict->number_of_frames - 1)){
+                    loop_islands{
 
-                                rcfd->Rec->global_frame_of_island[i_island]++;
-                            }
-                            else{
+                        if(rcfd->Rec->global_frame_of_island[i_island] < (rcfd->Solver_Dict->number_of_frames - 1)){
 
-                                rcfd->Rec->global_frame_of_island[i_island] = rcfd->Rec->jumps[i_state][i_state2][i_island][(rcfd->Solver_Dict->number_of_frames-1)];
-                            }
+                            rcfd->Rec->global_frame_of_island[i_island]++;
+                        }
+                        else{
+
+                            rcfd->Rec->global_frame_of_island[i_island] = rcfd->Rec->jumps[i_state][i_state2][i_island][(rcfd->Solver_Dict->number_of_frames-1)];
                         }
                     }
+#endif
                 }
                 else{ /* new rCFD_seq */
 
@@ -158,32 +156,30 @@
 
 
                     /* set next frame (new sequence) */
-                    if(rcfd->Solver_Dict->number_of_islands == 1){
+#ifndef RCFD_LIB_ISLANDS
 
-                        rcfd->Rec->global_frame = rcfd->Rec->jumps[i_state][i_state2][0][rcfd->Rec->global_frame];
-                    }
-                    else{
-                        loop_islands{
+                    rcfd->Rec->global_frame = rcfd->Rec->jumps[i_state][i_state2][0][rcfd->Rec->global_frame];
+#else
+                    loop_islands{
 
-                            rcfd->Rec->global_frame_of_island[i_island] = rcfd->Rec->jumps[i_state][i_state2][i_island][rcfd->Rec->global_frame_of_island[i_island]];
-                        }
+                        rcfd->Rec->global_frame_of_island[i_island] = rcfd->Rec->jumps[i_state][i_state2][i_island][rcfd->Rec->global_frame_of_island[i_island]];
                     }
+#endif
                 }
             }
         }
         else{
 
-            if(rcfd->Solver_Dict->number_of_islands == 1){
+#ifndef RCFD_LIB_ISLANDS
 
-                rcfd->Rec->global_frame = 0;
+            rcfd->Rec->global_frame = 0;
+#else
+
+            loop_islands{
+
+                rcfd->Rec->global_frame_of_island[i_island] = 0;
             }
-            else{
-
-                loop_islands{
-
-                    rcfd->Rec->global_frame_of_island[i_island] = 0;
-                }
-            }
+#endif
         }
 
         /* eventually, redistribute data on stitched vof fields */

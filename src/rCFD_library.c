@@ -1389,6 +1389,7 @@ int rcfd_get_rec_global_frame(void *handle)
     return -1;
 }
 
+#ifdef RCFD_LIB_ISLANDS
 /**
  * @brief get (process-local) global frame array of islands
  *
@@ -1406,6 +1407,7 @@ int* rcfd_get_rec_global_frame_of_island(void *handle)
 
     return NULL;
 }
+#endif
 
 /**
  * @brief get jump state

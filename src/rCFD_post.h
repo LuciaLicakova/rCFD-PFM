@@ -122,7 +122,9 @@
 
 #if 1   // local vars
 
+#ifdef RCFD_LIB_ISLANDS
         int     i_island;
+#endif
 
         FILE    *f_out = NULL;
 
@@ -149,17 +151,14 @@
 
             if(f_out){
 
-                if(rcfd->Solver_Dict-> number_of_islands > 1){
+#ifdef RCFD_LIB_ISLANDS
+                loop_islands{
 
-                    loop_islands{
-
-                        fprintf(f_out, "%d ", rcfd->Rec->global_frame_of_island[i_island]);
-                    }
+                    fprintf(f_out, "%d ", rcfd->Rec->global_frame_of_island[i_island]);
                 }
-                else{
-
-                    fprintf(f_out, "%d ", rcfd->Rec->global_frame);
-                }
+#else
+                fprintf(f_out, "%d ", rcfd->Rec->global_frame);
+#endif
 
                 fprintf(f_out, "\n");
 

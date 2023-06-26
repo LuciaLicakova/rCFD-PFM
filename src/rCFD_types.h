@@ -510,9 +510,11 @@
 
         int     prev_global_frame;
 
+#ifdef RCFD_LIB_ISLANDS
         int     *global_frame_of_island;     /* [i_island] */
 
         int     *prev_global_frame_of_island;
+#endif
 
         int     frame_in_sequence;
 

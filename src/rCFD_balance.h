@@ -33,9 +33,9 @@
         // accumulate Balance.mass_integral
         loop_int_cells{
 
-            if(rcfd->Solver_Dict->number_of_islands > 1){
-                i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
-            }
+#ifdef RCFD_LIB_ISLANDS
+            i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+#endif
 
             loop_data{
 
@@ -367,11 +367,10 @@
 
                                 if(_C.data[_c1_data] > _C.data[_c0_data]){
 
-                                    if(rcfd->Solver_Dict->number_of_islands > 1){
-
-                                        i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
-                                        i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
-                                    }
+#ifdef RCFD_LIB_ISLANDS
+                                    i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
+                                    i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+#endif
 
                                     if((_C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase]) < (_C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase])){
 
@@ -425,11 +424,10 @@
 
                                 if(_C.data[_c0_data] < _C.data[_c1_data]){
 
-                                    if(rcfd->Solver_Dict->number_of_islands > 1){
-
-                                        i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
-                                        i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
-                                    }
+#ifdef RCFD_LIB_ISLANDS
+                                    i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
+                                    i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+#endif
 
                                     if((_C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase]) < (_C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase])){
 
@@ -461,10 +459,9 @@
 
                             loop_int_cells{
 
-                                if(rcfd->Solver_Dict->number_of_islands > 1){
-
-                                    i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
-                                }
+#ifdef RCFD_LIB_ISLANDS
+                                i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+#endif
 
                                 if((_C.volume[i_cell] * _C.vof[_i_vof] * rcfd->Phase_Dict[i_phase].density) > 0.0){
 
@@ -533,11 +530,10 @@
 
                                 if(_C.data[_c1_data] > _C.data[_c0_data]){
 
-                                    if(rcfd->Solver_Dict->number_of_islands > 1){
-
-                                        i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
-                                        i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
-                                    }
+#ifdef RCFD_LIB_ISLANDS
+                                    i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
+                                    i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+#endif
 
                                     if((_C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase]) < (_C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase])){
 
@@ -593,11 +589,10 @@
 
                                 if(_C.data[_c0_data] < _C.data[_c1_data]){
 
-                                    if(rcfd->Solver_Dict->number_of_islands > 1){
-
-                                        i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
-                                        i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
-                                    }
+#ifdef RCFD_LIB_ISLANDS
+                                    i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
+                                    i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+#endif
 
                                     if((_C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase]) < (_C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase])){
 
@@ -633,10 +628,9 @@
 
                             loop_int_cells{
 
-                                if(rcfd->Solver_Dict->number_of_islands > 1){
-
-                                    i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
-                                }
+#ifdef RCFD_LIB_ISLANDS
+                                i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+#endif
 
                                 if((_C.volume[i_cell] * _C.vof[_i_vof] * rcfd->Phase_Dict[i_phase].density * rcfd->Phase_Dict[i_phase].heat_capacity) > 0.0){
 

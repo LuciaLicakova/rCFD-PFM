@@ -307,12 +307,11 @@
 
 #define local_debug_on  1
 
-        if(rcfd->Solver_Dict->number_of_islands > 1){
-
+#ifdef RCFD_LIB_ISLANDS
             Message0("\nWARNING: layer_map_data_to_new_vof: not yet implemented for rec islands");
 
             return;
-        }
+#endif
 
 #if 1   // local vars
 

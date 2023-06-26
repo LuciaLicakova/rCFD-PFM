@@ -229,10 +229,11 @@
 #if RP_NODE
 
 #if 1
-        int     i_phase, i_cell, i_data, i_dim, i_frame;
+        int     i_phase, i_cell, i_data, i_dim;
 
         double  x[3], conc_volume, volume;
 
+        int     i_frame         = rcfd_get_rec_global_frame(handle);
         int     cell_count      = rcfd_get_cell_count(handle, i_layer);
 
         double  **cell_center   = rcfd_get_cell_center(handle, i_layer);
@@ -282,12 +283,9 @@
         {
             int     int_cell_count  = rcfd_get_int_cell_count(handle, i_layer);
 
-            int     *global_frame   = rcfd_get_rec_global_frame(handle);
-            short   *island_id      = rcfd_get_cell_island_id(handle, i_layer);
-
             double  *cell_volume    = rcfd_get_cell_volume(handle, i_layer); // [i_cell]
 
-            double  **cell_vof_iframe;
+            double  **cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
             volume = 0.0;
 
@@ -298,10 +296,6 @@
             i_data = c_drift_0;
 
             for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
-
-                i_frame = global_frame[island_id[i_cell]];
-
-                cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
                 conc_volume += solid_data[i_cell][i_data] * cell_vof_iframe[i_cell][i_phase] * cell_volume[i_cell];
 
@@ -341,7 +335,7 @@
 
 #if 1       // local vars
 
-            int     i_cell, i_frame;
+            int     i_cell;
 
             double  volume_in, volume_in_global, volume_in2, volume_in2_global, volume_out, volume_out_global;
 
@@ -350,18 +344,16 @@
             double  primary_inflow, secondary_inflow;
 
             int     i_layer = rcfd_get_current_layer(handle);
+            int     i_frame = rcfd_get_rec_global_frame(handle);
 
             int     cell_count      = rcfd_get_cell_count   (handle, i_layer);
 
             double  timestep_width  = rcfd_get_timestep     (handle, i_layer);
 
-            int     *global_frame   = rcfd_get_rec_global_frame (handle);
-            short   *island_id      = rcfd_get_cell_island_id   (handle, i_layer);
-
             double  **cell_center   = rcfd_get_cell_center  (handle, i_layer);
             double  **gas_data      = rcfd_get_cell_data    (handle, i_layer, i_phase);
             double  *cell_volume    = rcfd_get_cell_volume  (handle, i_layer);
-            double  **cell_vof_iframe = NULL;
+            double  **cell_vof_iframe=rcfd_get_cell_vof     (handle, i_layer, i_frame);
 #endif
 
             // initializations
@@ -376,10 +368,6 @@
             // set conc at inlets, calc volumes, get mean conc at outlet
             {
                 for(i_cell = 0; i_cell < cell_count; ++i_cell){
-
-                    i_frame = global_frame[island_id[i_cell]];
-
-                    cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
                     if(cell_center[i_cell][2] < 0.02){
 
@@ -463,7 +451,7 @@
 #if RP_NODE
 
 #if 1   /* local vars */
-        int i_layer = 0, i_phase, i_cell, i_fluent_cell, i_thread, i_dim, i_data, i_UDMI, i_frame;
+        int i_layer = 0, i_phase, i_cell, i_fluent_cell, i_thread, i_dim, i_data, i_UDMI;
 
         double x[3], mass_c_gas_A, mixing_index, mixing_nom, mixing_denom, volume, conc_volume;
 
@@ -472,6 +460,7 @@
         Thread  *t;
 
         int     current_layer   = rcfd_get_current_layer(handle);
+        int     i_frame         = rcfd_get_rec_global_frame(handle);
 
         int     run_counter     = rcfd_get_run_counter  (handle);
 
@@ -479,13 +468,11 @@
 
         int     int_cell_count  = rcfd_get_int_cell_count(handle, i_layer);
 
-        int     *global_frame   = rcfd_get_rec_global_frame (handle);
-        short   *island_id      = rcfd_get_cell_island_id   (handle, i_layer);
         double  *cell_volume    = rcfd_get_cell_volume      (handle, i_layer); // [i_cell]
         double  **cell_center   = rcfd_get_cell_center      (handle, i_layer);
         double  **solid_data    = rcfd_get_cell_data        (handle, i_layer, solid);
         double  **gas_data      = rcfd_get_cell_data        (handle, i_layer, gas);
-        double  **cell_vof_iframe = NULL;
+        double  **cell_vof_iframe=rcfd_get_cell_vof         (handle, i_layer, i_frame);
 #endif
 
         if(current_layer > 0){
@@ -538,10 +525,6 @@
 
                     for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
 
-                        i_frame = global_frame[island_id[i_cell]];
-
-                        cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
-
                         conc_volume += solid_data[i_cell][i_data] * cell_vof_iframe[i_cell][i_phase] * cell_volume[i_cell];
 
                         volume += cell_vof_iframe[i_cell][i_phase] * cell_volume[i_cell];
@@ -578,10 +561,6 @@
                     }
 
                     for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
-
-                        i_frame = global_frame[island_id[i_cell]];
-
-                        cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
                         for(i_phase = 0; i_phase < phase_count; ++i_phase){
 
@@ -634,10 +613,6 @@
 
             for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
 
-                i_frame = global_frame[island_id[i_cell]];
-
-                cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
-
                 mass_c_gas_A +=  gas_data[i_cell][i_data] * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase];
             }
 
@@ -650,10 +625,6 @@
             i_phase = solid;
 
             for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
-
-                i_frame = global_frame[island_id[i_cell]];
-
-                cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
                 mixing_nom += fabs( solid_data[i_cell][c_drift_0] - _mean_solid_marker_conc) * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase];
 
@@ -709,10 +680,6 @@
                 i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
                 i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-                i_frame = global_frame[island_id[i_cell]];
-
-                cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
                 i_UDMI = 1;     /* start index */
 

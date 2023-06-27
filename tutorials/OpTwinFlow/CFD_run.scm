@@ -72,7 +72,7 @@
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rh\"")
 
     (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-        \"adjust_gas_velocity::libudf_rh\"
+        \"adjust_gas_vel::libudf_rh\"
         \"init_bubble_UDMI::libudf_rh\"
         \"remove_gas_from_steel::libudf_rh\"
         \"write_circ_rate::libudf_rh\"

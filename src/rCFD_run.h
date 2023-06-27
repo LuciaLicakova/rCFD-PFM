@@ -41,9 +41,13 @@
 
 #if 1   // local vars
 
-        int     i_state, i_state2, i_layer, i_island, i_rec;
+        int     i_state, i_state2, i_layer, i_rec;
 
         int     i_rec_max;
+
+#ifdef RCFD_LIB_ISLANDS
+        int     i_island
+#endif
 
 #if RP_HOST
 

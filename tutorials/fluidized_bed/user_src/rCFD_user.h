@@ -271,7 +271,7 @@
 
         if(i_phase == gas){
 
-            int     i_cell, i_frame;
+            int     i_cell;
 
             double  *mean_value;
 

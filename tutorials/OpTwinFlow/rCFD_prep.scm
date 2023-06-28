@@ -163,47 +163,6 @@
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_p5a)      ;; define anysy_fluent model settings for species (calibration)
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-                        \"setDPMvalues::libudf_cfd\"
-                        \"DPM_4way_coupling::libudf_cfd\"
-                        \"VOF_LES_values::libudf_cfd\"
-                        \"limit_vel::libudf_cfd\"
-                        \"limit_gas_in_melt::libudf_cfd\"
-                        \"adjust_global_steel_mass::libudf_cfd\"
-                        \"run_calibration::libudf_cfd\"
-                        \"rCFD_write_fields::libudf_rcfd_prep\"
-                        \"rCFD_write_C2Cs::libudf_rcfd_prep\"
-                        \"\"")
-
-    (ti-menu-load-string "/define/materials/change-create metal metal_cal_x
-        no no no no no no no  no")
-
-    (ti-menu-load-string "/define/materials/change-create metal metal_cal_y
-        no no no no no no no  no")
-
-    (ti-menu-load-string "/define/materials/change-create metal metal_cal_z
-        no no no no no no no  no")
-
-    (ti-menu-load-string "/define/models/species-transport? yes")
-
-    (ti-menu-load-string "/define/models/species/species-transport? yes mixture-template gas")
-
-    (ti-menu-load-string "/define/materials/change-create mixture-template metal_cal_mix
-        yes 4 metal_cal_x metal_cal_y metal_cal_z metal
-        0 0
-        yes volume-weighted-mixing-law
-        no
-        no
-        yes constant 0.05
-        yes constant-dilute-appx 1 1e-10
-        no yes")
-
-    (ti-menu-load-string "/define/models/energy? no")
-)
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_p6)       ;; run CFD for monitoring
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 

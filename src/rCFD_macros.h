@@ -123,24 +123,6 @@
     #define     Norm_Database_full                  (rcfd->Norms->frame_counter >= rcfd->Solver_Dict->number_of_frames)
     #define     Norm_Database_not_full              !(Norm_Database_full)
 
-
-    /* Fluent Particle Vars */
-
-    #define     p_vars_used_by_others           0
-    #define     p_just_started                  (0 + p_vars_used_by_others)
-    #define     p_start_time                    (1 + p_vars_used_by_others)
-    #define     p_invalid                       (2 + p_vars_used_by_others)
-    #define     p_phase_id                      (3 + p_vars_used_by_others)
-    #define     p_phase_fraction                (4 + p_vars_used_by_others)
-    #define     p_c0                            (5 + p_vars_used_by_others)
-    #define     p_node0                         (6 + p_vars_used_by_others)
-    #define     p_w0                            (7 + p_vars_used_by_others)
-    #define     p_c_old                         (8 + p_vars_used_by_others)
-    #define     p_time_ratio                    (9 + p_vars_used_by_others)
-    #define     p_u_rwm                         (10 + p_vars_used_by_others)
-    #define     p_v_rwm                         (11 + p_vars_used_by_others)
-    #define     p_w_rwm                         (12 + p_vars_used_by_others)
-    #define     p_vel_rwm_old                   (13 + p_vars_used_by_others)
 #endif
 
     #define     REGISTER_RCFD_UDF_DEFAULT(funcName) rcfd->rCFD_UDF->_##funcName = funcName##_default;

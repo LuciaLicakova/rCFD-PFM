@@ -507,9 +507,14 @@
 
         i_layer = rcfd->Solver->current_layer;
 
+        i_frame = rcfd->Rec->global_frame;
+
         loop_islands{
 
-            i_frame = rcfd->Rec->global_frame[i_island];
+#ifdef RCFD_LIB_ISLANDS
+
+            i_frame = rcfd->Rec->global_frame_of_island[i_island];
+#endif
 
             shift_local_data(rcfd, i_state, i_layer, i_phase, i_island, i_frame);
 
@@ -531,6 +536,8 @@
 #endif
 
         i_layer = rcfd->Solver->current_layer;
+
+        i_frame = rcfd->Rec->global_frame;
 
         number_of_unhit_cells = 1;
 
@@ -586,7 +593,10 @@
                     _C.weight_after_swap[i_cell] = 0.0;
                 }
 
-                i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
+#ifdef RCFD_LIB_ISLANDS
+
+                i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+#endif
 
                 if((_C.weight_after_shift[i_cell] == 0.0) && (_C.vof[_i_vof] > 0.0)){
 

@@ -160,6 +160,10 @@
 
             rcfd->Phase_Dict[i_phase].vof_max = 1.0;
 
+            rcfd->Phase_Dict[i_phase].single_phase_vof = 0;
+
+            rcfd->Phase_Dict[i_phase].single_phase_vof_id = 0;
+
             rcfd->Phase_Dict[i_phase].hindered_drift_on = 0;
 
             rcfd->Phase_Dict[i_phase].local_drift_on = 0;
@@ -230,37 +234,52 @@
 
         rcfd->Rec_Dict->monitor_rec_frames_on = 0;
 
-        if(rcfd->Solver_Dict->number_of_phases == 1){
+        // rcfd->Rec_Dict->adapt_vof_stitching_on
+        {
+            int single_phase_vof = 0;
+#if RP_NODE
+            single_phase_vof = rcfd->Phase_Dict[0].single_phase_vof; // Phase_Dict exists only on Nodes
+#endif
+            node_to_host_int_1(single_phase_vof);
 
-            rcfd->Rec_Dict->adapt_vof_stitching_on = 0;
-        }
-        else{
+            if((rcfd->Solver_Dict->number_of_phases > 1) || (single_phase_vof)){
 
-            rcfd->Rec_Dict->adapt_vof_stitching_on = 1;
-        }
+                rcfd->Rec_Dict->adapt_vof_stitching_on = 1;
+            }
+            else{
 
-        rcfd->Rec_Dict->min_seq_length = (int)((double)rcfd->Solver_Dict->number_of_frames/25.);
+                rcfd->Rec_Dict->adapt_vof_stitching_on = 0;
+            }
 
-        if(rcfd->Rec_Dict->min_seq_length < 1){
-
-            rcfd->Rec_Dict->min_seq_length = 1;
-        }
-
-        rcfd->Rec_Dict->max_seq_length = (int)((double)rcfd->Solver_Dict->number_of_frames/4.);
-
-        if(rcfd->Rec_Dict->max_seq_length < 1){
-
-            rcfd->Rec_Dict->max_seq_length = 1;
+            rcfd->Rec_Dict->number_of_adapt_vof_loops = 1;
         }
 
-        rcfd->Rec_Dict->off_diagonal_band_width = (int)((double)rcfd->Solver_Dict->number_of_frames/10.);
+        // rcfd->Rec_Dict->min/max_seq_length
+        {
+            rcfd->Rec_Dict->min_seq_length = (int)((double)rcfd->Solver_Dict->number_of_frames/25.);
 
-        if(rcfd->Rec_Dict->off_diagonal_band_width < 1){
+            if(rcfd->Rec_Dict->min_seq_length < 1){
 
-            rcfd->Rec_Dict->off_diagonal_band_width = 1;
+                rcfd->Rec_Dict->min_seq_length = 1;
+            }
+
+            rcfd->Rec_Dict->max_seq_length = (int)((double)rcfd->Solver_Dict->number_of_frames/4.);
+
+            if(rcfd->Rec_Dict->max_seq_length < 1){
+
+                rcfd->Rec_Dict->max_seq_length = 1;
+            }
         }
 
-        rcfd->Rec_Dict->number_of_adapt_vof_loops = 1;
+        // rcfd->Rec_Dict->off_diagonal_band_width
+        {
+            rcfd->Rec_Dict->off_diagonal_band_width = (int)((double)rcfd->Solver_Dict->number_of_frames/10.);
+
+            if(rcfd->Rec_Dict->off_diagonal_band_width < 1){
+
+                rcfd->Rec_Dict->off_diagonal_band_width = 1;
+            }
+        }
     }
 
     void default_Data_Dict(rCFD_type* rcfd)
@@ -479,7 +498,7 @@
 
             int     i_state, i_tmp;
 
-            if(rcfd->Solver_Dict->number_of_phases == 1){
+            if((rcfd->Solver_Dict->number_of_phases == 1) && (rcfd->Phase_Dict[0].single_phase_vof == 0)){
 
                 i_phase = 0;
 
@@ -491,7 +510,7 @@
                     }
                 }
             }
-            else{
+            else{   // multi-phase or single-phase with vof
 
                 if(rcfd->Solver_Dict->mode == preparation_mode){
 
@@ -749,10 +768,18 @@
 
         int number_of_jump_files = 0;
 
+        rcfd->Rec->global_frame = 0;
+
+        rcfd->Rec->prev_global_frame = 0;
+
+#ifdef RCFD_LIB_ISLANDS
         loop_islands{
 
-            rcfd->Rec->global_frame[i_island] = 0;
+            rcfd->Rec->global_frame_of_island[i_island] = 0;
+
+            rcfd->Rec->prev_global_frame_of_island[i_island] = 0;
         }
+#endif
 
         rcfd->Rec->frame_in_sequence = 0;
 

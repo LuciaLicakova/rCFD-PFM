@@ -129,6 +129,10 @@
 
         double      vof_max;
 
+        short       single_phase_vof;
+
+        short       single_phase_vof_id;
+
         short       hindered_drift_on;
 
         short       local_drift_on;
@@ -480,9 +484,15 @@
 
     typedef struct Rec_struct
     {
-        int     *global_frame;              /* [i_island] */
+        int     global_frame;
 
-        int     *prev_global_frame;
+        int     prev_global_frame;
+
+#ifdef RCFD_LIB_ISLANDS
+        int     *global_frame_of_island;     /* [i_island] */
+
+        int     *prev_global_frame_of_island;
+#endif
 
         int     frame_in_sequence;
 

@@ -21,6 +21,8 @@
 #define Message  printf
 #define Message0 if (myid == 0) printf
 
+#define node_to_host_int_1(a)
+
 #if defined(RCFD_LIB_MPI)
 
 #include <mpi.h>

@@ -1687,7 +1687,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
 #if 1   /*local vars */
 
-    int     i_state, i_norm, i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_layer;
+    int     i_state, i_norm, i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_layer, i_rec_user;
 
     int     total_number_of_norms, total_number_of_cells;
 
@@ -1973,6 +1973,67 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                         fclose(f_trn);
                     }
+                }
+            }
+        }
+
+        /* 5. write rec_user Files */
+        if(_Cell_Dict.number_of_rec_user_vars > 0){
+
+            rcfd->rCFD_UDF->_user_set_rec_vars(myrcfd, i_layer);
+
+            // open file
+            {   
+                i_state = rcfd->Solver->current_state;
+
+                sprintf(file_name,"%s_%d_%d", rcfd->File_Dict->rec_user_filename, i_state, myid);
+
+                if(rcfd->Norms->frame_counter == 0){
+
+                    f_out = fopen(file_name, "w");
+                }
+                else{
+
+                    f_out = fopen(file_name, "a");
+                }
+
+                if(f_out == NULL){
+
+                    Message("\nERROR: rCFD_write_fields(%d): rec_user: f_out == NULL ...\n");
+
+                    return;
+                }
+            }
+
+            // write rec_user field (int cells)
+            {
+
+                fprintf(f_out,"%d \n", _Cell_Dict.number_of_int_cells);
+
+                loop_int_cells{
+
+                    for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+                    
+                        fprintf(f_out,"%e ", _C.rec_user[0][i_cell][i_rec_user]);
+                    }
+                    
+                    fprintf(f_out,"\n ");
+                }
+            }
+
+            fclose(f_out);
+
+            Message0("\n... rec_user frame # %d written ...", rcfd->Norms->frame_counter);
+
+            if(Transcript){
+
+                f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a" );
+
+                if(f_trn){
+
+                    fprintf(f_trn, "\n\n    wrote rec_user frame # %d", rcfd->Norms->frame_counter);
+
+                    fclose(f_trn);
                 }
             }
         }

@@ -701,16 +701,29 @@
 
         if(_C.rec_user != NULL){
 
-            loop_frames{
+            if(Solver_Dict.mode == preparation_mode){
 
                 loop_cells{
 
                     for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
 
-                        _C.rec_user[i_frame][i_cell][i_rec_user] = 0.0;
+                        _C.rec_user[0][i_cell][i_rec_user] = 0.0;
                     }
                 }
             }
+            else{
+
+                loop_frames{
+
+                    loop_cells{
+
+                        for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+
+                            _C.rec_user[i_frame][i_cell][i_rec_user] = 0.0;
+                        }
+                    }
+                }
+            }   
         }
 
 #endif

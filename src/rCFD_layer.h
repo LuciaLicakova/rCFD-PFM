@@ -95,7 +95,14 @@
 
         if(_Cell_Dict.number_of_rec_user_vars > 0){
 
-            _C.rec_user = malloc_r_3d(Solver_Dict.number_of_frames, _Cell_Dict.number_of_cells, _Cell_Dict.number_of_rec_user_vars);
+            if(Solver_Dict.mode == preparation_mode){
+
+                _C.rec_user = malloc_r_3d(1, _Cell_Dict.number_of_cells, _Cell_Dict.number_of_rec_user_vars);
+            }
+            else
+
+                _C.rec_user = malloc_r_3d(Solver_Dict.number_of_frames, _Cell_Dict.number_of_cells, _Cell_Dict.number_of_rec_user_vars);
+            }
         }
         else{
 

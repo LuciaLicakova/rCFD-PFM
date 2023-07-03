@@ -559,6 +559,10 @@ int set_cell_dict_property_i(void *handle, int i_layer, const char *property, in
 
             rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_user_vars = value;
         }
+        else if(strcmp(property, "number_of_rec_user_vars") == 0){
+
+            rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_rec_user_vars = value;
+        }
         else{
 
             return -1;

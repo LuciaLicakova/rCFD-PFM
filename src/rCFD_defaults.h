@@ -677,7 +677,6 @@
             fclose( f_local_diff);
         }
 
-
         if(_C.drift_exchange != NULL){
 
             loop_cells{
@@ -714,8 +713,15 @@
                     }
                 }
             }
-            else{
+            else{   // run mode
 
+                FILE    *f_in = NULL;
+                
+                char    file_name[80];
+                
+                double  *tmp = NULL;
+                
+                // first initialization
                 loop_frames{
 
                     loop_cells{
@@ -725,6 +731,70 @@
                             _C.rec_user[i_frame][i_cell][i_rec_user] = 0.0;
                         }
                     }
+                }
+                
+                // open file
+                {
+                    sprintf(file_name,"%s_%d_%d", rcfd->File_Dict->vof_filename, rcfd->Solver->current_state, myid);
+
+                    f_in = fopen(file_name, "r");
+                    
+                    if(f_in == NULL){
+                        
+                        Message("default_Cell_L0 (%d): _C.rec_user: f_in == NULL", myid);
+                        
+                        return;
+                    }
+                }
+                
+                // read rec_user field
+                {
+                    loop_frames{
+                        
+                        fscanf("%d\n", i_tmp);
+                        
+                        if(i_tmp != _Cell_Dict.number_of_int_cells){
+                            
+                            Message("default_Cell_L0 (%d): _C.rec_user: i_tmp != _Cell_Dict.number_of_int_cells", myid);
+                        
+                            return;
+                        }
+                        
+                        loop_int_cells{
+                            
+                            for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+                                
+                                fscanf(f_in, "%ld ", &_C.rec_user[i_frame][i_cell][i_rec_user]);
+                            }
+                            
+                            fscanf(f_in, "\n");
+                        }
+                    }
+                }
+                
+                // expand rec_user values to corona cells
+                {
+                    tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+                    
+                    frame_loop{
+                        
+                        for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+                            
+                            loop_cells{
+                                
+                                tmp[i_cell] = _C.rec_user[i_frame][i_cell][i_rec_user];
+                            }
+                            
+                            parallel_communicate(rcfd, tmp, i_layer, map_host_format);
+                            
+                            loop_ext_cells{
+                                
+                                _C.rec_user[i_frame][i_cell][i_rec_user] = tmp[i_cell];
+                            }
+                        }
+                    }
+                    
+                    free(tmp);
                 }
             }   
         }

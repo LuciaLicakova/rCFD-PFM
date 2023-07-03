@@ -104,6 +104,7 @@
             directory_error_indicator += mkdir("./data/local_diff",0777);
             directory_error_indicator += mkdir("./data/c2c",0777);
             directory_error_indicator += mkdir("./data/rec",0777);
+            directory_error_indicator += mkdir("./data/user",0777);
             directory_error_indicator += mkdir("./post",0777);
 
             if(directory_error_indicator != 0){
@@ -119,6 +120,7 @@
         rcfd->File_Dict->Norm_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->vof_filename                   = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->local_diff_filename            = (char*)malloc(32*sizeof(char));
+        rcfd->File_Dict->rec_user_filename              = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Jump_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Matrix_filename                = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Balance_filename               = (char*)malloc(32*sizeof(char));
@@ -131,6 +133,7 @@
         strcpy(rcfd->File_Dict->Norm_filename,                  "./data/tmp/norm");
         strcpy(rcfd->File_Dict->vof_filename,                   "./data/vof/vof");
         strcpy(rcfd->File_Dict->local_diff_filename,            "./data/local_diff/local_diff");
+        strcpy(rcfd->File_Dict->rec_user_filename,              "./data/user/rec_user");
         strcpy(rcfd->File_Dict->Jump_filename,                  "./data/rec/jump");
         strcpy(rcfd->File_Dict->Matrix_filename,                "./data/rec/matrix");
         strcpy(rcfd->File_Dict->Balance_filename,               "./post/balance_monitor.out");

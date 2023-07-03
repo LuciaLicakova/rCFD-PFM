@@ -43,6 +43,7 @@ static const char* Timer_Names[] =
     "(user)"
 };
 
+#if RP_NODE
 static const char* Report_Category_Names[] =
 {
     "(generic)",
@@ -60,6 +61,7 @@ static const char* Report_Category_Names[] =
     "(postprocess)",
     "(unknown)"
 };
+#endif
 
 static const char* Report_Priority_Names[] =
 {
@@ -411,7 +413,12 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
                 }
             }
             else{
+#ifdef RCFD_STANDALONE
                 PRF_CSEND_CHAR(node_zero, message, strlen(message)+1, myid);
+#else
+                // Note: Ansys Fluent uses a non-const pointer to the send buffer but presumably does not modify it ...
+                PRF_CSEND_CHAR(node_zero, (char*)message, strlen(message)+1, myid);
+#endif
             }
 
             return;

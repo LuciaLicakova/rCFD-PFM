@@ -377,6 +377,8 @@
             _Cell_Dict.number_of_cells = 0;
 
             _Cell_Dict.number_of_user_vars = 0;
+
+            _Cell_Dict.number_of_rec_user_vars = 0;         
         }
 
         // Note: must be set by user via user_set_Cell_Dict(rcfd, i_layer)
@@ -461,7 +463,7 @@
 
 #if 1   // local vars
 
-        int     i_layer, i_phase, i_cell, i_frame, i_user, i_data, i_tmp;
+        int     i_layer, i_phase, i_cell, i_frame, i_user, i_rec_user, i_data, i_tmp;
 
 #endif
 
@@ -693,6 +695,20 @@
                 for(i_user = 0; i_user < _Cell_Dict.number_of_user_vars; i_user++){
 
                     _C.user[i_cell][i_user] = 0.0;
+                }
+            }
+        }
+
+        if(_C.rec_user != NULL){
+
+            loop_frames{
+
+                loop_cells{
+
+                    for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+
+                        _C.rec_user[i_frame][i_cell][i_rec_user] = 0.0;
+                    }
                 }
             }
         }

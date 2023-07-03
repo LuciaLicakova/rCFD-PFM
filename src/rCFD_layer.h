@@ -93,6 +93,15 @@
             _C.user = NULL;
         }
 
+        if(_Cell_Dict.number_of_rec_user_vars > 0){
+
+            _C.rec_user = malloc_r_3d(Solver_Dict.number_of_frames, _Cell_Dict.number_of_cells, _Cell_Dict.number_of_rec_user_vars);
+        }
+        else{
+
+            _C.rec_user = NULL;
+        }
+
         /* multi-layer vars */
 
         _C.marked =                 (short*)malloc(_Cell_Dict.number_of_cells * sizeof(short));

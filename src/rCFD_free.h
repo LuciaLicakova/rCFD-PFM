@@ -161,6 +161,8 @@
 
                 free_r_2d(_C.user);
 
+                free_r_3d(_C.rec_user);
+
                 free(_C.marked);
 
                 free(_C.parent_cell);

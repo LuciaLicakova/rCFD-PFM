@@ -279,6 +279,8 @@
 
         int     number_of_user_vars;
 
+        int     number_of_rec_user_vars;
+
     } Cell_Dict_type;
 
     typedef struct Face_Dict_struct

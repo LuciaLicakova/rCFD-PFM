@@ -1966,7 +1966,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                         fprintf(f_out,"%e ", _C.rec_user[0][i_cell][i_rec_user]);
                     }
                     
-                    fprintf(f_out,"\n ");
+                    fprintf(f_out,"\n");
                 }
             }
 

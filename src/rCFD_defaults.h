@@ -20,13 +20,24 @@
     #define     Global_Version_Year     2023
     #define     Global_Version_Month    02
 
-    enum{
-        no_verbose,
-        low_verbose,
-        high_verbose
-    };
 
-    #define     Global_Verbose          low_verbose
+    void default_Report(rCFD_type* rcfd)
+    {
+        rcfd->Report->timing_on         = 1;
+        rcfd->Report->file_output_on    = 1;
+        rcfd->Report->console_output_on = 1;
+        rcfd->Report->fflush_on         = 0;
+        rcfd->Report->file_is_open      = 0;
+        rcfd->Report->file0_is_open     = 0;
+        rcfd->Report->priority          = RP_NOTSET;
+        rcfd->Report->report_file       = NULL;
+        rcfd->Report->report_file0      = NULL;
+        rcfd->Report->time_unit         = TU_SEC;
+        rcfd->Report->ticks_2_time_unit = 1.0/CLOCKS_PER_SEC;
+        rcfd->Report->number_of_reports = malloc_i_2d(RC_MAX, RP_MAX);
+        memset(rcfd->Report->number_of_reports[0], 0, RC_MAX * RP_MAX * sizeof(int));
+        memset(rcfd->Report->timers, 0, UT_MAX * sizeof(Timer_type*));
+    }
 
 
     /* A. default Dicts */
@@ -36,9 +47,10 @@
         rcfd->Solver_Dict->version_year =     Global_Version_Year;
         rcfd->Solver_Dict->version_month =    Global_Version_Month;
 
-        rcfd->Solver_Dict->verbose =          Global_Verbose;
+        rcfd->Solver_Dict->report_priority =  RP_WARNING;
 
         rcfd->Solver_Dict->profiling_on =         1;
+        rcfd->Solver_Dict->multifile_output_on =  0;
 
         rcfd->Solver_Dict->mode = run_mode;
 
@@ -108,7 +120,7 @@
 
             if(directory_error_indicator != 0){
 
-                Message0("\n\nWARNING default_File_Dict: could not create all sub-directories (maybe because they already exist)\n");
+                report_warning0(rcfd, RC_INITIALIZE, "default_File_Dict: could not create all sub-directories (maybe because they already exist)");
             }
         }
 
@@ -431,19 +443,6 @@
 
         rcfd->Solver->rec_frames_monitor_file_opened = 0;
 
-        rcfd->Solver->stopwatch = (clock_t*)malloc(_number_of_code_stopwatches * sizeof(clock_t));
-
-        rcfd->Solver->accumulated_time = (double*)malloc(_number_of_code_stopwatches * sizeof(double));
-
-        int i_stopwatch;
-
-        for(i_stopwatch = 0; i_stopwatch < _number_of_code_stopwatches; i_stopwatch++){
-
-            rcfd->Solver->stopwatch[i_stopwatch] = clock();
-
-            rcfd->Solver->accumulated_time[i_stopwatch] = 0.0;
-        }
-
     }
 
     void default_Topo(rCFD_type* rcfd)
@@ -535,7 +534,7 @@
 
                 else{   /* load vof files in rCFD_run mode */
 
-                    short   vof_file_exisits = 1;
+                    short   vof_file_exists = 1;
 
                     i_state = 0;
 
@@ -562,7 +561,7 @@
                                 }
                             }
 
-                            vof_file_exisits = 0;
+                            vof_file_exists = 0;
                         }
                         else{
 
@@ -572,7 +571,7 @@
 
                                 if(i_tmp != _Cell_Dict.number_of_cells){
 
-                                    Message("\nERROR: default_Cell: _C.vof: i_tmp != _Cell_Dict.number_of_cells ...\n");
+                                    report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell: _C.vof: i_tmp != _Cell_Dict.number_of_cells ...", myid);
 
                                     return;
                                 }
@@ -583,7 +582,7 @@
 
                                     if((_C.vof[_i_vof] < 0.0) || (_C.vof[_i_vof] > 1.0)){
 
-                                        Message("\nERROR myid %d i_frame %d i_cell %d i_phase %d vof %e", myid, i_frame, i_cell, i_phase, _C.vof[_i_vof]);
+                                        report_error(rcfd, RC_INITIALIZE, "[%d] i_frame %d i_cell %d i_phase %d vof %e", myid, i_frame, i_cell, i_phase, _C.vof[_i_vof]);
 
                                         return;
                                     }
@@ -594,11 +593,11 @@
                         }
                     }
 
-                    vof_file_exisits = PRF_GILOW1(vof_file_exisits);
+                    vof_file_exists = PRF_GILOW1(vof_file_exists);
 
-                    if( ! vof_file_exisits){
+                    if(!vof_file_exists){
 
-                        Message0("\nWARNING default_Cell_L0: at least one vof file doesn't exist\n");
+                        report_warning0(rcfd, RC_INITIALIZE, " default_Cell_L0: at least one vof file doesn't exist");
                     }
                 }
             }
@@ -640,7 +639,7 @@
 
                         if(!f_local_diff){
 
-                            Message("\nERROR default_Cell_L0 (myid %d): could not open %s", myid, local_diff_filename);
+                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: could not open %s", myid, local_diff_filename);
 
                             return;
                         }
@@ -650,7 +649,7 @@
 
                     if(i_tmp != _Cell_Dict.number_of_cells){
 
-                        Message("\nERROR default_Cell_L0 (myid %d): number of cells in %s does not match _Cell.Dict", myid, local_diff_filename);
+                        report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of cells in %s does not match _Cell.Dict", myid, local_diff_filename);
 
                         return;
                     }
@@ -661,7 +660,7 @@
 
                         if(_C.local_diff[i_frame][i_phase][i_cell] < 0.0){
 
-                            Message("\nERROR default_Cell_L0 (myid %d): _C.local_diff < 0.0", myid);
+                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: _C.local_diff < 0.0", myid);
 
                             return;
                         }
@@ -829,22 +828,7 @@
         host_to_node_int_1(number_of_jump_files);
 
         /* Message & Transcript */
-        if(myid == 0){
-
-            FILE    *f_trn = fopen(rcfd->File_Dict->Run_Transscript_filename, "a");
-
-            if(f_trn){
-
-                fprintf(f_trn,"\n\ndefault_Rec");
-
-                fprintf(f_trn,"\n\n   Read %d jump files from %s\n", number_of_jump_files, rcfd->File_Dict->Jump_filename);
-
-                fclose(f_trn);
-            }
-
-            Message("\n\n...default_Rec: Read %d jump files from %s", number_of_jump_files, rcfd->File_Dict->Jump_filename);
-        }
-
+        report_print0(rcfd, "\n...default_Rec: Read %d jump files from %s", number_of_jump_files, rcfd->File_Dict->Jump_filename);
     }
 
 #endif

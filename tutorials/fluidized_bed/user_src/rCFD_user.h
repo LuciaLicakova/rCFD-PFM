@@ -359,12 +359,7 @@
             free(mean_value);
         }
 
-#if 0
-        if(Solver_Dict.verbose){
-
-            Message0("\n\nUser before Shift: i_phase %d, i_layer %d", i_phase, Solver.current_layer);
-        }
-#endif
+        rcfd_report0(handle, 0, 2, "User before Shift: i_phase %d, i_layer %d", i_phase, i_layer);
 #endif
     }
 

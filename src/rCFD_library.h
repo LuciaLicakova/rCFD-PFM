@@ -31,6 +31,8 @@ void rcfd_read_db(void *handle);
 void rcfd_run(void *handle);
 void rcfd_close(void *handle);
 
+void rcfd_report0(void* handle, int category, int priority, const char *format, ...);
+
 // setter methods
 // for _Dict_type
 // layer,phase, data = -1 if not applicable

@@ -1636,7 +1636,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
 #if 1   /*local vars */
 
-    int     i_state, i_norm, i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_layer;
+    int     i_state, i_norm, i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_layer, i_rec_user;
 
     int     total_number_of_norms, total_number_of_cells;
 
@@ -1925,9 +1925,9 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                 }
             }
         }
-        
+
         /* 5. write rec_user Files */
-        if(rcfd->_Cell_Dict->number_of_rec_user_vars > 0){
+        if(_Cell_Dict.number_of_rec_user_vars > 0){
 
             rcfd->rCFD_UDF->_user_set_rec_vars(myrcfd, i_layer);
 
@@ -1963,7 +1963,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                     for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
                     
-                        fprintf(f_out,"%e ", _C.rec_user[i_cell][i_rec_user]);
+                        fprintf(f_out,"%e ", _C.rec_user[0][i_cell][i_rec_user]);
                     }
                     
                     fprintf(f_out,"\n ");
@@ -1986,7 +1986,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                 }
             }
         }
-        
+
         rcfd->Norms->frame_counter++;
     }
     else{

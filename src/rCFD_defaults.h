@@ -703,7 +703,7 @@
 
         if(_C.rec_user != NULL){
 
-            if(Solver_Dict.mode == preparation_mode){
+            if(rcfd->Solver_Dict->mode == preparation_mode){
 
                 loop_cells{
 
@@ -751,7 +751,7 @@
                 {
                     loop_frames{
                         
-                        fscanf("%d\n", i_tmp);
+                        fscanf(f_in, "%d\n", &i_tmp);
                         
                         if(i_tmp != _Cell_Dict.number_of_int_cells){
                             
@@ -764,7 +764,7 @@
                             
                             for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
                                 
-                                fscanf(f_in, "%ld ", &_C.rec_user[i_frame][i_cell][i_rec_user]);
+                                fscanf(f_in, "%lf ", &_C.rec_user[i_frame][i_cell][i_rec_user]);
                             }
                             
                             fscanf(f_in, "\n");
@@ -776,7 +776,7 @@
                 {
                     tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
                     
-                    frame_loop{
+                    loop_frames{
                         
                         for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
                             

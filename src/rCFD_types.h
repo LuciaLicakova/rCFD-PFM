@@ -99,6 +99,8 @@
 
         char *local_diff_filename;
 
+        char *rec_user_filename;
+
         char *Jump_filename;
 
         char *Matrix_filename;

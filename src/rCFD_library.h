@@ -84,6 +84,7 @@ double** rcfd_get_cell_vof          (void *handle, int i_layer, int i_frame); //
 double** rcfd_get_cell_user         (void *handle, int i_layer);              // [i_cell][i_user]
 double** rcfd_get_cell_rec_user     (void *handle, int i_layer, int i_frame); // [i_cell][i_rec_user]
 // for preparation mode
+double** rcfd_get_cell_rec_user_prep(void *handle, int i_layer); // [i_cell][i_rec_user]
 double* rcfd_get_cell_crossing_time (void *handle, int i_layer, int i_phase); // [i_cell]
 double* rcfd_get_cell_ave_velocity  (void *handle, int i_layer, int i_phase); // [i_cell]
 

@@ -49,7 +49,8 @@ int     rcfd_get_phase_count    (void *handle);
 // from Cell_Dict_type
 int     rcfd_get_cell_count     (void *handle, int i_layer);
 int     rcfd_get_int_cell_count (void *handle, int i_layer);
-int     rcfd_get_cell_user_data_count(void *handle, int i_layer);
+int     rcfd_get_cell_user_count(void *handle, int i_layer);
+int     rcfd_get_cell_rec_user_count(void *handle, int i_layer);
 
 // from Face_Dict_type
 int     rcfd_get_face_count     (void *handle, int i_layer);

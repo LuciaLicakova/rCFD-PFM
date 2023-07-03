@@ -771,7 +771,7 @@ int rcfd_get_int_cell_count(void *handle, int i_layer)
  * @param i_layer   specifies the cell layer
  * @return number of user variables or -1 if handle or i_layer is invalid
  */
-int rcfd_get_cell_user_data_count(void *handle, int i_layer)
+int rcfd_get_cell_user_count(void *handle, int i_layer)
 {
     if(handle){
 
@@ -781,6 +781,28 @@ int rcfd_get_cell_user_data_count(void *handle, int i_layer)
             return -1;
 
         return _Cell_Dict.number_of_user_vars;
+    }
+
+    return -1;
+}
+
+/**
+ * @brief get number of recurrent user variables in specified layer
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return number of rec. user variables or -1 if handle or i_layer is invalid
+ */
+int rcfd_get_cell_rec_user_count(void *handle, int i_layer)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return -1;
+
+        return _Cell_Dict.number_of_rec_user_vars;
     }
 
     return -1;

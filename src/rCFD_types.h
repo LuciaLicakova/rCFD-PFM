@@ -652,14 +652,16 @@
 
     typedef struct Report_struct
     {
+        /* public members / determined by dict entries */
         short       console_output_on;      /**< flag indicating on/off status of console output */
         short       file_output_on;         /**< flag indicating on/off status of file output */
         short       timing_on;              /**< flag indicating on/off status of timing */
         short       fflush_on;              /**< flag indicating on/off status of stream flush */
-        short       file_is_open;           /**< flag indicating if per-process output file is open */
-        short       file0_is_open;          /**< flag indicating if node0 output file is open */
         short       priority;               /**< report priority determining visibility of messages in output stream */
         short       time_unit;              /**< unit of measured time, one of @ref TIME_UNITS */
+        /* private members / internal usage only */
+        short       file_is_open;           /**< flag indicating if per-process output file is open */
+        short       file0_is_open;          /**< flag indicating if node0 output file is open */
         int         **number_of_reports;    /**< statistics of the number of messages and their priority for each report category */
         double      ticks_2_time_unit;      /**< conversion factor from clock ticks to time unit */
         FILE        *report_file;           /**< pointer to per-process output FILE object */

@@ -330,7 +330,8 @@
 
                         if(i_while == rcfd->Balance_Dict[i_phase][i_data].max_correction_loops){
 
-                            Message0("\nWARNING: Balance for i_phase %d i_data %d beyond accuracy level %f", i_phase, i_data, rcfd->Balance_Dict[i_phase][i_data].accuracy_level);
+                            report_warning0(rcfd, RC_RUN_BALANCE, "Balance for i_phase %d i_data %d beyond accuracy level %f",
+                                            i_phase, i_data, rcfd->Balance_Dict[i_phase][i_data].accuracy_level);
                         }
 
                         break;
@@ -493,7 +494,8 @@
 
                         if(i_while == rcfd->Balance_Dict[i_phase][i_data].max_correction_loops){
 
-                            Message0("\nWARNING: Balance for i_phase %d i_data %d beyond accuracy level %f", i_phase, i_data, rcfd->Balance_Dict[i_phase][i_data].accuracy_level);
+                            report_warning0(rcfd, RC_RUN_BALANCE, "Balance for i_phase %d i_data %d beyond accuracy level %f",
+                                            i_phase, i_data, rcfd->Balance_Dict[i_phase][i_data].accuracy_level);
                         }
 
                         break;
@@ -664,9 +666,8 @@
 
                         if(i_while == rcfd->Balance_Dict[_i_balance].max_correction_loops){
 
-                            Message0("\nWARNING: Balance for i_phase %d i_data %d beyond accuracy level %f",
-
-                                i_phase, i_data, rcfd->Balance_Dict[_i_balance].accuracy_level);
+                            report_warning0(rcfd, RC_RUN_BALANCE, "Balance for i_phase %d i_data %d beyond accuracy level %f",
+                                            i_phase, i_data, rcfd->Balance_Dict[_i_balance].accuracy_level);
                         }
 
                         break;

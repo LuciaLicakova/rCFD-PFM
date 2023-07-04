@@ -29,8 +29,6 @@
 
 #endif
 
-        rcfd->Solver->stopwatch[code_read_shift] = clock();
-
         /* A. Allocate C2C's and local indices */
         {
 #if RP_NODE
@@ -425,7 +423,7 @@
 
                                     if((debug_this_code)&&(i_frame == 0)){
 
-                                        Message("\nD.2 myid %d: i_layer %d, number_of_shifts %d/%d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer);
+                                        report_debug(rcfd, RC_READ_DB, "[%d] D.2: i_layer %d, number_of_shifts %d/%d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer);
                                     }
                                 }
 
@@ -451,8 +449,6 @@
         }
 
         rcfd->Solver->total_number_of_C2Cs_read = PRF_GISUM1(total_number_of_C2Cs_read);
-
-        post_read_shift(rcfd);
 #endif
     }
 

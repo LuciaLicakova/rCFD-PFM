@@ -18,6 +18,8 @@ rCFD_type* init_rcfd()
 {
     rCFD_type *rcfd     = (rCFD_type*)malloc(sizeof(rCFD_type));
 
+    rcfd->Report        = (Report_type*)malloc(sizeof(Report_type));
+
     rcfd->dict_write_permission_mask = 0;
 
     rcfd->Solver_Dict   = (Solver_Dict_type*)malloc(sizeof(Solver_Dict_type));
@@ -70,6 +72,8 @@ void init_all_for_prep(rCFD_type *rcfd)
         rcfd->dict_write_permission_mask = WRITE_FILE_DICT;
         rcfd->rCFD_UDF->_user_set_File_Dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
+
+        report_set_file0(rcfd, rcfd->File_Dict->Prep_Transscript_filename, "w");
     }
 
     /* 2. Solver_Dict & Solver */
@@ -82,6 +86,12 @@ void init_all_for_prep(rCFD_type *rcfd)
         rcfd->rCFD_UDF->_user_set_Solver_Dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
+        report_set_priority(rcfd, rcfd->Solver_Dict->report_priority);
+        report_toggle_timing(rcfd, rcfd->Solver_Dict->profiling_on);
+        if(compute_node_count > 1 && rcfd->Solver_Dict->multifile_output_on){
+            report_set_file(rcfd, rcfd->File_Dict->Prep_Transscript_filename, "w");
+        }
+
         /*  TODO this might be changed in future,
             but at the moment we restrict ourselves to use
             just the base cell layer for the generation of c2c patterns */
@@ -92,7 +102,7 @@ void init_all_for_prep(rCFD_type *rcfd)
 
             rcfd->Solver_Dict->number_of_layers = number_of_layers_for_preparation;
 
-            Message0("\nWARNING: reducing number of layers to %d for preparation step\n",number_of_layers_for_preparation);
+            report_warning0(rcfd, RC_INITIALIZE, "reducing number of layers to %d for preparation step", number_of_layers_for_preparation);
 
         }
 
@@ -101,7 +111,7 @@ void init_all_for_prep(rCFD_type *rcfd)
 
             rcfd->Solver_Dict->data_drifting_on = 0;
 
-            Message0("\nWARNING: switching off data drifting for preparation step\n");
+            report_warning0(rcfd, RC_INITIALIZE, "switching off data drifting for preparation step");
 
         }
 
@@ -110,21 +120,15 @@ void init_all_for_prep(rCFD_type *rcfd)
 
     /* 3. Start transcript file */
     {
-        FILE    *f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "w" );
+        report_print0(rcfd, "rCFD %4d.%02d", rcfd->Solver_Dict->version_year, rcfd->Solver_Dict->version_month);
 
-        if(f_trn){
+        if(myid == 0){
 
-            fprintf(f_trn,"rCFD_prep");
+            time_t  current_time = time(NULL);
+            char    *c_time_string = ctime(&current_time);
 
-            fprintf(f_trn,"\n\n   Version: %4d.%02d", rcfd->Solver_Dict->version_year, rcfd->Solver_Dict->version_month);
+            report_print0(rcfd, "\n...rCFD_prep started at %s", c_time_string);
 
-            time_t      current_time = time(NULL);
-
-            char        *c_time_string = ctime(&current_time);
-
-            fprintf(f_trn,"\n\n   rCFD_prep starts @ %s", c_time_string);
-
-            fclose(f_trn);
         }
     }
 
@@ -327,10 +331,7 @@ void init_all_for_prep(rCFD_type *rcfd)
             i_layer++;
         }
 
-        if(rcfd->Solver_Dict->verbose){
-
-            Message0("\n...created MPI-grid topology");
-        }
+        report_info0(rcfd, RC_INITIALIZE, "created MPI-grid topology");
 
 #endif
     }
@@ -352,6 +353,8 @@ void init_all_for_run(rCFD_type* rcfd)
         rcfd->dict_write_permission_mask = WRITE_FILE_DICT;
         rcfd->rCFD_UDF->_user_set_File_Dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
+
+        report_set_file0(rcfd, rcfd->File_Dict->Run_Transscript_filename, "w");
     }
 
     /* 2. Solver_Dict & Solver */
@@ -364,26 +367,26 @@ void init_all_for_run(rCFD_type* rcfd)
         rcfd->rCFD_UDF->_user_set_Solver_Dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
+        report_set_priority(rcfd, rcfd->Solver_Dict->report_priority);
+        report_toggle_timing(rcfd, rcfd->Solver_Dict->profiling_on);
+        if(compute_node_count > 1 && rcfd->Solver_Dict->multifile_output_on){
+            report_set_file(rcfd, rcfd->File_Dict->Prep_Transscript_filename, "w");
+        }
+
         default_Solver(rcfd);
     }
 
     /* 3. Start transcript file */
     {
-        FILE    *f_trn = fopen(rcfd->File_Dict->Run_Transscript_filename, "w" );
+        report_print0(rcfd, "rCFD %4d.%02d", rcfd->Solver_Dict->version_year, rcfd->Solver_Dict->version_month);
 
-        if(f_trn){
+        if(myid == 0){
 
-            fprintf(f_trn,"rCFD_run");
+            time_t  current_time = time(NULL);
+            char    *c_time_string = ctime(&current_time);
 
-            fprintf(f_trn,"\n\n   Version: %4d.%02d", rcfd->Solver_Dict->version_year, rcfd->Solver_Dict->version_month);
+            report_print0(rcfd, "\n...rCFD_run started at %s", c_time_string);
 
-            time_t      current_time = time(NULL);
-
-            char        *c_time_string = ctime(&current_time);
-
-            fprintf(f_trn,"\n\n   rCFD_run starts @ %s", c_time_string);
-
-            fclose(f_trn);
         }
     }
 
@@ -853,7 +856,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                     if(i_cell_face == rcfd->Solver_Dict->max_number_of_faces_per_cell){
 
-                        Message("\nWARNING: init layers, L1: myid %d  i_layer %d c0 %d i_cell_face %d\n", myid, i_layer, c0, i_cell_face);
+                        report_warning(rcfd, RC_INITIALIZE, "[%d] init layers, L1: i_layer %d c0 %d i_cell_face %d", myid, i_layer, c0, i_cell_face);
                     }
 
 
@@ -880,14 +883,14 @@ void init_all_for_run(rCFD_type* rcfd)
 
                     if(i_cell_face == rcfd->Solver_Dict->max_number_of_faces_per_cell){
 
-                        Message("\nWARNING: init layers, L1: myid %d  i_layer %d c1 %d i_cell_face %d\n", myid, i_layer, c1, i_cell_face);
+                        report_warning(rcfd, RC_INITIALIZE, "[%d] init layers, L1: i_layer %d c1 %d i_cell_face %d", myid, i_layer, c1, i_cell_face);
                     }
 
                 }
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.1 myid %d i_layer %d max_number_of_faces_per_cell %d", myid, i_layer, max_number_of_faces_per_cell);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.1 i_layer %d max_number_of_faces_per_cell %d", myid, i_layer, max_number_of_faces_per_cell);
                 }
             }
 
@@ -982,7 +985,7 @@ void init_all_for_run(rCFD_type* rcfd)
                         }
                     }
 
-                    Message("\nDEBUG L.2 myid %d Topo_Dict.Cell_Dict[%d].number_of_cells %d; unused neighbors %d",
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.2 Topo_Dict.Cell_Dict[%d].number_of_cells %d; unused neighbors %d",
 
                         myid, upper_layer, rcfd->Topo_Dict->Cell_Dict[upper_layer].number_of_cells, i_tmp);
                 }
@@ -1021,7 +1024,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.3 myid %d i_layer %d", myid, i_layer);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.3 i_layer %d", myid, i_layer);
                 }
             }
 
@@ -1071,7 +1074,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.4 myid %d i_layer %d, max/min_number_of_children %d/%d", myid, i_layer, max_number_of_children, min_number_of_children);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.4 i_layer %d, max/min_number_of_children %d/%d", myid, i_layer, max_number_of_children, min_number_of_children);
                 }
 
             }
@@ -1170,13 +1173,13 @@ void init_all_for_run(rCFD_type* rcfd)
 
                     if(i_tmp > 0){
 
-                        Message("\nWARNING Initialize layers, myid %d: %d unassigned cells exist in layer %d\n", myid, i_tmp, i_layer);
+                        report_warning(rcfd, RC_INITIALIZE, "[%d] Initialize layers, %d unassigned cells exist in layer %d\n", myid, i_tmp, i_layer);
                     }
                 }
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.5 myid %d i_layer %d, added cells %d unassigned cells %d max_number_of_children %d", myid, i_layer, i_tmp2, i_tmp, max_number_of_children);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.5 i_layer %d, added cells %d unassigned cells %d max_number_of_children %d", myid, i_layer, i_tmp2, i_tmp, max_number_of_children);
                 }
 
             }
@@ -1301,7 +1304,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.6 myid %d i_layer %d number_of_unassigned_parents %d, number_of_unassigned_children %d neg_child_index %d",
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.6 i_layer %d number_of_unassigned_parents %d, number_of_unassigned_children %d neg_child_index %d",
 
                         myid, i_layer, number_of_unassigned_parents, number_of_unassigned_children, number_of_negative_child_indices);
 
@@ -1501,7 +1504,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                     if(debug_this_code){
 
-                        Message("\nDEBUG myid %d: L.6.a: i_redist %d, min/max number_of_children %d/%d", myid, i_redist, min_number_of_children, max_number_of_children);
+                        report_debug(rcfd, RC_INITIALIZE, "[%d] L.6.a: i_redist %d, min/max number_of_children %d/%d", myid, i_redist, min_number_of_children, max_number_of_children);
                     }
 
                     i_redist++;
@@ -1539,7 +1542,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.7 myid %d i_layer %d", myid, i_layer);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.7 i_layer %d", myid, i_layer);
                 }
 
             }
@@ -1620,7 +1623,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.8 myid %d, upper_layer %d, number of faces in upper layer %d", myid, upper_layer, parent_face_count);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.8 upper_layer %d, number of faces in upper layer %d", myid, upper_layer, parent_face_count);
                 }
             }
 
@@ -1654,7 +1657,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.9 myid %d i_layer %d", myid, i_layer);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.9 i_layer %d", myid, i_layer);
                 }
 
             }
@@ -1664,28 +1667,25 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(rcfd->Topo_Dict->Cell_Dict[upper_layer].number_of_cells < rcfd->Solver_Dict->min_number_of_cells_per_layer){
 
-                    Message("\nWARNING - myid %d: layer-%d number_of_cells (%d) is smaller than Solver_Dict.min_number_of_cells_per_layer (%d)\n",
-
+                    report_warning(rcfd, RC_INITIALIZE, "[%d] layer-%d number_of_cells (%d) is smaller than Solver_Dict.min_number_of_cells_per_layer (%d)",
                         myid, upper_layer, rcfd->Topo_Dict->Cell_Dict[upper_layer].number_of_cells, rcfd->Solver_Dict->min_number_of_cells_per_layer);
                 }
 
                 if(max_number_of_children > rcfd->Solver_Dict->max_number_of_children){
 
-                    Message0("\nWARNING - myid %d: layer-%d number_of_children (%d) is larger than Solver_Dict.max_number_of_children (%d)\n",
-
+                    report_warning(rcfd, RC_INITIALIZE, "[%d] layer-%d number_of_children (%d) is larger than Solver_Dict.max_number_of_children (%d)",
                         myid, upper_layer, max_number_of_children, rcfd->Solver_Dict->max_number_of_children);
                 }
 
                 if((number_of_unassigned_children + number_of_unassigned_parents + number_of_negative_child_indices) > 0){
 
-                    Message("\nWARNING - myid %d: Inconsistency between layer %d and %d:  unassigned_children (%d) unassigned_parents (%d) negative_child_indices (%d)\n",
-
+                    report_warning(rcfd, RC_INITIALIZE, "[%d] Inconsistency between layer %d and %d:  unassigned_children (%d) unassigned_parents (%d) negative_child_indices (%d)",
                         myid, i_layer, upper_layer, number_of_unassigned_children, number_of_unassigned_parents, number_of_negative_child_indices);
                 }
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.10 myid %d i_layer %d", myid, i_layer);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.10 i_layer %d", myid, i_layer);
                 }
             }
 
@@ -1702,7 +1702,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 if(debug_this_code){
 
-                    Message("\nDEBUG L.11 myid %d i_layer %d ", myid, i_layer);
+                    report_debug(rcfd, RC_INITIALIZE, "[%d] L.11 i_layer %d ", myid, i_layer);
                 }
 
             }
@@ -1710,13 +1710,13 @@ void init_all_for_run(rCFD_type* rcfd)
             i_layer++;
         }
 
-        if(rcfd->Solver_Dict->verbose){
+        if(rcfd->Solver_Dict->report_priority <= RP_INFO){
 
-            Message("\nmulti-layer grid: myid %d\n", myid);
+            report_info(rcfd, RC_INITIALIZE, "[%d] multi-layer grid:", myid);
 
             loop_layers{
 
-                Message("   Layer %d: Cells %d Faces %d\n", i_layer, _Cell_Dict.number_of_cells, _Face_Dict.number_of_faces);
+                report_info(rcfd, RC_INITIALIZE, "[%d]   Layer %d: Cells %d Faces %d\n", myid, i_layer, _Cell_Dict.number_of_cells, _Face_Dict.number_of_faces);
             }
         }
 
@@ -1783,10 +1783,7 @@ void init_all_for_run(rCFD_type* rcfd)
             i_layer++;
         }
 
-        if(rcfd->Solver_Dict->verbose){
-
-            Message0("\n...created MPI-grid topology");
-        }
+        report_info0(rcfd, RC_INITIALIZE, "created MPI-grid topology");
 
 #endif
     }

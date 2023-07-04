@@ -76,12 +76,15 @@
 
 
 #if defined(RCFD_LIB_MPI)
-    int    prf_gisum1 (int a)    { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,    MPI_SUM, MPI_COMM_WORLD); return a; }
-    int    prf_gihigh1(int a)    { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,    MPI_MAX, MPI_COMM_WORLD); return a; }
-    int    prf_gilow1 (int a)    { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,    MPI_MIN, MPI_COMM_WORLD); return a; }
-    double prf_grsum1 (double a) { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD); return a; }
-    double prf_grhigh1(double a) { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD); return a; }
-    double prf_grlow1 (double a) { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE, MPI_MIN, MPI_COMM_WORLD); return a; }
+    int     prf_gisum1  (void *handle, int a)     { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,       MPI_SUM, rcfd->Parallel->world); return a; }
+    int     prf_gihigh1 (void *handle, int a)     { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,       MPI_MAX, rcfd->Parallel->world); return a; }
+    int     prf_gilow1  (void *handle, int a)     { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,       MPI_MIN, rcfd->Parallel->world); return a; }
+    double  prf_grsum1  (void *handle, double a)  { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE,    MPI_SUM, rcfd->Parallel->world); return a; }
+    double  prf_grhigh1 (void *handle, double a)  { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE,    MPI_MAX, rcfd->Parallel->world); return a; }
+    double  prf_grlow1  (void *handle, double a)  { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE,    MPI_MIN, rcfd->Parallel->world); return a; }
+    int64_t prf_gi64sum1(void *handle, int64_t a) { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_SUM, rcfd->Parallel->world); return a; }
+    int64_t prf_gi64high1(void *handle,int64_t a) { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_MAX, rcfd->Parallel->world); return a; }
+    int64_t prf_gi64low1(void *handle, int64_t a) { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_MIN, rcfd->Parallel->world); return a; }
 #endif
 
     void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
@@ -726,7 +729,7 @@
 
                         if((_MPI_Cell.hosting_cell_index[i_host] < 0)||(_MPI_Cell.hosting_cell_index[i_host] > _Cell_Dict.number_of_int_cells)){
 
-                            Message("\nmyid %d, _MPI_Cell.hosting_cell_index[%d] = %d", myid, i_host, _MPI_Cell.hosting_cell_index[i_host]);
+                            report_debug(rcfd, RC_INITIALIZE, "[%d] _MPI_Cell.hosting_cell_index[%d] = %d", myid, i_host, _MPI_Cell.hosting_cell_index[i_host]);
                         }
                     }
                 }
@@ -738,11 +741,11 @@
 
             if(myid == 0){
 
-                Message("\ntotal_number_of_ext_cells = %d", _MPI_Cell.total_number_of_ext_cells);
+                report_debug0(rcfd, RC_INITIALIZE, "total_number_of_ext_cells = %d", _MPI_Cell.total_number_of_ext_cells);
 
                 for(i_node = 0; i_node < (node_last + 1); i_node ++){
 
-                    Message("\nnumber_of_ext/host_cells_per_node[%d] = %d / %d",
+                    report_debug0(rcfd, RC_INITIALIZE, "number_of_ext/host_cells_per_node[%d] = %d / %d",
 
                         i_node, _MPI_Cell.number_of_ext_cells_per_node[i_node], _MPI_Cell.number_of_host_cells_per_node[i_node]);
                 }
@@ -1303,7 +1306,7 @@
 
                     if(debug_this_code){
 
-                        Message("\nE.1 myid %d:", myid);
+                        report_debug(rcfd, RC_INITIALIZE, "[%d] E.1", myid);
                     }
                 }
 
@@ -1447,8 +1450,7 @@
 
                             if((debug_this_code)&&(i_frame == 0)){
 
-                                Message("\nE.2 myid %d: i_layer %d, number_of_shifts %d/%d w0==0 %d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer, i_tmp);
-
+                                report_debug(rcfd, RC_INITIALIZE, "[%d] E.2: i_layer %d, number_of_shifts %d/%d w0==0 %d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer, i_tmp);
 
                             }
                         }
@@ -1472,7 +1474,7 @@
 
                     if(debug_this_code){
 
-                        Message("\nE.3 myid %d:", myid);
+                        report_debug(rcfd, RC_INITIALIZE, "[%d] E.3", myid);
                     }
                 }
 
@@ -1567,11 +1569,11 @@
 
                                 if((n1<0) ||(n1>node_last)){
 
-                                    Message("\n ERROR");
+                                    report_error(rcfd, RC_RUN_SHIFT, "[%d] invalid node1", myid);
                                 }
                                 if((w0 < 0) || (w0 > 1e5)){
 
-                                    Message("\n ERROR w0");
+                                    report_error(rcfd, RC_RUN_SHIFT, "[%d] invalid w0", myid);
                                 }
 
                                 rcfd->Balance[i_phase][i_data].node2node_flux[myid][n1] += w0;
@@ -1610,7 +1612,7 @@
 
                             if((n1<0) ||(n1>node_last)){
 
-                                Message("\n ERROR");
+                                report_error(rcfd, RC_RUN_SHIFT, "[%d] invalid node1", myid);
                             }
                         }
 
@@ -1791,7 +1793,7 @@
 
             if(rcfd->Balance_Dict[_i_balance].type == per_node_balancing){
 
-                Message0("\n\nWARNING parallel_monitor_data_fluxes: Not implemented yet");
+                report_warning0(rcfd, RC_RUN_BALANCE, "parallel_monitor_data_fluxes: Not implemented yet");
             }
         }
 #endif
@@ -1880,7 +1882,6 @@
 
         free(rcfd->Parallel->C2Cs_MPI);
 #endif
-        free(rcfd->Parallel);
     }
 
 

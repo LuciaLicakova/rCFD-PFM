@@ -12,10 +12,8 @@
 
 #if 1   /* global definitions */
 
-    #define     Transcript      ((myid == 0) && (rcfd->Solver_Dict->verbose > 0))
-
-    #define     _local_debug0   if((myid == 0) && (_local_debug_flag)) Message0
-    #define     _local_debug    if(_local_debug_flag) Message
+    #define     CLOCKTIME                       clock
+    #define     REPORT_BUFFER_SIZE              1024
 
 #endif
 

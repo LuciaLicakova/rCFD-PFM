@@ -13,6 +13,10 @@
 
     void free_rcfd(rCFD_type *rcfd)
     {
+        free(rcfd->Report);
+
+        free(rcfd->Parallel);
+
         free(rcfd->Solver_Dict);
 
         free(rcfd->File_Dict);

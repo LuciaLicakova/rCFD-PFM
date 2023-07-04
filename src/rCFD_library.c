@@ -18,6 +18,7 @@
 #include "rCFD_types.h"
 #include "rCFD_memory.h"
 #include "rCFD_macros.h"
+#include "rCFD_report.h"
 #include "rCFD_dict.h"
 #include "rCFD_parallel.h"
 #include "rCFD_defaults.h"
@@ -100,19 +101,22 @@ void rcfd_init(void *handle, int mode)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
+    default_Report(rcfd);
+    report_start_timer(rcfd, UT_GLOBAL);
+
     if(rcfd->rCFD_UDF->_user_init_cells == NULL){
 
-        Message0("\nERROR: Initialization requires user function 'user_init_cells'");
+        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_cells'", myid);
         return;
     }
     if(rcfd->rCFD_UDF->_user_init_faces == NULL){
 
-        Message0("\nERROR: Initialization requires user function 'user_init_faces'");
+        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_faces'", myid);
         return;
     }
     if(rcfd->rCFD_UDF->_user_init_cell_hosts == NULL){
 
-        Message0("\nERROR: Initialization requires user function 'user_init_cell_hosts'");
+        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_cell_hosts'", myid);
         return;
     }
 
@@ -122,6 +126,7 @@ void rcfd_init(void *handle, int mode)
         init_all_for_prep(rcfd);
         break;
     case run_mode:
+        report_start_timer(rcfd, UT_INIT);
         init_all_for_run(rcfd);
         post_init_all(rcfd);
         break;
@@ -137,11 +142,13 @@ void rcfd_read_db(void *handle)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    rcfd->Solver->stopwatch[code_read] = clock();
+    report_start_timer(rcfd, UT_READ_DB);
 
     topo_read(rcfd);
 
+    report_start_timer(rcfd, UT_READ_C2C);
     shift_read(rcfd);
+    post_read_shift(rcfd);
 
     layer_read(rcfd);
 
@@ -159,9 +166,11 @@ void rcfd_run(void *handle)
 
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    rcfd->Solver->stopwatch[code_run] = clock();
+    report_start_timer(rcfd, UT_RUN);
 
     loop_runs{
+
+        report_print0(rcfd, "\n...run %d", i_run);
 
         /* Update state, layer and frame */
         {
@@ -169,14 +178,18 @@ void rcfd_run(void *handle)
 
             run_update_layer(rcfd);
 
+            report_start_timer(rcfd, UT_RUN_UPDATE);
             run_update_frame(rcfd);
+            post_run_update_frame(rcfd);
 
             run_update_balance(rcfd);
         }
 
         /* User access before phase loop */
         {
+            report_start_timer(rcfd, UT_USER);
             rcfd->rCFD_UDF->_user_access_data_before_phase_loop(handle);
+            report_stop_timer(rcfd, UT_USER);
         }
 
         loop_phases{
@@ -189,7 +202,9 @@ void rcfd_run(void *handle)
             /* User access before shift */
             {
 
+                report_start_timer(rcfd, UT_USER);
                 rcfd->rCFD_UDF->_user_access_data_before_shift(handle, i_phase);
+                report_stop_timer(rcfd, UT_USER);
             }
 
             /* Cell shifts */
@@ -197,7 +212,7 @@ void rcfd_run(void *handle)
 
                 if(rcfd->Solver_Dict->data_convection_on){
 
-                    rcfd->Solver->stopwatch[code_run_shift] = clock();
+                    report_start_timer(rcfd, UT_RUN_SHIFT);
 
                     shift_data(rcfd, i_phase);
 
@@ -209,7 +224,7 @@ void rcfd_run(void *handle)
 
             /* Face swaps */
             {
-                rcfd->Solver->stopwatch[code_run_swap] = clock();
+                report_start_timer(rcfd, UT_RUN_SWAP);
 
                 if(rcfd->Solver_Dict->face_swap_diffusion_on){
 
@@ -231,12 +246,14 @@ void rcfd_run(void *handle)
 
             /* User access after swap */
             {
+                report_start_timer(rcfd, UT_USER);
                 rcfd->rCFD_UDF->_user_access_data_after_swap(handle, i_phase);
+                report_stop_timer(rcfd, UT_USER);
             }
 
             /* Balance correction */
             {
-                rcfd->Solver->stopwatch[code_run_balance] = clock();
+                report_start_timer(rcfd, UT_RUN_BALANCE);
 
                 balance_update(rcfd, i_phase);
 
@@ -251,7 +268,9 @@ void rcfd_run(void *handle)
 
         /* User access after phase loop */
         {
+            report_start_timer(rcfd, UT_USER);
             rcfd->rCFD_UDF->_user_post(handle);
+            report_stop_timer(rcfd, UT_USER);
         }
 
         rcfd->Solver->global_run_counter++;
@@ -274,6 +293,10 @@ void rcfd_close(void *handle)
 
     free_all(rcfd);
 
+    parallel_free_all(rcfd);
+
+    post_free(rcfd);
+
 #if defined(RCFD_LIB_MPI)
     if(rcfd->Parallel->finalize){
 
@@ -291,10 +314,6 @@ void rcfd_close(void *handle)
         }
     }
 #endif
-
-    parallel_free_all(rcfd);
-
-    post_free(rcfd);
 
     free_rcfd(rcfd);
 }
@@ -410,6 +429,31 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
     }
 
     return 0;
+}
+
+/**
+ * @brief Write a message to the node0 report output stream, depending on the message priority
+ * @param handle    pointer to previously created rCFD instance
+ * @param category  code section category, indicating message origin
+ * @param priority  message priority determining visibility in output
+ * @param format    string that contains the text to be written; it may contain
+ *                  format specifiers that are replaced by the values specified
+ *                  in subsequent additional arguments and formatted as requested
+ */
+void rcfd_report0(void* handle, int category, int priority, const char *format, ...)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+        if(category < 0 || category >= RC_MAX) category = RC_UNKNOWN;
+        if(priority < 0 || priority >= RP_MAX) priority = RP_UNKNOWN;
+        rcfd->Report->number_of_reports[category][priority]++;
+        if (rcfd->Report->priority > priority) return;
+        va_list args;
+        va_start(args, format);
+        report_write_line0(rcfd, priority, vform(format, args));
+        va_end(args);
+    }
 }
 
 

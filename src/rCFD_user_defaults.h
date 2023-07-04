@@ -50,7 +50,7 @@
 
     void user_set_Norm_default(void *handle){}
 
-	void user_set_rec_vars_default(void *handle, const short i_layer){}
+    void user_set_rec_vars_default(void *handle, const short i_layer){}
 
     void user_register_default_functions(rCFD_type* rcfd)
     {
@@ -77,7 +77,7 @@
         REGISTER_RCFD_UDF_DEFAULT( user_post );
         REGISTER_RCFD_UDF_DEFAULT( user_set_random_walk_velocity );
         REGISTER_RCFD_UDF_DEFAULT( user_set_Norm );
-		REGISTER_RCFD_UDF_DEFAULT( user_set_rec_vars );
+        REGISTER_RCFD_UDF_DEFAULT( user_set_rec_vars );
     }
 
 

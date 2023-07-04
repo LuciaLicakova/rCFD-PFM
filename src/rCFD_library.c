@@ -400,6 +400,10 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
 
         rcfd->rCFD_UDF->_user_set_Norm          = (void(*)(void*))callback;
     }
+    else if(strcmp(udf, "user_set_rec_vars") == 0){
+
+        rcfd->rCFD_UDF->_user_set_rec_vars = (void(*)(void*, const short))callback;
+    }
     else{
 
         return -1;

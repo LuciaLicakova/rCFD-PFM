@@ -435,9 +435,9 @@
                     rcfd_modify_balance_mass_source_one(handle, gas, c_gas_B, -mean_conc_out_B * (primary_inflow + secondary_inflow) * timestep_width * (volume_out / volume_out_global));
                 }
             }
-        }
 
-        rcfd_report0(handle, 0, 2, "User before Shift: i_phase %d, i_layer %d", i_phase, i_layer);
+            rcfd_report0(handle, 0, 2, "User before Shift: i_phase %d, i_layer %d", i_phase, i_layer);
+        }
 #endif
     }
 

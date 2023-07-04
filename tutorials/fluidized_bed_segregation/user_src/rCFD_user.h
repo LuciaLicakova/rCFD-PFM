@@ -269,7 +269,7 @@
     void user_access_data_before_shift(void *handle, const short i_phase)
     {
 #if RP_NODE
-        rcfd_report0(handle, 0, 2, "User before Shift: i_phase %d, i_layer %d", i_phase, i_layer);
+        rcfd_report0(handle, 0, 2, "User before Shift: i_phase %d", i_phase);
 #endif
     }
 

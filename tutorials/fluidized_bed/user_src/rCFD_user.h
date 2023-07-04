@@ -357,9 +357,9 @@
             }
 
             free(mean_value);
-        }
 
-        rcfd_report0(handle, 0, 2, "User before Shift: i_phase %d, i_layer %d", i_phase, i_layer);
+            rcfd_report0(handle, 0, 2, "User before Shift: i_phase %d, i_layer %d", i_phase, i_layer);
+        }
 #endif
     }
 

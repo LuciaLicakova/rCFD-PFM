@@ -1900,19 +1900,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
             fclose(f_out);
 
-            Message0("\n... rec_user frame # %d written ...", rcfd->Norms->frame_counter);
-
-            if(Transcript){
-
-                f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a" );
-
-                if(f_trn){
-
-                    fprintf(f_trn, "\n\n    wrote rec_user frame # %d", rcfd->Norms->frame_counter);
-
-                    fclose(f_trn);
-                }
-            }
+            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... rec_user frame # %d written ...", rcfd->Norms->frame_counter);
         }
 
         rcfd->Norms->frame_counter++;

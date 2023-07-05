@@ -1344,7 +1344,7 @@ double** rcfd_get_cell_rec_user(void *handle, int i_layer, int i_frame)
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
- * @return pointer to cell rec. user data or NULL if handle or i_layer or i_frame is invalid
+ * @return pointer to cell rec. user data or NULL if handle or i_layer is invalid
  */
 double** rcfd_get_cell_rec_user_prep(void *handle, int i_layer)
 {

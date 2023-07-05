@@ -33,7 +33,7 @@
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_user_src_dir))
 
-    (ti-menu-load-string "!mv rCFD_C2C_prep_user.c rCFD_C2C_prep.c")
+    (ti-menu-load-string (format  #f "!cp ~a/user_src_case_specific/rh_plant.h ." rCFD_user_src_dir))
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -41,6 +41,8 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!rm -r libudf_rcfd_prep")
+
+    (ti-menu-load-string "!mv rCFD_C2C_prep_user.c rCFD_C2C_prep.c")
 
     (ti-menu-load-string "/define/user-defined/compiled-functions compile
         libudf_rcfd_prep
@@ -87,7 +89,6 @@
     (ti-menu-load-string "/define/user-defined/user-defined-memory 50 q" )
 
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_init_all::libudf_rcfd_prep\"")
-
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -162,7 +163,6 @@
     (ti-menu-load-string (format #f "/file/write-case-data ./~a_Before_Monitoring.cas.h5 OK" ANSYS_Fluent_case_file))
 )
 
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_p6)       ;; run CFD for monitoring
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -203,13 +203,6 @@
     (ti-menu-load-string "!rm  ./*.h")
 
     (ti-menu-load-string "!rm  ./log")
-
-    (ti-menu-load-string "!mkdir ./data/cal")
-
-    (ti-menu-load-string "!mv cal* ./data/cal")
-
-    (ti-menu-load-string "!rm udf*")
-
 )
 
 
@@ -227,16 +220,13 @@
 
     (set! simulation_timestep_width   0.01)
 
-    (set! monitoring_timesteps        530)      ;; 550 = 10 TSt/frame * 50 frames + 3 * 10
+    (set! monitoring_timesteps        550)      ;; 550 = 10 TSt/frame * 50 frames + 3 * 10
 
     (rCFD_p6)
     (rCFD_p7)
     (rCFD_p8)
     (rCFD_p9)
     (rCFD_p10)
-
-    (ti-menu-load-string "!cp -R  ./data ./data_2.5M_50f")
-
 )
 
 

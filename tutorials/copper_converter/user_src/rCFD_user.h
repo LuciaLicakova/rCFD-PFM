@@ -327,7 +327,7 @@
 
         double  *cell_volume    = rcfd_get_cell_volume      (handle, i_layer); // [i_cell]
 
-        double  **cell_user_data= rcfd_get_cell_user_data   (handle, i_layer);
+        double  **cell_user_data= rcfd_get_cell_user        (handle, i_layer);
         double  **slag_data     = rcfd_get_cell_data        (handle, i_layer, slag);
         double  **copper_data   = rcfd_get_cell_data        (handle, i_layer, copper);
         double  **gas_data      = rcfd_get_cell_data        (handle, i_layer, gas); // [i_cell][i_data]
@@ -634,8 +634,8 @@
 #if 1
             int     i_frame             = rcfd_get_rec_global_frame (handle);
             int     phase_count         = rcfd_get_phase_count      (handle);
-            int     cell_user_data_count= rcfd_get_cell_user_data_count(handle, i_layer);
-            double  **cell_user_data    = rcfd_get_cell_user_data   (handle, i_layer);
+            int     cell_user_data_count= rcfd_get_cell_user_count  (handle, i_layer);
+            double  **cell_user_data    = rcfd_get_cell_user        (handle, i_layer);
             double  **cell_vof_iframe   = rcfd_get_cell_vof         (handle, i_layer, i_frame);
 #endif
 

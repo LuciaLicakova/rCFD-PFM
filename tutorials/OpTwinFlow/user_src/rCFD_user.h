@@ -151,7 +151,7 @@
         
         // access rcfd vars
         {
-            rec_user = rcfd_get_cell_rec_user_prep(handle, i_layer);
+            rec_user = rcfd_get_cell_rec_user(handle, i_layer, 0);
             
             if(rec_user == NULL){
                 

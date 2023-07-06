@@ -220,7 +220,7 @@
 
     (set! simulation_timestep_width   0.01)
 
-    (set! monitoring_timesteps        550)      ;; 550 = 10 TSt/frame * 50 frames + 3 * 10
+    (set! monitoring_timesteps        530)      ;; 530 = 10 TSt/frame * 50 frames + 3 * 10
 
     (rCFD_p6)
     (rCFD_p7)

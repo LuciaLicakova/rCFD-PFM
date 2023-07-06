@@ -26,7 +26,7 @@
         rcfd->Report->timing_on         = 1;
         rcfd->Report->file_output_on    = 1;
         rcfd->Report->console_output_on = 1;
-        rcfd->Report->fflush_on         = 0;
+        rcfd->Report->fflush_on         = 1;
         rcfd->Report->file_is_open      = 0;
         rcfd->Report->file0_is_open     = 0;
         rcfd->Report->priority          = RP_NOTSET;
@@ -116,6 +116,7 @@
             directory_error_indicator += mkdir("./data/local_diff",0777);
             directory_error_indicator += mkdir("./data/c2c",0777);
             directory_error_indicator += mkdir("./data/rec",0777);
+            directory_error_indicator += mkdir("./data/user",0777);
             directory_error_indicator += mkdir("./post",0777);
 
             if(directory_error_indicator != 0){
@@ -131,6 +132,7 @@
         rcfd->File_Dict->Norm_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->vof_filename                   = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->local_diff_filename            = (char*)malloc(32*sizeof(char));
+        rcfd->File_Dict->rec_user_filename              = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Jump_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Matrix_filename                = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Balance_filename               = (char*)malloc(32*sizeof(char));
@@ -143,6 +145,7 @@
         strcpy(rcfd->File_Dict->Norm_filename,                  "./data/tmp/norm");
         strcpy(rcfd->File_Dict->vof_filename,                   "./data/vof/vof");
         strcpy(rcfd->File_Dict->local_diff_filename,            "./data/local_diff/local_diff");
+        strcpy(rcfd->File_Dict->rec_user_filename,              "./data/user/rec_user");
         strcpy(rcfd->File_Dict->Jump_filename,                  "./data/rec/jump");
         strcpy(rcfd->File_Dict->Matrix_filename,                "./data/rec/matrix");
         strcpy(rcfd->File_Dict->Balance_filename,               "./post/balance_monitor.out");
@@ -389,6 +392,8 @@
             _Cell_Dict.number_of_cells = 0;
 
             _Cell_Dict.number_of_user_vars = 0;
+
+            _Cell_Dict.number_of_rec_user_vars = 0;         
         }
 
         // Note: must be set by user via user_set_Cell_Dict(rcfd, i_layer)
@@ -460,7 +465,7 @@
 
 #if 1   // local vars
 
-        int     i_layer, i_phase, i_cell, i_frame, i_user, i_data, i_tmp;
+        int     i_layer, i_phase, i_cell, i_frame, i_user, i_rec_user, i_data, i_tmp;
 
 #endif
 
@@ -671,7 +676,6 @@
             fclose( f_local_diff);
         }
 
-
         if(_C.drift_exchange != NULL){
 
             loop_cells{
@@ -694,6 +698,79 @@
                     _C.user[i_cell][i_user] = 0.0;
                 }
             }
+        }
+
+        if(_C.rec_user != NULL){
+
+            if(rcfd->Solver_Dict->mode == preparation_mode){
+
+                loop_cells{
+
+                    for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+
+                        _C.rec_user[0][i_cell][i_rec_user] = 0.0;
+                    }
+                }
+            }
+            else{   // run mode
+
+                FILE    *f_in = NULL;
+                
+                char    file_name[80];
+                
+                // first initialization
+                loop_frames{
+
+                    loop_cells{
+
+                        for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+
+                            _C.rec_user[i_frame][i_cell][i_rec_user] = 0.0;
+                        }
+                    }
+                }
+                
+                // open file
+                {
+                    sprintf(file_name,"%s_%d_%d", rcfd->File_Dict->rec_user_filename, rcfd->Solver->current_state, myid);
+
+                    f_in = fopen(file_name, "r");
+                    
+                    if(f_in == NULL){
+                        
+                        Message("\nERROR: default_Cell_L0 (%d): _C.rec_user: f_in == NULL, file_name %s", myid, file_name);
+                        
+                        return;
+                    }
+                }
+                
+                // read rec_user field
+                {
+
+                    loop_frames{
+
+                        fscanf(f_in, "%d\n", &i_tmp);
+
+                        if(i_tmp != _Cell_Dict.number_of_int_cells){
+
+                            Message("\nERROR default_Cell_L0 (%d): _C.rec_user: i_tmp != _Cell_Dict.number_of_int_cells", myid);
+
+                            return;
+                        }
+
+                        loop_int_cells{
+
+                            for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+
+                                fscanf(f_in, "%lf ", &_C.rec_user[i_frame][i_cell][i_rec_user]);
+                            }
+
+                            fscanf(f_in, "\n");
+                        }
+                    }
+                }
+                
+            }   
         }
 
 #endif

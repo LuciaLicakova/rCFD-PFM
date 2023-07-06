@@ -51,7 +51,8 @@ int     rcfd_get_phase_count    (void *handle);
 // from Cell_Dict_type
 int     rcfd_get_cell_count     (void *handle, int i_layer);
 int     rcfd_get_int_cell_count (void *handle, int i_layer);
-int     rcfd_get_cell_user_data_count(void *handle, int i_layer);
+int     rcfd_get_cell_user_count(void *handle, int i_layer);
+int     rcfd_get_cell_rec_user_count(void *handle, int i_layer);
 
 // from Face_Dict_type
 int     rcfd_get_face_count     (void *handle, int i_layer);
@@ -82,7 +83,8 @@ short*   rcfd_get_cell_island_id    (void *handle, int i_layer); // [i_cell]
 #endif
 double** rcfd_get_cell_data         (void *handle, int i_layer, int i_phase); // [i_cell][i_data]
 double** rcfd_get_cell_vof          (void *handle, int i_layer, int i_frame); // [i_cell][i_phase]
-double** rcfd_get_cell_user_data    (void *handle, int i_layer); // [i_cell][i_user_data]
+double** rcfd_get_cell_user         (void *handle, int i_layer);              // [i_cell][i_user]
+double** rcfd_get_cell_rec_user     (void *handle, int i_layer, int i_frame); // [i_cell][i_rec_user]
 // for preparation mode
 double* rcfd_get_cell_crossing_time (void *handle, int i_layer, int i_phase); // [i_cell]
 double* rcfd_get_cell_ave_velocity  (void *handle, int i_layer, int i_phase); // [i_cell]

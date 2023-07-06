@@ -1770,6 +1770,8 @@ void init_all_for_run(rCFD_type* rcfd)
         {
 
             parallel_init_topology(rcfd, i_layer);
+            
+            parallel_expand_initial_fields(rcfd, i_layer);
 
             /* not implemented yet
 

@@ -419,6 +419,10 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
 
         rcfd->rCFD_UDF->_user_set_Norm          = (void(*)(void*))callback;
     }
+    else if(strcmp(udf, "user_set_rec_vars") == 0){
+
+        rcfd->rCFD_UDF->_user_set_rec_vars = (void(*)(void*, const short))callback;
+    }
     else{
 
         return -1;
@@ -815,7 +819,7 @@ int rcfd_get_int_cell_count(void *handle, int i_layer)
  * @param i_layer   specifies the cell layer
  * @return number of user variables or -1 if handle or i_layer is invalid
  */
-int rcfd_get_cell_user_data_count(void *handle, int i_layer)
+int rcfd_get_cell_user_count(void *handle, int i_layer)
 {
     if(handle){
 
@@ -825,6 +829,28 @@ int rcfd_get_cell_user_data_count(void *handle, int i_layer)
             return -1;
 
         return _Cell_Dict.number_of_user_vars;
+    }
+
+    return -1;
+}
+
+/**
+ * @brief get number of recurrent user variables in specified layer
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return number of rec. user variables or -1 if handle or i_layer is invalid
+ */
+int rcfd_get_cell_rec_user_count(void *handle, int i_layer)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return -1;
+
+        return _Cell_Dict.number_of_rec_user_vars;
     }
 
     return -1;
@@ -1268,7 +1294,7 @@ double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
  * @param i_layer   specifies the cell layer
  * @return pointer to cell user data or NULL if handle or i_layer is invalid
  */
-double** rcfd_get_cell_user_data(void *handle, int i_layer)
+double** rcfd_get_cell_user(void *handle, int i_layer)
 {
 #if RP_NODE
     if(handle){
@@ -1279,6 +1305,37 @@ double** rcfd_get_cell_user_data(void *handle, int i_layer)
             return NULL;
 
         return _C.user; //[i_cell][i_user] (number_of_user_vars)
+    }
+#endif // RP_NODE
+
+    return NULL;
+}
+
+/**
+ * @brief get (process-local) cell recurrent user data of a given frame
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_frame   specifies the frame
+ * @return pointer to cell rec. user data or NULL if handle or i_layer or i_frame is invalid
+ */
+double** rcfd_get_cell_rec_user(void *handle, int i_layer, int i_frame)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return NULL;
+
+        if(i_frame < 0 || i_frame >= rcfd->Solver_Dict->number_of_frames)
+            return NULL;
+            
+        if((rcfd->Solver_Dict->mode == preparation_mode) && (i_frame != 0))
+            return NULL;
+
+        return _C.rec_user[i_frame]; //[i_cell][i_rec_user] (number_of_rec_user_vars)
     }
 #endif // RP_NODE
 

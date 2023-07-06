@@ -99,6 +99,8 @@
 
         char *local_diff_filename;
 
+        char *rec_user_filename;
+
         char *Jump_filename;
 
         char *Matrix_filename;
@@ -278,6 +280,8 @@
         int     number_of_ext_cells;
 
         int     number_of_user_vars;
+
+        int     number_of_rec_user_vars;
 
     } Cell_Dict_type;
 
@@ -568,6 +572,8 @@
         double (*_user_set_random_walk_velocity)(void *);
 
         void (*_user_set_Norm)(void *); // preparation only
+        
+        void (*_user_set_rec_vars)(void *, const short i_layer); // preparation only
 
     } rCFD_UDF_type;
 

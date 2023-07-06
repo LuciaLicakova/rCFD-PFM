@@ -754,6 +754,42 @@
 
     }
 
+    void parallel_expand_initial_fields(rCFD_type *rcfd, short i_layer)
+    {
+
+        int     i_rec_user, i_frame, i_cell;
+
+        double  *tmp = NULL;
+
+        if(_C.rec_user != NULL){
+
+            // expand rec_user values to corona cells
+            {
+                tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+
+                loop_frames{
+                    
+                    for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+                        
+                        loop_cells{
+                            
+                            tmp[i_cell] = _C.rec_user[i_frame][i_cell][i_rec_user];
+                        }
+                        
+                        parallel_communicate(rcfd, tmp, i_layer, map_host_format);
+                        
+                        loop_ext_cells{
+                            
+                            _C.rec_user[i_frame][i_cell][i_rec_user] = tmp[i_cell];
+                        }
+                    }
+                }
+
+                free(tmp);
+            }
+        }
+    }
+    
     void init_parallel_C2Cs(rCFD_type *rcfd)
     {
 

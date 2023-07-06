@@ -32,8 +32,8 @@
     (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))
     (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_case_file))
 
-    (ti-menu-load-string (format  #f "!cp ~a/user_src_case_specific/*.c ." CFD_user_src_dir))
-    (ti-menu-load-string (format  #f "!cp ~a/user_src_case_specific/*.h ." CFD_user_src_dir))
+    (ti-menu-load-string (format  #f "!cp ~a/CFD_specific/*.c ." CFD_user_src_dir))
+    (ti-menu-load-string (format  #f "!cp ~a/CFD_specific/*.h ." CFD_user_src_dir))
 )
 
 

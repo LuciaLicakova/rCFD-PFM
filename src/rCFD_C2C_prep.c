@@ -45,6 +45,29 @@
     rCFD_free_all
 */
 
+
+// case-specific udf extensions
+#if 1
+
+    // #include "case-specific include files"
+
+#if RP_NODE
+
+    static int p_vars_used_by_case = 0;
+
+    void case_specific_scalar_update(int i_fluent_cell, Thread *t, int initialize, Tracked_Particle *p){
+
+        return;
+    }
+
+    double case_specific_body_forces(Tracked_Particle *p, int i){
+
+        return 0.0;
+    }
+
+#endif
+#endif
+
 /*************************************************************************************/
 DEFINE_ON_DEMAND(rCFD_init_all)
 /*************************************************************************************/
@@ -254,12 +277,10 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
         start_position_coords = (double*)malloc( number_of_start_position_coords * sizeof(double));
 
-#if 0
-        if(rcfd->Solver_Dict->verbose == high_verbose){
+        if(rcfd->Solver_Dict->report_priority == RP_NOTSET){
 
             Message("\nmyid %d number_of_start_positions %d", myid, number_of_start_positions);
         }
-#endif
 #endif
     }
 
@@ -416,7 +437,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
     cell_t      c;
 
-    int         i_phase;
+    int         i_phase, i_phase_fluent;
 
     int         *number_of_valid_tracers = NULL, *number_of_invalid_tracers = NULL;
 
@@ -457,17 +478,15 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                 p->state.rho = rcfd->Phase_Dict[i_phase].density;
 
-                if(rcfd->Solver_Dict->number_of_phases == 1){
-
-                    p->user[p_phase_fraction] = 1.0;
-                }
-                else{
+                if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Phase_Dict[0].single_phase_vof)){
 
                     c = P_CELL(p);
 
                     t = P_CELL_THREAD(p);
 
-                    t_phase = THREAD_SUB_THREAD(t, i_phase);
+                    i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
+
+                    t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
 
                     if(C_VOF(c, t_phase) > rcfd->Solver_Dict->vof_cutoff_limit){
 
@@ -479,6 +498,11 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                         p->user[p_invalid] = 1.0;
                     }
+
+                }
+                else{
+
+                    p->user[p_phase_fraction] = 1.0;
                 }
             }
 
@@ -555,36 +579,19 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
             number_of_invalid_tracers[i_phase] = PRF_GISUM1(number_of_invalid_tracers[i_phase]);
         }
 
-#if 0
-        if((Transcript) && (rcfd->Solver_Dict->verbose == high_verbose)){
+        if(CURRENT_TIMESTEP > rcfd->Solver_Dict->global_time_step){
 
-            FILE    *f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a");
-
-            if(f_trn){
-
-                if(CURRENT_TIMESTEP > rcfd->Solver_Dict->global_time_step){
-
-                    fprintf(f_trn, "\n\nWARNING rcfd_init_tracers: CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
-
-                        CURRENT_TIMESTEP, rcfd->Solver_Dict->global_time_step);
-                }
-
-                loop_phases{
-
-                    if(i_phase == 0){
-
-                        fprintf(f_trn, "\n\nrcfd_init_tracers @ time-step %ld", N_TIME);
-                    }
-
-                    fprintf(f_trn, "\n\n    i_phase = %d: initialized %d valid and %d invalid tracers",
-
-                        i_phase, number_of_valid_tracers[i_phase], number_of_invalid_tracers[i_phase]);
-                }
-
-                fclose(f_trn);
-            }
+            rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
+                          CURRENT_TIMESTEP, rcfd->Solver_Dict->global_time_step);
         }
-#endif
+
+        rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "rcfd_init_tracers at timestep %ld", N_TIME);
+
+        loop_phases{
+
+            rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "i_phase = %d: initialized %d valid and %d invalid tracers",
+                         i_phase, number_of_valid_tracers[i_phase], number_of_invalid_tracers[i_phase]);
+        }
     }
 
     /* 4. free local vars */
@@ -597,173 +604,211 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 #endif
 }
 
+#define _tracer_splitting_on 1
+
 /*************************************************************************************/
 DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 /*************************************************************************************/
 {
 #if RP_NODE
 
+    // rCFD tracers
+    if(strcmp(p->injection->name,"rcfd_tracer") == 0){
+
 #if 1  /*local vars */
-    int     i_thread, i_cell, i_phase, i_tracer, i_layer = 0;
+        int     i_thread, i_cell, i_phase, i_tracer, i_layer = 0;
 
-    double  rand_real = 0., time_ratio, random_walk_velocity, v_mag;
+        double  rand_real = 0., time_ratio, random_walk_velocity, v_mag = -1.0;
 
-    Thread  *t_phase = NULL;
+        Thread  *t_phase = NULL;
 
+        rCFD_type *rcfd = (rCFD_type*)myrcfd;
 #endif
 
-    rCFD_type *rcfd = (rCFD_type*)myrcfd;
+        /* 1. Remove invalid tracers & exit */
+        if(Tracer_invalid){
 
-    /* 1. Remove invalid tracers & exit */
-    if(Tracer_invalid){
+            MARK_TP(p, P_FL_REMOVED);
 
-        MARK_TP(p, P_FL_REMOVED);
-
-        return;
-    }
-
-    /* 2. Multiphase settings, Fluent to rCFD cell id */
-    {
-        if(rcfd->Solver_Dict->number_of_phases == 1){
-
-            i_phase = 0;
-
-            t_phase = t;
-        }
-        else{
-
-            i_phase = (int)p->user[p_phase_id];
-
-            t_phase = THREAD_SUB_THREAD(t, i_phase);
+            return;
         }
 
-        i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-
-        i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-    }
-
-    /* 3. Initialize Tracers */
-    if(Tracer_just_started){
-
-        rcfd->Tracer->monitoring_started = 1;
-
-        p->user[p_c0]       = (double)i_cell;
-        p->user[p_node0]    = (double)myid;
-        p->user[p_w0]       = C_VOLUME(i_fluent_cell,t) * p->user[p_phase_fraction];
-        p->user[p_c_old]    = (double)i_cell;
-        p->state.rho        = C_R(i_fluent_cell, t_phase);
-
-        /* tracer_splitting in slow cells */
+        /* 2. Multiphase settings, Fluent to rCFD cell id */
         {
-            v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
-                          C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
-                          C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
+            if((rcfd->Solver_Dict->number_of_phases == 1) || (rcfd->Phase_Dict[0].single_phase_vof)){
 
-            if(v_mag < _C.grid_spacing[i_cell] / (100. * rcfd->Solver_Dict->global_time_step)){
+                i_phase = 0;
 
-                _C.crossing_time[i_phase][i_cell] = 100. * rcfd->Solver_Dict->global_time_step;
+                t_phase = t;
             }
             else{
 
-                _C.crossing_time[i_phase][i_cell] = _C.grid_spacing[i_cell] / v_mag;
+                i_phase = (int)p->user[p_phase_id];
+
+                t_phase = THREAD_SUB_THREAD(t, i_phase);
             }
 
-            if(excess_Tracer_cell_crossing_time){
+            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
-                time_ratio = _C.crossing_time[i_phase][i_cell] / (2. * rcfd->Phase_Dict[i_phase].time_step);  /* (time_ratio > 1.) */
+            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
-                p->user[p_time_ratio] = time_ratio;
+        }
 
-                /* store c0_c0_tracer */
-                if((Tracer_Database_not_full) && (p->user[p_w0] > 0.0)){
+        /* 3. Initialize Tracers */
+        if(Tracer_just_started){
 
-                    i_tracer = rcfd->Tracer->monitor_counter[i_phase];
+            rcfd->Tracer->monitoring_started = 1;
 
-                    if(i_tracer < (rcfd->Tracer->number_of_shifts[i_phase] - 1)){
+            // standard initialization
+            {
+                p->user[p_c0]       = (double)i_cell;
+                p->user[p_node0]    = (double)myid;
+                p->user[p_w0]       = C_VOLUME(i_fluent_cell,t) * p->user[p_phase_fraction];
+                p->user[p_c_old]    = (double)i_cell;
 
-                        rcfd->Tracer->shifts[i_phase][i_tracer].c0 =       i_cell;
-                        rcfd->Tracer->shifts[i_phase][i_tracer].node0 =    myid;
-                        rcfd->Tracer->shifts[i_phase][i_tracer].w0 =       (1.-1./time_ratio) * p->user[p_w0];
-                        rcfd->Tracer->shifts[i_phase][i_tracer].c1 =       i_cell;
-                        rcfd->Tracer->shifts[i_phase][i_tracer].node1 =    myid;
+                p->state.V[0] = C_U(i_fluent_cell,t_phase);
+                p->state.V[1] = C_V(i_fluent_cell,t_phase);
+                p->state.V[2] = C_W(i_fluent_cell,t_phase);
 
-                        rcfd->Tracer->monitor_counter[i_phase]++;
+                p->user[p_time_ratio] = 1.0;
+            }
+
+            /* tracer_splitting in slow cells */
+            if(_tracer_splitting_on){
+
+                v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
+                              C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
+                              C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
+
+                if(v_mag < _C.grid_spacing[i_cell] / (100. * rcfd->Solver_Dict->global_time_step)){
+
+                    _C.crossing_time[i_phase][i_cell] = 100. * rcfd->Solver_Dict->global_time_step;
+                }
+                else{
+
+                    _C.crossing_time[i_phase][i_cell] = _C.grid_spacing[i_cell] / v_mag;
+                }
+
+                if(excess_Tracer_cell_crossing_time){
+
+                    time_ratio = _C.crossing_time[i_phase][i_cell] / (2. * rcfd->Phase_Dict[i_phase].time_step);  /* (time_ratio > 1.) */
+
+                    p->user[p_time_ratio] = time_ratio;
+
+                    /* store c0_c0_tracer */
+                    if((Tracer_Database_not_full) && (p->user[p_w0] > 0.0)){
+
+                        i_tracer = rcfd->Tracer->monitor_counter[i_phase];
+
+                        if(i_tracer < (rcfd->Tracer->number_of_shifts[i_phase] - 1)){
+
+                            rcfd->Tracer->shifts[i_phase][i_tracer].c0 =       i_cell;
+                            rcfd->Tracer->shifts[i_phase][i_tracer].node0 =    myid;
+                            rcfd->Tracer->shifts[i_phase][i_tracer].w0 =       (1.-1./time_ratio) * p->user[p_w0];
+                            rcfd->Tracer->shifts[i_phase][i_tracer].c1 =       i_cell;
+                            rcfd->Tracer->shifts[i_phase][i_tracer].node1 =    myid;
+
+                            rcfd->Tracer->monitor_counter[i_phase]++;
+                        }
+                    }
+
+                    /* init c0_c1_tracer */
+                    {
+                        p->user[p_w0] = (1./time_ratio) * p->user[p_w0];
+
+                        p->state.V[0] = time_ratio * C_U(i_fluent_cell,t_phase);
+                        p->state.V[1] = time_ratio * C_V(i_fluent_cell,t_phase);
+                        p->state.V[2] = time_ratio * C_W(i_fluent_cell,t_phase);
                     }
                 }
+            }
 
-                /* init c0_c1_tracer */
-                {
-                    p->user[p_w0] = (1./time_ratio) * p->user[p_w0];
+            // random walk initialization
+            {
+                if(rcfd->Tracer_Dict->random_walk[i_phase]){
 
-                    p->state.V[0] = time_ratio * C_U(i_fluent_cell,t_phase);
-                    p->state.V[1] = time_ratio * C_V(i_fluent_cell,t_phase);
-                    p->state.V[2] = time_ratio * C_W(i_fluent_cell,t_phase);
+                    if(v_mag < 0.0){
+
+                        v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
+                              C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
+                              C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
+                    }
+
+                    random_walk_velocity = rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] * v_mag;
+
+                    rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
+                    p->user[p_u_rwm] =  rand_real * random_walk_velocity;
+
+                    rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
+                    p->user[p_v_rwm] =  rand_real * random_walk_velocity;
+
+                    rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
+                    p->user[p_w_rwm] =  rand_real * random_walk_velocity;
+
+                    p->state.V[0] += p->user[p_u_rwm];
+                    p->state.V[1] += p->user[p_v_rwm];
+                    p->state.V[2] += p->user[p_w_rwm];
+
+                    p->user[p_vel_rwm_old] = random_walk_velocity;
+                }
+                else{
+
+                    p->user[p_u_rwm] = 0.0;
+                    p->user[p_v_rwm] = 0.0;
+                    p->user[p_w_rwm] = 0.0;
                 }
             }
-            else{
 
-                /* normal tracer initialization */
-                {
-                    p->state.V[0] = C_U(i_fluent_cell,t_phase);
-                    p->state.V[1] = C_V(i_fluent_cell,t_phase);
-                    p->state.V[2] = C_W(i_fluent_cell,t_phase);
+            p->user[p_just_started] = 0.;
+        }
 
-                    p->user[p_time_ratio] = 1.0;
-                }
+        /* 4. Consider (i) RWM changes across cells  (ii) fast Tracer from slow cells */
+        if(Tracer_has_crossed_cell_border){
+
+            if(rcfd->Tracer_Dict->random_walk[i_phase]){
+
+                v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
+                              C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
+                              C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
+
+                random_walk_velocity = rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] * v_mag;
+
+                // this keeps the direction of fluctuation, just scales its magnitude,
+                // most probably, this results in large diffusion
+                p->user[p_u_rwm] *= random_walk_velocity / p->user[p_vel_rwm_old];
+                p->user[p_v_rwm] *= random_walk_velocity / p->user[p_vel_rwm_old];
+                p->user[p_w_rwm] *= random_walk_velocity / p->user[p_vel_rwm_old];
+
+                p->user[p_vel_rwm_old] = random_walk_velocity;
             }
+
+            if((Tracer_from_slow_cell) && (Tracer_Database_not_full) && (Tracer_not_stored_yet)){
+
+                i_tracer = rcfd->Tracer->monitor_counter[i_phase];
+
+                if((i_tracer < (rcfd->Tracer->number_of_shifts[i_phase] - 1)) && (p->user[p_w0] > 0.0)){
+
+                    rcfd->Tracer->shifts[i_phase][i_tracer].c0 =       (int)p->user[p_c0];
+                    rcfd->Tracer->shifts[i_phase][i_tracer].node0 =    (int)p->user[p_node0];
+                    rcfd->Tracer->shifts[i_phase][i_tracer].w0 =       p->user[p_w0];
+                    rcfd->Tracer->shifts[i_phase][i_tracer].c1 =       i_cell;
+                    rcfd->Tracer->shifts[i_phase][i_tracer].node1 =    myid;
+
+                    rcfd->Tracer->monitor_counter[i_phase]++;
+                }
+
+                p->user[p_invalid] = 1.;
+                p->state.mass = 0.;
+                p->type = 2;
+
+                MARK_TP(p, P_FL_REMOVED);
+            }
+
+            p->user[p_c_old] = (double)i_cell;
         }
 
-        if(rcfd->Tracer_Dict->random_walk[i_phase]){
-
-            random_walk_velocity = rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] * v_mag;
-
-            rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
-            p->user[p_u_rwm] =  rand_real * random_walk_velocity;
-
-            rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
-            p->user[p_v_rwm] =  rand_real * random_walk_velocity;
-
-            rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
-            p->user[p_w_rwm] =  rand_real * random_walk_velocity;
-
-            p->state.V[0] += p->user[p_u_rwm];
-            p->state.V[1] += p->user[p_v_rwm];
-            p->state.V[2] += p->user[p_w_rwm];
-
-            p->user[p_vel_rwm_old] = random_walk_velocity;
-        }
-        else{
-
-            p->user[p_u_rwm] = 0.0;
-            p->user[p_v_rwm] = 0.0;
-            p->user[p_w_rwm] = 0.0;
-        }
-
-        p->user[p_just_started] = 0.;
-    }
-
-    /* 4. Consider (i) RWM changes across cells  (ii) fast Tracer from slow cells */
-    if(Tracer_has_crossed_cell_border){
-
-        if(rcfd->Tracer_Dict->random_walk[i_phase]){
-
-            v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
-                          C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
-                          C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
-
-            random_walk_velocity = rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] * v_mag;
-
-            // this keeps the direction of fluctuation, just scales its magnitude,
-            // most probably, this results in large diffusion
-            p->user[p_u_rwm] *= random_walk_velocity / p->user[p_vel_rwm_old];
-            p->user[p_v_rwm] *= random_walk_velocity / p->user[p_vel_rwm_old];
-            p->user[p_w_rwm] *= random_walk_velocity / p->user[p_vel_rwm_old];
-
-            p->user[p_vel_rwm_old] = random_walk_velocity;
-        }
-
-        if((Tracer_from_slow_cell) && (Tracer_Database_not_full) && (Tracer_not_stored_yet)){
+        /* 5. store and kill tracers after lifetime */
+        if((Tracer_lifetime_expired) && (Tracer_Database_not_full)){
 
             i_tracer = rcfd->Tracer->monitor_counter[i_phase];
 
@@ -776,42 +821,26 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 rcfd->Tracer->shifts[i_phase][i_tracer].node1 =    myid;
 
                 rcfd->Tracer->monitor_counter[i_phase]++;
+
+                rcfd->Tracer->ready2write = 1;
             }
 
-            p->user[p_invalid] = 1.;
+            p->user[p_invalid] = 2.;
             p->state.mass = 0.;
             p->type = 2;
 
             MARK_TP(p, P_FL_REMOVED);
         }
 
-        p->user[p_c_old] = (double)i_cell;
     }
 
-    /* 5. store and kill tracers after lifetime */
-    if((Tracer_lifetime_expired) && (Tracer_Database_not_full)){
+    // case-specific user input
+    else{
 
-        i_tracer = rcfd->Tracer->monitor_counter[i_phase];
-
-        if((i_tracer < (rcfd->Tracer->number_of_shifts[i_phase] - 1)) && (p->user[p_w0] > 0.0)){
-
-            rcfd->Tracer->shifts[i_phase][i_tracer].c0 =       (int)p->user[p_c0];
-            rcfd->Tracer->shifts[i_phase][i_tracer].node0 =    (int)p->user[p_node0];
-            rcfd->Tracer->shifts[i_phase][i_tracer].w0 =       p->user[p_w0];
-            rcfd->Tracer->shifts[i_phase][i_tracer].c1 =       i_cell;
-            rcfd->Tracer->shifts[i_phase][i_tracer].node1 =    myid;
-
-            rcfd->Tracer->monitor_counter[i_phase]++;
-
-            rcfd->Tracer->ready2write = 1;
-        }
-
-        p->user[p_invalid] = 2.;
-        p->state.mass = 0.;
-        p->type = 2;
-
-        MARK_TP(p, P_FL_REMOVED);
+        case_specific_scalar_update(i_fluent_cell,t,initialize,p);
     }
+
+    return;
 
 #endif
 }
@@ -829,102 +858,112 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 {
 #if RP_NODE
 
-    rCFD_type *rcfd = (rCFD_type*)myrcfd;
+    // rCFD tracers
+    if(strcmp(p->injection->name,"rcfd_tracer") == 0){
 
-    /* in case particle is declared dead: V[i], f[i] = 0 */
-    if(p->user[p_invalid] > 0){
+        rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
-        p->state.V[i] = 0.0;
+        /* in case particle is declared dead: V[i], f[i] = 0 */
+        if(p->user[p_invalid] > 0){
 
-        return 0.0;
+            p->state.V[i] = 0.0;
+
+            return 0.0;
+        }
+
+        switch (rcfd->Tracer_Dict->format){
+
+            case guide_by_force_format:
+            {
+                Thread* t = P_CELL_THREAD(p);
+                cell_t  c = P_CELL(p);
+
+                if(rcfd->Solver_Dict->number_of_phases == 1){
+
+                    if(i==0)    return p->user[p_time_ratio] * (C_U(c,t) + p->user[p_u_rwm]) - p->state.V[0];
+
+                    if(i==1)    return p->user[p_time_ratio] * (C_V(c,t) + p->user[p_v_rwm]) - p->state.V[1];
+
+                    if(i==2)    return p->user[p_time_ratio] * (C_W(c,t) + p->user[p_w_rwm]) - p->state.V[2];
+                }
+                else{
+
+                    Thread  *t_phase = NULL;
+
+                    int i_phase = (int)p->user[p_phase_id];
+
+                    t_phase = THREAD_SUB_THREAD(t, i_phase);
+
+                    if(i==0)    return p->user[p_time_ratio] * (C_U(c,t_phase) + p->user[p_u_rwm]) - p->state.V[0];
+
+                    if(i==1)    return p->user[p_time_ratio] * (C_V(c,t_phase) + p->user[p_v_rwm]) - p->state.V[1];
+
+                    if(i==2)    return p->user[p_time_ratio] * (C_W(c,t_phase) + p->user[p_w_rwm]) - p->state.V[2];
+                }
+
+                break;
+            }
+
+            case guide_by_value_format:
+            {
+                Thread* t = P_CELL_THREAD(p);
+
+                cell_t  c = P_CELL(p);
+
+                if(rcfd->Solver_Dict->number_of_phases == 1){
+
+                    if(i==0){
+
+                        p->state.V[i] = p->user[p_time_ratio] * (C_U(c,t) + p->user[p_u_rwm]);
+                    }
+
+                    if(i==1){
+
+                        p->state.V[i] = p->user[p_time_ratio] * (C_V(c,t) + p->user[p_v_rwm]);
+                    }
+
+                    if(i==2){
+
+                        p->state.V[i] = p->user[p_time_ratio] * (C_W(c,t) + p->user[p_w_rwm]);
+                    }
+
+                    return 0.0;
+                }
+                else{
+
+                    Thread  *t_phase = NULL;
+
+                    int i_phase = (int)p->user[p_phase_id];
+
+                    t_phase = THREAD_SUB_THREAD(t, i_phase);
+
+                    if(i==0){
+
+                        p->state.V[i] = p->user[p_time_ratio] * (C_U(c,t_phase) + p->user[p_u_rwm]);
+                    }
+
+                    if(i==1){
+
+                        p->state.V[i] = p->user[p_time_ratio] * (C_V(c,t_phase) + p->user[p_v_rwm]);
+                    }
+
+                    if(i==2){
+
+                        p->state.V[i] = p->user[p_time_ratio] * (C_W(c,t_phase) + p->user[p_w_rwm]);
+                    }
+
+                    return 0.0;
+                }
+
+                break;
+            }
+        }
     }
 
-    switch (rcfd->Tracer_Dict->format){
+    // case-specific user input
+    else{
 
-        case guide_by_force_format:
-        {
-            Thread* t = P_CELL_THREAD(p);
-            cell_t  c = P_CELL(p);
-
-            if(rcfd->Solver_Dict->number_of_phases == 1){
-
-                if(i==0)    return p->user[p_time_ratio] * (C_U(c,t) + p->user[p_u_rwm]) - p->state.V[0];
-
-                if(i==1)    return p->user[p_time_ratio] * (C_V(c,t) + p->user[p_v_rwm]) - p->state.V[1];
-
-                if(i==2)    return p->user[p_time_ratio] * (C_W(c,t) + p->user[p_w_rwm]) - p->state.V[2];
-            }
-            else{
-
-                Thread  *t_phase = NULL;
-
-                int i_phase = (int)p->user[p_phase_id];
-
-                t_phase = THREAD_SUB_THREAD(t, i_phase);
-
-                if(i==0)    return p->user[p_time_ratio] * (C_U(c,t_phase) + p->user[p_u_rwm]) - p->state.V[0];
-
-                if(i==1)    return p->user[p_time_ratio] * (C_V(c,t_phase) + p->user[p_v_rwm]) - p->state.V[1];
-
-                if(i==2)    return p->user[p_time_ratio] * (C_W(c,t_phase) + p->user[p_w_rwm]) - p->state.V[2];
-            }
-
-            break;
-        }
-
-        case guide_by_value_format:
-        {
-            Thread* t = P_CELL_THREAD(p);
-
-            cell_t  c = P_CELL(p);
-
-            if(rcfd->Solver_Dict->number_of_phases == 1){
-
-                if(i==0){
-
-                    p->state.V[i] = p->user[p_time_ratio] * (C_U(c,t) + p->user[p_u_rwm]);
-                }
-
-                if(i==1){
-
-                    p->state.V[i] = p->user[p_time_ratio] * (C_V(c,t) + p->user[p_v_rwm]);
-                }
-
-                if(i==2){
-
-                    p->state.V[i] = p->user[p_time_ratio] * (C_W(c,t) + p->user[p_w_rwm]);
-                }
-
-                return 0.0;
-            }
-            else{
-
-                Thread  *t_phase = NULL;
-
-                int i_phase = (int)p->user[p_phase_id];
-
-                t_phase = THREAD_SUB_THREAD(t, i_phase);
-
-                if(i==0){
-
-                    p->state.V[i] = p->user[p_time_ratio] * (C_U(c,t_phase) + p->user[p_u_rwm]);
-                }
-
-                if(i==1){
-
-                    p->state.V[i] = p->user[p_time_ratio] * (C_V(c,t_phase) + p->user[p_v_rwm]);
-                }
-
-                if(i==2){
-
-                    p->state.V[i] = p->user[p_time_ratio] * (C_W(c,t_phase) + p->user[p_w_rwm]);
-                }
-
-                return 0.0;
-            }
-
-            break;
-        }
+        case_specific_body_forces(p, i);
     }
 
 #endif
@@ -938,7 +977,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 {
 #if RP_NODE
 
-#define _local_debug_flag	0
+#define _local_debug_flag   0
 
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
@@ -958,7 +997,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
         double  *_C_vof_tmp = NULL, **CFD_p2p_fluxes = NULL, **rCFD_p2p_fluxes = NULL;
 
-        FILE    *f_out = NULL, *f_trn = NULL;
+        FILE    *f_out = NULL;
 
         char    file_name[80];
 
@@ -1091,7 +1130,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
                                             local_flux = F_FLUX(i_fluent_face, ft_phase) / average_density;         // (m3/s)
 
-                                            local_shift_volume = local_flux * CURRENT_TIMESTEP;         			// (m3)
+                                            local_shift_volume = local_flux * CURRENT_TIMESTEP;                     // (m3)
                                         }
 
                                         if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) != myid)){
@@ -1521,36 +1560,21 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
                 total_number_of_stored_C2Cs = PRF_GISUM1(total_number_of_stored_C2Cs);
 
-                if(Transcript){
+                if(i_phase == 0){
 
-                    Message0("\n... wrote C2C frame # %d for phase %d with %d shifts ...",
+                    rcfd_report0(rcfd, RC_WRITE_C2C, RP_UNKNOWN, "\n...rCFD_write_C2Cs");
+                }
 
-                        rcfd->Tracer->frame_counter, i_phase, total_number_of_stored_C2Cs);
+                rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO, "wrote C2C frame # %d for phase %d with %d shifts",
+                             rcfd->Tracer->frame_counter, i_phase, total_number_of_stored_C2Cs);
 
-                    f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a" );
+                if(number_of_unhit_cells > 0){
 
-                    if(f_trn){
+                    rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "%d unhit cells after filling the holes",
+                                    number_of_unhit_cells);
 
-                        if(i_phase == 0){
-
-                            fprintf(f_trn, "\n\nrCFD_write_C2Cs");
-                        }
-
-                        fprintf(f_trn, "\n\n    wrote C2C frame # %d of phase %d with %d shifts",
-
-                            rcfd->Tracer->frame_counter, i_phase, total_number_of_stored_C2Cs);
-
-                        if(number_of_unhit_cells > 0){
-
-                            fprintf(f_trn, "\n\n    WARNING: %d unhit cells after filling the holes, ", number_of_unhit_cells);
-
-                            fprintf(f_trn,   "\n             consider increasing Solver_Dict.max_fill_loops (current value = %d)",
-
-                                rcfd->Solver_Dict->max_fill_loops);
-                        }
-
-                        fclose(f_trn);
-                    }
+                    rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "consider increasing Solver_Dict.max_fill_loops (current value = %d)",
+                                    rcfd->Solver_Dict->max_fill_loops);
                 }
             }
 
@@ -1578,7 +1602,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
 #if 1   /*local vars */
 
-    int     i_state, i_norm, i_phase, i_cell, i_fluent_cell, i_thread, i_layer;
+    int     i_state, i_norm, i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_layer, i_rec_user;
 
     int     total_number_of_norms, total_number_of_cells;
 
@@ -1588,7 +1612,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
     Thread  *t = NULL, *t_phase = NULL;
 
-    FILE    *f_out = NULL, *f_trn = NULL;
+    FILE    *f_out = NULL;
 
     char    file_name[80];
 
@@ -1596,6 +1620,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
     i_layer = 0;
+
+    rcfd->Tracer->monitoring_started = PRF_GIHIGH1(rcfd->Tracer->monitoring_started);
 
     if ((rcfd->Tracer->monitoring_started) && (Norms_write_interval) && (Norm_Database_not_full)){
 
@@ -1669,58 +1695,50 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
             total_number_of_norms = PRF_GISUM1(rcfd->Norms->number_of_norms);
 
-            if(Transcript){
+            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_UNKNOWN, "\n...rCFD_write_fields");
 
-                f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a" );
-
-                if(f_trn){
-
-                    fprintf(f_trn, "\n\nrCFD_write_fields");
-
-                    fprintf(f_trn, "\n\n    wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
-
-                    fclose(f_trn);
-                }
-            }
-
-            Message0("\n... Norm frame # %d written ...\n", rcfd->Norms->frame_counter);
+            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
         }
 
         /* 3. write vof Files */
-        if(rcfd->Solver_Dict->number_of_phases > 1){
+        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Phase_Dict[0].single_phase_vof)){
 
             i_state = rcfd->Solver->current_state;
 
             loop_phases{
 
-                sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->vof_filename, i_state, i_phase, myid);
+                // open file
+                {
+                    sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->vof_filename, i_state, i_phase, myid);
 
-                if(rcfd->Norms->frame_counter == 0){
+                    if(rcfd->Norms->frame_counter == 0){
 
-                    f_out = fopen(file_name, "w");
-                }
-                else{
+                        f_out = fopen(file_name, "w");
+                    }
+                    else{
 
-                    f_out = fopen(file_name, "a");
-                }
+                        f_out = fopen(file_name, "a");
+                    }
 
-                if(f_out == NULL){
+                    if(f_out == NULL){
 
-                    Message("\n... ERROR: rCFD_write_Norms: vof: f_out == NULL ...\n");
+                        Message("\n... ERROR: rCFD_write_Norms: vof: f_out == NULL ...\n");
 
-                    return;
+                        return;
+                    }
                 }
 
                 fprintf(f_out,"%d \n", _Cell_Dict.number_of_cells);
 
                 // transfer fluent vof to temporal rCFD_vof field
                 {
-
                     _C_vof_tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+
+                    i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
 
                     thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
-                        t_phase = THREAD_SUB_THREAD(t, i_phase);
+                        t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
 
                         i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
@@ -1749,23 +1767,10 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                 fclose(f_out);
 
-                Message0("\n... vof frame # %d written for phase %d ...", rcfd->Norms->frame_counter, i_phase);
-
                 total_number_of_cells = PRF_GISUM1(_Cell_Dict.number_of_cells);
 
-                if(Transcript){
-
-                    f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a" );
-
-                    if(f_trn){
-
-                        fprintf(f_trn, "\n\n    wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
-
-                            rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
-
-                        fclose(f_trn);
-                    }
-                }
+                rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
+                             rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
             }
         }
 
@@ -1842,24 +1847,60 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                 fclose(f_out);
 
-                Message0("\n... local_diff frame # %d written for phase %d ...", rcfd->Norms->frame_counter, i_phase);
-
                 total_number_of_cells = PRF_GISUM1(_Cell_Dict.number_of_cells);
 
-                if(Transcript){
+                rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
+                             rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
+            }
+        }
 
-                    f_trn = fopen(rcfd->File_Dict->Prep_Transscript_filename, "a" );
+        /* 5. write rec_user Files */
+        if(_Cell_Dict.number_of_rec_user_vars > 0){
 
-                    if(f_trn){
+            rcfd->rCFD_UDF->_user_set_rec_vars(myrcfd, i_layer);
 
-                        fprintf(f_trn, "\n\n    wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
+            // open file
+            {   
+                i_state = rcfd->Solver->current_state;
 
-                            rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
+                sprintf(file_name,"%s_%d_%d", rcfd->File_Dict->rec_user_filename, i_state, myid);
 
-                        fclose(f_trn);
-                    }
+                if(rcfd->Norms->frame_counter == 0){
+
+                    f_out = fopen(file_name, "w");
+                }
+                else{
+
+                    f_out = fopen(file_name, "a");
+                }
+
+                if(f_out == NULL){
+
+                    Message("\nERROR: rCFD_write_fields(%d): rec_user: f_out == NULL ...\n");
+
+                    return;
                 }
             }
+
+            // write rec_user field (int cells)
+            {
+
+                fprintf(f_out,"%d \n", _Cell_Dict.number_of_int_cells);
+
+                loop_int_cells{
+
+                    for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+                    
+                        fprintf(f_out,"%e ", _C.rec_user[0][i_cell][i_rec_user]);
+                    }
+                    
+                    fprintf(f_out,"\n");
+                }
+            }
+
+            fclose(f_out);
+
+            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... rec_user frame # %d written ...", rcfd->Norms->frame_counter);
         }
 
         rcfd->Norms->frame_counter++;

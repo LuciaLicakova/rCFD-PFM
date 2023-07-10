@@ -12,6 +12,7 @@
 #if defined(RCFD_STANDALONE)
 
 #include <math.h>
+#include <stdint.h>
 
 #define RP_NODE 1
 #define RP_HOST 1
@@ -19,6 +20,8 @@
 // Fluent functions
 #define Message  printf
 #define Message0 if (myid == 0) printf
+
+#define node_to_host_int_1(a)
 
 #if defined(RCFD_LIB_MPI)
 
@@ -28,6 +31,12 @@
 #define node_zero           (0)
 #define compute_node_count  (rcfd->Parallel->size)
 #define node_last           (compute_node_count - 1)
+
+#define PRF_CSEND_CHAR(to, buffer, nelem, tag) \
+    MPI_Send(buffer, nelem, MPI_CHAR, to, tag, rcfd->Parallel->world)
+
+#define PRF_CRECV_CHAR(from, buffer, nelem, tag) \
+    MPI_Recv(buffer, nelem, MPI_CHAR, from, tag, rcfd->Parallel->world, NULL)
 
 #define PRF_CSEND_INT(to, buffer, nelem, tag) \
     MPI_Send(buffer, nelem, MPI_INT, to, tag, rcfd->Parallel->world)
@@ -41,19 +50,32 @@
 #define PRF_CRECV_REAL(from, buffer, nelem, tag) \
     MPI_Recv(buffer, nelem, MPI_DOUBLE, from, tag, rcfd->Parallel->world, NULL)
 
-int prf_gisum1(int a);
-int prf_gihigh1(int a);
-int prf_gilow1(int a);
-double prf_grsum1(double a);
-double prf_grhigh1(double a);
-double prf_grlow1(double a);
+#define PRF_GISUM(a,b,c) \
+    MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_INT, MPI_SUM, rcfd->Parallel->world); \
+    memcpy(c, a, b*sizeof(int))
 
-#define PRF_GISUM1(a)  prf_gisum1(a)
-#define PRF_GIHIGH1(a) prf_gihigh1(a)
-#define PRF_GILOW1(a)  prf_gilow1(a)
-#define PRF_GRSUM1(a)  prf_grsum1(a)
-#define PRF_GRHIGH1(a) prf_grhigh1(a)
-#define PRF_GRLOW1(a)  prf_grlow1(a)  // prep
+#define PRF_GSYNC() \
+    MPI_Barrier(rcfd->Parallel->world)
+
+int prf_gisum1(void *handle, int a);
+int prf_gihigh1(void *handle, int a);
+int prf_gilow1(void *handle, int a);
+double prf_grsum1(void *handle, double a);
+double prf_grhigh1(void *handle, double a);
+double prf_grlow1(void *handle, double a);
+int64_t prf_gi64sum1(void *handle, int64_t a);
+int64_t prf_gi64high1(void *handle, int64_t a);
+int64_t prf_gi64low1(void *handle, int64_t a);
+
+#define PRF_GISUM1(a)    prf_gisum1(rcfd, a)
+#define PRF_GIHIGH1(a)   prf_gihigh1(rcfd, a)
+#define PRF_GILOW1(a)    prf_gilow1(rcfd, a)
+#define PRF_GRSUM1(a)    prf_grsum1(rcfd, a)
+#define PRF_GRHIGH1(a)   prf_grhigh1(rcfd, a)
+#define PRF_GRLOW1(a)    prf_grlow1(rcfd, a)
+#define PRF_GI64SUM1(a)  prf_gi64sum1(rcfd, a)
+#define PRF_GI64HIGH1(a) prf_gi64high1(rcfd, a)
+#define PRF_GI64LOW1(a)  prf_gi64low1(rcfd, a)
 
 #define host_to_node_int_1(a) \
     MPI_Bcast(&a, 1, MPI_INT, node_zero, rcfd->Parallel->world)
@@ -70,17 +92,25 @@ double prf_grlow1(double a);
 #define compute_node_count  (1)
 #define node_last           (0)
 
+#define PRF_CSEND_CHAR(to, buffer, nelem, tag)
+#define PRF_CRECV_CHAR(from, buffer, nelem, tag)
 #define PRF_CSEND_INT(to, buffer, nelem, tag)
 #define PRF_CRECV_INT(from, buffer, nelem, tag)
 #define PRF_CSEND_REAL(to, buffer, nelem, tag)
 #define PRF_CRECV_REAL(from, buffer, nelem, tag)
+#define PRF_GSYNC()
 
-#define PRF_GISUM1(a)  (a)
-#define PRF_GIHIGH1(a) (a)
-#define PRF_GILOW1(a)  (a)
-#define PRF_GRSUM1(a)  (a)
-#define PRF_GRHIGH1(a) (a)
-#define PRF_GRLOW1(a)  (a)
+#define PRF_GISUM1(a)    (a)
+#define PRF_GIHIGH1(a)   (a)
+#define PRF_GILOW1(a)    (a)
+#define PRF_GRSUM1(a)    (a)
+#define PRF_GRHIGH1(a)   (a)
+#define PRF_GRLOW1(a)    (a)
+#define PRF_GI64SUM1(a)  (a)
+#define PRF_GI64HIGH1(a) (a)
+#define PRF_GI64LOW1(a)  (a)
+
+#define PRF_GISUM(a,b,c) memcpy(c, a, b*sizeof(int))
 
 #define host_to_node_int_1(a)
 

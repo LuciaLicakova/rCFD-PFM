@@ -269,12 +269,7 @@
     void user_access_data_before_shift(void *handle, const short i_phase)
     {
 #if RP_NODE
-#if 0
-        if(Solver_Dict.verbose){
-
-            Message0("\n\nUser before Shift: i_phase %d, i_layer %d", i_phase, Solver.current_layer);
-        }
-#endif
+        rcfd_report0(handle, 0, 2, "User before Shift: i_phase %d", i_phase);
 #endif
     }
 
@@ -283,7 +278,7 @@
 #if RP_NODE
 
 #if 1   /* local vars */
-        int     i_layer = 0, i_phase, i_cell, i_fluent_cell, i_thread, i_data, i_frame, i_UDMI;
+        int     i_layer = 0, i_phase, i_cell, i_fluent_cell, i_thread, i_data, i_UDMI;
 
         int     number_of_large_part, number_of_small_part;
 
@@ -299,16 +294,15 @@
 
         Thread  *t = NULL, *t_mix = NULL;
 
+        int     i_frame         = rcfd_get_rec_global_frame (handle);
         int     current_layer   = rcfd_get_current_layer    (handle);
         int     int_cell_count  = rcfd_get_int_cell_count   (handle, i_layer);
         double  solid_density   = rcfd_get_phase_density    (handle, ph_solid);
 
-        int     *global_frame   = rcfd_get_rec_global_frame (handle);
-        short   *island_id      = rcfd_get_cell_island_id   (handle, i_layer);
         double  *cell_volume    = rcfd_get_cell_volume      (handle, i_layer);
         double  **cell_center   = rcfd_get_cell_center      (handle, i_layer);
         double  **solid_data    = rcfd_get_cell_data        (handle, i_layer, ph_solid);
-        double  **cell_vof_iframe = NULL;
+        double  **cell_vof_iframe=rcfd_get_cell_vof         (handle, i_layer, i_frame);
 #endif
 
         if(current_layer > 0){
@@ -323,10 +317,6 @@
                 i_phase = ph_solid;
 
                 for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
-
-                    i_frame = global_frame[island_id[i_cell]];
-
-                    cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
                     i_data = c_drift_y_neg;
 
@@ -421,10 +411,6 @@
 
                 i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
-                i_frame = global_frame[island_id[i_cell]];
-
-                cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
-
                 i_phase = ph_solid;
 
                 i_data = c_drift_y_pos;  /* small particles */
@@ -480,10 +466,6 @@
                     i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
                     i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-                    i_frame = global_frame[island_id[i_cell]];
-
-                    cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
                     C_UDMI(i_fluent_cell, t_mix, c_vof_average) = (double)average_counter * C_UDMI(i_fluent_cell, t_mix, c_vof_average) + cell_vof_iframe[i_cell][i_phase];
 

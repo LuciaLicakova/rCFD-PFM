@@ -117,8 +117,6 @@
 
 #if 0   // batch mode
 
-        //Solver_Dict.verbose =                              no_verbose;
-
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_runs", 100);
 #endif
 
@@ -289,12 +287,7 @@
 
         }
 
-#if 0
-        if(Solver_Dict.verbose){
-
-            Message0("\n\nuser_access_data_after_swap");
-        }
-#endif
+        rcfd_report0(handle, 0, 2, "user_access_data_after_swap");
 #endif
     }
 
@@ -508,12 +501,7 @@
             }end_c_loop_int(i_fluent_cell, t)}}
         }
 
-#if 0
-        if(Solver_Dict.verbose){
-
-            Message0("\n\nuser_post");
-        }
-#endif
+        rcfd_report0(handle, 0, 2, "user_post");
 #endif
     }
 

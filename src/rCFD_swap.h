@@ -37,6 +37,11 @@
 
     i_layer = rcfd->Solver->current_layer;
 
+    i_frame = rcfd->Rec->global_frame;
+
+    i_frame_c0 = i_frame;
+    i_frame_c1 = i_frame;
+
     if(rcfd->Solver_Dict->local_diff_on){
 
         loop_data{
@@ -65,8 +70,10 @@
                             c0 = _F.c0[i_face];
                             c1 = _F.c1[i_face];
 
-                            i_frame_c0 = rcfd->Rec->global_frame[_C.island_id[c0]];
-                            i_frame_c1 = rcfd->Rec->global_frame[_C.island_id[c1]];
+#ifdef RCFD_LIB_ISLANDS
+                            i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
+                            i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+#endif
 
                             average_local_diff = (_C.local_diff[i_frame_c0][i_phase][c0] + _C.local_diff[i_frame_c1][i_phase][c1]) / 2.0;
 
@@ -95,7 +102,10 @@
 
                         max_local_swap_exchange = PRF_GRSUM1(max_local_swap_exchange);
 
-                        _local_debug0("\n\nDEBUG swap_data: max_local_swap_exchange = %e\n", max_local_swap_exchange);
+                        if(_local_debug_flag){
+
+                            report_debug0(rcfd, RC_RUN_SWAP, "swap_data: max_local_swap_exchange = %e\n", max_local_swap_exchange);
+                        }
                     }
 
                     while((swap_exchange_active) && (i_while < rcfd->Solver_Dict->face_swap_max_loops)){
@@ -122,8 +132,10 @@
                                     c0 = _F.c0[i_face];
                                     c1 = _F.c1[i_face];
 
-                                    i_frame_c0 = rcfd->Rec->global_frame[_C.island_id[c0]];
-                                    i_frame_c1 = rcfd->Rec->global_frame[_C.island_id[c1]];
+#ifdef RCFD_LIB_ISLANDS
+                                    i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
+                                    i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+#endif
 
                                     vol_c0 = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase];
                                     vol_c1 = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase];
@@ -192,7 +204,9 @@
                         {
                             loop_cells{
 
-                                i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
+#ifdef RCFD_LIB_ISLANDS
+                                i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+#endif
 
                                 if((_C.volume[i_cell] * _C.vof[_i_vof]) > 0.0){
 
@@ -213,7 +227,7 @@
                         // local debug
                         if(_local_debug_flag){
 
-                            Message0("\n\nDEBUG data_swap: i_while = %d, swap_exchange_active = %d",
+                            report_debug0(rcfd, RC_RUN_SWAP, "data_swap: i_while = %d, swap_exchange_active = %d",
 
                                 i_while, swap_exchange_active);
                         }
@@ -285,8 +299,10 @@
 
                                 // flip volume
                                 {
-                                    i_frame_c0 = rcfd->Rec->global_frame[_C.island_id[c0]];
-                                    i_frame_c1 = rcfd->Rec->global_frame[_C.island_id[c1]];
+#ifdef RCFD_LIB_ISLANDS
+                                    i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
+                                    i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+#endif
 
                                     if((_C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase]) < (_C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase])){
 
@@ -326,7 +342,9 @@
                         /* update data by data_swap */
                         loop_int_cells{
 
-                            i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
+#ifdef RCFD_LIB_ISLANDS
+                            i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+#endif
 
                             if((_C.volume[i_cell] * _C.vof[_i_vof]) > 0.0){
 
@@ -390,6 +408,11 @@
 #endif
 
         i_layer = rcfd->Solver->current_layer;
+
+        i_frame = rcfd->Rec->global_frame;
+
+        i_frame_c0 = i_frame;
+        i_frame_c1 = i_frame;
 
         // set local_drift_adaption per face
         {
@@ -472,8 +495,10 @@
                                 c0 = _F.c0[i_face];
                                 c1 = _F.c1[i_face];
 
-                                i_frame_c0 = rcfd->Rec->global_frame[_C.island_id[c0]];
-                                i_frame_c1 = rcfd->Rec->global_frame[_C.island_id[c1]];
+#ifdef RCFD_LIB_ISLANDS
+                                i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
+                                i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+#endif
 
                                 local_mass_c0 = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase] * rcfd->Phase_Dict[i_phase].density;
                                 local_mass_c1 = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase] * rcfd->Phase_Dict[i_phase].density;
@@ -542,8 +567,10 @@
                                 c0 = _F.c0[i_face];
                                 c1 = _F.c1[i_face];
 
-                                i_frame_c0 = rcfd->Rec->global_frame[_C.island_id[c0]];
-                                i_frame_c1 = rcfd->Rec->global_frame[_C.island_id[c1]];
+#ifdef RCFD_LIB_ISLANDS
+                                i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
+                                i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+#endif
 
                                 local_mass_c0 = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase] * rcfd->Phase_Dict[i_phase].density;
                                 local_mass_c1 = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase] * rcfd->Phase_Dict[i_phase].density;
@@ -623,7 +650,9 @@
                             /* adapt _C.data by _C.drift_exchange */
                             loop_cells{
 
-                                i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
+#ifdef RCFD_LIB_ISLANDS
+                                i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+#endif
 
                                 local_mass = _C.volume[i_cell] * _C.vof[_i_vof] * rcfd->Phase_Dict[i_phase].density;
 

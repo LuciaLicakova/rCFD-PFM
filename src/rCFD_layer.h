@@ -93,6 +93,22 @@
             _C.user = NULL;
         }
 
+        if(_Cell_Dict.number_of_rec_user_vars > 0){
+
+            if(rcfd->Solver_Dict->mode == preparation_mode){
+
+                _C.rec_user = malloc_r_3d(1, _Cell_Dict.number_of_cells, _Cell_Dict.number_of_rec_user_vars);
+            }
+            else{
+
+                _C.rec_user = malloc_r_3d(rcfd->Solver_Dict->number_of_frames, _Cell_Dict.number_of_cells, _Cell_Dict.number_of_rec_user_vars);
+            }
+        }
+        else{
+
+            _C.rec_user = NULL;
+        }
+
         /* multi-layer vars */
 
         _C.marked =                 (short*)malloc(_Cell_Dict.number_of_cells * sizeof(short));
@@ -127,7 +143,7 @@
 
         if(upper_layer >= rcfd->Solver_Dict->number_of_layers){
 
-            Message("\nWARNING myid %d: Tried to map to non-existing parent of layer %d", myid, i_layer);
+            report_warning(rcfd, RC_NOTSET, "[%d] Tried to map to non-existing parent of layer %d", myid, i_layer);
 
             return;
         }
@@ -202,7 +218,7 @@
 
         if(i_layer < 1){
 
-            Message("\nWARNING myid %d: Tried to map to non-existing children of layer %d", myid, i_layer);
+            report_warning(rcfd, RC_NOTSET, "[%d] Tried to map to non-existing children of layer %d", myid, i_layer);
 
             return;
         }
@@ -257,14 +273,14 @@
 
         if((to_layer >= rcfd->Solver_Dict->number_of_layers) || (to_layer < 0)){
 
-            Message("\nWARNING myid %d: Tried to map to non-existing layer %d", myid, to_layer);
+            report_warning(rcfd, RC_NOTSET, "[%d] Tried to map to non-existing layer %d", myid, to_layer);
 
             return;
         }
 
         if((from_layer >= rcfd->Solver_Dict->number_of_layers) || (from_layer < 0)){
 
-            Message("\nWARNING myid %d: Unreasonable mapping layer %d", myid, from_layer);
+            report_warning(rcfd, RC_NOTSET, "[%d] Unreasonable mapping layer %d", myid, from_layer);
 
             return;
         }
@@ -298,7 +314,7 @@
 
     void layer_read(rCFD_type* rcfd)
     {
-        Message0("\n\nWARNING default_read: Not implemented yet !\n");
+        report_warning0(rcfd, RC_READ_DB, "layer_read: Not implemented yet!");
     }
 
     void layer_map_data_to_new_vof(rCFD_type* rcfd)
@@ -306,6 +322,12 @@
 #if RP_NODE
 
 #define local_debug_on  1
+
+#ifdef RCFD_LIB_ISLANDS
+            Message0("\nWARNING: layer_map_data_to_new_vof: not yet implemented for rec islands");
+
+            return;
+#endif
 
 #if 1   // local vars
 
@@ -325,16 +347,14 @@
 
             loop_phases{
 
+                i_frame = rcfd->Rec->global_frame;
+
+                i_frame_prev = rcfd->Rec->prev_global_frame;
+
                 /* calc. _C.vof_changed */
-                {
-                    loop_cells{     // all cells, because of subsequent face loop
+                loop_cells{     // all cells, because of subsequent face loop
 
-                        i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
-
-                        i_frame_prev = rcfd->Rec->prev_global_frame[_C.island_id[i_cell]];
-
-                        _C.vof_changed[i_phase][i_cell] = _C.vof[i_frame][i_cell][i_phase] - _C.vof[i_frame_prev][i_cell][i_phase];
-                    }
+                    _C.vof_changed[i_phase][i_cell] = _C.vof[i_frame][i_cell][i_phase] - _C.vof[i_frame_prev][i_cell][i_phase];
                 }
 
                 loop_data{
@@ -346,10 +366,6 @@
                         data_after_stitching = 0.0;
 
                         loop_int_cells{
-
-                            i_frame_prev = rcfd->Rec->prev_global_frame[_C.island_id[i_cell]];
-
-                            i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
 
                             data_before_stitching += _C.data[i_phase][i_cell][i_data] *
 
@@ -366,7 +382,7 @@
 
                         if(local_debug_on){
 
-                            Message0("\nDEBUG sequence stitching data before/after initial vof patch: %e/%e\n", data_before_stitching, data_after_stitching);
+                            report_debug0(rcfd, RC_NOTSET, "sequence stitching data before/after initial vof patch: %e/%e\n", data_before_stitching, data_after_stitching);
                         }
                     }
 
@@ -403,8 +419,6 @@
 
                                 loop_int_cells{
 
-                                    i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
-
                                     if(_C.vof_changed[i_phase][i_cell] > 0.0){
 
                                         _C.data[_i_data] *= 1.0 + relax_adaption *((_C.vof[_i_vof] - _C.vof_changed[i_phase][i_cell]) / _C.vof[_i_vof] - 1.0);
@@ -416,8 +430,6 @@
                         /* calc. mixing_after_adaption */
                         {
                             data_after_stitching = 0.0;
-
-                            i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
 
                             loop_int_cells{
 
@@ -517,8 +529,6 @@
 
                                 loop_int_cells{
 
-                                    i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
-
                                     if(_C.vof_changed[i_phase][i_cell] > 0.0){
 
                                         if(data_after_stitching < data_before_stitching){
@@ -561,8 +571,6 @@
                             /* calc. mixing_after_stitching */
                             {
                                 data_after_stitching = 0.0;
-
-                                i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
 
                                 loop_int_cells{
 

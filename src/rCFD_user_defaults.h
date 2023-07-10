@@ -50,6 +50,8 @@
 
     void user_set_Norm_default(void *handle){}
 
+    void user_set_rec_vars_default(void *handle, const short i_layer){}
+
     void user_register_default_functions(rCFD_type* rcfd)
     {
         rcfd->rCFD_UDF->_user_init_cells = NULL;
@@ -75,6 +77,7 @@
         REGISTER_RCFD_UDF_DEFAULT( user_post );
         REGISTER_RCFD_UDF_DEFAULT( user_set_random_walk_velocity );
         REGISTER_RCFD_UDF_DEFAULT( user_set_Norm );
+        REGISTER_RCFD_UDF_DEFAULT( user_set_rec_vars );
     }
 
 

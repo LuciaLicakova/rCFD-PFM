@@ -146,6 +146,7 @@
         rCFD_memory.h
         rCFD_parallel.h
         rCFD_post.h
+        rCFD_report.h
         rCFD_run.h
         rCFD_shift.h
         rCFD_swap.h
@@ -397,6 +398,7 @@
         rCFD_memory.h
         rCFD_parallel.h
         rCFD_post.h
+        rCFD_report.h
         rCFD_run.h
         rCFD_shift.h
         rCFD_swap.h

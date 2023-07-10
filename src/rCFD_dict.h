@@ -30,13 +30,17 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         if(!(rcfd->dict_write_permission_mask & WRITE_SOLVER_DICT))
             return -1;
 
-        if(strcmp(property, "verbose") == 0){
+        if(strcmp(property, "report_priority") == 0){
 
-            rcfd->Solver_Dict->verbose = value;
+            rcfd->Solver_Dict->report_priority = value;
         }
         else if(strcmp(property, "profiling_on") == 0){
 
             rcfd->Solver_Dict->profiling_on = value;
+        }
+        else if(strcmp(property, "multifile_output_on") == 0){
+
+            rcfd->Solver_Dict->multifile_output_on = value;
         }
         else if(strcmp(property, "number_of_frames") == 0){
 
@@ -50,10 +54,12 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->number_of_phases = value;
         }
+#ifdef RCFD_LIB_ISLANDS
         else if(strcmp(property, "number_of_islands") == 0){
 
             rcfd->Solver_Dict->number_of_islands = value;
         }
+#endif
         else if(strcmp(property, "number_of_layers") == 0){
 
             rcfd->Solver_Dict->number_of_layers = value;
@@ -186,6 +192,14 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
         else if(strcmp(property, "number_of_concentration_data") == 0){
 
             rcfd->Phase_Dict[i_phase].number_of_concentration_data = value;
+        }
+        else if(strcmp(property, "single_phase_vof") == 0){
+
+            rcfd->Phase_Dict[i_phase].single_phase_vof = value;
+        }
+        else if(strcmp(property, "single_phase_vof_id") == 0){
+
+            rcfd->Phase_Dict[i_phase].single_phase_vof_id = value;
         }
         else if(strcmp(property, "hindered_drift_on") == 0){
 
@@ -548,6 +562,10 @@ int set_cell_dict_property_i(void *handle, int i_layer, const char *property, in
         else if(strcmp(property, "number_of_user_vars") == 0){
 
             rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_user_vars = value;
+        }
+        else if(strcmp(property, "number_of_rec_user_vars") == 0){
+
+            rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_rec_user_vars = value;
         }
         else{
 
@@ -915,6 +933,9 @@ int set_data_dict_property_r_3d(void *handle, int i_phase, int i_data, const cha
             return -1;
 
         if(strcmp(property, "drift_velocity") == 0){
+
+            if(rcfd->Data_Dict[i_phase][i_data].drift_velocity == NULL)
+                return -1;
 
             rcfd->Data_Dict[i_phase][i_data].drift_velocity[0] = value[0];
             rcfd->Data_Dict[i_phase][i_data].drift_velocity[1] = value[1];

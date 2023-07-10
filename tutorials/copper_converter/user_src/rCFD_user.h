@@ -298,9 +298,9 @@
 
 #if 1   // local vars
 
-        int     i_phase, i_cell, i_frame, i_data, i_face;
+        int     i_phase, i_cell, i_data, i_face;
 
-        int     c0, c1, i_frame_c0, i_frame_c1;
+        int     c0, c1;
 
         double  area_copper_slag, area_copper_gas;
 
@@ -311,6 +311,7 @@
         double  vof_copper_c0, vof_copper_c1,  vof_copper, vof_slag_c0, vof_slag_c1, vof_gas;
 
         int     i_layer = rcfd_get_current_layer(handle);
+        int     i_frame = rcfd_get_rec_global_frame(handle);
 
         int     phase_count     = rcfd_get_phase_count      (handle);
         int     cell_count      = rcfd_get_cell_count       (handle, i_layer);
@@ -321,21 +322,17 @@
         double  copper_density  = rcfd_get_phase_density    (handle, copper);
         double  gas_density     = rcfd_get_phase_density    (handle, gas);
 
-        short   *island_id      = rcfd_get_cell_island_id   (handle, i_layer); // [i_cell]
-
         int     *face_c0        = rcfd_get_face_c0          (handle, i_layer); // [i_face]
         int     *face_c1        = rcfd_get_face_c1          (handle, i_layer); // [i_face]
-        int     *global_frame   = rcfd_get_rec_global_frame (handle);
 
         double  *cell_volume    = rcfd_get_cell_volume      (handle, i_layer); // [i_cell]
 
-        double  **cell_user_data= rcfd_get_cell_user_data   (handle, i_layer);
+        double  **cell_user_data= rcfd_get_cell_user        (handle, i_layer);
         double  **slag_data     = rcfd_get_cell_data        (handle, i_layer, slag);
         double  **copper_data   = rcfd_get_cell_data        (handle, i_layer, copper);
         double  **gas_data      = rcfd_get_cell_data        (handle, i_layer, gas); // [i_cell][i_data]
 
-        double  **cell_vof_iframe_c0 = NULL;
-        double  **cell_vof_iframe_c1 = NULL;
+        double  **cell_vof_iframe=rcfd_get_cell_vof         (handle, i_layer, i_frame);
 #endif
 
         // initialize Balance.mass_source, cell user vars
@@ -371,27 +368,19 @@
             // copper -> slag
             for(i_face = 0; i_face < int_face_count; ++i_face){
 
-                // define neighboring c0,1, i_frame_c0/1, vol_copper/slag_c0/1
+                // define neighboring c0,1, vol_copper/slag_c0/1
                 {
                     c0 = face_c0[i_face];
 
                     c1 = face_c1[i_face];
 
-                    i_frame_c0 = global_frame[island_id[c0]];
+                    vof_copper_c0 = cell_vof_iframe[c0][copper];
 
-                    i_frame_c1 = global_frame[island_id[c1]];
+                    vof_copper_c1 = cell_vof_iframe[c1][copper];
 
-                    cell_vof_iframe_c0 = rcfd_get_cell_vof(handle, i_layer, i_frame_c0);
+                    vof_slag_c0 = cell_vof_iframe[c0][slag];
 
-                    cell_vof_iframe_c1 = rcfd_get_cell_vof(handle, i_layer, i_frame_c1);
-
-                    vof_copper_c0 = cell_vof_iframe_c0[c0][copper];
-
-                    vof_copper_c1 = cell_vof_iframe_c1[c1][copper];
-
-                    vof_slag_c0 = cell_vof_iframe_c0[c0][slag];
-
-                    vof_slag_c1 = cell_vof_iframe_c1[c1][slag];
+                    vof_slag_c1 = cell_vof_iframe[c1][slag];
                 }
 
                 // eventually, swap c0, c1
@@ -491,12 +480,6 @@
 
                 // define gas-solid interface area
                 {
-                    double** cell_vof_iframe;
-
-                    i_frame = global_frame[island_id[i_cell]];
-
-                    cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
-
                     vof_copper = cell_vof_iframe[i_cell][copper];
 
                     vof_gas = cell_vof_iframe[i_cell][gas];
@@ -637,7 +620,7 @@
 #if RP_NODE
 
 #if 1   /* local vars */
-        int i_layer, i_phase, i_cell, i_fluent_cell, i_thread, i_data, i_UDMI, i_frame, i_user;
+        int i_layer, i_phase, i_cell, i_fluent_cell, i_thread, i_data, i_UDMI, i_user;
 
         Domain  *d = Get_Domain(1);
 
@@ -649,12 +632,11 @@
         /* nodes write species conc to UDMI */
         {
 #if 1
+            int     i_frame             = rcfd_get_rec_global_frame (handle);
             int     phase_count         = rcfd_get_phase_count      (handle);
-            int     cell_user_data_count= rcfd_get_cell_user_data_count(handle, i_layer);
-            int     *global_frame       = rcfd_get_rec_global_frame (handle);
-            short   *island_id          = rcfd_get_cell_island_id   (handle, i_layer);
-            double  **cell_user_data    = rcfd_get_cell_user_data   (handle, i_layer);
-            double  **cell_vof_iframe   = NULL;
+            int     cell_user_data_count= rcfd_get_cell_user_count  (handle, i_layer);
+            double  **cell_user_data    = rcfd_get_cell_user        (handle, i_layer);
+            double  **cell_vof_iframe   = rcfd_get_cell_vof         (handle, i_layer, i_frame);
 #endif
 
             thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
@@ -662,10 +644,6 @@
                 i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
                 i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-                i_frame = global_frame[island_id[i_cell]];
-
-                cell_vof_iframe = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
                 i_UDMI = 0;     /* start index */
 

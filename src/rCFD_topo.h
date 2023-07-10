@@ -15,7 +15,7 @@
     {
 #if RP_NODE
 
-        Message0("\n\nWARNING topo_read: Not implemented yet !\n");
+        report_warning0(rcfd, RC_READ_DB, "topo_read: Not implemented yet!");
 #endif
     }
 

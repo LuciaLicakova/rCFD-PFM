@@ -18,6 +18,7 @@
 #include "rCFD_types.h"
 #include "rCFD_memory.h"
 #include "rCFD_macros.h"
+#include "rCFD_report.h"
 #include "rCFD_dict.h"
 #include "rCFD_parallel.h"
 #include "rCFD_defaults.h"
@@ -100,19 +101,22 @@ void rcfd_init(void *handle, int mode)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
+    default_Report(rcfd);
+    report_start_timer(rcfd, UT_GLOBAL);
+
     if(rcfd->rCFD_UDF->_user_init_cells == NULL){
 
-        Message0("\nERROR: Initialization requires user function 'user_init_cells'");
+        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_cells'", myid);
         return;
     }
     if(rcfd->rCFD_UDF->_user_init_faces == NULL){
 
-        Message0("\nERROR: Initialization requires user function 'user_init_faces'");
+        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_faces'", myid);
         return;
     }
     if(rcfd->rCFD_UDF->_user_init_cell_hosts == NULL){
 
-        Message0("\nERROR: Initialization requires user function 'user_init_cell_hosts'");
+        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_cell_hosts'", myid);
         return;
     }
 
@@ -122,6 +126,7 @@ void rcfd_init(void *handle, int mode)
         init_all_for_prep(rcfd);
         break;
     case run_mode:
+        report_start_timer(rcfd, UT_INIT);
         init_all_for_run(rcfd);
         post_init_all(rcfd);
         break;
@@ -137,11 +142,13 @@ void rcfd_read_db(void *handle)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    rcfd->Solver->stopwatch[code_read] = clock();
+    report_start_timer(rcfd, UT_READ_DB);
 
     topo_read(rcfd);
 
+    report_start_timer(rcfd, UT_READ_C2C);
     shift_read(rcfd);
+    post_read_shift(rcfd);
 
     layer_read(rcfd);
 
@@ -159,9 +166,11 @@ void rcfd_run(void *handle)
 
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    rcfd->Solver->stopwatch[code_run] = clock();
+    report_start_timer(rcfd, UT_RUN);
 
     loop_runs{
+
+        report_print0(rcfd, "\n...run %d", i_run);
 
         /* Update state, layer and frame */
         {
@@ -169,14 +178,18 @@ void rcfd_run(void *handle)
 
             run_update_layer(rcfd);
 
+            report_start_timer(rcfd, UT_RUN_UPDATE);
             run_update_frame(rcfd);
+            post_run_update_frame(rcfd);
 
             run_update_balance(rcfd);
         }
 
         /* User access before phase loop */
         {
+            report_start_timer(rcfd, UT_USER);
             rcfd->rCFD_UDF->_user_access_data_before_phase_loop(handle);
+            report_stop_timer(rcfd, UT_USER);
         }
 
         loop_phases{
@@ -189,7 +202,9 @@ void rcfd_run(void *handle)
             /* User access before shift */
             {
 
+                report_start_timer(rcfd, UT_USER);
                 rcfd->rCFD_UDF->_user_access_data_before_shift(handle, i_phase);
+                report_stop_timer(rcfd, UT_USER);
             }
 
             /* Cell shifts */
@@ -197,7 +212,7 @@ void rcfd_run(void *handle)
 
                 if(rcfd->Solver_Dict->data_convection_on){
 
-                    rcfd->Solver->stopwatch[code_run_shift] = clock();
+                    report_start_timer(rcfd, UT_RUN_SHIFT);
 
                     shift_data(rcfd, i_phase);
 
@@ -209,7 +224,7 @@ void rcfd_run(void *handle)
 
             /* Face swaps */
             {
-                rcfd->Solver->stopwatch[code_run_swap] = clock();
+                report_start_timer(rcfd, UT_RUN_SWAP);
 
                 if(rcfd->Solver_Dict->face_swap_diffusion_on){
 
@@ -231,12 +246,14 @@ void rcfd_run(void *handle)
 
             /* User access after swap */
             {
+                report_start_timer(rcfd, UT_USER);
                 rcfd->rCFD_UDF->_user_access_data_after_swap(handle, i_phase);
+                report_stop_timer(rcfd, UT_USER);
             }
 
             /* Balance correction */
             {
-                rcfd->Solver->stopwatch[code_run_balance] = clock();
+                report_start_timer(rcfd, UT_RUN_BALANCE);
 
                 balance_update(rcfd, i_phase);
 
@@ -251,7 +268,9 @@ void rcfd_run(void *handle)
 
         /* User access after phase loop */
         {
+            report_start_timer(rcfd, UT_USER);
             rcfd->rCFD_UDF->_user_post(handle);
+            report_stop_timer(rcfd, UT_USER);
         }
 
         rcfd->Solver->global_run_counter++;
@@ -274,6 +293,10 @@ void rcfd_close(void *handle)
 
     free_all(rcfd);
 
+    parallel_free_all(rcfd);
+
+    post_free(rcfd);
+
 #if defined(RCFD_LIB_MPI)
     if(rcfd->Parallel->finalize){
 
@@ -291,10 +314,6 @@ void rcfd_close(void *handle)
         }
     }
 #endif
-
-    parallel_free_all(rcfd);
-
-    post_free(rcfd);
 
     free_rcfd(rcfd);
 }
@@ -400,12 +419,41 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
 
         rcfd->rCFD_UDF->_user_set_Norm          = (void(*)(void*))callback;
     }
+    else if(strcmp(udf, "user_set_rec_vars") == 0){
+
+        rcfd->rCFD_UDF->_user_set_rec_vars = (void(*)(void*, const short))callback;
+    }
     else{
 
         return -1;
     }
 
     return 0;
+}
+
+/**
+ * @brief Write a message to the node0 report output stream, depending on the message priority
+ * @param handle    pointer to previously created rCFD instance
+ * @param category  code section category, indicating message origin
+ * @param priority  message priority determining visibility in output
+ * @param format    string that contains the text to be written; it may contain
+ *                  format specifiers that are replaced by the values specified
+ *                  in subsequent additional arguments and formatted as requested
+ */
+void rcfd_report0(void* handle, int category, int priority, const char *format, ...)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+        if(category < 0 || category >= RC_MAX) category = RC_UNKNOWN;
+        if(priority < 0 || priority >= RP_MAX) priority = RP_UNKNOWN;
+        rcfd->Report->number_of_reports[category][priority]++;
+        if (rcfd->Report->priority > priority) return;
+        va_list args;
+        va_start(args, format);
+        report_write_line0(rcfd, priority, vform(format, args));
+        va_end(args);
+    }
 }
 
 
@@ -771,7 +819,7 @@ int rcfd_get_int_cell_count(void *handle, int i_layer)
  * @param i_layer   specifies the cell layer
  * @return number of user variables or -1 if handle or i_layer is invalid
  */
-int rcfd_get_cell_user_data_count(void *handle, int i_layer)
+int rcfd_get_cell_user_count(void *handle, int i_layer)
 {
     if(handle){
 
@@ -781,6 +829,28 @@ int rcfd_get_cell_user_data_count(void *handle, int i_layer)
             return -1;
 
         return _Cell_Dict.number_of_user_vars;
+    }
+
+    return -1;
+}
+
+/**
+ * @brief get number of recurrent user variables in specified layer
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return number of rec. user variables or -1 if handle or i_layer is invalid
+ */
+int rcfd_get_cell_rec_user_count(void *handle, int i_layer)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return -1;
+
+        return _Cell_Dict.number_of_rec_user_vars;
     }
 
     return -1;
@@ -1194,7 +1264,7 @@ double** rcfd_get_cell_data(void *handle, int i_layer, int i_phase)
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
- * @param i_frame   specifies the desired frame
+ * @param i_frame   specifies the rec frame
  * @return pointer to cell vof or NULL if handle, i_layer or i_frame is invalid
  */
 double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
@@ -1206,6 +1276,7 @@ double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
 
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
+
         if(i_frame < 0 || i_frame >= rcfd->Solver_Dict->number_of_frames)
             return NULL;
 
@@ -1223,7 +1294,7 @@ double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
  * @param i_layer   specifies the cell layer
  * @return pointer to cell user data or NULL if handle or i_layer is invalid
  */
-double** rcfd_get_cell_user_data(void *handle, int i_layer)
+double** rcfd_get_cell_user(void *handle, int i_layer)
 {
 #if RP_NODE
     if(handle){
@@ -1234,6 +1305,37 @@ double** rcfd_get_cell_user_data(void *handle, int i_layer)
             return NULL;
 
         return _C.user; //[i_cell][i_user] (number_of_user_vars)
+    }
+#endif // RP_NODE
+
+    return NULL;
+}
+
+/**
+ * @brief get (process-local) cell recurrent user data of a given frame
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_frame   specifies the frame
+ * @return pointer to cell rec. user data or NULL if handle or i_layer or i_frame is invalid
+ */
+double** rcfd_get_cell_rec_user(void *handle, int i_layer, int i_frame)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return NULL;
+
+        if(i_frame < 0 || i_frame >= rcfd->Solver_Dict->number_of_frames)
+            return NULL;
+            
+        if((rcfd->Solver_Dict->mode == preparation_mode) && (i_frame != 0))
+            return NULL;
+
+        return _C.rec_user[i_frame]; //[i_cell][i_rec_user] (number_of_rec_user_vars)
     }
 #endif // RP_NODE
 
@@ -1371,22 +1473,42 @@ double** rcfd_get_face_area(void *handle, int i_layer)
 
 // direct access to Rec_type arrays
 /**
- * @brief get (process-local) global frame array
+ * @brief get (process-local) global frame
  *
  * @param handle    pointer to previously created rCFD instance
- * @return pointer to global frames or NULL if handle is invalid
+ * @return global frame or -1 if handle is invalid
  */
-int* rcfd_get_rec_global_frame(void *handle)
+int rcfd_get_rec_global_frame(void *handle)
 {
     if(handle){
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        return rcfd->Rec->global_frame; //[island]
+        return rcfd->Rec->global_frame;
+    }
+
+    return -1;
+}
+
+#ifdef RCFD_LIB_ISLANDS
+/**
+ * @brief get (process-local) global frame array of islands
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return pointer to global frames or NULL if handle is invalid
+ */
+int* rcfd_get_rec_global_frame_of_island(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Rec->global_frame_of_island; //[island]
     }
 
     return NULL;
 }
+#endif
 
 /**
  * @brief get jump state

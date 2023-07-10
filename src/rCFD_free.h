@@ -13,6 +13,10 @@
 
     void free_rcfd(rCFD_type *rcfd)
     {
+        free(rcfd->Report);
+
+        free(rcfd->Parallel);
+
         free(rcfd->Solver_Dict);
 
         free(rcfd->File_Dict);
@@ -54,9 +58,11 @@
 
     void free_all(rCFD_type *rcfd)
     {
-        free(rcfd->Rec->global_frame);
+#ifdef RCFD_LIB_ISLANDS
+        free(rcfd->Rec->global_frame_of_island);
 
-        free(rcfd->Rec->prev_global_frame);
+        free(rcfd->Rec->prev_global_frame_of_island);
+#endif
 
         free_i_4d(rcfd->Rec->jumps);
 
@@ -158,6 +164,8 @@
                 free(_C.tmp);
 
                 free_r_2d(_C.user);
+
+                free_r_3d(_C.rec_user);
 
                 free(_C.marked);
 

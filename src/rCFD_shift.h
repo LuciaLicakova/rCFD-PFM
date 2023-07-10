@@ -29,8 +29,6 @@
 
 #endif
 
-        rcfd->Solver->stopwatch[code_read_shift] = clock();
-
         /* A. Allocate C2C's and local indices */
         {
 #if RP_NODE
@@ -425,7 +423,7 @@
 
                                     if((debug_this_code)&&(i_frame == 0)){
 
-                                        Message("\nD.2 myid %d: i_layer %d, number_of_shifts %d/%d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer);
+                                        report_debug(rcfd, RC_READ_DB, "[%d] D.2: i_layer %d, number_of_shifts %d/%d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer);
                                     }
                                 }
 
@@ -451,8 +449,6 @@
         }
 
         rcfd->Solver->total_number_of_C2Cs_read = PRF_GISUM1(total_number_of_C2Cs_read);
-
-        post_read_shift(rcfd);
 #endif
     }
 
@@ -507,9 +503,14 @@
 
         i_layer = rcfd->Solver->current_layer;
 
+        i_frame = rcfd->Rec->global_frame;
+
         loop_islands{
 
-            i_frame = rcfd->Rec->global_frame[i_island];
+#ifdef RCFD_LIB_ISLANDS
+
+            i_frame = rcfd->Rec->global_frame_of_island[i_island];
+#endif
 
             shift_local_data(rcfd, i_state, i_layer, i_phase, i_island, i_frame);
 
@@ -531,6 +532,8 @@
 #endif
 
         i_layer = rcfd->Solver->current_layer;
+
+        i_frame = rcfd->Rec->global_frame;
 
         number_of_unhit_cells = 1;
 
@@ -586,7 +589,10 @@
                     _C.weight_after_swap[i_cell] = 0.0;
                 }
 
-                i_frame = rcfd->Rec->global_frame[_C.island_id[i_cell]];
+#ifdef RCFD_LIB_ISLANDS
+
+                i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+#endif
 
                 if((_C.weight_after_shift[i_cell] == 0.0) && (_C.vof[_i_vof] > 0.0)){
 

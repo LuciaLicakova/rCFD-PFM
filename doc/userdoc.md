@@ -198,6 +198,21 @@ The content of these files is structured as follows:
     - for each cell:
         - the momentum diffusivity (i.e. the kinematic viscosity (m<sup>2</sup>/s))
 
+##### Recurrence User Data Files
+
+These files store user defined recurrence data for a specific state.
+Each partition loads a partition-specific file.
+The naming scheme for these files is as follows:
+
+*rec_user_{state}_{partition}*
+
+The content of these files is structured as follows:
+
+- for each frame
+    - cell count
+    - for each cell:
+        - the list of recurrence user data
+
 ### Output Files
 
 #### Balance File

@@ -393,7 +393,7 @@
 
             _Cell_Dict.number_of_user_vars = 0;
 
-            _Cell_Dict.number_of_rec_user_vars = 0;         
+            _Cell_Dict.number_of_rec_user_vars = 0;
         }
 
         // Note: must be set by user via user_set_Cell_Dict(rcfd, i_layer)
@@ -715,9 +715,9 @@
             else{   // run mode
 
                 FILE    *f_in = NULL;
-                
+
                 char    file_name[80];
-                
+
                 // first initialization
                 loop_frames{
 
@@ -729,21 +729,21 @@
                         }
                     }
                 }
-                
+
                 // open file
                 {
                     sprintf(file_name,"%s_%d_%d", rcfd->File_Dict->rec_user_filename, rcfd->Solver->current_state, myid);
 
                     f_in = fopen(file_name, "r");
-                    
+
                     if(f_in == NULL){
-                        
+
                         Message("\nERROR: default_Cell_L0 (%d): _C.rec_user: f_in == NULL, file_name %s", myid, file_name);
-                        
+
                         return;
                     }
                 }
-                
+
                 // read rec_user field
                 {
 
@@ -769,8 +769,8 @@
                         }
                     }
                 }
-                
-            }   
+
+            }
         }
 
 #endif

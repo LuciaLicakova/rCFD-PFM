@@ -556,7 +556,7 @@ int rcfd_set_dict_property_r(void *handle, const char *dict, int i_layer, int i_
         }
         else if(strcmp(dict, "Tracer_Dict") == 0){
 
-            return set_tracer_dict_property_r(handle, property, value);
+            return set_tracer_dict_property_r(handle, i_phase, property, value);
         }
 #if 0
         else if(strcmp(dict, "Norm_Dict") == 0){
@@ -1331,7 +1331,7 @@ double** rcfd_get_cell_rec_user(void *handle, int i_layer, int i_frame)
 
         if(i_frame < 0 || i_frame >= rcfd->Solver_Dict->number_of_frames)
             return NULL;
-            
+
         if((rcfd->Solver_Dict->mode == preparation_mode) && (i_frame != 0))
             return NULL;
 

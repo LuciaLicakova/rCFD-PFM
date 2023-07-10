@@ -112,6 +112,7 @@ where `myrcfd` is a handle to the main rCFD object.
 | `"user_access_data_before_shift"`      | `void udf(void*,const short)`  | in `rcfd_run()` at each rCFD time step for each phase before shift operation |
 | `"user_access_data_after_swap"`        | `void udf(void*,const short)`  | in `rcfd_run()` at each rCFD time step for each phase after face swap operation |
 | `"user_set_Norm"`                      | `void udf(void*)`              | only used in (ANSYS Fluent) preparation mode |
+| `"user_set_rec_vars"`                  | `void udf(void*,const short)`  | only used in (ANSYS Fluent) preparation mode |
 
 
 #### Simulation Setup Customization {#customize_setup}
@@ -238,6 +239,7 @@ function to modify the desired entry. Possible options are:
 | `"Norm_filename"`                  | string | `"./data/tmp/norm"`                 | base name; state and partition IDs are appended; only used in (ANSYS Fluent) preparation mode |
 | `"vof_filename"`                   | string | `"./data/vof/vof"`                  | base name; state, phase and partition IDs are appended |
 | `"local_diff_filename"`            | string | `"./data/local_diff/local_diff"`    | base name; state, phase and partition IDs are appended |
+| `"rec_user_filename"`              | string | `"./data/user/rec_user"`            | base name; state and partition IDs are appended        |
 | `"Jump_filename"`                  | string | `"./data/rec/jump"`                 | base name; states and island IDs are appended          |
 | `"Matrix_filename"`                | string | `"./data/rec/matrix"`               | base name; states and island IDs are appended; only used in (ANSYS Fluent) preparation mode |
 | `"Balance_filename"`               | string | `"./post/balance_monitor.out"`      | only used in run mode if `write_balance_to_file` is set in `Balance_Dict` |
@@ -258,8 +260,10 @@ to modify the desired entry. Possible options are:
 
 | Dictionary Entry                       | Type     | Default Value   | Note                                                                   |
 |----------------------------------------|----------|:---------------:|------------------------------------------------------------------------|
-| `"verbose"`                            | integer  | `1`             | verbosity level of screen output: `0` (none), `1` (low), `2` (high)    |
+| **Reporting & Timing**                 ||||
+| `"report_priority"`                    | integer  | `3`             | report priority of log output: `0` (not set), `1` (debug), `2` (info), `3` (warning), `4` (error), `5` (fatal), `6` (unknown) |
 | `"profiling_on"`                       | integer  | `1`             | switch on/off timing: `0` (off), `1` (on)                              |
+| `"multifile_output_on"`                | integer  | `0`             | switch on/off per-node report files: `0` (off), `1` (on)               |
 | **Main Characteristics**               ||||
 | `"number_of_frames"`                   | integer  | `1`             | must be > 0                                                            |
 | `"number_of_states"`                   | integer  | `1`             | must be > 0                                                            |

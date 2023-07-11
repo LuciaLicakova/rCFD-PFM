@@ -317,9 +317,36 @@ to modify the desired entry. Possible options are:
 
 ### Phase_Dict {#phase_dict}
 
-| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
-|----------------------------------|----------|-----------------------------------|----------------------------------------------|
-| | | | |
+Each phase in an rCFD simulation can be characterized by the options defined in the
+[Phase_Dict](@ref Phase_Dict_type).
+To modify Phase_Dict options register the user defined function `"user_set_Phase_Dict"`
+(cf. [Registering User Defined Functions](#register_user_defined_functions)) via
+the `rcfd_register_user_function()` function.
+Within that user defined function call one of the `rcfd_set_dict_property_*`
+functions, i.e.:
+- `rcfd_set_dict_property_i()`
+- `rcfd_set_dict_property_r()`
+
+to modify the desired entry.
+Note that each phase has its own properties and thus the `i_phase` parameter must be specified properly.
+Possible options are:
+
+| Dictionary Entry                  | Type      | Default Value     | Note                                                                          |
+|-----------------------------------|-----------|:-----------------:|-------------------------------------------------------------------------------|
+| `"number_of_data"`                | integer   | `1`               | the number of data transported in this phase; each data is describe by a corresponding [Data_Dict](#data_dict) |
+| `"time_step"`                     | real      | global time step  | phase-specific time step; only used in (ANSYS Fluent) preparation mode        |
+| `"density"`                       | real      | `1.0`             | phase density                                                                 |
+| `"heat_capacity"`                 | real      | `1.0`             | heat capacity of phase                                                        |
+| `"reference_temperature"`         | real      | `300.0`           | zero offset of temperature data                                               |
+| `"vof_max"`                       | real      | `1.0`             | maximum volume fraction of phase; e.g. use to calculate hindering factor      |
+| `"single_phase_vof"`              | integer   | `0`               | switch to perform rCFD preparation for a single phase of a VOF simulation: `0` (off), `1` (on); only used in (ANSYS Fluent) preparation mode |
+| `"single_phase_vof_id"`           | integer   | `0`               | ID of VOF in a VOF simulation to use in (ANSYS Fluent) preparation mode       |
+| `"hindered_drift_on"`             | integer   | `0`               | switch on/off drift hindrance (based on volume fraction): `0` (off), `1` (on) |
+| `"local_drift_on"`                | integer   | `0`               | switch on/off drift adaption based on local concentration (concentration data only): `0` (off), `1` (on)  |
+| `"drift_control_conc_sum_on"`     | integer   | `1`               | switch on/off conservation of concentration upon drift (concentration data only): `0` (off), `1` (on)     |
+| `"d32_diam"`                      | real      | `1.0`             | Sauter mean diameter of bulk used in local drift adaption                     |
+| `"number_of_user_vars"`           | integer   | `0`               | number of user defined cell-variables for this phase                          |
+
 
 ### Tracer_Dict
 

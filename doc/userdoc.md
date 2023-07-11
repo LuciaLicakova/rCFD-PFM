@@ -273,46 +273,46 @@ functions, i.e.:
 
 to modify the desired entry. Possible options are:
 
-| Dictionary Entry                       | Type     | Default Value   | Note                                                                   |
-|----------------------------------------|----------|:---------------:|------------------------------------------------------------------------|
+| Dictionary Entry                       | Type     | Default Value | Note                                                                   |
+|----------------------------------------|----------|:-------------:|------------------------------------------------------------------------|
 | **Reporting & Timing**                 ||||
-| `"report_priority"`                    | integer  | `3`             | report priority of log output: `0` (not set), `1` (debug), `2` (info), `3` (warning), `4` (error), `5` (fatal), `6` (unknown) |
-| `"profiling_on"`                       | integer  | `1`             | switch on/off timing: `0` (off), `1` (on)                              |
-| `"multifile_output_on"`                | integer  | `0`             | switch on/off per-node report files: `0` (off), `1` (on)               |
+| `"report_priority"`                    | integer  | `3`           | report priority of log output: `0` (not set), `1` (debug), `2` (info), `3` (warning), `4` (error), `5` (fatal), `6` (unknown); only messages with equal or higher priority get logged |
+| `"profiling_on"`                       | integer  | `1`           | switch on/off timing: `0` (off), `1` (on)                              |
+| `"multifile_output_on"`                | integer  | `0`           | switch on/off per-partition report files: `0` (off), `1` (on)          |
 | **Main Characteristics**               ||||
-| `"number_of_frames"`                   | integer  | `1`             | must be > 0                                                            |
-| `"number_of_states"`                   | integer  | `1`             | must be > 0                                                            |
-| `"number_of_phases"`                   | integer  | `1`             | must be > 0                                                            |
-| `"number_of_islands"`                  | integer  | `1`             | must be > 0                                                            |
-| `"number_of_layers"`                   | integer  | `1`             | must be > 0                                                            |
-| `"number_of_runs"`                     | integer  | `1`             | number of time steps to execute in one call to `rcfd_run()`            |
+| `"number_of_frames"`                   | integer  | `1`           | must be > 0                                                            |
+| `"number_of_states"`                   | integer  | `1`           | must be > 0                                                            |
+| `"number_of_phases"`                   | integer  | `1`           | must be > 0                                                            |
+| `"number_of_islands"`                  | integer  | `1`           | must be > 0                                                            |
+| `"number_of_layers"`                   | integer  | `1`           | must be > 0                                                            |
+| `"number_of_runs"`                     | integer  | `1`           | number of time steps to execute in one call to `rcfd_run()`            |
 | **Sub-Model Flags**                    ||||
-| `"recurrence_process_on"`              | integer  | `1`             | switch on/off frame sequences: `0` (off, stay at frame 0), `1` (on)    |
-| `"data_convection_on"`                 | integer  | `1`             | switch on/off cell shift operation: `0` (off), `1` (on)                |
-| `"face_swap_diffusion_on"`             | integer  | `1`             | switch on/off face swap operation: `0` (off), `1` (on)                 |
-| `"local_diff_on"`                      | integer  | `0`             | switch between global/local diffusion: `0` (global), `1` (local)       |
-| `"parallel_diffusion_on"`              | integer  | `1`             | switch on/off diffusion across process boundaries: `0` (off), `1` (on) |
-| `"data_binarization_on"`               | integer  | `0`             | switch on/off binarization of binary data after diffusion operation: `0` (off), `1` (on) |
-| `"data_drifting_on"`                   | integer  | `0`             | switch on/off drifting of generic and concentration data after diffusion operation: `0` (off), `1` (on) |
-| `"balance_correction_on"`              | integer  | `1`             | currently unused                                                       |
+| `"recurrence_process_on"`              | integer  | `1`           | switch on/off frame sequences: `0` (off, stay at frame 0), `1` (on)    |
+| `"data_convection_on"`                 | integer  | `1`           | switch on/off cell shift operation: `0` (off), `1` (on)                |
+| `"face_swap_diffusion_on"`             | integer  | `1`           | switch on/off face swap operation: `0` (off), `1` (on)                 |
+| `"local_diff_on"`                      | integer  | `0`           | switch between global/local diffusion: `0` (global), `1` (local)       |
+| `"parallel_diffusion_on"`              | integer  | `1`           | switch on/off diffusion across process boundaries: `0` (off), `1` (on) |
+| `"data_binarization_on"`               | integer  | `0`           | switch on/off binarization of binary data after diffusion operation: `0` (off), `1` (on) |
+| `"data_drifting_on"`                   | integer  | `0`           | switch on/off drifting of generic and concentration data after diffusion operation: `0` (off), `1` (on) |
+| `"balance_correction_on"`              | integer  | `1`           | currently unused                                                       |
 | **Sub-Model Parameters**               ||||
-| `"max_number_of_cells_per_time_step"`  | integer  | `10`            | only used in (ANSYS Fluent) preparation mode                           |
-| `"time_steps_per_monitoring_interval"` | integer  | `10`            | only used in (ANSYS Fluent) preparation mode                           |
-| `"start_time_for_monitoring"`          | real     | `0.0`           | only used in (ANSYS Fluent) preparation mode                           |
-| `"vof_cutoff_limit"`                   | real     | `1e-4`          | volume fractions below the cutoff limit are ignored                    |
-| `"min_number_of_cells_per_layer"`      | integer  | `100`           | used for consistency check of coarser cell layers                      |
-| `"max_number_of_faces_per_cell"`       | integer  | `100`           | used for consistency check of coarser cell layers                      |
-| `"max_number_of_children"`             | integer  | `100`           | used for consistency check of coarser cell layers                      |
-| `"number_redist_loops_per_layer"`      | integer  | `5`             | maximum number of iterations for optimizing inter-layer cell mapping   |
-| `"C2C_loading_reduction"`              | integer  | `1`             | only load every nth frame of cell-to-cell shift patterns, must be > 0  |
-| `"global_time_step"`                   | real     | `1.0`           | rCFD time step size in seconds                                         |
-| `"max_fill_loops"`                     | integer  | `10`            | maximum number of loops to fill holes in imperfect cell-to-cell shift patterns via diffusion |
-| `"face_swap_max_per_loop"`             | real     | `0.125`         | maximum fraction of data to exchange during face swap operation        |
-| `"face_swap_min"`                      | real     | `0.015625`      | currently unused                                                       |
-| `"face_swap_max_loops"`                | integer  | `4`             | maximum number of loops for face swap operations                       |
-| `"number_of_drift_loops"`              | integer  | `1`             | number of loops for applying data drifting                             |
-| `"balance_correction_update"`          | integer  | `1`             | every how many time steps balance corrections are applied              |
-| `"control_conc_sum_on"`                | integer  | `1`             | adjust concentration data such that their sum is one: `0` (off), `1` (on) |
+| `"max_number_of_cells_per_time_step"`  | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
+| `"time_steps_per_monitoring_interval"` | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
+| `"start_time_for_monitoring"`          | real     | `0.0`         | only used in (ANSYS Fluent) preparation mode                           |
+| `"vof_cutoff_limit"`                   | real     | `1e-4`        | volume fractions below the cutoff limit are ignored                    |
+| `"min_number_of_cells_per_layer"`      | integer  | `100`         | used for consistency check of coarser cell layers                      |
+| `"max_number_of_faces_per_cell"`       | integer  | `100`         | used for consistency check of coarser cell layers                      |
+| `"max_number_of_children"`             | integer  | `100`         | used for consistency check of coarser cell layers                      |
+| `"number_redist_loops_per_layer"`      | integer  | `5`           | maximum number of iterations for optimizing inter-layer cell mapping   |
+| `"C2C_loading_reduction"`              | integer  | `1`           | only load every nth frame of cell-to-cell shift patterns, must be > 0  |
+| `"global_time_step"`                   | real     | `1.0`         | rCFD time step size in seconds                                         |
+| `"max_fill_loops"`                     | integer  | `10`          | maximum number of loops to fill holes in imperfect cell-to-cell shift patterns via diffusion |
+| `"face_swap_max_per_loop"`             | real     | `0.125`       | maximum fraction of data to exchange during face swap operation        |
+| `"face_swap_min"`                      | real     | `0.015625`    | currently unused                                                       |
+| `"face_swap_max_loops"`                | integer  | `4`           | maximum number of loops for face swap operations                       |
+| `"number_of_drift_loops"`              | integer  | `1`           | number of loops for applying data drifting                             |
+| `"balance_correction_update"`          | integer  | `1`           | every how many time steps balance corrections are applied              |
+| `"control_conc_sum_on"`                | integer  | `1`           | adjust concentration data such that their sum is one: `0` (off), `1` (on) |
 
 
 ### Phase_Dict {#phase_dict}

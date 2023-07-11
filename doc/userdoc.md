@@ -384,15 +384,29 @@ Possible options are:
 
 ### Cell_Dict
 
-| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
-|----------------------------------|----------|-----------------------------------|----------------------------------------------|
-| | | | |
+To modify [Cell_Dict](@ref Cell_Dict_type) options register the user defined
+function `"user_set_Cell_Dict"` (cf. [Registering User Defined Functions](#register_user_defined_functions))
+via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
+function to modify the desired entry. Possible options are:
+
+| Dictionary Entry          | Type      | Default Value | Note                                                      |
+|---------------------------|-----------|:-------------:|-----------------------------------------------------------|
+| `"number_of_int_cells"`   | integer   | `0`           | number of cells hosted on partition                       |
+| `"number_of_ext_cells"`   | integer   | `0`           | number of boundary cells hosted by neighboring partitions |
+| `"number_of_user_vars"`   | integer   | `0`           | number of user defined cell-variables                     |
+
 
 ### Face_Dict
 
-| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
-|----------------------------------|----------|-----------------------------------|----------------------------------------------|
-| | | | |
+To modify [Face_Dict](@ref Face_Dict_type) options register the user defined
+function `"user_set_Face_Dict"` (cf. [Registering User Defined Functions](#register_user_defined_functions))
+via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
+function to modify the desired entry. Possible options are:
+
+| Dictionary Entry          | Type      | Default Value | Note                                                  |
+|---------------------------|-----------|:-------------:|-------------------------------------------------------|
+| `"number_of_int_faces"`   | integer   | `0`           | number of faces between internal cells                |
+| `"number_of_ext_faces"`   | integer   | `0`           | number of faces between internal and external cells   |
 
 
 ## Example of Program Structure

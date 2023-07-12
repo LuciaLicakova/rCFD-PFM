@@ -383,11 +383,20 @@ to modify the desired entry. Possible options are:
 | `"conservative_cross_partition_shifts_on"` | integer  | `0`                       | switch on/off mass conservation across partitions: `0` off, `1` on |
 
 
-### Norm_Dict
+### Norm_Dict {#norm_dict}
 
-| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
-|----------------------------------|----------|-----------------------------------|----------------------------------------------|
-| | | | |
+The recurrence norm determining the similarity of two frames is calculated in the (ANSYS Fluent) preparation mode.
+Certain aspects of this calculation can be defined in the [Norm_Dict](@ref Norm_Dict_type).
+To modify Norm_Dict options register the user defined function `"user_set_Norm_Dict"`
+(cf. [Registering User Defined Functions](#register_user_defined_functions)) via the
+`rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
+function to modify the desired entry. Possible options are:
+
+| Dictionary Entry               | Type     | Default Value | Note                                                                      |
+|--------------------------------|----------|:-------------:|---------------------------------------------------------------------------|
+| `"coarse_graining"`            | integer  | `1`           | consider every n-th cell only for the calculation of the recurrence norm  |
+| `"larger_than_mean_norm_only"` | integer  | `0`           | for the similartiy of two frames only consider cell values, the difference of which between two frames is larger than the mean cell value |
+
 
 ### Rec_Dict
 

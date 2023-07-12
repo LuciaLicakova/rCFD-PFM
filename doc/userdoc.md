@@ -454,11 +454,28 @@ Possible options are:
 | `"d3_diam"`               | real      | `1.0`             | cubed diameter                                                        |
 
 
-### Balance_Dict
+### Balance_Dict {#balance_dict}
 
-| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
-|----------------------------------|----------|-----------------------------------|----------------------------------------------|
-| | | | |
+To modify [Balance_Dict](@ref Balance_Dict_type) options register the user defined
+function `"user_set_Balance_Dict"` (cf. [Registering User Defined Functions](#register_user_defined_functions))
+via the `rcfd_register_user_function()` function.
+Within that user defined function call one of the `rcfd_set_dict_property_*`
+functions, i.e.:
+- `rcfd_set_dict_property_i()`
+- `rcfd_set_dict_property_r()`
+- `rcfd_set_dict_property_s()`
+
+to modify the desired entry. Possible options are:
+
+| Dictionary Entry                      | Type      | Default Value         | Note                                                  |
+|---------------------------------------|-----------|:---------------------:|-------------------------------------------------------|
+| `"type"`                              | integer   | `1`                   | `0` (off), `1` (global), `2` (per node)               |
+| `"type"`                              | string    | `"global_balancing"`  | alternative way to set the type; possible values: `"no_balancing"`, `"global_balancing"`, `"per_node_balancing"` |
+| `"max_correction_loops"`              | integer   | `10`                  | maximum number of iterations for balance correction   |
+| `"accuracy_level"`                    | real      | `0.01`                | accepted deviation from target value                  |
+| `"write_balance_to_file"`             | integer   | `1`                   | switch on/off writing balance file: `0` off, `1` on   |
+| `"write_balance_to_file_interval"`    | integer   | `1`                   | every how many time steps to write to balance file    |
+
 
 <!--
 [comment]: # (###Topo_Dict)

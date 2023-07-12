@@ -8,6 +8,7 @@
     www.particulate-flow.at
 */
 
+#include <stdlib.h>
 #include <string.h>
 #include "rCFD_macros.h"
 #include "rCFD_types.h"
@@ -215,6 +216,13 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
         }
         else if(strcmp(property, "number_of_user_vars") == 0){
 
+            if (rcfd->Phase_Dict[i_phase].number_of_user_vars == value)
+                return 0;
+
+            if (value < 0)
+                return - 1;
+
+            rcfd->Phase_Dict[i_phase].user = (double*)realloc(rcfd->Phase_Dict[i_phase].user, value * sizeof(double));
             rcfd->Phase_Dict[i_phase].number_of_user_vars = value;
         }
         else{
@@ -276,16 +284,6 @@ int set_tracer_dict_property_i(void *handle, int i_phase, const char *property, 
                 return -1;
 
             rcfd->Tracer_Dict->random_walk[i_phase] = value;
-        }
-        else if(strcmp(property, "random_walk_velocity_ratio") == 0){
-
-            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
-                return -1;
-
-            if(!rcfd->Tracer_Dict->random_walk_velocity_ratio)
-                return -1;
-
-            rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] = value;
         }
         else if(strcmp(property, "C2C_format") == 0){
 
@@ -451,6 +449,13 @@ int set_data_dict_property_i(void *handle, int i_phase, int i_data, const char *
         }
         else if(strcmp(property, "number_of_user_vars") == 0){
 
+            if (rcfd->Data_Dict[i_phase][i_data].number_of_user_vars == value)
+                return 0;
+
+            if (value < 0)
+                return - 1;
+
+            rcfd->Data_Dict[i_phase][i_data].user = (double*)realloc(rcfd->Data_Dict[i_phase][i_data].user, value * sizeof(double));
             rcfd->Data_Dict[i_phase][i_data].number_of_user_vars = value;
         }
         else{
@@ -684,7 +689,7 @@ int set_solver_dict_property_r(void *handle, const char *property, double value)
  * @retval -1 Error
  * @retval 0 OK
  */
-int set_phase_dict_property_r(void *handle, int i_phase, int i_data, const char *property, double value)
+int set_phase_dict_property_r(void *handle, int i_phase, const char *property, double value)
 {
 #if RP_NODE
     if(handle){
@@ -725,14 +730,6 @@ int set_phase_dict_property_r(void *handle, int i_phase, int i_data, const char 
 
             rcfd->Phase_Dict[i_phase].d32_diam = value;
         }
-        /** TODO relation to Data_Dict->user ???
-        else if(strcmp(property, "user") == 0){
-
-            if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
-                return -1;
-
-            rcfd->Phase_Dict[i_phase].user[i_data] = value;
-        }*/
         else{
             return -1;
         }
@@ -753,7 +750,7 @@ int set_phase_dict_property_r(void *handle, int i_phase, int i_data, const char 
  * @retval -1 Error
  * @retval 0 OK
  */
-int set_tracer_dict_property_r(void *handle, const char *property, double value)
+int set_tracer_dict_property_r(void *handle, int i_phase, const char *property, double value)
 {
 #if RP_NODE
     if(handle){
@@ -786,6 +783,16 @@ int set_tracer_dict_property_r(void *handle, const char *property, double value)
         else if(strcmp(property, "ROI_z_max") == 0){
 
             rcfd->Tracer_Dict->ROI_z_max = value;
+        }
+        else if(strcmp(property, "random_walk_velocity_ratio") == 0){
+
+            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+                return -1;
+
+            if(!rcfd->Tracer_Dict->random_walk_velocity_ratio)
+                return -1;
+
+            rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] = value;
         }
         else{
 
@@ -847,8 +854,6 @@ int set_data_dict_property_r(void *handle, int i_phase, int i_data, const char *
 
             rcfd->Data_Dict[i_phase][i_data].d3_diam = value;
         }
-        /** TODO Data_Dict->user ???
-        */
         else{
 
             return -1;

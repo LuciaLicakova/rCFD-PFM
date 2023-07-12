@@ -266,6 +266,7 @@
         free(rcfd->File_Dict->Norm_filename);
         free(rcfd->File_Dict->vof_filename);
         free(rcfd->File_Dict->local_diff_filename);
+        free(rcfd->File_Dict->rec_user_filename);
         free(rcfd->File_Dict->Jump_filename);
         free(rcfd->File_Dict->Matrix_filename);
         free(rcfd->File_Dict->Balance_filename);

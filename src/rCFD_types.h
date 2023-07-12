@@ -572,7 +572,7 @@
         double (*_user_set_random_walk_velocity)(void *);
 
         void (*_user_set_Norm)(void *); // preparation only
-        
+
         void (*_user_set_rec_vars)(void *, const short i_layer); // preparation only
 
     } rCFD_UDF_type;

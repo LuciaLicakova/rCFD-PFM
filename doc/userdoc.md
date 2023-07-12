@@ -398,11 +398,31 @@ function to modify the desired entry. Possible options are:
 | `"larger_than_mean_norm_only"` | integer  | `0`           | for the similartiy of two frames only consider cell values, the difference of which between two frames is larger than the mean cell value |
 
 
-### Rec_Dict
+### Rec_Dict {#rec_dict}
 
-| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
-|----------------------------------|----------|-----------------------------------|----------------------------------------------|
-| | | | |
+The way rCFD eventually navigates through the recurrence matrix is largely determined by the jump vector files.
+What these files contain and how individual frames are finally connected to form a time series is defined by the [Rec_Dict](@ref Rec_Dict_type) settings.
+To modify Rec_Dict options register the user defined function `"user_set_Rec_Dict"`
+(cf. [Registering User Defined Functions](#register_user_defined_functions)) via the
+`rcfd_register_user_function()` function.
+Within that user defined function call one of the `rcfd_set_dict_property_*`
+functions, i.e.:
+- `rcfd_set_dict_property_i()`
+- `rcfd_set_dict_property_s()`
+
+to modify the desired entry. Possible options are:
+
+| Dictionary Entry              | Type      | Default Value             | Note                                                                      |
+|-------------------------------|-----------|:-------------------------:|---------------------------------------------------------------------------|
+| `"format"`                    | integer   | `0`                       | `0` (quarter jumps), `1` (off diagonal band), `2` (replay)                |
+| `"format"`                    | string    | `"quarter_jumps_format"`  | `"quarter_jumps_format"`, `"off_diagonal_band_format"`, `"replay_format"` |
+| `"monitor_rec_frames_on"`     | integer   | `0`                       | switch on/off logging the sequence of frames: `0` off, `1` on             |
+| `"adapt_vof_stitching_on"`    | integer   | `0` or `1`                | on/off switch; `1` in case of multiple phases or `single_phase_vof` is set in Phase_Dict |
+| `"number_of_adapt_vof_loops"` | integer   | `1`                       | if `adapt_vof_stitching_on` is on, defines the maximum number of iterations when adapting data to a new vof field |
+| `"min_seq_length"`            | integer   | max(1, #frames/25)        | minimum length of frame sequence                                          |
+| `"max_seq_length"`            | integer   | max(1, #frames/4)         | maximum length of frame sequence                                          |
+| `"off_diagonal_band_width"`   | integer   | max(1, #frames/10)        | band width in case of off diagonal band format                            |
+
 
 ### Data_Dict
 

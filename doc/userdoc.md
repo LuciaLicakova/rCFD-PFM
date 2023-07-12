@@ -423,11 +423,36 @@ to modify the desired entry. Possible options are:
 | `"off_diagonal_band_width"`   | integer   | max(1, #frames/10)        | band width in case of off diagonal band format                            |
 
 
-### Data_Dict
+### Data_Dict {#data_dict}
 
-| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
-|----------------------------------|----------|-----------------------------------|----------------------------------------------|
-| | | | |
+The [Data_Dict](@ref Data_Dict_type) can be used to define the details of a single datum in a specific phase.
+To modify Data_Dict options register the user defined function `"user_set_Data_Dict"`
+(cf. [Registering User Defined Functions](#register_user_defined_functions)) via the
+`rcfd_register_user_function()` function.
+Within that user defined function call one of the `rcfd_set_dict_property_*`
+functions, i.e.:
+- `rcfd_set_dict_property_i()`
+- `rcfd_set_dict_property_r()`
+- `rcfd_set_dict_property_r_3d()`
+- `rcfd_set_dict_property_s()`
+
+to modify the desired entry.
+Note that data is phase-specific and thus the `i_phase` parameter must be specified properly.
+Furthermore, since a phase can host multiple data the `i_data` index must be given.
+Possible options are:
+
+| Dictionary Entry          | Type      | Default Value     | Note                                                                  |
+|---------------------------|-----------|:-----------------:|-----------------------------------------------------------------------|
+| `"type"`                  | integer   | `0`               | `0` (generic), `1` (concentration), `2` (binary), `3` (temperature)   |
+| `"type"`                  | string    | `"generic_data"`  | alternative way to set the type; possible values: `"generic_data"`, `"concentration_data"`, `"binary_data"`, `"temperature_data"` |
+| `"face_swap_diffusion"`   | real      | `0.125`           | amount of data exchange between cells during a face swap operation    |
+| `"binarization_art_diff"` | real      | `0.125`           | amount of artificial diffusion for binary data transport              |
+| `"drifting_data"`         | integer   | `0`               | switch on/off applying drift velocity: `0` off, `1` on                |
+| `"drift_velocity"`        | vector    | `[0.0, 0.0, 0.0]` | additional velocity applied to transport of data                      |
+| `"d1_diam"`               | real      | `1.0`             | diameter used for calculating local Sauter mean diameter              |
+| `"d2_diam"`               | real      | `1.0`             | squared diameter                                                      |
+| `"d3_diam"`               | real      | `1.0`             | cubed diameter                                                        |
+
 
 ### Balance_Dict
 

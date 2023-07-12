@@ -229,7 +229,12 @@ The content of this file is structured as follows:
 
 #### Recurrence Frame File
 
-...
+This file records the actual sequence of frames during an rCFD simulation.
+
+The content of this file is structured as follows:
+
+- for each frame
+    - the frame number
 
 
 ## Dictionaries {#dictionaries}

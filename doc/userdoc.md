@@ -394,7 +394,7 @@ function to modify the desired entry. Possible options are:
 | Dictionary Entry               | Type     | Default Value | Note                                                                      |
 |--------------------------------|----------|:-------------:|---------------------------------------------------------------------------|
 | `"coarse_graining"`            | integer  | `1`           | consider every n-th cell only for the calculation of the recurrence norm  |
-| `"larger_than_mean_norm_only"` | integer  | `0`           | for the similartiy of two frames only consider cell values, the difference of which between two frames is larger than the mean cell value |
+| `"larger_than_mean_norm_only"` | integer  | `0`           | for the similartiy of two frames consider all cell values (`0`) or only cell values, the difference of which between two frames is larger than the mean cell value (`1`) |
 
 
 ### Rec_Dict {#rec_dict}

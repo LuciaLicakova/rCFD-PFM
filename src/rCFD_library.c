@@ -552,7 +552,7 @@ int rcfd_set_dict_property_r(void *handle, const char *dict, int i_layer, int i_
         }
         else if(strcmp(dict, "Phase_Dict") == 0){
 
-            return set_phase_dict_property_r(handle, i_phase, i_data, property, value);
+            return set_phase_dict_property_r(handle, i_phase, property, value);
         }
         else if(strcmp(dict, "Tracer_Dict") == 0){
 

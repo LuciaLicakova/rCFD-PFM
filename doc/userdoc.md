@@ -149,7 +149,7 @@ The content of these files is structured as follows:
 - for each frame:
     - tracer count
     - for each tracer:
-        - start cell, start partition, end cell, end partition, weight
+        - the list of cell-to-cell shift properties (cf. `C2C_format` in [Tracer_Dict](#tracer_dict)), e.g.: start cell, start partition, end cell, end partition, weight
 
 
 ##### Jump Vector File
@@ -348,11 +348,40 @@ Possible options are:
 | `"number_of_user_vars"`           | integer   | `0`               | number of user defined cell-variables for this phase                          |
 
 
-### Tracer_Dict
+### Tracer_Dict {#tracer_dict}
 
-| Dictionary Entry                 | Type     | Default Value                     | Note                                         |
-|----------------------------------|----------|-----------------------------------|----------------------------------------------|
-| | | | |
+Tracers are used in the (ANSYS Fluent) preparation mode to obtain shift patterns from the fluid flow.
+The [Tracer_Dict](@ref Tracer_Dict_type) allows to adjust certain aspects of the tracking procedure.
+To modify these options register the user defined function `"user_set_Tracer_Dict"`
+(cf. [Registering User Defined Functions](#register_user_defined_functions)) via the
+`rcfd_register_user_function()` function.
+Within that user defined function call one of the `rcfd_set_dict_property_*`
+functions, i.e.:
+- `rcfd_set_dict_property_i()`
+- `rcfd_set_dict_property_r()`
+- `rcfd_set_dict_property_s()`
+
+to modify the desired entry. Possible options are:
+
+| Dictionary Entry                           | Type     | Default Value             | Note                                                              |
+|--------------------------------------------|----------|:-------------------------:|-------------------------------------------------------------------|
+| `"format"`                                 | integer  | `0`                       | `0` (guide by drag force) or `1` (guide by cell velocity value)   |
+| `"format"`                                 | string   | `"guide_by_force_format"` | alternative way to set the format; possible values: `"guide_by_force_format"` or `"guide_by_value_format"` |
+| `"number_of_Tracers_per_cell"`             | integer  | `1`                       | number of initial tracer positions per cell                       |
+| `"region_of_interest_exists"`              | integer  | `0`                       | switch on/off region of interest: `0` off, `1` on                 |
+| `"ROI_x_min"`                              | real     | `0.0`                     | minimum x-coordinate of region of interest                        |
+| `"ROI_x_max"`                              | real     | `0.0`                     | maximum x-coordinate of region of interest                        |
+| `"ROI_y_min"`                              | real     | `0.0`                     | minimum y-coordinate of region of interest                        |
+| `"ROI_y_max"`                              | real     | `0.0`                     | maximum y-coordinate of region of interest                        |
+| `"ROI_z_min"`                              | real     | `0.0`                     | minimum z-coordinate of region of interest                        |
+| `"ROI_z_max"`                              | real     | `0.0`                     | maximum z-coordinate of region of interest                        |
+| `"coarse_graining"`                        | integer  | `1`                       | consider every n-th tracer only                                   |
+| `"random_walk"`                            | integer  | `0`                       | switch on/off (phase-specific!) random component of tracer propagation: `0` (off), `1` (on) |
+| `"random_walk_velocity_ratio"`             | real     | `0.1`                     | fraction of tracer velocity to be used for random walk velocity   |
+| `"C2C_format"`                             | integer  | `0`                       | currently only 1 format is supported: `c0 node0 c1 node1 weight0` |
+| `"avoid_information_lock_cells_on"`        | integer  | `0`                       | switch on/off cell-to-cell shifts with c0 = c1: `0` off, `1` on   |
+| `"conservative_cross_partition_shifts_on"` | integer  | `0`                       | switch on/off mass conservation across partitions: `0` off, `1` on |
+
 
 ### Norm_Dict
 

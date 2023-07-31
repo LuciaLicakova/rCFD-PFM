@@ -486,7 +486,7 @@ to modify the desired entry. Possible options are:
 [comment]: # (###Topo_Dict)
 -->
 
-### Cell_Dict
+### Cell_Dict {#cell_dict}
 
 To modify [Cell_Dict](@ref Cell_Dict_type) options register the user defined
 function `"user_set_Cell_Dict"` (cf. [Registering User Defined Functions](#register_user_defined_functions))
@@ -500,7 +500,7 @@ function to modify the desired entry. Possible options are:
 | `"number_of_user_vars"`   | integer   | `0`           | number of user defined cell-variables                     |
 
 
-### Face_Dict
+### Face_Dict {#face_dict}
 
 To modify [Face_Dict](@ref Face_Dict_type) options register the user defined
 function `"user_set_Face_Dict"` (cf. [Registering User Defined Functions](#register_user_defined_functions))

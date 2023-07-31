@@ -350,6 +350,7 @@ Possible options are:
 | `"local_drift_on"`                | integer   | `0`               | switch on/off drift adaption based on local concentration (concentration data only): `0` (off), `1` (on)  |
 | `"drift_control_conc_sum_on"`     | integer   | `1`               | switch on/off conservation of concentration upon drift (concentration data only): `0` (off), `1` (on)     |
 | `"d32_diam"`                      | real      | `1.0`             | Sauter mean diameter of bulk used in local drift adaption                     |
+| `"number_of_user_vars"`           | integer   | `0`               | number of user defined variables related to a specific phase                  |
 
 
 ### Tracer_Dict {#tracer_dict}
@@ -457,6 +458,7 @@ Possible options are:
 | `"d1_diam"`               | real      | `1.0`             | diameter used for calculating local Sauter mean diameter              |
 | `"d2_diam"`               | real      | `1.0`             | squared diameter                                                      |
 | `"d3_diam"`               | real      | `1.0`             | cubed diameter                                                        |
+| `"number_of_user_vars"`   | integer   | `0`               | number of user defined variables related to a single datum of a specific phase |
 
 
 ### Balance_Dict {#balance_dict}

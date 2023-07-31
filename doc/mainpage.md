@@ -2,10 +2,12 @@
 
 [TOC]
 
-## About rCFD
+## About Recurrence CFD
 
+Recurrence CFD (rCFD) is a method for efficient time-extrapolation of pseudo-periodic
+CFD simulations<sup>[1](#ref1),[2](#ref2)</sup>.
 This library is a reference implementation of the transport-based recurrence CFD
-(rCFD) method developed at the Department of Particulate Flow Modelling,
+method developed at the Department of Particulate Flow Modelling,
 Johannes Kepler University, Linz, Austria.
 
 
@@ -104,3 +106,7 @@ make
 * An MPI installation such as [OpenMPI](https://www.open-mpi.org/) for a parallel version of the standalone library
 * A [Doxygen](https://www.doxygen.nl/) installation for generating this documentation.
 
+## References
+
+###### [1] [T. Lichtenegger and S. Pirker, Chem. Eng. Sci., 153 (2016)](https://doi.org/10.1016/j.ces.2016.07.036) {#ref1}
+###### [2] [S. Pirker and T. Lichtenegger, Chem. Eng. Sci., 188 (2018)](https://doi.org/10.1016/j.ces.2018.04.059) {#ref2}

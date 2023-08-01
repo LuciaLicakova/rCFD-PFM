@@ -474,7 +474,7 @@ The first line sets the global recurrence time-step to 0.01 seconds (thus overwr
 The next line defines the number of pure CFD time-steps within an rCFD monitoring interval,
 the third defines the number of frames stored in the database (which, in turn, defines the size of the database)
 while the last entry just sets a flag to consider spatially inhomogeneous diffusion rather than just a global diffusion value.
-Note that depending of the type of value we want to set, the `rcfd_set_dict_property()` function takes a different suffix,
+Note that depending on the type of value we want to set, the `rcfd_set_dict_property()` function takes a different suffix,
 i.e. `_r` for real (floating point) values, `_i` for integer numbers or `_s` for character strings.
 
 In the next code sections, user entries are set for the [tracer dictionary](userdoc.html#tracer_dict)
@@ -793,7 +793,7 @@ void user_register_functions(void *handle) {
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 where `REGISTER_RCFD_UDF` is a macro shortcut calling `rcfd_register_user_function()`.
-For further details on registering user defined functions and a complete list of registrable functions we refer to
+For further details on registering user-defined functions and a complete list of registrable functions we refer to
 the corresponding [section in the User Documentation](userdoc.html#register_user_defined_functions) part of this manual.
 
 

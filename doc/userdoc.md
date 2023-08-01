@@ -26,12 +26,10 @@
 ## Library Usage
 
 An rCFD simulation is governed on the one hand by the database provided by the
-user (which must at least include a cell-to-cell shift pattern file and a jump
-vector file (cf. [File Formats](#file_formats))) and on the other hand by the
-settings in the [rCFD dictionaries](#dictionaries).
-These dictionary settings can be modified during the initialization of rCFD by
-defining corresponding user functions (cf. [Registering User Defined Functions](#register_user_defined_functions))
-and using the various `rcfd_set_dict_property_*()` functions.
+user - which must at least include a cell-to-cell shift pattern file and a jump
+vector file (cf. [File Formats](#file_formats)) - and on the other hand by the
+settings in the [rCFD dictionaries](#dictionaries) and the execution of custom
+code via [user-defined functions](#register_user_defined_functions).
 
 
 ### Overview
@@ -39,7 +37,7 @@ and using the various `rcfd_set_dict_property_*()` functions.
 Generally, the usage of the rCFD library can be divided into six major steps:
 
 1. Creating an rCFD instance
-2. Registering user defined functions
+2. Registering user-defined functions
 3. Initializing the rCFD instance
 4. Loading the rCFD database
 5. Running the rCFD simulation
@@ -48,7 +46,7 @@ Generally, the usage of the rCFD library can be divided into six major steps:
 In the first step an instance of the main rCFD object is created via `rcfd_open()`
 or `rcfd_open_no_mpi()` - depending if one wants to use the rCFD library with
 support for parallel MPI communication.
-In a second step one may register user defined functions to change dictionary
+In a second step one may register user-defined functions to change dictionary
 settings or invoke custom code during an rCFD time step.
 Currently, there are five functions that must be provided by the user in any case:
 
@@ -70,45 +68,58 @@ A call to `rcfd_close()` destroys the given rCFD object and shuts down the libra
 
 ### Customization of Simulations
 
+Since each simulation case has specific demands, the rCFD library offers a high degree of customizability.
+This flexibility is achieved by allowing user-defined functions to be registered to a set of predefined
+function calls within the rCFD code.
+These function calls are invoked at decisive points during initialization and time stepping of rCFD simulations.
+That way, the execution of custom user code can greatly alter and precisely control the outcome of a simulation run.
 
-#### Registering User Defined Functions {#register_user_defined_functions}
 
-To register a user defined function use the `rcfd_register_user_function()`
+#### Registering User-Defined Functions {#register_user_defined_functions}
+
+To register a user-defined function use the `rcfd_register_user_function()`
 function with the user function name you want to subscribe to and a pointer to
 the function you want to register (which must have the correct function
 signature) cast to a function pointer of the form `void(*)(void)`, e.g. define
 a function like
 
-    void my_set_solver_dict(void *handle) { /* set solver dict options */ }
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
+void my_set_solver_dict(void *handle) { /* set solver dict options */ }
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 and register it like
 
-    rcfd_register_user_function(myrcfd, "user_set_Solver_Dict", (void(*)(void))my_set_solver_dict);
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
+rcfd_register_user_function(myrcfd, "user_set_Solver_Dict", (void(*)(void))my_set_solver_dict);
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 where `myrcfd` is a handle to the main rCFD object.
+Note that only a single user-defined function can be registered to a specific function call in rCFD.
+Registering a different user-defined function to the same function call will replace any previously
+registered user-defined function.
 
 
-| User Function Name                     | User Function Signature        | Invocation       |
-|----------------------------------------|--------------------------------|------------------|
-| `"user_set_File_Dict"`                 | `void udf(void*)`              | in `rcfd_init()` |
-| `"user_set_Solver_Dict"`               | `void udf(void*)`              | in `rcfd_init()` |
-| `"user_set_Phase_Dict"`                | `void udf(void*)`              | in `rcfd_init()` |
-| `"user_set_Tracer_Dict"`               | `void udf(void*)`              | in `rcfd_init()`; only used in (ANSYS Fluent) preparation mode |
-| `"user_set_Norm_Dict"`                 | `void udf(void*)`              | in `rcfd_init()`; only used in (ANSYS Fluent) preparation mode |
-| `"user_set_Rec_Dict"`                  | `void udf(void*)`              | in `rcfd_init()` |
-| `"user_set_Data_Dict"`                 | `void udf(void*)`              | in `rcfd_init()`; only used in run mode |
-| `"user_set_Balance_Dict"`              | `void udf(void*)`              | in `rcfd_init()`; only used in run mode |
-| `"user_set_Topo_Dict"`                 | `void udf(void*)`              | in `rcfd_init()` |
-| `"user_set_Cell_Dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()` |
-| `"user_set_Face_Dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()` |
-| `"user_pre_proc"`                      | `void udf(void*)`              | only used in (ANSYS Fluent) preparation mode |
-| `"user_init_cells"`                    | `void udf(void*,const short)`  | in `rcfd_init()` |
-| `"user_init_faces"`                    | `void udf(void*,const short)`  | in `rcfd_init()` |
-| `"user_init_Data"`                     | `void udf(void*,const short)`  | in `rcfd_init()` |
-| `"user_post"`                          | `void udf(void*)`              | in `rcfd_init()` |
-| `"user_init_cell_hosts"`               | `void udf(void*,const short)`  | in `rcfd_init()` |
-| `"user_set_layer"`                     | `short udf(void*,const short)` | in `rcfd_run()` at the beginning of each rCFD time step |
-| `"user_access_data_before_phase_loop"` | `void udf(void*)`              | in `rcfd_run()` at each rCFD time step after basic setup |
+| User Function Name                     | User Function Signature        | Invocation                                                              |
+|----------------------------------------|--------------------------------|-------------------------------------------------------------------------|
+| `"user_set_File_Dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [File_Dict](#file_dict) properties      |
+| `"user_set_Solver_Dict"`               | `void udf(void*)`              | in `rcfd_init()`; allows to set [Solver_Dict](#solver_dict) properties  |
+| `"user_set_Phase_Dict"`                | `void udf(void*)`              | in `rcfd_init()`; allows to set [Phase_Dict](#phase_dict) properties    |
+| `"user_set_Tracer_Dict"`               | `void udf(void*)`              | in `rcfd_init()`; allows to set [Tracer_Dict](#tracer_dict) properties; only used in (ANSYS Fluent) preparation mode |
+| `"user_set_Norm_Dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [Norm_Dict](#norm_dict) properties; only used in (ANSYS Fluent) preparation mode |
+| `"user_set_Rec_Dict"`                  | `void udf(void*)`              | in `rcfd_init()`; allows to set [Rec_Dict](#rec_dict) properties        |
+| `"user_set_Data_Dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [Data_Dict](#data_dict) properties; only used in run mode |
+| `"user_set_Balance_Dict"`              | `void udf(void*)`              | in `rcfd_init()`; allows to set [Balance_Dict](#balance_dict) properties; only used in run mode |
+| `"user_set_Topo_Dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set Topo_Dict properties (currently unused) |
+| `"user_set_Cell_Dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()`; allows to set [Cell_Dict](#cell_dict) properties      |
+| `"user_set_Face_Dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()`; allows to set [Face_Dict](#face_dict) properties      |
+| `"user_pre_proc"`                      | `void udf(void*)`              | only used in (ANSYS Fluent) preparation mode when analyzing the CFD simulation |
+| `"user_init_cells"`                    | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the cell center coordinates and volumes   |
+| `"user_init_faces"`                    | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the cells on either side of each face and the face area vector |
+| `"user_init_cell_hosts"`               | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the host partition of each cell           |
+| `"user_init_Data"`                     | `void udf(void*,const short)`  | in `rcfd_init()`; used to initialize user data                          |
+| `"user_post"`                          | `void udf(void*)`              | in `rcfd_init()` and `rcfd_run()`; used for custom post-processing      |
+| `"user_set_layer"`                     | `short udf(void*,const short)` | in `rcfd_run()` at the beginning of each rCFD time step; used to set the active layer |
+| `"user_access_data_before_phase_loop"` | `void udf(void*)`              | in `rcfd_run()` at each rCFD time step after basic setup                |
 | `"user_access_data_before_shift"`      | `void udf(void*,const short)`  | in `rcfd_run()` at each rCFD time step for each phase before shift operation |
 | `"user_access_data_after_swap"`        | `void udf(void*,const short)`  | in `rcfd_run()` at each rCFD time step for each phase after face swap operation |
 | `"user_set_Norm"`                      | `void udf(void*)`              | only used in (ANSYS Fluent) preparation mode |
@@ -117,7 +128,46 @@ where `myrcfd` is a handle to the main rCFD object.
 
 #### Simulation Setup Customization {#customize_setup}
 
-...
+Dictionary options, grid topology, and initial data values can be set during the
+initialization of rCFD (i.e. upon calling `rcfd_init()`) by registering corresponding
+user-defined functions.
+
+In each of the `user_set_*_Dict()` functions, properties of the respective dictionary
+can be set by using the various `rcfd_set_dict_property_*()` functions.
+
+- The [File_Dict](#file_dict) dictionary allows to use custom names for the various
+  files read and written by the rCFD library.
+- The [Solver_Dict](#solver_dict) dictionary deals with general simulation properties
+  such as the number of phases and frames, the timestep, as well as sub-model flags
+  and parameters.
+- For each phase, a [Phase_Dict](#phase_dict) dictionary handles phase-specific
+  settings, e.g. density and heat capacity.
+- The [Tracer_Dict](#tracer_dict) dictionary allows to specify how tracers are
+  updated during database generation. These settings are only applicable in the
+  (ANSYS Fluent) preparation mode.
+- The [Norm_Dict](#norm_dict) dictionary offers some options for the calculation
+  of the recurrence norm. These settings are only applicable in the (ANSYS Fluent)
+  preparation mode.
+- The [Rec_Dict](#rec_dict) dictionary entries define the length of the frame
+  sequences and how to navigate through the recurrence matrix.
+- For each datum in each phase, a [Data_Dict](#data_dict) dictionary details the
+  type and propagation properties of the datum.
+- The [Balance_Dict](#balance_dict) dictionary allows to specify the type and
+  accuracy of the balancing operation in rCFD runs.
+- The [Cell_Dict](#cell_dict) dictionary must be used to define the number of
+  internal and external cells on a partition.
+- The [Face_Dict](#face_dict) dictionary must be used to define the number of
+  internal and external faces on a partition.
+
+For initializing the grid topology in the rCFD library, user-defined functions
+for the `user_init_cells()`, `user_init_faces()`, and `user_init_cell_hosts()`
+functions must be registered.
+
+- The `user_init_cells()`         function must set the cell center coordinates and cell volumes.
+- The `user_init_faces()`         function must set the cells on either side of each face and the face area vector.
+- The `user_init_cell_hosts()`    function must set the host partition of each cell.
+
+The `user_init_Data()` function allows to initialize any user data.
 
 
 #### Simulation Run Customization {#customize_run}
@@ -200,7 +250,7 @@ The content of these files is structured as follows:
 
 ##### Recurrence User Data Files
 
-These files store user defined recurrence data for a specific state.
+These files store user-defined recurrence data for a specific state.
 Each partition loads a partition-specific file.
 The naming scheme for these files is as follows:
 
@@ -239,14 +289,14 @@ The content of this file is structured as follows:
 
 ## Dictionaries {#dictionaries}
 
-Dictionary entries can be set by registering user defined functions after
+Dictionary entries can be set by registering user-defined functions after
 creating an instance of rCFD via `rcfd_open()` or `rcfd_open_no_mpi()` and prior to
 initializing rCFD via `rcfd_init()`.
 
 ### File_Dict {#file_dict}
 
-To modify [File_Dict](@ref File_Dict_type) options register the user defined
-function `"user_set_File_Dict"` (cf. [Registering User Defined Functions](#register_user_defined_functions))
+To modify [File_Dict](@ref File_Dict_type) options register the user-defined function
+`"user_set_File_Dict"` (cf. [Registering User-Defined Functions](#register_user_defined_functions))
 via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_s()`
 function to modify the desired entry. Possible options are:
 
@@ -268,10 +318,10 @@ function to modify the desired entry. Possible options are:
 
 ### Solver_Dict {#solver_dict}
 
-To modify [Solver_Dict](@ref Solver_Dict_type) options register the user defined
-function `"user_set_Solver_Dict"` (cf. [Registering User Defined Functions](#register_user_defined_functions))
+To modify [Solver_Dict](@ref Solver_Dict_type) options register the user-defined function
+`"user_set_Solver_Dict"` (cf. [Registering User-Defined Functions](#register_user_defined_functions))
 via the `rcfd_register_user_function()` function.
-Within that user defined function call one of the `rcfd_set_dict_property_*`
+Within that user-defined function call one of the `rcfd_set_dict_property_*`
 functions, i.e.:
 - `rcfd_set_dict_property_i()`
 - `rcfd_set_dict_property_r()`
@@ -324,10 +374,10 @@ to modify the desired entry. Possible options are:
 
 Each phase in an rCFD simulation can be characterized by the options defined in the
 [Phase_Dict](@ref Phase_Dict_type).
-To modify Phase_Dict options register the user defined function `"user_set_Phase_Dict"`
-(cf. [Registering User Defined Functions](#register_user_defined_functions)) via
+To modify Phase_Dict options register the user-defined function `"user_set_Phase_Dict"`
+(cf. [Registering User-Defined Functions](#register_user_defined_functions)) via
 the `rcfd_register_user_function()` function.
-Within that user defined function call one of the `rcfd_set_dict_property_*`
+Within that user-defined function call one of the `rcfd_set_dict_property_*`
 functions, i.e.:
 - `rcfd_set_dict_property_i()`
 - `rcfd_set_dict_property_r()`
@@ -350,17 +400,17 @@ Possible options are:
 | `"local_drift_on"`                | integer   | `0`               | switch on/off drift adaption based on local concentration (concentration data only): `0` (off), `1` (on)  |
 | `"drift_control_conc_sum_on"`     | integer   | `1`               | switch on/off conservation of concentration upon drift (concentration data only): `0` (off), `1` (on)     |
 | `"d32_diam"`                      | real      | `1.0`             | Sauter mean diameter of bulk used in local drift adaption                     |
-| `"number_of_user_vars"`           | integer   | `0`               | number of user defined variables related to a specific phase                  |
+| `"number_of_user_vars"`           | integer   | `0`               | number of user-defined variables related to a specific phase                  |
 
 
 ### Tracer_Dict {#tracer_dict}
 
 Tracers are used in the (ANSYS Fluent) preparation mode to obtain shift patterns from the fluid flow.
 The [Tracer_Dict](@ref Tracer_Dict_type) allows to adjust certain aspects of the tracking procedure.
-To modify these options register the user defined function `"user_set_Tracer_Dict"`
-(cf. [Registering User Defined Functions](#register_user_defined_functions)) via the
+To modify these options register the user-defined function `"user_set_Tracer_Dict"`
+(cf. [Registering User-Defined Functions](#register_user_defined_functions)) via the
 `rcfd_register_user_function()` function.
-Within that user defined function call one of the `rcfd_set_dict_property_*`
+Within that user-defined function call one of the `rcfd_set_dict_property_*`
 functions, i.e.:
 - `rcfd_set_dict_property_i()`
 - `rcfd_set_dict_property_r()`
@@ -392,8 +442,8 @@ to modify the desired entry. Possible options are:
 
 The recurrence norm determining the similarity of two frames is calculated in the (ANSYS Fluent) preparation mode.
 Certain aspects of this calculation can be defined in the [Norm_Dict](@ref Norm_Dict_type).
-To modify Norm_Dict options register the user defined function `"user_set_Norm_Dict"`
-(cf. [Registering User Defined Functions](#register_user_defined_functions)) via the
+To modify Norm_Dict options register the user-defined function `"user_set_Norm_Dict"`
+(cf. [Registering User-Defined Functions](#register_user_defined_functions)) via the
 `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
 function to modify the desired entry. Possible options are:
 
@@ -407,10 +457,10 @@ function to modify the desired entry. Possible options are:
 
 The way rCFD eventually navigates through the recurrence matrix is largely determined by the jump vector files.
 What these files contain and how individual frames are finally connected to form a time series is defined by the [Rec_Dict](@ref Rec_Dict_type) settings.
-To modify Rec_Dict options register the user defined function `"user_set_Rec_Dict"`
-(cf. [Registering User Defined Functions](#register_user_defined_functions)) via the
+To modify Rec_Dict options register the user-defined function `"user_set_Rec_Dict"`
+(cf. [Registering User-Defined Functions](#register_user_defined_functions)) via the
 `rcfd_register_user_function()` function.
-Within that user defined function call one of the `rcfd_set_dict_property_*`
+Within that user-defined function call one of the `rcfd_set_dict_property_*`
 functions, i.e.:
 - `rcfd_set_dict_property_i()`
 - `rcfd_set_dict_property_s()`
@@ -432,10 +482,10 @@ to modify the desired entry. Possible options are:
 ### Data_Dict {#data_dict}
 
 The [Data_Dict](@ref Data_Dict_type) can be used to define the details of a single datum in a specific phase.
-To modify Data_Dict options register the user defined function `"user_set_Data_Dict"`
-(cf. [Registering User Defined Functions](#register_user_defined_functions)) via the
+To modify Data_Dict options register the user-defined function `"user_set_Data_Dict"`
+(cf. [Registering User-Defined Functions](#register_user_defined_functions)) via the
 `rcfd_register_user_function()` function.
-Within that user defined function call one of the `rcfd_set_dict_property_*`
+Within that user-defined function call one of the `rcfd_set_dict_property_*`
 functions, i.e.:
 - `rcfd_set_dict_property_i()`
 - `rcfd_set_dict_property_r()`
@@ -458,15 +508,15 @@ Possible options are:
 | `"d1_diam"`               | real      | `1.0`             | diameter used for calculating local Sauter mean diameter              |
 | `"d2_diam"`               | real      | `1.0`             | squared diameter                                                      |
 | `"d3_diam"`               | real      | `1.0`             | cubed diameter                                                        |
-| `"number_of_user_vars"`   | integer   | `0`               | number of user defined variables related to a single datum of a specific phase |
+| `"number_of_user_vars"`   | integer   | `0`               | number of user-defined variables related to a single datum of a specific phase |
 
 
 ### Balance_Dict {#balance_dict}
 
-To modify [Balance_Dict](@ref Balance_Dict_type) options register the user defined
-function `"user_set_Balance_Dict"` (cf. [Registering User Defined Functions](#register_user_defined_functions))
+To modify [Balance_Dict](@ref Balance_Dict_type) options register the user-defined function
+`"user_set_Balance_Dict"` (cf. [Registering User-Defined Functions](#register_user_defined_functions))
 via the `rcfd_register_user_function()` function.
-Within that user defined function call one of the `rcfd_set_dict_property_*`
+Within that user-defined function call one of the `rcfd_set_dict_property_*`
 functions, i.e.:
 - `rcfd_set_dict_property_i()`
 - `rcfd_set_dict_property_r()`
@@ -490,8 +540,8 @@ to modify the desired entry. Possible options are:
 
 ### Cell_Dict {#cell_dict}
 
-To modify [Cell_Dict](@ref Cell_Dict_type) options register the user defined
-function `"user_set_Cell_Dict"` (cf. [Registering User Defined Functions](#register_user_defined_functions))
+To modify [Cell_Dict](@ref Cell_Dict_type) options register the user-defined function
+`"user_set_Cell_Dict"` (cf. [Registering User-Defined Functions](#register_user_defined_functions))
 via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
 function to modify the desired entry. Possible options are:
 
@@ -499,13 +549,13 @@ function to modify the desired entry. Possible options are:
 |---------------------------|-----------|:-------------:|-----------------------------------------------------------|
 | `"number_of_int_cells"`   | integer   | `0`           | number of cells hosted on partition                       |
 | `"number_of_ext_cells"`   | integer   | `0`           | number of boundary cells hosted by neighboring partitions |
-| `"number_of_user_vars"`   | integer   | `0`           | number of user defined cell-variables                     |
+| `"number_of_user_vars"`   | integer   | `0`           | number of user-defined cell-variables                     |
 
 
 ### Face_Dict {#face_dict}
 
-To modify [Face_Dict](@ref Face_Dict_type) options register the user defined
-function `"user_set_Face_Dict"` (cf. [Registering User Defined Functions](#register_user_defined_functions))
+To modify [Face_Dict](@ref Face_Dict_type) options register the user-defined function
+`"user_set_Face_Dict"` (cf. [Registering User-Defined Functions](#register_user_defined_functions))
 via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
 function to modify the desired entry. Possible options are:
 

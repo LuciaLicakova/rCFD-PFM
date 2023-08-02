@@ -474,9 +474,9 @@ to modify the desired entry. Possible options are:
 | `"monitor_rec_frames_on"`     | integer   | `0`                       | switch on/off logging the sequence of frames: `0` off, `1` on             |
 | `"adapt_vof_stitching_on"`    | integer   | `0` or `1`                | on/off switch; `1` in case of multiple phases or `single_phase_vof` is set in Phase_Dict |
 | `"number_of_adapt_vof_loops"` | integer   | `1`                       | if `adapt_vof_stitching_on` is on, defines the maximum number of iterations when adapting data to a new vof field |
-| `"min_seq_length"`            | integer   | max(1, #frames/25)        | minimum length of frame sequence                                          |
-| `"max_seq_length"`            | integer   | max(1, #frames/4)         | maximum length of frame sequence                                          |
-| `"off_diagonal_band_width"`   | integer   | max(1, #frames/10)        | band width in case of off diagonal band format                            |
+| `"min_seq_length"`            | integer   | `max(1, #frames/25)`      | minimum length of frame sequence                                          |
+| `"max_seq_length"`            | integer   | `max(1, #frames/4)`       | maximum length of frame sequence                                          |
+| `"off_diagonal_band_width"`   | integer   | `max(1, #frames/10)`      | band width in case of off diagonal band format                            |
 
 
 ### Data_Dict {#data_dict}

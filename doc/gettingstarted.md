@@ -524,7 +524,7 @@ void user_set_Data_Dict(void *handle)
 Finally, the topological dictionaries ([cells](userdoc.html#cell_dict) and [faces](userdoc.html#face_dict))
 used in `user_set_Cell_Dict()` and `user_set_Face_Dict()` align the rCFD grid topology to ANSYS Fluent's grid topology.
 
-A complete list of possible dictionary entries can be found in the [User Documentation](userdoc.html#dictionaries) section of this manual.
+A complete list of configurable dictionary entries can be found in the [User Documentation](userdoc.html#dictionaries) section of this manual.
 
 
 #### 4.3. User Initialization
@@ -593,9 +593,11 @@ void user_access_data_after_swap(void *handle, const short i_phase){
     double  **cell_center   = rcfd_get_cell_center(handle, i_layer);
     double  **steel_data    = rcfd_get_cell_data(handle, i_layer, steel);
 
-    // inflow ...
+    // inflow
+    ...
 
-    // outflow ...
+    // outflow
+    ...
 }
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -680,15 +682,20 @@ void user_post(void *handle) {
     cell_center     = rcfd_get_cell_center (handle, i_layer);
     steel_data      = rcfd_get_cell_data (handle, i_layer, i_phase);
 
-    // 1. initialize local vars ...
+    // 1. initialize local vars
+    ...
 
-    // 2. calculate mass, mean_conc per region ...
+    // 2. calculate mass, mean_conc per region
+    ...
 
-    // 3. calculate mean_conc_fluc per region ...
+    // 3. calculate mean_conc_fluc per region
+    ...
 
-    // 4. node-0 writes monitor ...
+    // 4. node-0 writes monitor
+    ...
 
-    // 5. nodes write species conc to UDMI ...
+    // 5. nodes write species conc to UDMI
+    ...
 }
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -794,7 +801,7 @@ void user_register_functions(void *handle) {
 
 where `REGISTER_RCFD_UDF` is a macro shortcut calling `rcfd_register_user_function()`.
 For further details on registering user-defined functions and a complete list of registrable functions we refer to
-the corresponding [section in the User Documentation](userdoc.html#register_user_defined_functions) part of this manual.
+the corresponding section in the [User Documentation](userdoc.html#register_user_defined_functions) part of this manual.
 
 
 ### 5. Conclusion {#tutorial5}

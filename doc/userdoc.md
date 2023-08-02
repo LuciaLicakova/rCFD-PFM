@@ -97,6 +97,9 @@ where `myrcfd` is a handle to the main rCFD object.
 Note that only a single user-defined function can be registered to a specific function call in rCFD.
 Registering a different user-defined function to the same function call will replace any previously
 registered user-defined function.
+The first parameter of all user-defined functions is a handle to the main rCFD object.
+As a second parameter - if applicable - typically either the layer index or the phase index is given
+in order to easily access the correct per-layer or per-phase properties, respectively.
 
 
 | User Function Name                     | User Function Signature        | Invocation                                                              |
@@ -110,20 +113,20 @@ registered user-defined function.
 | `"user_set_Data_Dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [Data_Dict](#data_dict) properties; only used in run mode |
 | `"user_set_Balance_Dict"`              | `void udf(void*)`              | in `rcfd_init()`; allows to set [Balance_Dict](#balance_dict) properties; only used in run mode |
 | `"user_set_Topo_Dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set Topo_Dict properties (currently unused) |
-| `"user_set_Cell_Dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()`; allows to set [Cell_Dict](#cell_dict) properties      |
-| `"user_set_Face_Dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()`; allows to set [Face_Dict](#face_dict) properties      |
+| `"user_set_Cell_Dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()`; allows to set [Cell_Dict](#cell_dict) properties per layer |
+| `"user_set_Face_Dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()`; allows to set [Face_Dict](#face_dict) properties per layer |
 | `"user_pre_proc"`                      | `void udf(void*)`              | only used in (ANSYS Fluent) preparation mode when analyzing the CFD simulation |
-| `"user_init_cells"`                    | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the cell center coordinates and volumes   |
-| `"user_init_faces"`                    | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the cells on either side of each face and the face area vector |
-| `"user_init_cell_hosts"`               | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the host partition of each cell           |
-| `"user_init_Data"`                     | `void udf(void*,const short)`  | in `rcfd_init()`; used to initialize user data                          |
+| `"user_init_cells"`                    | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the cell center coordinates and volumes per layer |
+| `"user_init_faces"`                    | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the cells on either side of each face and the face area vector per layer |
+| `"user_init_cell_hosts"`               | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the host partition of each cell per layer |
+| `"user_init_Data"`                     | `void udf(void*,const short)`  | in `rcfd_init()`; used to initialize user-defined data per layer        |
 | `"user_post"`                          | `void udf(void*)`              | in `rcfd_init()` and `rcfd_run()`; used for custom post-processing      |
-| `"user_set_layer"`                     | `short udf(void*,const short)` | in `rcfd_run()` at the beginning of each rCFD time step; used to set the active layer |
+| `"user_set_layer"`                     | `short udf(void*,const short)` | in `rcfd_run()` at the beginning of each rCFD time step; the second parameter of this function indicates the currently active layer; the return value is used to set the new active layer |
 | `"user_access_data_before_phase_loop"` | `void udf(void*)`              | in `rcfd_run()` at each rCFD time step after basic setup                |
 | `"user_access_data_before_shift"`      | `void udf(void*,const short)`  | in `rcfd_run()` at each rCFD time step for each phase before shift operation |
 | `"user_access_data_after_swap"`        | `void udf(void*,const short)`  | in `rcfd_run()` at each rCFD time step for each phase after face swap operation |
 | `"user_set_Norm"`                      | `void udf(void*)`              | only used in (ANSYS Fluent) preparation mode |
-| `"user_set_rec_vars"`                  | `void udf(void*,const short)`  | only used in (ANSYS Fluent) preparation mode |
+| `"user_set_rec_vars"`                  | `void udf(void*,const short)`  | only used in (ANSYS Fluent) preparation mode (per layer) |
 
 
 #### Simulation Setup Customization {#customize_setup}
@@ -167,12 +170,25 @@ functions must be registered.
 - The `user_init_faces()`         function must set the cells on either side of each face and the face area vector.
 - The `user_init_cell_hosts()`    function must set the host partition of each cell.
 
-The `user_init_Data()` function allows to initialize any user data.
+The `user_init_Data()` function allows to initialize integral rCFD data as well
+as user-defined data.
+The functions `rcfd_get_cell_data()` or `rcfd_get_cell_user()` may for example
+be used to directly access the desired data arrays.
 
 
 #### Simulation Run Customization {#customize_run}
 
-...
+The user-defined functions `user_set_layer()`, `user_access_data_before_phase_loop()`,
+`user_access_data_before_shift()`, `user_access_data_after_swap()`, and `user_post()`
+are invoked when calling `rcfd_run()`.
+Those functions allow to access data and execute custom code at specific points
+during an rCFD timestep.
+The figure below shows the activity diagram of a single timestep in rCFD and details
+the calling of the relevant user-defined functions.
+Analogous to the intialization phase, the functions `rcfd_get_cell_data()` may be used
+for direct access to the rCFD data.
+
+![Timestep activity diagram for rCFD](images/timestep_activity_diagram.png "title")
 
 
 ## File Formats {#file_formats}

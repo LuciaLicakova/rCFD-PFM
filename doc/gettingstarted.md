@@ -663,7 +663,7 @@ At the outflow region, we accumulate the outgoing species mass into a correspond
 and zero the corresponding data values.
 
 The second function in this section of **rCFD_user.h** post-processes the evolving data fields by extracting
-and writing specific information (i.e. soft sensoring the vast data field) and transferring the data field
+and writing specific information (i.e. soft sensing the vast data field) and transferring the data field
 to ANSYS Fluent's UDMI fields for further graphical post-processing.
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
@@ -810,7 +810,7 @@ In order to run rCFD simulations, pure (conventional) CFD simulations have to be
 In this user tutorial, we presented three high-level scheme files, which control
 
 1. pure CFD simulations for the purpose of producing numerical validation data,
-2. tracer augmented pure CFD simulation for the purpose of generating a rCFD database, as well as
+2. tracer augmented pure CFD simulation for the purpose of generating an rCFD database, as well as
 3. rCFD simulation runs.
 
 Furthermore, we presented a code-level user input file, which controls rCFD simulations by
@@ -818,7 +818,7 @@ Furthermore, we presented a code-level user input file, which controls rCFD simu
 1. user definitions
 2. user dictionary settings
 3. user data initialization
-4. user data access (boundary conditions and soft sensoring)
+4. user data access (boundary conditions and soft sensing)
 5. user function registration
 
 While we presented this step-by-step approach just for the example of mould flow, the methodical approach remains the same

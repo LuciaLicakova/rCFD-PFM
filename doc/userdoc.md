@@ -188,7 +188,7 @@ the calling of the relevant user-defined functions.
 Analogous to the initialization phase, the functions `rcfd_get_cell_data()` may be used
 for direct access to the rCFD data.
 
-![Timestep activity diagram for rCFD](images/timestep_activity_diagram.png "title")
+![Timestep activity diagram for rCFD](images/timestep_activity_diagram.png "Timestep activity diagram for rCFD")
 
 
 ## File Formats {#file_formats}

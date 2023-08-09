@@ -68,10 +68,10 @@
         rCFD_user.h
         rCFD_user_defaults.h
         \"\" ")
-		
+        
     (ti-menu-load-string "!rm  ./*.c")
     (ti-menu-load-string "!rm  ./*.h")
-		
+        
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -146,13 +146,6 @@
     )   
     
     (ti-menu-load-string "/define/models/dpm/numerics/tracking-parameters 2000 no 5")
-    
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-        \"rCFD_write_fields::libudf_rcfd_prep\" 
-        \"rCFD_write_C2Cs::libudf_rcfd_prep\"
-        \"run_calibration::libudf_cfd\"     
-        \"\""
-    )
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -173,18 +166,19 @@
         2 constant 1e-10
         -1
         no")
-
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-        \"rCFD_write_fields::libudf_rcfd_prep\" 
-        \"rCFD_write_C2Cs::libudf_rcfd_prep\"
-        \"run_calibration_uds::libudf_cfd\"
-        \"\""
-    )
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_p6)       ;; run CFD for monitoring
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    ;; either rCFD_write_C2Cs or rCFD_write_C2Cs_reverse
+    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
+        \"rCFD_write_fields::libudf_rcfd_prep\" 
+        \"rCFD_write_C2Cs_reverse::libudf_rcfd_prep\"
+        \"run_calibration_uds::libudf_cfd\"
+        \"\""
+    )
 
     (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
     (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" monitoring_timesteps))

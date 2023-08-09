@@ -604,7 +604,9 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 #endif
 }
 
-#define _tracer_splitting_on 1
+#define _tracer_splitting_on 0
+
+#define _tracer_reverse_direction_on 1
 
 /*************************************************************************************/
 DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
@@ -671,6 +673,8 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 p->state.V[2] = C_W(i_fluent_cell,t_phase);
 
                 p->user[p_time_ratio] = 1.0;
+
+                p->user[p_just_started] = 0.;
             }
 
             /* tracer_splitting in slow cells */
@@ -759,7 +763,11 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 }
             }
 
-            p->user[p_just_started] = 0.;
+            if(_tracer_reverse_direction_on){
+
+                p->user[p_time_ratio] *= -1.0;
+            }
+
         }
 
         /* 4. Consider (i) RWM changes across cells  (ii) fast Tracer from slow cells */
@@ -782,7 +790,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 p->user[p_vel_rwm_old] = random_walk_velocity;
             }
 
-            if((Tracer_from_slow_cell) && (Tracer_Database_not_full) && (Tracer_not_stored_yet)){
+            if((_tracer_splitting_on) && (Tracer_from_slow_cell) && (Tracer_Database_not_full) && (Tracer_not_stored_yet)){
 
                 i_tracer = rcfd->Tracer->monitor_counter[i_phase];
 
@@ -969,6 +977,421 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 #endif
 
     return 0.0;
+}
+
+/*************************************************************************************/
+DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs_reverse)
+/*************************************************************************************/
+{
+#if RP_NODE
+
+#define _local_debug_flag   1
+
+    rCFD_type *rcfd = (rCFD_type*)myrcfd;
+
+    rcfd->Tracer->ready2write = PRF_GIHIGH1(rcfd->Tracer->ready2write);
+
+    if((rcfd->Tracer->ready2write == 1) && (Tracer_Database_not_full)){
+
+#if 1   /* local vars */
+
+        int     i_phase, i_state, i_tracer, i_node, i_C2C, i_tmp;
+
+        int     c0, c1, node0, node1, index_in_global_list, index_in_list;
+        
+        int     number_of_internal_stuck_C2Cs, number_of_internal_cross_cell_C2Cs, number_of_external_C2Cs, total_number_of_external_C2Cs = 0;
+
+        int     *number_of_external_C2Cs_per_node = NULL, *list_of_int = NULL;
+
+        double  w0;
+        
+        C2C_shift_type  *global_external_C2Cs = NULL, *reverted_external_C2Cs = NULL;
+
+        FILE    *f_out = NULL;
+
+        char    file_name[80];
+
+#endif
+
+        loop_phases{
+
+            /* open f_out */
+            {
+                i_state = rcfd->Solver->current_state;
+
+                sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->C2C_filename, i_state, i_phase, myid);
+
+                if(rcfd->Tracer->frame_counter == 0){
+
+                    f_out = fopen(file_name,"w");
+                }
+                else{
+
+                    f_out = fopen(file_name,"a");
+                }
+
+                if(f_out == NULL){
+
+                    Message("\n... ERROR: rCFD_write_C2Cs: f_out == NULL  ...\n");
+
+                    return;
+                }
+            }
+
+            /* write C2C shifts */
+            {
+                
+                // get numbers of internal stuck C2Cs, cross-cell internal C2Cs, and cross-proc C2Cs
+                // share numbers with Node-0
+                {
+                    number_of_internal_stuck_C2Cs = 0;
+                    
+                    number_of_internal_cross_cell_C2Cs = 0;
+                    
+                    number_of_external_C2Cs = 0;
+                    
+                    for(i_tracer = 0; i_tracer < rcfd->Tracer->monitor_counter[i_phase]; i_tracer++){
+
+                        c0 =    rcfd->Tracer->shifts[i_phase][i_tracer].c0;
+                        node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
+                        c1 =    rcfd->Tracer->shifts[i_phase][i_tracer].c1;
+                        node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
+
+                        if((c0 == c1) && (node0 == node1)){
+
+                            number_of_internal_stuck_C2Cs ++;
+                        }
+                        
+                        if((c0 != c1) && (node0 == node1)){
+
+                            number_of_internal_cross_cell_C2Cs ++;
+                        }
+                        
+                        if(node0 != node1){
+
+                            number_of_external_C2Cs ++;
+                        }
+                    
+                    }
+
+                    if(_local_debug_flag){
+                        
+                        Message("\nrCFD_write_C2Cs (%d): number_of_internal_stuck_C2Cs %d, number_of_internal_cross_cell_C2Cs %d, number_of_external_C2Cs %d",
+
+                            myid, number_of_internal_stuck_C2Cs, number_of_internal_cross_cell_C2Cs, number_of_external_C2Cs);
+                    }
+
+                    if(myid > 0){
+
+                        PRF_CSEND_INT(node_zero, &number_of_external_C2Cs, 1, myid);
+                    }
+
+                    if(myid == 0){
+                    
+                        number_of_external_C2Cs_per_node = (int*)malloc((node_last + 1) * sizeof(int));
+                        
+                        number_of_external_C2Cs_per_node[0] = number_of_external_C2Cs;
+                        
+                        total_number_of_external_C2Cs = number_of_external_C2Cs;
+                        
+                        compute_node_loop_not_zero(i_node){
+
+                            PRF_CRECV_INT(i_node, &number_of_external_C2Cs_per_node[i_node], 1, i_node);
+
+                            total_number_of_external_C2Cs += number_of_external_C2Cs_per_node[i_node];
+                        }
+                    }
+                    
+                    if((myid == 0) && (_local_debug_flag)){
+                        
+                        Message0("\nrCFD_write_C2Cs (%d): number_of_external_C2Cs_per_node\n", myid);
+                        
+                        for(i_tmp = 0; i_tmp < (node_last + 1); i_tmp++){
+
+                            Message0("%d\n", number_of_external_C2Cs_per_node[i_tmp]);
+                        }
+                        
+                        Message0("\nrCFD_write_C2Cs (%d): total_number_of_external_C2Cs %d\n", myid, total_number_of_external_C2Cs);
+                    }
+                    
+                }
+                
+                // send cross proc C2Cs to Node-0, Node-0 collects them into global list
+                {
+                    if(myid == 0){
+                        
+                        // allocate and initialize global_external_C2Cs
+                        {
+                            global_external_C2Cs = (C2C_shift_type*)malloc(total_number_of_external_C2Cs * sizeof(C2C_shift_type));
+                            
+                            for(i_C2C = 0; i_C2C < total_number_of_external_C2Cs; i_C2C++){
+                                
+                                global_external_C2Cs[i_C2C].c0 = -1;
+                                global_external_C2Cs[i_C2C].node0 = -1;
+                                global_external_C2Cs[i_C2C].c1 = -1;
+                                global_external_C2Cs[i_C2C].node1 = -1;
+                            }
+                        }
+                        
+                        // add own external C2Cs to global list
+                        {
+                            index_in_global_list = 0;
+                            
+                            for(i_tracer = 0; i_tracer < rcfd->Tracer->monitor_counter[i_phase]; i_tracer++){
+
+                                node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
+                                node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
+                                
+                                if(node0 != node1){
+                                    
+                                    global_external_C2Cs[index_in_global_list].c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
+                                    global_external_C2Cs[index_in_global_list].node0 = node0;
+                                    global_external_C2Cs[index_in_global_list].c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
+                                    global_external_C2Cs[index_in_global_list].node1 = node1;
+                                    
+                                    index_in_global_list++;
+                                }
+                            }
+                        }
+
+                        // add other node's external C2Cs to global list 
+                        compute_node_loop_not_zero(i_node){
+
+                            list_of_int = (int*)malloc(4 * number_of_external_C2Cs_per_node[i_node] * sizeof(int));
+                            
+                            PRF_CRECV_INT(i_node, list_of_int, 4 * number_of_external_C2Cs_per_node[i_node], i_node);
+
+                            for(i_C2C = 0; i_C2C < number_of_external_C2Cs_per_node[i_node]; i_C2C++){
+                                
+                                global_external_C2Cs[index_in_global_list].c0 =     list_of_int[(4* i_C2C + 0)];
+                                global_external_C2Cs[index_in_global_list].node0 =  list_of_int[(4* i_C2C + 1)];
+                                global_external_C2Cs[index_in_global_list].c1 =     list_of_int[(4* i_C2C + 2)];
+                                global_external_C2Cs[index_in_global_list].node1 =  list_of_int[(4* i_C2C + 3)];
+                                
+                                index_in_global_list++;
+                            }
+                            
+                            free(list_of_int);
+                        }
+                    }
+                    
+                    if(myid > 0){
+                        
+                        list_of_int = (int*)malloc(4 * number_of_external_C2Cs * sizeof(int));
+                        
+                        index_in_list = 0;
+                        
+                        for(i_tracer = 0; i_tracer < rcfd->Tracer->monitor_counter[i_phase]; i_tracer++){
+
+                            node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
+                            node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
+                            
+                            if(node0 != node1){
+                                
+                                list_of_int[(4 * index_in_list + 0)] = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
+                                list_of_int[(4 * index_in_list + 1)] = node0;
+                                list_of_int[(4 * index_in_list + 2)] = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
+                                list_of_int[(4 * index_in_list + 3)] = node1;
+                                
+                                index_in_list++;
+                            }
+                        }
+                        
+                        PRF_CSEND_INT(node_zero, list_of_int, 4 * number_of_external_C2Cs, myid);
+                        
+                        free(list_of_int);
+                    }
+                    
+                }
+
+                // Node-0 reverts global list of external C2Cs, sends new numbers of external C2Cs to nodes
+                {
+                    if(myid == 0){
+                        
+                        // revert global list
+                        for(i_C2C = 0; i_C2C < total_number_of_external_C2Cs; i_C2C++){
+                            
+                            i_tmp = global_external_C2Cs[i_C2C].c0;
+                            
+                            global_external_C2Cs[i_C2C].c0 = global_external_C2Cs[i_C2C].c1;
+                            
+                            global_external_C2Cs[i_C2C].c1 = i_tmp;
+                            
+                            i_tmp = global_external_C2Cs[i_C2C].node0;
+                            
+                            global_external_C2Cs[i_C2C].node0 = global_external_C2Cs[i_C2C].node1;
+                            
+                            global_external_C2Cs[i_C2C].node1 = i_tmp;
+                        }
+                    
+                        // get new number_of_external_C2Cs_per_node
+                        {
+                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                                
+                                number_of_external_C2Cs_per_node[i_node] = 0;
+                            }
+                            
+                            for(i_C2C = 0; i_C2C < total_number_of_external_C2Cs; i_C2C++){
+                                
+                                node1 = global_external_C2Cs[i_C2C].node1;
+                                
+                                number_of_external_C2Cs_per_node[node1] ++;
+                            }
+                            
+                            number_of_external_C2Cs = number_of_external_C2Cs_per_node[0];
+                        }
+                        
+                        compute_node_loop_not_zero(i_node){
+
+                            PRF_CSEND_INT(i_node, &number_of_external_C2Cs_per_node[i_node], 1, node_zero);
+                        }
+                    }
+                    
+                    if(myid > 0){
+                        
+                        PRF_CRECV_INT(node_zero, &number_of_external_C2Cs, 1, node_zero);
+                    }
+                    
+                    if(_local_debug_flag){
+                        
+                        Message("\nrCFD_write_C2Cs (%d): number_of_external_C2Cs %d", myid, number_of_external_C2Cs);
+                    }
+                }
+                
+                // all nodes create list of reverted external C2Cs
+                {
+                    reverted_external_C2Cs = (C2C_shift_type*)malloc(number_of_external_C2Cs * sizeof(C2C_shift_type));
+                    
+                    if(myid == 0){
+                        
+                        index_in_list = 0;
+                        
+                        for(i_C2C = 0; i_C2C < total_number_of_external_C2Cs; i_C2C++){
+                            
+                            node1 = global_external_C2Cs[i_C2C].node1;
+                            
+                            if(node1 == 0){
+                                
+                                reverted_external_C2Cs[index_in_list].c0 =      global_external_C2Cs[i_C2C].c0;
+                                reverted_external_C2Cs[index_in_list].node0 =   global_external_C2Cs[i_C2C].node0;
+                                reverted_external_C2Cs[index_in_list].c1 =      global_external_C2Cs[i_C2C].c1;
+                                reverted_external_C2Cs[index_in_list].node1 =   global_external_C2Cs[i_C2C].node1;
+                                
+                                index_in_list ++;
+                            }
+                        }
+
+                        // send reverted lists to nodes
+                        compute_node_loop_not_zero(i_node){
+
+                            list_of_int = (int*)malloc(4 * number_of_external_C2Cs_per_node[i_node] * sizeof(int));
+                            
+                            index_in_list = 0;
+                            
+                            for(i_C2C = 0; i_C2C < total_number_of_external_C2Cs; i_C2C++){
+                                
+                                node1 = global_external_C2Cs[i_C2C].node1;
+                                
+                                if(node1 == i_node){
+                                    
+                                    list_of_int[(4 * index_in_list + 0)] =  global_external_C2Cs[i_C2C].c0;
+                                    list_of_int[(4 * index_in_list + 1)] =  global_external_C2Cs[i_C2C].node0;
+                                    list_of_int[(4 * index_in_list + 2)] =  global_external_C2Cs[i_C2C].c1;
+                                    list_of_int[(4 * index_in_list + 3)] =  global_external_C2Cs[i_C2C].node1;
+                                        
+                                    index_in_list++;
+                                }
+                            }
+                            
+                            PRF_CSEND_INT(i_node, list_of_int, 4 * number_of_external_C2Cs_per_node[i_node], node_zero);
+                            
+                            free(list_of_int);
+                        }
+                    }
+                    
+                    if(myid > 0){
+                        
+                        list_of_int = (int*)malloc(4 * number_of_external_C2Cs * sizeof(int));
+                        
+                        PRF_CRECV_INT(node_zero, list_of_int, 4 * number_of_external_C2Cs, node_zero);
+                        
+                        index_in_list = 0;
+                        
+                        for(i_C2C = 0; i_C2C < number_of_external_C2Cs; i_C2C++){
+                            
+                            reverted_external_C2Cs[index_in_list].c0 =      list_of_int[(4* i_C2C + 0)];
+                            reverted_external_C2Cs[index_in_list].node0 =   list_of_int[(4* i_C2C + 1)];
+                            reverted_external_C2Cs[index_in_list].c1 =      list_of_int[(4* i_C2C + 2)];
+                            reverted_external_C2Cs[index_in_list].node1 =   list_of_int[(4* i_C2C + 3)];
+                            
+                            index_in_list++;
+                        }
+                        
+                        free(list_of_int);
+                    }
+    
+                }
+
+                // all nodes write reverted (!) cross-cell internal C2Cs and reverted cross-proc C2Cs
+                {
+                    fprintf(f_out, "%d\n", (number_of_internal_cross_cell_C2Cs + number_of_external_C2Cs));
+                    
+                    for(i_tracer = 0; i_tracer < rcfd->Tracer->monitor_counter[i_phase]; i_tracer++){
+
+                        c0 =    rcfd->Tracer->shifts[i_phase][i_tracer].c0;
+                        node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
+                        c1 =    rcfd->Tracer->shifts[i_phase][i_tracer].c1;
+                        node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
+                        w0 =    1.0;
+
+                        if((c0 != c1) && (node0 == node1)){
+                            
+                            // revert !!
+                            fprintf(f_out, "%d %d %d %d %e\n", c1, node1, c0, node0, w0);
+                        }
+                    }
+                    
+                    for(i_C2C = 0; i_C2C < number_of_external_C2Cs; i_C2C++){
+                        
+                        c0 =    reverted_external_C2Cs[i_C2C].c0;
+                        node0 = reverted_external_C2Cs[i_C2C].node0;
+                        c1 =    reverted_external_C2Cs[i_C2C].c1;
+                        node1 = reverted_external_C2Cs[i_C2C].node1;
+                        w0 =    1.0;
+                        
+                        // already reverted !!
+                        fprintf(f_out, "%d %d %d %d %e\n", c0, node0, c1, node1, w0);
+                    }                       
+                }
+                
+                // free local vars
+                {
+                    free(number_of_external_C2Cs_per_node);
+                    
+                    free(global_external_C2Cs);
+                    
+                    free(reverted_external_C2Cs);
+                }
+            
+            }
+            
+            fclose(f_out);
+            
+            Message0("\n... wrote reverted C2Cs frame %d for phase %d ...", rcfd->Tracer->frame_counter, i_phase);
+        }
+        
+        rcfd->Tracer->frame_counter++;
+
+        rcfd->Tracer->ready2write = 0;
+    }
+    else{
+
+       Message0("\n... no Tracer frame written; already wrote %d frames ...", rcfd->Tracer->frame_counter);
+    }
+
+#undef _local_debug_flag
+
+#endif
 }
 
 /*************************************************************************************/

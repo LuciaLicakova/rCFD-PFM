@@ -89,6 +89,11 @@
 
                 free(_C.grid_spacing);
 
+                free(_C.x_min_node);
+                free(_C.x_max_node);
+                free(_C.x_min_global);
+                free(_C.x_max_global);
+
                 free(_C.number_of_nb_cells);
 
                 loop_cells{

@@ -260,10 +260,12 @@ void init_all_for_prep(rCFD_type *rcfd)
             default_Face_L0(rcfd);
         }
 
-		/* 9.5. set nb cells for L0 */
-		{
-			topo_init_nb_cells(rcfd, i_layer);
-		}
+        /* 9.5. set nb cells and bounding box coords for L0 */
+        {
+            topo_init_nb_cells(rcfd, i_layer);
+
+            topo_init_bounding_box(rcfd, i_layer);
+        }
 #endif
     }
 
@@ -596,11 +598,13 @@ void init_all_for_run(rCFD_type* rcfd)
             default_Face_L0(rcfd);
         }
 
-		/* 9.5. set nb cells for L0 */
-		{
-			topo_init_nb_cells(rcfd, i_layer);
-		}
-		
+        /* 9.5. set nb cells and bounding box coords for L0 */
+        {
+            topo_init_nb_cells(rcfd, i_layer);
+
+            topo_init_bounding_box(rcfd, i_layer);
+        }
+        
         /* 9.6. set pointers of upper grid layers to NULL */
         if(rcfd->Solver_Dict->number_of_layers > 1){
 

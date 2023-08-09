@@ -40,6 +40,24 @@
         return cell_distance;
     }
 
+    double topo_cell2point_distance(rCFD_type* rcfd, const int i_layer, const int c0, double* x)
+    {
+        int     i_dim;
+
+        double  cell_distance;
+
+        cell_distance = 0.0;
+
+        loop_dim{
+
+            cell_distance += (_C.x[c0][i_dim] - x[i_dim]) * (_C.x[c0][i_dim] - x[i_dim]);
+        }
+
+        cell_distance = sqrt(cell_distance);
+
+        return cell_distance;
+    }
+    
     double topo_face_area(rCFD_type* rcfd, const int i_layer, const int i_face)
     {
         int     i_dim;
@@ -140,6 +158,55 @@
         }
     }
 
+    void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)
+    {
+#if 1   // local vars
+    
+        int     i_cell, i_dim;
+
+        double  x_min_node[3], x_max_node[3], x_min_global[3], x_max_global[3];
+#endif
+
+        // loop cells and get min/max coord'sb_type
+        {
+            loop_dim{
+
+                x_min_node[i_dim] =   1.0e10;
+                x_max_node[i_dim] = - 1.0e10;
+            }
+
+            loop_cells{
+
+                loop_dim{
+
+                    if(x_min_node[i_dim] > _C.x[i_cell][i_dim]) x_min_node[i_dim] = _C.x[i_cell][i_dim];
+                    if(x_max_node[i_dim] > _C.x[i_cell][i_dim]) x_max_node[i_dim] = _C.x[i_cell][i_dim];
+                }
+            }
+
+            loop_dim{
+
+                x_min_global[i_dim] = PRF_GRLOW1(x_min_node[i_dim]);
+                x_max_global[i_dim] = PRF_GRHIGH1(x_max_node[i_dim]);
+            }
+        }
+
+        // allocate and set _C bounding box vars 
+        {
+            _C.x_min_node = (double*)malloc(3 * sizeof(double));
+            _C.x_max_node = (double*)malloc(3 * sizeof(double));
+            _C.x_min_global = (double*)malloc(3 * sizeof(double));
+            _C.x_max_global = (double*)malloc(3 * sizeof(double));
+
+            loop_dim{
+
+                _C.x_min_node[i_dim] = x_min_node[i_dim];
+                _C.x_max_node[i_dim] = x_max_node[i_dim];
+                _C.x_min_global[i_dim] = x_min_global[i_dim];
+                _C.x_max_global[i_dim] = x_max_global[i_dim];
+            }
+        }
+    }
 #endif
 
 #endif

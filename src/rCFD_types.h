@@ -334,6 +334,9 @@
         double      *volume;
         double      *grid_spacing;
 
+        int         *number_of_nb_cells;
+        int         **nb_cell;
+
         double      **average_velocity; /* [i_phase][i_cell] */
         double      **crossing_time;
 

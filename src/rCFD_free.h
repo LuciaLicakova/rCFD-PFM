@@ -87,6 +87,17 @@
 
                 free(_C.volume);
 
+                free(_C.grid_spacing);
+
+                free(_C.number_of_nb_cells);
+
+                loop_cells{
+
+                    free(_C.nb_cell[i_cell]);
+                }
+
+                free(_C.nb_cell);
+
                 free_r_2d(_C.average_velocity);
 
                 free_r_2d(_C.crossing_time);

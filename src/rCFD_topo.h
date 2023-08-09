@@ -57,6 +57,89 @@
 
         return face_area;
     }
+
+    void topo_init_nb_cells(rCFD_type *rcfd, const short i_layer)
+    {
+#if 1   // local vars
+    
+        int     i_face, i_cell, i_nb;
+
+        int     c0, c1;
+#endif
+
+        // loop faces and accumulate _C.number_of_nb_cells, allocate per-cell nb lists
+        {
+            _C.number_of_nb_cells = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
+            _C.nb_cell = (int**)malloc(_Cell_Dict.number_of_cells * sizeof(int*));
+
+            loop_cells{
+
+                _C.number_of_nb_cells[i_cell] = 0;
+                _C.nb_cell[i_cell] = NULL;
+            }
+
+            loop_faces{
+
+                c0 = _F.c0[i_face];
+                c1 = _F.c1[i_face];
+
+                _C.number_of_nb_cells[c0]++;
+                _C.number_of_nb_cells[c1]++;
+            }
+
+            loop_cells{
+
+                _C.nb_cell[i_cell] = (int*)malloc(_C.number_of_nb_cells[i_cell] * sizeof(int));
+                
+                loop_nb_cells{
+                    
+                    _C.nb_cell[i_cell][i_nb] = -1;
+                }
+            }
+        }
+
+        // loop faces and fill per-cell nb lists
+        {
+            loop_faces{
+
+                c0 = _F.c0[i_face];
+                c1 = _F.c1[i_face];
+
+                // c1 is nb of c0
+                {
+                    i_nb = 0;
+                    
+                    while((i_nb < _C.number_of_nb_cells[c0]) && (_C.nb_cell[c0][i_nb] > -1)) i_nb++;
+                    
+                    if(i_nb == _C.number_of_nb_cells[c0]){
+                        
+                        report_error(rcfd, RC_READ_DB, "topo_init_nb_cells [%d]: i_nb exceeds number_of_nb_cells", myid);
+                        
+                        return;
+                    }
+                    
+                    _C.nb_cell[c0][i_nb] = c1;
+                }
+
+                // c0 is nb of c1
+                {
+                    i_nb = 0;
+                    
+                    while((i_nb < _C.number_of_nb_cells[c1]) && (_C.nb_cell[c1][i_nb] > -1)) i_nb++;
+                    
+                    if(i_nb == _C.number_of_nb_cells[c1]){
+                        
+                        report_error(rcfd, RC_READ_DB, "topo_init_nb_cells [%d]: i_nb exceeds number_of_nb_cells", myid);
+                        
+                        return;
+                    }
+                    
+                    _C.nb_cell[c1][i_nb] = c0;
+                }
+            }
+        }
+    }
+
 #endif
 
 #endif

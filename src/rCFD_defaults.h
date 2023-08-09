@@ -476,6 +476,9 @@
         i_layer = 0;
 
         // Note: user must have set _C.x, _C.volume
+
+        // Note: nb_cells will be set later
+
         loop_cells{
             _C.grid_spacing[i_cell] = pow(_C.volume[i_cell], (1.0/3.0));
         }

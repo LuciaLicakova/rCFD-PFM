@@ -49,6 +49,7 @@
         short   data_drifting_on;
         short   balance_correction_on;
         short   on_the_fly_post_on;
+        short   calibration_on;
 
         /* sub-model params (order of occurrence) */
 
@@ -99,6 +100,8 @@
 
         char *local_diff_filename;
 
+        char *rec_cal_filename;
+        
         char *rec_user_filename;
 
         char *Jump_filename;
@@ -351,6 +354,8 @@
         double      ***local_diff;      /* [i_frame][i_cell][i_phase] */
 
         double      *drift_exchange;    /* [i_cell] */
+
+        double      ***cal_cfd;         /* [i_frame][i_cell][i_phase] */
 
         double      *tmp;               /* [i_cell] */
 

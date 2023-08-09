@@ -82,6 +82,22 @@
             _C.drift_exchange = NULL;
         }
 
+        if(rcfd->Solver_Dict->calibration_on){
+
+            if(rcfd->Solver_Dict->mode == preparation_mode){
+
+                _C.cal_cfd = malloc_r_3d(1, _Cell_Dict.number_of_cells, 3);
+            }
+            else{
+
+                _C.cal_cfd = malloc_r_3d(rcfd->Solver_Dict->number_of_frames, _Cell_Dict.number_of_cells, 3);
+            }
+        }
+        else{
+
+            _C.cal_cfd = NULL;
+        }
+
         _C.tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
 
         if(_Cell_Dict.number_of_user_vars > 0){

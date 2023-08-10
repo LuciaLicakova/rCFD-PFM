@@ -180,7 +180,7 @@
                 loop_dim{
 
                     if(x_min_node[i_dim] > _C.x[i_cell][i_dim]) x_min_node[i_dim] = _C.x[i_cell][i_dim];
-                    if(x_max_node[i_dim] > _C.x[i_cell][i_dim]) x_max_node[i_dim] = _C.x[i_cell][i_dim];
+                    if(x_max_node[i_dim] < _C.x[i_cell][i_dim]) x_max_node[i_dim] = _C.x[i_cell][i_dim];
                 }
             }
 

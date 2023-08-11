@@ -2087,7 +2087,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                                         {
                                             loop_dim{
                                                 
-                                                max_align[i_dim] =      -1.0e10;
+                                                max_align[i_dim] =      0.0;
                                                 max_align_id[i_dim] =   -1;
                                             }
                                         }
@@ -2188,7 +2188,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                                         }
                                         
                                         // check if {c0, c_new1-3} can approximate x_cal
-                                        {
+                                        if(found_aligned_vec){
                                             
                                         }
                                         

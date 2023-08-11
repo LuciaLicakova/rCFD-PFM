@@ -174,12 +174,16 @@
 
     ;; either rCFD_write_C2Cs or rCFD_write_C2Cs_reverse
     (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-        \"rCFD_write_fields::libudf_rcfd_prep\" 
-        \"rCFD_write_C2Cs_reverse::libudf_rcfd_prep\"
+        \"rCFD_write_fields::libudf_rcfd_prep\"
+        \"rCFD_reverse_C2Cs::libudf_rcfd_prep\"
+        \"rCFD_write_C2Cs::libudf_rcfd_prep\"
         \"run_calibration_uds::libudf_cfd\"
         \"\""
     )
 
+    ;; \"rCFD_reverse_C2Cs::libudf_rcfd_prep\"
+    
+    
     (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
     (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" monitoring_timesteps))
 )

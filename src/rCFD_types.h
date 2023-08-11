@@ -334,10 +334,10 @@
         double      *volume;
         double      *grid_spacing;
 
-		double		*x_min_node;
-		double		*x_max_node;
-		double		*x_min_global;
-		double		*x_max_global;
+        double      *x_min_node;
+        double      *x_max_node;
+        double      *x_min_global;
+        double      *x_max_global;
 
         int         *number_of_nb_cells;
         int         **nb_cell;
@@ -363,7 +363,7 @@
 
         double      *drift_exchange;    /* [i_cell] */
 
-        double      ***cal_cfd;         /* [i_frame][i_cell][i_phase] */
+        double      ***cal_cfd;         /* [i_frame][i_cell][i_dim] */
 
         double      *tmp;               /* [i_cell] */
 

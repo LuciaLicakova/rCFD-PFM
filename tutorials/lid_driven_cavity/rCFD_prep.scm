@@ -15,7 +15,7 @@
 
 (define simulation_timestep_width   0.1)
 
-(define monitoring_timesteps        100)
+(define monitoring_timesteps        15)
 
 (define i 0)
 
@@ -80,9 +80,9 @@
 
     (ti-menu-load-string (format #f "/file/read-case ./~a.cas.h5 OK" ANSYS_Fluent_case_file))
     
-    (ti-menu-load-string "/define/user-defined/user-defined-memory 10 q" )
+    (ti-menu-load-string "/define/user-defined/user-defined-memory 20 q" )
     
-    (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_cfd\"")
+    ;;(ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_cfd\"")
     
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rcfd_prep\"")
     
@@ -175,13 +175,14 @@
     ;; either rCFD_write_C2Cs or rCFD_write_C2Cs_reverse
     (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
         \"rCFD_write_fields::libudf_rcfd_prep\"
-        \"rCFD_reverse_C2Cs::libudf_rcfd_prep\"
+        \"rCFD_generate_calibration_fields::libudf_rcfd_prep\"
+		\"rCFD_reverse_C2Cs::libudf_rcfd_prep\"
         \"rCFD_write_C2Cs::libudf_rcfd_prep\"
-        \"run_calibration_uds::libudf_cfd\"
         \"\""
     )
 
-    ;; \"rCFD_reverse_C2Cs::libudf_rcfd_prep\"
+    ;; \"run_calibration_uds::libudf_cfd\"
+	;; \"rCFD_reverse_C2Cs::libudf_rcfd_prep\"
     
     
     (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
@@ -242,11 +243,11 @@
 
     (set! simulation_timestep_width   0.1)
 
-    (set! monitoring_timesteps  110)   ;; 110 = 10 TSt/frame * 8 frames + 3 * 10    
+    (set! monitoring_timesteps  15)   ;; 110 = 10 TSt/frame * 8 frames + 3 * 10    
     
     (rCFD_p6)
-    (rCFD_p7)
-    (rCFD_p8)
+    ;;(rCFD_p7)
+    ;;(rCFD_p8)
     (rCFD_p9)
     (rCFD_p10)
 )

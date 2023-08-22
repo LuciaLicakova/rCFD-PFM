@@ -102,6 +102,7 @@
     /* rCFD_update_Tracers */
 
     #define     Tracer_just_started                 (p->user[p_just_started] > 0.0)
+    #define     _tracer_start_interval              (((N_TIME + (int)(rcfd->Solver_Dict->time_steps_per_monitoring_interval/2)) % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)
     #define     not_Tracer_start_interval           (((N_TIME + (int)(rcfd->Solver_Dict->time_steps_per_monitoring_interval/2)) % rcfd->Solver_Dict->time_steps_per_monitoring_interval) != 0)
     #define     too_early_to_start_Tracers          (CURRENT_TIME < rcfd->Solver_Dict->start_time_for_monitoring)
     #define     Tracer_Database_full                (rcfd->Tracer->frame_counter >= rcfd->Solver_Dict->number_of_frames)

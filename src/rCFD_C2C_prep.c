@@ -1409,6 +1409,273 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
 
 #define _calibration_on 1
 
+#if RP_NODE
+
+#define _LARGE  1.0e10;
+
+static int      _calibration_initialized = 0;
+
+static int      _calibration_reset_counter = 0;
+
+static double   _x_min[3], _x_max[3];
+
+static int      _calibration_file_initialized = 0;
+
+enum{
+  uds_cal_x, 
+  uds_cal_y,
+  uds_cal_z,
+  
+  _number_of_cal_uds
+};
+
+enum{
+	u_cal_x,
+	u_cal_y,
+	u_cal_z,
+	u_cal_dx,
+	u_cal_dy,
+	u_cal_dz,
+	
+	_number_of_user_vars
+};
+
+#endif
+
+/*************************************************************************************/
+DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
+/*************************************************************************************/
+{
+#if RP_NODE
+
+#if 1   // local vars
+
+    int     i_dim, i_thread, i_fluent_cell, i_cell, i_layer;
+    
+    int     cell_count, tracers_are_ready;
+
+    double  x[3], x_new[3];
+
+    Domain  *d = Get_Domain(1);
+
+    Thread  *t = NULL;
+    
+    char    file_name[80];
+    
+    FILE    *f_out = NULL;
+	
+	rCFD_type *rcfd = (rCFD_type*)myrcfd;
+    
+#endif  
+
+    // initialize x_min, x_max (at the time the first tracers are started)
+    if(_calibration_initialized == 0){
+
+        for(i_dim = 0; i_dim < 3; i_dim ++){
+
+            _x_min[i_dim] = _LARGE;
+            _x_max[i_dim] = -_LARGE;
+        }
+
+        thread_loop_c(t,d){ begin_c_loop_int(i_cell, t){
+    
+            C_CENTROID(x, i_cell, t);
+
+            for(i_dim = 0; i_dim < 3; i_dim ++){
+                
+                if(_x_max[i_dim] < x[i_dim]) _x_max[i_dim] = x[i_dim];
+                if(_x_min[i_dim] > x[i_dim]) _x_min[i_dim] = x[i_dim];
+            }
+
+        }end_c_loop_int(i_cell, t)}
+
+        for(i_dim = 0; i_dim < 3; i_dim ++){
+
+            _x_min[i_dim] = PRF_GRLOW1(_x_min[i_dim]);
+            _x_max[i_dim] = PRF_GRHIGH1(_x_max[i_dim]);
+        }
+
+        _calibration_initialized = 1;
+        
+        rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibration initiated ...\n");
+    }
+
+	tracers_are_ready = PRF_GIHIGH1(rcfd->Tracer->ready2write);
+	
+    // eventually write calibration patterns
+    if((_calibration_initialized == 1) && (_calibration_reset_counter > 0) && (tracers_are_ready)){
+        
+        // write calibration field to UDMIs
+        {
+			i_layer = 0;
+			
+            thread_loop_c(t,d){ begin_c_loop_int(i_fluent_cell, t){  
+
+                i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+                i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+				
+                for(i_dim = 0; i_dim < 3; i_dim ++){
+                    
+                    _C.user[i_cell][(u_cal_x + i_dim)] = C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim));
+                }
+                
+                C_CENTROID(x, i_fluent_cell, t);   // real-world coord. 
+
+                for(i_dim = 0; i_dim < 3; i_dim ++){
+                    
+                    x_new[i_dim] = C_UDSI(i_cell, t, (uds_cal_x + i_dim)) * (_x_max[i_dim] - _x_min[i_dim]) + _x_min[i_dim];    // real-world coord.
+                        
+                    _C.user[i_cell][(u_cal_dx + i_dim)] = x[i_dim] - x_new[i_dim];
+                }
+
+            }end_c_loop_int(i_fluent_cell, t)}
+            
+            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... wrote calibration_patterns to _C.user ...\n");
+        }
+        
+        // write calibration field to file
+        if(0==1){
+            
+            // open file
+            {
+                sprintf(file_name,"cal_0_0_%d", myid);
+                
+                if(_calibration_file_initialized == 0){
+                    
+                    f_out = fopen(file_name, "w");
+                    
+                    _calibration_file_initialized = 1;
+                }
+                else{
+                    
+                    f_out = fopen(file_name, "a");
+                }
+                    
+                if(f_out == NULL){
+
+                    Message0("\nERROR: Could not open %s", file_name);
+
+                    return;
+                }
+            }
+
+            // write to file
+            {
+                cell_count = 0;
+                
+                thread_loop_c(t,d){begin_c_loop_int(i_cell, t){
+                    
+                    cell_count ++;
+                    
+                }end_c_loop_int(i_cell, t)}
+                
+                fprintf(f_out, "%d\n", cell_count);
+            
+                thread_loop_c(t,d){ begin_c_loop_int(i_cell, t){
+                        
+                        C_CENTROID(x, i_cell, t);
+
+                        for(i_dim = 0; i_dim < 3; i_dim ++){
+                        
+                            x_new[i_dim] = C_UDSI(i_cell, t, (uds_cal_x + i_dim)) * (_x_max[i_dim] - _x_min[i_dim]) + _x_min[i_dim];    // absolute values
+                            
+                            fprintf(f_out, "%e ", x_new[i_dim]);
+                        }
+                        
+                        fprintf(f_out, "\n");
+
+                }end_c_loop_int(i_cell, t)}
+            }
+
+            fclose(f_out);
+
+            Message0("\n... wrote calibration_patterns to file ...\n");         
+        }
+        
+    }
+    
+    // event. reset calibration patterns
+    if((_calibration_initialized == 1) && ((_tracer_start_interval) || (_calibration_reset_counter == 0))){
+    
+        thread_loop_c(t,d){ begin_c_loop(i_cell, t){
+
+            C_CENTROID(x, i_cell, t);
+
+            for(i_dim = 0; i_dim < 3; i_dim ++){
+                
+                C_UDSI(i_cell, t, (uds_cal_x + i_dim)) = (x[i_dim] - _x_min[i_dim]) / (_x_max[i_dim] - _x_min[i_dim]);
+            }
+
+        }end_c_loop(i_cell, t)}
+        
+        if(_tracer_start_interval){ // at the start phase, we just always reset before starting monitoring
+            
+            _calibration_reset_counter ++;
+        }
+        
+        rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... reset_calibration_patterns # %d ...\n", _calibration_reset_counter);
+    }
+
+#endif
+}
+
+/*************************************************************************************/
+DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
+/*************************************************************************************/
+{
+#if RP_NODE
+
+    int     i_face;
+    
+    double  x[3];
+    
+ 	if(_calibration_initialized){
+		
+		begin_f_loop_int(i_face, t){
+		
+			F_CENTROID(x, i_face, t);
+			
+			switch (i_uds)
+			{
+				case uds_cal_x:
+				{
+					F_PROFILE(i_face, t, i_uds) = 1./3. * (x[0] - _x_min[0]) / (_x_max[0] - _x_min[0]);
+					
+					break;
+				}
+
+				case uds_cal_y:
+				{
+					F_PROFILE(i_face, t, i_uds) = 1./3. * (x[1] - _x_min[1]) / (_x_max[1] - _x_min[1]);
+					
+					break;
+				}
+
+				case uds_cal_z:
+				{
+					F_PROFILE(i_face, t, i_uds) = 1./3. * (x[2] - _x_min[2]) / (_x_max[2] - _x_min[2]);
+					
+					break;
+				}
+
+				default: break;
+			}
+		
+		}end_f_loop_int(i_face, t)
+	}
+	else{
+		
+		begin_f_loop_int(i_face, t){
+			
+			F_PROFILE(i_face, t, i_uds) = 0.0;
+
+		}end_f_loop_int(i_face, t)
+	}
+
+#endif  
+}
+
 double vector_alignment(double* a_vec, double* b_vec)
 {
     int     i_dim;

@@ -15,9 +15,13 @@
 
 (define simulation_timestep_width   0.1)
 
-(define monitoring_timesteps        15)
+(define monitoring_timesteps_per_episode     10)
+
+(define number_of_monitoring_episodes        2)
 
 (define i 0)
+
+(define img-1 "displace_x_")
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_p1)       ;; load all into main folder
@@ -119,11 +123,11 @@
     )
     
     (ti-menu-load-string "/define/materials/change-create 
-        tracer 
+        anthracite 
         tracer 
         yes 
-        constant 1. 
-        no"
+        constant 1000. 
+        no yes"
     )
     
     (ti-menu-load-string "/define/models/dpm/injections/set-injection-properties
@@ -177,23 +181,148 @@
         \"rCFD_write_fields::libudf_rcfd_prep\"
         \"rCFD_generate_calibration_fields::libudf_rcfd_prep\"
 		\"rCFD_reverse_C2Cs::libudf_rcfd_prep\"
+		\"rCFD_calibrate_C2Cs::libudf_rcfd_prep\"
         \"rCFD_write_C2Cs::libudf_rcfd_prep\"
         \"\""
     )
 
-    ;; \"run_calibration_uds::libudf_cfd\"
+    ;; \"rCFD_calibrate_C2Cs::libudf_rcfd_prep\"
+	;; \"run_calibration_uds::libudf_cfd\"
 	;; \"rCFD_reverse_C2Cs::libudf_rcfd_prep\"
     
-    
-    (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
-    (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" monitoring_timesteps))
+    ;; graphics setting
+    (ti-menu-load-string "/display/open-window 1")
+    (ti-menu-load-string "/display/set-window 1")
+
+    (ti-menu-load-string "/display/set/picture/driver tiff")
+    (ti-menu-load-string "/display/set/picture/color-mode color")
+    (ti-menu-load-string "/display/set/picture/invert-background? no")
+    (ti-menu-load-string "/display/set/picture/invert-background? no")
+    (ti-menu-load-string "/display/set/picture/use-window-resolution? no")
+    (ti-menu-load-string "/display/set/picture/x-resolution 1200")
+    (ti-menu-load-string "/display/set/picture/y-resolution 640")
+
+    ;; generate contour plot for cal
+    (ti-menu-load-string "/display/objects/create
+        contour
+        displace_cfd
+        field
+            udm-5
+        color-map
+            visible yes
+            log-scale? no
+            q
+        boundary-values? no
+        node-values? no
+        range-option
+            auto-range-off
+            minimum -0.03
+            maximum 0.03
+            clip-to-range? no
+            q
+        surfaces-list
+            1 ()
+        q "
+    )
+	
+	;; generate contour plot for displacement w/o calibration
+    (ti-menu-load-string "/display/objects/create
+        contour
+        displace_w0_cal
+        field
+            udm-11
+        color-map
+            visible no
+            log-scale? no
+            q
+        boundary-values? no
+        node-values? no
+        range-option
+            auto-range-off
+            minimum -0.03
+            maximum 0.03
+            clip-to-range? no
+            q
+        surfaces-list
+            1 ()
+        q "
+    )
+
+		
+	;; generate contour plot for displacement with calibration
+    (ti-menu-load-string "/display/objects/create
+        contour
+        displace_w_cal
+        field
+            udm-17
+        color-map
+            visible no
+            log-scale? no
+            q
+        boundary-values? no
+        node-values? no
+        range-option
+            auto-range-off
+            minimum -0.03
+            maximum 0.03
+            clip-to-range? no
+            q
+        surfaces-list
+            1 ()
+        q "
+    )
+
+    (do  ((i  0 (+ i  1)))
+	        ((= i  number_of_monitoring_episodes))
+
+		(ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
+		(ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" monitoring_timesteps_per_episode))
+		
+        ;; contour plot
+		(ti-menu-load-string "/display/set/overlays no")
+		
+        (ti-menu-load-string "/display/objects/display displace_cfd")
+        (ti-menu-load-string "/display/views/restore-view view_3y")        
+        (ti-menu-load-string "/display/set/lights/lights-on no")
+        (ti-menu-load-string "/display/update-scene/select-geometry yes displace_cfd-1 no no")
+        (ti-menu-load-string "/display/update-scene/display yes no yes yes no no no no no 0 0 0 0")
+        (ti-menu-load-string "/display/update-scene/transform no yes 0 0 0 yes 0 0 0 0 0 0 no")
+        (ti-menu-load-string "/display/update-scene/select-geometry no yes displace_cfd-1")
+
+		(ti-menu-load-string "/display/set/overlays yes")
+		
+		(ti-menu-load-string "/display/objects/display displace_w0_cal")
+        (ti-menu-load-string "/display/views/restore-view view_3y")
+        (ti-menu-load-string "/display/set/lights/lights-on no")
+        (ti-menu-load-string "/display/update-scene/select-geometry yes displace_w0_cal-1 no no")
+        (ti-menu-load-string "/display/update-scene/display yes no yes yes no no no no no 0 0 0 0")
+        (ti-menu-load-string "/display/update-scene/transform no yes 1.2 0 0 yes 0 0 0 0 0 0 no")
+        (ti-menu-load-string "/display/update-scene/select-geometry no yes displace_w0_cal-1")
+
+		(ti-menu-load-string "/display/objects/display displace_w_cal")
+        (ti-menu-load-string "/display/views/restore-view view_3y")
+        (ti-menu-load-string "/display/set/lights/lights-on no")
+        (ti-menu-load-string "/display/update-scene/select-geometry yes displace_w_cal-1 no no")
+        (ti-menu-load-string "/display/update-scene/display yes no yes yes no no no no no 0 0 0 0")
+        (ti-menu-load-string "/display/update-scene/transform no yes 2.3 0 0 yes 0 0 0 0 0 0 no")
+        (ti-menu-load-string "/display/update-scene/select-geometry no yes displace_w_cal-1")
+
+		(ti-menu-load-string "/display/set/overlays no")
+		
+        (ti-menu-load-string "!rm temp1.tif")
+        (ti-menu-load-string "display/hardcopy temp1.tif")
+        (ti-menu-load-string (format #f "! convert temp1.tif ~a~04d.jpg &" img-1 i))
+
+    )	
 )
     
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_p7)       ;; write file
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string (format #f "/file/write-case-data ./~a_After_Monitoring.cas.h5 OK" ANSYS_Fluent_case_file))
+
+
+	(ti-menu-load-string (format #f "/file/write-case-data ./~a_After_Monitoring.cas.h5 OK" ANSYS_Fluent_case_file))	
 )
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_p8)       ;; analyze and write recurrence path,
@@ -243,7 +372,9 @@
 
     (set! simulation_timestep_width   0.1)
 
-    (set! monitoring_timesteps  15)   ;; 110 = 10 TSt/frame * 8 frames + 3 * 10    
+    (set! number_of_monitoring_episodes  2)   
+
+    (set! monitoring_timesteps_per_episode  10)   
     
     (rCFD_p6)
     ;;(rCFD_p7)

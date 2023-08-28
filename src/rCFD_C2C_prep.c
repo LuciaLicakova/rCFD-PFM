@@ -68,6 +68,17 @@
 #endif
 #endif
 
+
+#define _tracer_reverse_direction_on 1
+
+#define _tracer_splitting_on 0
+
+#define _calibration_on 1
+
+#define _calibration_max_number_of_aligned_nb_cells	10
+
+#define _calibration_small_value 1.0e-6
+
 /*************************************************************************************/
 DEFINE_ON_DEMAND(rCFD_init_all)
 /*************************************************************************************/
@@ -345,9 +356,18 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
                         rand_real=(double)rand()/(double)RAND_MAX;
                         NV_V_VS(p_start,=,p1,+,p1_p2,*,rand_real);
 
-                        start_position_coords[i_arr] = p_start[0]; i_arr++;
-                        start_position_coords[i_arr] = p_start[1]; i_arr++;
-                        start_position_coords[i_arr] = p_start[2]; i_arr++;
+						if(_tracer_reverse_direction_on){
+
+							start_position_coords[i_arr] = x[0]; i_arr++;
+							start_position_coords[i_arr] = x[1]; i_arr++;
+							start_position_coords[i_arr] = x[2]; i_arr++;
+						}
+						else{
+
+							start_position_coords[i_arr] = p_start[0]; i_arr++;
+							start_position_coords[i_arr] = p_start[1]; i_arr++;
+							start_position_coords[i_arr] = p_start[2]; i_arr++;
+						}
                     }
                 }
             }
@@ -515,6 +535,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                     p->user[p_invalid] = 1.0;
                 }
+	
             }
 
             /* count valid and invalid tracers */
@@ -548,15 +569,22 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
             }end_c_loop_int(c,t)}}
 
-            /* allocate max. number of shifts,
-               multiply by 2  because of tracer splitting in slow cells
-               by default, each phase has the same number_of_shifts */
+            
 
             loop_phases{
 
-                rcfd->Tracer->number_of_shifts[i_phase] = 2 * (node_last + 1) * number_of_cells_in_partition * rcfd->Tracer_Dict->number_of_Tracers_per_cell;
+                /* allocate max. number of shifts,
+                   multiply by 2  because of tracer splitting in slow cells
+                   by default, each phase has the same number_of_shifts */
+			   
+			    rcfd->Tracer->number_of_shifts[i_phase] = 2 * (node_last + 1) * number_of_cells_in_partition * rcfd->Tracer_Dict->number_of_Tracers_per_cell;
+				
+				if(_calibration_on)
 
-                rcfd->Tracer->shifts[i_phase] = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
+				    // each cell is hit only once and then additional C2Cs are added by alibration
+					rcfd->Tracer->number_of_shifts[i_phase] = _calibration_max_number_of_aligned_nb_cells * number_of_cells_in_partition;
+					
+				rcfd->Tracer->shifts[i_phase] = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
 
             }
 
@@ -603,10 +631,6 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
 #endif
 }
-
-#define _tracer_splitting_on 0
-
-#define _tracer_reverse_direction_on 1
 
 /*************************************************************************************/
 DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
@@ -664,7 +688,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
             // standard initialization
             {
                 p->user[p_c0]       = (double)i_cell;
-                p->user[p_node0]    = (double)myid;
+				p->user[p_node0]    = (double)myid;
                 p->user[p_w0]       = C_VOLUME(i_fluent_cell,t) * p->user[p_phase_fraction];
                 p->user[p_c_old]    = (double)i_cell;
 
@@ -979,6 +1003,50 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
     return 0.0;
 }
 
+
+#if RP_NODE
+
+static int      _calibration_reset_counter = 0;
+
+enum{
+  uds_cal_x, 
+  uds_cal_y,
+  uds_cal_z,
+  
+  _number_of_Fluent_uds
+};
+
+enum{				// rCFD_user_vars
+
+	u_cal_x,		// 0
+	u_cal_y,
+	u_cal_z,
+	u_cal_dx,
+	u_cal_dy,
+	u_cal_dz,
+
+	u_c2c0_x,		// 6
+	u_c2c0_y,
+	u_c2c0_z,
+	u_c2c0_dx,
+	u_c2c0_dy,
+	u_c2c0_dz,
+
+	u_c2c1_x,		// 12
+	u_c2c1_y,
+	u_c2c1_z,
+	u_c2c1_dx,
+	u_c2c1_dy,
+	u_c2c1_dz,
+	
+	u_tmp1,
+	u_tmp2,
+	
+	_number_of_rCFD_user_vars
+};
+
+#endif
+
 /*************************************************************************************/
 DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
 /*************************************************************************************/
@@ -1071,8 +1139,8 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
 
                             number_of_external_C2Cs ++;
                         }
-                    
-                    }
+
+					}
 
                     if(_local_debug_flag){
                         
@@ -1407,41 +1475,6 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
 #endif
 }
 
-#define _calibration_on 1
-
-#if RP_NODE
-
-#define _LARGE  1.0e10;
-
-static int      _calibration_initialized = 0;
-
-static int      _calibration_reset_counter = 0;
-
-static double   _x_min[3], _x_max[3];
-
-static int      _calibration_file_initialized = 0;
-
-enum{
-  uds_cal_x, 
-  uds_cal_y,
-  uds_cal_z,
-  
-  _number_of_cal_uds
-};
-
-enum{
-	u_cal_x,
-	u_cal_y,
-	u_cal_z,
-	u_cal_dx,
-	u_cal_dy,
-	u_cal_dz,
-	
-	_number_of_user_vars
-};
-
-#endif
-
 /*************************************************************************************/
 DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 /*************************************************************************************/
@@ -1452,60 +1485,24 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
     int     i_dim, i_thread, i_fluent_cell, i_cell, i_layer;
     
-    int     cell_count, tracers_are_ready;
+    int     tracers_are_ready;
 
     double  x[3], x_new[3];
 
     Domain  *d = Get_Domain(1);
 
     Thread  *t = NULL;
-    
-    char    file_name[80];
-    
-    FILE    *f_out = NULL;
 	
 	rCFD_type *rcfd = (rCFD_type*)myrcfd;
-    
+
 #endif  
-
-    // initialize x_min, x_max (at the time the first tracers are started)
-    if(_calibration_initialized == 0){
-
-        for(i_dim = 0; i_dim < 3; i_dim ++){
-
-            _x_min[i_dim] = _LARGE;
-            _x_max[i_dim] = -_LARGE;
-        }
-
-        thread_loop_c(t,d){ begin_c_loop_int(i_cell, t){
-    
-            C_CENTROID(x, i_cell, t);
-
-            for(i_dim = 0; i_dim < 3; i_dim ++){
-                
-                if(_x_max[i_dim] < x[i_dim]) _x_max[i_dim] = x[i_dim];
-                if(_x_min[i_dim] > x[i_dim]) _x_min[i_dim] = x[i_dim];
-            }
-
-        }end_c_loop_int(i_cell, t)}
-
-        for(i_dim = 0; i_dim < 3; i_dim ++){
-
-            _x_min[i_dim] = PRF_GRLOW1(_x_min[i_dim]);
-            _x_max[i_dim] = PRF_GRHIGH1(_x_max[i_dim]);
-        }
-
-        _calibration_initialized = 1;
-        
-        rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibration initiated ...\n");
-    }
 
 	tracers_are_ready = PRF_GIHIGH1(rcfd->Tracer->ready2write);
 	
     // eventually write calibration patterns
-    if((_calibration_initialized == 1) && (_calibration_reset_counter > 0) && (tracers_are_ready)){
+    if((_calibration_reset_counter > 0) && (tracers_are_ready)){
         
-        // write calibration field to UDMIs
+        // write calibration field to _C.user
         {
 			i_layer = 0;
 			
@@ -1524,7 +1521,9 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
                 for(i_dim = 0; i_dim < 3; i_dim ++){
                     
-                    x_new[i_dim] = C_UDSI(i_cell, t, (uds_cal_x + i_dim)) * (_x_max[i_dim] - _x_min[i_dim]) + _x_min[i_dim];    // real-world coord.
+                    x_new[i_dim] = C_UDSI(i_cell, t, (uds_cal_x + i_dim)) * 
+					
+						(_C.x_max_global[i_dim] - _C.x_min_global[i_dim]) + _C.x_min_global[i_dim];    // real-world coord.
                         
                     _C.user[i_cell][(u_cal_dx + i_dim)] = x[i_dim] - x_new[i_dim];
                 }
@@ -1533,81 +1532,21 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
             
             rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... wrote calibration_patterns to _C.user ...\n");
         }
-        
-        // write calibration field to file
-        if(0==1){
-            
-            // open file
-            {
-                sprintf(file_name,"cal_0_0_%d", myid);
-                
-                if(_calibration_file_initialized == 0){
-                    
-                    f_out = fopen(file_name, "w");
-                    
-                    _calibration_file_initialized = 1;
-                }
-                else{
-                    
-                    f_out = fopen(file_name, "a");
-                }
-                    
-                if(f_out == NULL){
-
-                    Message0("\nERROR: Could not open %s", file_name);
-
-                    return;
-                }
-            }
-
-            // write to file
-            {
-                cell_count = 0;
-                
-                thread_loop_c(t,d){begin_c_loop_int(i_cell, t){
-                    
-                    cell_count ++;
-                    
-                }end_c_loop_int(i_cell, t)}
-                
-                fprintf(f_out, "%d\n", cell_count);
-            
-                thread_loop_c(t,d){ begin_c_loop_int(i_cell, t){
-                        
-                        C_CENTROID(x, i_cell, t);
-
-                        for(i_dim = 0; i_dim < 3; i_dim ++){
-                        
-                            x_new[i_dim] = C_UDSI(i_cell, t, (uds_cal_x + i_dim)) * (_x_max[i_dim] - _x_min[i_dim]) + _x_min[i_dim];    // absolute values
-                            
-                            fprintf(f_out, "%e ", x_new[i_dim]);
-                        }
-                        
-                        fprintf(f_out, "\n");
-
-                }end_c_loop_int(i_cell, t)}
-            }
-
-            fclose(f_out);
-
-            Message0("\n... wrote calibration_patterns to file ...\n");         
-        }
-        
     }
     
     // event. reset calibration patterns
-    if((_calibration_initialized == 1) && ((_tracer_start_interval) || (_calibration_reset_counter == 0))){
+    if((_calibration_reset_counter == 0) || (tracers_are_ready)){
     
-        thread_loop_c(t,d){ begin_c_loop(i_cell, t){
+        thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
 
-            C_CENTROID(x, i_cell, t);
+            C_CENTROID(x, i_fluent_cell, t);
 
             for(i_dim = 0; i_dim < 3; i_dim ++){
                 
-                C_UDSI(i_cell, t, (uds_cal_x + i_dim)) = (x[i_dim] - _x_min[i_dim]) / (_x_max[i_dim] - _x_min[i_dim]);
+                C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim)) = (x[i_dim] - _C.x_min_global[i_dim]) / (_C.x_max_global[i_dim] - _C.x_min_global[i_dim]);
             }
 
-        }end_c_loop(i_cell, t)}
+        }end_c_loop(i_fluent_cell, t)}
         
         if(_tracer_start_interval){ // at the start phase, we just always reset before starting monitoring
             
@@ -1626,78 +1565,115 @@ DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
 {
 #if RP_NODE
 
-    int     i_face;
+    int     i_face, i_layer;
     
     double  x[3];
-    
- 	if(_calibration_initialized){
+	
+	rCFD_type *rcfd = (rCFD_type*)myrcfd;
+	
+	i_layer = 0;
+	
+	begin_f_loop_int(i_face, t){
+	
+		F_CENTROID(x, i_face, t);
 		
-		begin_f_loop_int(i_face, t){
-		
-			F_CENTROID(x, i_face, t);
-			
-			switch (i_uds)
+		switch (i_uds)
+		{
+			case uds_cal_x:
 			{
-				case uds_cal_x:
-				{
-					F_PROFILE(i_face, t, i_uds) = 1./3. * (x[0] - _x_min[0]) / (_x_max[0] - _x_min[0]);
-					
-					break;
-				}
-
-				case uds_cal_y:
-				{
-					F_PROFILE(i_face, t, i_uds) = 1./3. * (x[1] - _x_min[1]) / (_x_max[1] - _x_min[1]);
-					
-					break;
-				}
-
-				case uds_cal_z:
-				{
-					F_PROFILE(i_face, t, i_uds) = 1./3. * (x[2] - _x_min[2]) / (_x_max[2] - _x_min[2]);
-					
-					break;
-				}
-
-				default: break;
+				F_PROFILE(i_face, t, i_uds) = (x[0] - _C.x_min_global[0]) / (_C.x_max_global[0] - _C.x_min_global[0]);
+				
+				break;
 			}
-		
-		}end_f_loop_int(i_face, t)
-	}
-	else{
-		
-		begin_f_loop_int(i_face, t){
-			
-			F_PROFILE(i_face, t, i_uds) = 0.0;
 
-		}end_f_loop_int(i_face, t)
-	}
+			case uds_cal_y:
+			{
+				F_PROFILE(i_face, t, i_uds) = (x[1] - _C.x_min_global[1]) / (_C.x_max_global[1] - _C.x_min_global[1]);
+				
+				break;
+			}
+
+			case uds_cal_z:
+			{
+				F_PROFILE(i_face, t, i_uds) = (x[2] - _C.x_min_global[2]) / (_C.x_max_global[2] - _C.x_min_global[2]);
+				
+				break;
+			}
+
+			default: break;
+		}
+	
+	}end_f_loop_int(i_face, t)
 
 #endif  
+}
+
+double cell2point_distance(rCFD_type* rcfd, const int i_layer, const int c0, double* x)
+{
+	double  cell_distance;
+
+	cell_distance = 0.0;
+
+#if RP_NODE	
+
+	int     i_dim;
+
+	loop_dim{
+
+		cell_distance += (_C.x[c0][i_dim] - x[i_dim]) * (_C.x[c0][i_dim] - x[i_dim]);
+	}
+
+	cell_distance = sqrt(cell_distance);
+
+#endif
+
+	return cell_distance;
 }
 
 double vector_alignment(double* a_vec, double* b_vec)
 {
     int     i_dim;
     
-    double  ab, a, b;
+    double  ab, a;
     
-    ab = 0.0; a = 0.0; b = 0.0;
+    ab = 0.0; a = 0.0;
     
     loop_dim{
         
         ab += a_vec[i_dim] * b_vec[i_dim];
         
         a += a_vec[i_dim] * a_vec[i_dim];       
-        b += b_vec[i_dim] * b_vec[i_dim];
     }
     
     a = sqrt(a); 
-    b = sqrt(b);
     
-    if((a * b) > 0.0) return ab / (a * b);
+	// return the length of b_vec projected onto a_vec
+    if(a > 0.0) return ab / a;
     
     return 0.0;
+}
+
+double vector_magnitude(double* a_vec)
+{
+	int i_dim;
+	
+	double magnitude = 0.0;
+	
+	loop_dim{
+		
+		magnitude += a_vec[i_dim] * a_vec[i_dim];
+	}
+	
+	return sqrt(magnitude);
+}
+
+void vector_cross_product(double* a_vec, double* b_vec, double* axb)
+{
+	axb[0] =  a_vec[1] * b_vec[2] - a_vec[2] * b_vec[1];
+	axb[1] = -a_vec[0] * b_vec[2] + a_vec[2] * b_vec[0];
+	axb[2] =  a_vec[0] * b_vec[1] - a_vec[1] * b_vec[0];	
+	
+    return;
 }
 
 double inverse_3x3(double** M, double** M_inv)
@@ -1721,6 +1697,789 @@ double inverse_3x3(double** M, double** M_inv)
  
     return det;
 }     
+
+/*************************************************************************************/
+DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
+/*************************************************************************************/
+{
+#if RP_NODE
+
+	/* known limitations:
+	
+		->	single phase
+		-> 	single layer
+		-> 	loop_nb_cells should be extended towards loop_nnb_cells
+		-> 	parallelization
+		-> 	works only for Cartesian grids
+	*/
+	
+#if 1   // local vars
+
+    int     i_dim, i_cell, i_layer, i_phase, i_tracer, i_tracer_new, i_fluent_cell, i_thread, i_user, i_UDMI, i_nb;
+
+	int		tracers_are_ready, node0, node1, c0, c1, min_dist_id;
+
+	int		number_of_tracers_wo_calibration, c0_nb, c0_nb1, c0_nb2, c0_nb3;
+	
+	int		*c0_nbs = NULL;
+	
+    double  total_error, total_volume, w0, data0, x_new[3], x_cal[3], dist, min_dist;
+	
+	double	max_vec_align, vec_align, vec_c0_cal[3], vec_c0_nb[3], dist_c0, dist_c0_nb1, dist_c0_nb2, w_c0, w_c0_nb1, w_c0_nb2, r1, r2;
+	
+	double	max_ortho, vec_cross_mag, vec_c0_nb1[3], vec_c0_nb2[3], vec_cross[3], vec_align_cross, vec_xyz[3];
+	
+	double  det, c0_nb1_w0, c0_nb2_w0, c0_nb3_w0, c0_w0, sum_of_weights;
+	
+	double	*dist_c0_nbs = NULL, *w_c0_nbs = NULL;
+	
+	double  **M = NULL, **M_inv = NULL;
+
+	Domain  *d = Get_Domain(1);
+
+	Thread  *t;
+
+	rCFD_type *rcfd = (rCFD_type*)myrcfd;
+    
+#endif  
+
+	tracers_are_ready = PRF_GIHIGH1(rcfd->Tracer->ready2write);
+
+	i_layer = 0;
+	
+	i_phase = 0;
+
+    if(tracers_are_ready){
+		
+		// propagate information to get first displacement pattern
+		{
+
+			// init user fields
+			{
+				loop_cells{
+
+					loop_dim{
+
+						_C.user[i_cell][(u_c2c0_x + i_dim)] = 0.0;
+					}
+
+					_C.weight_after_shift[i_cell] = 0.0;
+				}
+			}
+
+			// loop C2Cs and set displacement field
+			{
+				for(i_tracer = 0; i_tracer < rcfd->Tracer->monitor_counter[i_phase]; i_tracer++){
+
+					node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
+					node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
+
+					if(node0 == node1){
+
+						loop_dim{
+
+							c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
+							w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
+							c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
+
+							data0 = (_C.x[c0][i_dim] - _C.x_min_global[i_dim]) / (_C.x_max_global[i_dim] -_C.x_min_global[i_dim]);
+
+							_C.user[c1][(u_c2c0_x + i_dim)] =
+
+								(w0 * data0 + _C.weight_after_shift[c1] * _C.user[c1][(u_c2c0_x + i_dim)])/
+
+								(w0 +  _C.weight_after_shift[c1]);
+						}
+
+						_C.weight_after_shift[c1] += w0;
+					}				
+				}
+			}		
+
+			// analyze global error, set new displacement field
+			{
+				total_volume = 0.0;
+				total_error =  0.0;
+
+				loop_int_cells{
+
+					total_volume += _C.volume[i_cell];
+					
+					loop_dim{
+						
+						if(_C.weight_after_shift[i_cell] > 0.0){
+							
+							total_error += fabs(_C.volume[i_cell] * (_C.user[i_cell][(u_cal_x + i_dim)] - _C.user[i_cell][(u_c2c0_x + i_dim)]));
+						}
+						
+						x_new[i_dim] = _C.user[i_cell][(u_c2c0_x + i_dim)] * 
+					
+							(_C.x_max_global[i_dim] - _C.x_min_global[i_dim]) + _C.x_min_global[i_dim];    // real-world coord.
+						
+						if(_C.weight_after_shift[i_cell] > 0.0){
+							
+							_C.user[i_cell][(u_c2c0_dx + i_dim)] =  _C.x[i_cell][i_dim] - x_new[i_dim];
+						}
+					}
+				}
+				
+				total_volume = PRF_GRSUM1(total_volume);
+				total_error =  PRF_GRSUM1(total_error);
+				
+				if(total_volume > 0.0) total_error /= total_volume;
+			}
+
+			rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibrate_C2Cs: w/o calibration global error: %e (m/m3) ...\n", total_error);
+		}
+		
+		// create new c2c shifts by calibration
+		{
+			number_of_tracers_wo_calibration = rcfd->Tracer->monitor_counter[i_phase];
+			
+			for(i_tracer = 0; i_tracer < number_of_tracers_wo_calibration; i_tracer++){
+			
+				node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
+				node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
+
+				if(node0 == node1){
+					
+					c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
+					w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
+					c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
+
+					// find nearest c0 cell, event. update c0
+					{
+					    loop_dim{
+							
+							x_cal[i_dim] = _C.user[c1][(u_cal_x + i_dim)] *
+					
+								(_C.x_max_global[i_dim] - _C.x_min_global[i_dim]) + _C.x_min_global[i_dim];    // real-world coord.
+						}
+						
+						min_dist = cell2point_distance(rcfd, i_layer, c0, x_cal);
+
+						min_dist_id = c0;
+
+						i_cell = c0; 
+
+						loop_nb_cells{
+
+							dist = cell2point_distance(rcfd, i_layer, _C.nb_cell[c0][i_nb], x_cal);
+
+							if(dist < min_dist){ 
+							
+								min_dist = dist;
+								
+								min_dist_id = _C.nb_cell[c0][i_nb];
+							}
+						}
+
+						// if interior cell, adapt c0
+						if(min_dist_id < _Cell_Dict.number_of_int_cells){
+							
+							c0 = min_dist_id;
+							
+							rcfd->Tracer->shifts[i_phase][i_tracer].c0 = min_dist_id;
+						}
+					}
+					
+					// Cartesian grid version: find most aligned c0_1, .., c0_3 cells
+					{
+						c0_nb1 = -1; c0_nb2 = -1; c0_nb3 = -1;
+						
+						c0_nb1_w0 = -1.0; c0_nb2_w0 = -1.0; c0_nb3_w0 = -1.0; 
+						
+						loop_dim{
+	
+							vec_c0_cal[i_dim] = x_cal[i_dim] - _C.x[c0][i_dim];
+						}
+
+						i_cell = c0;
+						
+						loop_nb_cells{
+							
+							c0_nb = _C.nb_cell[c0][i_nb];
+
+							loop_dim{
+								
+								vec_c0_nb[i_dim] = _C.x[c0_nb][i_dim] - _C.x[c0][i_dim];
+								
+								if(fabs(vec_c0_nb[i_dim]) < _calibration_small_value) vec_c0_nb[i_dim] = 0.0;
+							}
+							
+							vec_align =  vector_alignment(vec_c0_cal, vec_c0_nb);
+							
+							if(vec_align > 0.0){
+								
+								// x-aligned c0_nb1 
+								{
+									vec_xyz[0] = vec_c0_cal[0]; vec_xyz[1] = 0.0; vec_xyz[2] = 0.0;
+								
+									vec_align = vector_alignment(vec_c0_nb, vec_xyz);
+								
+									if(vec_align > 0.0){
+										
+										c0_nb1 = c0_nb;
+										
+										c0_nb1_w0 = fabs(vec_c0_cal[0]) / vector_magnitude(vec_c0_nb);
+									}
+								}
+								
+								// y-aligned c0_nb2 
+								{
+									vec_xyz[0] = 0.0; vec_xyz[1] = vec_c0_cal[1]; vec_xyz[2] = 0.0;
+								
+									vec_align = vector_alignment(vec_c0_nb, vec_xyz);
+								
+									if(vec_align > 0.0){
+										
+										c0_nb2 = c0_nb;
+										
+										c0_nb2_w0 = fabs(vec_c0_cal[1]) / vector_magnitude(vec_c0_nb);
+									}
+								}								
+								
+								// z-aligned c0_nb3 
+								{
+									vec_xyz[0] = 0.0; vec_xyz[1] = 0.0; vec_xyz[2] = vec_c0_cal[2];
+								
+									vec_align = vector_alignment(vec_c0_nb, vec_xyz);
+								
+									if(vec_align > 0.0){
+										
+										c0_nb3 = c0_nb;
+										
+										c0_nb3_w0 = fabs(vec_c0_cal[2]) / vector_magnitude(vec_c0_nb);
+									}
+								}
+							}
+						}
+						
+						c0_w0 = 1.0 - (c0_nb1_w0 + c0_nb2_w0 +c0_nb3_w0);					
+					}
+					
+					// loop over aligned nb cells and generate new C2Cs with averaged weights
+					if(0==1){
+						
+						i_cell = c0;
+					
+						loop_dim{
+							
+							vec_c0_cal[i_dim] = x_cal[i_dim] - _C.x[c0][i_dim];
+						}
+						
+						dist_c0_nbs = (double*)malloc(_C.number_of_nb_cells[c0] * sizeof(double));
+						
+						w_c0_nbs = (double*)malloc(_C.number_of_nb_cells[c0] * sizeof(double));
+						
+						c0_nbs = (int*)malloc(_C.number_of_nb_cells[c0] * sizeof(int));
+						
+						loop_nb_cells{
+	
+							dist_c0_nbs[i_nb] = -1.0;  
+							
+							w_c0_nbs[i_nb] = -1.0;
+							
+							c0_nbs[i_nb] = -1;
+						}
+						
+						dist_c0 = cell2point_distance(rcfd, i_layer, c0, x_cal);
+						
+						w_c0 = 1.0;
+						
+						if(dist_c0 > 0.0){
+							
+							// alloc weigh_ratio, c0_nbs based on number_of_nb_cells
+							
+							sum_of_weights = 1.0 / dist_c0;
+							
+							loop_nb_cells{
+								
+								c0_nbs[i_nb] = _C.nb_cell[c0][i_nb];
+								
+								loop_dim{
+									
+									vec_c0_nb[i_dim] = _C.x[c0_nbs[i_nb]][i_dim] - _C.x[c0][i_dim];
+								}
+								
+								vec_align =  vector_alignment(vec_c0_cal, vec_c0_nb);
+								
+								if(vec_align > 0.0){
+									
+									dist_c0_nbs[i_nb] = cell2point_distance(rcfd, i_layer, c0_nbs[i_nb], x_cal);
+									
+									if(dist_c0_nbs[i_nb] > 0.0) sum_of_weights += 1.0 / dist_c0_nbs[i_nb];
+									
+									_C.user[c1][19] += 1.0;
+								}
+							}
+							
+							w_c0 = (1.0 / dist_c0) / sum_of_weights;
+							
+							loop_nb_cells{
+								
+								if(dist_c0_nbs[i_nb] > 0.0) w_c0_nbs[i_nb] = (1.0 / dist_c0_nbs[i_nb]) / sum_of_weights;
+							}
+						}
+						
+						// adapt existing tracer and add new one
+						if(1 == 1){
+							
+							// change existing tracer
+							{
+								rcfd->Tracer->shifts[i_phase][i_tracer].w0 = w0 * w_c0;
+							}
+							
+							// add new tracers
+							loop_nb_cells{
+								
+								if((c0_nbs[i_nb] > -1) && (w_c0_nbs[i_nb] > 0.0)){
+									
+									i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
+									
+									rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 = c0_nbs[i_nb];
+									rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 = w0 * w_c0_nbs[i_nb];
+									rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 = node0;
+									rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 = c1;
+									rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 = node1;
+									
+									rcfd->Tracer->monitor_counter[i_phase] ++;
+								}
+							}
+						}
+						
+						free(c0_nbs);
+						
+						free(w_c0_nbs);
+						
+						free(dist_c0_nbs);
+					
+					}
+
+					// find most aligned c0_1 cell
+					if(0==1){
+						i_cell = c0;
+						
+						c0_nb1 = -1;
+						
+						max_vec_align = 0.0;
+						
+						loop_nb_cells{
+							
+							c0_nb = _C.nb_cell[c0][i_nb];
+							
+							loop_dim{
+								
+								vec_c0_cal[i_dim] = x_cal[i_dim] - _C.x[c0][i_dim];
+								
+								vec_c0_nb[i_dim] = _C.x[c0_nb][i_dim] - _C.x[c0][i_dim];
+							}
+							
+							vec_align =  vector_alignment(vec_c0_cal, vec_c0_nb);
+							
+							if(vec_align > max_vec_align){
+								
+								max_vec_align = vec_align;
+								
+								c0_nb1 = c0_nb;
+							}
+						}
+						
+						// adapt existing tracer and add new one
+						if((1 == 0) && (c0_nb1 > -1)){
+							
+							dist_c0 = cell2point_distance(rcfd, i_layer, c0, x_cal);
+							
+							dist_c0_nb1 = cell2point_distance(rcfd, i_layer, c0_nb1, x_cal);
+							
+							if((dist_c0 + dist_c0_nb1) > 0.0){
+								
+								w_c0 = dist_c0_nb1/(dist_c0 + dist_c0_nb1);
+								
+								w_c0_nb1 = dist_c0/(dist_c0 + dist_c0_nb1);
+							}
+							else{
+								
+								w_c0 = 1.0; w_c0_nb1 = 1.0;
+							}
+							
+							// change existing tracer
+							{
+								rcfd->Tracer->shifts[i_phase][i_tracer].w0 = w0 * w_c0;
+							}
+							
+							// add new tracer
+							{
+								i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
+								
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 = c0_nb1;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 = w0 * w_c0_nb1;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 = node0;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 = c1;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 = node1;
+								
+								rcfd->Tracer->monitor_counter[i_phase] ++;
+							}
+						}
+					
+						if(c0_nb1 == -1)
+						
+							rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibrate_C2Cs: c0 = %d doesn't have an aligned neighbour ...\n", c0);
+					}
+					
+					// find most ortogonal c0_2 cell
+					if(0==1){
+						i_cell = c0;
+						
+						max_ortho = 0.0;
+						
+						c0_nb2 = -1;
+						
+						loop_nb_cells{
+							
+							c0_nb = _C.nb_cell[c0][i_nb];
+							
+							if(c0_nb != c0_nb1){
+								
+								loop_dim{
+									
+									vec_c0_cal[i_dim] = x_cal[i_dim] - _C.x[c0][i_dim];
+									
+									vec_c0_nb[i_dim] = _C.x[c0_nb][i_dim] - _C.x[c0][i_dim];
+									
+									vec_c0_nb1[i_dim] = _C.x[c0_nb1][i_dim] - _C.x[c0][i_dim];
+								}
+								
+								vec_align =  vector_alignment(vec_c0_cal, vec_c0_nb);
+								
+								vector_cross_product(vec_c0_nb, vec_c0_nb1, vec_cross);
+								
+								vec_cross_mag = vector_magnitude(vec_cross);
+
+								if((vec_align > 0.0) && (vec_cross_mag > max_ortho)){
+									
+									max_ortho = vec_cross_mag;
+									
+									c0_nb2 = c0_nb;
+								}
+							}
+						}
+						
+						// adapt existing tracer and add new one
+						if((1 == 1) && (c0_nb1 > -1) && (c0_nb2 > -1)){
+							
+							dist_c0 = cell2point_distance(rcfd, i_layer, c0, x_cal);
+							
+							dist_c0_nb1 = cell2point_distance(rcfd, i_layer, c0_nb1, x_cal);
+							
+							dist_c0_nb2 = cell2point_distance(rcfd, i_layer, c0_nb2, x_cal);
+							
+							if((dist_c0 > 0.0) && (dist_c0_nb1 > 0.0) && (dist_c0_nb2 > 0.0)){
+								
+								r1 = dist_c0 / dist_c0_nb1;
+								
+								r2 = dist_c0 / dist_c0_nb2;
+								
+								w_c0 = 1.0 / (1.0 + r1 + r2);
+								
+								w_c0_nb1 = r1 * w_c0;
+								
+								w_c0_nb2 = r2 * w_c0;
+							}
+							else{
+								
+								w_c0 = -1.0; w_c0_nb1 = -1.0; w_c0_nb1 = -1.0;
+							}
+							
+							if((w_c0 > 0.0) && (w_c0_nb1 > 0.0) && (w_c0_nb2 > 0.0)){
+								
+								rcfd->Tracer->shifts[i_phase][i_tracer].w0 = w0 * w_c0;
+
+								i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
+								
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 = c0_nb1;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 = w0 * w_c0_nb1;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 = node0;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 = c1;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 = node1;
+								
+								rcfd->Tracer->monitor_counter[i_phase] ++;
+
+								i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
+								
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 = c0_nb2;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 = w0 * w_c0_nb2;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 = node0;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 = c1;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 = node1;
+								
+								rcfd->Tracer->monitor_counter[i_phase] ++;
+							}
+						}
+						
+						if(c0_nb2 == -1)
+						
+							rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibrate_C2Cs: c0 = %d doesn't have an c0_2 neighbour ...\n", c0);
+						
+					}
+					
+					// find most ortogonal c0_3 cell
+					if(0==1){
+						i_cell = c0;
+						
+						max_ortho = 0.0;
+						
+						c0_nb3 = -1;
+						
+						loop_nb_cells{
+							
+							c0_nb = _C.nb_cell[c0][i_nb];
+							
+							if((c0_nb != c0_nb1) && (c0_nb != c0_nb2)){
+								
+								loop_dim{
+									
+									vec_c0_cal[i_dim] = x_cal[i_dim] - _C.x[c0][i_dim];
+									
+									vec_c0_nb[i_dim] = _C.x[c0_nb][i_dim] - _C.x[c0][i_dim];
+									
+									vec_c0_nb1[i_dim] = _C.x[c0_nb1][i_dim] - _C.x[c0][i_dim];
+									
+									vec_c0_nb2[i_dim] = _C.x[c0_nb2][i_dim] - _C.x[c0][i_dim];
+								}
+								
+								vec_align =  vector_alignment(vec_c0_cal, vec_c0_nb);
+								
+								vector_cross_product(vec_c0_nb1, vec_c0_nb2, vec_cross);
+								
+								vec_align_cross = fabs(vector_alignment(vec_c0_nb, vec_cross));
+
+								if((vec_align > 0.0) && (vec_align_cross > max_ortho)){
+									
+									max_ortho = vec_align_cross;
+									
+									c0_nb3 = c0_nb;
+								}
+							}
+						}
+
+						if(c0_nb3 == -1)
+						
+							rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibrate_C2Cs: c0 = %d doesn't have an c0_3 neighbour ...\n", c0);
+						
+					}
+					
+					// calculate c0_nb_weights and add define new C2Cs
+					if(0==1){
+						
+						if((c0_nb1 > -1) && (c0_nb2 > -1) && (c0_nb3 > -1)){
+							
+							// allocate and set M, M_inv
+							{
+								M = (double**)malloc(3 * sizeof(double*));
+								M_inv = (double**)malloc(3 * sizeof(double*));
+								
+								loop_dim{
+									
+									M[i_dim] = (double*)malloc(3 * sizeof(double));
+									M_inv[i_dim] = (double*)malloc(3 * sizeof(double));
+									
+									M[i_dim][0] = _C.x[c0_nb1][i_dim] - _C.x[c0][i_dim];
+									M[i_dim][1] = _C.x[c0_nb2][i_dim] - _C.x[c0][i_dim];
+									M[i_dim][2] = _C.x[c0_nb3][i_dim] - _C.x[c0][i_dim];
+									
+									M_inv[i_dim][0] = 0.0;
+									M_inv[i_dim][1] = 0.0;
+									M_inv[i_dim][2] = 0.0;									
+								}
+							}
+							
+							// calculate individual weights, free M, M_inv
+							{
+								det = inverse_3x3(M, M_inv);
+							
+								if (det != 0.0){
+									
+									loop_dim{
+										
+										vec_c0_cal[i_dim] = x_cal[i_dim] - _C.x[c0][i_dim];
+									}
+									
+									c0_nb1_w0 = M_inv[0][0]*vec_c0_cal[0] + M_inv[0][1]*vec_c0_cal[1] + M_inv[0][2]*vec_c0_cal[2];
+									c0_nb2_w0 = M_inv[1][0]*vec_c0_cal[0] + M_inv[1][1]*vec_c0_cal[1] + M_inv[1][2]*vec_c0_cal[2];
+									c0_nb3_w0 = M_inv[2][0]*vec_c0_cal[0] + M_inv[2][1]*vec_c0_cal[1] + M_inv[2][2]*vec_c0_cal[2];
+									
+									c0_w0 = 1.0 - (c0_nb1_w0 + c0_nb2_w0 +c0_nb3_w0);
+								}
+								else{
+									
+									c0_nb1_w0 = -1.0;
+									c0_nb2_w0 = -1.0;
+									c0_nb3_w0 = -1.0;
+									
+									c0_w0 = -1.0;
+								}
+								
+								free(M);
+							
+								free(M_inv);
+							}
+							
+						}
+					}
+					
+					// event. add new C2Cs
+					{
+						if((c0_nb1 > -1) && (c0_nb2 > -1) && (c0_nb3 > -1)){
+
+							if((c0_nb1_w0 > 0.0) && (c0_nb2_w0 > 0.0) && (c0_nb3_w0 > 0.0) ){
+								
+								rcfd->Tracer->shifts[i_phase][i_tracer].w0 = w0 * c0_w0; 	// w0 could be negative ...
+
+								i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
+
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 = c0_nb1;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 = w0 * c0_nb1_w0;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 = node0;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 = c1;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 = node1;
+								
+								rcfd->Tracer->monitor_counter[i_phase] ++;
+
+								i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
+
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 = c0_nb2;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 = w0 * c0_nb2_w0;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 = node0;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 = c1;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 = node1;
+								
+								rcfd->Tracer->monitor_counter[i_phase] ++;
+
+								i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
+
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 = c0_nb3;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 = w0 * c0_nb3_w0;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 = node0;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 = c1;
+								rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 = node1;
+								
+								rcfd->Tracer->monitor_counter[i_phase] ++;
+							}
+							else{
+								
+								rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibrate_C2Cs[%d]: could not find weights of c0 %d nb tracers ...\n", myid, c0);
+							}
+						}
+					}
+	
+				}
+			}
+		}
+		
+		// propagate information to get post-cal displacement pattern
+		{
+
+			// init user fields
+			{
+				loop_cells{
+
+					loop_dim{
+
+						_C.user[i_cell][(u_c2c1_x + i_dim)] = 0.0;
+					}
+
+					_C.weight_after_shift[i_cell] = 0.0;
+				}
+			}
+
+			// loop C2Cs and set displacement field
+			{
+				for(i_tracer = 0; i_tracer < rcfd->Tracer->monitor_counter[i_phase]; i_tracer++){
+
+					node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
+					node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
+
+					if(node0 == node1){
+
+						loop_dim{
+
+							c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
+							w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
+							c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
+
+							data0 = (_C.x[c0][i_dim] - _C.x_min_global[i_dim]) / (_C.x_max_global[i_dim] -_C.x_min_global[i_dim]);
+
+							_C.user[c1][(u_c2c1_x + i_dim)] =
+
+								(w0 * data0 + _C.weight_after_shift[c1] * _C.user[c1][(u_c2c1_x + i_dim)])/
+
+								(w0 +  _C.weight_after_shift[c1]);
+						}
+
+						_C.weight_after_shift[c1] += w0;
+					}				
+				}
+			}		
+
+			// analyze global error, set new displacement field
+			{
+				total_volume = 0.0;
+				total_error =  0.0;
+
+				loop_int_cells{
+
+					total_volume += _C.volume[i_cell];
+					
+					loop_dim{
+						
+						if(_C.weight_after_shift[i_cell] > 0.0){
+							
+							total_error += fabs(_C.volume[i_cell] * (_C.user[i_cell][(u_cal_x + i_dim)] - _C.user[i_cell][(u_c2c1_x + i_dim)]));
+						}
+						
+						x_new[i_dim] = _C.user[i_cell][(u_c2c1_x + i_dim)] * 
+					
+							(_C.x_max_global[i_dim] - _C.x_min_global[i_dim]) + _C.x_min_global[i_dim];    // real-world coord.
+						
+						if(_C.weight_after_shift[i_cell] > 0.0){
+							
+							_C.user[i_cell][(u_c2c1_dx + i_dim)] =  _C.x[i_cell][i_dim] - x_new[i_dim];
+						}
+					}
+				}
+				
+				total_volume = PRF_GRSUM1(total_volume);
+				total_error =  PRF_GRSUM1(total_error);
+				
+				if(total_volume > 0.0) total_error /= total_volume;
+			}
+
+			rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibrate_C2Cs: with calibration global error: %e (m/m3) ...\n", total_error);
+		}
+		
+		// nodes write user to UDMI
+		{
+			thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
+
+				i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+				i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+				i_UDMI = 0;     /* start index */
+
+				for(i_user = 0; i_user < _number_of_rCFD_user_vars; i_user++){
+
+					C_UDMI(i_fluent_cell, t, (i_UDMI + i_user)) = _C.user[i_cell][i_user];
+				}
+
+			}end_c_loop_int(i_fluent_cell, t)}}
+		}
+
+	}
+
+#endif
+}
 
 /*************************************************************************************/
 DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
@@ -2178,364 +2937,6 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                         }
                     }
                     
-                    // eventually change c0 cell according to calibration
-                    if(_calibration_on){
-
-                        // set _C.cal_cfd => this should be set by user
-                        {
-                            thread_loop_c(ct, d){begin_c_loop(i_fluent_cell, ct){
-
-                                i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(ct)];
-
-                                i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-                                loop_dim{
-
-                                    _C.cal_cfd[0][i_cell][i_dim] = C_UDSI(i_fluent_cell, ct, i_dim) * 
-
-                                        (_C.x_max_global[i_dim] - _C.x_min_global[i_dim]) + _C.x_min_global[i_dim];
-                                }
-
-                            }end_c_loop(i_fluent_cell, ct)} 
-                        }
-
-                        // loop tracers and event adapt c0 (based on _C.cal_cfd[c1])
-                        {
-                            number_of_tracers_after_tracking = rcfd->Tracer->monitor_counter[i_phase];
-                            
-                            for(i_tracer = 0; i_tracer < number_of_tracers_after_tracking; i_tracer++){
-
-                                node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
-                                node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
-
-                                if(node0 == node1){
-
-                                    // set c0, c1, w0, x_cal
-                                    {
-                                        c0 =    rcfd->Tracer->shifts[i_phase][i_tracer].c0;
-                                        w0 =    rcfd->Tracer->shifts[i_phase][i_tracer].w0;
-                                        c1 =    rcfd->Tracer->shifts[i_phase][i_tracer].c1;
-
-                                        loop_dim{
-
-                                            x_cal[i_dim] = _C.cal_cfd[0][c1][i_dim]; 
-                                        }
-                                    }                                       
-                                    
-                                    // set min_dist[0], min_dist_c0[0], event. update c0
-                                    {
-                                        min_dist[0] = rcfd_cell2point_distance(rcfd, i_layer, c0, x_cal);
-
-                                        min_dist_c0[0] = c0;
-
-                                        i_cell = c0; 
-
-                                        loop_nb_cells{
-
-                                            dist = rcfd_cell2point_distance(rcfd, i_layer, _C.nb_cell[c0][i_nb], x_cal);
-        
-                                            if(dist < min_dist[0]){ 
-                                            
-                                                min_dist[0] = dist;
-                                                
-                                                min_dist_c0[0] = _C.nb_cell[c0][i_nb];
-                                            }
-                                        }
-
-                                        if(min_dist_c0[0] < _Cell_Dict.number_of_int_cells){
-                                            
-                                            c0 = min_dist_c0[0];
-                                            
-                                            rcfd->Tracer->shifts[i_phase][i_tracer].c0 = min_dist_c0[0];
-                                        }
-                                    }
-                                    
-                                    // loop nb of min_dist_c0 to define weighted average tracers (reconstructing cal_cfd)
-                                    if(0==1){
-                                        
-                                        // init
-                                        {
-                                            min_dist[1] = 1.0e10;
-                                            min_dist[2] = 1.0e10;
-                                            
-                                            min_dist_c0[1] = -2;
-                                            min_dist_c0[2] = -3;
-                                        }
-                                        
-                                        // fill min_dist[x]
-                                        {
-                                            i_cell = c0;
-                                            
-                                            loop_nb_cells{
-                                                
-                                                dist = rcfd_cell2point_distance(rcfd, i_layer, _C.nb_cell[c0][i_nb], x_cal);
-
-                                                if(dist < min_dist[0]){
-                                                    
-                                                    // shift eventually already monitored min's
-                                                    {
-                                                        min_dist[2] =    min_dist[1];
-                                                        min_dist_c0[2] = min_dist_c0[1];
-                                                        
-                                                        min_dist[1] =    min_dist[0];
-                                                        min_dist_c0[1] = min_dist_c0[0];
-                                                    }
-                                                    
-                                                    min_dist[0] = dist;
-                                                    
-                                                    min_dist_c0[0] = _C.nb_cell[c0][i_nb];
-                                                }
-                                                else if(dist < min_dist[1]){
-                                                    
-                                                    // shift eventually already monitored min's
-                                                    {
-                                                        min_dist[2] =    min_dist[1];
-                                                        min_dist_c0[2] = min_dist_c0[1];
-                                                    }
-
-                                                    min_dist[1] = dist;
-                                                    
-                                                    min_dist_c0[1] = _C.nb_cell[c0][i_nb];
-                                                }
-                                                else if(dist < min_dist[2]){
-                                                    
-                                                    min_dist[2] = dist;
-                                                    
-                                                    min_dist_c0[2] = _C.nb_cell[c0][i_nb];
-                                                } 
-                                            }
-                                        }
-                                        
-                                        // adapt existing tracer weight, add two new tracers
-                                        {
-                                            sum_of_dist = min_dist[0] + min_dist[1] + min_dist[2];
-                                            
-                                            if(sum_of_dist > 0.0){
-                                                
-                                                // adapt existing tracer
-                                                rcfd->Tracer->shifts[i_phase][i_tracer].c0 = min_dist_c0[0];
-                                                
-                                                rcfd->Tracer->shifts[i_phase][i_tracer].w0 = min_dist[0]/sum_of_dist * w0;
-                                                
-                                                // add first new tracer
-                                                i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
-
-                                                if(i_tracer_new < (rcfd->Tracer->number_of_shifts[i_phase] - 1)){
-
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 =       min_dist_c0[1];
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 =    node0;
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 =       min_dist[1]/sum_of_dist * w0;
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 =       c1;
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 =    node1;
-
-                                                    rcfd->Tracer->monitor_counter[i_phase]++;
-                                                }
-                                                
-                                                // add second new tracer
-                                                i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
-
-                                                if(i_tracer_new < (rcfd->Tracer->number_of_shifts[i_phase] - 1)){
-
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 =       min_dist_c0[2];
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 =    node0;
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 =       min_dist[2]/sum_of_dist * w0;
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 =       c1;
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 =    node1;
-
-                                                    rcfd->Tracer->monitor_counter[i_phase]++;
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    // look for aligned nb cells to reconstruct cal_cfd
-                                    {
-                                        // init max_align
-                                        {
-                                            loop_dim{
-                                                
-                                                max_align[i_dim] =      0.0;
-                                                max_align_id[i_dim] =   -1;
-                                            }
-                                        }
-                                        
-                                        // fill max_align list
-                                        {                                           
-                                            loop_dim{
-                                                
-                                                b_vec[i_dim] = x_cal[i_dim] - _C.x[c0][i_dim];
-                                            }
-                                            
-                                            i_cell = c0;
-                                            
-                                            loop_nb_cells{
-                                                
-                                                loop_dim{
-                                                
-                                                    cell_nb_id = _C.nb_cell[c0][i_nb];
-                                                
-                                                    a_vec[i_dim] = _C.x[cell_nb_id][i_dim] - _C.x[c0][i_dim];
-                                                }
-                                                
-                                                align = vector_alignment(a_vec, b_vec);
-
-                                                if(align > max_align[0]){
-                                                    
-                                                    // shift eventually already monitored min's
-                                                    {
-                                                        max_align[2] =    max_align[1];
-                                                        max_align_id[2] = max_align_id[1];
-                                                        
-                                                        max_align[1] =    max_align[0];
-                                                        max_align_id[1] = max_align_id[0];
-                                                    }
-                                                    
-                                                    max_align[0] =      align;
-                                                    max_align_id[0] =   _C.nb_cell[c0][i_nb];
-                                                }
-                                                else if(align > max_align[1]){
-                                                    
-                                                    // shift eventually already monitored min's
-                                                    {
-                                                        max_align[2] =    max_align[1];
-                                                        max_align_id[2] = max_align_id[1];
-                                                    }
-
-                                                    max_align[1] =      align;
-                                                    max_align_id[1] =   _C.nb_cell[c0][i_nb];
-                                                }
-                                                else if(align > max_align[2]){
-                                                    
-                                                    max_align[2] =      align;
-                                                    max_align_id[2] =   _C.nb_cell[c0][i_nb];
-                                                }
-                                            }
-
-                                            if(max_align_id[2] > -1)    found_aligned_vec = 1;
-                                            else                        found_aligned_vec = 0;
-                                        }
-                                        
-                                        // get weights of tracers
-                                        if(found_aligned_vec){
-                                            
-                                            M = (double**)malloc(3 * sizeof(double*));
-                                            M_inv = (double**)malloc(3 * sizeof(double*));
-                                            
-                                            loop_dim{
-                                                
-                                                M[i_dim] = (double*)malloc(3 * sizeof(double));
-                                                M_inv[i_dim] = (double*)malloc(3 * sizeof(double));
-                                                
-                                                M[i_dim][0] = _C.x[max_align_id[0]][i_dim] - _C.x[c0][i_dim];
-                                                M[i_dim][1] = _C.x[max_align_id[1]][i_dim] - _C.x[c0][i_dim];
-                                                M[i_dim][2] = _C.x[max_align_id[2]][i_dim] - _C.x[c0][i_dim];
-                                            }
-                                            
-                                            det = inverse_3x3(M, M_inv);
-                                            
-                                            if (det != 0.0){
-                                                
-                                                loop_dim{
-                                                    
-                                                    max_align_w[i_dim] = M_inv[i_dim][0]*b_vec[0] + M_inv[i_dim][1]*b_vec[1] + M_inv[i_dim][2]*b_vec[2];
-                                                    
-                                                    max_align_w[i_dim] *= w0;
-                                                }
-                                                
-                                                w0 -= (max_align_w[0] + max_align_w[1] + max_align_w[2]);
-                                                
-                                                if(w0 < 0.0) w0 = 0.0;
-                                                
-                                                rcfd->Tracer->shifts[i_phase][i_tracer].w0 = w0;
-                                            }
-                                            else{
-                                                
-                                                loop_dim    max_align_w[i_dim] = -1.0;
-                                            }
-                                        }
-                                        
-                                        // check if {c0, c_new1-3} can approximate x_cal
-                                        if(found_aligned_vec){
-                                            
-                                        }
-                                        
-                                        // add up to three new tracers
-                                        if(found_aligned_vec){
-                                            
-                                            // add first new tracer
-                                            if(max_align_w[0] > 0.0){
-                                                
-                                                i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
-                                                
-                                                if(i_tracer_new < (rcfd->Tracer->number_of_shifts[i_phase] - 1)){
-
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 =       max_align_id[0];
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 =    node0;
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 =       max_align_w[0];
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 =       c1;
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 =    node1;
-
-                                                    rcfd->Tracer->monitor_counter[i_phase]++;
-                                                }
-                                            }
-
-                                            // add 2nd new tracer
-                                            if(max_align_w[1] > 0.0){
-                                                
-                                                i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
-                                                
-                                                if(i_tracer_new < (rcfd->Tracer->number_of_shifts[i_phase] - 1)){
-
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 =       max_align_id[1];
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 =    node0;
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 =       max_align_w[1];
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 =       c1;
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 =    node1;
-
-                                                    rcfd->Tracer->monitor_counter[i_phase]++;
-                                                }
-                                            }
-
-                                            // add 3rd new tracer
-                                            if(max_align_w[2] > 0.0){
-                                                
-                                                i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
-                                                
-                                                if(i_tracer_new < (rcfd->Tracer->number_of_shifts[i_phase] - 1)){
-
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 =       max_align_id[2];
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 =    node0;
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 =       max_align_w[2];
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 =       c1;
-                                                    rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 =    node1;
-
-                                                    rcfd->Tracer->monitor_counter[i_phase]++;
-                                                }
-                                            }
-                                        }
-                                        
-                                        // free M, M_inv
-                                        {
-                                            loop_dim{
-                                                
-                                                free(M[i_dim]);
-                                                free(M_inv[i_dim]);
-                                            }
-                                            
-                                            free(M);
-                                            free(M_inv);
-                                        }
-                                    
-                                    }
-                                }
-                                else{
-
-                                    // TODO: later...
-                                }
-                            }
-                        }
-                    }
-
                     /* write valid c2c shifts, update _C.weight_after_shift */
                     {
                         fprintf(f_out,"%d \n", (rcfd->Tracer->monitor_counter[i_phase] - number_of_lock_cells));

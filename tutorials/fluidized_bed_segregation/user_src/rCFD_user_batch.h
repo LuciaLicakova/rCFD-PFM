@@ -57,7 +57,7 @@
 
 #if 1
 
-    void user_set_Solver_Dict(void)
+    void user_set_solver_dict(void)
     {
         Solver_Dict.verbose =                              high_verbose;
 
@@ -90,7 +90,7 @@
         Solver_Dict.balance_correction_on =                1;
     }
 
-    void user_set_Phase_Dict(void)
+    void user_set_phase_dict(void)
     {
 #if RP_NODE
         int i_phase;
@@ -124,7 +124,7 @@
 #endif
     }
 
-    void user_set_Tracer_Dict(void)
+    void user_set_tracer_dict(void)
     {
 #if RP_NODE
 
@@ -132,12 +132,12 @@
 #endif
     }
 
-    void user_set_Rec_Dict(void)
+    void user_set_rec_dict(void)
     {
         Rec_Dict.format = replay_format;
     }
 
-    void user_set_Data_Dict(void)
+    void user_set_data_dict(void)
     {
 #if RP_NODE
         int i_phase, i_data;
@@ -223,7 +223,7 @@
 #endif
     }
 
-    void user_init_Data(const short i_layer)
+    void user_init_data(const short i_layer)
     {
 #if RP_NODE
 
@@ -248,7 +248,7 @@
             }
         }
 
-        Message0("\n\n...user_init_Data\n");
+        Message0("\n\n...user_init_data\n");
 #endif
     }
 
@@ -455,13 +455,13 @@
 
     void user_register_functions()
     {
-        REGISTER_RCFD_UDF( user_set_Solver_Dict );
-        REGISTER_RCFD_UDF( user_set_Phase_Dict );
-        REGISTER_RCFD_UDF( user_set_Tracer_Dict );
-        REGISTER_RCFD_UDF( user_set_Rec_Dict );
-        REGISTER_RCFD_UDF( user_set_Data_Dict );
+        REGISTER_RCFD_UDF( user_set_solver_dict );
+        REGISTER_RCFD_UDF( user_set_phase_dict );
+        REGISTER_RCFD_UDF( user_set_tracer_dict );
+        REGISTER_RCFD_UDF( user_set_rec_dict );
+        REGISTER_RCFD_UDF( user_set_data_dict );
         REGISTER_RCFD_UDF( user_pre_proc );
-        REGISTER_RCFD_UDF( user_init_Data );
+        REGISTER_RCFD_UDF( user_init_data );
         REGISTER_RCFD_UDF( user_access_data_before_shift );
         REGISTER_RCFD_UDF( user_post );
     }

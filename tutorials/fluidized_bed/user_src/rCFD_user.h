@@ -45,7 +45,7 @@
 
 #if 1
 
-    void user_set_Solver_Dict(void *handle)
+    void user_set_solver_dict(void *handle)
     {
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_phases", 2);
 
@@ -71,7 +71,7 @@
 
     }
 
-    void user_set_Phase_Dict(void *handle)
+    void user_set_phase_dict(void *handle)
     {
 #if RP_NODE
         rcfd_set_dict_property_i(handle, "Phase_Dict", -1, gas, -1, "number_of_data", 2);
@@ -89,21 +89,21 @@
 #endif
     }
 
-    void user_set_Cell_Dict(void *handle, const short i_layer)
+    void user_set_cell_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
         fluent_set_cell_dict(handle, i_layer);
 #endif
     }
 
-    void user_set_Face_Dict(void *handle, const short i_layer)
+    void user_set_face_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
         fluent_set_face_dict(handle, i_layer);
 #endif
     }
 
-    void user_set_Data_Dict(void *handle)
+    void user_set_data_dict(void *handle)
     {
 #if RP_NODE
         double drift_velocity[3];
@@ -139,7 +139,7 @@
 #endif
     }
 
-    void user_set_Balance_Dict(void *handle)
+    void user_set_balance_dict(void *handle)
     {
 #if RP_NODE
        int i_phase, i_data;
@@ -205,7 +205,7 @@
 #endif
     }
 
-    void user_init_Data(void *handle, const short i_layer)
+    void user_init_data(void *handle, const short i_layer)
     {
 #if RP_NODE
         int     i_phase, i_cell, i_data, i_dim;
@@ -254,7 +254,7 @@
             }
         }
 
-        Message0("\n\n...user_init_Data\n");
+        Message0("\n\n...user_init_data\n");
 #endif
     }
 
@@ -498,14 +498,14 @@
 
     void user_register_functions(void *handle)
     {
-        REGISTER_RCFD_UDF( user_set_Solver_Dict );
-        REGISTER_RCFD_UDF( user_set_Phase_Dict );
-        REGISTER_RCFD_UDF( user_set_Cell_Dict );
-        REGISTER_RCFD_UDF( user_set_Face_Dict );
-        REGISTER_RCFD_UDF( user_set_Data_Dict );
-        REGISTER_RCFD_UDF( user_set_Balance_Dict );
+        REGISTER_RCFD_UDF( user_set_solver_dict );
+        REGISTER_RCFD_UDF( user_set_phase_dict );
+        REGISTER_RCFD_UDF( user_set_cell_dict );
+        REGISTER_RCFD_UDF( user_set_face_dict );
+        REGISTER_RCFD_UDF( user_set_data_dict );
+        REGISTER_RCFD_UDF( user_set_balance_dict );
         REGISTER_RCFD_UDF( user_pre_proc );
-        REGISTER_RCFD_UDF( user_init_Data );
+        REGISTER_RCFD_UDF( user_init_data );
         REGISTER_RCFD_UDF( user_access_data_before_shift );
         REGISTER_RCFD_UDF( user_post );
     }

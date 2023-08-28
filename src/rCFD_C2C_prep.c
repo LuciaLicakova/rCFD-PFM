@@ -1658,7 +1658,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
             }
             else{
 
-                rcfd->rCFD_UDF->_user_set_Norm(myrcfd);
+                rcfd->rCFD_UDF->_user_set_norm(myrcfd);
             }
         }
 

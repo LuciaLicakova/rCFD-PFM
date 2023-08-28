@@ -1911,7 +1911,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
             rcfd->rCFD_UDF->_user_set_rec_vars(myrcfd, i_layer);
 
             // open file
-            {   
+            {
                 i_state = rcfd->Solver->current_state;
 
                 sprintf(file_name,"%s_%d_%d", rcfd->File_Dict->rec_user_filename, i_state, myid);
@@ -1941,10 +1941,10 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                 loop_int_cells{
 
                     for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
-                    
+
                         fprintf(f_out,"%e ", _C.rec_user[0][i_cell][i_rec_user]);
                     }
-                    
+
                     fprintf(f_out,"\n");
                 }
             }

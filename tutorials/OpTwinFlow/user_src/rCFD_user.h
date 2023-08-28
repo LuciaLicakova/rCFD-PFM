@@ -96,9 +96,9 @@
     {
 #if RP_NODE
         fluent_set_cell_dict(handle, i_layer);
-        
+
         rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_rec_user_vars", 1);
-        
+
         int i_tmp = rcfd_get_cell_rec_user_count(handle, i_layer);
 
         Message0("\nuser_set_cell_dict: number_of_rec_user_vars %d\n", i_tmp);
@@ -135,34 +135,34 @@
 
     void user_set_rec_vars(void *handle, const int i_layer)
     {
-#if RP_NODE      
+#if RP_NODE
 
 #if 1
         int     i_fluent_cell, i_thread, i_cell, i_rec_user, i_UDMI;
-        
+
         int     area_cell_count;
-        
+
         double  **rec_user = NULL;
-        
+
         Thread  *t;
-        
+
         Domain  *d = Get_Domain(1);
-#endif      
-        
+#endif
+
         // access rcfd vars
         {
             rec_user = rcfd_get_cell_rec_user(handle, i_layer, 0);
-            
+
             if(rec_user == NULL){
-                
+
                 Message("\nERROR user_set_rec_vars (%d): rec_user == NULL", myid);
             }
         }
-        
+
         // assign rec_user var
         {
             area_cell_count = 0;
-            
+
             thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
 
                 i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
@@ -170,23 +170,23 @@
                 i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
                 i_rec_user = 0;
-                
+
                 i_UDMI = 0;
-                
+
                 rec_user[i_cell][i_rec_user] = C_UDMI(i_fluent_cell, t, i_UDMI);
-                
+
                 if(rec_user[i_cell][i_rec_user] > 0.0){
-                    
+
                     area_cell_count++;
                 }
 
             }end_c_loop_int(i_fluent_cell, t)}}
-            
+
             area_cell_count = PRF_GISUM1(area_cell_count);
         }
-        
+
         Message0("\nuser_set_rec_vars, area_cell_count %d\n", area_cell_count);
-        
+
 #endif
     }
 
@@ -280,11 +280,11 @@
             steel_density = rcfd_get_phase_density(handle, steel);
 
             global_time = rcfd_get_time(handle);
-            
+
             rec_user = rcfd_get_cell_rec_user(handle, i_layer, i_frame);
-            
+
             if((rec_user == NULL) || (steel_data == NULL) || (vof == NULL)){
-                
+
                 Message("\nERROR: user_post (%d): (rec_user == NULL) || (steel_data == NULL) || (vof == NULL)\n", myid);
             }
         }
@@ -306,9 +306,9 @@
                 }
 
                 C_UDMI(i_fluent_cell, t, (i_UDMI + phase_data_count)) = vof[i_cell][i_phase];
-                
+
                 i_rec_user = 0;
-                
+
                 C_UDMI(i_fluent_cell, t, (i_UDMI + phase_data_count + 1)) = rec_user[i_cell][i_rec_user];
 
             }end_c_loop_int(i_fluent_cell, t)}}

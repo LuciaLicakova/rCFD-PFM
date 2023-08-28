@@ -1711,17 +1711,22 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 		-> 	loop_nb_cells should be extended towards loop_nnb_cells
 		-> 	parallelization
 		-> 	works only for Cartesian grids
+		->  avoid code duplication during parallelization 
 	*/
 	
 #if 1   // local vars
 
-    int     i_dim, i_cell, i_layer, i_phase, i_tracer, i_tracer_new, i_fluent_cell, i_thread, i_user, i_UDMI, i_nb;
+    int     i_dim, i_cell, i_layer, i_phase, i_tracer, i_tracer_new, i_fluent_cell, i_thread;
+
+	int		i_user, i_UDMI, i_nb, i_per_node_shift, i_shift, i_shift_new, i_inter_node_shift, i_node;
 
 	int		tracers_are_ready, node0, node1, c0, c1, min_dist_id;
 
-	int		number_of_tracers_wo_calibration, c0_nb, c0_nb1, c0_nb2, c0_nb3;
+	int		number_of_shifts_wo_calibration, c0_nb, c0_nb1, c0_nb2, c0_nb3, number_of_per_node_shifts, number_of_inter_node_shifts;
 	
-	int		*c0_nbs = NULL;
+	int 	number_of_shifts_from_node, index_in_global_list, number_of_inter_node_shifts_global;
+	
+	int		*c0_nbs = NULL, *list_of_int = NULL;
 	
     double  total_error, total_volume, w0, data0, x_new[3], x_cal[3], dist, min_dist;
 	
@@ -1731,15 +1736,17 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 	
 	double  det, c0_nb1_w0, c0_nb2_w0, c0_nb3_w0, c0_w0, sum_of_weights;
 	
-	double	*dist_c0_nbs = NULL, *w_c0_nbs = NULL;
+	double	*dist_c0_nbs = NULL, *w_c0_nbs = NULL, *list_of_double = NULL;
 	
-	double  **M = NULL, **M_inv = NULL;
+	double  **M = NULL, **M_inv = NULL, **inter_node_cal_coords = NULL, **inter_node_cal_coords_global = NULL;
 
 	Domain  *d = Get_Domain(1);
 
 	Thread  *t;
 
 	rCFD_type *rcfd = (rCFD_type*)myrcfd;
+	
+	C2C_shift_type		*per_node_shift = NULL, *inter_node_shift = NULL, *inter_node_shift_global = NULL;
     
 #endif  
 
@@ -1834,22 +1841,50 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 		
 		// create new c2c shifts by calibration
 		{
-			number_of_tracers_wo_calibration = rcfd->Tracer->monitor_counter[i_phase];
+			number_of_shifts_wo_calibration = rcfd->Tracer->monitor_counter[i_phase];
 			
-			for(i_tracer = 0; i_tracer < number_of_tracers_wo_calibration; i_tracer++){
-			
-				node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
-				node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
-
-				if(node0 == node1){
+			// consider per_node tracers (seriell)
+			{
+				// collect per_node_shifts
+				{
+					per_node_shift = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
 					
-					c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
-					w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
-					c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
+					i_per_node_shift = 0;
+					
+					for(i_shift = 0; i_shift < number_of_shifts_wo_calibration; i_shift++){
+						
+						node0 = rcfd->Tracer->shifts[i_phase][i_shift].node0;
+						node1 = rcfd->Tracer->shifts[i_phase][i_shift].node1;
+
+						if(node0 == node1){
+
+							per_node_shift[i_per_node_shift].c0 =    rcfd->Tracer->shifts[i_phase][i_shift].c0;
+							per_node_shift[i_per_node_shift].w0 =    rcfd->Tracer->shifts[i_phase][i_shift].w0;
+							per_node_shift[i_per_node_shift].node0 = rcfd->Tracer->shifts[i_phase][i_shift].node0;
+							per_node_shift[i_per_node_shift].c1 =    rcfd->Tracer->shifts[i_phase][i_shift].c1;
+							per_node_shift[i_per_node_shift].node1 = rcfd->Tracer->shifts[i_phase][i_shift].node1;
+							
+							i_per_node_shift++;
+						}
+					}
+					
+					number_of_per_node_shifts = i_per_node_shift;
+					
+					i_shift_new = 0;
+				}
+				
+				// add new tracers by calibration
+				for(i_shift = 0; i_shift < number_of_per_node_shifts; i_shift++){
+					
+					c0 =    per_node_shift[i_shift].c0;
+					node0 = per_node_shift[i_shift].node0;
+					w0 =    per_node_shift[i_shift].w0;
+					c1 =    per_node_shift[i_shift].c1;
+					node1 = per_node_shift[i_shift].node1;
 
 					// find nearest c0 cell, event. update c0
 					{
-					    loop_dim{
+						loop_dim{
 							
 							x_cal[i_dim] = _C.user[c1][(u_cal_x + i_dim)] *
 					
@@ -1860,9 +1895,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
 						min_dist_id = c0;
 
-						i_cell = c0; 
-
-						loop_nb_cells{
+						loop_nb_cells(c0){
 
 							dist = cell2point_distance(rcfd, i_layer, _C.nb_cell[c0][i_nb], x_cal);
 
@@ -1879,7 +1912,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 							
 							c0 = min_dist_id;
 							
-							rcfd->Tracer->shifts[i_phase][i_tracer].c0 = min_dist_id;
+							per_node_shift[i_shift].c0 = min_dist_id;
 						}
 					}
 					
@@ -1894,9 +1927,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 							vec_c0_cal[i_dim] = x_cal[i_dim] - _C.x[c0][i_dim];
 						}
 
-						i_cell = c0;
-						
-						loop_nb_cells{
+						loop_nb_cells(c0){
 							
 							c0_nb = _C.nb_cell[c0][i_nb];
 
@@ -1960,8 +1991,6 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 					
 					// loop over aligned nb cells and generate new C2Cs with averaged weights
 					if(0==1){
-						
-						i_cell = c0;
 					
 						loop_dim{
 							
@@ -1974,7 +2003,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 						
 						c0_nbs = (int*)malloc(_C.number_of_nb_cells[c0] * sizeof(int));
 						
-						loop_nb_cells{
+						loop_nb_cells(c0){
 	
 							dist_c0_nbs[i_nb] = -1.0;  
 							
@@ -1993,7 +2022,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 							
 							sum_of_weights = 1.0 / dist_c0;
 							
-							loop_nb_cells{
+							loop_nb_cells(c0){
 								
 								c0_nbs[i_nb] = _C.nb_cell[c0][i_nb];
 								
@@ -2016,7 +2045,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 							
 							w_c0 = (1.0 / dist_c0) / sum_of_weights;
 							
-							loop_nb_cells{
+							loop_nb_cells(c0){
 								
 								if(dist_c0_nbs[i_nb] > 0.0) w_c0_nbs[i_nb] = (1.0 / dist_c0_nbs[i_nb]) / sum_of_weights;
 							}
@@ -2031,7 +2060,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 							}
 							
 							// add new tracers
-							loop_nb_cells{
+							loop_nb_cells(c0){
 								
 								if((c0_nbs[i_nb] > -1) && (w_c0_nbs[i_nb] > 0.0)){
 									
@@ -2058,13 +2087,12 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
 					// find most aligned c0_1 cell
 					if(0==1){
-						i_cell = c0;
 						
 						c0_nb1 = -1;
 						
 						max_vec_align = 0.0;
 						
-						loop_nb_cells{
+						loop_nb_cells(c0){
 							
 							c0_nb = _C.nb_cell[c0][i_nb];
 							
@@ -2129,13 +2157,12 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 					
 					// find most ortogonal c0_2 cell
 					if(0==1){
-						i_cell = c0;
 						
 						max_ortho = 0.0;
 						
 						c0_nb2 = -1;
 						
-						loop_nb_cells{
+						loop_nb_cells(c0){
 							
 							c0_nb = _C.nb_cell[c0][i_nb];
 							
@@ -2225,13 +2252,12 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 					
 					// find most ortogonal c0_3 cell
 					if(0==1){
-						i_cell = c0;
 						
 						max_ortho = 0.0;
 						
 						c0_nb3 = -1;
 						
-						loop_nb_cells{
+						loop_nb_cells(c0){
 							
 							c0_nb = _C.nb_cell[c0][i_nb];
 							
@@ -2334,37 +2360,31 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
 							if((c0_nb1_w0 > 0.0) && (c0_nb2_w0 > 0.0) && (c0_nb3_w0 > 0.0) ){
 								
-								rcfd->Tracer->shifts[i_phase][i_tracer].w0 = w0 * c0_w0; 	// w0 could be negative ...
-
-								i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
-
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 = c0_nb1;
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 = w0 * c0_nb1_w0;
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 = node0;
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 = c1;
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 = node1;
+								per_node_shift[i_shift].w0 = w0 * c0_w0; 	// w0 could be negative ...
 								
-								rcfd->Tracer->monitor_counter[i_phase] ++;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].c0 =    c0_nb1;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].w0 =    w0 * c0_nb1_w0;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].node0 = node0;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].c1 =    c1;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].node1 = node1;
 
-								i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
+								i_shift_new ++;
 
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 = c0_nb2;
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 = w0 * c0_nb2_w0;
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 = node0;
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 = c1;
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 = node1;
-								
-								rcfd->Tracer->monitor_counter[i_phase] ++;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].c0 =    c0_nb2;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].w0 =    w0 * c0_nb2_w0;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].node0 = node0;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].c1 =    c1;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].node1 = node1;
 
-								i_tracer_new = rcfd->Tracer->monitor_counter[i_phase];
+								i_shift_new ++;
 
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].c0 = c0_nb3;
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].w0 = w0 * c0_nb3_w0;
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].node0 = node0;
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].c1 = c1;
-								rcfd->Tracer->shifts[i_phase][i_tracer_new].node1 = node1;
-								
-								rcfd->Tracer->monitor_counter[i_phase] ++;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].c0 =    c0_nb3;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].w0 =    w0 * c0_nb3_w0;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].node0 = node0;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].c1 =    c1;
+								per_node_shift[(number_of_per_node_shifts + i_shift_new)].node1 = node1;
+
+								i_shift_new ++;								
 							}
 							else{
 								
@@ -2374,7 +2394,222 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 					}
 	
 				}
+				
+				number_of_per_node_shifts += i_shift_new;
 			}
+			
+			// consider inter_node tracers
+			{
+			
+				// allocate and collect inter_node_shifts, inter_node_cal_coords
+				{
+					inter_node_shift = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
+					
+					inter_node_cal_coords = (double**)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(double*));
+					
+					for(i_shift = 0; i_shift < rcfd->Tracer->number_of_shifts[i_phase]; i_shift++){
+						
+						inter_node_cal_coords[i_shift] = (double*)malloc(3 * sizeof(double));
+						
+						loop_dim{
+							
+							inter_node_cal_coords[i_shift][i_dim] = 0.0;
+						}
+					}
+					
+					i_inter_node_shift = 0;
+					
+					for(i_shift = 0; i_shift < number_of_shifts_wo_calibration; i_shift++){
+						
+						node0 = rcfd->Tracer->shifts[i_phase][i_shift].node0;
+						node1 = rcfd->Tracer->shifts[i_phase][i_shift].node1;
+
+						if(node0 == node1){
+
+							inter_node_shift[i_inter_node_shift].c0 =    rcfd->Tracer->shifts[i_phase][i_shift].c0;
+							inter_node_shift[i_inter_node_shift].w0 =    rcfd->Tracer->shifts[i_phase][i_shift].w0;
+							inter_node_shift[i_inter_node_shift].node0 = rcfd->Tracer->shifts[i_phase][i_shift].node0;
+							inter_node_shift[i_inter_node_shift].c1 =    rcfd->Tracer->shifts[i_phase][i_shift].c1;
+							inter_node_shift[i_inter_node_shift].node1 = rcfd->Tracer->shifts[i_phase][i_shift].node1;
+
+							c1 = inter_node_shift[i_inter_node_shift].c1;
+							
+							loop_dim{
+								
+								inter_node_cal_coords[i_inter_node_shift][i_dim] = _C.user[c1][(u_cal_x + i_dim)] *
+					
+									(_C.x_max_global[i_dim] - _C.x_min_global[i_dim]) + _C.x_min_global[i_dim];    // real-world coord.
+							}
+							
+							i_inter_node_shift++;
+						}
+					}
+					
+					number_of_inter_node_shifts = i_inter_node_shift;
+				}
+				
+				// nodes send cross-part tracers to node-0
+				if(myid > 0){
+					
+					PRF_CSEND_INT(node_zero, &number_of_inter_node_shifts, 1, myid);
+
+					list_of_int = (int*)malloc(4 * number_of_inter_node_shifts * sizeof(int));
+					
+					list_of_double = (double*)malloc(3 * number_of_inter_node_shifts * sizeof(double));
+					
+					for(i_shift = 0; i_shift < number_of_inter_node_shifts; i_shift++){
+						
+						list_of_int[(4* i_shift + 0)] = inter_node_shift[i_shift].c0;
+						list_of_int[(4* i_shift + 1)] = inter_node_shift[i_shift].node0;
+						list_of_int[(4* i_shift + 2)] = inter_node_shift[i_shift].c1;
+						list_of_int[(4* i_shift + 3)] = inter_node_shift[i_shift].node1;
+						
+						loop_dim{
+							
+							list_of_double[(3* i_shift + i_dim)] = inter_node_cal_coords[i_shift][i_dim];
+						}
+					}
+					
+					PRF_CSEND_INT(node_zero, list_of_int, 4 * number_of_inter_node_shifts, myid);
+						
+					PRF_CSEND_REAL(node_zero, list_of_double, 3 * number_of_inter_node_shifts, myid);	
+						
+					free(list_of_int);
+
+					free(list_of_double);
+				}
+				
+				// node-0 collects them into global list
+				if(myid == 0){
+					
+					// allocate global lists
+					{
+						inter_node_shift_global = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
+						
+						inter_node_cal_coords_global = (double**)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(double*));
+						
+						for(i_shift = 0; i_shift < rcfd->Tracer->number_of_shifts[i_phase]; i_shift++){
+							
+							inter_node_cal_coords_global[i_shift] = (double*)malloc(3 * sizeof(double));
+							
+							loop_dim{
+								
+								inter_node_cal_coords_global[i_shift][i_dim] = 0.0;
+							}
+						}
+					}
+					
+					// fill node-0 shifts into global list
+					{
+						for(i_shift = 0; i_shift < number_of_inter_node_shifts; i_shift++){
+						
+							inter_node_shift_global[i_shift].c0 = inter_node_shift[i_shift].c0;
+							inter_node_shift_global[i_shift].node0 = inter_node_shift[i_shift].node0;
+							inter_node_shift_global[i_shift].c1 = inter_node_shift[i_shift].c1;
+							inter_node_shift_global[i_shift].node1 = inter_node_shift[i_shift].node1;
+						
+							loop_dim{
+								
+								inter_node_cal_coords_global[i_shift][i_dim] = inter_node_cal_coords[i_shift][i_dim];
+							}
+						}
+						
+						index_in_global_list = number_of_inter_node_shifts;
+					}
+					
+					// loop nodes and receive shifts
+					compute_node_loop_not_zero(i_node){
+
+						PRF_CRECV_INT(i_node, &number_of_shifts_from_node, 1, i_node);
+						
+						list_of_int = (int*)malloc(4 * number_of_shifts_from_node * sizeof(int));
+						
+						PRF_CRECV_INT(i_node, list_of_int, 4 * number_of_shifts_from_node, i_node);
+						
+						list_of_double = (double*)malloc(3 * number_of_shifts_from_node * sizeof(double));
+						
+						PRF_CRECV_REAL(i_node, list_of_double, 3 * number_of_shifts_from_node, i_node);
+
+						for(i_shift = 0; i_shift < number_of_shifts_from_node; i_shift++){
+
+							inter_node_shift_global[index_in_global_list].c0 =     list_of_int[(4* i_shift + 0)];
+							inter_node_shift_global[index_in_global_list].node0 =  list_of_int[(4* i_shift + 1)];
+							inter_node_shift_global[index_in_global_list].c1 =     list_of_int[(4* i_shift + 2)];
+							inter_node_shift_global[index_in_global_list].node1 =  list_of_int[(4* i_shift + 3)];
+
+							loop_dim{
+								
+								inter_node_cal_coords_global[index_in_global_list][i_dim] = list_of_double[(3* i_shift + i_dim)];
+							}
+							
+							index_in_global_list++;
+						}
+
+						free(list_of_int);
+						
+						free(list_of_double);
+					}
+					
+					number_of_inter_node_shifts_global = index_in_global_list;
+				}
+				
+				// node-0 sends calibration requests to sending nodes
+				if(myid == 0){
+					
+				}
+				
+				// nodes receive calibration requests
+				
+				// nodes produce new tracers
+				
+				// nodes send new tracers to node-0
+				
+				// node-0 sends new tracers to receiving nodes
+				
+			}
+		
+			// refill rcfd->Tracer->shifts[i_phase] with per_node_shift and inter_node_shift 
+			{
+				for(i_shift = 0; i_shift < number_of_per_node_shifts; i_shift++){
+					
+					rcfd->Tracer->shifts[i_phase][i_shift].c0 =    per_node_shift[i_shift].c0;
+					rcfd->Tracer->shifts[i_phase][i_shift].node0 = per_node_shift[i_shift].node0;
+					rcfd->Tracer->shifts[i_phase][i_shift].w0 =    per_node_shift[i_shift].w0;
+					rcfd->Tracer->shifts[i_phase][i_shift].c1 =    per_node_shift[i_shift].c1;
+					rcfd->Tracer->shifts[i_phase][i_shift].node1 = per_node_shift[i_shift].node1;
+				}
+				
+				//for(i_shift = 0; i_shift < 0number_of_inter_node_shifts; i_shift++){
+				
+				rcfd->Tracer->monitor_counter[i_phase] = number_of_per_node_shifts; // + number_of_inter_node_shifts;
+			}
+			
+			// free local vars
+			{
+				free(per_node_shift);
+				
+				free(inter_node_shift);
+				
+				for(i_shift = 0; i_shift < rcfd->Tracer->number_of_shifts[i_phase]; i_shift++){
+					
+					free(inter_node_cal_coords[i_shift]);
+				}
+				
+				free(inter_node_cal_coords);
+				
+				if(myid == 0){
+					
+					free(inter_node_shift_global);
+					
+					for(i_shift = 0; i_shift < rcfd->Tracer->number_of_shifts[i_phase]; i_shift++){
+						
+						free(inter_node_cal_coords_global[i_shift]);
+					}
+					
+					free(inter_node_cal_coords_global);					
+				}
+			}
+		
 		}
 		
 		// propagate information to get post-cal displacement pattern

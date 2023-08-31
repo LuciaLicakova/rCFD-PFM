@@ -142,7 +142,7 @@
     void user_set_balance_dict(void *handle)
     {
 #if RP_NODE
-       int i_phase, i_data;
+        int i_phase, i_data;
 
         int phase_count, phase_data_count;
 

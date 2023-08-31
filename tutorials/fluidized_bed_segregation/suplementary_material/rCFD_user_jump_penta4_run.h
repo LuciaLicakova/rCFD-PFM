@@ -23,17 +23,17 @@
 #if RP_NODE
 
     #define     _diam_23    (2.0 * 0.001142)
-    
+
     #define     _k_diam     0.5
-    
+
     #define     _number_of_particle_fractions   5
-    
+
     #define     _diam_1     (2. * _diam_23)
     #define     _diam_2     (3./2. * _diam_23)
     #define     _diam_3     _diam_23
     #define     _diam_4     (3./4. * _diam_23)
     #define     _diam_5     (1./2. * _diam_23)
-    
+
     #define     _mf_diam_1  0.15
     #define     _mf_diam_2  0.2
     #define     _mf_diam_3  0.427
@@ -41,9 +41,9 @@
     #define     _mf_diam_5  0.1
 
     #define     loop_diam   for(i_diam = 0; i_diam < _number_of_particle_fractions; i_diam ++)
-    
+
     static short    rCFD_monitors_initiated = 0;
-    
+
 #endif
 
     /* names of phases */
@@ -63,9 +63,9 @@
         c_r1,   // r1 = 0.002284 (y-neg drift)
         c_r2,   // r2 = 0.001713
         c_r3,   // r3 = 0.001142 (y-pos drift)
-        c_r4,   // r4 = 0.0008565 
+        c_r4,   // r4 = 0.0008565
         c_r5,   // r5 = 0.000571 (y-pos drift)
-        
+
         number_of_phase1_data_names
     };
 
@@ -83,7 +83,7 @@
         c_vf_diam_5_ref,
 
         c_vof_ref,
-        
+
         c_vf_diam_1_av,
         c_vf_diam_2_av,
         c_vf_diam_3_av,
@@ -100,22 +100,22 @@
     };
 
     #define     _number_of_bins     25
-    
+
     #define     _y_min      0.00
     #define     _y_max      0.25
-    
+
     #define     _y_bottom   0.06
 
-    
+
 #if RP_NODE
-    
+
     static  double  part_diam[5];   // set by rCFD_user_init_Data
 
     static  int     average_counter = 0;
 
 #endif
 
-    
+
 #endif
 
     /* user set Dicts */
@@ -153,7 +153,7 @@
         Solver_Dict.number_of_drift_loops =                1;
 
         Solver_Dict.face_swap_diffusion_on =               0;
-        
+
         Solver_Dict.vof_cutoff_limit =                     1.0e-6;
     }
 
@@ -182,13 +182,13 @@
                 Phase_Dict[i_phase].time_step = Solver_Dict.global_time_step;
 
                 Phase_Dict[i_phase].density = 1450.0;
-                
+
                 Phase_Dict[i_phase].d32_diam = _diam_23;
 
                 Phase_Dict[i_phase].vof_max = 0.65;
 
                 Phase_Dict[i_phase].hindered_drift_on = 1;
-                
+
                 Phase_Dict[i_phase].drift_control_conc_sum_on = 1;
 
                 Phase_Dict[i_phase].local_drift_on = 1;
@@ -208,12 +208,12 @@
         int i_phase, i_data;
 
         i_phase = ph_solid;
-        
+
         i_data = c_r1;
         {
             Data_Dict[i_phase][i_data].type = concentration_data;
-            
-            Data_Dict[i_phase][i_data].d1_diam = _diam_1;           
+
+            Data_Dict[i_phase][i_data].d1_diam = _diam_1;
 
             Data_Dict[i_phase][i_data].drifting_data = 1;
 
@@ -224,38 +224,38 @@
         {
             Data_Dict[i_phase][i_data].type = concentration_data;
 
-            Data_Dict[i_phase][i_data].d1_diam = _diam_2;                       
+            Data_Dict[i_phase][i_data].d1_diam = _diam_2;
 
             Data_Dict[i_phase][i_data].drifting_data = 1;
 
             Data_Dict[i_phase][i_data].drift_velocity[1] = - _k_diam * (Data_Dict[i_phase][i_data].d1_diam - Phase_Dict[i_phase].d32_diam);
         }
-        
+
         i_data = c_r3;
         {
             Data_Dict[i_phase][i_data].type = concentration_data;
 
-            Data_Dict[i_phase][i_data].d1_diam = _diam_3;                       
+            Data_Dict[i_phase][i_data].d1_diam = _diam_3;
 
             Data_Dict[i_phase][i_data].drifting_data = 0;   // d23_bulk diameter
         }
-        
+
         i_data = c_r4;
         {
             Data_Dict[i_phase][i_data].type = concentration_data;
 
-            Data_Dict[i_phase][i_data].d1_diam = _diam_4;                       
+            Data_Dict[i_phase][i_data].d1_diam = _diam_4;
 
             Data_Dict[i_phase][i_data].drifting_data = 1;
 
             Data_Dict[i_phase][i_data].drift_velocity[1] =  - _k_diam * (Data_Dict[i_phase][i_data].d1_diam - Phase_Dict[i_phase].d32_diam);
         }
-        
+
         i_data = c_r5;
         {
             Data_Dict[i_phase][i_data].type = concentration_data;
 
-            Data_Dict[i_phase][i_data].d1_diam = _diam_5;                       
+            Data_Dict[i_phase][i_data].d1_diam = _diam_5;
 
             Data_Dict[i_phase][i_data].drifting_data = 1;
 
@@ -278,13 +278,13 @@
         int     i_cell, i_phase, i_data;
 
         i_phase = ph_solid;
-        
+
         loop_cells{
 
             i_data = c_r1;
 
             _C.data[_i_data] = _mf_diam_1;
-            
+
             i_data = c_r2;
 
             _C.data[_i_data] = _mf_diam_2;
@@ -301,7 +301,7 @@
 
             _C.data[_i_data] = _mf_diam_5;
         }
-        
+
         part_diam[0] = _diam_1;
         part_diam[1] = _diam_2;
         part_diam[2] = _diam_3;
@@ -325,17 +325,17 @@
 
 #if 1   /* local vars */
         int     i_layer, i_phase, i_cell, i_data, i_frame, i_diam;
-        
-        int     number_count_ref_all; 
-        
+
+        int     number_count_ref_all;
+
         int     **number_count_ref = NULL;
-        
+
         double  vol_part_ref_all, vf_all_ref, vol_part;
-        
+
         double  vol_bottom, vol_top, vol_bottom_ref, vol_top_ref;
-        
+
         double  *vol_bottom_diam = NULL, *vol_top_diam = NULL, *vol_bottom_diam_ref = NULL, *vol_top_diam_ref = NULL;
-        
+
         double  *mf_bottom_diam = NULL, *mf_top_diam = NULL, *mf_bottom_diam_ref = NULL, *mf_top_diam_ref = NULL;
 
         Domain  *d = Get_Domain(1);
@@ -349,19 +349,19 @@
 
             layer_map_from_to(Solver.current_layer, i_layer);
         }
-        
+
         i_phase = ph_solid;
-        
+
         // get number_count_ref[i_diam]
         {
             number_count_ref = (int**)malloc(_number_of_particle_fractions * sizeof(int*));
-            
+
             loop_diam{
-                
+
                 number_count_ref[i_diam] = (int*)malloc(_Cell_Dict.number_of_int_cells * sizeof(int));
-                
+
                 loop_int_cells{
-                    
+
                     number_count_ref[i_diam][i_cell] = 0;
                 }
             }
@@ -386,76 +386,76 @@
                     number_count_ref[3][i_cell] = C_U(i_cell, t_solid);
 
                     number_count_ref[4][i_cell] = C_V(i_cell, t_solid);
-                    
+
                 }end_c_loop_int(i_cell, t)
-            }}          
+            }}
         }
-        
+
         // set UDMI(vf_diam_ref)
         {
             thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_cell, t){
 
                 number_count_ref_all = 0;
-                
+
                 vol_part_ref_all = 0.0;
-                
+
                 loop_diam{
-                    
+
                     number_count_ref_all += number_count_ref[i_diam][i_cell];
-                    
-                    vol_part_ref_all += (double)number_count_ref[i_diam][i_cell] * 
-                    
+
+                    vol_part_ref_all += (double)number_count_ref[i_diam][i_cell] *
+
                         part_diam[i_diam] * part_diam[i_diam] * part_diam[i_diam] * M_PI / 6.0;
                 }
-                
+
                 if(vol_part_ref_all < (_C.volume[i_cell] * Phase_Dict[i_phase].vof_max)){
-                    
+
                     vf_all_ref = vol_part_ref_all / _C.volume[i_cell];
                 }
                 else{
-                    
+
                     vf_all_ref = Phase_Dict[i_phase].vof_max;
-                }           
-                
+                }
+
                 C_UDMI(i_cell, t, c_vof_ref) = vf_all_ref;
-                
+
                 if(number_count_ref_all > 0){
-                    
+
                     loop_diam{
-                        
-                        vol_part = (double)number_count_ref[i_diam][i_cell] * 
-                        
+
+                        vol_part = (double)number_count_ref[i_diam][i_cell] *
+
                             part_diam[i_diam] * part_diam[i_diam] * part_diam[i_diam] * M_PI / 6.0;
-                        
+
                         C_UDMI(i_cell, t, (c_vf_diam_1_ref + i_diam)) = vol_part / vol_part_ref_all * vf_all_ref;
                     }
                 }
                 else{
-                    
+
                     loop_diam{
-                        
+
                         C_UDMI(i_cell, t, (c_vf_diam_1_ref + i_diam)) = 0.0;
                     }
                 }
 
-            }end_c_loop_int(i_cell, t)}}                        
+            }end_c_loop_int(i_cell, t)}}
         }
-        
+
         // set UDMI(vf_diam)
         {
             i_frame = Rec.global_frame[_C.island_id[i_cell]];
-            
+
             i_phase = ph_solid;
-            
+
             loop_int_cells{
-                
+
                 loop_data{
-                    
+
                     C_UDMI(i_cell, t_mix, (c_vf_diam_1 + i_data)) = _C.data[_i_data] * _C.vof[_i_vof];
                 }
             }
         }
-        
+
         // set UDMI(vf_diam_av), UDMI(vf_diam_ref_av)
         {
             if((Solver.global_time > 4.0) && (Solver.global_time < 5.0)){
@@ -463,22 +463,22 @@
                 loop_int_cells{
 
                     loop_diam{
-                        
-                        C_UDMI(i_cell, t_mix, (c_vf_diam_1_av + i_diam)) = 
-                        
-                            (double)average_counter * C_UDMI(i_cell, t_mix, (c_vf_diam_1_av + i_diam)) + 
-                            
+
+                        C_UDMI(i_cell, t_mix, (c_vf_diam_1_av + i_diam)) =
+
+                            (double)average_counter * C_UDMI(i_cell, t_mix, (c_vf_diam_1_av + i_diam)) +
+
                             C_UDMI(i_cell, t_mix, (c_vf_diam_1 + i_diam));
-                        
+
                         C_UDMI(i_cell, t_mix, (c_vf_diam_1_av + i_diam)) /= (double)(average_counter + 1);
-                        
-                        
-                        C_UDMI(i_cell, t_mix, (c_vf_diam_1_ref_av + i_diam)) = 
-                        
-                            (double)average_counter * C_UDMI(i_cell, t_mix, (c_vf_diam_1_ref_av + i_diam)) + 
-                            
+
+
+                        C_UDMI(i_cell, t_mix, (c_vf_diam_1_ref_av + i_diam)) =
+
+                            (double)average_counter * C_UDMI(i_cell, t_mix, (c_vf_diam_1_ref_av + i_diam)) +
+
                             C_UDMI(i_cell, t_mix, (c_vf_diam_1_ref + i_diam));
-                        
+
                         C_UDMI(i_cell, t_mix, (c_vf_diam_1_ref_av + i_diam)) /= (double)(average_counter + 1);
                     }
                 }
@@ -486,107 +486,107 @@
                 average_counter++;
             }
             else{
-                
+
                 loop_int_cells{
 
                     loop_diam{
-                        
+
                         C_UDMI(i_cell, t_mix, (c_vf_diam_1_av + i_diam)) = 0.0;
-                        
+
                         C_UDMI(i_cell, t_mix, (c_vf_diam_1_ref_av + i_diam)) = 0.0;
                     }
                 }
             }
-            
+
         }
-        
+
         // write vertical profiles
         {
             // TODO
         }
-        
+
         // write bottom/top psd
         {
             // bottom / top masses (rCFD, ref)
             {
                 // initializations
                 {
-                    vol_bottom      = 0.0;              
+                    vol_bottom      = 0.0;
                     vol_top         = 0.0;
-                    
-                    vol_bottom_ref  = 0.0;              
+
+                    vol_bottom_ref  = 0.0;
                     vol_top_ref     = 0.0;
-                    
+
                     vol_bottom_diam =       (double*)malloc( _number_of_particle_fractions * sizeof(double));
                     vol_bottom_diam_ref =   (double*)malloc( _number_of_particle_fractions * sizeof(double));
                     vol_top_diam =          (double*)malloc( _number_of_particle_fractions * sizeof(double));
                     vol_top_diam_ref =      (double*)malloc( _number_of_particle_fractions * sizeof(double));
-                    
+
                     loop_diam{
-                        
+
                         vol_bottom_diam[i_diam] =       0.0;
                         vol_bottom_diam_ref[i_diam] =   0.0;
                         vol_top_diam[i_diam] =          0.0;
                         vol_top_diam_ref[i_diam] =      0.0;
                     }
                 }
-                
+
                 loop_int_cells{
-                    
+
                     if(_C.x[i_cell][1] < _y_bottom){
-                        
+
                         // rCFD
                         vol_bottom += _C.vof[_i_vof] * _C.volume[i_cell];
-                        
+
                         loop_diam{
-                            
+
                             vol_bottom_diam[i_diam] += C_UDMI(i_cell, t_mix, (c_vf_diam_1 + i_diam)) * _C.volume[i_cell];
                         }
-                        
+
                         // ref
                         vol_bottom_ref += C_UDMI(i_cell, t_mix, c_vof_ref) * _C.volume[i_cell];
-                        
+
                         loop_diam{
-                            
+
                             vol_bottom_diam_ref[i_diam] += C_UDMI(i_cell, t_mix, (c_vf_diam_1_ref + i_diam)) * _C.volume[i_cell];
                         }
                     }
                     else{
-                        
+
                         // rCFD
                         vol_top += _C.vof[_i_vof] * _C.volume[i_cell];
-                        
+
                         loop_diam{
-                            
+
                             vol_top_diam[i_diam] += C_UDMI(i_cell, t_mix, (c_vf_diam_1 + i_diam)) * _C.volume[i_cell];
                         }
-                        
+
                         // ref
                         vol_top_ref += C_UDMI(i_cell, t_mix, c_vof_ref) * _C.volume[i_cell];
-                        
+
                         loop_diam{
-                            
+
                             vol_top_diam_ref[i_diam] += C_UDMI(i_cell, t_mix, (c_vf_diam_1_ref + i_diam)) * _C.volume[i_cell];
                         }
                     }
                 }
-            
+
                 // global reduction
                 {
                     vol_bottom =        PRF_GRSUM1(vol_bottom);
                     vol_bottom_ref =    PRF_GRSUM1(vol_bottom_ref);
                     vol_top =           PRF_GRSUM1(vol_top);
                     vol_top_ref =       PRF_GRSUM1(vol_top_ref);
-                    
+
                     loop_diam{
-                        
+
                         vol_bottom_diam[i_diam] =       PRF_GRSUM1(vol_bottom_diam[i_diam]);
                         vol_bottom_diam_ref[i_diam] =   PRF_GRSUM1(vol_bottom_diam_ref[i_diam]);
                         vol_top_diam[i_diam] =          PRF_GRSUM1(vol_top_diam[i_diam]);
                         vol_top_diam_ref[i_diam] =      PRF_GRSUM1(vol_top_diam_ref[i_diam]);
-                    }   
+                    }
                 }
-                
+
                 // mf_diam top/bottom
                 {
                     // init mf's
@@ -595,50 +595,50 @@
                         mf_top_diam =           (double*)malloc( _number_of_particle_fractions * sizeof(double));
                         mf_bottom_diam_ref =    (double*)malloc( _number_of_particle_fractions * sizeof(double));
                         mf_top_diam_ref =       (double*)malloc( _number_of_particle_fractions * sizeof(double));
-                        
+
                         loop_diam{
-                            
+
                             mf_bottom_diam[i_diam] =        0.0;
                             mf_top_diam[i_diam] =           0.0;
                             mf_bottom_diam_ref[i_diam] =    0.0;
                             mf_top_diam_ref[i_diam] =       0.0;
                         }
                     }
-                    
+
                     if(vol_bottom > 0.0){
-                        
+
                         loop_diam{
-                            
+
                             mf_bottom_diam[i_diam] = vol_bottom_diam[i_diam] / vol_bottom;
                         }
                     }
-                    
+
                     if(vol_top > 0.0){
-                        
+
                         loop_diam{
-                            
+
                             mf_top_diam[i_diam] = vol_top_diam[i_diam] / vol_top;
                         }
                     }
-                    
+
                     if(vol_bottom_ref > 0.0){
-                        
+
                         loop_diam{
-                            
+
                             mf_bottom_diam_ref[i_diam] = vol_bottom_diam_ref[i_diam] / vol_bottom_ref;
                         }
                     }
-                    
+
                     if(vol_top_ref > 0.0){
-                        
+
                         loop_diam{
-                            
+
                             mf_top_diam_ref[i_diam] = vol_top_diam_ref[i_diam] / vol_top_ref;
                         }
                     }
                 }
             }
-            
+
             // write monitor file
             if(myid == 0){
 
@@ -662,54 +662,54 @@
                 }
 
                 fprintf(f_out, "%e ", Solver.global_time);
-                
+
                 loop_data{
-                    
+
                     fprintf(f_out, "%e ", mf_bottom_diam[i_data]);
                 }
-                
+
                 loop_data{
-                    
+
                     fprintf(f_out, "%e ", mf_top_diam[i_data]);
                 }
-                
+
                 loop_data{
-                    
+
                     fprintf(f_out, "%e ", mf_bottom_diam_ref[i_data]);
                 }
-                
+
                 loop_data{
-                    
+
                     fprintf(f_out, "%e ", mf_top_diam_ref[i_data]);
                 }
-                
+
                 fprintf(f_out, "\n");
 
                 fclose(f_out);
             }
-        
+
         }
-        
+
         // free local vars
         {
             loop_diam{
-                
+
                 free(number_count_ref[i_diam]);
             }
-            
+
             free(number_count_ref);
-    
+
             free(vol_bottom_diam);
             free(vol_bottom_diam_ref);
             free(vol_top_diam);
             free(vol_top_diam_ref);
-    
+
             free(mf_bottom_diam);
             free(mf_bottom_diam_ref);
             free(mf_top_diam);
             free(mf_top_diam_ref);
         }
-        
+
         Message0("\n\n...user_post\n");
 #endif
     }

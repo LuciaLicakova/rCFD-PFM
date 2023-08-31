@@ -281,7 +281,7 @@
 
         int i_face, i_diff_loop;
 
-        int     c0, c1, c, i_frame_c0, i_frame_c1;
+        int     c0, c1, c;
 
         double  mass_of_large_part = 0.0, y_mean_of_large_part = 0.0, mass_of_large_part_ref = 0.0, y_mean_of_large_part_ref = 0.0;
 

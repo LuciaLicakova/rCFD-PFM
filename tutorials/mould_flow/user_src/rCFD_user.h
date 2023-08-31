@@ -280,7 +280,7 @@
 
                         rcfd_modify_balance_mass_source_one(handle, steel, c_new_steel, -steel_data[i_cell][c_new_steel] * local_mass);
 
-                        steel_data[i_cell][c_low_diff] = 0.0;
+                        steel_data[i_cell][c_new_steel] = 0.0;
                     }
                 }
             }

@@ -626,6 +626,7 @@
         int     phase_data_count= rcfd_get_phase_data_count (handle, ph_solid);
 
         double  *cell_volume    = rcfd_get_cell_volume      (handle, i_layer);
+        double  **cell_center   = rcfd_get_cell_center      (handle, i_layer);
         double  **solid_data    = rcfd_get_cell_data        (handle, i_layer, ph_solid);
         double  **cell_vof_iframe=rcfd_get_cell_vof         (handle, i_layer, i_frame);
 #endif

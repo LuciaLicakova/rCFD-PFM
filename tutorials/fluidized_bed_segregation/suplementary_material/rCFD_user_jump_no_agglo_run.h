@@ -631,7 +631,7 @@
 
         if(current_layer > 0){
 
-            layer_map_from_to(current_layer, i_layer);
+            rcfd_map_layer(handle, current_layer, i_layer);
         }
 
         i_phase = ph_solid;

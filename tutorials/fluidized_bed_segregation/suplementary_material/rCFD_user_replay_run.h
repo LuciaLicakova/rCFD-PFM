@@ -237,7 +237,7 @@
 #if RP_NODE
 
 #if 1   /* local vars */
-        int     i_layer = 0, i_phase, i_cell, i_data, i_frame, i_bin;
+        int     i_layer = 0, i_phase, i_cell, i_data, i_bin;
 
         double  vol_small, vol_large;
 
@@ -356,7 +356,7 @@
 
                     i_data = c_r1;
 
-                    mass_of_large_part += solid_data[i_cell][i_data] * cell_volume[i_cell] * _C.vof[_i_vof] * solid_density;
+                    mass_of_large_part += solid_data[i_cell][i_data] * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase] * solid_density;
 
                     y_mean_of_large_part += cell_center[i_cell][1] * solid_data[i_cell][i_data] * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase] * solid_density;
 

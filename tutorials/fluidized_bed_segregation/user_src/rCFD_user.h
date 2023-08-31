@@ -80,9 +80,8 @@
 
     void user_set_solver_dict(void *handle)
     {
-#if 0
-        Solver_Dict.verbose =                              high_verbose;
-#endif
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "report_priority", 2);
+
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_phases", 2);
 
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_layers", 1);

@@ -42,6 +42,7 @@
     #define     loop_diam   for(i_diam = 0; i_diam < _number_of_particle_fractions; i_diam ++)
 
     static short    rCFD_monitors_initiated = 0;
+    static double   d1_diam[_number_of_particle_fractions] = {_diam_0,_diam_1,_diam_2,_diam_3,_diam_4,_diam_5};
 
 #endif
 
@@ -259,35 +260,16 @@
 
         double drift_velocity[3] = {0};
 
-        rcfd_set_dict_property_r(handle, "Data_Dict", -1, ph_solid, c_r0, "d1_diam", _diam_0);
-        drift_velocity[1] = - _k_diam * (_diam_0 - _diam_23);
-        rcfd_set_dict_property_r_3d(handle, "Data_Dict", -1, ph_solid, c_r0, "drift_velocity", drift_velocity);
-
-        rcfd_set_dict_property_r(handle, "Data_Dict", -1, ph_solid, c_r1, "d1_diam", _diam_1);
-        drift_velocity[1] = - _k_diam * (_diam_1 - _diam_23);
-        rcfd_set_dict_property_r_3d(handle, "Data_Dict", -1, ph_solid, c_r1, "drift_velocity", drift_velocity);
-
-        rcfd_set_dict_property_r(handle, "Data_Dict", -1, ph_solid, c_r2, "d1_diam", _diam_2);
-        drift_velocity[1] = - _k_diam * (_diam_2 - _diam_23);
-        rcfd_set_dict_property_r_3d(handle, "Data_Dict", -1, ph_solid, c_r2, "drift_velocity", drift_velocity);
-
-        rcfd_set_dict_property_r(handle, "Data_Dict", -1, ph_solid, c_r3, "d1_diam", _diam_3);
-        drift_velocity[1] = - _k_diam * (_diam_3 - _diam_23);
-        rcfd_set_dict_property_r_3d(handle, "Data_Dict", -1, ph_solid, c_r3, "drift_velocity", drift_velocity);
-
-        rcfd_set_dict_property_r(handle, "Data_Dict", -1, ph_solid, c_r4, "d1_diam", _diam_4);
-        drift_velocity[1] = - _k_diam * (_diam_4 - _diam_23);
-        rcfd_set_dict_property_r_3d(handle, "Data_Dict", -1, ph_solid, c_r4, "drift_velocity", drift_velocity);
-
-        rcfd_set_dict_property_r(handle, "Data_Dict", -1, ph_solid, c_r5, "d1_diam", _diam_5);
-        drift_velocity[1] = - _k_diam * (_diam_5 - _diam_23);
-        rcfd_set_dict_property_r_3d(handle, "Data_Dict", -1, ph_solid, c_r5, "drift_velocity", drift_velocity);
-
         for(i_data = 0; i_data < phase_data_count; i_data++){
+
+            rcfd_set_dict_property_r   (handle, "Data_Dict", -1, ph_solid, i_data, "d1_diam", d1_diam[i_data]);
 
             rcfd_set_dict_property_s   (handle, "Data_Dict", -1, ph_solid, i_data, "type", "concentration_data");
 
             rcfd_set_dict_property_i   (handle, "Data_Dict", -1, ph_solid, i_data, "drifting_data", 1);
+
+            drift_velocity[1] = - _k_diam * (d1_diam[i_data] - _diam_23);
+            rcfd_set_dict_property_r_3d(handle, "Data_Dict", -1, ph_solid, i_data, "drift_velocity", drift_velocity);
         }
 
 #endif
@@ -394,7 +376,7 @@
 
                         local_fract_part_vol = solid_data[i_cell][i_data] * local_part_vol;
 
-                        local_fract_part_area = 3.0/2.0 * local_fract_part_vol / Data_Dict[i_phase][i_data].d1_diam;
+                        local_fract_part_area = 3.0/2.0 * local_fract_part_vol / d1_diam[i_data];
 
                         per_node_part_area += local_fract_part_area;
                     }
@@ -418,7 +400,7 @@
 
                             local_fract_part_vol = solid_data[i_cell][i_data] * local_part_vol;
 
-                            local_fract_part_area = 3.0/2.0 * local_fract_part_vol / Data_Dict[i_phase][i_data].d1_diam;
+                            local_fract_part_area = 3.0/2.0 * local_fract_part_vol / d1_diam[i_data];
 
                             if( i_data > 0){    // i_data_0 is largest fraction ...
 

@@ -109,7 +109,7 @@
 
                 _C.nb_cell[i_cell] = (int*)malloc(_C.number_of_nb_cells[i_cell] * sizeof(int));
                 
-                loop_nb_cells{
+                loop_nb_cells(i_cell){
                     
                     _C.nb_cell[i_cell][i_nb] = -1;
                 }

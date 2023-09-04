@@ -47,7 +47,7 @@
 
     #define     loop_max_swap_loops             for(i_swap = 0; i_swap < max_swap_loops; i_swap ++)
 
-    #define     loop_nb_cells                   for(i_nb = 0; i_nb < _C.number_of_nb_cells[i_cell]; i_nb++)
+    #define     loop_nb_cells(i_cell)           for(i_nb = 0; i_nb < _C.number_of_nb_cells[i_cell]; i_nb++)
     #define     loop_norms                      for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++)
 
     #define     loop_phases                     for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++)

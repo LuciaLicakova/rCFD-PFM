@@ -1709,9 +1709,9 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 		->	single phase
 		-> 	single layer
 		-> 	loop_nb_cells should be extended towards loop_nnb_cells
-		-> 	parallelization (shift propagation does not work, user shift_parallel routines)
 		-> 	works only for Cartesian grids
-		->  avoid code duplication during parallelization 
+		->  avoid code duplication during parallelization
+		->  prune small weighted shifts
 	*/
 	
 #if 1   // local vars
@@ -1736,7 +1736,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 	
 	double  det, c0_nb1_w0, c0_nb2_w0, c0_nb3_w0, c0_w0, sum_of_weights;
 	
-	double	*dist_c0_nbs = NULL, *w_c0_nbs = NULL, *list_of_double = NULL;
+	double	*dist_c0_nbs = NULL, *w_c0_nbs = NULL, *list_of_double = NULL, *list_of_w0 = NULL;
 	
 	double  **M = NULL, **M_inv = NULL, **inter_node_cal_coords = NULL, **inter_node_cal_coords_global = NULL;
 
@@ -2399,7 +2399,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 			
 			// consider inter_node tracers 
 			
-			{	// work-around: just take uncalibrated ones
+			if(0==1){	// work-around: just take uncalibrated ones
 			
 				inter_node_shift = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
 				
@@ -2437,7 +2437,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 				number_of_inter_node_shifts = i_inter_node_shift;
 			}
 			
-if(0 == 1){
+			{
 
 				// allocate and collect inter_node_shifts, inter_node_cal_coords
 				{
@@ -2480,6 +2480,10 @@ if(0 == 1){
 							}
 							
 							i_inter_node_shift++;
+							
+if((node0 == 0) && (c1 == 62379)) Message("\nDEBUG [%d] inter-node 1 cal_coords %e %e %e", myid,
+
+	_C.user[c1][(u_cal_x + 0)], _C.user[c1][(u_cal_x + 1)], _C.user[c1][(u_cal_x + 2)]);
 						}
 					}
 					
@@ -2495,6 +2499,8 @@ if(0 == 1){
 					
 					list_of_double = (double*)malloc(3 * number_of_inter_node_shifts * sizeof(double));
 					
+					list_of_w0 = (double*)malloc(number_of_inter_node_shifts * sizeof(double));
+					
 					for(i_shift = 0; i_shift < number_of_inter_node_shifts; i_shift++){
 						
 						list_of_int[(4* i_shift + 0)] = inter_node_shift[i_shift].c0;
@@ -2506,15 +2512,21 @@ if(0 == 1){
 							
 							list_of_double[(3* i_shift + i_dim)] = inter_node_cal_coords[i_shift][i_dim];
 						}
+						
+						list_of_w0[i_shift] = inter_node_shift[i_shift].w0;
 					}
 					
 					PRF_CSEND_INT(node_zero, list_of_int, 4 * number_of_inter_node_shifts, myid);
 						
-					PRF_CSEND_REAL(node_zero, list_of_double, 3 * number_of_inter_node_shifts, myid);	
+					PRF_CSEND_REAL(node_zero, list_of_double, 3 * number_of_inter_node_shifts, myid);
+					
+					PRF_CSEND_REAL(node_zero, list_of_w0, number_of_inter_node_shifts, myid);
 						
 					free(list_of_int);
 
 					free(list_of_double);
+					
+					free(list_of_w0);
 				}
 				
 				// node-0 receives shifts and collects them into global list
@@ -2569,6 +2581,10 @@ if(0 == 1){
 						list_of_double = (double*)malloc(3 * number_of_shifts_from_node[i_node] * sizeof(double));
 						
 						PRF_CRECV_REAL(i_node, list_of_double, 3 * number_of_shifts_from_node[i_node], i_node);
+						
+						list_of_w0 = (double*)malloc(number_of_shifts_from_node[i_node] * sizeof(double));
+						
+						PRF_CRECV_REAL(i_node, list_of_w0, number_of_shifts_from_node[i_node], i_node);
 
 						for(i_shift = 0; i_shift < number_of_shifts_from_node[i_node]; i_shift++){
 
@@ -2582,15 +2598,24 @@ if(0 == 1){
 								inter_node_cal_coords_global[index_in_global_list][i_dim] = list_of_double[(3* i_shift + i_dim)];
 							}
 							
-							index_in_global_list++;
+							inter_node_shift_global[index_in_global_list].w0 =     list_of_w0[i_shift];
+							
+c1 = inter_node_shift_global[index_in_global_list].c1;
+node0 = inter_node_shift_global[index_in_global_list].node0;
+w0 = inter_node_shift_global[index_in_global_list].w0;
+if((node0 == 0) && (c1 == 62379)) Message("\nDEBUG [%d] inter-node 2: node0 received c2c, w0 %e", myid, w0);
+
+							index_in_global_list++;						
 						}
 
 						free(list_of_int);
 						
 						free(list_of_double);
+						
+						free(list_of_w0);
 					}
 					
-					number_of_inter_node_shifts_global = index_in_global_list;
+					number_of_inter_node_shifts_global = index_in_global_list;	
 				}
 				
 				// node-0 sends calibration requests to sending nodes
@@ -2621,6 +2646,7 @@ if(0 == 1){
 									
 								inter_node_shift[i_shift_new].c0 =    inter_node_shift_global[i_shift].c0;
 								inter_node_shift[i_shift_new].node0 = inter_node_shift_global[i_shift].node0;
+								inter_node_shift[i_shift_new].w0 =    inter_node_shift_global[i_shift].w0;
 								inter_node_shift[i_shift_new].c1 =    inter_node_shift_global[i_shift].c1;
 								inter_node_shift[i_shift_new].node1 = inter_node_shift_global[i_shift].node1;								
 								
@@ -2628,6 +2654,12 @@ if(0 == 1){
 									
 									inter_node_cal_coords[i_shift_new][i_dim] = inter_node_cal_coords_global[i_shift][i_dim];
 								}
+								
+c1 = inter_node_shift[i_shift_new].c1;
+node0 = inter_node_shift[i_shift_new].node0;
+w0 = inter_node_shift[i_shift_new].w0;
+if((node0 == 0) && (c1 == 62379)) Message("\nDEBUG [%d] inter-node 3: node0 creates first inter_node_shift, w0 %e", myid, w0);
+								
 								
 								i_shift_new ++;
 							}
@@ -2644,6 +2676,8 @@ if(0 == 1){
 							list_of_int = (int*)malloc(4 * number_of_shifts_from_node[i_node] * sizeof(int));
 							
 							list_of_double = (double*)malloc(3 * number_of_shifts_from_node[i_node] * sizeof(double));
+						
+							list_of_w0 = (double*)malloc(number_of_shifts_from_node[i_node] * sizeof(double));
 						
 							i_shift_new = 0;
 							
@@ -2669,9 +2703,13 @@ if(0 == 1){
 							
 							PRF_CSEND_REAL(i_node, list_of_double, 3 * number_of_shifts_from_node[i_node], myid);
 							
+							PRF_CSEND_REAL(i_node, list_of_w0, number_of_shifts_from_node[i_node], myid);
+							
 							free(list_of_int);
 							
 							free(list_of_double);
+							
+							free(list_of_w0);
 						}
 					}					
 					
@@ -2686,9 +2724,13 @@ if(0 == 1){
 					
 					list_of_double = (double*)malloc(3 * number_of_inter_node_shifts * sizeof(double));
 					
+					list_of_w0 = (double*)malloc(number_of_inter_node_shifts * sizeof(double));
+					
 					PRF_CRECV_INT(node_zero, list_of_int, 4 * number_of_inter_node_shifts, node_zero);
 					
 					PRF_CRECV_REAL(node_zero, list_of_double, 3 * number_of_inter_node_shifts, node_zero);
+					
+					PRF_CRECV_REAL(node_zero, list_of_w0, number_of_inter_node_shifts, node_zero);
 					
 					for(i_shift = 0; i_shift < number_of_inter_node_shifts; i_shift++){
 
@@ -2701,11 +2743,15 @@ if(0 == 1){
 							
 							inter_node_cal_coords[i_shift][i_dim] = list_of_double[(3* i_shift + i_dim)];
 						}
+
+						inter_node_shift[i_shift].w0 =     list_of_w0[i_shift];
 					}					
 					
 					free(list_of_int);
 					
 					free(list_of_double);
+					
+					free(list_of_w0);
 				}
 				
 				// all nodes produce new shifts
@@ -2717,17 +2763,21 @@ if(0 == 1){
 						
 						c0 =    inter_node_shift[i_shift].c0;
 						node0 = inter_node_shift[i_shift].node0;
-						w0 =    1.0;
+						w0 =    inter_node_shift[i_shift].w0;
 						c1 =    inter_node_shift[i_shift].c1;
 						node1 = inter_node_shift[i_shift].node1;
+
+if((node0 == 0) && (c1 == 62379)) Message("\nDEBUG [%d] inter-node 4: node0 adds new inter_node_shifts, w0 %e c0 %d", myid, w0, c0);						
 
 						// find nearest c0 cell, event. update c0
 						{
 							loop_dim{
 								
-								x_cal[i_dim] = inter_node_cal_coords[i_shift][i_dim] *
+								x_cal[i_dim] = inter_node_cal_coords[i_shift][i_dim]; // real-world coord.
+								
+								
 						
-									(_C.x_max_global[i_dim] - _C.x_min_global[i_dim]) + _C.x_min_global[i_dim];    // real-world coord.
+									//(_C.x_max_global[i_dim] - _C.x_min_global[i_dim]) + _C.x_min_global[i_dim];   
 							}
 							
 							min_dist = cell2point_distance(rcfd, i_layer, c0, x_cal);
@@ -2753,6 +2803,7 @@ if(0 == 1){
 								
 								inter_node_shift[i_shift].c0 = min_dist_id;
 							}
+if((node0 == 0) && (c1 == 62379)) Message("\nDEBUG [%d] inter-node 4: node0 adds new inter_node_shifts, w0 %e min_dist %e c0 %d", myid, w0, min_dist, c0);									
 						}
 						
 						// Cartesian grid version: find most aligned c0_1, .., c0_3 cells
@@ -2865,6 +2916,11 @@ if(0 == 1){
 									rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibrate_C2Cs[%d]: could not find weights of c0 %d nb shifts ...\n", myid, c0);
 								}
 							}
+							
+if((node0 == 0) && (c1 == 62379)) Message("\nDEBUG [%d] inter-node 4: node0 adds new inter_node_shifts, new w0's %e %e %e %e", 
+
+	myid, c0_w0, c0_nb1_w0, c0_nb2_w0, c0_nb3_w0);									
+							
 						}
 		
 					}
@@ -2879,7 +2935,7 @@ if(0 == 1){
 					
 					list_of_int = (int*)malloc(4 * number_of_inter_node_shifts * sizeof(int));
 					
-					list_of_double = (double*)malloc(number_of_inter_node_shifts * sizeof(double));
+					list_of_w0 = (double*)malloc(number_of_inter_node_shifts * sizeof(double));
 					
 					for(i_shift = 0; i_shift < number_of_inter_node_shifts; i_shift++){
 						
@@ -2888,16 +2944,16 @@ if(0 == 1){
 						list_of_int[(4 * i_shift + 2)] = inter_node_shift[i_shift].c1;
 						list_of_int[(4 * i_shift + 3)] = inter_node_shift[i_shift].node1;
 	
-						list_of_double[i_shift] = inter_node_shift[i_shift].w0;
+						list_of_w0[i_shift] = inter_node_shift[i_shift].w0;
 					}
 
 					PRF_CSEND_INT(node_zero, list_of_int, 4 * number_of_inter_node_shifts, myid);
 
-					PRF_CSEND_REAL(node_zero, list_of_double, number_of_inter_node_shifts, myid);
+					PRF_CSEND_REAL(node_zero, list_of_w0, number_of_inter_node_shifts, myid);
 					
 					free(list_of_int);
 					
-					free(list_of_double);
+					free(list_of_w0);
 				}
 				
 				// node-0 receives new shifts and collects them into new global list
@@ -2911,8 +2967,14 @@ if(0 == 1){
 						inter_node_shift_global[i_shift].w0    = inter_node_shift[i_shift].w0;
 						inter_node_shift_global[i_shift].c1    = inter_node_shift[i_shift].c1;
 						inter_node_shift_global[i_shift].node1 = inter_node_shift[i_shift].node1;						
-					}
 					
+
+c1 = inter_node_shift_global[i_shift].c1;
+node0 = inter_node_shift_global[i_shift].node0;
+w0 = inter_node_shift_global[i_shift].w0;
+if((node0 == 0) && (c1 == 62379)) Message("\nDEBUG [%d] inter-node 5: node0 adds new shifts to global list w0 %e", myid, w0);		
+				
+					}
 					index_in_global_list = number_of_inter_node_shifts;
 					
 					// node-0 receives shifts and fills global list
@@ -2922,11 +2984,11 @@ if(0 == 1){
 						
 						list_of_int = (int*)malloc(4 * number_of_shifts_from_node[i_node] * sizeof(int));
 						
-						list_of_double = (double*)malloc(number_of_shifts_from_node[i_node] * sizeof(double));
+						list_of_w0 = (double*)malloc(number_of_shifts_from_node[i_node] * sizeof(double));
 						
 						PRF_CRECV_INT(i_node, list_of_int, 4 * number_of_shifts_from_node[i_node], i_node);
 						
-						PRF_CRECV_REAL(i_node, list_of_double, number_of_shifts_from_node[i_node], i_node);
+						PRF_CRECV_REAL(i_node, list_of_w0, number_of_shifts_from_node[i_node], i_node);
 						
 						for(i_shift = 0; i_shift < number_of_shifts_from_node[i_node]; i_shift++){
 							
@@ -2935,14 +2997,14 @@ if(0 == 1){
 							inter_node_shift_global[index_in_global_list].c1    = list_of_int[(4 * i_shift + 2)];
 							inter_node_shift_global[index_in_global_list].node1 = list_of_int[(4 * i_shift + 3)];
 							
-							inter_node_shift_global[index_in_global_list].w0    = list_of_double[i_shift];
+							inter_node_shift_global[index_in_global_list].w0    = list_of_w0[i_shift];
 							
 							index_in_global_list++;
 						}
 						
 						free(list_of_int);
 						
-						free(list_of_double);
+						free(list_of_w0);
 					}
 					
 					number_of_inter_node_shifts_global = index_in_global_list;
@@ -2993,7 +3055,7 @@ if(0 == 1){
 							
 							list_of_int = (int*)malloc(4 * number_of_shifts_from_node[i_node] * sizeof(int));
 							
-							list_of_double = (double*)malloc(number_of_shifts_from_node[i_node] * sizeof(double));
+							list_of_w0 = (double*)malloc(number_of_shifts_from_node[i_node] * sizeof(double));
 						
 							i_shift_new = 0;
 							
@@ -3006,7 +3068,7 @@ if(0 == 1){
 									list_of_int[(4 * i_shift_new + 2)] = inter_node_shift_global[i_shift].c1;
 									list_of_int[(4 * i_shift_new + 3)] = inter_node_shift_global[i_shift].node1;
 									
-									list_of_double[i_shift_new] = inter_node_shift_global[i_shift].w0;
+									list_of_w0[i_shift_new] = inter_node_shift_global[i_shift].w0;
 									
 									i_shift_new ++;
 								}
@@ -3014,11 +3076,11 @@ if(0 == 1){
 							
 							PRF_CSEND_INT(i_node, list_of_int, 4 * number_of_shifts_from_node[i_node], myid);
 							
-							PRF_CSEND_REAL(i_node, list_of_double, number_of_shifts_from_node[i_node], myid);
+							PRF_CSEND_REAL(i_node, list_of_w0, number_of_shifts_from_node[i_node], myid);
 							
 							free(list_of_int);
 							
-							free(list_of_double);
+							free(list_of_w0);
 						}
 					}					
 					
@@ -3031,11 +3093,11 @@ if(0 == 1){
 					
 					list_of_int = (int*)malloc(4 * number_of_inter_node_shifts * sizeof(int));
 					
-					list_of_double = (double*)malloc(number_of_inter_node_shifts * sizeof(double));
+					list_of_w0 = (double*)malloc(number_of_inter_node_shifts * sizeof(double));
 					
 					PRF_CRECV_INT(node_zero, list_of_int, 4 * number_of_inter_node_shifts, node_zero);
 					
-					PRF_CRECV_REAL(node_zero, list_of_double, number_of_inter_node_shifts, node_zero);
+					PRF_CRECV_REAL(node_zero, list_of_w0, number_of_inter_node_shifts, node_zero);
 					
 					for(i_shift = 0; i_shift < number_of_inter_node_shifts; i_shift++){
 
@@ -3044,12 +3106,18 @@ if(0 == 1){
 						inter_node_shift[i_shift].c1 =     list_of_int[(4* i_shift + 2)];
 						inter_node_shift[i_shift].node1 =  list_of_int[(4* i_shift + 3)];
 
-						inter_node_shift[i_shift].w0 =     list_of_double[i_shift];
+						inter_node_shift[i_shift].w0 =     list_of_w0[i_shift];
+						
+c1 = inter_node_shift[i_shift].c1;
+node0 = inter_node_shift[i_shift].node0;
+w0 = inter_node_shift[i_shift].w0;
+if((node0 == 0) && (c1 == 62379)) Message("\nDEBUG [%d] inter-node 6: node1 receives new inter-node shifts, w0 %e", myid, w0);						
+						
 					}					
 					
 					free(list_of_int);
 					
-					free(list_of_double);
+					free(list_of_w0);
 				}
 				
 			}
@@ -3091,7 +3159,7 @@ if(0 == 1){
 				
 				free(inter_node_cal_coords);
 				
-if(myid == -1){
+				if(myid == 0){
 					
 					free(inter_node_shift_global);
 					

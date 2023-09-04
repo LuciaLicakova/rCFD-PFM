@@ -458,7 +458,7 @@ In the second section, the main user settings are communicated to the rCFD core 
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
 
-void user_set_Solver_Dict(void *handle){
+void user_set_solver_dict(void *handle){
 
     rcfd_set_dict_property_r(handle, "Solver_Dict", -1, -1, -1, "global_time_step", 0.01);
     rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 10);
@@ -468,7 +468,7 @@ void user_set_Solver_Dict(void *handle){
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-By means of the function `user_set_Solver_Dict()`, we overwrite default values for general solver settings
+By means of the function `user_set_solver_dict()`, we overwrite default values for general solver settings
 (default values are given [here](userdoc.html#solver_dict)).
 The first line sets the global recurrence time-step to 0.01 seconds (thus overwriting the default value of 1 s).
 The next line defines the number of pure CFD time-steps within an rCFD monitoring interval,
@@ -485,13 +485,13 @@ while for the calculation of the recurrence statistics also the host process is 
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
 
-void user_set_Tracer_Dict(void *handle) {
+void user_set_tracer_dict(void *handle) {
 #if RP_NODE
     rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "guide_by_value_format");
 #endif
 }
 
-void user_set_Rec_Dict(void *handle) {
+void user_set_rec_dict(void *handle) {
 
     rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "off_diagonal_band_format");
     rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "off_diagonal_band_width", 20);
@@ -505,14 +505,14 @@ Note that for concentration data, the rCFD algorithm takes care that species con
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
 
-void user_set_Phase_Dict(void *handle) {
+void user_set_phase_dict(void *handle) {
 #if RP_NODE
     rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "number_of_data", 1);
     rcfd_set_dict_property_r(handle, "Phase_Dict", -1, steel, -1, "density", 7000.0);
 #endif
 }
 
-void user_set_Data_Dict(void *handle)
+void user_set_data_dict(void *handle)
 {
 #if RP_NODE
     rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_new_steel, "type", "concentration_data");
@@ -522,7 +522,7 @@ void user_set_Data_Dict(void *handle)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Finally, the topological dictionaries ([cells](userdoc.html#cell_dict) and [faces](userdoc.html#face_dict))
-used in `user_set_Cell_Dict()` and `user_set_Face_Dict()` align the rCFD grid topology to ANSYS Fluent's grid topology.
+used in `user_set_cell_dict()` and `user_set_face_dict()` align the rCFD grid topology to ANSYS Fluent's grid topology.
 
 A complete list of configurable dictionary entries can be found in the [User Documentation](userdoc.html#dictionaries) section of this manual.
 
@@ -539,7 +539,7 @@ A complete list of these functions (and thus of accessible variables) can be fou
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
 
-void user_init_Data(void *handle, const short i_layer) {
+void user_init_data(void *handle, const short i_layer) {
 
     // local vars
 
@@ -566,7 +566,7 @@ void user_init_Data(void *handle, const short i_layer) {
         }
     }
 
-    rcfd_report0(handle, 0, 2, "user_init_Data");
+    rcfd_report0(handle, 0, 2, "user_init_data");
 }
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -785,14 +785,14 @@ In our case this reads
 
 void user_register_functions(void *handle) {
 
-    REGISTER_RCFD_UDF( user_set_Solver_Dict );
-    REGISTER_RCFD_UDF( user_set_Phase_Dict );
-    REGISTER_RCFD_UDF( user_set_Tracer_Dict );
-    REGISTER_RCFD_UDF( user_set_Rec_Dict );
-    REGISTER_RCFD_UDF( user_set_Cell_Dict );
-    REGISTER_RCFD_UDF( user_set_Face_Dict );
-    REGISTER_RCFD_UDF( user_set_Data_Dict );
-    REGISTER_RCFD_UDF( user_init_Data );
+    REGISTER_RCFD_UDF( user_set_solver_dict );
+    REGISTER_RCFD_UDF( user_set_phase_dict );
+    REGISTER_RCFD_UDF( user_set_tracer_dict );
+    REGISTER_RCFD_UDF( user_set_rec_dict );
+    REGISTER_RCFD_UDF( user_set_cell_dict );
+    REGISTER_RCFD_UDF( user_set_face_dict );
+    REGISTER_RCFD_UDF( user_set_data_dict );
+    REGISTER_RCFD_UDF( user_init_data );
     REGISTER_RCFD_UDF( user_access_data_after_swap );
     REGISTER_RCFD_UDF( user_post );
 }

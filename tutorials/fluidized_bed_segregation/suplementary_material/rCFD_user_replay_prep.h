@@ -1,11 +1,8 @@
 #ifndef RCFD_USER
 #define RCFD_USER
 
-#include "rCFD_types.h"
-#include "rCFD_globals.h"
-#include "rCFD_defaults.h"
-#include "rCFD_macros.h"
-#include "rCFD_layer.h"
+#include "udf.h"
+#include "rCFD_library.h"
 
 /* (C)  2021
     Stefan Pirker
@@ -24,7 +21,7 @@
     enum{
         ph_gas,
         ph_solid,
-        
+
         number_of_phase_names
     };
 
@@ -38,86 +35,89 @@
 
 #if 1
 
-    void user_set_Solver_Dict(void)
+    void user_set_solver_dict(void *handle)
     {
-        Solver_Dict.verbose =                              high_verbose;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "report_priority", 2);
 
-        Solver_Dict.number_of_phases =                     2;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_phases", 2);
 
-        Solver_Dict.number_of_layers =                     1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_layers", 1);
 
-        Solver_Dict.max_number_of_cells_per_time_step =    5;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "max_number_of_cells_per_time_step", 5);
 
-        Solver_Dict.global_time_step =                     2.0 * 5.0e-3;
+        rcfd_set_dict_property_r(handle, "Solver_Dict", -1, -1, -1, "global_time_step", 2.0 * 5.0e-3);
 
-        Solver_Dict.time_steps_per_monitoring_interval =   2;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 2);
 
-        Solver_Dict.number_of_frames =                     (996 / 2);
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_frames", (996 / 2));
 
-        Solver_Dict.number_of_runs =                       1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_runs", 1);
 
-        Solver_Dict.max_fill_loops =                       5;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "max_fill_loops", 5);
 
-        Solver_Dict.data_drifting_on =                     1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "data_drifting_on", 1);
 
-        Solver_Dict.number_of_drift_loops =                1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_drift_loops", 1);
 
-        Solver_Dict.face_swap_diffusion_on =               0;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "face_swap_diffusion_on", 0);
 
-        Solver_Dict.recurrence_process_on =                1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "recurrence_process_on", 1);
 
-        Solver_Dict.control_conc_sum_on =                  1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "control_conc_sum_on", 1);
 
-        Solver_Dict.balance_correction_on =                1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "balance_correction_on", 1);
     }
 
-    void user_set_Phase_Dict(void)
+    void user_set_phase_dict(void *handle)
     {
 #if RP_NODE
-        int i_phase;
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, ph_gas, -1, "number_of_data", 0);
 
-        loop_phases{
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, ph_gas, -1, "time_step", rcfd_get_global_timestep(handle));
 
-            if(i_phase == ph_gas){
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, ph_gas, -1, "density", 1.0);
 
-                Phase_Dict[i_phase].number_of_data = 0;
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, ph_gas, -1, "vof_max", 1.0);
 
-                Phase_Dict[i_phase].time_step = Solver_Dict.global_time_step;
 
-                Phase_Dict[i_phase].density = 1.0;
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, ph_solid, -1, "number_of_data", 2);
 
-                Phase_Dict[i_phase].vof_max = 1.0;
-            }
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, ph_solid, -1, "time_step", rcfd_get_global_timestep(handle));
 
-            if(i_phase == ph_solid){
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, ph_solid, -1, "density", 1450.0);
 
-                Phase_Dict[i_phase].number_of_data = 2;
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, ph_solid, -1, "vof_max", 0.65);
 
-                Phase_Dict[i_phase].time_step = Solver_Dict.global_time_step;
-
-                Phase_Dict[i_phase].density = 1450.0;
-
-                Phase_Dict[i_phase].vof_max = 0.65;
-
-                Phase_Dict[i_phase].hindered_drift_on = 1;
-            }
-        }
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, ph_solid, -1, "hindered_drift_on", 1);
 #endif
     }
 
-    void user_set_Tracer_Dict(void)
+    void user_set_tracer_dict(void *handle)
     {
 #if RP_NODE
 
-        Tracer_Dict.format = guide_by_value_format;
+        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "guide_by_value_format");
 #endif
     }
 
-    void user_set_Rec_Dict(void)
+    void user_set_rec_dict(void *handle)
     {
-        Rec_Dict.format = replay_format;    // replay_format or quarter_jumps_format
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay_format"); // replay_format or quarter_jumps_format
     }
 
+    void user_set_cell_dict(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        fluent_set_cell_dict(handle, i_layer);
+#endif
+    }
+
+    void user_set_face_dict(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        fluent_set_face_dict(handle, i_layer);
+#endif
+    }
 
 #endif
 
@@ -139,12 +139,14 @@
     /* register user functions */
     /*************************************************************************************/
 
-    void user_register_functions()
+    void user_register_functions(void *handle)
     {
-        REGISTER_RCFD_UDF( user_set_Solver_Dict );
-        REGISTER_RCFD_UDF( user_set_Phase_Dict );
-        REGISTER_RCFD_UDF( user_set_Tracer_Dict );
-        REGISTER_RCFD_UDF( user_set_Rec_Dict );
+        REGISTER_RCFD_UDF( user_set_solver_dict );
+        REGISTER_RCFD_UDF( user_set_phase_dict );
+        REGISTER_RCFD_UDF( user_set_tracer_dict );
+        REGISTER_RCFD_UDF( user_set_rec_dict );
+        REGISTER_RCFD_UDF( user_set_cell_dict );
+        REGISTER_RCFD_UDF( user_set_face_dict );
     }
 
 #endif

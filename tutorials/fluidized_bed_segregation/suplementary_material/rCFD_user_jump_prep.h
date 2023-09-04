@@ -1,11 +1,8 @@
 #ifndef RCFD_USER
 #define RCFD_USER
 
-#include "rCFD_types.h"
-#include "rCFD_globals.h"
-#include "rCFD_defaults.h"
-#include "rCFD_macros.h"
-#include "rCFD_layer.h"
+#include "udf.h"
+#include "rCFD_library.h"
 
 /* (C)  2021
     Stefan Pirker
@@ -80,135 +77,119 @@
 
 #if 1
 
-    void user_set_Solver_Dict(void)
+    void user_set_solver_dict(void *handle)
     {
-        Solver_Dict.verbose =                              high_verbose;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "report_priority", 2);
 
-        Solver_Dict.number_of_phases =                     2;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_phases", 2);
 
-        Solver_Dict.number_of_layers =                     1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_layers", 1);
 
-        Solver_Dict.max_number_of_cells_per_time_step =    5;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "max_number_of_cells_per_time_step", 5);
 
-        Solver_Dict.global_time_step =                     2.0 * 5.0e-3;
+        rcfd_set_dict_property_r(handle, "Solver_Dict", -1, -1, -1, "global_time_step", 2.0 * 5.0e-3);
 
-        Solver_Dict.time_steps_per_monitoring_interval =   2;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 2);
 
-        Solver_Dict.number_of_frames =                     (300 / 2);
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_frames", (300 / 2));
 
-        Solver_Dict.number_of_runs =                       1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_runs", 1);
 
-        Solver_Dict.max_fill_loops =                       5;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "max_fill_loops", 5);
 
-        Solver_Dict.data_drifting_on =                     1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "data_drifting_on", 1);
 
-        Solver_Dict.number_of_drift_loops =                1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_drift_loops", 1);
 
-        Solver_Dict.face_swap_diffusion_on =               0;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "face_swap_diffusion_on", 0);
 
-        Solver_Dict.recurrence_process_on =                1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "recurrence_process_on", 1);
 
-        Solver_Dict.control_conc_sum_on =                  1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "control_conc_sum_on", 1);
 
-        Solver_Dict.balance_correction_on =                1;
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "balance_correction_on", 1);
     }
 
-    void user_set_Phase_Dict(void)
+    void user_set_phase_dict(void *handle)
     {
 #if RP_NODE
-        int i_phase;
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, ph_gas, -1, "number_of_data", 0);
 
-        loop_phases{
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, ph_gas, -1, "time_step", rcfd_get_global_timestep(handle));
 
-            if(i_phase == ph_gas){
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, ph_gas, -1, "density", 1.0);
 
-                Phase_Dict[i_phase].number_of_data = 0;
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, ph_gas, -1, "vof_max", 1.0);
 
-                Phase_Dict[i_phase].time_step = Solver_Dict.global_time_step;
 
-                Phase_Dict[i_phase].density = 1.0;
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, ph_solid, -1, "number_of_data", 2);
 
-                Phase_Dict[i_phase].vof_max = 1.0;
-            }
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, ph_solid, -1, "time_step", rcfd_get_global_timestep(handle));
 
-            if(i_phase == ph_solid){
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, ph_solid, -1, "density", 1450.0);
 
-                Phase_Dict[i_phase].number_of_data = 2;
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, ph_solid, -1, "vof_max", 0.65);
 
-                Phase_Dict[i_phase].time_step = Solver_Dict.global_time_step;
-
-                Phase_Dict[i_phase].density = 1450.0;
-
-                Phase_Dict[i_phase].vof_max = 0.65;
-
-                Phase_Dict[i_phase].hindered_drift_on = 1;
-            }
-        }
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, ph_solid, -1, "hindered_drift_on", 1);
 #endif
     }
 
-    void user_set_Tracer_Dict(void)
+    void user_set_tracer_dict(void *handle)
     {
 #if RP_NODE
 
-        Tracer_Dict.format = guide_by_value_format;
+        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "guide_by_value_format");
 #endif
     }
 
-    void user_set_Rec_Dict(void)
+    void user_set_rec_dict(void *handle)
     {
-        Rec_Dict.format = quarter_jumps_format; // replay_format or quarter_jumps_format
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "quarter_jumps_format"); // replay_format or quarter_jumps_format
     }
 
-    void user_set_Data_Dict(void)
+    void user_set_cell_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
-        int i_phase, i_data;
+        fluent_set_cell_dict(handle, i_layer);
+#endif
+    }
 
-        loop_phases{
+    void user_set_face_dict(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        fluent_set_face_dict(handle, i_layer);
+#endif
+    }
 
-            loop_data{
+    void user_set_data_dict(void *handle)
+    {
+#if RP_NODE
+        double drift_velocity[3];
 
-                if((i_phase == ph_solid) && (i_data == c_drift_y_pos)){
+        drift_velocity[0] = 0.0;
+        drift_velocity[1] = 0.0032;
+        drift_velocity[2] = 0.0;
 
-                    Data_Dict[i_phase][i_data].type = concentration_data;
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, ph_solid, c_drift_y_pos, "type", "concentration_data");
 
-                    Data_Dict[i_phase][i_data].drifting_data = 1;
+        rcfd_set_dict_property_i   (handle, "Data_Dict", -1, ph_solid, c_drift_y_pos, "drifting_data", 1);
 
-                    Data_Dict[i_phase][i_data].drift_velocity = (double*)malloc( 3 * sizeof(double));
+        rcfd_set_dict_property_r_3d(handle, "Data_Dict", -1, ph_solid, c_drift_y_pos, "drift_velocity", drift_velocity);
 
-                    Data_Dict[i_phase][i_data].drift_velocity[0] = 0.0;
+        drift_velocity[0] = 0.0;
+        drift_velocity[1] = -0.02;
+        drift_velocity[2] = 0.0;
 
-                    Data_Dict[i_phase][i_data].drift_velocity[1] = 0.0032;
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, ph_solid, c_drift_y_neg, "type", "concentration_data");
 
-                    Data_Dict[i_phase][i_data].drift_velocity[2] = 0.0;
+        rcfd_set_dict_property_i   (handle, "Data_Dict", -1, ph_solid, c_drift_y_neg, "drifting_data", 1);
 
-                }
+        rcfd_set_dict_property_r_3d(handle, "Data_Dict", -1, ph_solid, c_drift_y_neg, "drift_velocity", drift_velocity);
 
-                if((i_phase == ph_solid) && (i_data == c_drift_y_neg)){
 
-                    Data_Dict[i_phase][i_data].type = concentration_data;
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, ph_solid, c_drift_0, "type", "concentration_data");
 
-                    Data_Dict[i_phase][i_data].drifting_data = 1;
-
-                    Data_Dict[i_phase][i_data].drift_velocity = (double*)malloc( 3 * sizeof(double));
-
-                    Data_Dict[i_phase][i_data].drift_velocity[0] = 0.0;
-
-                    Data_Dict[i_phase][i_data].drift_velocity[1] = -0.02;
-
-                    Data_Dict[i_phase][i_data].drift_velocity[2] = 0.0;
-                }
-
-                if((i_phase == ph_solid) && (i_data == c_drift_0)){
-
-                    Data_Dict[i_phase][i_data].type = concentration_data;
-
-                    Data_Dict[i_phase][i_data].drifting_data = 0;
-                }
-
-            }
-        }
+        rcfd_set_dict_property_i   (handle, "Data_Dict", -1, ph_solid, c_drift_0, "drifting_data", 0);
 #endif
     }
 
@@ -219,32 +200,23 @@
 
 #if 1
 
-    void user_init_Data(const short i_layer)
+    void user_init_data(void *handle, const short i_layer)
     {
 #if RP_NODE
+        int     i_cell;
 
-        int     i_phase, i_cell, i_data;
+        int     cell_count      = rcfd_get_cell_count(handle, i_layer);
 
-        loop_phases{
+        double  **solid_data    = rcfd_get_cell_data(handle, i_layer, ph_solid);
 
-            loop_cells{
+        for(i_cell = 0; i_cell < cell_count; ++i_cell){
 
-                loop_data{
+            solid_data[i_cell][c_drift_y_pos] = 3./4.;
 
-                    if((i_phase == ph_solid) && (i_data == c_drift_y_pos)){
-
-                        _C.data[_i_data] = 3./4.;
-                    }
-
-                    if((i_phase == ph_solid) && (i_data == c_drift_y_neg)){
-
-                        _C.data[_i_data] = 1./4.;
-                    }
-                }
-            }
+            solid_data[i_cell][c_drift_y_neg] = 1./4.;
         }
 
-        Message0("\n\n...rCFD_user_init_Data\n");
+        Message0("\n\n...user_init_data\n");
 #endif
     }
 
@@ -255,14 +227,16 @@
 
 #if 1
 
-    void user_post()
+    void user_post(void *handle)
     {
 #if RP_NODE
 
 #if 1   /* local vars */
-        int     i_layer, i_phase, i_cell, i_data, i_face, i_frame, i_diff_loop, i_UDMI;
+        int     i_layer = 0, i_phase, i_cell, i_data, i_UDMI;
 
-        int     c0, c1, c, i_frame_c0, i_frame_c1;
+        int i_face, i_diff_loop;
+
+        int     c0, c1, c;
 
         double  mass_of_large_part = 0.0, y_mean_of_large_part = 0.0, mass_of_large_part_ref = 0.0, y_mean_of_large_part_ref = 0.0;
 
@@ -279,23 +253,34 @@
         Domain  *d=Get_Domain(1);
 
         Thread  *t = NULL, *t_mix = NULL, *t_gas = NULL;
+
+        int     i_frame         = rcfd_get_rec_global_frame (handle);
+        int     current_layer   = rcfd_get_current_layer    (handle);
+        int     int_cell_count  = rcfd_get_int_cell_count   (handle, i_layer);
+        int     int_face_count  = rcfd_get_int_face_count   (handle, i_layer);
+        double  solid_density   = rcfd_get_phase_density    (handle, ph_solid);
+
+        int     *face_c0        = rcfd_get_face_c0          (handle, i_layer); // [i_face]
+        int     *face_c1        = rcfd_get_face_c1          (handle, i_layer); // [i_face]
+        double  *cell_volume    = rcfd_get_cell_volume      (handle, i_layer);
+        double  **cell_center   = rcfd_get_cell_center      (handle, i_layer);
+        double  **solid_data    = rcfd_get_cell_data        (handle, i_layer, ph_solid);
+        double  **cell_vof_iframe=rcfd_get_cell_vof         (handle, i_layer, i_frame);
 #endif
 
-        i_layer = 0;
+        if(current_layer > 0){
 
-        if(Solver.current_layer > 0){
-
-            layer_map_from_to(Solver.current_layer, i_layer);
+            rcfd_map_layer(handle, current_layer, i_layer);
         }
 
         /* 1. allocate number_count_large/small, conc_large/small and corresponding swap vars */
         {
-            number_count_small = (double*)malloc(_Cell_Dict.number_of_int_cells * sizeof(double));
-            number_count_large = (double*)malloc(_Cell_Dict.number_of_int_cells * sizeof(double));
-            conc_small = (double*)malloc(_Cell_Dict.number_of_int_cells * sizeof(double));
-            conc_large = (double*)malloc(_Cell_Dict.number_of_int_cells * sizeof(double));
-            swap_small = (double*)malloc(_Cell_Dict.number_of_int_cells * sizeof(double));
-            swap_large = (double*)malloc(_Cell_Dict.number_of_int_cells * sizeof(double));
+            number_count_small = (double*)malloc(int_cell_count * sizeof(double));
+            number_count_large = (double*)malloc(int_cell_count * sizeof(double));
+            conc_small = (double*)malloc(int_cell_count * sizeof(double));
+            conc_large = (double*)malloc(int_cell_count * sizeof(double));
+            swap_small = (double*)malloc(int_cell_count * sizeof(double));
+            swap_large = (double*)malloc(int_cell_count * sizeof(double));
 
             thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
@@ -309,17 +294,15 @@
 
                     number_count_small[i_cell] = C_V(i_cell, t_gas);
 
-                    i_frame = Rec.global_frame[_C.island_id[i_cell]];
-
-                    if((_C.volume[i_cell] * _C.vof[i_frame][i_cell][ph_solid]) > 0.0){
+                    if((cell_volume[i_cell] * cell_vof_iframe[i_cell][ph_solid]) > 0.0){
 
                         conc_small[i_cell] = (number_count_small[i_cell] * diam_small * diam_small * diam_small * M_PI/6.0) /
 
-                            (_C.volume[i_cell] * _C.vof[i_frame][i_cell][ph_solid]);
+                            (cell_volume[i_cell] * cell_vof_iframe[i_cell][ph_solid]);
 
                         conc_large[i_cell] = (number_count_large[i_cell] * diam_large * diam_large * diam_large * M_PI/6.0) /
 
-                            (_C.volume[i_cell] * _C.vof[i_frame][i_cell][ph_solid]);
+                            (cell_volume[i_cell] * cell_vof_iframe[i_cell][ph_solid]);
                     }
                     else{
 
@@ -342,25 +325,23 @@
             {
                 i_phase = ph_solid;
 
-                loop_int_cells{
-
-                    i_frame = Rec.global_frame[_C.island_id[i_cell]];
+                for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
 
                     i_data = c_drift_y_neg;
 
-                    mass_of_large_part += _C.data[_i_data] * _C.volume[i_cell] * _C.vof[_i_vof] * Phase_Dict[i_phase].density;
+                    mass_of_large_part += solid_data[i_cell][i_data] * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase] * solid_density;
 
-                    y_mean_of_large_part += _C.x[i_cell][1] * _C.data[_i_data] * _C.volume[i_cell] * _C.vof[_i_vof] * Phase_Dict[i_phase].density;
+                    y_mean_of_large_part += cell_center[i_cell][1] * solid_data[i_cell][i_data] * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase] * solid_density;
 
                     i_data = c_drift_y_pos;
 
-                    mass_of_small_part += _C.data[_i_data] * _C.volume[i_cell] * _C.vof[_i_vof] * Phase_Dict[i_phase].density;
+                    mass_of_small_part += solid_data[i_cell][i_data] * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase] * solid_density;
 
-                    y_mean_of_small_part += _C.x[i_cell][1] * _C.data[_i_data] * _C.volume[i_cell] * _C.vof[_i_vof] * Phase_Dict[i_phase].density;
+                    y_mean_of_small_part += cell_center[i_cell][1] * solid_data[i_cell][i_data] * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase] * solid_density;
 
-                    mass_of_part += _C.volume[i_cell] * _C.vof[_i_vof] * Phase_Dict[i_phase].density;
+                    mass_of_part += cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase] * solid_density;
 
-                    y_mean_of_part += _C.x[i_cell][1] * _C.volume[i_cell] * _C.vof[_i_vof] * Phase_Dict[i_phase].density;
+                    y_mean_of_part += cell_center[i_cell][1] * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase] * solid_density;
                 }
 
                 mass_of_large_part =    PRF_GRSUM1(mass_of_large_part);
@@ -393,23 +374,23 @@
 
             /* ref data */
             {
-                loop_int_cells{
+                for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
 
-                    mass_of_large_part_ref += number_count_large[i_cell] * diam_large * diam_large * diam_large * M_PI / 6.0 * Phase_Dict[i_phase].density;
+                    mass_of_large_part_ref += number_count_large[i_cell] * diam_large * diam_large * diam_large * M_PI / 6.0 * solid_density;
 
-                    y_mean_of_large_part_ref += _C.x[i_cell][1] * number_count_large[i_cell] * diam_large * diam_large * diam_large * M_PI / 6.0 * Phase_Dict[i_phase].density;
-
-
-                    mass_of_small_part_ref += number_count_small[i_cell] * diam_small * diam_small * diam_small * M_PI / 6.0 * Phase_Dict[i_phase].density;
-
-                    y_mean_of_small_part_ref += _C.x[i_cell][1] * number_count_small[i_cell] * diam_small * diam_small * diam_small * M_PI / 6.0 * Phase_Dict[i_phase].density;
+                    y_mean_of_large_part_ref += cell_center[i_cell][1] * number_count_large[i_cell] * diam_large * diam_large * diam_large * M_PI / 6.0 * solid_density;
 
 
-                    mass_of_part_ref += M_PI / 6.0 * Phase_Dict[i_phase].density *
+                    mass_of_small_part_ref += number_count_small[i_cell] * diam_small * diam_small * diam_small * M_PI / 6.0 * solid_density;
+
+                    y_mean_of_small_part_ref += cell_center[i_cell][1] * number_count_small[i_cell] * diam_small * diam_small * diam_small * M_PI / 6.0 * solid_density;
+
+
+                    mass_of_part_ref += M_PI / 6.0 * solid_density *
 
                         (number_count_large[i_cell] * diam_large * diam_large * diam_large + number_count_small[i_cell] * diam_small * diam_small * diam_small);
 
-                    y_mean_of_part_ref += _C.x[i_cell][1] *  M_PI / 6.0 * Phase_Dict[i_phase].density *
+                    y_mean_of_part_ref += cell_center[i_cell][1] *  M_PI / 6.0 * solid_density *
 
                         (number_count_large[i_cell] * diam_large * diam_large * diam_large + number_count_small[i_cell] * diam_small * diam_small * diam_small);
                 }
@@ -466,7 +447,7 @@
                 return;
             }
 
-            fprintf(f_out, "%e %e %e %e %e %e %e %e %e %e %e\n", Solver.global_time,
+            fprintf(f_out, "%e %e %e %e %e %e %e %e %e %e %e\n", rcfd_get_time(handle),
 
                 y_mean_of_part, y_mean_of_large_part, y_mean_of_small_part,
 
@@ -484,7 +465,7 @@
             for(i_diff_loop = 0; i_diff_loop < 5; i_diff_loop++){
 
                 /* initialize swap's */
-                loop_int_cells{
+                for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
 
                     swap_large[i_cell] = 0;
 
@@ -492,12 +473,12 @@
                 }
 
                 /* define swap masses */
-                loop_int_faces{
+                for(i_face = 0; i_face < int_face_count; ++i_face){
 
-                    c0 = _F.c0[i_face];
-                    c1 = _F.c1[i_face];
+                    c0 = face_c0[i_face];
+                    c1 = face_c1[i_face];
 
-                    if((c0 < _Cell_Dict.number_of_int_cells) && (c1 < _Cell_Dict.number_of_int_cells)){
+                    if((c0 < int_cell_count) && (c1 < int_cell_count)){
 
                         /* large reference particles */
                         {
@@ -509,15 +490,12 @@
 
                             if(conc_large[c1] > conc_large[c0]){
 
-                                i_frame_c0 = Rec.global_frame[_C.island_id[c0]];
-                                i_frame_c1 = Rec.global_frame[_C.island_id[c1]];
+                                if((cell_volume[c0] * cell_vof_iframe[c0][i_phase]) < (cell_volume[c1] * cell_vof_iframe[c1][i_phase])){
 
-                                if((_C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase]) < (_C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase])){
-
-                                    vol_flip = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase];
+                                    vol_flip = cell_volume[c0] * cell_vof_iframe[c0][i_phase];
                                 }
                                 else{
-                                    vol_flip = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase];
+                                    vol_flip = cell_volume[c1] * cell_vof_iframe[c1][i_phase];
                                 }
 
                                 swap_large[c1] -= vol_flip * conc_large[c1] / 2. * (1./8.);
@@ -536,15 +514,12 @@
 
                             if(conc_small[c1] > conc_small[c0]){
 
-                                i_frame_c0 = Rec.global_frame[_C.island_id[c0]];
-                                i_frame_c1 = Rec.global_frame[_C.island_id[c1]];
+                                if((cell_volume[c0] * cell_vof_iframe[c0][i_phase]) < (cell_volume[c1] * cell_vof_iframe[c1][i_phase])){
 
-                                if((_C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase]) < (_C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase])){
-
-                                    vol_flip = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase];
+                                    vol_flip = cell_volume[c0] * cell_vof_iframe[c0][i_phase];
                                 }
                                 else{
-                                    vol_flip = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase];
+                                    vol_flip = cell_volume[c1] * cell_vof_iframe[c1][i_phase];
                                 }
 
                                 swap_small[c1] -= vol_flip * conc_small[c1] / 2. * (1./8.);
@@ -556,15 +531,13 @@
                 }
 
                 /* update data by swap's */
-                loop_int_cells{
+                for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
 
-                    i_frame = Rec.global_frame[_C.island_id[i_cell]];
+                    if((cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase]) > 0.0){
 
-                    if((_C.volume[i_cell] * _C.vof[_i_vof]) > 0.0){
+                        conc_large[i_cell] += swap_large[i_cell] / (cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase]);
 
-                        conc_large[i_cell] += swap_large[i_cell] / (_C.volume[i_cell] * _C.vof[_i_vof]);
-
-                        conc_small[i_cell] += swap_small[i_cell] / (_C.volume[i_cell] * _C.vof[_i_vof]);
+                        conc_small[i_cell] += swap_small[i_cell] / (cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase]);
 
                     }
                 }
@@ -577,32 +550,30 @@
 
             volume_small = M_PI / 6.0 * diam_small * diam_small * diam_small;
 
-            loop_int_cells{
-
-                i_frame = Rec.global_frame[_C.island_id[i_cell]];
+            for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
 
                 i_phase = ph_solid;
 
                 i_data = c_drift_y_pos;  /* small particles */
 
-                C_UDMI(i_cell, t_mix, c_vof_small) = _C.data[_i_data] * _C.vof[_i_vof];
+                C_UDMI(i_cell, t_mix, c_vof_small) = solid_data[i_cell][i_data] * cell_vof_iframe[i_cell][i_phase];
 
                 i_data = c_drift_y_neg;  /* small particles */
 
-                C_UDMI(i_cell, t_mix, c_vof_large) = _C.data[_i_data] * _C.vof[_i_vof];
+                C_UDMI(i_cell, t_mix, c_vof_large) = solid_data[i_cell][i_data] * cell_vof_iframe[i_cell][i_phase];
 
-                C_UDMI(i_cell, t_mix, c_vof) = _C.vof[_i_vof];
+                C_UDMI(i_cell, t_mix, c_vof) = cell_vof_iframe[i_cell][i_phase];
 
                 /* Sauter mean diameter d32 */
-                if(_C.vof[_i_vof] > 0.1){
+                if(cell_vof_iframe[i_cell][i_phase] > 0.1){
 
                     i_data = c_drift_y_neg;
 
-                    number_of_large_part = _C.data[_i_data] * _C.volume[i_cell] * _C.vof[_i_vof] / volume_large;
+                    number_of_large_part = solid_data[i_cell][i_data] * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase] / volume_large;
 
                     i_data = c_drift_y_pos;
 
-                    number_of_small_part = _C.data[_i_data] * _C.volume[i_cell] * _C.vof[_i_vof] / volume_small;
+                    number_of_small_part = solid_data[i_cell][i_data] * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase] / volume_small;
 
                     if((number_of_large_part + number_of_small_part) >= 1.0e-10){
 
@@ -633,11 +604,11 @@
 
                         (conc_large[i_cell] / (conc_small[i_cell] + conc_large[i_cell]));
 
-                    number_of_large_part = conc_large[i_cell] * _C.volume[i_cell] * _C.vof[_i_vof] / volume_large;
+                    number_of_large_part = conc_large[i_cell] * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase] / volume_large;
 
-                    number_of_small_part = conc_small[i_cell] * _C.volume[i_cell] * _C.vof[_i_vof] / volume_small;
+                    number_of_small_part = conc_small[i_cell] * cell_volume[i_cell] * cell_vof_iframe[i_cell][i_phase] / volume_small;
 
-                    if(_C.vof[_i_vof] > 0.1){
+                    if(cell_vof_iframe[i_cell][i_phase] > 0.1){
 
                         C_UDMI(i_cell, t_mix, c_d23_ref) =
 
@@ -665,15 +636,15 @@
 
         /* 2. average vof and conc in between 4s and 7s */
         {
-            if((Solver.global_time > 4.0) && (Solver.global_time < 7.0)){
+            if((rcfd_get_time(handle) > 4.0) && (rcfd_get_time(handle) < 7.0)){
 
                 i_phase = ph_solid;
 
-                loop_int_cells{
+                for(i_cell = 0; i_cell < int_cell_count; ++i_cell){
 
-                    i_frame = Rec.global_frame[_C.island_id[i_cell]];
 
-                    C_UDMI(i_cell, t_mix, c_vof_average) = (double)average_counter * C_UDMI(i_cell, t_mix, c_vof_average) + _C.vof[_i_vof];
+
+                    C_UDMI(i_cell, t_mix, c_vof_average) = (double)average_counter * C_UDMI(i_cell, t_mix, c_vof_average) + cell_vof_iframe[i_cell][i_phase];
 
                     C_UDMI(i_cell, t_mix, c_vof_small_average) = (double)average_counter * C_UDMI(i_cell, t_mix, c_vof_small_average) + C_UDMI(i_cell, t_mix, c_vof_small);
 
@@ -715,14 +686,16 @@
     /* register user functions */
     /*************************************************************************************/
 
-    void user_register_functions()
+    void user_register_functions(void *handle)
     {
-        REGISTER_RCFD_UDF( user_set_Solver_Dict );
-        REGISTER_RCFD_UDF( user_set_Phase_Dict );
-        REGISTER_RCFD_UDF( user_set_Tracer_Dict );
-        REGISTER_RCFD_UDF( user_set_Rec_Dict );
-        REGISTER_RCFD_UDF( user_set_Data_Dict );
-        REGISTER_RCFD_UDF( user_init_Data );
+        REGISTER_RCFD_UDF( user_set_solver_dict );
+        REGISTER_RCFD_UDF( user_set_phase_dict );
+        REGISTER_RCFD_UDF( user_set_tracer_dict );
+        REGISTER_RCFD_UDF( user_set_rec_dict );
+        REGISTER_RCFD_UDF( user_set_cell_dict );
+        REGISTER_RCFD_UDF( user_set_face_dict );
+        REGISTER_RCFD_UDF( user_set_data_dict );
+        REGISTER_RCFD_UDF( user_init_data );
         REGISTER_RCFD_UDF( user_post );
     }
 

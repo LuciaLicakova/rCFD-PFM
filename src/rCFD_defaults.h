@@ -396,7 +396,7 @@
             _Cell_Dict.number_of_rec_user_vars = 0;
         }
 
-        // Note: must be set by user via user_set_Cell_Dict(rcfd, i_layer)
+        // Note: must be set by user via user_set_cell_dict(rcfd, i_layer)
     }
 
     void default_Face_Dict_L0(rCFD_type* rcfd)
@@ -418,7 +418,7 @@
             _Face_Dict.number_of_faces = 0;
         }
 
-        // Note: must be set by user via user_set_Face_Dict(rcfd, i_layer)
+        // Note: must be set by user via user_set_face_dict(rcfd, i_layer)
     }
 
     /* B. default vars settings */

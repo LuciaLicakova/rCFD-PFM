@@ -527,27 +527,27 @@
 
     typedef struct rCFD_UDF_struct
     {
-        void (*_user_set_Solver_Dict)(void *);
+        void (*_user_set_solver_dict)(void *);
 
-        void (*_user_set_File_Dict)(void *);
+        void (*_user_set_file_dict)(void *);
 
-        void (*_user_set_Phase_Dict)(void *);
+        void (*_user_set_phase_dict)(void *);
 
-        void (*_user_set_Tracer_Dict)(void *);
+        void (*_user_set_tracer_dict)(void *);
 
-        void (*_user_set_Norm_Dict)(void *);
+        void (*_user_set_norm_dict)(void *);
 
-        void (*_user_set_Rec_Dict)(void *);
+        void (*_user_set_rec_dict)(void *);
 
-        void (*_user_set_Data_Dict)(void *);
+        void (*_user_set_data_dict)(void *);
 
-        void (*_user_set_Balance_Dict)(void *);
+        void (*_user_set_balance_dict)(void *);
 
-        void (*_user_set_Topo_Dict)(void *);
+        void (*_user_set_topo_dict)(void *);
 
-        void (*_user_set_Cell_Dict)(void *, const short i_layer);
+        void (*_user_set_cell_dict)(void *, const short i_layer);
 
-        void (*_user_set_Face_Dict)(void *, const short i_layer);
+        void (*_user_set_face_dict)(void *, const short i_layer);
 
         void (*_user_pre_proc)(void *); // preparation only
 
@@ -557,7 +557,7 @@
 
         void (*_user_init_cell_hosts)(void *, const short i_layer); // no default function
 
-        void (*_user_init_Data)(void *, const short i_layer); // run only
+        void (*_user_init_data)(void *, const short i_layer); // run only
 
         short (*_user_set_layer)(void *, const short current_layer); // run only
 
@@ -571,7 +571,7 @@
 
         double (*_user_set_random_walk_velocity)(void *);
 
-        void (*_user_set_Norm)(void *); // preparation only
+        void (*_user_set_norm)(void *); // preparation only
 
         void (*_user_set_rec_vars)(void *, const short i_layer); // preparation only
 

@@ -331,49 +331,49 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    if(strcmp(udf, "user_set_Solver_Dict") == 0){
+    if(strcmp(udf, "user_set_solver_dict") == 0){
 
-        rcfd->rCFD_UDF->_user_set_Solver_Dict   = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_solver_dict   = (void(*)(void*))callback;
     }
-    else if(strcmp(udf, "user_set_File_Dict") == 0){
+    else if(strcmp(udf, "user_set_file_dict") == 0){
 
-        rcfd->rCFD_UDF->_user_set_File_Dict     = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_file_dict     = (void(*)(void*))callback;
     }
-    else if(strcmp(udf, "user_set_Phase_Dict") == 0){
+    else if(strcmp(udf, "user_set_phase_dict") == 0){
 
-        rcfd->rCFD_UDF->_user_set_Phase_Dict    = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_phase_dict    = (void(*)(void*))callback;
     }
-    else if(strcmp(udf, "user_set_Tracer_Dict") == 0){
+    else if(strcmp(udf, "user_set_tracer_dict") == 0){
 
-        rcfd->rCFD_UDF->_user_set_Tracer_Dict   = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_tracer_dict   = (void(*)(void*))callback;
     }
-    else if(strcmp(udf, "user_set_Norm_Dict") == 0){
+    else if(strcmp(udf, "user_set_norm_dict") == 0){
 
-        rcfd->rCFD_UDF->_user_set_Norm_Dict     = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_norm_dict     = (void(*)(void*))callback;
     }
-    else if(strcmp(udf, "user_set_Rec_Dict") == 0){
+    else if(strcmp(udf, "user_set_rec_dict") == 0){
 
-        rcfd->rCFD_UDF->_user_set_Rec_Dict      = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_rec_dict      = (void(*)(void*))callback;
     }
-    else if(strcmp(udf, "user_set_Data_Dict") == 0){
+    else if(strcmp(udf, "user_set_data_dict") == 0){
 
-        rcfd->rCFD_UDF->_user_set_Data_Dict     = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_data_dict     = (void(*)(void*))callback;
     }
-    else if(strcmp(udf, "user_set_Balance_Dict") == 0){
+    else if(strcmp(udf, "user_set_balance_dict") == 0){
 
-        rcfd->rCFD_UDF->_user_set_Balance_Dict  = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_balance_dict  = (void(*)(void*))callback;
     }
-    else if(strcmp(udf, "user_set_Topo_Dict") == 0){
+    else if(strcmp(udf, "user_set_topo_dict") == 0){
 
-        rcfd->rCFD_UDF->_user_set_Topo_Dict     = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_topo_dict     = (void(*)(void*))callback;
     }
-    else if(strcmp(udf, "user_set_Cell_Dict") == 0){
+    else if(strcmp(udf, "user_set_cell_dict") == 0){
 
-        rcfd->rCFD_UDF->_user_set_Cell_Dict     = (void(*)(void*,const short))callback;
+        rcfd->rCFD_UDF->_user_set_cell_dict     = (void(*)(void*,const short))callback;
     }
-    else if(strcmp(udf, "user_set_Face_Dict") == 0){
+    else if(strcmp(udf, "user_set_face_dict") == 0){
 
-        rcfd->rCFD_UDF->_user_set_Face_Dict     = (void(*)(void*,const short))callback;
+        rcfd->rCFD_UDF->_user_set_face_dict     = (void(*)(void*,const short))callback;
     }
     else if(strcmp(udf, "user_pre_proc") == 0){
 
@@ -391,9 +391,9 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
 
         rcfd->rCFD_UDF->_user_init_cell_hosts   = (void(*)(void*,const short))callback;
     }
-    else if(strcmp(udf, "user_init_Data") == 0){
+    else if(strcmp(udf, "user_init_data") == 0){
 
-        rcfd->rCFD_UDF->_user_init_Data         = (void(*)(void*,const short))callback;
+        rcfd->rCFD_UDF->_user_init_data         = (void(*)(void*,const short))callback;
     }
     else if(strcmp(udf, "user_set_layer") == 0){
 
@@ -415,9 +415,9 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
 
         rcfd->rCFD_UDF->_user_post              = (void(*)(void*))callback;
     }
-    else if(strcmp(udf, "user_set_Norm") == 0){
+    else if(strcmp(udf, "user_set_norm") == 0){
 
-        rcfd->rCFD_UDF->_user_set_Norm          = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_norm          = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_rec_vars") == 0){
 

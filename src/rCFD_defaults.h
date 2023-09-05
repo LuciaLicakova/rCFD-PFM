@@ -635,60 +635,60 @@
             }
 
             else{   // run mode
-			
-				int     i_state;
 
-				char    local_diff_filename[80];
+                int     i_state;
 
-				FILE    *f_local_diff = NULL;
+                char    local_diff_filename[80];
 
-				// read _C.local_diff
-				loop_phases{
+                FILE    *f_local_diff = NULL;
 
-					// open & check file
-					{
-						i_state = 0;    // TODO: How do we incorporate changes in operating conditions ?
+                // read _C.local_diff
+                loop_phases{
 
-						sprintf(local_diff_filename,"%s_%d_%d_%d", rcfd->File_Dict->local_diff_filename, i_state, i_phase, myid);
+                    // open & check file
+                    {
+                        i_state = 0;    // TODO: How do we incorporate changes in operating conditions ?
 
-						f_local_diff = fopen(local_diff_filename, "r");
+                        sprintf(local_diff_filename,"%s_%d_%d_%d", rcfd->File_Dict->local_diff_filename, i_state, i_phase, myid);
 
-						if(!f_local_diff){
+                        f_local_diff = fopen(local_diff_filename, "r");
 
-							report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: could not open %s", myid, local_diff_filename);
+                        if(!f_local_diff){
 
-							return;
-						}
-					}
-					
-					loop_frames{
-						
-						fscanf(f_local_diff, "%d \n", &i_tmp);
+                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: could not open %s", myid, local_diff_filename);
 
-						if(i_tmp != _Cell_Dict.number_of_int_cells){
+                            return;
+                        }
+                    }
 
-							report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of int cells in %s does not match _Cell.Dict", myid, local_diff_filename);
+                    loop_frames{
 
-							return;
-						}
+                        fscanf(f_local_diff, "%d \n", &i_tmp);
 
-						loop_int_cells{
+                        if(i_tmp != _Cell_Dict.number_of_int_cells){
 
-							fscanf(f_local_diff, "%le \n", &_C.local_diff[i_frame][i_phase][i_cell]);
+                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of int cells in %s does not match _Cell.Dict", myid, local_diff_filename);
 
-							if(_C.local_diff[i_frame][i_phase][i_cell] < 0.0){
+                            return;
+                        }
 
-								report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: _C.local_diff < 0.0", myid);
+                        loop_int_cells{
 
-								return;
-							}
-						}
-					}
-					
-					fclose( f_local_diff);
-				}
-			}
-		}	
+                            fscanf(f_local_diff, "%le \n", &_C.local_diff[i_frame][i_phase][i_cell]);
+
+                            if(_C.local_diff[i_frame][i_phase][i_cell] < 0.0){
+
+                                report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: _C.local_diff < 0.0", myid);
+
+                                return;
+                            }
+                        }
+                    }
+
+                    fclose( f_local_diff);
+                }
+            }
+        }
 
         if(_C.drift_exchange != NULL){
 

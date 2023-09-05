@@ -621,60 +621,74 @@
             }
         }
 
-        if(rcfd->Solver_Dict->local_diff_on && rcfd->Solver_Dict->mode == run_mode){
+        if(rcfd->Solver_Dict->local_diff_on){
 
-            int     i_state;
-
-            char    local_diff_filename[80];
-
-            FILE    *f_local_diff = NULL;
-
-            // read _C.local_diff
-            loop_frames{
+            if(rcfd->Solver_Dict->mode == preparation_mode){
 
                 loop_phases{
 
-                    // open & check file
-                    {
-                        i_state = 0;    // TODO: How do we incorporate changes in operating conditions ?
-
-                        sprintf(local_diff_filename,"%s_%d_%d_%d", rcfd->File_Dict->local_diff_filename, i_state, i_phase, myid);
-
-                        f_local_diff = fopen(local_diff_filename, "r");
-
-                        if(!f_local_diff){
-
-                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: could not open %s", myid, local_diff_filename);
-
-                            return;
-                        }
-                    }
-
-                    fscanf(f_local_diff, "%d \n", &i_tmp);
-
-                    if(i_tmp != _Cell_Dict.number_of_cells){
-
-                        report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of cells in %s does not match _Cell.Dict", myid, local_diff_filename);
-
-                        return;
-                    }
-
                     loop_cells{
 
-                        fscanf(f_local_diff, "%le \n", &_C.local_diff[i_frame][i_phase][i_cell]);
-
-                        if(_C.local_diff[i_frame][i_phase][i_cell] < 0.0){
-
-                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: _C.local_diff < 0.0", myid);
-
-                            return;
-                        }
+                        _C.local_diff[0][i_phase][i_cell] = -1.0;
                     }
                 }
             }
 
-            fclose( f_local_diff);
-        }
+            else{   // run mode
+			
+				int     i_state;
+
+				char    local_diff_filename[80];
+
+				FILE    *f_local_diff = NULL;
+
+				// read _C.local_diff
+				loop_phases{
+
+					// open & check file
+					{
+						i_state = 0;    // TODO: How do we incorporate changes in operating conditions ?
+
+						sprintf(local_diff_filename,"%s_%d_%d_%d", rcfd->File_Dict->local_diff_filename, i_state, i_phase, myid);
+
+						f_local_diff = fopen(local_diff_filename, "r");
+
+						if(!f_local_diff){
+
+							report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: could not open %s", myid, local_diff_filename);
+
+							return;
+						}
+					}
+					
+					loop_frames{
+						
+						fscanf(f_local_diff, "%d \n", &i_tmp);
+
+						if(i_tmp != _Cell_Dict.number_of_int_cells){
+
+							report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of int cells in %s does not match _Cell.Dict", myid, local_diff_filename);
+
+							return;
+						}
+
+						loop_int_cells{
+
+							fscanf(f_local_diff, "%le \n", &_C.local_diff[i_frame][i_phase][i_cell]);
+
+							if(_C.local_diff[i_frame][i_phase][i_cell] < 0.0){
+
+								report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: _C.local_diff < 0.0", myid);
+
+								return;
+							}
+						}
+					}
+					
+					fclose( f_local_diff);
+				}
+			}
+		}	
 
         if(_C.drift_exchange != NULL){
 

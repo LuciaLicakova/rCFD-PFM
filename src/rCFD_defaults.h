@@ -400,7 +400,7 @@
             _Cell_Dict.number_of_rec_user_vars = 0;
         }
 
-        // Note: must be set by user via user_set_Cell_Dict(rcfd, i_layer)
+        // Note: must be set by user via user_set_cell_dict(rcfd, i_layer)
     }
 
     void default_Face_Dict_L0(rCFD_type* rcfd)
@@ -422,7 +422,7 @@
             _Face_Dict.number_of_faces = 0;
         }
 
-        // Note: must be set by user via user_set_Face_Dict(rcfd, i_layer)
+        // Note: must be set by user via user_set_face_dict(rcfd, i_layer)
     }
 
     /* B. default vars settings */
@@ -628,17 +628,28 @@
             }
         }
 
-        if(rcfd->Solver_Dict->local_diff_on && rcfd->Solver_Dict->mode == run_mode){
+        if(rcfd->Solver_Dict->local_diff_on){
 
-            int     i_state;
+            if(rcfd->Solver_Dict->mode == preparation_mode){
 
-            char    local_diff_filename[80];
+                loop_phases{
 
-            FILE    *f_local_diff = NULL;
+                    loop_cells{
 
-            // read _C.local_diff
-            loop_frames{
+                        _C.local_diff[0][i_phase][i_cell] = -1.0;
+                    }
+                }
+            }
 
+            else{   // run mode
+
+                int     i_state;
+
+                char    local_diff_filename[80];
+
+                FILE    *f_local_diff = NULL;
+
+                // read _C.local_diff
                 loop_phases{
 
                     // open & check file
@@ -657,30 +668,33 @@
                         }
                     }
 
-                    fscanf(f_local_diff, "%d \n", &i_tmp);
+                    loop_frames{
 
-                    if(i_tmp != _Cell_Dict.number_of_cells){
+                        fscanf(f_local_diff, "%d \n", &i_tmp);
 
-                        report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of cells in %s does not match _Cell.Dict", myid, local_diff_filename);
+                        if(i_tmp != _Cell_Dict.number_of_int_cells){
 
-                        return;
-                    }
-
-                    loop_cells{
-
-                        fscanf(f_local_diff, "%le \n", &_C.local_diff[i_frame][i_phase][i_cell]);
-
-                        if(_C.local_diff[i_frame][i_phase][i_cell] < 0.0){
-
-                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: _C.local_diff < 0.0", myid);
+                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of int cells in %s does not match _Cell.Dict", myid, local_diff_filename);
 
                             return;
                         }
+
+                        loop_int_cells{
+
+                            fscanf(f_local_diff, "%le \n", &_C.local_diff[i_frame][i_phase][i_cell]);
+
+                            if(_C.local_diff[i_frame][i_phase][i_cell] < 0.0){
+
+                                report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: _C.local_diff < 0.0", myid);
+
+                                return;
+                            }
+                        }
                     }
+
+                    fclose( f_local_diff);
                 }
             }
-
-            fclose( f_local_diff);
         }
 
         if(_C.drift_exchange != NULL){

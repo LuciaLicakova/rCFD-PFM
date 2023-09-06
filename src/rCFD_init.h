@@ -71,7 +71,7 @@ void init_all_for_prep(rCFD_type *rcfd)
         default_File_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_FILE_DICT;
-        rcfd->rCFD_UDF->_user_set_File_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_file_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
         report_set_file0(rcfd, rcfd->File_Dict->Prep_Transscript_filename, "w");
@@ -84,7 +84,7 @@ void init_all_for_prep(rCFD_type *rcfd)
         rcfd->Solver_Dict->mode = preparation_mode;
 
         rcfd->dict_write_permission_mask = WRITE_SOLVER_DICT;
-        rcfd->rCFD_UDF->_user_set_Solver_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_solver_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
         report_set_priority(rcfd, rcfd->Solver_Dict->report_priority);
@@ -141,7 +141,7 @@ void init_all_for_prep(rCFD_type *rcfd)
         default_Phase_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_PHASE_DICT;
-        rcfd->rCFD_UDF->_user_set_Phase_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_phase_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 #endif
     }
@@ -156,7 +156,7 @@ void init_all_for_prep(rCFD_type *rcfd)
         default_Tracer_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_TRACER_DICT;
-        rcfd->rCFD_UDF->_user_set_Tracer_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_tracer_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 #endif
     }
@@ -167,7 +167,7 @@ void init_all_for_prep(rCFD_type *rcfd)
         default_Norm_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_NORM_DICT;
-        rcfd->rCFD_UDF->_user_set_Norm_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_norm_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 #endif
     }
@@ -177,7 +177,7 @@ void init_all_for_prep(rCFD_type *rcfd)
         default_Rec_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_REC_DICT;
-        rcfd->rCFD_UDF->_user_set_Rec_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_rec_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
     }
 
@@ -186,7 +186,7 @@ void init_all_for_prep(rCFD_type *rcfd)
         default_Topo_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_TOPO_DICT;
-        rcfd->rCFD_UDF->_user_set_Topo_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_topo_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
 #if RP_NODE
@@ -200,7 +200,7 @@ void init_all_for_prep(rCFD_type *rcfd)
         rcfd->dict_write_permission_mask = WRITE_CELL_DICT;
         loop_layers{
 
-            rcfd->rCFD_UDF->_user_set_Cell_Dict(rcfd, i_layer);
+            rcfd->rCFD_UDF->_user_set_cell_dict(rcfd, i_layer);
         }
         rcfd->dict_write_permission_mask = 0;
 
@@ -211,7 +211,7 @@ void init_all_for_prep(rCFD_type *rcfd)
         rcfd->dict_write_permission_mask = WRITE_FACE_DICT;
         loop_layers{
 
-            rcfd->rCFD_UDF->_user_set_Face_Dict(rcfd, i_layer);
+            rcfd->rCFD_UDF->_user_set_face_dict(rcfd, i_layer);
         }
         rcfd->dict_write_permission_mask = 0;
 #endif
@@ -358,7 +358,7 @@ void init_all_for_run(rCFD_type* rcfd)
         default_File_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_FILE_DICT;
-        rcfd->rCFD_UDF->_user_set_File_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_file_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
         report_set_file0(rcfd, rcfd->File_Dict->Run_Transscript_filename, "w");
@@ -371,7 +371,7 @@ void init_all_for_run(rCFD_type* rcfd)
         rcfd->Solver_Dict->mode = run_mode;
 
         rcfd->dict_write_permission_mask = WRITE_SOLVER_DICT;
-        rcfd->rCFD_UDF->_user_set_Solver_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_solver_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
         report_set_priority(rcfd, rcfd->Solver_Dict->report_priority);
@@ -405,7 +405,7 @@ void init_all_for_run(rCFD_type* rcfd)
         default_Phase_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_PHASE_DICT;
-        rcfd->rCFD_UDF->_user_set_Phase_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_phase_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 #endif
     }
@@ -428,7 +428,7 @@ void init_all_for_run(rCFD_type* rcfd)
         default_Rec_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_REC_DICT;
-        rcfd->rCFD_UDF->_user_set_Rec_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_rec_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
     }
 
@@ -447,7 +447,7 @@ void init_all_for_run(rCFD_type* rcfd)
         default_Data_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_DATA_DICT;
-        rcfd->rCFD_UDF->_user_set_Data_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_data_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
         /* adapt Phase_Dict because of user Data_Dict input */
@@ -492,7 +492,7 @@ void init_all_for_run(rCFD_type* rcfd)
         default_Balance_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_BALANCE_DICT;
-        rcfd->rCFD_UDF->_user_set_Balance_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_balance_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 #endif
     }
@@ -502,7 +502,7 @@ void init_all_for_run(rCFD_type* rcfd)
         default_Topo_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_TOPO_DICT;
-        rcfd->rCFD_UDF->_user_set_Topo_Dict(rcfd);
+        rcfd->rCFD_UDF->_user_set_topo_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
 #if RP_NODE
@@ -516,7 +516,7 @@ void init_all_for_run(rCFD_type* rcfd)
         rcfd->dict_write_permission_mask = WRITE_CELL_DICT;
         loop_layers{
 
-            rcfd->rCFD_UDF->_user_set_Cell_Dict(rcfd, i_layer);
+            rcfd->rCFD_UDF->_user_set_cell_dict(rcfd, i_layer);
         }
         rcfd->dict_write_permission_mask = 0;
 
@@ -527,7 +527,7 @@ void init_all_for_run(rCFD_type* rcfd)
         rcfd->dict_write_permission_mask = WRITE_FACE_DICT;
         loop_layers{
 
-            rcfd->rCFD_UDF->_user_set_Face_Dict(rcfd, i_layer);
+            rcfd->rCFD_UDF->_user_set_face_dict(rcfd, i_layer);
         }
         rcfd->dict_write_permission_mask = 0;
 
@@ -728,7 +728,7 @@ void init_all_for_run(rCFD_type* rcfd)
 
         i_layer = 0;    /* user initialization just for base layer of grid, might be changed to loop_layers in future */
 
-        rcfd->rCFD_UDF->_user_init_Data(rcfd, i_layer);
+        rcfd->rCFD_UDF->_user_init_data(rcfd, i_layer);
 
         i_frame = 0;
 

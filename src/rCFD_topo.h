@@ -76,13 +76,43 @@
         return face_area;
     }
 
+	// TODO move to rCFD_utilities.h
+	
+	double cell2cell_distance(rCFD_type* rcfd, const int i_layer, const int c0, const int c1)
+	{
+		double  cell_distance;
+
+		cell_distance = 0.0;
+
+	#if RP_NODE	
+
+		int     i_dim;
+
+		loop_dim{
+
+			cell_distance += (_C.x[c0][i_dim] - _C.x[c1][i_dim]) * (_C.x[c0][i_dim] - _C.x[c1][i_dim]);
+		}
+
+		cell_distance = sqrt(cell_distance);
+
+	#endif
+
+		return cell_distance;
+	}	
+	
+#define	_nnb_cell_skin_factor	1.5	
+
     void topo_init_nb_cells(rCFD_type *rcfd, const short i_layer)
     {
 #if 1   // local vars
     
-        int     i_face, i_cell, i_nb;
+        int     i_face, i_cell, i_nb, i_nnb;
 
-        int     c0, c1;
+        int     c0, c1, nb_cell, nnb_cell, number_of_nnb_cells, i_nnb_list;
+		
+		double	dist, max_dist;
+		
+		int		*marker = NULL;
 #endif
 
         // loop faces and accumulate _C.number_of_nb_cells, allocate per-cell nb lists
@@ -114,7 +144,8 @@
                     _C.nb_cell[i_cell][i_nb] = -1;
                 }
             }
-        }
+        
+		}
 
         // loop faces and fill per-cell nb lists
         {
@@ -154,9 +185,102 @@
                     
                     _C.nb_cell[c1][i_nb] = c0;
                 }
-            }
+			}
         }
-    }
+    
+		// loop nb_cells and get nnb cells
+		{
+            _C.number_of_nnb_cells = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
+            _C.nnb_cell = (int**)malloc(_Cell_Dict.number_of_cells * sizeof(int*));
+			
+			marker = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
+			
+			loop_cells{
+				
+				marker[i_cell] = -1;
+			}
+			
+			loop_cells{
+				
+				// max_dist of nb_cells of i_cell
+				{
+					max_dist = 0.0;
+					
+					loop_nb_cells(i_cell){
+						
+						nb_cell = _C.nb_cell[i_cell][i_nb];
+						
+						dist = cell2cell_distance(rcfd, i_layer, i_cell, nb_cell);
+						
+						if(dist > max_dist) max_dist = dist;
+					}
+					
+					max_dist *= _nnb_cell_skin_factor;
+				}
+				
+				// get number_of_nnb_cells of i_cell
+				{
+					number_of_nnb_cells = _C.number_of_nb_cells[i_cell];
+					
+					loop_nb_cells(i_cell){
+						
+						nb_cell = _C.nb_cell[i_cell][i_nb];
+						
+						for(i_nnb = 0; i_nnb < _C.number_of_nb_cells[nb_cell]; i_nnb++){
+							
+							nnb_cell = _C.nb_cell[nb_cell][i_nnb];
+							
+							if( (nnb_cell != i_cell) && 					
+							    (cell2cell_distance(rcfd, i_layer, i_cell, nnb_cell) < max_dist) &&
+							    (marker[nnb_cell] < 0))
+							{
+								number_of_nnb_cells ++;
+
+								marker[nnb_cell] = 1;
+							}
+						}
+					}
+					
+					_C.number_of_nnb_cells[i_cell] = number_of_nnb_cells;
+					
+					_C.nnb_cell[i_cell] = (int*)malloc(number_of_nnb_cells * sizeof(int));
+				}
+				
+				// fill nnb_cell list of i_cell
+				{
+					loop_nb_cells(i_cell){
+						
+						_C.nnb_cell[i_cell][i_nb] = _C.nb_cell[i_cell][i_nb];
+					}
+					
+					i_nnb_list = _C.number_of_nb_cells[i_cell];
+
+					loop_nb_cells(i_cell){
+						
+						nb_cell = _C.nb_cell[i_cell][i_nb];
+						
+						for(i_nnb = 0; i_nnb < _C.number_of_nb_cells[nb_cell]; i_nnb++){
+							
+							nnb_cell = _C.nb_cell[nb_cell][i_nnb];
+							
+							if(marker[nnb_cell] > 0)
+							{
+							    _C.nnb_cell[i_cell][i_nnb_list] = nnb_cell;
+
+							    i_nnb_list ++;
+							   
+								marker[nnb_cell] = -1;
+							}
+						}
+					}
+				}
+				
+				_C.user[i_cell][18] = number_of_nnb_cells;
+			}
+			
+			free(marker);
+		}
+	}
 
     void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)
     {

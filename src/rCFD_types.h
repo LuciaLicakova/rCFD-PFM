@@ -340,7 +340,9 @@
         double      *x_max_global;
 
         int         *number_of_nb_cells;
+        int         *number_of_nnb_cells;
         int         **nb_cell;
+        int         **nnb_cell;
 
         double      **average_velocity; /* [i_phase][i_cell] */
         double      **crossing_time;

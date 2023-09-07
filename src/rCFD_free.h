@@ -95,13 +95,16 @@
                 free(_C.x_max_global);
 
                 free(_C.number_of_nb_cells);
+                free(_C.number_of_nnb_cells);
 
                 loop_cells{
 
                     free(_C.nb_cell[i_cell]);
+                    free(_C.nnb_cell[i_cell]);
                 }
 
                 free(_C.nb_cell);
+                free(_C.nnb_cell);
 
                 free_r_2d(_C.average_velocity);
 

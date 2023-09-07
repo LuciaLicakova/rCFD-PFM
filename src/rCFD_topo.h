@@ -11,11 +11,173 @@
     www.particulate-flow.at
 */
 
+    int topo_read_cell_count(rCFD_type* rcfd)
+    {
+        int     number_of_cells = 0;
+
+#if RP_NODE
+        FILE    *f_topo = NULL;
+        char    filename[80];
+
+        snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+        f_topo = fopen(filename, "r");
+
+        if(f_topo == NULL){
+
+            report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_cell_count: failed to open: '%s'. "
+
+                                                "Expecting topology to be set via user functions.",
+
+                                                myid, filename);
+
+            return 0;
+        }
+
+        fscanf(f_topo, "%d \n", &number_of_cells);
+
+        fclose(f_topo);
+
+#endif
+
+        return number_of_cells;
+    }
+
+
+    int topo_read_face_count(rCFD_type* rcfd)
+    {
+        int     number_of_faces = 0;
+
+#if RP_NODE
+        FILE    *f_topo = NULL;
+        char    filename[80];
+        char    buffer[256];
+        int     number_of_cells = 0;
+
+        snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+        f_topo = fopen(filename, "r");
+
+        if(f_topo == NULL){
+
+            report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_face_count: failed to open: '%s'. "
+
+                                                "Expecting topology to be set via user functions.",
+
+                                                myid, filename);
+
+            return 0;
+        }
+
+        fscanf(f_topo, "%d \n", &number_of_cells);
+
+        for( ; number_of_cells > 0; --number_of_cells) {
+
+            fgets(buffer, 256, f_topo);
+        }
+
+        fscanf(f_topo, "%d \n", &number_of_faces);
+
+        fclose(f_topo);
+
+#endif
+
+        return number_of_faces;
+    }
+
+
     void topo_read(rCFD_type* rcfd)
     {
 #if RP_NODE
+        FILE    *f_topo = NULL;
+        int     i_layer = 0;
 
-        report_warning0(rcfd, RC_READ_DB, "topo_read: Not implemented yet!");
+        // open topo file
+        {
+            char    filename[80];
+
+            snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+            f_topo = fopen(filename, "r");
+
+            if(f_topo == NULL){
+
+                report_info(rcfd, RC_INITIALIZE, "[%d] topo_read: failed to open '%s'. "
+
+                                                    "Expecting topology to be set via user functions",
+
+                                                    myid, filename);
+
+                return;
+            }
+        }
+
+        // read cell data
+        {
+            int     i_cell;
+            int     number_of_cells = 0;
+            int     number_of_int_cells = 0;
+            int     host;
+
+            fscanf(f_topo, "%d \n", &number_of_cells);
+
+            if(_Cell_Dict.number_of_cells > 0 && _Cell_Dict.number_of_cells != number_of_cells){
+
+                report_info(rcfd, RC_INITIALIZE, "[%d] topo_read: mismatch of cell count in Cell_Dict (%d) and Topo file (%d)."
+
+                                                    "Expecting topology to be set via user functions",
+
+                                                    myid, _Cell_Dict.number_of_cells, number_of_cells);
+
+                fclose(f_topo);
+
+                return;
+            }
+
+            _Cell_Dict.number_of_cells = number_of_cells;
+
+            loop_cells{
+
+                fscanf(f_topo, "%le %le %le %le %d \n", &_C.x[i_cell][0], &_C.x[i_cell][1], &_C.x[i_cell][2], &_C.volume[i_cell], &host);
+
+                if(host == myid){
+
+                    ++number_of_int_cells;
+                }
+            }
+
+            _Cell_Dict.number_of_int_cells = number_of_int_cells;
+
+            _Cell_Dict.number_of_ext_cells = number_of_cells - number_of_int_cells;
+        }
+
+        // read face data
+        {
+            int     i_face;
+            int     number_of_faces = 0;
+            int     number_of_int_faces = 0;
+
+            fscanf(f_topo, "%d \n", &number_of_faces);
+
+            _Face_Dict.number_of_faces = number_of_faces;
+
+            loop_faces{
+
+                fscanf(f_topo, "%d %d %le %le %le \n", &_F.c0[i_face], &_F.c1[i_face], &_F.area[i_face][0], &_F.area[i_face][1], &_F.area[i_face][2]);
+
+                if(_F.c1[i_face] < _Cell_Dict.number_of_int_cells){ // c0 is always internal
+
+                    ++number_of_int_faces;
+                }
+            }
+
+            _Face_Dict.number_of_int_faces = number_of_int_faces;
+
+            _Face_Dict.number_of_ext_faces = number_of_faces - number_of_int_faces;
+        }
+
+        // close topo file
+        fclose(f_topo);
 #endif
     }
 

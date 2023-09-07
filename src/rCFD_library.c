@@ -144,8 +144,6 @@ void rcfd_read_db(void *handle)
 
     report_start_timer(rcfd, UT_READ_DB);
 
-    topo_read(rcfd);
-
     report_start_timer(rcfd, UT_READ_C2C);
     shift_read(rcfd);
     post_read_shift(rcfd);

@@ -34,6 +34,12 @@
 
     void user_pre_proc_default(void *handle){}
 
+    void user_init_cells_default(void *handle, const short i_layer){}
+
+    void user_init_faces_default(void *handle, const short i_layer){}
+
+    void user_init_cell_hosts_default(void *handle, const short i_layer){}
+
     void user_init_data_default(void *handle, const short i_layer){}
 
     short user_set_layer_default(void *handle, const short current_layer){return 0;}
@@ -52,11 +58,9 @@
 
     void user_set_rec_vars_default(void *handle, const short i_layer){}
 
+
     void user_register_default_functions(rCFD_type* rcfd)
     {
-        rcfd->rCFD_UDF->_user_init_cells = NULL;
-        rcfd->rCFD_UDF->_user_init_faces = NULL;
-        rcfd->rCFD_UDF->_user_init_cell_hosts = NULL;
         REGISTER_RCFD_UDF_DEFAULT( user_set_solver_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_file_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_phase_dict );
@@ -69,6 +73,9 @@
         REGISTER_RCFD_UDF_DEFAULT( user_set_cell_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_face_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_pre_proc );
+        REGISTER_RCFD_UDF_DEFAULT( user_init_cells );
+        REGISTER_RCFD_UDF_DEFAULT( user_init_faces );
+        REGISTER_RCFD_UDF_DEFAULT( user_init_cell_hosts );
         REGISTER_RCFD_UDF_DEFAULT( user_init_data );
         REGISTER_RCFD_UDF_DEFAULT( user_set_layer );
         REGISTER_RCFD_UDF_DEFAULT( user_access_data_before_phase_loop );

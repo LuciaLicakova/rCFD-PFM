@@ -104,22 +104,6 @@ void rcfd_init(void *handle, int mode)
     default_Report(rcfd);
     report_start_timer(rcfd, UT_GLOBAL);
 
-    if(rcfd->rCFD_UDF->_user_init_cells == NULL){
-
-        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_cells'", myid);
-        return;
-    }
-    if(rcfd->rCFD_UDF->_user_init_faces == NULL){
-
-        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_faces'", myid);
-        return;
-    }
-    if(rcfd->rCFD_UDF->_user_init_cell_hosts == NULL){
-
-        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_cell_hosts'", myid);
-        return;
-    }
-
     switch(mode){
 
     case preparation_mode:

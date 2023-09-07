@@ -2396,7 +2396,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 
     /* free cell memory */
     {
-        if (cell_x){
+        if(cell_x){
             free(cell_x[0]);
             free(cell_x);
         }
@@ -2519,7 +2519,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 
     /* free face memory */
     {
-        if (face_area){
+        if(face_area){
             free(face_area[0]);
             free(face_area);
         }

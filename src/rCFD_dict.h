@@ -1042,6 +1042,12 @@ int set_file_dict_property_s(void *handle, const char *property, const char *val
             rcfd->File_Dict->Rec_Frames_filename            = (char*)malloc((strlen(value)+1)*sizeof(char));
             strcpy(rcfd->File_Dict->Rec_Frames_filename, value);
         }
+        else if(strcmp(property, "Topo_filename") == 0){
+
+            free(rcfd->File_Dict->Topo_filename);
+            rcfd->File_Dict->Topo_filename                  = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->Topo_filename, value);
+        }
         else {
 
             return -1;

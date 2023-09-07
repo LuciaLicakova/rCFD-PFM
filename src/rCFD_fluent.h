@@ -36,6 +36,10 @@
 
     typedef struct  Fluent_Topo_struct
     {
+        int     number_of_int_cells, number_of_ext_cells;
+
+        int     number_of_int_faces, number_of_ext_faces;
+
         int     *global_cell_thread_id;
 
         int     **global_cell_id;
@@ -51,11 +55,11 @@
 
         int     i_thread, i_fluent_cell, i_cell_int, i_cell_ext;
 
-        int     max_fluent_cell_threads_id, number_of_fluent_cell_threads, max_fluent_cell_id, number_of_int_cells;
+        int     max_fluent_cell_threads_id, number_of_fluent_cell_threads, max_fluent_cell_id;
 
         Domain  *d = Get_Domain(1);
 
-        Thread  *t = NULL;
+        Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
 
 #endif
         Fluent_Topo = (Fluent_Topo_type*)malloc(sizeof(Fluent_Topo_type));
@@ -92,7 +96,7 @@
 
         // get number of int. cells and max. of i_fluent_cell, set Fluent_Topo->global_cell_id
         {
-            number_of_int_cells = 0;
+            Fluent_Topo->number_of_int_cells = 0;
 
             max_fluent_cell_id = -1;
 
@@ -102,7 +106,7 @@
 
                     if(C_PART(i_fluent_cell, t) == myid){
 
-                        number_of_int_cells ++;
+                        Fluent_Topo->number_of_int_cells ++;
                     }
 
                     if(max_fluent_cell_id < i_fluent_cell){
@@ -151,7 +155,7 @@
                     }
                     else{
 
-                        Fluent_Topo->global_cell_id[i_thread][i_fluent_cell] = number_of_int_cells + i_cell_ext;
+                        Fluent_Topo->global_cell_id[i_thread][i_fluent_cell] = Fluent_Topo->number_of_int_cells + i_cell_ext;
 
                         i_cell_ext++;
                     }
@@ -160,6 +164,38 @@
 
             }}
 
+            Fluent_Topo->number_of_ext_cells = i_cell_ext;
+        }
+
+        // get number of int. faces and ext. faces
+        {
+            int c0, c1, i_fluent_face;
+
+            Fluent_Topo->number_of_int_faces = 0;
+            Fluent_Topo->number_of_ext_faces = 0;
+
+            thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){begin_f_loop(i_fluent_face, t){
+
+                c0 = (int)F_C0(i_fluent_face, t);
+
+                c1 = (int)F_C1(i_fluent_face, t);
+
+                ct0 = F_C0_THREAD(i_fluent_face, t);
+
+                ct1 = F_C1_THREAD(i_fluent_face, t);
+
+                if((c0 >= 0)&&(c1 >= 0)){
+
+                    if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
+
+                        Fluent_Topo->number_of_int_faces ++;
+                    }
+                    else if((C_PART(c0, ct0) == myid) || (C_PART(c1, ct1) == myid)){
+
+                        Fluent_Topo->number_of_ext_faces ++;
+                    }
+                }
+            }end_f_loop(i_fluent_face, t)}}
         }
 #endif // RP_NODE
     }

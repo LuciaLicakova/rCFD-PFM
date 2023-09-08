@@ -56,7 +56,7 @@ Currently, there are five functions that must be provided by the user in any cas
 4. `"user_init_faces"` to set the cells on either side of each face as well as the face area vector
 5. `"user_init_cell_hosts"` to set the host partition of each cell
 
-After this setup steps rCFD can properly initialize its internal data structures
+After these setup steps rCFD can properly initialize its internal data structures
 when the `rcfd_init()` function is invoked.
 Once the database has been loaded via `rcfd_read_db()` the library is ready to
 run the rCFD simulation.

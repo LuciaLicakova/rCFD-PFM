@@ -100,7 +100,7 @@
 		return cell_distance;
 	}	
 	
-#define	_nnb_cell_skin_factor	1.5	
+#define	_nnb_cell_skin_factor	1.5
 
     void topo_init_nb_cells(rCFD_type *rcfd, const short i_layer)
     {
@@ -231,7 +231,7 @@
 							nnb_cell = _C.nb_cell[nb_cell][i_nnb];
 							
 							if( (nnb_cell != i_cell) && 					
-							    (cell2cell_distance(rcfd, i_layer, i_cell, nnb_cell) < max_dist) &&
+							    //(cell2cell_distance(rcfd, i_layer, i_cell, nnb_cell) < max_dist) &&
 							    (marker[nnb_cell] < 0))
 							{
 								number_of_nnb_cells ++;

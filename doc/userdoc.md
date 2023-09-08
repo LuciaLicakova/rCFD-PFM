@@ -51,7 +51,7 @@ settings or invoke custom code during an rCFD time step.
 Currently, there are five functions that must be provided by the user in any case:
 
 1. `"user_set_cell_dict"` to set the number of internal and external mesh cells
-2. `"user_set_face_fict"` to set the number of internal and external mesh face
+2. `"user_set_face_dict"` to set the number of internal and external mesh face
 3. `"user_init_cells"` to set the center coordinates and volume of each cell
 4. `"user_init_faces"` to set the cells on either side of each face as well as the face area vector
 5. `"user_init_cell_hosts"` to set the host partition of each cell
@@ -90,7 +90,7 @@ void my_set_solver_dict(void *handle) { /* set solver dict options */ }
 and register it like
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
-rcfd_register_user_function(myrcfd, "user_set_Solver_Dict", (void(*)(void))my_set_solver_dict);
+rcfd_register_user_function(myrcfd, "user_set_solver_dict", (void(*)(void))my_set_solver_dict);
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 where `myrcfd` is a handle to the main rCFD object.
@@ -170,7 +170,7 @@ functions must be registered.
 - The `user_init_faces()`         function must set the cells on either side of each face and the face area vector.
 - The `user_init_cell_hosts()`    function must set the host partition of each cell.
 
-The `user_init_Data()` function allows to initialize integral rCFD data as well
+The `user_init_data()` function allows to initialize integral rCFD data as well
 as user-defined data.
 The functions `rcfd_get_cell_data()` or `rcfd_get_cell_user()` may for example
 be used to directly access the desired data arrays.

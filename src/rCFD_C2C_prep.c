@@ -2337,6 +2337,8 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
     }
 
     number_of_cells = Fluent_Topo->number_of_int_cells + Fluent_Topo->number_of_ext_cells;
+    number_of_faces = Fluent_Topo->number_of_int_faces + Fluent_Topo->number_of_ext_faces;
+    fprintf(f_out, "%d %d \n", number_of_cells, number_of_faces);
 
     /* allocate cell memory */
     {
@@ -2384,8 +2386,6 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 
     /* write Fluent based cell values (x, vol, part) */
     {
-        fprintf(f_out, "%d \n", number_of_cells);
-
         for(i_cell = 0; i_cell < number_of_cells; ++i_cell){
 
             fprintf(f_out, "%e %e %e %e %d \n",
@@ -2404,7 +2404,6 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
         free(cell_host);
     }
 
-    number_of_faces = Fluent_Topo->number_of_int_faces + Fluent_Topo->number_of_ext_faces;
 
     /* allocate face memory */
     {
@@ -2507,8 +2506,6 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 
     /* write Fluent based face values (c0 c1) */
     {
-        fprintf(f_out, "%d \n", number_of_faces);
-
         for(i_face = 0; i_face < number_of_faces; ++i_face){
 
             fprintf(f_out, "%d %d %e %e %e \n",

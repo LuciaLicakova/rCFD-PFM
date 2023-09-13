@@ -18,6 +18,7 @@
 #if RP_NODE
         FILE    *f_topo = NULL;
         char    filename[80];
+        int     number_of_faces = 0;
 
         snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
 
@@ -34,7 +35,7 @@
             return 0;
         }
 
-        fscanf(f_topo, "%d \n", &number_of_cells);
+        fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
 
         fclose(f_topo);
 
@@ -51,7 +52,6 @@
 #if RP_NODE
         FILE    *f_topo = NULL;
         char    filename[80];
-        char    buffer[256];
         int     number_of_cells = 0;
 
         snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
@@ -69,14 +69,7 @@
             return 0;
         }
 
-        fscanf(f_topo, "%d \n", &number_of_cells);
-
-        for( ; number_of_cells > 0; --number_of_cells) {
-
-            fgets(buffer, 256, f_topo);
-        }
-
-        fscanf(f_topo, "%d \n", &number_of_faces);
+        fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
 
         fclose(f_topo);
 
@@ -91,6 +84,8 @@
 #if RP_NODE
         FILE    *f_topo = NULL;
         int     i_layer = 0;
+        int     number_of_cells = 0;
+        int     number_of_faces = 0;
 
         // open topo file
         {
@@ -112,14 +107,13 @@
             }
         }
 
+        fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+
         // read cell data
         {
             int     i_cell;
-            int     number_of_cells = 0;
             int     number_of_int_cells = 0;
             int     host;
-
-            fscanf(f_topo, "%d \n", &number_of_cells);
 
             if(_Cell_Dict.number_of_cells > 0 && _Cell_Dict.number_of_cells != number_of_cells){
 
@@ -154,10 +148,7 @@
         // read face data
         {
             int     i_face;
-            int     number_of_faces = 0;
             int     number_of_int_faces = 0;
-
-            fscanf(f_topo, "%d \n", &number_of_faces);
 
             _Face_Dict.number_of_faces = number_of_faces;
 

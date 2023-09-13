@@ -141,10 +141,11 @@
         {
             int     i_cell;
             int     number_of_cells = 0;
+            int     number_of_faces = 0;
             double  x[3];
             double  volume;
 
-            fscanf(f_topo, "%d \n", &number_of_cells);
+            fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
 
             if(_Cell_Dict.number_of_cells > 0 && _Cell_Dict.number_of_cells != number_of_cells){
 

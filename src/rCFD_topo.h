@@ -274,8 +274,6 @@
 						}
 					}
 				}
-				
-				_C.user[i_cell][18] = number_of_nnb_cells;
 			}
 			
 			free(marker);

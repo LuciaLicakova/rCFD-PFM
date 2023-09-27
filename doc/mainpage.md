@@ -16,11 +16,11 @@ Johannes Kepler University, Linz, Austria.
 If you have a [GitHub account setup with SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh),
 just do this:
 
-    git clone --recurse-submodules git@github.com:ParticulateFlow/rCFD-PFM.git
+    git clone git@github.com:ParticulateFlow/rCFD-PFM.git
 
 Otherwise, clone the repository via HTTPS:
 
-    git clone --recurse-submodules https://github.com/ParticulateFlow/rCFD-PFM.git
+    git clone https://github.com/ParticulateFlow/rCFD-PFM.git
 
 
 ### Building with ANSYS Fluent UDF System

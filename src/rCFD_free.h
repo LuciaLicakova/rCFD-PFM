@@ -107,15 +107,7 @@
 
                     loop_phases{
 
-                        if(_C.data[i_phase] != NULL){
-
-                            loop_cells{
-
-                                free(_C.data[i_phase][i_cell]);
-                            }
-
-                            free(_C.data[i_phase]);
-                        }
+                        free_r_2d(_C.data[i_phase]);
                     }
 
                     free(_C.data);
@@ -125,15 +117,7 @@
 
                     loop_phases{
 
-                        if(_C.data_shift[i_phase] != NULL){
-
-                            loop_cells{
-
-                                free(_C.data_shift[i_phase][i_cell]);
-                            }
-
-                            free(_C.data_shift[i_phase]);
-                        }
+                        free_r_2d(_C.data_shift[i_phase]);
                     }
 
                     free(_C.data_shift);
@@ -143,15 +127,7 @@
 
                     loop_phases{
 
-                        if(_C.data_swap[i_phase] != NULL){
-
-                            loop_cells{
-
-                                free(_C.data_swap[i_phase][i_cell]);
-                            }
-
-                            free(_C.data_swap[i_phase]);
-                        }
+                        free_r_2d(_C.data_swap[i_phase]);
                     }
 
                     free(_C.data_swap);

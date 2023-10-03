@@ -465,7 +465,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
     cell_t      c;
 
-    int         i_phase, i_phase_fluent;
+    int         i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_fluent_thread;
 
     int         *number_of_valid_tracers = NULL, *number_of_invalid_tracers = NULL;
 
@@ -497,6 +497,20 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
             p->user[p_start_time] =     CURRENT_TIME - CURRENT_TIMESTEP;
 
             p->user[p_invalid] =        0.0;
+			
+			t = P_CELL_THREAD(p);
+			
+			i_fluent_thread = THREAD_ID(t);
+			
+			i_fluent_cell = P_CELL(p);
+			
+            i_thread = Fluent_Topo->global_cell_thread_id[i_fluent_thread];
+
+            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];			
+			
+			p->user[p_c0] = (double)i_cell;
+
+			p->user[p_node0] = (double)myid;
 
             /* set phase_id, phase_vof, in case vof==0 set tracer invalid */
             {
@@ -695,8 +709,8 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
             // standard initialization
             {
-                p->user[p_c0]       = (double)i_cell;
-				p->user[p_node0]    = (double)myid;
+                //p->user[p_c0]       = (double)i_cell;
+				//p->user[p_node0]    = (double)myid;
                 p->user[p_w0]       = C_VOLUME(i_fluent_cell,t) * p->user[p_phase_fraction];
                 p->user[p_c_old]    = (double)i_cell;
 

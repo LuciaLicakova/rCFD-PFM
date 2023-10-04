@@ -611,6 +611,12 @@
                 _C.data[_i_data] = _C.data_shift[_i_data];
             }
         }
+		
+		// parallel mapping to corona
+		loop_data{
+			
+			parallel_communicate_data(rcfd, i_layer, i_phase, i_data, map_host_format);
+		}
 
 #endif
     }

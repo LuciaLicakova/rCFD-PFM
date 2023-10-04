@@ -378,7 +378,7 @@
             _C.tmp[i_cell] = _C.data[_i_data];
         }
 
-        parallel_communicate(rcfd, _C.tmp, i_layer, map_host_format);
+        parallel_communicate(rcfd, _C.tmp, i_layer, comm_format);
 
         // re-fill ext cells with updated corona values
         loop_ext_cells{

@@ -75,17 +75,19 @@
 
 #define _calibration_on 1
 
-#define _calibration_max_number_of_aligned_nb_cells	10
+#define _calibration_max_number_of_aligned_nb_cells	20
 
 #define _calibration_small_value 1.0e-6
+#define _calibration_large_value 1.0e10
 
 enum{
+	_calibration_nearest_aligned_nb_cells_format,
 	_calibration_Cart_cell_format,
 	_calibration_arbitrary_cell_format,
 	_calibration_weighted_distances_format
 };
 
-#define _calibration_format _calibration_arbitrary_cell_format
+#define _calibration_format _calibration_nearest_aligned_nb_cells_format
 
 /*************************************************************************************/
 DEFINE_ON_DEMAND(rCFD_init_all)
@@ -506,7 +508,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 			
             i_thread = Fluent_Topo->global_cell_thread_id[i_fluent_thread];
 
-            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];			
+            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 			
 			p->user[p_c0] = (double)i_cell;
 
@@ -1296,12 +1298,21 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 {
 #if RP_NODE	
 
+	/* known limitations
+		
+		_calibration_nearest_aligned_nb_cells_format: 
+		
+			in some cases three c0-nb cells are not enough to reach cal_x (we might need to use more nb cells)
+	*/
+	
 	// check args
 	{
 		if((rcfd == NULL)||(shift == NULL)||(cal_coord == NULL)||
 		   (number_of_shifts >= rcfd->Tracer->number_of_shifts[i_phase])||(number_of_shifts < 1)){ 
 
-			rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "\nadd_shifts_by_calibration[%d]: invalid arguments\n", myid);
+			rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "\nadd_shifts_by_calibration[%d]: invalid arguments (number_of_shifts %d)\n", 
+			
+				myid, number_of_shifts);
 
 			return 0;
 		}
@@ -1315,9 +1326,11 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 	
 	short	success_nb0, success_nb1, success_nb2;
 	
+	int		*aligned_nb_list = NULL;
+	
 	double	min_dist, dist, dist0, dist1, c0_nb0_w0, c0_nb1_w0, c0_nb2_w0, vec_align, c0_w0, w0;
 	
-	double  max_vec_align, max_ortho, vec_cross_mag, vec_align_cross, det;
+	double  max_vec_align, max_ortho, vec_cross_mag, vec_mag, vec_align_cross, det, length_0, length_1, length_2;
 	
 	double	x_cal[3], vec_c0_cal[3], vec_c0_nb[3], vec_c0_nb0[3], vec_c0_nb1[3], vec_c0_nb2[3], vec_xyz[3], vec_cross[3];
 	
@@ -1327,7 +1340,329 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 	
 	switch (format){
 		
-		case _calibration_Cart_cell_format:		// Cartesian grid
+		case _calibration_nearest_aligned_nb_cells_format:
+		{
+
+			i_shift_new = 0;
+
+			aligned_nb_list = (int*)malloc(_calibration_max_number_of_aligned_nb_cells * sizeof(int));
+
+			for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
+
+				// set loop vars
+				{
+					c0 =    shift[i_shift].c0;
+					node0 = shift[i_shift].node0;
+					w0 =    shift[i_shift].w0;
+					c1 =    shift[i_shift].c1;
+					node1 = shift[i_shift].node1;
+					
+					loop_dim{
+						
+						x_cal[i_dim] = cal_coord[c1][i_dim];    // real-world coord.
+					}
+					
+					c0_w0 = -1.0;
+					
+					c0_nb0_w0 = -1.0;
+					c0_nb1_w0 = -1.0;
+					c0_nb2_w0 = -1.0;
+					
+					c0_nb0 = -1;
+					c0_nb1 = -1;
+					c0_nb2 = -1;
+					
+					success_nb0 = 1;
+					success_nb1 = 1;
+				}
+
+				// find nearest c0 cell, event. update c0
+				{
+					
+					min_dist = cell2point_distance(rcfd, i_layer, c0, x_cal);
+
+					min_dist_id = c0;
+					
+					c0_old = -1;
+					
+					while(c0 != c0_old){
+						
+						c0_old = c0;
+
+						loop_nnb_cells(c0){
+
+							dist = cell2point_distance(rcfd, i_layer, _C.nb_cell[c0][i_nnb], x_cal);
+
+							if(dist < min_dist){ 
+							
+								min_dist = dist;
+								
+								min_dist_id = _C.nb_cell[c0][i_nnb];
+							}
+						}
+
+						// if interior cell, adapt c0
+						if(min_dist_id < _Cell_Dict.number_of_int_cells){
+							
+							c0 = min_dist_id;
+							
+							shift[i_shift].c0 = min_dist_id;
+						}
+					}
+
+					// vec x_c0 to x_cal
+					loop_dim{
+						
+						vec_c0_cal[i_dim] = x_cal[i_dim] - _C.x[c0][i_dim];
+					}
+
+				}
+
+				// create list of aligned nb cells
+				{
+					i_aligned = 0;
+
+					for(i_nb = 0; i_nb < _calibration_max_number_of_aligned_nb_cells; i_nb++){
+						
+						aligned_nb_list[i_nb] = -1;
+					}
+					
+					loop_nnb_cells(c0){
+						
+						c0_nb = _C.nnb_cell[c0][i_nnb];
+						
+						loop_dim{
+							
+							vec_c0_nb[i_dim] = _C.x[c0_nb][i_dim] - _C.x[c0][i_dim];
+						}
+						
+						vec_align =  vector_alignment(vec_c0_cal, vec_c0_nb);
+						
+						if(vec_align > 0.0){ 
+						
+							if(i_aligned < _calibration_max_number_of_aligned_nb_cells)
+								
+								aligned_nb_list[i_aligned] = c0_nb;
+
+							else
+
+								rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibrate_C2Cs[%d]: c0 = %d has more than %d aligned neighbours ...\n", 
+							
+									myid, c0, _calibration_max_number_of_aligned_nb_cells);
+
+							i_aligned ++;
+						}
+					}
+
+					if(i_aligned < 3){
+
+						rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibrate_C2Cs[%d]: c0 = %d doesn't have three aligned neighbours ...\n", myid, c0);
+						
+						success_nb0 = 0;
+					}
+					else 
+						success_nb0 = 1;
+				}
+
+				// look for three nearest aligned nb cells
+				if(success_nb0){
+
+					i_nb = 0;
+
+					length_0 = _calibration_large_value;
+					length_1 = _calibration_large_value;
+					length_2 = _calibration_large_value;
+
+					while((i_nb < _calibration_max_number_of_aligned_nb_cells) && (aligned_nb_list[i_nb] > -1)){
+						
+						c0_nb = aligned_nb_list[i_nb];
+
+						loop_dim vec_c0_nb[i_dim] = _C.x[c0_nb][i_dim] - _C.x[c0][i_dim];
+
+						vec_mag = vector_magnitude(vec_c0_nb);
+						
+						if(vec_mag < length_0){
+							
+							c0_nb2 = c0_nb1;
+							length_2 =length_1;
+							loop_dim vec_c0_nb2[i_dim] = vec_c0_nb1[i_dim];
+							
+							c0_nb1 = c0_nb0;
+							length_1 =length_0;
+							loop_dim vec_c0_nb1[i_dim] = vec_c0_nb0[i_dim];
+							
+							c0_nb0 = aligned_nb_list[i_nb];
+							length_0 = vec_mag;
+							loop_dim vec_c0_nb0[i_dim] = vec_c0_nb[i_dim];
+						}
+						else if(vec_mag < length_1){
+							
+							c0_nb2 = c0_nb1;
+							length_2 =length_1;
+							loop_dim vec_c0_nb2[i_dim] = vec_c0_nb1[i_dim];
+							
+							c0_nb1 = aligned_nb_list[i_nb];
+							length_1 = vec_mag;
+							loop_dim vec_c0_nb1[i_dim] = vec_c0_nb[i_dim];
+						}
+						else if(vec_mag < length_2){
+							
+							c0_nb2 = aligned_nb_list[i_nb];
+							length_2 = vec_mag;
+							loop_dim vec_c0_nb2[i_dim] = vec_c0_nb[i_dim];
+						}
+
+						i_nb++;
+					}
+				}
+				
+				// calculate c0_nb_weights and add define new C2Cs
+				if(success_nb0){
+					
+					// allocate and init M, M_inv
+					{
+						i_neg = 0;
+						
+						M = (double**)malloc(3 * sizeof(double*));
+						M_inv = (double**)malloc(3 * sizeof(double*));
+						
+						loop_dim{
+							
+							M[i_dim] = (double*)malloc(3 * sizeof(double));
+							M_inv[i_dim] = (double*)malloc(3 * sizeof(double));
+							
+							M[i_dim][0] = 0.0;
+							M[i_dim][1] = 0.0;
+							M[i_dim][2] = 0.0;
+							
+							M_inv[i_dim][0] = 0.0;
+							M_inv[i_dim][1] = 0.0;
+							M_inv[i_dim][2] = 0.0;									
+						}
+					}
+
+					// calculate individual weights
+					{
+						M[0][0] = vec_c0_nb0[0]; M[0][1] = vec_c0_nb1[0]; M[0][2] = vec_c0_nb2[0];
+						M[1][0] = vec_c0_nb0[1]; M[1][1] = vec_c0_nb1[1]; M[1][2] = vec_c0_nb2[1];
+						M[2][0] = vec_c0_nb0[2]; M[2][1] = vec_c0_nb1[2]; M[2][2] = vec_c0_nb2[2];
+						
+						det = inverse_3x3(M, M_inv);
+					
+						if (det != 0.0){
+							
+							c0_nb0_w0 = M_inv[0][0]*vec_c0_cal[0] + M_inv[0][1]*vec_c0_cal[1] + M_inv[0][2]*vec_c0_cal[2];
+							c0_nb1_w0 = M_inv[1][0]*vec_c0_cal[0] + M_inv[1][1]*vec_c0_cal[1] + M_inv[1][2]*vec_c0_cal[2];
+							c0_nb2_w0 = M_inv[2][0]*vec_c0_cal[0] + M_inv[2][1]*vec_c0_cal[1] + M_inv[2][2]*vec_c0_cal[2];
+							
+							c0_w0 = 1.0 - (c0_nb0_w0 + c0_nb1_w0 + c0_nb2_w0);
+						}
+						else{
+							
+							c0_nb0_w0 = -1.0;
+							c0_nb1_w0 = -1.0;
+							c0_nb2_w0 = -1.0;
+							
+							c0_w0 = -1.0;
+						}
+					}
+				
+					// free M, M_inv
+					{
+						loop_dim{
+							
+							free(M[i_dim]);
+							
+							free(M_inv[i_dim]);
+						}
+						
+						free(M);
+						
+						free(M_inv);
+					}
+
+					// check weights
+					{
+						if((c0_nb0_w0 <= 0.0)||(c0_nb1_w0 <= 0.0)||(c0_nb2_w0 <= 0.0)||(c0_w0 <= 0.0)){
+							
+							/*rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "\n... calibrate_C2Cs[%d]: could not find weights for c0 = %d shifts ...", myid, c0);
+							rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "\n... calibrate_C2Cs[%d]: det %e c0_w0 %e c0_nb0_w0 %e c0_nb1_w0 %e c0_nb2_w0 %e", 
+								myid, det, c0_w0, c0_nb0_w0, c0_nb1_w0, c0_nb2_w0);
+							rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "\n... calibrate_C2Cs[%d]: c0_nb0 %d length_0 %e c0_nb1 %d length_1 %e c0_nb2 %d length_2 %e", 
+								myid, c0_nb0, length_0, c0_nb1, length_1, c0_nb2, length_2);
+							rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "\n... calibrate_C2Cs[%d]: vec_c0_nb0 %e %e %e", 
+								myid, vec_c0_nb0[0], vec_c0_nb0[1], vec_c0_nb0[2]);							
+							rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "\n... calibrate_C2Cs[%d]: vec_c0_nb1 %e %e %e", 
+								myid, vec_c0_nb1[0], vec_c0_nb1[1], vec_c0_nb1[2]);							
+							rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "\n... calibrate_C2Cs[%d]: vec_c0_nb2 %e %e %e", 
+								myid, vec_c0_nb2[0], vec_c0_nb2[1], vec_c0_nb2[2]);	*/						
+							
+							if((c0_nb0_w0 > 0.0)&&(c0_nb1_w0 > 0.0)&&(c0_nb2_w0 > 0.0)){
+							
+								c0_w0 = 0.0;
+								
+								success_nb1 = 1;
+							}
+							else{
+								
+								success_nb1 = 0;	// in this case the original c0 is written
+							}
+						}
+					}
+				}		
+	
+				// event. add new C2Cs
+				if(success_nb1){
+
+					if((number_of_shifts + i_shift_new + 3) < rcfd->Tracer->number_of_shifts[i_phase]){
+						
+						shift[i_shift].w0 = w0 * c0_w0;
+						
+						shift[(number_of_shifts + i_shift_new)].c0 =    c0_nb0;
+						shift[(number_of_shifts + i_shift_new)].w0 =    w0 * c0_nb0_w0;
+						shift[(number_of_shifts + i_shift_new)].node0 = node0;
+						shift[(number_of_shifts + i_shift_new)].c1 =    c1;
+						shift[(number_of_shifts + i_shift_new)].node1 = node1;
+
+						i_shift_new ++;
+
+						shift[(number_of_shifts + i_shift_new)].c0 =    c0_nb1;
+						shift[(number_of_shifts + i_shift_new)].w0 =    w0 * c0_nb1_w0;
+						shift[(number_of_shifts + i_shift_new)].node0 = node0;
+						shift[(number_of_shifts + i_shift_new)].c1 =    c1;
+						shift[(number_of_shifts + i_shift_new)].node1 = node1;
+
+						i_shift_new ++;
+
+						shift[(number_of_shifts + i_shift_new)].c0 =    c0_nb2;
+						shift[(number_of_shifts + i_shift_new)].w0 =    w0 * c0_nb2_w0;
+						shift[(number_of_shifts + i_shift_new)].node0 = node0;
+						shift[(number_of_shifts + i_shift_new)].c1 =    c1;
+						shift[(number_of_shifts + i_shift_new)].node1 = node1;
+
+						i_shift_new ++;
+					}
+					else{
+
+						rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "\n... calibrate_C2Cs[%d]: could not add new shifts (list is full) ...\n", myid);
+
+						return i_shift_new;
+					}
+				}
+
+			}
+
+			// free local vars
+			{
+				free(aligned_nb_list);
+			}
+
+			rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "\n... calibrate_C2Cs[%d]: found %d negative weights ...\n", myid, i_neg);
+			
+			return i_shift_new;			
+		}
+
+		case _calibration_Cart_cell_format:		// Cartesian grid OLD
 		{
 			i_shift_new = 0;
 			
@@ -1504,7 +1839,7 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 			return i_shift_new;
 		}
 
-		case _calibration_arbitrary_cell_format:
+		case _calibration_arbitrary_cell_format:	// OLD
 		{
 
 			i_shift_new = 0;
@@ -2600,7 +2935,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 				}
 	
 				// add new tracers by calibration
-				{
+				{					
 					number_of_new_shifts = calibrate_shifts(rcfd, per_node_shift, number_of_per_node_shifts, cal_coord, 
 					
 						i_layer, i_phase, _calibration_format);

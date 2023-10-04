@@ -6,6 +6,7 @@
 #include "rCFD_macros.h"
 #include "rCFD_fluent.h"
 #include "rCFD_user.h"
+#include "rCFD_utilities.h"
 
 /* (C)  2021
     Stefan Pirker
@@ -1204,96 +1205,6 @@ DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
 #endif  
 }
 
-double cell2point_distance(rCFD_type* rcfd, const int i_layer, const int c0, double* x)
-{
-	double  cell_distance;
-
-	cell_distance = 0.0;
-
-#if RP_NODE	
-
-	int     i_dim;
-
-	loop_dim{
-
-		cell_distance += (_C.x[c0][i_dim] - x[i_dim]) * (_C.x[c0][i_dim] - x[i_dim]);
-	}
-
-	cell_distance = sqrt(cell_distance);
-
-#endif
-
-	return cell_distance;
-}
-
-double vector_alignment(double* a_vec, double* b_vec)
-{
-    int     i_dim;
-    
-    double  ab, a;
-    
-    ab = 0.0; a = 0.0;
-    
-    loop_dim{
-        
-        ab += a_vec[i_dim] * b_vec[i_dim];
-        
-        a += a_vec[i_dim] * a_vec[i_dim];       
-    }
-    
-    a = sqrt(a); 
-    
-	// return the length of b_vec projected onto a_vec
-    if(a > 0.0) return ab / a;
-    
-    return 0.0;
-}
-
-double vector_magnitude(double* a_vec)
-{
-	int i_dim;
-	
-	double magnitude = 0.0;
-	
-	loop_dim{
-		
-		magnitude += a_vec[i_dim] * a_vec[i_dim];
-	}
-	
-	return sqrt(magnitude);
-}
-
-void vector_cross_product(double* a_vec, double* b_vec, double* axb)
-{
-	axb[0] =  a_vec[1] * b_vec[2] - a_vec[2] * b_vec[1];
-	axb[1] = -a_vec[0] * b_vec[2] + a_vec[2] * b_vec[0];
-	axb[2] =  a_vec[0] * b_vec[1] - a_vec[1] * b_vec[0];	
-	
-    return;
-}
-
-double inverse_3x3(double** M, double** M_inv)
-{
-
-    // taken from https://forgetcode.com/c/1781-inverse-matrix-of-3x3
-
-    int     i, j;
-    
-    double  det = 0;
- 
-    for(i=0; i<3; i++)  det += (M[0][i]*(M[1][(i+1)%3]*M[2][(i+2)%3] - M[1][(i+2)%3]*M[2][(i+1)%3]));
-    
-    if(det != 0.0)
- 
-        for(i=0; i<3; i++)
-            
-            for(j=0; j<3; j++)
-                
-                M_inv[j][i] = ((M[(i+1)%3][(j+1)%3] * M[(i+2)%3][(j+2)%3]) - (M[(i+1)%3][(j+2)%3]*M[(i+2)%3][(j+1)%3]))/ det;
- 
-    return det;
-}     
-
 int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shifts, double **cal_coord, int i_layer, int i_phase, short format)
 {
 #if RP_NODE	
@@ -1301,7 +1212,7 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 	/* known limitations
 		
 		_calibration_nearest_aligned_nb_cells_format: 
-		
+
 			in some cases three c0-nb cells are not enough to reach cal_x (we might need to use more nb cells)
 	*/
 	
@@ -1662,7 +1573,7 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 			return i_shift_new;			
 		}
 
-		case _calibration_Cart_cell_format:		// Cartesian grid OLD
+		case _calibration_Cart_cell_format:		// OLD
 		{
 			i_shift_new = 0;
 			

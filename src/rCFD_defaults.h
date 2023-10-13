@@ -469,7 +469,7 @@
 
 #if 1   // local vars
 
-        int     i_layer, i_phase, i_cell, i_frame, i_user, i_rec_user, i_data, i_tmp, i_dim;
+        int     i_layer, i_phase, i_cell, i_frame, i_user, i_rec_user, i_data, i_tmp;
 
 #endif
 
@@ -704,7 +704,7 @@
                 _C.drift_exchange[i_cell] = 0.0;
             }
         }
-
+#if 0
         if(_C.cal_cfd != NULL){
 
             if(rcfd->Solver_Dict->mode == preparation_mode){
@@ -777,6 +777,8 @@
                 // expand to ext cells later in rcfd_parallel.h
             }
         }
+
+#endif
 
         loop_cells{
 

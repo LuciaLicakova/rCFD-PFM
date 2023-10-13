@@ -492,7 +492,9 @@
 
                         // i_while = PRF_GIHIGH1(i_while);
 
-                        if(i_while == rcfd->Balance_Dict[i_phase][i_data].max_correction_loops){
+                        if( (i_while == rcfd->Balance_Dict[i_phase][i_data].max_correction_loops) &&
+						
+							(rcfd->Balance[_i_balance].mass_integral_target_global != rcfd->Balance[_i_balance].mass_integral_global)){
 
                             report_warning0(rcfd, RC_RUN_BALANCE, "Balance for i_phase %d i_data %d beyond accuracy level %f",
                                             i_phase, i_data, rcfd->Balance_Dict[i_phase][i_data].accuracy_level);

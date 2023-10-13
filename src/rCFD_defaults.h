@@ -70,6 +70,7 @@
         rcfd->Solver_Dict->data_drifting_on =          0;
         rcfd->Solver_Dict->balance_correction_on =     1;
         rcfd->Solver_Dict->on_the_fly_post_on =        1;
+        rcfd->Solver_Dict->calibration_on =            1;
 
         rcfd->Solver_Dict->analyse_CFD_count = 0;
 
@@ -115,6 +116,7 @@
             directory_error_indicator += mkdir("./data/vof",0777);
             directory_error_indicator += mkdir("./data/local_diff",0777);
             directory_error_indicator += mkdir("./data/c2c",0777);
+            directory_error_indicator += mkdir("./data/cal",0777);
             directory_error_indicator += mkdir("./data/rec",0777);
             directory_error_indicator += mkdir("./data/user",0777);
             directory_error_indicator += mkdir("./post",0777);
@@ -132,6 +134,7 @@
         rcfd->File_Dict->Norm_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->vof_filename                   = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->local_diff_filename            = (char*)malloc(32*sizeof(char));
+        rcfd->File_Dict->rec_cal_filename               = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->rec_user_filename              = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Jump_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Matrix_filename                = (char*)malloc(32*sizeof(char));
@@ -145,6 +148,7 @@
         strcpy(rcfd->File_Dict->Norm_filename,                  "./data/tmp/norm");
         strcpy(rcfd->File_Dict->vof_filename,                   "./data/vof/vof");
         strcpy(rcfd->File_Dict->local_diff_filename,            "./data/local_diff/local_diff");
+        strcpy(rcfd->File_Dict->rec_cal_filename,               "./data/cal/cal");
         strcpy(rcfd->File_Dict->rec_user_filename,              "./data/user/rec_user");
         strcpy(rcfd->File_Dict->Jump_filename,                  "./data/rec/jump");
         strcpy(rcfd->File_Dict->Matrix_filename,                "./data/rec/matrix");
@@ -465,13 +469,16 @@
 
 #if 1   // local vars
 
-        int     i_layer, i_phase, i_cell, i_frame, i_user, i_rec_user, i_data, i_tmp;
+        int     i_layer, i_phase, i_cell, i_frame, i_user, i_rec_user, i_data, i_tmp, i_dim;
 
 #endif
 
         i_layer = 0;
 
         // Note: user must have set _C.x, _C.volume
+
+        // Note: nb_cells will be set later
+
         loop_cells{
             _C.grid_spacing[i_cell] = pow(_C.volume[i_cell], (1.0/3.0));
         }
@@ -695,6 +702,79 @@
             loop_cells{
 
                 _C.drift_exchange[i_cell] = 0.0;
+            }
+        }
+
+        if(_C.cal_cfd != NULL){
+
+            if(rcfd->Solver_Dict->mode == preparation_mode){
+
+                loop_cells{
+
+                    loop_dim{
+
+                        _C.cal_cfd[0][i_cell][i_dim] = 0.0;
+                    }
+                }
+            }
+            else{   // run mode
+
+                FILE    *f_in = NULL;
+
+                char    file_name[80];
+
+                // first initialization
+                loop_frames{
+
+                    loop_cells{
+
+                        loop_dim{
+
+                            _C.cal_cfd[i_frame][i_cell][i_dim] = 0.0;
+                        }
+                    }
+                }
+
+                // open file: for now, only single-phase
+                {
+                    sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->rec_cal_filename, 0, rcfd->Solver->current_state, myid);
+
+                    f_in = fopen(file_name, "r");
+
+                    if(f_in == NULL){
+
+                        report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell: could not open %s", myid, file_name);
+
+                        return;
+                    }
+                }
+
+                // read cal_cfd field
+                {
+                    loop_frames{
+
+                        fscanf(f_in, "%d\n", &i_tmp);
+
+                        if(i_tmp != _Cell_Dict.number_of_int_cells){
+
+                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell: _C.cal_cfd: i_tmp != _Cell_Dict.number_of_int_cells", myid);
+
+                            return;
+                        }
+
+                        loop_int_cells{
+
+                            loop_dim{
+
+                                fscanf(f_in, "%lf ", &_C.cal_cfd[i_frame][i_cell][i_dim]);
+                            }
+
+                            fscanf(f_in, "\n");
+                        }
+                    }
+                }
+
+                // expand to ext cells later in rcfd_parallel.h
             }
         }
 

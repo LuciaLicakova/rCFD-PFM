@@ -49,6 +49,7 @@
         short   data_drifting_on;
         short   balance_correction_on;
         short   on_the_fly_post_on;
+        short   calibration_on;
 
         /* sub-model params (order of occurrence) */
 
@@ -99,6 +100,8 @@
 
         char *local_diff_filename;
 
+        char *rec_cal_filename;
+        
         char *rec_user_filename;
 
         char *Jump_filename;
@@ -331,6 +334,16 @@
         double      *volume;
         double      *grid_spacing;
 
+        double      *x_min_node;
+        double      *x_max_node;
+        double      *x_min_global;
+        double      *x_max_global;
+
+        int         *number_of_nb_cells;
+        int         *number_of_nnb_cells;
+        int         **nb_cell;
+        int         **nnb_cell;
+
         double      **average_velocity; /* [i_phase][i_cell] */
         double      **crossing_time;
 
@@ -351,6 +364,8 @@
         double      ***local_diff;      /* [i_frame][i_cell][i_phase] */
 
         double      *drift_exchange;    /* [i_cell] */
+
+        double      ***cal_cfd;         /* [i_frame][i_cell][i_dim] */
 
         double      *tmp;               /* [i_cell] */
 

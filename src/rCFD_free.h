@@ -87,6 +87,25 @@
 
                 free(_C.volume);
 
+                free(_C.grid_spacing);
+
+                free(_C.x_min_node);
+                free(_C.x_max_node);
+                free(_C.x_min_global);
+                free(_C.x_max_global);
+
+                free(_C.number_of_nb_cells);
+                free(_C.number_of_nnb_cells);
+
+                loop_cells{
+
+                    free(_C.nb_cell[i_cell]);
+                    free(_C.nnb_cell[i_cell]);
+                }
+
+                free(_C.nb_cell);
+                free(_C.nnb_cell);
+
                 free_r_2d(_C.average_velocity);
 
                 free_r_2d(_C.crossing_time);
@@ -136,6 +155,8 @@
                 free_r_3d(_C.local_diff);
 
                 free(_C.drift_exchange);
+
+                free_r_3d(_C.cal_cfd);
 
                 free(_C.tmp);
 

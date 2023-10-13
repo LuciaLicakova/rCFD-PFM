@@ -47,6 +47,8 @@
 
     #define     loop_max_swap_loops             for(i_swap = 0; i_swap < max_swap_loops; i_swap ++)
 
+    #define     loop_nb_cells(i_cell)           for(i_nb = 0; i_nb < _C.number_of_nb_cells[i_cell]; i_nb++)
+    #define     loop_nnb_cells(i_cell)          for(i_nnb = 0; i_nnb < _C.number_of_nnb_cells[i_cell]; i_nnb++)
     #define     loop_norms                      for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++)
 
     #define     loop_phases                     for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++)
@@ -101,6 +103,7 @@
     /* rCFD_update_Tracers */
 
     #define     Tracer_just_started                 (p->user[p_just_started] > 0.0)
+    #define     _tracer_start_interval              (((N_TIME + (int)(rcfd->Solver_Dict->time_steps_per_monitoring_interval/2)) % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)
     #define     not_Tracer_start_interval           (((N_TIME + (int)(rcfd->Solver_Dict->time_steps_per_monitoring_interval/2)) % rcfd->Solver_Dict->time_steps_per_monitoring_interval) != 0)
     #define     too_early_to_start_Tracers          (CURRENT_TIME < rcfd->Solver_Dict->start_time_for_monitoring)
     #define     Tracer_Database_full                (rcfd->Tracer->frame_counter >= rcfd->Solver_Dict->number_of_frames)

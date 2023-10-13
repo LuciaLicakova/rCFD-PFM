@@ -606,11 +606,20 @@
         // data = data_shift
         loop_int_cells{
 
-            loop_data{
+            if(_C.weight_after_shift[i_cell] > 0.0){
 
-                _C.data[_i_data] = _C.data_shift[_i_data];
-            }
+				loop_data{
+
+					_C.data[_i_data] = _C.data_shift[_i_data];
+				}
+			}
         }
+		
+		// parallel mapping to corona
+		loop_data{
+			
+			parallel_communicate_data(rcfd, i_layer, i_phase, i_data, map_host_format);
+		}
 
 #endif
     }

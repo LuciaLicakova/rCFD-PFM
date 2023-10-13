@@ -998,6 +998,55 @@ double  rcfd_get_phase_reference_temperature(void *handle, int i_phase)
     return 0.0;
 }
 
+/**
+ * @brief get number of user vars for the specified phase
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the phase
+ * @return number_of_user_vars or -1 if handle, i_phase is invalid or not RP_NODE
+ */
+int rcfd_get_number_of_user_vars(void *handle, int i_phase)
+{
+#if RP_NODE
+
+	if(handle == NULL) return -1;
+	
+	rCFD_type *rcfd = (rCFD_type*)handle;
+
+    if((i_phase < 0) || (i_phase >= rcfd->Solver_Dict->number_of_phases)) return -1;
+
+	return rcfd->Phase_Dict[i_phase].number_of_user_vars;
+
+#endif // RP_NODE
+
+    return -1;
+}
+
+/**
+ * @brief get user vars for the specified phase
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the phase
+ * @return pointer to array of user_vars or NULL if handle, i_phase is invalid or not RP_NODE
+ */
+
+double* rcfd_get_phase_user(void *handle, int i_phase)
+{
+#if RP_NODE
+
+	if(handle == NULL) return NULL;
+	
+	rCFD_type *rcfd = (rCFD_type*)handle;
+
+    if((i_phase < 0) || (i_phase >= rcfd->Solver_Dict->number_of_phases)) return NULL;
+
+	return rcfd->Phase_Dict[i_phase].user;
+
+#endif // RP_NODE
+
+    return NULL;	
+}
+
 // from Solver_type
 /**
  * @brief get current state

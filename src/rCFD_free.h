@@ -100,8 +100,15 @@
                 loop_cells{
 
                     free(_C.nb_cell[i_cell]);
-                    free(_C.nnb_cell[i_cell]);
                 }
+				
+				if(rcfd->Solver_Dict->mode == preparation_mode){
+
+					loop_cells{
+
+						free(_C.nnb_cell[i_cell]);
+					}
+				}
 
                 free(_C.nb_cell);
                 free(_C.nnb_cell);

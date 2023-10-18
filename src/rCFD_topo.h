@@ -107,6 +107,7 @@
 
     void topo_init_nb_cells(rCFD_type *rcfd, const short i_layer)
     {
+
 #if 1   // local vars
     
         int     i_face, i_cell, i_nb, i_nnb, i_tmp;
@@ -194,7 +195,7 @@
         }
     
 		// loop nb_cells and get nnb cells
-		{
+		if(rcfd->Solver_Dict->mode == preparation_mode){
             // alocate and init field vars
 			{
 				_C.number_of_nnb_cells = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
@@ -330,6 +331,12 @@
 			free(marker);
 		}
 	
+		else{
+			
+			_C.number_of_nnb_cells = NULL;
+			
+			_C.nnb_cell = NULL;
+		}
 	}
 
     void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)

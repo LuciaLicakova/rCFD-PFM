@@ -101,14 +101,14 @@
 
                     free(_C.nb_cell[i_cell]);
                 }
-				
-				if(rcfd->Solver_Dict->mode == preparation_mode){
 
-					loop_cells{
+                if(rcfd->Solver_Dict->mode == preparation_mode){
 
-						free(_C.nnb_cell[i_cell]);
-					}
-				}
+                    loop_cells{
+
+                        free(_C.nnb_cell[i_cell]);
+                    }
+                }
 
                 free(_C.nb_cell);
                 free(_C.nnb_cell);

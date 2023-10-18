@@ -101,7 +101,7 @@
         char *local_diff_filename;
 
         char *rec_cal_filename;
-        
+
         char *rec_user_filename;
 
         char *Jump_filename;

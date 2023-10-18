@@ -1009,13 +1009,13 @@ int rcfd_get_number_of_user_vars(void *handle, int i_phase)
 {
 #if RP_NODE
 
-	if(handle == NULL) return -1;
-	
-	rCFD_type *rcfd = (rCFD_type*)handle;
+    if(handle == NULL) return -1;
+
+    rCFD_type *rcfd = (rCFD_type*)handle;
 
     if((i_phase < 0) || (i_phase >= rcfd->Solver_Dict->number_of_phases)) return -1;
 
-	return rcfd->Phase_Dict[i_phase].number_of_user_vars;
+    return rcfd->Phase_Dict[i_phase].number_of_user_vars;
 
 #endif // RP_NODE
 
@@ -1034,17 +1034,17 @@ double* rcfd_get_phase_user(void *handle, int i_phase)
 {
 #if RP_NODE
 
-	if(handle == NULL) return NULL;
-	
-	rCFD_type *rcfd = (rCFD_type*)handle;
+    if(handle == NULL) return NULL;
+
+    rCFD_type *rcfd = (rCFD_type*)handle;
 
     if((i_phase < 0) || (i_phase >= rcfd->Solver_Dict->number_of_phases)) return NULL;
 
-	return rcfd->Phase_Dict[i_phase].user;
+    return rcfd->Phase_Dict[i_phase].user;
 
 #endif // RP_NODE
 
-    return NULL;	
+    return NULL;
 }
 
 // from Solver_type
@@ -1443,7 +1443,7 @@ double rcfd_cell2point_distance(void *handle, int i_layer, int i_cell, double* p
 
         if(i_cell < 0 || i_cell >= _Cell_Dict.number_of_cells)
             return -1.0;
-        
+
         return topo_cell2point_distance(rcfd, i_layer, i_cell, point_x);
     }
 #endif // RP_NODE

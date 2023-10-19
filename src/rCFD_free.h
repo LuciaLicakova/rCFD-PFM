@@ -34,6 +34,8 @@
 #if RP_NODE
         free(rcfd->Tracer_Dict);
 
+        free(rcfd->Calibration_Dict);
+
         free(rcfd->Norm_Dict);
 
         rcfd->Phase_Dict    = NULL;

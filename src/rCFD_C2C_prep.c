@@ -69,27 +69,6 @@
 #endif
 #endif
 
-
-#define _tracer_reverse_direction_on 1
-
-#define _tracer_splitting_on 0
-
-#define _calibration_on 1
-
-#define _calibration_max_number_of_aligned_nb_cells 500
-
-#define _calibration_small_value 1.0e-6
-#define _calibration_large_value 1.0e10
-
-enum{
-    _calibration_nearest_aligned_nb_cells_format,
-    _calibration_Cart_cell_format,
-    _calibration_arbitrary_cell_format,
-    _calibration_weighted_distances_format
-};
-
-#define _calibration_format _calibration_nearest_aligned_nb_cells_format
-
 /*************************************************************************************/
 DEFINE_ON_DEMAND(rCFD_init_all)
 /*************************************************************************************/
@@ -367,7 +346,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
                         rand_real=(double)rand()/(double)RAND_MAX;
                         NV_V_VS(p_start,=,p1,+,p1_p2,*,rand_real);
 
-                        if(_tracer_reverse_direction_on){
+                        if(rcfd->Tracer_Dict->reverse_direction_on){
 
                             start_position_coords[i_arr] = x[0]; i_arr++;
                             start_position_coords[i_arr] = x[1]; i_arr++;
@@ -604,10 +583,10 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                 rcfd->Tracer->number_of_shifts[i_phase] = 2 * (node_last + 1) * number_of_cells_in_partition * rcfd->Tracer_Dict->number_of_Tracers_per_cell;
 
-                if(_calibration_on){
+                if(rcfd->Solver_Dict->calibration_on){
 
                     // each cell is hit only once and then additional C2Cs are added by alibration
-                    rcfd->Tracer->number_of_shifts[i_phase] = _calibration_max_number_of_aligned_nb_cells * number_of_cells_in_partition;
+                    rcfd->Tracer->number_of_shifts[i_phase] = rcfd->Calibration_Dict->max_number_of_aligned_nb_cells * number_of_cells_in_partition;
                 }
 
                 rcfd->Tracer->shifts[i_phase] = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
@@ -728,7 +707,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
             }
 
             /* tracer_splitting in slow cells */
-            if(_tracer_splitting_on){
+            if(rcfd->Tracer_Dict->splitting_on){
 
                 v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
                               C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
@@ -813,7 +792,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 }
             }
 
-            if(_tracer_reverse_direction_on){
+            if(rcfd->Tracer_Dict->reverse_direction_on){
 
                 p->user[p_time_ratio] *= -1.0;
             }
@@ -840,7 +819,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 p->user[p_vel_rwm_old] = random_walk_velocity;
             }
 
-            if((_tracer_splitting_on) && (Tracer_from_slow_cell) && (Tracer_Database_not_full) && (Tracer_not_stored_yet)){
+            if((rcfd->Tracer_Dict->splitting_on) && (Tracer_from_slow_cell) && (Tracer_Database_not_full) && (Tracer_not_stored_yet)){
 
                 i_tracer = rcfd->Tracer->monitor_counter[i_phase];
 
@@ -1257,7 +1236,7 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 
             i_shift_new = 0;
 
-            aligned_nb_list = (int*)malloc(_calibration_max_number_of_aligned_nb_cells * sizeof(int));
+            aligned_nb_list = (int*)malloc(rcfd->Calibration_Dict->max_number_of_aligned_nb_cells * sizeof(int));
 
             n_unalign = 0; n_align_neg = 0; n_align_pos = 0;
 
@@ -1336,7 +1315,10 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
                 {
                     n_align_nb_cells = 0;
 
-                    for(i_nb = 0; i_nb < _calibration_max_number_of_aligned_nb_cells; i_nb++) aligned_nb_list[i_nb] = -1;
+                    for(i_nb = 0; i_nb < rcfd->Calibration_Dict->max_number_of_aligned_nb_cells; i_nb++){
+
+                        aligned_nb_list[i_nb] = -1;
+                    }
 
                     loop_nnb_cells(c0){
 
@@ -1351,7 +1333,7 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 
                         if(vec_align > 0.0){
 
-                            if(n_align_nb_cells  < _calibration_max_number_of_aligned_nb_cells){
+                            if(n_align_nb_cells  < rcfd->Calibration_Dict->max_number_of_aligned_nb_cells){
 
                                 aligned_nb_list[n_align_nb_cells] = c0_nb;
 
@@ -1362,13 +1344,15 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 
                                 rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibrate_C2Cs[%d]: c0 = %d has more than %d aligned neighbours ...\n",
 
-                                    myid, c0, _calibration_max_number_of_aligned_nb_cells);
+                                    myid, c0, rcfd->Calibration_Dict->max_number_of_aligned_nb_cells);
 
                         }
                     }
 
-                    if(n_align_nb_cells  >= 3) success_nb0 = 1;
+                    if(n_align_nb_cells  >= 3){
 
+                        success_nb0 = 1;
+                    }
                     else{ // average with nearest nnb cell
 
                         //rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... calibrate_C2Cs[%d]: c0 = %d doesn't have three aligned neighbours ...\n", myid, c0);
@@ -1382,7 +1366,7 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 
                                 sum_of_weights = dist_c0;
 
-                                min_dist = _calibration_large_value;
+                                min_dist = rcfd->Calibration_Dict->great;
 
                                 c0_nb = -1;
 
@@ -1438,12 +1422,11 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 
                     i_nb = 0;
 
-                    length_0 = _calibration_large_value;
-                    length_1 = _calibration_large_value;
-                    length_2 = _calibration_large_value;
+                    length_0 = rcfd->Calibration_Dict->great;
+                    length_1 = rcfd->Calibration_Dict->great;
+                    length_2 = rcfd->Calibration_Dict->great;
 
-                    while((i_nb < _calibration_max_number_of_aligned_nb_cells) && (aligned_nb_list[i_nb] > -1)){
-
+                    while((i_nb < rcfd->Calibration_Dict->max_number_of_aligned_nb_cells) && (aligned_nb_list[i_nb] > -1)){
                         c0_nb = aligned_nb_list[i_nb];
 
                         loop_dim vec_c0_nb[i_dim] = _C.x[c0_nb][i_dim] - _C.x[c0][i_dim];
@@ -1779,7 +1762,7 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 
                             vec_c0_nb[i_dim] = _C.x[c0_nb][i_dim] - _C.x[c0][i_dim];
 
-                            if(fabs(vec_c0_nb[i_dim]) < _calibration_small_value) vec_c0_nb[i_dim] = 0.0;
+                            if(fabs(vec_c0_nb[i_dim]) < rcfd->Calibration_Dict->small) vec_c0_nb[i_dim] = 0.0;
                         }
 
                         vec_align =  vector_alignment(vec_c0_cal, vec_c0_nb);
@@ -1991,7 +1974,7 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 
                             vec_c0_nb0[i_dim] = _C.x[c0_nb0][i_dim] - _C.x[c0][i_dim];
 
-                            if(fabs(vec_c0_nb0[i_dim]) < _calibration_small_value) vec_c0_nb0[i_dim] = 0.0;
+                            if(fabs(vec_c0_nb0[i_dim]) < rcfd->Calibration_Dict->small) vec_c0_nb0[i_dim] = 0.0;
 
                             success_nb0 = 1;
                         }
@@ -2041,7 +2024,7 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 
                             vec_c0_nb1[i_dim] = _C.x[c0_nb1][i_dim] - _C.x[c0][i_dim];
 
-                            if(fabs(vec_c0_nb1[i_dim]) < _calibration_small_value) vec_c0_nb1[i_dim] = 0.0;
+                            if(fabs(vec_c0_nb1[i_dim]) < rcfd->Calibration_Dict->small) vec_c0_nb1[i_dim] = 0.0;
 
                             success_nb1 = 1;
                         }
@@ -2090,7 +2073,7 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 
                             vec_c0_nb2[i_dim] = _C.x[c0_nb2][i_dim] - _C.x[c0][i_dim];
 
-                            if(fabs(vec_c0_nb2[i_dim]) < _calibration_small_value) vec_c0_nb2[i_dim] = 0.0;
+                            if(fabs(vec_c0_nb2[i_dim]) < rcfd->Calibration_Dict->small) vec_c0_nb2[i_dim] = 0.0;
 
                             success_nb2 = 1;
                         }
@@ -2235,7 +2218,7 @@ int calibrate_shifts(rCFD_type* rcfd, C2C_shift_type *shift, int number_of_shift
 
                             dist1 = cell2point_distance(rcfd, i_layer, c0_nb0, x_cal);
 
-                            if((dist0 + dist1) > _calibration_small_value){
+                            if((dist0 + dist1) > rcfd->Calibration_Dict->small){
 
                                 c0_w0 = dist1 / (dist0 + dist1);
 
@@ -2414,7 +2397,7 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
 
     rcfd->Tracer->ready2write = PRF_GIHIGH1(rcfd->Tracer->ready2write);
 
-    if((rcfd->Tracer->ready2write == 1) && (Tracer_Database_not_full) && (_tracer_reverse_direction_on)){
+    if((rcfd->Tracer->ready2write == 1) && (Tracer_Database_not_full) && (rcfd->Tracer_Dict->reverse_direction_on)){
 
 #if 1   /* local vars */
 
@@ -2987,7 +2970,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                 {
                     number_of_new_shifts = calibrate_shifts(rcfd, per_node_shift, number_of_per_node_shifts, cal_coord,
 
-                        i_layer, i_phase, _calibration_format);
+                        i_layer, i_phase, rcfd->Calibration_Dict->format);
 
                     Message("\n... calibrate_C2Cs[%d]: added %d new shifts ...\n", myid, number_of_new_shifts);
 
@@ -3314,7 +3297,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                     number_of_new_shifts = calibrate_shifts(rcfd, inter_node_shift, number_of_inter_node_shifts, cal_coord,
 
-                        i_layer, i_phase, _calibration_format);
+                        i_layer, i_phase, rcfd->Calibration_Dict->format);
 
                     Message("\n... calibrate_C2Cs[%d]: added %d new shifts in parallel ...\n", myid, number_of_new_shifts);
 
@@ -3594,7 +3577,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                         w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
                         c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
 
-                        if(fabs(w0) > _calibration_small_value){
+                        if(fabs(w0) > rcfd->Calibration_Dict->small){
 
                             loop_dim{
 
@@ -4137,7 +4120,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                             node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
                             w0 =    rcfd->Tracer->shifts[i_phase][i_tracer].w0;
 
-                            if(_calibration_on){
+                            if(rcfd->Solver_Dict->calibration_on){
 
                                 fprintf(f_out,"%d %d %d %d %e\n", c0, node0, c1, node1, w0);
                             }

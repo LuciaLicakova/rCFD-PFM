@@ -327,7 +327,7 @@ void rcfd_close(void *handle)
  * @retval -1 Error (invalid udf string)
  * @retval 0 OK
  */
-int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)(void))
+int rcfd_register_user_function(void *handle, const char *udf, void (*callback)(void))
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
@@ -346,6 +346,10 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
     else if(strcmp(udf, "user_set_tracer_dict") == 0){
 
         rcfd->rCFD_UDF->_user_set_tracer_dict   = (void(*)(void*))callback;
+    }
+    else if(strcmp(udf, "user_set_calibration_dict") == 0){
+
+        rcfd->rCFD_UDF->_user_set_calibration_dict  = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_norm_dict") == 0){
 
@@ -490,6 +494,10 @@ int rcfd_set_dict_property_i(void *handle, const char *dict, int i_layer, int i_
 
             return set_tracer_dict_property_i(handle, i_phase, property, value);
         }
+        else if(strcmp(dict, "Calibration_Dict") == 0){
+
+            return set_calibration_dict_property_i(handle, property, value);
+        }
         else if(strcmp(dict, "Norm_Dict") == 0){
 
             return set_norm_dict_property_i(handle, property, value);
@@ -557,6 +565,10 @@ int rcfd_set_dict_property_r(void *handle, const char *dict, int i_layer, int i_
         else if(strcmp(dict, "Tracer_Dict") == 0){
 
             return set_tracer_dict_property_r(handle, i_phase, property, value);
+        }
+        else if(strcmp(dict, "Calibration_Dict") == 0){
+
+            return set_calibration_dict_property_r(handle, property, value);
         }
 #if 0
         else if(strcmp(dict, "Norm_Dict") == 0){
@@ -655,6 +667,10 @@ int rcfd_set_dict_property_s(void *handle, const char *dict, int i_layer, int i_
         else if(strcmp(dict, "Tracer_Dict") == 0){
 
             return set_tracer_dict_property_s(handle, property, value);
+        }
+        else if(strcmp(dict, "Calibration_Dict") == 0){
+
+            return set_calibration_dict_property_s(handle, property, value);
         }
 #if 0
         else if(strcmp(dict, "Norm_Dict") == 0){

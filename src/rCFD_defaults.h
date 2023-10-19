@@ -228,10 +228,27 @@
 
         rcfd->Tracer_Dict->C2C_format = c0_n0_c1_n1_w0;
 
+        rcfd->Tracer_Dict->reverse_direction_on = 1;
+
+        rcfd->Tracer_Dict->splitting_on = 0;
+
         rcfd->Tracer_Dict->avoid_information_lock_cells_on = 0;
 
         rcfd->Tracer_Dict->conservative_cross_partition_shifts_on = 0;
 
+#endif
+    }
+
+    void default_Calibration_Dict(rCFD_type* rcfd)
+    {
+#if RP_NODE
+        rcfd->Calibration_Dict->format = nearest_aligned_nb_cells_format;
+
+        rcfd->Calibration_Dict->max_number_of_aligned_nb_cells = 500;
+
+        rcfd->Calibration_Dict->small = 1.0e-6;
+
+        rcfd->Calibration_Dict->great = 1.0e10;
 #endif
     }
 

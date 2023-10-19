@@ -181,11 +181,33 @@
 
         short   C2C_format;
 
+        short   reverse_direction_on;
+
+        short   splitting_on;
+
         short   avoid_information_lock_cells_on;
 
         short   conservative_cross_partition_shifts_on;
 
     } Tracer_Dict_type;
+
+    enum{
+        nearest_aligned_nb_cells_format,
+        cartesian_cell_format,
+        arbitrary_cell_format,
+        weighted_distances_format,
+        number_of_calibration_formats
+    };
+
+    typedef struct Calibration_Dict_struct
+    {
+        short   format;
+        short   max_number_of_aligned_nb_cells;
+
+        double  small;  /**< distances below this value are considered equal 0 */
+        double  great;  /**< value greater than any nearest neighbor cell distance */
+
+    } Calibration_Dict_type;
 
     enum{ /* norm_types */
         standard,
@@ -550,6 +572,8 @@
 
         void (*_user_set_tracer_dict)(void *);
 
+        void (*_user_set_calibration_dict)(void *);
+
         void (*_user_set_norm_dict)(void *);
 
         void (*_user_set_rec_dict)(void *);
@@ -715,6 +739,8 @@
 
 #if RP_NODE
         Tracer_Dict_type    *Tracer_Dict;
+
+        Calibration_Dict_type *Calibration_Dict;
 
         Norm_Dict_type      *Norm_Dict;
 

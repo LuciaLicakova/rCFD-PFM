@@ -40,6 +40,8 @@ rCFD_type* init_rcfd()
 #if RP_NODE
     rcfd->Tracer_Dict   = (Tracer_Dict_type*)malloc(sizeof(Tracer_Dict_type));
 
+    rcfd->Calibration_Dict  = (Calibration_Dict_type*)malloc(sizeof(Calibration_Dict_type));
+
     rcfd->Norm_Dict     = (Norm_Dict_type*)malloc(sizeof(Norm_Dict_type));
 
     rcfd->Phase_Dict    = NULL;
@@ -173,6 +175,13 @@ void init_all_for_prep(rCFD_type *rcfd)
         rcfd->rCFD_UDF->_user_set_tracer_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 #endif
+    }
+
+    {
+        default_Calibration_Dict(rcfd);
+        rcfd->dict_write_permission_mask = WRITE_CALIBRATION_DICT;
+        rcfd->rCFD_UDF->_user_set_calibration_dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
     }
 
     /* 6. Norm_Dict */

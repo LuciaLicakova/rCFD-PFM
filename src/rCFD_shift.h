@@ -937,24 +937,15 @@
 
                         // allocate and init M, M_inv
                         {
+                            int nbytes = 3 * 3 * sizeof(double);
+
                             i_neg = 0;
 
-                            M = (double**)malloc(3 * sizeof(double*));
-                            M_inv = (double**)malloc(3 * sizeof(double*));
+                            M       = malloc_r_2d(3, 3);
+                            M_inv   = malloc_r_2d(3, 3);
 
-                            loop_dim{
-
-                                M[i_dim] = (double*)malloc(3 * sizeof(double));
-                                M_inv[i_dim] = (double*)malloc(3 * sizeof(double));
-
-                                M[i_dim][0] = 0.0;
-                                M[i_dim][1] = 0.0;
-                                M[i_dim][2] = 0.0;
-
-                                M_inv[i_dim][0] = 0.0;
-                                M_inv[i_dim][1] = 0.0;
-                                M_inv[i_dim][2] = 0.0;
-                            }
+                            memset(M,       0, nbytes);
+                            memset(M_inv,   0, nbytes);
                         }
 
                         success_nb1 = 0;
@@ -1035,14 +1026,8 @@
 
                         // free M, M_inv
                         {
-                            loop_dim{
-
-                                free(M[i_dim]);
-                                free(M_inv[i_dim]);
-                            }
-
-                            free(M);
-                            free(M_inv);
+                            free_r_2d(M);
+                            free_r_2d(M_inv);
                         }
 
                         // check success
@@ -1532,22 +1517,13 @@
 
                         // allocate and init M, M_inv
                         {
-                            M = (double**)malloc(3 * sizeof(double*));
-                            M_inv = (double**)malloc(3 * sizeof(double*));
+                            int nbytes = 3 * 3 * sizeof(double);
 
-                            loop_dim{
+                            M       = malloc_r_2d(3, 3);
+                            M_inv   = malloc_r_2d(3, 3);
 
-                                M[i_dim] = (double*)malloc(3 * sizeof(double));
-                                M_inv[i_dim] = (double*)malloc(3 * sizeof(double));
-
-                                M[i_dim][0] = 0.0;
-                                M[i_dim][1] = 0.0;
-                                M[i_dim][2] = 0.0;
-
-                                M_inv[i_dim][0] = 0.0;
-                                M_inv[i_dim][1] = 0.0;
-                                M_inv[i_dim][2] = 0.0;
-                            }
+                            memset(M,       0, nbytes);
+                            memset(M_inv,   0, nbytes);
                         }
 
                         // calculate individual weights
@@ -1579,14 +1555,8 @@
 
                         // free M, M_inv
                         {
-                            loop_dim{
-
-                                free(M[i_dim]);
-                                free(M_inv[i_dim]);
-                            }
-
-                            free(M);
-                            free(M_inv);
+                            free_r_2d(M);
+                            free_r_2d(M_inv);
                         }
 
                     }

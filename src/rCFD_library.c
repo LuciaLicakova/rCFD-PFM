@@ -331,6 +331,7 @@ void rcfd_close(void *handle)
  */
 int rcfd_calibrate_shifts(void *handle, void *shifts, int number_of_shifts, double **calibration_pos, int i_layer, int i_phase)
 {
+#if RP_NODE
     if(handle){
 
         rCFD_type *rcfd = (rCFD_type*)handle;
@@ -354,6 +355,7 @@ int rcfd_calibrate_shifts(void *handle, void *shifts, int number_of_shifts, doub
 
         return shift_calibrate(rcfd, (C2C_shift_type*)shifts, number_of_shifts, calibration_pos, i_layer, i_phase);
     }
+#endif // RP_NODE
 
     return 0;
 }

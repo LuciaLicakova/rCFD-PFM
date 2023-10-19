@@ -108,6 +108,7 @@ in order to easily access the correct per-layer or per-phase properties, respect
 | `"user_set_solver_dict"`               | `void udf(void*)`              | in `rcfd_init()`; allows to set [Solver_Dict](#solver_dict) properties  |
 | `"user_set_phase_dict"`                | `void udf(void*)`              | in `rcfd_init()`; allows to set [Phase_Dict](#phase_dict) properties    |
 | `"user_set_tracer_dict"`               | `void udf(void*)`              | in `rcfd_init()`; allows to set [Tracer_Dict](#tracer_dict) properties; only used in (ANSYS Fluent) preparation mode |
+| `"user_set_calibration_dict"`          | `void udf(void*)`              | in `rcfd_init()`; allows to set [Calibration_Dict](#calibration_dict) properties; only used in (ANSYS Fluent) preparation mode |
 | `"user_set_norm_dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [Norm_Dict](#norm_dict) properties; only used in (ANSYS Fluent) preparation mode |
 | `"user_set_rec_dict"`                  | `void udf(void*)`              | in `rcfd_init()`; allows to set [Rec_Dict](#rec_dict) properties        |
 | `"user_set_data_dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [Data_Dict](#data_dict) properties; only used in run mode |
@@ -148,6 +149,9 @@ can be set by using the various `rcfd_set_dict_property_*()` functions.
 - The [Tracer_Dict](#tracer_dict) dictionary allows to specify how tracers are
   updated during database generation. These settings are only applicable in the
   (ANSYS Fluent) preparation mode.
+- The [Calibration_Dict](#calibration_dict) dictionary allows to specify how neighbor
+  cells are detected for creating additional tracers during database generation.
+  These settings are only applicable in the (ANSYS Fluent) preparation mode.
 - The [Norm_Dict](#norm_dict) dictionary offers some options for the calculation
   of the recurrence norm. These settings are only applicable in the (ANSYS Fluent)
   preparation mode.
@@ -366,6 +370,7 @@ to modify the desired entry. Possible options are:
 | `"data_binarization_on"`               | integer  | `0`           | switch on/off binarization of binary data after diffusion operation: `0` (off), `1` (on) |
 | `"data_drifting_on"`                   | integer  | `0`           | switch on/off drifting of generic and concentration data after diffusion operation: `0` (off), `1` (on) |
 | `"balance_correction_on"`              | integer  | `1`           | currently unused                                                       |
+| `"calibration_on"`                     | integer  | `1`           | switch on/off calibration: `0` (off), `1` (on)                         |
 | **Sub-Model Parameters**               ||||
 | `"max_number_of_cells_per_time_step"`  | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
 | `"time_steps_per_monitoring_interval"` | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
@@ -450,8 +455,35 @@ to modify the desired entry. Possible options are:
 | `"random_walk"`                            | integer  | `0`                       | switch on/off (phase-specific!) random component of tracer propagation: `0` (off), `1` (on) |
 | `"random_walk_velocity_ratio"`             | real     | `0.1`                     | fraction of tracer velocity to be used for random walk velocity   |
 | `"C2C_format"`                             | integer  | `0`                       | currently only 1 format is supported: `c0 node0 c1 node1 weight0` |
+| `"reverse_direction_on"`                   | integer  | `1`                       | switch on/off reversing of tracer direction: `0` off (forward), `1` on (backward) |
+| `"splitting_on"`                           | integer  | `0`                       | switch on/off splitting of tracers in slow transport cells: `0` off, `1` on |
 | `"avoid_information_lock_cells_on"`        | integer  | `0`                       | switch on/off cell-to-cell shifts with c0 = c1: `0` off, `1` on   |
 | `"conservative_cross_partition_shifts_on"` | integer  | `0`                       | switch on/off mass conservation across partitions: `0` off, `1` on |
+
+
+### Calibration_Dict {#calibration_dict}
+
+Calibration is used to enhance cell-to-cell shift patterns in the (ANSYS Fluent) preparation mode.
+The [Calibration_Dict](@ref Calibration_Dict_type) allows to adjust certain aspects of the creation
+of additional tracers.
+To modify these options register the user-defined function `"user_set_calibration_dict"`
+(cf. [Registering User-Defined Functions](#register_user_defined_functions)) via the
+`rcfd_register_user_function()` function.
+Within that user-defined function call one of the `rcfd_set_dict_property_*`
+functions, i.e.:
+- `rcfd_set_dict_property_i()`
+- `rcfd_set_dict_property_r()`
+- `rcfd_set_dict_property_s()`
+
+to modify the desired entry. Possible options are:
+
+| Dictionary Entry                      | Type     | Default Value             | Note                                                   |
+|---------------------------------------|----------|:-------------------------:|--------------------------------------------------------|
+| `"format"`                            | integer  | `0`                       | `0` (nearest aligned neighbor cells), `1` (Cartesian cells), `2` (arbitrary cells), `3` (weighted distances) |
+| `"format"`                            | string   | `"guide_by_force_format"` | alternative way to set the format; possible values: `"nearest_aligned_nb_cells_format"`, `"cartesian_cell_format"`, `"arbitrary_cell_format"`, `"weighted_distances_format"` |
+| `"max_number_of_aligned_nb_cells"`    | integer  | `500`                     | maximum number of neighbor cells to consider           |
+| `"small"`                             | real     | `1e-6`                    | distances below this value are considered equal 0      |
+| `"great"`                             | real     | `1e10`                    | value greater than any nearest neighbor cell distance  |
 
 
 ### Norm_Dict {#norm_dict}

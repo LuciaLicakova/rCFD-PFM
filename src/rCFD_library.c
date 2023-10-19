@@ -319,6 +319,46 @@ void rcfd_close(void *handle)
 }
 
 /**
+ * @brief add additional cell-to-cell shift tracers by calibration
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param shifts    pointer to cell-to-cell shifts
+ * @param number_of_shifts number of cell-to-cell shifts in \p shifts
+ * @param calibration_pos poitner to positions for calibration
+ * @param i_layer   specifies the layer if the property is per-layer
+ * @param i_phase   specifies the phase if the property is per-phase
+ * @return new number of shifts or 0 in case of an error
+ */
+int rcfd_calibrate_shifts(void *handle, void *shifts, int number_of_shifts, double **calibration_pos, int i_layer, int i_phase)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: calibration only possible in preparation mode", myid);
+
+            return 0;
+        }
+
+        if(!shifts
+            || !calibration_pos
+            || (number_of_shifts >= rcfd->Tracer->number_of_shifts[i_phase])
+            || (number_of_shifts < 1)){
+
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: invalid arguments (number_of_shifts %d)", myid, number_of_shifts);
+
+            return 0;
+        }
+
+        return shift_calibrate(rcfd, (C2C_shift_type*)shifts, number_of_shifts, calibration_pos, i_layer, i_phase);
+    }
+
+    return 0;
+}
+
+/**
  * @brief register user defined functions
  *
  * @param handle    pointer to previously created rCFD instance

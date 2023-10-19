@@ -1483,9 +1483,9 @@ double** rcfd_get_cell_rec_user(void *handle, int i_layer, int i_frame)
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
- * @param i_cell   specifies the cell
+ * @param i_cell    specifies the cell
  * @param point_x   specifies the point coordinates
- * @return distance or -1.0 if handle or i_layer or i_cell is invalid
+ * @return distance or -1.0 if handle, i_layer or i_cell is invalid
  */
 double rcfd_cell2point_distance(void *handle, int i_layer, int i_cell, double* point_x)
 {

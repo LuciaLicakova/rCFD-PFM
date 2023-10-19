@@ -66,7 +66,6 @@ double  rcfd_get_phase_density      (void *handle, int i_phase);
 double  rcfd_get_phase_heat_capacity(void *handle, int i_phase);
 double  rcfd_get_phase_reference_temperature(void *handle, int i_phase);
 int     rcfd_get_phase_user_count   (void *handle, int i_phase);
-double* rcfd_get_phase_user         (void *handle, int i_phase);
 
 // from Solver_type
 int     rcfd_get_current_state  (void *handle);
@@ -99,6 +98,9 @@ double* rcfd_get_cell_ave_velocity  (void *handle, int i_layer, int i_phase); //
 int*     rcfd_get_face_c0   (void *handle, int i_layer); // [i_face]
 int*     rcfd_get_face_c1   (void *handle, int i_layer); // [i_face]
 double** rcfd_get_face_area (void *handle, int i_layer); // [i_face][i_dim]
+
+// direct access to Phase_Dict_type arrays
+double* rcfd_get_phase_user (void *handle, int i_phase);
 
 // direct access to Rec_type arrays
 int  rcfd_get_rec_global_frame          (void *handle);

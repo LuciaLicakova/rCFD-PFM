@@ -145,20 +145,6 @@ void init_all_for_prep(rCFD_type *rcfd)
         rcfd->dict_write_permission_mask = WRITE_PHASE_DICT;
         rcfd->rCFD_UDF->_user_set_phase_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
-
-        // aloc user var if requested by _user_set_phase_dict
-        {
-            int i_phase, number_of_user_vars;
-
-            loop_phases{
-
-                number_of_user_vars = rcfd->Phase_Dict[i_phase].number_of_user_vars;
-
-                if(number_of_user_vars > 0)
-
-                    rcfd->Phase_Dict[i_phase].user = (double*)malloc(number_of_user_vars * sizeof(double));
-            }
-        }
 #endif
     }
 

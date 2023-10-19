@@ -1055,13 +1055,13 @@ double  rcfd_get_phase_reference_temperature(void *handle, int i_phase)
 }
 
 /**
- * @brief get number of user vars for the specified phase
+ * @brief get number of user variables for the specified phase
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_phase   specifies the phase
- * @return number_of_user_vars or -1 if handle, i_phase is invalid or not RP_NODE
+ * @return number of user variables or -1 if handle or i_phase is invalid or not RP_NODE
  */
-int rcfd_get_number_of_user_vars(void *handle, int i_phase)
+int rcfd_get_phase_user_count(void *handle, int i_phase)
 {
 #if RP_NODE
 

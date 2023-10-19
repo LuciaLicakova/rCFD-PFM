@@ -65,7 +65,7 @@ int     rcfd_get_phase_data_count   (void *handle, int i_phase);
 double  rcfd_get_phase_density      (void *handle, int i_phase);
 double  rcfd_get_phase_heat_capacity(void *handle, int i_phase);
 double  rcfd_get_phase_reference_temperature(void *handle, int i_phase);
-int     rcfd_get_number_of_user_vars(void *handle, int i_phase);
+int     rcfd_get_phase_user_count   (void *handle, int i_phase);
 double* rcfd_get_phase_user         (void *handle, int i_phase);
 
 // from Solver_type

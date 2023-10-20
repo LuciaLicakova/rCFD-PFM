@@ -40,24 +40,6 @@
         return cell_distance;
     }
 
-    double topo_cell2point_distance(rCFD_type* rcfd, const int i_layer, const int c0, double* x)
-    {
-        int     i_dim;
-
-        double  cell_distance;
-
-        cell_distance = 0.0;
-
-        loop_dim{
-
-            cell_distance += (_C.x[c0][i_dim] - x[i_dim]) * (_C.x[c0][i_dim] - x[i_dim]);
-        }
-
-        cell_distance = sqrt(cell_distance);
-
-        return cell_distance;
-    }
-
     double topo_face_area(rCFD_type* rcfd, const int i_layer, const int i_face)
     {
         int     i_dim;

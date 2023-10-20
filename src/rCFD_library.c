@@ -1502,7 +1502,7 @@ double rcfd_cell2point_distance(void *handle, int i_layer, int i_cell, double* p
         if(i_cell < 0 || i_cell >= _Cell_Dict.number_of_cells)
             return -1.0;
 
-        return topo_cell2point_distance(rcfd, i_layer, i_cell, point_x);
+        return cell2point_distance(rcfd, i_layer, i_cell, point_x);
     }
 #endif // RP_NODE
 

@@ -8,8 +8,6 @@
     www.particulate-flow.at
 */
 
-#if RP_NODE
-
 /**
  * @brief calculates distance between point and cell center
  *
@@ -34,11 +32,9 @@ double cell2point_distance(rCFD_type* rcfd, const int i_layer, const int i_cell,
         if(!x) return -1.0;
     }
 
-    double  cell_distance;
-
-    cell_distance = 0.0;
-
     int     i_dim;
+
+    double  cell_distance = 0.0;
 
     loop_dim{
 
@@ -54,6 +50,35 @@ double cell2point_distance(rCFD_type* rcfd, const int i_layer, const int i_cell,
     return -1.0;
 
 #endif
+}
+
+/**
+ * @brief calculates distance between cell centers
+ *
+ * @param rcfd      pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param c0        specifies the first cell index
+ * @param c1        specifies the second cell index
+ * @return          distance between cell centers
+ */
+double cell2cell_distance(rCFD_type* rcfd, const int i_layer, const int c0, const int c1)
+{
+#if RP_NODE
+    int     i_dim;
+
+    double  cell_distance = 0.0;
+
+    loop_dim{
+
+        cell_distance += (_C.x[c0][i_dim] - _C.x[c1][i_dim]) * (_C.x[c0][i_dim] - _C.x[c1][i_dim]);
+    }
+
+    cell_distance = sqrt(cell_distance);
+
+    return cell_distance;
+#endif
+
+    return -1.0;
 }
 
 /**
@@ -162,7 +187,5 @@ double inverse_3x3(double** M, double** M_inv)
 
     return det;
 }
-
-#endif
 
 #endif

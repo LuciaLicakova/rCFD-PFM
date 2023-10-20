@@ -3,6 +3,7 @@
 
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
+#include "rCFD_utilities.h"
 
 /* (C)  2023
     Stefan Pirker
@@ -56,30 +57,6 @@
         face_area = sqrt(face_area);
 
         return face_area;
-    }
-
-    // TODO move to rCFD_utilities.h
-
-    double cell2cell_distance(rCFD_type* rcfd, const int i_layer, const int c0, const int c1)
-    {
-        double  cell_distance;
-
-        cell_distance = 0.0;
-
-    #if RP_NODE
-
-        int     i_dim;
-
-        loop_dim{
-
-            cell_distance += (_C.x[c0][i_dim] - _C.x[c1][i_dim]) * (_C.x[c0][i_dim] - _C.x[c1][i_dim]);
-        }
-
-        cell_distance = sqrt(cell_distance);
-
-    #endif
-
-        return cell_distance;
     }
 
 // TODO move to Topo_Dict

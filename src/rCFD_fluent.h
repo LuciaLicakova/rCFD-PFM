@@ -42,6 +42,7 @@
 
     } Fluent_Topo_type;
 
+
     void fluent_init_topo()
     {
 #if RP_NODE
@@ -163,6 +164,7 @@
 #endif // RP_NODE
     }
 
+
     void fluent_free_topo()
     {
 #if RP_NODE
@@ -181,6 +183,7 @@
         }
 #endif
     }
+
 
     void fluent_set_cell_dict(void *handle, const short i_layer)
     {
@@ -217,6 +220,7 @@
         }
 #endif // RP_NODE
     }
+
 
     void fluent_set_face_dict(void *handle, const short i_layer)
     {
@@ -269,6 +273,7 @@
 #endif // RP_NODE
     }
 
+
     void fluent_init_cells(void *handle, const short i_layer)
     {
 #if RP_NODE
@@ -318,6 +323,7 @@
         }
 #endif // RP_NODE
     }
+
 
     void fluent_init_faces(void *handle, const short i_layer)
     {
@@ -463,6 +469,7 @@
         }
     }
 
+
     short fluent_get_phase_id(rCFD_type *rcfd, const short i_phase)
     {
 #if RP_NODE
@@ -477,5 +484,6 @@
 #endif
         return 0;
     }
+
 
 #endif // RCFD_FLUENT_H

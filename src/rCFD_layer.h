@@ -18,7 +18,7 @@
     {
     #if RP_NODE
 
-        int i_cell, i_phase;
+        int i_phase;
 
         _C.x = malloc_r_2d(_Cell_Dict.number_of_cells, 3);
 
@@ -51,16 +51,9 @@
 
         loop_phases{
 
-            _C.data[i_phase] =       (double**)malloc(_Cell_Dict.number_of_cells * sizeof(double*));
-            _C.data_shift[i_phase] = (double**)malloc(_Cell_Dict.number_of_cells * sizeof(double*));
-            _C.data_swap[i_phase] =  (double**)malloc(_Cell_Dict.number_of_cells * sizeof(double*));
-
-            loop_cells{
-
-                _C.data[i_phase][i_cell] =       (double*)malloc(rcfd->Phase_Dict[i_phase].number_of_data * sizeof(double));
-                _C.data_shift[i_phase][i_cell] = (double*)malloc(rcfd->Phase_Dict[i_phase].number_of_data * sizeof(double));
-                _C.data_swap[i_phase][i_cell] =  (double*)malloc(rcfd->Phase_Dict[i_phase].number_of_data * sizeof(double));
-            }
+            _C.data[i_phase]        = malloc_r_2d(_Cell_Dict.number_of_cells, rcfd->Phase_Dict[i_phase].number_of_data);
+            _C.data_shift[i_phase]  = malloc_r_2d(_Cell_Dict.number_of_cells, rcfd->Phase_Dict[i_phase].number_of_data);
+            _C.data_swap[i_phase]   = malloc_r_2d(_Cell_Dict.number_of_cells, rcfd->Phase_Dict[i_phase].number_of_data);
         }
 
         if(rcfd->Solver_Dict->local_diff_on){

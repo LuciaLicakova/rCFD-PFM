@@ -1113,7 +1113,7 @@ double rcfd_get_timestep(void *handle, int i_layer)
 
 // dealing with multiple cell layers
 /**
- * @brief get timestep width for the specified layer
+ * @brief map cell data from first specified cell layer to second specified cell layer
  *
  * @param handle    pointer to previously created rCFD instance
  * @param from      layer to map from

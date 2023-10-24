@@ -109,6 +109,8 @@
 
         char *Rec_Frames_filename;
 
+        char *Topo_filename;
+
         char *Dict_filename;
 
     } File_Dict_type;

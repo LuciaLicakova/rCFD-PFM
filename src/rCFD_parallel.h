@@ -109,9 +109,67 @@
 #if 1 /* defaults for ANSYS/Fluent */
 #if RP_NODE
 
+    void parallel_read_hosts(rCFD_type *rcfd, short i_layer)
+    {
+        FILE    *f_topo = NULL;
+
+        if(i_layer > 0){
+
+            return;
+        }
+
+        {
+            char    filename[80];
+
+            snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+            f_topo = fopen(filename, "r");
+
+            if(f_topo == NULL){
+
+                report_info(rcfd, RC_INITIALIZE, "[%d] parallel_read_hosts: failed to open '%s'. "
+
+                                                    "Expecting topology to be set via user functions",
+
+                                                    myid, filename);
+
+                return;
+            }
+        }
+
+        // read cell data
+        {
+            int     i_cell;
+            int     number_of_cells = 0;
+            int     number_of_faces = 0;
+            double  x[3];
+            double  volume;
+
+            fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+
+            if(_Cell_Dict.number_of_cells > 0 && _Cell_Dict.number_of_cells != number_of_cells){
+
+                report_info(rcfd, RC_INITIALIZE, "[%d] parallel_read_hosts: mismatch of cell count in Cell_Dict (%d) and Topo file (%d)."
+
+                                                    "Expecting topology to be set via user functions",
+
+                                                    myid, _Cell_Dict.number_of_cells, number_of_cells);
+
+                fclose(f_topo);
+
+                return;
+            }
+
+            loop_cells{
+
+                fscanf(f_topo, "%le %le %le %le %d \n", &x[0], &x[1], &x[2], &volume, &_MPI_Cell.host_of_cell[i_cell]);
+            }
+        }
+    }
 
     void parallel_set_host_of_cell(rCFD_type *rcfd, short i_layer)
     {
+        parallel_read_hosts(rcfd, i_layer);
 
         rcfd->rCFD_UDF->_user_init_cell_hosts(rcfd, i_layer);
     }

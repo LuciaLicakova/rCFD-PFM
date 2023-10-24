@@ -113,6 +113,7 @@
             directory_error_indicator += mkdir("./data",0777);
             directory_error_indicator += mkdir("./data/tmp",0777);
             directory_error_indicator += mkdir("./data/vof",0777);
+            directory_error_indicator += mkdir("./data/topo",0777);
             directory_error_indicator += mkdir("./data/local_diff",0777);
             directory_error_indicator += mkdir("./data/c2c",0777);
             directory_error_indicator += mkdir("./data/rec",0777);
@@ -137,6 +138,7 @@
         rcfd->File_Dict->Matrix_filename                = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Balance_filename               = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Rec_Frames_filename            = (char*)malloc(32*sizeof(char));
+        rcfd->File_Dict->Topo_filename                  = (char*)malloc(32*sizeof(char));
 
         strcpy(rcfd->File_Dict->tracer_start_position_filename, "./data/tmp/tracer_start_pos.inj");
         strcpy(rcfd->File_Dict->C2C_filename,                   "./data/c2c/c2c");
@@ -150,6 +152,7 @@
         strcpy(rcfd->File_Dict->Matrix_filename,                "./data/rec/matrix");
         strcpy(rcfd->File_Dict->Balance_filename,               "./post/balance_monitor.out");
         strcpy(rcfd->File_Dict->Rec_Frames_filename,            "./post/rec_frames_monitor.out");
+        strcpy(rcfd->File_Dict->Topo_filename,                  "./data/topo/topo");
     }
 
     void default_Phase_Dict(rCFD_type* rcfd)

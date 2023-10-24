@@ -271,6 +271,7 @@
         free(rcfd->File_Dict->Matrix_filename);
         free(rcfd->File_Dict->Balance_filename);
         free(rcfd->File_Dict->Rec_Frames_filename);
+        free(rcfd->File_Dict->Topo_filename);
     }
 
 #endif

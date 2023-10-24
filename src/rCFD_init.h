@@ -6,6 +6,7 @@
 #include "rCFD_parallel.h"
 #include "rCFD_defaults.h"
 #include "rCFD_layer.h"
+#include "rCFD_topo.h"
 
 /* (C)  2021
     Stefan Pirker
@@ -504,7 +505,9 @@ void init_all_for_run(rCFD_type* rcfd)
 
         default_Cell_Dict_L0(rcfd);
 
-        int i_layer;
+        int i_layer = 0;
+
+        _Cell_Dict.number_of_cells = topo_read_cell_count(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_CELL_DICT;
         loop_layers{
@@ -513,9 +516,13 @@ void init_all_for_run(rCFD_type* rcfd)
         }
         rcfd->dict_write_permission_mask = 0;
 
+        i_layer = 0;
+
         rcfd->Topo_Dict->Face_Dict = (Face_Dict_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Face_Dict_type));
 
         default_Face_Dict_L0(rcfd);
+
+        _Face_Dict.number_of_faces = topo_read_face_count(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_FACE_DICT;
         loop_layers{
@@ -547,14 +554,7 @@ void init_all_for_run(rCFD_type* rcfd)
             layer_allocate(rcfd, i_layer);
         }
 
-        /* 9.2. set cell default values for L0 */
-        {
-            rcfd->rCFD_UDF->_user_init_cells(rcfd, i_layer);
-
-            default_Cell_L0(rcfd);
-        }
-
-        /* 9.3. allocate faces for L0 */
+        /* 9.2. allocate faces for L0 */
         {
             _F.c0 = (int*)malloc(_Face_Dict.number_of_faces * sizeof(int));
 
@@ -584,14 +584,24 @@ void init_all_for_run(rCFD_type* rcfd)
             }
         }
 
-        /* 9.4. set face default values for L0 */
+        /* 9.3. read cell and face topology from topo file (if present) */
+        topo_read(rcfd);
+
+        /* 9.4. set cell default values for L0 */
+        {
+            rcfd->rCFD_UDF->_user_init_cells(rcfd, i_layer);
+
+            default_Cell_L0(rcfd);
+        }
+
+        /* 9.5. set face default values for L0 */
         {
             rcfd->rCFD_UDF->_user_init_faces(rcfd, i_layer);
 
             default_Face_L0(rcfd);
         }
 
-        /* 9.5. set pointers of upper grid layers to NULL */
+        /* 9.6. set pointers of upper grid layers to NULL */
         if(rcfd->Solver_Dict->number_of_layers > 1){
 
             loop_layers_but_L0{

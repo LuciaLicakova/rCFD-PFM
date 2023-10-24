@@ -944,8 +944,8 @@
                             M       = malloc_r_2d(3, 3);
                             M_inv   = malloc_r_2d(3, 3);
 
-                            memset(M,       0, nbytes);
-                            memset(M_inv,   0, nbytes);
+                            memset(M[0],    0, nbytes);
+                            memset(M_inv[0],0, nbytes);
                         }
 
                         success_nb1 = 0;
@@ -1522,8 +1522,8 @@
                             M       = malloc_r_2d(3, 3);
                             M_inv   = malloc_r_2d(3, 3);
 
-                            memset(M,       0, nbytes);
-                            memset(M_inv,   0, nbytes);
+                            memset(M[0],    0, nbytes);
+                            memset(M_inv[0],0, nbytes);
                         }
 
                         // calculate individual weights

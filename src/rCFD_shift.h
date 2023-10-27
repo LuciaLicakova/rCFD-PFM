@@ -708,13 +708,13 @@
 
                             loop_nnb_cells(c0){
 
-                                dist = cell2point_distance(rcfd, i_layer, _C.nb_cell[c0][i_nnb], x_cal);
+                                dist = cell2point_distance(rcfd, i_layer, _C.nnb_cell[c0][i_nnb], x_cal);
 
                                 if(dist < min_dist){
 
                                     min_dist = dist;
 
-                                    min_dist_id = _C.nb_cell[c0][i_nnb];
+                                    min_dist_id = _C.nnb_cell[c0][i_nnb];
                                 }
                             }
 
@@ -792,7 +792,7 @@
 
                                     loop_nnb_cells(c0){
 
-                                        c0_nb = _C.nb_cell[c0][i_nnb];
+                                        c0_nb = _C.nnb_cell[c0][i_nnb];
 
                                         dist = cell2point_distance(rcfd, i_layer, c0_nb, x_cal);
 
@@ -1329,13 +1329,13 @@
 
                             loop_nnb_cells(c0){
 
-                                dist = cell2point_distance(rcfd, i_layer, _C.nb_cell[c0][i_nnb], x_cal);
+                                dist = cell2point_distance(rcfd, i_layer, _C.nnb_cell[c0][i_nnb], x_cal);
 
                                 if(dist < min_dist){
 
                                     min_dist = dist;
 
-                                    min_dist_id = _C.nb_cell[c0][i_nnb];
+                                    min_dist_id = _C.nnb_cell[c0][i_nnb];
                                 }
                             }
 

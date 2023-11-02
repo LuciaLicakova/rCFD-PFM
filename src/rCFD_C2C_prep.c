@@ -1120,6 +1120,8 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
             for(i_dim = 0; i_dim < 3; i_dim ++){
 
                 C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim)) = (x[i_dim] - _C.x_min_global[i_dim]) / (_C.x_max_global[i_dim] - _C.x_min_global[i_dim]);
+				
+				if(N_TIME > 1) C_UDSI_M1(i_fluent_cell, t, (uds_cal_x + i_dim)) = C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim));
             }
 
         }end_c_loop(i_fluent_cell, t)}
@@ -1714,19 +1716,24 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
         // create new c2c shifts by calibration
         {
-            number_of_shifts_wo_calibration = rcfd->Tracer->monitor_counter[i_phase];
+			// initializations
+			{
+				number_of_shifts_wo_calibration = rcfd->Tracer->monitor_counter[i_phase];
+				
+				number_of_inter_node_shifts = 0;
 
-            cal_coord = (double**)malloc(_Cell_Dict.number_of_cells * sizeof(double*));
+				cal_coord = (double**)malloc(_Cell_Dict.number_of_cells * sizeof(double*));
 
-            loop_cells{
+				loop_cells{
 
-                cal_coord[i_cell] = (double*)malloc(3 * sizeof(double));
+					cal_coord[i_cell] = (double*)malloc(3 * sizeof(double));
 
-                loop_dim{
+					loop_dim{
 
-                    cal_coord[i_cell][i_dim] = 0.0;
-                }
-            }
+						cal_coord[i_cell][i_dim] = 0.0;
+					}
+				}
+			}
 
             // consider per_node tracers (seriell)
             {
@@ -1778,7 +1785,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
             }
 
             // consider inter_node tracers
-            {
+            if(rcfd->Calibration_Dict->calibration_parallel_on){
 
                 // allocate and collect inter_node_shifts, inter_node_cal_coords
                 {
@@ -2313,10 +2320,13 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                 free(inter_node_shift);
 
-                for(i_shift = 0; i_shift < rcfd->Tracer->number_of_shifts[i_phase]; i_shift++){
+                if(rcfd->Calibration_Dict->calibration_parallel_on){
+					
+					for(i_shift = 0; i_shift < rcfd->Tracer->number_of_shifts[i_phase]; i_shift++){
 
-                    free(inter_node_cal_coords[i_shift]);
-                }
+						free(inter_node_cal_coords[i_shift]);
+					}
+				}
 
                 free(inter_node_cal_coords);
 
@@ -2331,11 +2341,14 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                     free(inter_node_shift_global);
 
-                    for(i_shift = 0; i_shift < rcfd->Tracer->number_of_shifts[i_phase]; i_shift++){
+                    if(rcfd->Calibration_Dict->calibration_parallel_on){
+						
+						for(i_shift = 0; i_shift < rcfd->Tracer->number_of_shifts[i_phase]; i_shift++){
 
-                        free(inter_node_cal_coords_global[i_shift]);
-                    }
-
+							free(inter_node_cal_coords_global[i_shift]);
+						}
+					}
+					
                     free(inter_node_cal_coords_global);
 
                     free(number_of_shifts_from_node);

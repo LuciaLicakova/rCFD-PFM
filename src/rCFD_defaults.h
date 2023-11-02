@@ -244,7 +244,9 @@
 #if RP_NODE
         rcfd->Calibration_Dict->format = nearest_aligned_nb_cells_format;
 
-        rcfd->Calibration_Dict->max_number_of_aligned_nb_cells = 500;
+        rcfd->Calibration_Dict->max_number_of_aligned_nb_cells = 100;	// 500
+		
+		rcfd->Calibration_Dict->calibration_parallel_on = 1;
 
         rcfd->Calibration_Dict->small = 1.0e-6;
 

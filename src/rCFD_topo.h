@@ -61,7 +61,7 @@
 
 // TODO move to Topo_Dict
 #define _topo_nnb_cell_skin_factor      3.0
-#define _topo_max_number_of_nnb_cells   500
+#define _topo_max_number_of_nnb_cells   100	// 500
 #define _topo_nnb_global_max_dist       0.05
 
     void topo_init_nb_cells(rCFD_type *rcfd, const short i_layer)
@@ -71,7 +71,7 @@
 
         int     i_face, i_cell, i_nb, i_nnb, i_tmp;
 
-        int     c0, c1, nb_cell, nnb_cell, number_of_nnb_cells, old_number_of_nnb_cells, min_index;
+        int     c0, c1, nb_cell, nnb_cell, number_of_nnb_cells, old_number_of_nnb_cells, min_index, nnb_list_id_full;
 
         int     *list_of_int = NULL, *marker = NULL;
 
@@ -155,7 +155,8 @@
 
         // loop nb_cells and get nnb cells
         if(rcfd->Solver_Dict->mode == preparation_mode){
-            // alocate and init field vars
+			
+			// alocate and init field vars
             {
                 _C.number_of_nnb_cells = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
 
@@ -166,9 +167,23 @@
 
             loop_cells{
 
-                for(i_tmp = 0; i_tmp < _Cell_Dict.number_of_cells; i_tmp++) marker[i_tmp] = -1.0;
+				// sanity check, init marker field, nnb_list_id_full flag
+				{
+					if(_C.number_of_nb_cells[i_cell] >= _topo_max_number_of_nnb_cells){
+					
+						report_error(rcfd, RC_READ_DB, "topo_init_nnb_cells [%d]: number_of_nb_cells[i_cell] >= _topo_max_number_of_nnb_cells", myid);
+						
+						free(marker);
+						
+						return;
+					}
 
-                // max_dist of nb_cells to i_cell
+					for(i_tmp = 0; i_tmp < _Cell_Dict.number_of_cells; i_tmp++) marker[i_tmp] = -1.0;
+					
+					nnb_list_id_full = 0;
+				}
+
+                // calc. max_dist of nb_cells to i_cell
                 {
                     max_dist = 0.0;
 
@@ -188,7 +203,7 @@
 
                 // aloc list_of_int, look for nnb_cells of i_cell
                 {
-                    list_of_int = (int*)malloc(_topo_max_number_of_nnb_cells * sizeof (int));
+					list_of_int = (int*)malloc(_topo_max_number_of_nnb_cells * sizeof (int));
 
                     for(i_nnb = 0; i_nnb < _topo_max_number_of_nnb_cells; i_nnb++){
 
@@ -224,9 +239,14 @@
 
                                     (cell2cell_distance(rcfd, i_layer, i_cell, nb_cell) < max_dist))    // not too far away
                                 {
-                                    if(i_tmp < _topo_max_number_of_nnb_cells)
+                                    if(i_tmp < _topo_max_number_of_nnb_cells){
 
                                         list_of_int[i_tmp] = nb_cell;
+									}
+									else{
+										
+										nnb_list_id_full = 1;
+									}
 
                                     marker[nb_cell] = 1;
 
@@ -235,7 +255,9 @@
                             }
                         }
 
-                        number_of_nnb_cells = i_tmp;
+                        if(nnb_list_id_full)	number_of_nnb_cells = _topo_max_number_of_nnb_cells;
+						else					number_of_nnb_cells = i_tmp;
+							
                     }
                 }
 

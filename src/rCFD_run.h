@@ -222,17 +222,17 @@
 
         i_layer = rcfd->Solver->current_layer;
 
-        // init _C.weight_after_shift/swap and _C.data_shift/swap
+        // init _C(i_layer).weight_after_shift/swap and _C(i_layer).data_shift/swap
         loop_cells{
 
-            _C.weight_after_shift[i_cell] =  0.0;
-            _C.weight_after_swap[i_cell] =   0.0;
+            _C(i_layer).weight_after_shift[i_cell] =  0.0;
+            _C(i_layer).weight_after_swap[i_cell] =   0.0;
 
 
             loop_data{
 
-                _C.data_shift[_i_data] = 0.0;
-                _C.data_swap[_i_data] =  0.0;
+                _C(i_layer).data_shift[i_phase][i_cell][i_data] = 0.0;
+                _C(i_layer).data_swap[i_phase][i_cell][i_data] =  0.0;
             }
         }
 

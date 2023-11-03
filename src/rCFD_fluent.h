@@ -339,7 +339,7 @@
 
                     begin_c_loop_all(i_fluent_cell, t){
 
-                        // set _C.x, _C.volume
+                        // set _C(i_layer).x, _C(i_layer).volume
                         {
                             i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
@@ -387,7 +387,7 @@
             Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
 #endif
 
-            // set _F.c0/c1 and _F.A
+            // set _F(i_layer).c0/c1 and _F(i_layer).A
             {
                 i_face_int = 0;
 

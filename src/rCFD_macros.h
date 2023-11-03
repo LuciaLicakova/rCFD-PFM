@@ -19,9 +19,9 @@
 
 #if 1   /* loops */
 
-    #define     loop_cells                      for(i_cell = 0; i_cell < _Cell_Dict.number_of_cells; i_cell++)
-    #define     loop_int_cells                  for(i_cell = 0; i_cell < _Cell_Dict.number_of_int_cells; i_cell++)
-    #define     loop_ext_cells                  for(i_cell = _Cell_Dict.number_of_int_cells; i_cell < _Cell_Dict.number_of_cells; i_cell++)
+    #define     loop_cells                      for(i_cell = 0; i_cell < _Cell_Dict(i_layer).number_of_cells; i_cell++)
+    #define     loop_int_cells                  for(i_cell = 0; i_cell < _Cell_Dict(i_layer).number_of_int_cells; i_cell++)
+    #define     loop_ext_cells                  for(i_cell = _Cell_Dict(i_layer).number_of_int_cells; i_cell < _Cell_Dict(i_layer).number_of_cells; i_cell++)
     #define     loop_cells_of_upper_layer       for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++)
     #define     loop_cells_of_lower_layer       for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer - 1)].number_of_cells; i_cell++)
 
@@ -32,9 +32,9 @@
 
     #define     loop_dim                        for(i_dim = 0; i_dim < 3; i_dim++)
 
-    #define     loop_faces                      for(i_face = 0; i_face < _Face_Dict.number_of_faces; i_face++)
-    #define     loop_int_faces                  for(i_face = 0; i_face < _Face_Dict.number_of_int_faces; i_face++)
-    #define     loop_ext_faces                  for(i_face = _Face_Dict.number_of_int_faces; i_face < _Face_Dict.number_of_faces; i_face++)
+    #define     loop_faces                      for(i_face = 0; i_face < _Face_Dict(i_layer).number_of_faces; i_face++)
+    #define     loop_int_faces                  for(i_face = 0; i_face < _Face_Dict(i_layer).number_of_int_faces; i_face++)
+    #define     loop_ext_faces                  for(i_face = _Face_Dict(i_layer).number_of_int_faces; i_face < _Face_Dict(i_layer).number_of_faces; i_face++)
     #define     loop_faces_of_upper_layer       for(i_face = 0; i_face < rcfd->Topo_Dict->Face_Dict[(i_layer + 1)].number_of_faces; i_face++)
 
     #define     loop_frames                     for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++)
@@ -63,11 +63,11 @@
 
 #if 1   /* indices */
 
-    #define     _Cell_Dict                      rcfd->Topo_Dict->Cell_Dict[i_layer]
-    #define     _Face_Dict                      rcfd->Topo_Dict->Face_Dict[i_layer]
+    #define     _Cell_Dict(i_layer)                      rcfd->Topo_Dict->Cell_Dict[i_layer]
+    #define     _Face_Dict(i_layer)                      rcfd->Topo_Dict->Face_Dict[i_layer]
 
-    #define     _C                              rcfd->Topo->Cell[i_layer]
-    #define     _F                              rcfd->Topo->Face[i_layer]
+    #define     _C(i_layer)                              rcfd->Topo->Cell[i_layer]
+    #define     _F(i_layer)                              rcfd->Topo->Face[i_layer]
 
     #define     _i_balance                      i_phase][i_data
 
@@ -106,7 +106,7 @@
     #define     Tracer_Database_full                (rcfd->Tracer->frame_counter >= rcfd->Solver_Dict->number_of_frames)
     #define     Tracer_Database_not_full            !(Tracer_Database_full)
     #define     kill_Tracer_by_coarse_graining      (rand_real > (1./(double)rcfd->Tracer_Dict->coarse_graining))
-    #define     excess_Tracer_cell_crossing_time    (_C.crossing_time[i_phase][i_cell] > (2. * rcfd->Solver_Dict->global_time_step))
+    #define     excess_Tracer_cell_crossing_time    (_C(i_layer).crossing_time[i_phase][i_cell] > (2. * rcfd->Solver_Dict->global_time_step))
     #define     Tracer_has_crossed_cell_border      ((int)p->user[p_c_old] != i_cell)
     #define     Tracer_from_slow_cell               (p->user[p_time_ratio] > 1.0)
     #define     Tracer_not_stored_yet               (p->user[p_invalid] < 1.0)

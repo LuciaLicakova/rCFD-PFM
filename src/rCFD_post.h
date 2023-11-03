@@ -204,7 +204,7 @@
 
                         fprintf(f_balance, "%d, %d, %d, %e, %e\n", rcfd->Solver->global_run_counter, i_phase, i_data,
 
-                            rcfd->Balance[_i_balance].mass_integral_global, rcfd->Balance[_i_balance].mass_integral_target_global);
+                            rcfd->Balance[i_phase][i_data].mass_integral_global, rcfd->Balance[i_phase][i_data].mass_integral_target_global);
 
                         fclose(f_balance);
                     }

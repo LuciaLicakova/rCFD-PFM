@@ -59,23 +59,23 @@
                         i_while = 0;
 
                         // swap_exchange_per_face, active_swap_face
-                        local_swap_exchange = (double*)malloc(_Face_Dict.number_of_faces * sizeof(double));
+                        local_swap_exchange = (double*)malloc(_Face_Dict(i_layer).number_of_faces * sizeof(double));
 
-                        active_swap_face = (int*)malloc(_Face_Dict.number_of_faces * sizeof(int));
+                        active_swap_face = (int*)malloc(_Face_Dict(i_layer).number_of_faces * sizeof(int));
 
                         max_local_swap_exchange = 0.0;
 
                         loop_faces{
 
-                            c0 = _F.c0[i_face];
-                            c1 = _F.c1[i_face];
+                            c0 = _F(i_layer).c0[i_face];
+                            c1 = _F(i_layer).c1[i_face];
 
 #ifdef RCFD_LIB_ISLANDS
-                            i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
-                            i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+                            i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
+                            i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
 #endif
 
-                            average_local_diff = (_C.local_diff[i_frame_c0][i_phase][c0] + _C.local_diff[i_frame_c1][i_phase][c1]) / 2.0;
+                            average_local_diff = (_C(i_layer).local_diff[i_frame_c0][i_phase][c0] + _C(i_layer).local_diff[i_frame_c1][i_phase][c1]) / 2.0;
 
                             local_cell_distance = topo_cell_distance(rcfd, i_layer, c0, c1);
 
@@ -110,7 +110,7 @@
 
                     while((swap_exchange_active) && (i_while < rcfd->Solver_Dict->face_swap_max_loops)){
 
-                        // init loop vars, _C.data_swap
+                        // init loop vars, _C(i_layer).data_swap
                         {
                             i_while ++;
 
@@ -118,7 +118,7 @@
 
                             loop_cells{
 
-                                _C.data_swap[_i_data] = 0.0;
+                                _C(i_layer).data_swap[i_phase][i_cell][i_data] = 0.0;
                             }
 
                         }
@@ -129,16 +129,16 @@
 
                                 // get neighboring cells, vof's, max vol_flip
                                 {
-                                    c0 = _F.c0[i_face];
-                                    c1 = _F.c1[i_face];
+                                    c0 = _F(i_layer).c0[i_face];
+                                    c1 = _F(i_layer).c1[i_face];
 
 #ifdef RCFD_LIB_ISLANDS
-                                    i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
-                                    i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+                                    i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
+                                    i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
 #endif
 
-                                    vol_c0 = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase];
-                                    vol_c1 = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase];
+                                    vol_c0 = _C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase];
+                                    vol_c1 = _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase];
 
                                     if(vol_c0 < vol_c1){
 
@@ -169,19 +169,19 @@
 
                                 // calc. data_exchange
                                 {
-                                    if(_C.data[_c0_data] > _C.data[_c1_data]){
+                                    if(_C(i_layer).data[i_phase][c0][i_data] > _C(i_layer).data[i_phase][c1][i_data]){
 
                                         c = c0; c0 = c1; c1 = c;
                                     }
 
-                                    data_exchange = (_C.data[i_phase][c1][i_data] - _C.data[i_phase][c0][i_data]) / 2.;
+                                    data_exchange = (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) / 2.;
                                 }
 
-                                // update _C.data_swap
+                                // update _C(i_layer).data_swap
                                 {
-                                    _C.data_swap[i_phase][c1][i_data] -= data_exchange * vol_flip;
+                                    _C(i_layer).data_swap[i_phase][c1][i_data] -= data_exchange * vol_flip;
 
-                                    _C.data_swap[i_phase][c0][i_data] += data_exchange * vol_flip;
+                                    _C(i_layer).data_swap[i_phase][c0][i_data] += data_exchange * vol_flip;
                                 }
 
                                 // update active_swap_face, swap_exchange_active
@@ -200,17 +200,17 @@
 
                         }
 
-                        // update _C.data
+                        // update _C(i_layer).data
                         {
                             loop_cells{
 
 #ifdef RCFD_LIB_ISLANDS
-                                i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+                                i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
 #endif
 
-                                if((_C.volume[i_cell] * _C.vof[_i_vof]) > 0.0){
+                                if((_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase]) > 0.0){
 
-                                    _C.data[_i_data] += _C.data_swap[_i_data] / (_C.volume[i_cell] * _C.vof[_i_vof]);
+                                    _C(i_layer).data[i_phase][i_cell][i_data] += _C(i_layer).data_swap[i_phase][i_cell][i_data] / (_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase]);
                                 }
                             }
                         }
@@ -281,60 +281,60 @@
                         /* init. data_swap */
                         loop_int_cells{
 
-                            _C.data_swap[_i_data] = 0.0;
+                            _C(i_layer).data_swap[i_phase][i_cell][i_data] = 0.0;
                         }
 
                         /* define swap masses */
                         loop_faces{
 
-                            c0 = _F.c0[i_face];
-                            c1 = _F.c1[i_face];
+                            c0 = _F(i_layer).c0[i_face];
+                            c1 = _F(i_layer).c1[i_face];
 
-                            if(_C.data[_c0_data] > _C.data[_c1_data]){
+                            if(_C(i_layer).data[i_phase][c0][i_data] > _C(i_layer).data[i_phase][c1][i_data]){
 
                                 c = c0; c0 = c1; c1 = c;
                             }
 
-                            if(_C.data[_c1_data] > _C.data[_c0_data]){
+                            if(_C(i_layer).data[i_phase][c1][i_data] > _C(i_layer).data[i_phase][c0][i_data]){
 
                                 // flip volume
                                 {
 #ifdef RCFD_LIB_ISLANDS
-                                    i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
-                                    i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+                                    i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
+                                    i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
 #endif
 
-                                    if((_C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase]) < (_C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase])){
+                                    if((_C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase]) < (_C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase])){
 
-                                        vol_flip = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase];
+                                        vol_flip = _C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase];
                                     }
                                     else{
-                                        vol_flip = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase];
+                                        vol_flip = _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase];
                                     }
                                 }
 
                                 // data_exchange
                                 {
-                                    data_exchange = (_C.data[i_phase][c1][i_data] - _C.data[i_phase][c0][i_data]) / 2.;
+                                    data_exchange = (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) / 2.;
 
                                     if(swap_per_loop < 0.0){    // neg. diff.
 
-                                        if((1.0 - _C.data[i_phase][c1][i_data]) < _C.data[i_phase][c0][i_data]){
+                                        if((1.0 - _C(i_layer).data[i_phase][c1][i_data]) < _C(i_layer).data[i_phase][c0][i_data]){
 
-                                            data_exchange = 1.0 - _C.data[i_phase][c1][i_data];
+                                            data_exchange = 1.0 - _C(i_layer).data[i_phase][c1][i_data];
                                         }
                                         else{
 
-                                            data_exchange = _C.data[i_phase][c0][i_data];
+                                            data_exchange = _C(i_layer).data[i_phase][c0][i_data];
                                         }
                                     }
                                 }
 
-                                // _C.data_swap
+                                // _C(i_layer).data_swap
                                 {
-                                    _C.data_swap[i_phase][c1][i_data] -= vol_flip * data_exchange * swap_per_loop;
+                                    _C(i_layer).data_swap[i_phase][c1][i_data] -= vol_flip * data_exchange * swap_per_loop;
 
-                                    _C.data_swap[i_phase][c0][i_data] += vol_flip * data_exchange * swap_per_loop;
+                                    _C(i_layer).data_swap[i_phase][c0][i_data] += vol_flip * data_exchange * swap_per_loop;
                                 }
                             }
                         }
@@ -343,12 +343,12 @@
                         loop_int_cells{
 
 #ifdef RCFD_LIB_ISLANDS
-                            i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+                            i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
 #endif
 
-                            if((_C.volume[i_cell] * _C.vof[_i_vof]) > 0.0){
+                            if((_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase]) > 0.0){
 
-                                _C.data[_i_data] += _C.data_swap[_i_data] / (_C.volume[i_cell] * _C.vof[_i_vof]);
+                                _C(i_layer).data[i_phase][i_cell][i_data] += _C(i_layer).data_swap[i_phase][i_cell][i_data] / (_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase]);
                             }
                         }
 
@@ -423,9 +423,9 @@
 
                 loop_faces{
 
-                    c0 = _F.c0[i_face];
+                    c0 = _F(i_layer).c0[i_face];
 
-                    c1 = _F.c1[i_face];
+                    c1 = _F(i_layer).c1[i_face];
 
                     d32_local_nom = 0.0;
 
@@ -436,7 +436,7 @@
 
                         if(rcfd->Data_Dict[i_phase][i_data].type == concentration_data){
 
-                            local_conc = (_C.data[_c0_data] + _C.data[_c1_data]) / 2.0;
+                            local_conc = (_C(i_layer).data[i_phase][c0][i_data] + _C(i_layer).data[i_phase][c1][i_data]) / 2.0;
 
                             d32_local_nom += local_conc * rcfd->Data_Dict[i_phase][i_data].d3_diam;
 
@@ -460,11 +460,11 @@
 
                         if(d32_fraction != d32_bulk){
 
-                            _F.local_drift_adaption[i_face][i_data] = (d32_fraction - d32_local) / (d32_fraction - d32_bulk);
+                            _F(i_layer).local_drift_adaption[i_face][i_data] = (d32_fraction - d32_local) / (d32_fraction - d32_bulk);
                         }
                         else{
 
-                            _F.local_drift_adaption[i_face][i_data] = 1.0;
+                            _F(i_layer).local_drift_adaption[i_face][i_data] = 1.0;
                         }
                     }
                 }
@@ -478,10 +478,10 @@
 
                 for(i_drift = 0; i_drift < rcfd->Solver_Dict->number_of_drift_loops; i_drift++){
 
-                    /* init _C.drift_exchange */
+                    /* init _C(i_layer).drift_exchange */
                     loop_cells{
 
-                        _C.drift_exchange[i_cell] = 0.0;
+                        _C(i_layer).drift_exchange[i_cell] = 0.0;
                     }
 
                     switch (rcfd->Data_Dict[i_phase][i_data].type){
@@ -489,19 +489,19 @@
                         case generic_data:
                         {
 
-                            /* set _C.drift_exchange */
+                            /* set _C(i_layer).drift_exchange */
                             loop_faces{
 
-                                c0 = _F.c0[i_face];
-                                c1 = _F.c1[i_face];
+                                c0 = _F(i_layer).c0[i_face];
+                                c1 = _F(i_layer).c1[i_face];
 
 #ifdef RCFD_LIB_ISLANDS
-                                i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
-                                i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+                                i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
+                                i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
 #endif
 
-                                local_mass_c0 = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase] * rcfd->Phase_Dict[i_phase].density;
-                                local_mass_c1 = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase] * rcfd->Phase_Dict[i_phase].density;
+                                local_mass_c0 = _C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase] * rcfd->Phase_Dict[i_phase].density;
+                                local_mass_c1 = _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase] * rcfd->Phase_Dict[i_phase].density;
 
                                 /* don't drift across interfaces */
                                 if(local_mass_c0 * local_mass_c1 > 0.0){
@@ -510,7 +510,7 @@
 
                                     loop_dim{
 
-                                        drift_volume += rcfd->Data_Dict[i_phase][i_data].drift_velocity[i_dim] * _F.area[i_face][i_dim] * rcfd->Solver->timestep_width[i_layer] /
+                                        drift_volume += rcfd->Data_Dict[i_phase][i_data].drift_velocity[i_dim] * _F(i_layer).area[i_face][i_dim] * rcfd->Solver->timestep_width[i_layer] /
 
                                             (double)rcfd->Solver_Dict->number_of_drift_loops;
                                     }
@@ -527,33 +527,33 @@
                                         drift_volume *= -1.0;
                                     }
 
-                                    if(drift_volume > _C.volume[c0]){
+                                    if(drift_volume > _C(i_layer).volume[c0]){
 
-                                        drift_volume = _C.volume[c0];
+                                        drift_volume = _C(i_layer).volume[c0];
                                     }
 
                                     local_drift_exchange = 0.0;
 
-                                    if(_C.volume[c0] > 0.0){
+                                    if(_C(i_layer).volume[c0] > 0.0){
 
-                                        local_drift_exchange = _C.data[i_phase][c0][i_data] * drift_volume /_C.volume[c0];
+                                        local_drift_exchange = _C(i_layer).data[i_phase][c0][i_data] * drift_volume /_C(i_layer).volume[c0];
                                     }
 
-                                    _C.drift_exchange[c0] -= local_drift_exchange;
-                                    _C.drift_exchange[c1] += local_drift_exchange;
+                                    _C(i_layer).drift_exchange[c0] -= local_drift_exchange;
+                                    _C(i_layer).drift_exchange[c1] += local_drift_exchange;
                                 }
                             }
 
                             /* parallel exchange of local_drift_exchange */
                             {
-                                //sum_up_parallel_corona_cells(_C.drift_exchange, i_layer);
-                                parallel_communicate(rcfd, _C.drift_exchange, i_layer, sum_cells_format);
+                                //sum_up_parallel_corona_cells(_C(i_layer).drift_exchange, i_layer);
+                                parallel_communicate(rcfd, _C(i_layer).drift_exchange, i_layer, sum_cells_format);
                             }
 
-                            /* adjust data by _C.drift_exchange */
+                            /* adjust data by _C(i_layer).drift_exchange */
                             loop_cells{
 
-                                _C.data[i_phase][i_cell][i_data] += _C.drift_exchange[i_cell];
+                                _C(i_layer).data[i_phase][i_cell][i_data] += _C(i_layer).drift_exchange[i_cell];
                             }
 
                             break;
@@ -561,19 +561,19 @@
 
                         case concentration_data:
                         {
-                            /* set _C.drift_exchange */
+                            /* set _C(i_layer).drift_exchange */
                             loop_faces{
 
-                                c0 = _F.c0[i_face];
-                                c1 = _F.c1[i_face];
+                                c0 = _F(i_layer).c0[i_face];
+                                c1 = _F(i_layer).c1[i_face];
 
 #ifdef RCFD_LIB_ISLANDS
-                                i_frame_c0 = rcfd->Rec->global_frame_of_island[_C.island_id[c0]];
-                                i_frame_c1 = rcfd->Rec->global_frame_of_island[_C.island_id[c1]];
+                                i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
+                                i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
 #endif
 
-                                local_mass_c0 = _C.volume[c0] * _C.vof[i_frame_c0][c0][i_phase] * rcfd->Phase_Dict[i_phase].density;
-                                local_mass_c1 = _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase] * rcfd->Phase_Dict[i_phase].density;
+                                local_mass_c0 = _C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase] * rcfd->Phase_Dict[i_phase].density;
+                                local_mass_c1 = _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase] * rcfd->Phase_Dict[i_phase].density;
 
                                 /* don't drift across interfaces */
                                 if(local_mass_c0 * local_mass_c1 > 0.0){
@@ -582,9 +582,9 @@
 
                                     loop_dim{
 
-                                        drift_volume +=  _F.local_drift_adaption[i_face][i_data] *
+                                        drift_volume +=  _F(i_layer).local_drift_adaption[i_face][i_data] *
 
-                                            rcfd->Data_Dict[i_phase][i_data].drift_velocity[i_dim] * _F.area[i_face][i_dim] *
+                                            rcfd->Data_Dict[i_phase][i_data].drift_velocity[i_dim] * _F(i_layer).area[i_face][i_dim] *
 
                                             rcfd->Solver->timestep_width[i_layer] / (double)rcfd->Solver_Dict->number_of_drift_loops;
 
@@ -606,7 +606,7 @@
                                     /* in granular flow, drifting ability depend on solid volume fraction */
                                     if(rcfd->Phase_Dict[i_phase].hindered_drift_on){
 
-                                        hindering_factor = 1.0 - _C.vof[i_frame_c0][c0][i_phase] / rcfd->Phase_Dict[i_phase].vof_max;
+                                        hindering_factor = 1.0 - _C(i_layer).vof[i_frame_c0][c0][i_phase] / rcfd->Phase_Dict[i_phase].vof_max;
 
                                         if(hindering_factor < 0.0){
 
@@ -616,18 +616,18 @@
                                         drift_volume *= hindering_factor;
                                     }
 
-                                    if(drift_volume > _C.volume[c0]){
+                                    if(drift_volume > _C(i_layer).volume[c0]){
 
-                                        drift_volume = _C.volume[c0];
+                                        drift_volume = _C(i_layer).volume[c0];
 
                                         //Solver.warning[code_swap_drift]++;
                                     }
 
-                                    local_drift_exchange = _C.data[i_phase][c0][i_data] * drift_volume * _C.vof[i_frame_c0][c0][i_phase] *
+                                    local_drift_exchange = _C(i_layer).data[i_phase][c0][i_data] * drift_volume * _C(i_layer).vof[i_frame_c0][c0][i_phase] *
 
                                         rcfd->Phase_Dict[i_phase].density;     /* [kg] */
 
-                                    available_c1_mass = (1.0 - _C.data[i_phase][c1][i_data]) * _C.volume[c1] * _C.vof[i_frame_c1][c1][i_phase] *
+                                    available_c1_mass = (1.0 - _C(i_layer).data[i_phase][c1][i_data]) * _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase] *
 
                                         rcfd->Phase_Dict[i_phase].density;
 
@@ -636,36 +636,36 @@
                                         local_drift_exchange = available_c1_mass;
                                     }
 
-                                    _C.drift_exchange[c0] -= local_drift_exchange;
-                                    _C.drift_exchange[c1] += local_drift_exchange;
+                                    _C(i_layer).drift_exchange[c0] -= local_drift_exchange;
+                                    _C(i_layer).drift_exchange[c1] += local_drift_exchange;
                                 }
                             }
 
-                            /* parallel exchange of _C.drift_exchange */
+                            /* parallel exchange of _C(i_layer).drift_exchange */
                             if(rcfd->Solver_Dict->parallel_diffusion_on){
 
-                                parallel_communicate(rcfd, _C.drift_exchange, i_layer, sum_cells_format);
+                                parallel_communicate(rcfd, _C(i_layer).drift_exchange, i_layer, sum_cells_format);
                             }
 
-                            /* adapt _C.data by _C.drift_exchange */
+                            /* adapt _C(i_layer).data by _C(i_layer).drift_exchange */
                             loop_cells{
 
 #ifdef RCFD_LIB_ISLANDS
-                                i_frame = rcfd->Rec->global_frame_of_island[_C.island_id[i_cell]];
+                                i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
 #endif
 
-                                local_mass = _C.volume[i_cell] * _C.vof[_i_vof] * rcfd->Phase_Dict[i_phase].density;
+                                local_mass = _C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase] * rcfd->Phase_Dict[i_phase].density;
 
-                                if(_C.vof[_i_vof] > rcfd->Solver_Dict->vof_cutoff_limit){
+                                if(_C(i_layer).vof[i_frame][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
-                                    _C.data[_i_data] = ((_C.data[_i_data] * local_mass) + _C.drift_exchange[i_cell]) / local_mass;
+                                    _C(i_layer).data[i_phase][i_cell][i_data] = ((_C(i_layer).data[i_phase][i_cell][i_data] * local_mass) + _C(i_layer).drift_exchange[i_cell]) / local_mass;
 
                                     // adjust other conc's such that they still sum up to one
                                     if(rcfd->Phase_Dict[i_phase].drift_control_conc_sum_on)
                                     {
                                         current_data_index = i_data;
 
-                                        current_conc = _C.data[_i_data];
+                                        current_conc = _C(i_layer).data[i_phase][i_cell][i_data];
 
                                         sum_of_other_concs = 0.0;
 
@@ -673,7 +673,7 @@
 
                                             if(i_data != current_data_index){
 
-                                                sum_of_other_concs += _C.data[_i_data];
+                                                sum_of_other_concs += _C(i_layer).data[i_phase][i_cell][i_data];
                                             }
                                         }
 
@@ -685,11 +685,11 @@
 
                                                 if(i_data != current_data_index){
 
-                                                    _C.data[_i_data] += _C.data[_i_data] / sum_of_other_concs * conc_error;
+                                                    _C(i_layer).data[i_phase][i_cell][i_data] += _C(i_layer).data[i_phase][i_cell][i_data] / sum_of_other_concs * conc_error;
 
-                                                    if(_C.data[_i_data] < 0.0) _C.data[_i_data] = 0.0;
+                                                    if(_C(i_layer).data[i_phase][i_cell][i_data] < 0.0) _C(i_layer).data[i_phase][i_cell][i_data] = 0.0;
 
-                                                    if(_C.data[_i_data] > 1.0) _C.data[_i_data] = 1.0;
+                                                    if(_C(i_layer).data[i_phase][i_cell][i_data] > 1.0) _C(i_layer).data[i_phase][i_cell][i_data] = 1.0;
                                                 }
                                             }
                                         }
@@ -754,50 +754,50 @@
                 /* Init data_swap */
                 loop_cells{
 
-                    _C.data_swap[i_phase][i_cell][i_data] = 0.0;
+                    _C(i_layer).data_swap[i_phase][i_cell][i_data] = 0.0;
                 }
 
                 /* Artificial Diffusion (mass neutral) */
                 loop_faces{
 
-                    c0 = _F.c0[i_face];
-                    c1 = _F.c1[i_face];
+                    c0 = _F(i_layer).c0[i_face];
+                    c1 = _F(i_layer).c1[i_face];
 
-                    if(_C.data[i_phase][c0][i_data] > _C.data[i_phase][c1][i_data]){
+                    if(_C(i_layer).data[i_phase][c0][i_data] > _C(i_layer).data[i_phase][c1][i_data]){
 
                         c = c0; c0 = c1; c1 = c;
                     }
 
-                    if(_C.data[i_phase][c1][i_data] > _C.data[i_phase][c0][i_data]){
+                    if(_C(i_layer).data[i_phase][c1][i_data] > _C(i_layer).data[i_phase][c0][i_data]){
 
-                        if(_C.volume[c0] < _C.volume[c1]){
+                        if(_C(i_layer).volume[c0] < _C(i_layer).volume[c1]){
 
-                            vol_flip = _C.volume[c0] * rcfd->Data_Dict[i_phase][i_data].binarization_art_diff;
+                            vol_flip = _C(i_layer).volume[c0] * rcfd->Data_Dict[i_phase][i_data].binarization_art_diff;
                         }
                         else{
-                            vol_flip = _C.volume[c1] * rcfd->Data_Dict[i_phase][i_data].binarization_art_diff;
+                            vol_flip = _C(i_layer).volume[c1] * rcfd->Data_Dict[i_phase][i_data].binarization_art_diff;
                         }
 
-                        _C.data_swap[i_phase][c1][i_data] -= vol_flip *
+                        _C(i_layer).data_swap[i_phase][c1][i_data] -= vol_flip *
 
-                            (_C.data[i_phase][c1][i_data] - _C.data[i_phase][c0][i_data]) / 2.;
+                            (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) / 2.;
 
-                        _C.data_swap[i_phase][c0][i_data] += vol_flip *
+                        _C(i_layer).data_swap[i_phase][c0][i_data] += vol_flip *
 
-                            (_C.data[i_phase][c1][i_data] - _C.data[i_phase][c0][i_data]) / 2.;
+                            (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) / 2.;
                     }
                 }
 
                 /* Binarization (mass acting) */
                 loop_cells{
 
-                    if(_C.data[i_phase][i_cell][i_data] > 0.5){
+                    if(_C(i_layer).data[i_phase][i_cell][i_data] > 0.5){
 
-                        _C.data[i_phase][i_cell][i_data] = 1.0;
+                        _C(i_layer).data[i_phase][i_cell][i_data] = 1.0;
                     }
                     else{
 
-                        _C.data[i_phase][i_cell][i_data] = 0.0;
+                        _C(i_layer).data[i_phase][i_cell][i_data] = 0.0;
                     }
                 }
 

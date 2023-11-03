@@ -20,110 +20,110 @@
 
         int i_phase;
 
-        _C.x = malloc_r_2d(_Cell_Dict.number_of_cells, 3);
+        _C(i_layer).x = malloc_r_2d(_Cell_Dict(i_layer).number_of_cells, 3);
 
-        _C.volume = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
-        _C.grid_spacing = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+        _C(i_layer).volume = (double*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(double));
+        _C(i_layer).grid_spacing = (double*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(double));
 
-        _C.average_velocity = malloc_r_2d(rcfd->Solver_Dict->number_of_phases, _Cell_Dict.number_of_cells);
-        _C.crossing_time    = malloc_r_2d(rcfd->Solver_Dict->number_of_phases, _Cell_Dict.number_of_cells);
+        _C(i_layer).average_velocity = malloc_r_2d(rcfd->Solver_Dict->number_of_phases, _Cell_Dict(i_layer).number_of_cells);
+        _C(i_layer).crossing_time    = malloc_r_2d(rcfd->Solver_Dict->number_of_phases, _Cell_Dict(i_layer).number_of_cells);
 
-        _C.hit_by_other_cell =   (short*)malloc(_Cell_Dict.number_of_cells * sizeof(short));
+        _C(i_layer).hit_by_other_cell =   (short*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(short));
 
-        _C.island_id =           (short*)malloc(_Cell_Dict.number_of_cells * sizeof(short));
+        _C(i_layer).island_id =           (short*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(short));
 
-        _C.weight_after_shift =  (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
-        _C.weight_after_swap =   (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+        _C(i_layer).weight_after_shift =  (double*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(double));
+        _C(i_layer).weight_after_swap =   (double*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(double));
 
-        _C.vof = malloc_r_3d(rcfd->Solver_Dict->number_of_frames, _Cell_Dict.number_of_cells, rcfd->Solver_Dict->number_of_phases);
+        _C(i_layer).vof = malloc_r_3d(rcfd->Solver_Dict->number_of_frames, _Cell_Dict(i_layer).number_of_cells, rcfd->Solver_Dict->number_of_phases);
 
         if(rcfd->Rec_Dict->adapt_vof_stitching_on){
 
-            _C.vof_changed = malloc_r_2d(rcfd->Solver_Dict->number_of_phases, _Cell_Dict.number_of_cells);
+            _C(i_layer).vof_changed = malloc_r_2d(rcfd->Solver_Dict->number_of_phases, _Cell_Dict(i_layer).number_of_cells);
         }
         else{
-            _C.vof_changed = NULL;
+            _C(i_layer).vof_changed = NULL;
         }
 
-        _C.data =       (double***)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(double**));
-        _C.data_shift = (double***)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(double**));
-        _C.data_swap =  (double***)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(double**));
+        _C(i_layer).data =       (double***)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(double**));
+        _C(i_layer).data_shift = (double***)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(double**));
+        _C(i_layer).data_swap =  (double***)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(double**));
 
         loop_phases{
 
-            _C.data[i_phase]        = malloc_r_2d(_Cell_Dict.number_of_cells, rcfd->Phase_Dict[i_phase].number_of_data);
-            _C.data_shift[i_phase]  = malloc_r_2d(_Cell_Dict.number_of_cells, rcfd->Phase_Dict[i_phase].number_of_data);
-            _C.data_swap[i_phase]   = malloc_r_2d(_Cell_Dict.number_of_cells, rcfd->Phase_Dict[i_phase].number_of_data);
+            _C(i_layer).data[i_phase]        = malloc_r_2d(_Cell_Dict(i_layer).number_of_cells, rcfd->Phase_Dict[i_phase].number_of_data);
+            _C(i_layer).data_shift[i_phase]  = malloc_r_2d(_Cell_Dict(i_layer).number_of_cells, rcfd->Phase_Dict[i_phase].number_of_data);
+            _C(i_layer).data_swap[i_phase]   = malloc_r_2d(_Cell_Dict(i_layer).number_of_cells, rcfd->Phase_Dict[i_phase].number_of_data);
         }
 
         if(rcfd->Solver_Dict->local_diff_on){
 
-            _C.local_diff = malloc_r_3d(rcfd->Solver_Dict->number_of_frames, rcfd->Solver_Dict->number_of_phases, _Cell_Dict.number_of_cells);
+            _C(i_layer).local_diff = malloc_r_3d(rcfd->Solver_Dict->number_of_frames, rcfd->Solver_Dict->number_of_phases, _Cell_Dict(i_layer).number_of_cells);
 
         }
         else{
 
-            _C.local_diff = NULL;
+            _C(i_layer).local_diff = NULL;
         }
 
         if(rcfd->Solver_Dict->data_drifting_on){
 
-            _C.drift_exchange = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+            _C(i_layer).drift_exchange = (double*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(double));
         }
         else{
 
-            _C.drift_exchange = NULL;
+            _C(i_layer).drift_exchange = NULL;
         }
 
-        _C.tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+        _C(i_layer).tmp = (double*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(double));
 
-        if(_Cell_Dict.number_of_user_vars > 0){
+        if(_Cell_Dict(i_layer).number_of_user_vars > 0){
 
-            _C.user = malloc_r_2d(_Cell_Dict.number_of_cells, _Cell_Dict.number_of_user_vars);
+            _C(i_layer).user = malloc_r_2d(_Cell_Dict(i_layer).number_of_cells, _Cell_Dict(i_layer).number_of_user_vars);
         }
         else{
 
-            _C.user = NULL;
+            _C(i_layer).user = NULL;
         }
 
-        if(_Cell_Dict.number_of_rec_user_vars > 0){
+        if(_Cell_Dict(i_layer).number_of_rec_user_vars > 0){
 
             if(rcfd->Solver_Dict->mode == preparation_mode){
 
-                _C.rec_user = malloc_r_3d(1, _Cell_Dict.number_of_cells, _Cell_Dict.number_of_rec_user_vars);
+                _C(i_layer).rec_user = malloc_r_3d(1, _Cell_Dict(i_layer).number_of_cells, _Cell_Dict(i_layer).number_of_rec_user_vars);
             }
             else{
 
-                _C.rec_user = malloc_r_3d(rcfd->Solver_Dict->number_of_frames, _Cell_Dict.number_of_cells, _Cell_Dict.number_of_rec_user_vars);
+                _C(i_layer).rec_user = malloc_r_3d(rcfd->Solver_Dict->number_of_frames, _Cell_Dict(i_layer).number_of_cells, _Cell_Dict(i_layer).number_of_rec_user_vars);
             }
         }
         else{
 
-            _C.rec_user = NULL;
+            _C(i_layer).rec_user = NULL;
         }
 
         /* multi-layer vars */
 
-        _C.marked =                 (short*)malloc(_Cell_Dict.number_of_cells * sizeof(short));
+        _C(i_layer).marked =                 (short*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(short));
 
         if((i_layer + 1) < rcfd->Solver_Dict->number_of_layers){
 
-            _C.parent_cell =        (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
+            _C(i_layer).parent_cell =        (int*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(int));
         }
         else{
 
-            _C.parent_cell =        NULL;
+            _C(i_layer).parent_cell =        NULL;
         }
 
         if(i_layer > 0){
 
-            _C.number_of_children = (short*)malloc(_Cell_Dict.number_of_cells * sizeof(short));
-            _C.child_index =           (int**) malloc(_Cell_Dict.number_of_cells * sizeof(int*));      /* child_index[i_cell] will be allocated later */
+            _C(i_layer).number_of_children = (short*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(short));
+            _C(i_layer).child_index =           (int**) malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(int*));      /* child_index[i_cell] will be allocated later */
         }
         else{
 
-            _C.number_of_children = NULL;
-            _C.child_index =           NULL;
+            _C(i_layer).number_of_children = NULL;
+            _C(i_layer).child_index =           NULL;
         }
 
 #endif
@@ -152,7 +152,7 @@
 
                 loop_data{
 
-                    rcfd->Topo->Cell[upper_layer].data[_i_data] = 0.0;
+                    rcfd->Topo->Cell[upper_layer].data[i_phase][i_cell][i_data] = 0.0;
                 }
             }
         }
@@ -162,11 +162,11 @@
 
             loop_cells{
 
-                upper_cell = _C.parent_cell[i_cell];
+                upper_cell = _C(i_layer).parent_cell[i_cell];
 
                 loop_data{
 
-                    rcfd->Topo->Cell[upper_layer].data[i_phase][upper_cell][i_data] += _C.data[_i_data];
+                    rcfd->Topo->Cell[upper_layer].data[i_phase][upper_cell][i_data] += _C(i_layer).data[i_phase][i_cell][i_data];
                 }
             }
         }
@@ -178,7 +178,7 @@
 
                 loop_data{
 
-                    rcfd->Topo->Cell[upper_layer].data[_i_data] /= (double) rcfd->Topo->Cell[upper_layer].number_of_children[i_cell];
+                    rcfd->Topo->Cell[upper_layer].data[i_phase][i_cell][i_data] /= (double) rcfd->Topo->Cell[upper_layer].number_of_children[i_cell];
                 }
             }
         }
@@ -191,12 +191,12 @@
 
             loop_cells_of_upper_layer{
 
-                rcfd->Topo->Cell[upper_layer].data[_i_data] = 0.0;
+                rcfd->Topo->Cell[upper_layer].data[i_phase][i_cell][i_data] = 0.0;
             }
 
             loop_cells{
 
-                upper_cell = _C.parent_cell[i_cell];
+                upper_cell = _C(i_layer).parent_cell[i_cell];
 
                 rcfd->Topo->Cell[upper_layer].data[i_phase][upper_cell][i_data] += 1.0;
             }
@@ -228,9 +228,9 @@
 
                     loop_children{
 
-                        lower_cell = _C.child_index[i_cell][i_child];
+                        lower_cell = _C(i_layer).child_index[i_cell][i_child];
 
-                        rcfd->Topo->Cell[lower_layer].data[i_phase][lower_cell][i_data] = _C.data[_i_data];
+                        rcfd->Topo->Cell[lower_layer].data[i_phase][lower_cell][i_data] = _C(i_layer).data[i_phase][i_cell][i_data];
                     }
                 }
             }
@@ -244,16 +244,16 @@
 
             loop_cells_of_lower_layer{
 
-                rcfd->Topo->Cell[lower_layer].data[_i_data] = 0.0;
+                rcfd->Topo->Cell[lower_layer].data[i_phase][i_cell][i_data] = 0.0;
             }
 
             loop_cells{
 
                 loop_children{
 
-                    lower_cell = _C.child_index[i_cell][i_child];
+                    lower_cell = _C(i_layer).child_index[i_cell][i_child];
 
-                    rcfd->Topo->Cell[lower_layer].data[i_phase][lower_cell][i_data] = _C.data[_i_data];
+                    rcfd->Topo->Cell[lower_layer].data[i_phase][lower_cell][i_data] = _C(i_layer).data[i_phase][i_cell][i_data];
                 }
             }
         }
@@ -344,10 +344,10 @@
 
                 i_frame_prev = rcfd->Rec->prev_global_frame;
 
-                /* calc. _C.vof_changed */
+                /* calc. _C(i_layer).vof_changed */
                 loop_cells{     // all cells, because of subsequent face loop
 
-                    _C.vof_changed[i_phase][i_cell] = _C.vof[i_frame][i_cell][i_phase] - _C.vof[i_frame_prev][i_cell][i_phase];
+                    _C(i_layer).vof_changed[i_phase][i_cell] = _C(i_layer).vof[i_frame][i_cell][i_phase] - _C(i_layer).vof[i_frame_prev][i_cell][i_phase];
                 }
 
                 loop_data{
@@ -360,13 +360,13 @@
 
                         loop_int_cells{
 
-                            data_before_stitching += _C.data[i_phase][i_cell][i_data] *
+                            data_before_stitching += _C(i_layer).data[i_phase][i_cell][i_data] *
 
-                                _C.vof[i_frame_prev][i_cell][i_phase] * _C.volume[i_cell] * rcfd->Phase_Dict[i_phase].density;
+                                _C(i_layer).vof[i_frame_prev][i_cell][i_phase] * _C(i_layer).volume[i_cell] * rcfd->Phase_Dict[i_phase].density;
 
-                            data_after_stitching += _C.data[i_phase][i_cell][i_data] *
+                            data_after_stitching += _C(i_layer).data[i_phase][i_cell][i_data] *
 
-                                _C.vof[i_frame][i_cell][i_phase] * _C.volume[i_cell] * rcfd->Phase_Dict[i_phase].density;
+                                _C(i_layer).vof[i_frame][i_cell][i_phase] * _C(i_layer).volume[i_cell] * rcfd->Phase_Dict[i_phase].density;
                         }
 
                         data_before_stitching = PRF_GRSUM1(data_before_stitching);
@@ -388,11 +388,11 @@
 
                             loop_int_cells{
 
-                                if(_C.vof_changed[i_phase][i_cell] > 0.0){
+                                if(_C(i_layer).vof_changed[i_phase][i_cell] > 0.0){
 
-                                    available_data_change += _C.data[_i_data] *
+                                    available_data_change += _C(i_layer).data[i_phase][i_cell][i_data] *
 
-                                        _C.vof_changed[i_phase][i_cell] * _C.volume[i_cell] * rcfd->Phase_Dict[i_phase].density;
+                                        _C(i_layer).vof_changed[i_phase][i_cell] * _C(i_layer).volume[i_cell] * rcfd->Phase_Dict[i_phase].density;
                                 }
                             }
 
@@ -412,9 +412,9 @@
 
                                 loop_int_cells{
 
-                                    if(_C.vof_changed[i_phase][i_cell] > 0.0){
+                                    if(_C(i_layer).vof_changed[i_phase][i_cell] > 0.0){
 
-                                        _C.data[_i_data] *= 1.0 + relax_adaption *((_C.vof[_i_vof] - _C.vof_changed[i_phase][i_cell]) / _C.vof[_i_vof] - 1.0);
+                                        _C(i_layer).data[i_phase][i_cell][i_data] *= 1.0 + relax_adaption *((_C(i_layer).vof[i_frame][i_cell][i_phase] - _C(i_layer).vof_changed[i_phase][i_cell]) / _C(i_layer).vof[i_frame][i_cell][i_phase] - 1.0);
                                     }
                                 }
                             }
@@ -426,9 +426,9 @@
 
                             loop_int_cells{
 
-                                data_after_stitching += _C.data[i_phase][i_cell][i_data] *
+                                data_after_stitching += _C(i_layer).data[i_phase][i_cell][i_data] *
 
-                                    _C.vof[i_frame][i_cell][i_phase] * _C.volume[i_cell] * rcfd->Phase_Dict[i_phase].density;
+                                    _C(i_layer).vof[i_frame][i_cell][i_phase] * _C(i_layer).volume[i_cell] * rcfd->Phase_Dict[i_phase].density;
                             }
 
                             data_after_stitching = PRF_GRSUM1(data_after_stitching);
@@ -441,9 +441,9 @@
                         /* allocate  min/max of neighbors */
                         {
 
-                            data_min_of_neighbors = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+                            data_min_of_neighbors = (double*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(double));
 
-                            data_max_of_neighbors = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+                            data_max_of_neighbors = (double*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(double));
                         }
 
                         i_adapt = 0;
@@ -465,52 +465,52 @@
 
                                 loop_faces{
 
-                                    c0 = _F.c0[i_face];
+                                    c0 = _F(i_layer).c0[i_face];
 
-                                    c1 = _F.c1[i_face];
+                                    c1 = _F(i_layer).c1[i_face];
 
-                                    if(_C.data[_c1_data] > _C.data[_c0_data]){
+                                    if(_C(i_layer).data[i_phase][c1][i_data] > _C(i_layer).data[i_phase][c0][i_data]){
 
-                                        if(_C.data[_c1_data] > data_max_of_neighbors[c0]){
+                                        if(_C(i_layer).data[i_phase][c1][i_data] > data_max_of_neighbors[c0]){
 
-                                            data_max_of_neighbors[c0] = _C.data[_c1_data];
+                                            data_max_of_neighbors[c0] = _C(i_layer).data[i_phase][c1][i_data];
                                         }
 
-                                        if(_C.data[_c0_data] < data_min_of_neighbors[c1]){
+                                        if(_C(i_layer).data[i_phase][c0][i_data] < data_min_of_neighbors[c1]){
 
-                                            data_min_of_neighbors[c1] = _C.data[_c0_data];
+                                            data_min_of_neighbors[c1] = _C(i_layer).data[i_phase][c0][i_data];
                                         }
                                     }
-                                    else if(_C.data[_c1_data] < _C.data[_c0_data]){
+                                    else if(_C(i_layer).data[i_phase][c1][i_data] < _C(i_layer).data[i_phase][c0][i_data]){
 
-                                        if(_C.data[_c0_data] > data_max_of_neighbors[c1]){
+                                        if(_C(i_layer).data[i_phase][c0][i_data] > data_max_of_neighbors[c1]){
 
-                                            data_max_of_neighbors[c1] = _C.data[_c0_data];
+                                            data_max_of_neighbors[c1] = _C(i_layer).data[i_phase][c0][i_data];
                                         }
 
-                                        if(_C.data[_c1_data] < data_min_of_neighbors[c0]){
+                                        if(_C(i_layer).data[i_phase][c1][i_data] < data_min_of_neighbors[c0]){
 
-                                            data_min_of_neighbors[c0] = _C.data[_c1_data];
+                                            data_min_of_neighbors[c0] = _C(i_layer).data[i_phase][c1][i_data];
                                         }
                                     }
                                     else{
 
-                                        if(_C.data[_c0_data] > data_max_of_neighbors[c1]){
+                                        if(_C(i_layer).data[i_phase][c0][i_data] > data_max_of_neighbors[c1]){
 
-                                            data_max_of_neighbors[c1] = _C.data[_c0_data];
+                                            data_max_of_neighbors[c1] = _C(i_layer).data[i_phase][c0][i_data];
                                         }
-                                        else if(_C.data[_c0_data] < data_min_of_neighbors[c1]){
+                                        else if(_C(i_layer).data[i_phase][c0][i_data] < data_min_of_neighbors[c1]){
 
-                                            data_min_of_neighbors[c1] = _C.data[_c0_data];
+                                            data_min_of_neighbors[c1] = _C(i_layer).data[i_phase][c0][i_data];
                                         }
 
-                                        if(_C.data[_c1_data] > data_max_of_neighbors[c0]){
+                                        if(_C(i_layer).data[i_phase][c1][i_data] > data_max_of_neighbors[c0]){
 
-                                            data_max_of_neighbors[c0] = _C.data[_c1_data];
+                                            data_max_of_neighbors[c0] = _C(i_layer).data[i_phase][c1][i_data];
                                         }
-                                        else if(_C.data[_c1_data] < data_min_of_neighbors[c0]){
+                                        else if(_C(i_layer).data[i_phase][c1][i_data] < data_min_of_neighbors[c0]){
 
-                                            data_min_of_neighbors[c0] = _C.data[_c1_data];
+                                            data_min_of_neighbors[c0] = _C(i_layer).data[i_phase][c1][i_data];
                                         }
                                     }
                                 }
@@ -522,13 +522,13 @@
 
                                 loop_int_cells{
 
-                                    if(_C.vof_changed[i_phase][i_cell] > 0.0){
+                                    if(_C(i_layer).vof_changed[i_phase][i_cell] > 0.0){
 
                                         if(data_after_stitching < data_before_stitching){
 
-                                            available_data_change += (data_max_of_neighbors[i_cell] - _C.data[_i_data]) *
+                                            available_data_change += (data_max_of_neighbors[i_cell] - _C(i_layer).data[i_phase][i_cell][i_data]) *
 
-                                                _C.vof[_i_vof] * _C.volume[i_cell] * rcfd->Phase_Dict[i_phase].density;
+                                                _C(i_layer).vof[i_frame][i_cell][i_phase] * _C(i_layer).volume[i_cell] * rcfd->Phase_Dict[i_phase].density;
                                         }
                                     }
                                 }
@@ -549,11 +549,11 @@
 
                                     loop_int_cells{
 
-                                        if(_C.vof_changed[i_phase][i_cell] > 0.0){
+                                        if(_C(i_layer).vof_changed[i_phase][i_cell] > 0.0){
 
                                             if(data_after_stitching < data_before_stitching){
 
-                                                _C.data[_i_data] = _C.data[_i_data] + relax_adaption * (data_max_of_neighbors[i_cell] - _C.data[_i_data]);
+                                                _C(i_layer).data[i_phase][i_cell][i_data] = _C(i_layer).data[i_phase][i_cell][i_data] + relax_adaption * (data_max_of_neighbors[i_cell] - _C(i_layer).data[i_phase][i_cell][i_data]);
                                             }
                                         }
                                     }
@@ -567,9 +567,9 @@
 
                                 loop_int_cells{
 
-                                    data_after_stitching += _C.data[i_phase][i_cell][i_data] *
+                                    data_after_stitching += _C(i_layer).data[i_phase][i_cell][i_data] *
 
-                                        _C.vof[i_frame][i_cell][i_phase] * _C.volume[i_cell] * rcfd->Phase_Dict[i_phase].density;
+                                        _C(i_layer).vof[i_frame][i_cell][i_phase] * _C(i_layer).volume[i_cell] * rcfd->Phase_Dict[i_phase].density;
                                 }
 
                                 data_after_stitching = PRF_GRSUM1(data_after_stitching);

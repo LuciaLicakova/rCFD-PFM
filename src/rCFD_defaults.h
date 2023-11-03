@@ -388,15 +388,15 @@
 
         // set Cell_Dict Vars
         {
-            _Cell_Dict.number_of_int_cells = 0;
+            _Cell_Dict(i_layer).number_of_int_cells = 0;
 
-            _Cell_Dict.number_of_ext_cells = 0;
+            _Cell_Dict(i_layer).number_of_ext_cells = 0;
 
-            _Cell_Dict.number_of_cells = 0;
+            _Cell_Dict(i_layer).number_of_cells = 0;
 
-            _Cell_Dict.number_of_user_vars = 0;
+            _Cell_Dict(i_layer).number_of_user_vars = 0;
 
-            _Cell_Dict.number_of_rec_user_vars = 0;
+            _Cell_Dict(i_layer).number_of_rec_user_vars = 0;
         }
 
         // Note: must be set by user via user_set_cell_dict(rcfd, i_layer)
@@ -414,11 +414,11 @@
 
         // set Face_Dict vars
         {
-            _Face_Dict.number_of_int_faces = 0;
+            _Face_Dict(i_layer).number_of_int_faces = 0;
 
-            _Face_Dict.number_of_ext_faces = 0;
+            _Face_Dict(i_layer).number_of_ext_faces = 0;
 
-            _Face_Dict.number_of_faces = 0;
+            _Face_Dict(i_layer).number_of_faces = 0;
         }
 
         // Note: must be set by user via user_set_face_dict(rcfd, i_layer)
@@ -474,31 +474,31 @@
 
         i_layer = 0;
 
-        // Note: user must have set _C.x, _C.volume
+        // Note: user must have set _C(i_layer).x, _C(i_layer).volume
         loop_cells{
-            _C.grid_spacing[i_cell] = pow(_C.volume[i_cell], (1.0/3.0));
+            _C(i_layer).grid_spacing[i_cell] = pow(_C(i_layer).volume[i_cell], (1.0/3.0));
         }
 
         loop_phases{
 
             loop_cells{
 
-                _C.average_velocity[i_phase][i_cell] =  0.0;
-                _C.crossing_time[i_phase][i_cell] =     0.0;
+                _C(i_layer).average_velocity[i_phase][i_cell] =  0.0;
+                _C(i_layer).crossing_time[i_phase][i_cell] =     0.0;
             }
         }
 
         loop_cells{
 
-            _C.hit_by_other_cell[i_cell] = 0;
-            _C.island_id[i_cell] = 0;
+            _C(i_layer).hit_by_other_cell[i_cell] = 0;
+            _C(i_layer).island_id[i_cell] = 0;
 
-            _C.weight_after_shift[i_cell] = 0.0;
-            _C.weight_after_swap[i_cell] =  0.0;
+            _C(i_layer).weight_after_shift[i_cell] = 0.0;
+            _C(i_layer).weight_after_swap[i_cell] =  0.0;
         }
 
-        if(_C.vof != NULL){
-        /* TODO: check, if _C.vof is needed in prep. mode */
+        if(_C(i_layer).vof != NULL){
+        /* TODO: check, if _C(i_layer).vof is needed in prep. mode */
 
             FILE    *f_in = NULL;
             char    file_name[80];
@@ -513,7 +513,7 @@
 
                     loop_cells{
 
-                        _C.vof[_i_vof] = 1.0;
+                        _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
                     }
                 }
             }
@@ -529,11 +529,11 @@
 
                                 if(i_phase == 0){
 
-                                    _C.vof[_i_vof] = 1.0;
+                                    _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
                                 }
                                 else{
 
-                                    _C.vof[_i_vof] = 0.0;
+                                    _C(i_layer).vof[i_frame][i_cell][i_phase] = 0.0;
                                 }
                             }
                         }
@@ -560,11 +560,11 @@
 
                                     if(i_phase == 0){
 
-                                        _C.vof[_i_vof] = 1.0;
+                                        _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
                                     }
                                     else{
 
-                                        _C.vof[_i_vof] = 0.0;
+                                        _C(i_layer).vof[i_frame][i_cell][i_phase] = 0.0;
                                     }
                                 }
                             }
@@ -577,20 +577,20 @@
 
                                 fscanf(f_in,"%d\n", &i_tmp);
 
-                                if(i_tmp != _Cell_Dict.number_of_cells){
+                                if(i_tmp != _Cell_Dict(i_layer).number_of_cells){
 
-                                    report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell: _C.vof: i_tmp != _Cell_Dict.number_of_cells ...", myid);
+                                    report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell: _C(i_layer).vof: i_tmp != _Cell_Dict(i_layer).number_of_cells ...", myid);
 
                                     return;
                                 }
 
                                 loop_cells{
 
-                                    fscanf(f_in,"%le\n", &_C.vof[_i_vof]);
+                                    fscanf(f_in,"%le\n", &_C(i_layer).vof[i_frame][i_cell][i_phase]);
 
-                                    if((_C.vof[_i_vof] < 0.0) || (_C.vof[_i_vof] > 1.0)){
+                                    if((_C(i_layer).vof[i_frame][i_cell][i_phase] < 0.0) || (_C(i_layer).vof[i_frame][i_cell][i_phase] > 1.0)){
 
-                                        report_error(rcfd, RC_INITIALIZE, "[%d] i_frame %d i_cell %d i_phase %d vof %e", myid, i_frame, i_cell, i_phase, _C.vof[_i_vof]);
+                                        report_error(rcfd, RC_INITIALIZE, "[%d] i_frame %d i_cell %d i_phase %d vof %e", myid, i_frame, i_cell, i_phase, _C(i_layer).vof[i_frame][i_cell][i_phase]);
 
                                         return;
                                     }
@@ -617,9 +617,9 @@
 
                 loop_data{
 
-                    _C.data[i_phase][i_cell][i_data] =      0.0;
-                    _C.data_shift[i_phase][i_cell][i_data] = 0.0;
-                    _C.data_swap[i_phase][i_cell][i_data] =     0.0;
+                    _C(i_layer).data[i_phase][i_cell][i_data] =      0.0;
+                    _C(i_layer).data_shift[i_phase][i_cell][i_data] = 0.0;
+                    _C(i_layer).data_swap[i_phase][i_cell][i_data] =     0.0;
                 }
             }
         }
@@ -632,7 +632,7 @@
 
                     loop_cells{
 
-                        _C.local_diff[0][i_phase][i_cell] = -1.0;
+                        _C(i_layer).local_diff[0][i_phase][i_cell] = -1.0;
                     }
                 }
             }
@@ -645,7 +645,7 @@
 
                 FILE    *f_local_diff = NULL;
 
-                // read _C.local_diff
+                // read _C(i_layer).local_diff
                 loop_phases{
 
                     // open & check file
@@ -668,7 +668,7 @@
 
                         fscanf(f_local_diff, "%d \n", &i_tmp);
 
-                        if(i_tmp != _Cell_Dict.number_of_int_cells){
+                        if(i_tmp != _Cell_Dict(i_layer).number_of_int_cells){
 
                             report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of int cells in %s does not match _Cell.Dict", myid, local_diff_filename);
 
@@ -677,11 +677,11 @@
 
                         loop_int_cells{
 
-                            fscanf(f_local_diff, "%le \n", &_C.local_diff[i_frame][i_phase][i_cell]);
+                            fscanf(f_local_diff, "%le \n", &_C(i_layer).local_diff[i_frame][i_phase][i_cell]);
 
-                            if(_C.local_diff[i_frame][i_phase][i_cell] < 0.0){
+                            if(_C(i_layer).local_diff[i_frame][i_phase][i_cell] < 0.0){
 
-                                report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: _C.local_diff < 0.0", myid);
+                                report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: _C(i_layer).local_diff < 0.0", myid);
 
                                 return;
                             }
@@ -693,39 +693,39 @@
             }
         }
 
-        if(_C.drift_exchange != NULL){
+        if(_C(i_layer).drift_exchange != NULL){
 
             loop_cells{
 
-                _C.drift_exchange[i_cell] = 0.0;
+                _C(i_layer).drift_exchange[i_cell] = 0.0;
             }
         }
 
         loop_cells{
 
-            _C.tmp[i_cell] = 0.0;
+            _C(i_layer).tmp[i_cell] = 0.0;
         }
 
-        if(_C.user != NULL){
+        if(_C(i_layer).user != NULL){
 
             loop_cells{
 
-                for(i_user = 0; i_user < _Cell_Dict.number_of_user_vars; i_user++){
+                for(i_user = 0; i_user < _Cell_Dict(i_layer).number_of_user_vars; i_user++){
 
-                    _C.user[i_cell][i_user] = 0.0;
+                    _C(i_layer).user[i_cell][i_user] = 0.0;
                 }
             }
         }
 
-        if(_C.rec_user != NULL){
+        if(_C(i_layer).rec_user != NULL){
 
             if(rcfd->Solver_Dict->mode == preparation_mode){
 
                 loop_cells{
 
-                    for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+                    for(i_rec_user = 0; i_rec_user < _Cell_Dict(i_layer).number_of_rec_user_vars; i_rec_user++){
 
-                        _C.rec_user[0][i_cell][i_rec_user] = 0.0;
+                        _C(i_layer).rec_user[0][i_cell][i_rec_user] = 0.0;
                     }
                 }
             }
@@ -740,9 +740,9 @@
 
                     loop_cells{
 
-                        for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+                        for(i_rec_user = 0; i_rec_user < _Cell_Dict(i_layer).number_of_rec_user_vars; i_rec_user++){
 
-                            _C.rec_user[i_frame][i_cell][i_rec_user] = 0.0;
+                            _C(i_layer).rec_user[i_frame][i_cell][i_rec_user] = 0.0;
                         }
                     }
                 }
@@ -755,7 +755,7 @@
 
                     if(f_in == NULL){
 
-                        Message("\nERROR: default_Cell_L0 (%d): _C.rec_user: f_in == NULL, file_name %s", myid, file_name);
+                        Message("\nERROR: default_Cell_L0 (%d): _C(i_layer).rec_user: f_in == NULL, file_name %s", myid, file_name);
 
                         return;
                     }
@@ -768,18 +768,18 @@
 
                         fscanf(f_in, "%d\n", &i_tmp);
 
-                        if(i_tmp != _Cell_Dict.number_of_int_cells){
+                        if(i_tmp != _Cell_Dict(i_layer).number_of_int_cells){
 
-                            Message("\nERROR default_Cell_L0 (%d): _C.rec_user: i_tmp != _Cell_Dict.number_of_int_cells", myid);
+                            Message("\nERROR default_Cell_L0 (%d): _C(i_layer).rec_user: i_tmp != _Cell_Dict(i_layer).number_of_int_cells", myid);
 
                             return;
                         }
 
                         loop_int_cells{
 
-                            for(i_rec_user = 0; i_rec_user < _Cell_Dict.number_of_rec_user_vars; i_rec_user++){
+                            for(i_rec_user = 0; i_rec_user < _Cell_Dict(i_layer).number_of_rec_user_vars; i_rec_user++){
 
-                                fscanf(f_in, "%lf ", &_C.rec_user[i_frame][i_cell][i_rec_user]);
+                                fscanf(f_in, "%lf ", &_C(i_layer).rec_user[i_frame][i_cell][i_rec_user]);
                             }
 
                             fscanf(f_in, "\n");
@@ -806,9 +806,9 @@
 
         i_layer = 0;
 
-        // Note: _F.c0/c1 and _F.area must be set by user
+        // Note: _F(i_layer).c0/c1 and _F(i_layer).area must be set by user
 
-        // eventually, set _F.local_drift_adaption
+        // eventually, set _F(i_layer).local_drift_adaption
         if(rcfd->Solver_Dict->data_drifting_on){
 
             loop_faces{
@@ -817,7 +817,7 @@
 
                     loop_data{
 
-                        _F.local_drift_adaption[i_face][i_data] = 1.0;
+                        _F(i_layer).local_drift_adaption[i_face][i_data] = 1.0;
                     }
                 }
             }

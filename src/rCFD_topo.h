@@ -115,24 +115,24 @@
             int     number_of_int_cells = 0;
             int     host;
 
-            if(_Cell_Dict.number_of_cells > 0 && _Cell_Dict.number_of_cells != number_of_cells){
+            if(_Cell_Dict(i_layer).number_of_cells > 0 && _Cell_Dict(i_layer).number_of_cells != number_of_cells){
 
                 report_info(rcfd, RC_INITIALIZE, "[%d] topo_read: mismatch of cell count in Cell_Dict (%d) and Topo file (%d)."
 
                                                     "Expecting topology to be set via user functions",
 
-                                                    myid, _Cell_Dict.number_of_cells, number_of_cells);
+                                                    myid, _Cell_Dict(i_layer).number_of_cells, number_of_cells);
 
                 fclose(f_topo);
 
                 return;
             }
 
-            _Cell_Dict.number_of_cells = number_of_cells;
+            _Cell_Dict(i_layer).number_of_cells = number_of_cells;
 
             loop_cells{
 
-                fscanf(f_topo, "%le %le %le %le %d \n", &_C.x[i_cell][0], &_C.x[i_cell][1], &_C.x[i_cell][2], &_C.volume[i_cell], &host);
+                fscanf(f_topo, "%le %le %le %le %d \n", &_C(i_layer).x[i_cell][0], &_C(i_layer).x[i_cell][1], &_C(i_layer).x[i_cell][2], &_C(i_layer).volume[i_cell], &host);
 
                 if(host == myid){
 
@@ -140,9 +140,9 @@
                 }
             }
 
-            _Cell_Dict.number_of_int_cells = number_of_int_cells;
+            _Cell_Dict(i_layer).number_of_int_cells = number_of_int_cells;
 
-            _Cell_Dict.number_of_ext_cells = number_of_cells - number_of_int_cells;
+            _Cell_Dict(i_layer).number_of_ext_cells = number_of_cells - number_of_int_cells;
         }
 
         // read face data
@@ -150,21 +150,21 @@
             int     i_face;
             int     number_of_int_faces = 0;
 
-            _Face_Dict.number_of_faces = number_of_faces;
+            _Face_Dict(i_layer).number_of_faces = number_of_faces;
 
             loop_faces{
 
-                fscanf(f_topo, "%d %d %le %le %le \n", &_F.c0[i_face], &_F.c1[i_face], &_F.area[i_face][0], &_F.area[i_face][1], &_F.area[i_face][2]);
+                fscanf(f_topo, "%d %d %le %le %le \n", &_F(i_layer).c0[i_face], &_F(i_layer).c1[i_face], &_F(i_layer).area[i_face][0], &_F(i_layer).area[i_face][1], &_F(i_layer).area[i_face][2]);
 
-                if(_F.c1[i_face] < _Cell_Dict.number_of_int_cells){ // c0 is always internal
+                if(_F(i_layer).c1[i_face] < _Cell_Dict(i_layer).number_of_int_cells){ // c0 is always internal
 
                     ++number_of_int_faces;
                 }
             }
 
-            _Face_Dict.number_of_int_faces = number_of_int_faces;
+            _Face_Dict(i_layer).number_of_int_faces = number_of_int_faces;
 
-            _Face_Dict.number_of_ext_faces = number_of_faces - number_of_int_faces;
+            _Face_Dict(i_layer).number_of_ext_faces = number_of_faces - number_of_int_faces;
         }
 
         // close topo file
@@ -185,7 +185,7 @@
 
         loop_dim{
 
-            cell_distance += (_C.x[c0][i_dim] - _C.x[c1][i_dim]) * (_C.x[c0][i_dim] - _C.x[c1][i_dim]);
+            cell_distance += (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]) * (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]);
         }
 
         cell_distance = sqrt(cell_distance);
@@ -203,7 +203,7 @@
 
         loop_dim{
 
-            face_area += _F.area[i_face][i_dim] * _F.area[i_face][i_dim];
+            face_area += _F(i_layer).area[i_face][i_dim] * _F(i_layer).area[i_face][i_dim];
         }
 
         face_area = sqrt(face_area);

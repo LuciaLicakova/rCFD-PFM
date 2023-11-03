@@ -83,80 +83,80 @@
 
             loop_layers{
 
-                free_r_2d(_C.x);
+                free_r_2d(_C(i_layer).x);
 
-                free(_C.volume);
+                free(_C(i_layer).volume);
 
-                free_r_2d(_C.average_velocity);
+                free_r_2d(_C(i_layer).average_velocity);
 
-                free_r_2d(_C.crossing_time);
+                free_r_2d(_C(i_layer).crossing_time);
 
-                free(_C.hit_by_other_cell);
+                free(_C(i_layer).hit_by_other_cell);
 
-                free(_C.island_id);
+                free(_C(i_layer).island_id);
 
-                free(_C.weight_after_shift);
+                free(_C(i_layer).weight_after_shift);
 
-                free(_C.weight_after_swap);
+                free(_C(i_layer).weight_after_swap);
 
-                free_r_3d(_C.vof);
+                free_r_3d(_C(i_layer).vof);
 
-                free_r_2d(_C.vof_changed);
+                free_r_2d(_C(i_layer).vof_changed);
 
-                if(_C.data != NULL){
-
-                    loop_phases{
-
-                        free_r_2d(_C.data[i_phase]);
-                    }
-
-                    free(_C.data);
-                }
-
-                if(_C.data_shift != NULL){
+                if(_C(i_layer).data != NULL){
 
                     loop_phases{
 
-                        free_r_2d(_C.data_shift[i_phase]);
+                        free_r_2d(_C(i_layer).data[i_phase]);
                     }
 
-                    free(_C.data_shift);
+                    free(_C(i_layer).data);
                 }
 
-                if(_C.data_swap != NULL){
+                if(_C(i_layer).data_shift != NULL){
 
                     loop_phases{
 
-                        free_r_2d(_C.data_swap[i_phase]);
+                        free_r_2d(_C(i_layer).data_shift[i_phase]);
                     }
 
-                    free(_C.data_swap);
+                    free(_C(i_layer).data_shift);
                 }
 
-                free_r_3d(_C.local_diff);
+                if(_C(i_layer).data_swap != NULL){
 
-                free(_C.drift_exchange);
+                    loop_phases{
 
-                free(_C.tmp);
+                        free_r_2d(_C(i_layer).data_swap[i_phase]);
+                    }
 
-                free_r_2d(_C.user);
+                    free(_C(i_layer).data_swap);
+                }
 
-                free_r_3d(_C.rec_user);
+                free_r_3d(_C(i_layer).local_diff);
 
-                free(_C.marked);
+                free(_C(i_layer).drift_exchange);
 
-                free(_C.parent_cell);
+                free(_C(i_layer).tmp);
 
-                free(_C.number_of_children);
+                free_r_2d(_C(i_layer).user);
 
-                if(_C.child_index != NULL){
+                free_r_3d(_C(i_layer).rec_user);
+
+                free(_C(i_layer).marked);
+
+                free(_C(i_layer).parent_cell);
+
+                free(_C(i_layer).number_of_children);
+
+                if(_C(i_layer).child_index != NULL){
 
                     loop_cells{
 
-                        free(_C.child_index[i_cell]);
+                        free(_C(i_layer).child_index[i_cell]);
                     }
 
-                    free(_C.child_index);
+                    free(_C(i_layer).child_index);
                 }
             }
 
@@ -167,15 +167,15 @@
 
             loop_layers{
 
-                free(_F.c0);
+                free(_F(i_layer).c0);
 
-                free(_F.c1);
+                free(_F(i_layer).c1);
 
-                free_r_2d(_F.area);
+                free_r_2d(_F(i_layer).area);
 
                 if(rcfd->Solver_Dict->data_drifting_on){
 
-                    free_r_2d(_F.local_drift_adaption);
+                    free_r_2d(_F(i_layer).local_drift_adaption);
                 }
             }
 
@@ -217,84 +217,84 @@
 
                             loop_frames{
 
-                                free(rcfd->C2Cs[_i_C2C].number_of_shifts);
+                                free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts);
 
-                                free(rcfd->C2Cs[_i_C2C].number_of_shifts_in);
+                                free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in);
 
-                                free(rcfd->C2Cs[_i_C2C].number_of_shifts_out);
+                                free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_out);
 
-                                if(rcfd->C2Cs[_i_C2C].shifts != NULL){
-
-                                    loop_layers{
-
-                                        free(rcfd->C2Cs[_i_C2C].shifts[i_layer]);
-                                    }
-
-                                    free(rcfd->C2Cs[_i_C2C].shifts);
-                                }
-
-                                if(rcfd->C2Cs[_i_C2C].shifts_in != NULL){
+                                if(rcfd->C2Cs[i_state][i_phase][i_frame].shifts != NULL){
 
                                     loop_layers{
 
-                                        free(rcfd->C2Cs[_i_C2C].shifts_in[i_layer]);
+                                        free(rcfd->C2Cs[i_state][i_phase][i_frame].shifts[i_layer]);
                                     }
 
-                                    free(rcfd->C2Cs[_i_C2C].shifts_in);
+                                    free(rcfd->C2Cs[i_state][i_phase][i_frame].shifts);
                                 }
 
-                                if(rcfd->C2Cs[_i_C2C].shifts_out != NULL){
+                                if(rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in != NULL){
 
                                     loop_layers{
 
-                                        free(rcfd->C2Cs[_i_C2C].shifts_out[i_layer]);
+                                        free(rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer]);
                                     }
 
-                                    free(rcfd->C2Cs[_i_C2C].shifts_out);
+                                    free(rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in);
                                 }
 
-                                free_i_2d(rcfd->C2Cs[_i_C2C].island_offsets);
+                                if(rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out != NULL){
 
-                                free_i_2d(rcfd->C2Cs[_i_C2C].island_offsets_in);
+                                    loop_layers{
+
+                                        free(rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out[i_layer]);
+                                    }
+
+                                    free(rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out);
+                                }
+
+                                free_i_2d(rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets);
+
+                                free_i_2d(rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in);
 
                                 if(myid == 0){
 
-                                    if(rcfd->C2Cs[_i_C2C].number_of_shifts_to_node_zero != NULL){
+                                    if(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_to_node_zero != NULL){
 
                                         loop_layers{
 
-                                            free(rcfd->C2Cs[_i_C2C].number_of_shifts_to_node_zero[i_layer]);
+                                            free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_to_node_zero[i_layer]);
                                         }
 
-                                        free(rcfd->C2Cs[_i_C2C].number_of_shifts_to_node_zero);
+                                        free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_to_node_zero);
                                     }
 
-                                    if(rcfd->C2Cs[_i_C2C].number_of_shifts_from_node_zero != NULL){
+                                    if(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_from_node_zero != NULL){
 
                                         loop_layers{
 
-                                            free(rcfd->C2Cs[_i_C2C].number_of_shifts_from_node_zero[i_layer]);
+                                            free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_from_node_zero[i_layer]);
                                         }
 
-                                        free(rcfd->C2Cs[_i_C2C].number_of_shifts_from_node_zero);
+                                        free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_from_node_zero);
                                     }
 
-                                    if(rcfd->C2Cs[_i_C2C].in2out != NULL){
+                                    if(rcfd->C2Cs[i_state][i_phase][i_frame].in2out != NULL){
 
                                         loop_layers{
 
-                                            if(rcfd->C2Cs[_i_C2C].in2out[i_layer] != NULL){
+                                            if(rcfd->C2Cs[i_state][i_phase][i_frame].in2out[i_layer] != NULL){
 
                                                 for(i_node = 0; i_node < (node_last + 1); i_node++){
 
-                                                    free(rcfd->C2Cs[_i_C2C].in2out[i_layer][i_node]);
+                                                    free(rcfd->C2Cs[i_state][i_phase][i_frame].in2out[i_layer][i_node]);
                                                 }
 
-                                                free(rcfd->C2Cs[_i_C2C].in2out[i_layer]);
+                                                free(rcfd->C2Cs[i_state][i_phase][i_frame].in2out[i_layer]);
                                             }
                                         }
 
-                                        free(rcfd->C2Cs[_i_C2C].in2out);
+                                        free(rcfd->C2Cs[i_state][i_phase][i_frame].in2out);
                                     }
                                 }
                             }

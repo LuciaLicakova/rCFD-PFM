@@ -766,7 +766,7 @@ int rcfd_get_cell_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Cell_Dict.number_of_cells;
+        return _Cell_Dict(i_layer).number_of_cells;
     }
 
     return -1;
@@ -788,7 +788,7 @@ int rcfd_get_int_cell_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Cell_Dict.number_of_int_cells;
+        return _Cell_Dict(i_layer).number_of_int_cells;
     }
 
     return -1;
@@ -810,7 +810,7 @@ int rcfd_get_cell_user_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Cell_Dict.number_of_user_vars;
+        return _Cell_Dict(i_layer).number_of_user_vars;
     }
 
     return -1;
@@ -832,7 +832,7 @@ int rcfd_get_cell_rec_user_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Cell_Dict.number_of_rec_user_vars;
+        return _Cell_Dict(i_layer).number_of_rec_user_vars;
     }
 
     return -1;
@@ -855,7 +855,7 @@ int rcfd_get_face_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Face_Dict.number_of_faces;
+        return _Face_Dict(i_layer).number_of_faces;
     }
 
     return -1;
@@ -877,7 +877,7 @@ int rcfd_get_int_face_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Face_Dict.number_of_int_faces;
+        return _Face_Dict(i_layer).number_of_int_faces;
     }
 
     return -1;
@@ -1158,7 +1158,7 @@ double** rcfd_get_cell_center(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _C.x;
+        return _C(i_layer).x;
     }
 #endif // RP_NODE
 
@@ -1182,7 +1182,7 @@ double* rcfd_get_cell_volume(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _C.volume;
+        return _C(i_layer).volume;
     }
 #endif // RP_NODE
 
@@ -1206,7 +1206,7 @@ short* rcfd_get_cell_island_id(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _C.island_id;
+        return _C(i_layer).island_id;
     }
 #endif // RP_NODE
 
@@ -1234,7 +1234,7 @@ double** rcfd_get_cell_data(void *handle, int i_layer, int i_phase)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return NULL;
 
-        return _C.data[i_phase]; //[i_cell][i_data]
+        return _C(i_layer).data[i_phase]; //[i_cell][i_data]
     }
 #endif // RP_NODE
 
@@ -1262,7 +1262,7 @@ double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
         if(i_frame < 0 || i_frame >= rcfd->Solver_Dict->number_of_frames)
             return NULL;
 
-        return _C.vof[i_frame]; //[i_cell][i_phase]
+        return _C(i_layer).vof[i_frame]; //[i_cell][i_phase]
     }
 #endif // RP_NODE
 
@@ -1286,7 +1286,7 @@ double** rcfd_get_cell_user(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _C.user; //[i_cell][i_user] (number_of_user_vars)
+        return _C(i_layer).user; //[i_cell][i_user] (number_of_user_vars)
     }
 #endif // RP_NODE
 
@@ -1317,7 +1317,7 @@ double** rcfd_get_cell_rec_user(void *handle, int i_layer, int i_frame)
         if((rcfd->Solver_Dict->mode == preparation_mode) && (i_frame != 0))
             return NULL;
 
-        return _C.rec_user[i_frame]; //[i_cell][i_rec_user] (number_of_rec_user_vars)
+        return _C(i_layer).rec_user[i_frame]; //[i_cell][i_rec_user] (number_of_rec_user_vars)
     }
 #endif // RP_NODE
 
@@ -1345,7 +1345,7 @@ double* rcfd_get_cell_crossing_time(void *handle, int i_layer, int i_phase)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return NULL;
 
-        return _C.crossing_time[i_phase]; // [i_cell]
+        return _C(i_layer).crossing_time[i_phase]; // [i_cell]
     }
 #endif // RP_NODE
 
@@ -1373,7 +1373,7 @@ double* rcfd_get_cell_ave_velocity(void *handle, int i_layer, int i_phase)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return NULL;
 
-        return _C.average_velocity[i_phase]; // [i_cell]
+        return _C(i_layer).average_velocity[i_phase]; // [i_cell]
     }
 #endif // RP_NODE
 
@@ -1398,7 +1398,7 @@ int* rcfd_get_face_c0(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _F.c0; //[i_face]
+        return _F(i_layer).c0; //[i_face]
     }
 #endif // RP_NODE
 
@@ -1422,7 +1422,7 @@ int* rcfd_get_face_c1(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _F.c1; //[i_face]
+        return _F(i_layer).c1; //[i_face]
     }
 #endif // RP_NODE
 
@@ -1446,7 +1446,7 @@ double** rcfd_get_face_area(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _F.area; //[i_face][i_dim]
+        return _F(i_layer).area; //[i_face][i_dim]
     }
 #endif // RP_NODE
 

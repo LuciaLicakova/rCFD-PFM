@@ -198,7 +198,8 @@ void init_all_for_prep(rCFD_type *rcfd)
         int i_layer;
 
         rcfd->dict_write_permission_mask = WRITE_CELL_DICT;
-        loop_layers{
+        //loop_layers
+        for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
             rcfd->rCFD_UDF->_user_set_cell_dict(rcfd, i_layer);
         }
@@ -209,7 +210,8 @@ void init_all_for_prep(rCFD_type *rcfd)
         default_Face_Dict_L0(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_FACE_DICT;
-        loop_layers{
+        //loop_layers
+        for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
             rcfd->rCFD_UDF->_user_set_face_dict(rcfd, i_layer);
         }
@@ -244,11 +246,11 @@ void init_all_for_prep(rCFD_type *rcfd)
 
         /* 9.3. allocate faces for L0 */
         {
-            _F(i_layer).c0 = (int*)malloc(_Face_Dict(i_layer).number_of_faces * sizeof(int));
+            _F(i_layer).c0 = (int*)malloc(_FACE_DICT(i_layer).number_of_faces * sizeof(int));
 
-            _F(i_layer).c1 = (int*)malloc(_Face_Dict(i_layer).number_of_faces * sizeof(int));
+            _F(i_layer).c1 = (int*)malloc(_FACE_DICT(i_layer).number_of_faces * sizeof(int));
 
-            _F(i_layer).area = malloc_r_2d(_Face_Dict(i_layer).number_of_faces, 3);
+            _F(i_layer).area = malloc_r_2d(_FACE_DICT(i_layer).number_of_faces, 3);
 
             _F(i_layer).local_drift_adaption = NULL;
         }
@@ -299,7 +301,7 @@ void init_all_for_prep(rCFD_type *rcfd)
 #else
         int i_layer = 0;
 
-        int number_of_norms = _Cell_Dict(i_layer).number_of_int_cells/rcfd->Norm_Dict->coarse_graining;
+        int number_of_norms = _CELL_DICT(i_layer).number_of_int_cells/rcfd->Norm_Dict->coarse_graining;
 #endif
 
         rcfd->Norms->number_of_norms = number_of_norms;
@@ -433,7 +435,8 @@ void init_all_for_run(rCFD_type* rcfd)
 
         rcfd->Data_Dict = (Data_Dict_type**)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(Data_Dict_type*));
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             rcfd->Data_Dict[i_phase] = (Data_Dict_type*)malloc(rcfd->Phase_Dict[i_phase].number_of_data * sizeof(Data_Dict_type));
         }
@@ -445,11 +448,13 @@ void init_all_for_run(rCFD_type* rcfd)
         rcfd->dict_write_permission_mask = 0;
 
         /* adapt Phase_Dict because of user Data_Dict input */
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             rcfd->Phase_Dict[i_phase].number_of_concentration_data = 0;
 
-            loop_data{
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 if(rcfd->Data_Dict[i_phase][i_data].type == concentration_data){
 
@@ -459,9 +464,11 @@ void init_all_for_run(rCFD_type* rcfd)
         }
 
         /* add Data_Dict.d2_diam, d3_diam because of Data_Dict.d1_diam */
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            loop_data{
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 rcfd->Data_Dict[i_phase][i_data].d2_diam = rcfd->Data_Dict[i_phase][i_data].d1_diam * rcfd->Data_Dict[i_phase][i_data].d1_diam;
 
@@ -478,7 +485,8 @@ void init_all_for_run(rCFD_type* rcfd)
 
         rcfd->Balance_Dict = (Balance_Dict_type**)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(Balance_Dict_type*));
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             rcfd->Balance_Dict[i_phase] = (Balance_Dict_type*)malloc(rcfd->Phase_Dict[i_phase].number_of_data * sizeof(Balance_Dict_type));
         }
@@ -507,10 +515,11 @@ void init_all_for_run(rCFD_type* rcfd)
 
         int i_layer = 0;
 
-        _Cell_Dict(i_layer).number_of_cells = topo_read_cell_count(rcfd);
+        _CELL_DICT(i_layer).number_of_cells = topo_read_cell_count(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_CELL_DICT;
-        loop_layers{
+        //loop_layers
+        for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
             rcfd->rCFD_UDF->_user_set_cell_dict(rcfd, i_layer);
         }
@@ -522,10 +531,11 @@ void init_all_for_run(rCFD_type* rcfd)
 
         default_Face_Dict_L0(rcfd);
 
-        _Face_Dict(i_layer).number_of_faces = topo_read_face_count(rcfd);
+        _FACE_DICT(i_layer).number_of_faces = topo_read_face_count(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_FACE_DICT;
-        loop_layers{
+        //loop_layers
+        for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
             rcfd->rCFD_UDF->_user_set_face_dict(rcfd, i_layer);
         }
@@ -556,11 +566,11 @@ void init_all_for_run(rCFD_type* rcfd)
 
         /* 9.2. allocate faces for L0 */
         {
-            _F(i_layer).c0 = (int*)malloc(_Face_Dict(i_layer).number_of_faces * sizeof(int));
+            _F(i_layer).c0 = (int*)malloc(_FACE_DICT(i_layer).number_of_faces * sizeof(int));
 
-            _F(i_layer).c1 = (int*)malloc(_Face_Dict(i_layer).number_of_faces * sizeof(int));
+            _F(i_layer).c1 = (int*)malloc(_FACE_DICT(i_layer).number_of_faces * sizeof(int));
 
-            _F(i_layer).area = malloc_r_2d(_Face_Dict(i_layer).number_of_faces, 3);
+            _F(i_layer).area = malloc_r_2d(_FACE_DICT(i_layer).number_of_faces, 3);
 
             if(rcfd->Solver_Dict->data_drifting_on){
 
@@ -568,7 +578,8 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 int max_number_of_data = 0;
 
-                loop_phases{
+                //loop_phases
+                for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                     if(max_number_of_data < rcfd->Phase_Dict[i_phase].number_of_data){
 
@@ -576,7 +587,7 @@ void init_all_for_run(rCFD_type* rcfd)
                     }
                 }
 
-                _F(i_layer).local_drift_adaption = malloc_r_2d(_Face_Dict(i_layer).number_of_faces, max_number_of_data);
+                _F(i_layer).local_drift_adaption = malloc_r_2d(_FACE_DICT(i_layer).number_of_faces, max_number_of_data);
             }
             else{
 
@@ -604,7 +615,8 @@ void init_all_for_run(rCFD_type* rcfd)
         /* 9.6. set pointers of upper grid layers to NULL */
         if(rcfd->Solver_Dict->number_of_layers > 1){
 
-            loop_layers_but_L0{
+            //loop_layers_but_L0
+            for(i_layer = 1; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
                 _C(i_layer).x                    = NULL;
                 _C(i_layer).volume               = NULL;
@@ -672,11 +684,13 @@ void init_all_for_run(rCFD_type* rcfd)
 
         rcfd->Balance = (Balance_type**)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(Balance_type*));
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             rcfd->Balance[i_phase] = (Balance_type*)malloc(rcfd->Phase_Dict[i_phase].number_of_data * sizeof(Balance_type));
 
-            loop_data{
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 /* global_balancing */
                 if(rcfd->Balance_Dict[i_phase][i_data].type == global_balancing){
@@ -728,11 +742,14 @@ void init_all_for_run(rCFD_type* rcfd)
 
         i_frame = 0;
 
-        loop_int_cells{
+        //loop_int_cells
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
-            loop_phases{
+            //loop_phases
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                loop_data{
+                //loop_data
+                for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                     switch (rcfd->Data_Dict[i_phase][i_data].type){
 
@@ -764,9 +781,11 @@ void init_all_for_run(rCFD_type* rcfd)
             }
         }
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            loop_data{
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 rcfd->Balance[i_phase][i_data].mass_integral_target = rcfd->Balance[i_phase][i_data].mass_integral;
 
@@ -826,9 +845,10 @@ void init_all_for_run(rCFD_type* rcfd)
             /* 14.1 create temporary faces_of_cell structure (tmp_faces_of_cell) */
             {
 
-                tmp_faces_of_cell = malloc_i_2d(_Cell_Dict(i_layer).number_of_cells, rcfd->Solver_Dict->max_number_of_faces_per_cell);
+                tmp_faces_of_cell = malloc_i_2d(_CELL_DICT(i_layer).number_of_cells, rcfd->Solver_Dict->max_number_of_faces_per_cell);
 
-                loop_cells{
+                //loop_cells
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     for(i_cell_face = 0; i_cell_face < rcfd->Solver_Dict->max_number_of_faces_per_cell; i_cell_face++){
 
@@ -838,7 +858,8 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 max_number_of_faces_per_cell = 0;
 
-                loop_faces{
+                //loop_faces
+                for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                     c0 = _F(i_layer).c0[i_face];
                     c1 = _F(i_layer).c1[i_face];
@@ -907,7 +928,8 @@ void init_all_for_run(rCFD_type* rcfd)
             /* 14.2 create cell clusters, set number of upper layer cells */
             {
                 /* initialize _C(i_layer).marked and _C(i_layer).parent_cell */
-                loop_cells{
+                //loop_cells
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     _C(i_layer).marked[i_cell] = not_yet_visited;
                     _C(i_layer).parent_cell[i_cell] = -1;
@@ -916,7 +938,8 @@ void init_all_for_run(rCFD_type* rcfd)
                 cell_index_in_upper_layer = 0;
 
                 /* mark cell clusters, get number of upper layer cells */
-                loop_cells{
+                //loop_cells
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     if(_C(i_layer).marked[i_cell] == not_yet_visited){
 
@@ -987,7 +1010,8 @@ void init_all_for_run(rCFD_type* rcfd)
 
                     i_tmp = 0;
 
-                    loop_cells{
+                    //loop_cells
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                         if(_C(i_layer).marked[i_cell] == neighbor_of_cluster){
 
@@ -1006,9 +1030,11 @@ void init_all_for_run(rCFD_type* rcfd)
                 layer_allocate(rcfd, upper_layer);
 
                 /* initialize multi-layer vars */
-                loop_cells_of_upper_layer{
+                //loop_cells_of_upper_layer
+                for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
-                    loop_dim{
+                    //loop_dim
+                    for(i_dim = 0; i_dim < 3; i_dim++){
 
                         rcfd->Topo->Cell[upper_layer].x[i_cell][i_dim] = 0.0;
                     }
@@ -1021,11 +1047,14 @@ void init_all_for_run(rCFD_type* rcfd)
                     rcfd->Topo->Cell[upper_layer].island_id[i_cell] = 0;
                 }
 
-                loop_frames{
+                //loop_frames
+                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                    loop_cells_of_upper_layer{
+                    //loop_cells_of_upper_layer
+                    for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
-                        loop_phases{
+                        //loop_phases
+                        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                             rcfd->Topo->Cell[upper_layer].vof[i_frame][i_cell][i_phase] = 1.0;
                         }
@@ -1043,13 +1072,15 @@ void init_all_for_run(rCFD_type* rcfd)
                 max_number_of_children = 0;
                 min_number_of_children = 9999;
 
-                loop_cells{
+                //loop_cells
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     if((_C(i_layer).marked[i_cell] == center_of_cluster) || (_C(i_layer).marked[i_cell] == member_of_cluster)){
 
                         upper_cell = _C(i_layer).parent_cell[i_cell];
 
-                        loop_dim{
+                        //loop_dim
+                        for(i_dim = 0; i_dim < 3; i_dim++){
 
                             rcfd->Topo->Cell[upper_layer].x[upper_cell][i_dim] += _C(i_layer).x[i_cell][i_dim];
                         }
@@ -1071,11 +1102,13 @@ void init_all_for_run(rCFD_type* rcfd)
                 }
 
                 /* average coordinates */
-                loop_cells_of_upper_layer{
+                //loop_cells_of_upper_layer
+                for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
                     if(rcfd->Topo->Cell[upper_layer].number_of_children[i_cell] > 0){
 
-                        loop_dim{
+                        //loop_dim
+                        for(i_dim = 0; i_dim < 3; i_dim++){
 
                             rcfd->Topo->Cell[upper_layer].x[i_cell][i_dim] /= (double)rcfd->Topo->Cell[upper_layer].number_of_children[i_cell];
                         }
@@ -1093,7 +1126,8 @@ void init_all_for_run(rCFD_type* rcfd)
             {
                 i_tmp2 = 0;
 
-                loop_cells{
+                //loop_cells
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     if(_C(i_layer).marked[i_cell] == neighbor_of_cluster){
 
@@ -1121,7 +1155,8 @@ void init_all_for_run(rCFD_type* rcfd)
 
                                 upper_c1 = _C(i_layer).parent_cell[c1];
 
-                                loop_dim{
+                                //loop_dim
+                                for(i_dim = 0; i_dim < 3; i_dim++){
 
                                     x_cluster[i_dim] = rcfd->Topo->Cell[upper_layer].x[upper_c1][i_dim];
                                 }
@@ -1147,7 +1182,8 @@ void init_all_for_run(rCFD_type* rcfd)
 
                         _C(i_layer).parent_cell[i_cell] = upper_cell;
 
-                        loop_dim{
+                        //loop_dim
+                        for(i_dim = 0; i_dim < 3; i_dim++){
 
                             rcfd->Topo->Cell[upper_layer].x[upper_cell][i_dim] = (_C(i_layer).x[i_cell][0] +
 
@@ -1173,7 +1209,8 @@ void init_all_for_run(rCFD_type* rcfd)
                 {
                     i_tmp = 0;
 
-                    loop_cells{
+                    //loop_cells
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                         if(_C(i_layer).marked[i_cell] == neighbor_of_cluster){
 
@@ -1197,15 +1234,18 @@ void init_all_for_run(rCFD_type* rcfd)
             /* 14.5.a fill upper layer vof (TODO island id)*/
             {
                 /* init vof(upper_layer) */
-                loop_frames{
+                //loop_frames
+                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                    loop_cells{
+                    //loop_cells
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                         if(_C(i_layer).parent_cell[i_cell] > -1){
 
                             upper_cell = _C(i_layer).parent_cell[i_cell];
 
-                            loop_phases{
+                            //loop_phases
+                            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                                 rcfd->Topo->Cell[upper_layer].vof[i_frame][upper_cell][i_phase] = 0.0;
                             }
@@ -1214,15 +1254,18 @@ void init_all_for_run(rCFD_type* rcfd)
                 }
 
                 /* accu. map vof(upper_layer) */
-                loop_frames{
+                //loop_frames
+                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                    loop_cells{
+                    //loop_cells
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                         if(_C(i_layer).parent_cell[i_cell] > -1){
 
                             upper_cell = _C(i_layer).parent_cell[i_cell];
 
-                            loop_phases{
+                            //loop_phases
+                            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                                 rcfd->Topo->Cell[upper_layer].vof[i_frame][upper_cell][i_phase] += _C(i_layer).vof[i_frame][i_cell][i_phase] * _C(i_layer).volume[i_cell];
                             }
@@ -1231,13 +1274,16 @@ void init_all_for_run(rCFD_type* rcfd)
                 }
 
                 /* average vof(upper_layer) */
-                loop_frames{
+                //loop_frames
+                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                    loop_cells_of_upper_layer{
+                    //loop_cells_of_upper_layer
+                    for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
                         if(rcfd->Topo->Cell[upper_layer].volume[i_cell] > 0){
 
-                            loop_phases{
+                            //loop_phases
+                            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                                 rcfd->Topo->Cell[upper_layer].vof[i_frame][i_cell][i_phase] /= rcfd->Topo->Cell[upper_layer].volume[i_cell];
                             }
@@ -1250,7 +1296,8 @@ void init_all_for_run(rCFD_type* rcfd)
             /* 14.6 fill upper layer list of child_index */
             {
                 /* allocate upper layer list of child_index */
-                loop_cells_of_upper_layer{
+                //loop_cells_of_upper_layer
+                for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
                     rcfd->Topo->Cell[upper_layer].child_index[i_cell] =
 
@@ -1268,7 +1315,8 @@ void init_all_for_run(rCFD_type* rcfd)
                 number_of_unassigned_children =     0;
                 number_of_negative_child_indices =  0;
 
-                loop_cells{
+                //loop_cells
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     if(_C(i_layer).parent_cell[i_cell] > -1){
 
@@ -1301,7 +1349,8 @@ void init_all_for_run(rCFD_type* rcfd)
                     }
                 }
 
-                loop_cells_of_upper_layer{
+                //loop_cells_of_upper_layer
+                for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
                     for(i_child = 0; i_child < rcfd->Topo->Cell[upper_layer].number_of_children[i_cell]; i_child++){
 
@@ -1322,7 +1371,8 @@ void init_all_for_run(rCFD_type* rcfd)
 
                         FILE *f_out = fopen("tmp", "w");
 
-                        loop_cells_of_upper_layer{
+                        //loop_cells_of_upper_layer
+                        for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
                             fprintf(f_out, "%d :", rcfd->Topo->Cell[upper_layer].number_of_children[i_cell]);
 
@@ -1346,7 +1396,8 @@ void init_all_for_run(rCFD_type* rcfd)
                 while(((max_number_of_children - min_number_of_children) > 2) && (i_redist < rcfd->Solver_Dict->number_redist_loops_per_layer))
                 {
                     /* adapt min clusters */
-                    loop_faces{
+                    //loop_faces
+                    for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                         c0 = _F(i_layer).c0[i_face];
                         c1 = _F(i_layer).c1[i_face];
@@ -1371,7 +1422,8 @@ void init_all_for_run(rCFD_type* rcfd)
                     }
 
                     /* adapt max clusters */
-                    loop_faces{
+                    //loop_faces
+                    for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                         c0 = _F(i_layer).c0[i_face];
                         c1 = _F(i_layer).c1[i_face];
@@ -1399,12 +1451,14 @@ void init_all_for_run(rCFD_type* rcfd)
                     {
                         tmp_cluster_already_visited = (short*)malloc(rcfd->Topo_Dict->Cell_Dict[upper_layer].number_of_cells * sizeof(short));
 
-                        loop_cells_of_upper_layer{
+                        //loop_cells_of_upper_layer
+                        for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
                             tmp_cluster_already_visited[i_cell] = 0;
                         }
 
-                        loop_faces{
+                        //loop_faces
+                        for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                             c0 = _F(i_layer).c0[i_face];
                             c1 = _F(i_layer).c1[i_face];
@@ -1436,7 +1490,8 @@ void init_all_for_run(rCFD_type* rcfd)
                     }
 
                     /* re-allocate upper_layer_children, re-initialize upper layer vars */
-                    loop_cells_of_upper_layer{
+                    //loop_cells_of_upper_layer
+                    for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
                         free(rcfd->Topo->Cell[upper_layer].child_index[i_cell]);
 
@@ -1447,7 +1502,8 @@ void init_all_for_run(rCFD_type* rcfd)
                             rcfd->Topo->Cell[upper_layer].child_index[i_cell][i_child] = -1;
                         }
 
-                        loop_dim{
+                        //loop_dim
+                        for(i_dim = 0; i_dim < 3; i_dim++){
 
                             rcfd->Topo->Cell[upper_layer].x[i_cell][i_dim] = 0.0;
                         }
@@ -1456,11 +1512,13 @@ void init_all_for_run(rCFD_type* rcfd)
                     }
 
                     /* set upper_layer grid vars */
-                    loop_cells{
+                    //loop_cells
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                         upper_cell = _C(i_layer).parent_cell[i_cell];
 
-                        loop_dim{
+                        //loop_dim
+                        for(i_dim = 0; i_dim < 3; i_dim++){
 
                             rcfd->Topo->Cell[upper_layer].x[upper_cell][i_dim] += _C(i_layer).x[i_cell][i_dim];
                         }
@@ -1493,9 +1551,11 @@ void init_all_for_run(rCFD_type* rcfd)
                         max_number_of_children = 0;
                         min_number_of_children = 9999;
 
-                        loop_cells_of_upper_layer{
+                        //loop_cells_of_upper_layer
+                        for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
-                            loop_dim{
+                            //loop_dim
+                            for(i_dim = 0; i_dim < 3; i_dim++){
 
                                 rcfd->Topo->Cell[upper_layer].x[i_cell][i_dim] /= (double)rcfd->Topo->Cell[upper_layer].number_of_children[i_cell];
                             }
@@ -1523,16 +1583,18 @@ void init_all_for_run(rCFD_type* rcfd)
 
             /* 14.7 create tmp_parent_xy vars for upper_layer faces */
             {
-                tmp_parent_face_index = (int*)malloc(_Face_Dict(i_layer).number_of_faces * sizeof(int));
+                tmp_parent_face_index = (int*)malloc(_FACE_DICT(i_layer).number_of_faces * sizeof(int));
 
-                loop_faces{
+                //loop_faces
+                for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                     tmp_parent_face_index[i_face] = -1;
                 }
 
                 tmp_parent_cell_cell_index = malloc_i_2d(rcfd->Topo_Dict->Cell_Dict[upper_layer].number_of_cells, rcfd->Solver_Dict->max_number_of_faces_per_cell);
 
-                loop_cells_of_upper_layer{
+                //loop_cells_of_upper_layer
+                for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
                     for(i_cell_face = 0; i_cell_face < rcfd->Solver_Dict->max_number_of_faces_per_cell; i_cell_face++){
 
@@ -1542,7 +1604,8 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 tmp_parent_cell_face_index = malloc_i_2d(rcfd->Topo_Dict->Cell_Dict[upper_layer].number_of_cells, rcfd->Solver_Dict->max_number_of_faces_per_cell);
 
-                loop_cells_of_upper_layer{
+                //loop_cells_of_upper_layer
+                for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
                     for(i_cell_face = 0; i_cell_face < rcfd->Solver_Dict->max_number_of_faces_per_cell; i_cell_face++){
 
@@ -1561,7 +1624,8 @@ void init_all_for_run(rCFD_type* rcfd)
             {
                 parent_face_count = 0;
 
-                loop_faces{
+                //loop_faces
+                for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                     c0 = _F(i_layer).c0[i_face];
                     c1 = _F(i_layer).c1[i_face];
@@ -1644,7 +1708,8 @@ void init_all_for_run(rCFD_type* rcfd)
 
                 rcfd->Topo->Face[upper_layer].area = malloc_r_2d(rcfd->Topo_Dict->Face_Dict[upper_layer].number_of_faces, 3);
 
-                loop_faces{
+                //loop_faces
+                for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                     if(tmp_parent_face_index[i_face] >= 0){
 
@@ -1724,9 +1789,10 @@ void init_all_for_run(rCFD_type* rcfd)
 
             report_info(rcfd, RC_INITIALIZE, "[%d] multi-layer grid:", myid);
 
-            loop_layers{
+            //loop_layers
+            for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
-                report_info(rcfd, RC_INITIALIZE, "[%d]   Layer %d: Cells %d Faces %d\n", myid, i_layer, _Cell_Dict(i_layer).number_of_cells, _Face_Dict(i_layer).number_of_faces);
+                report_info(rcfd, RC_INITIALIZE, "[%d]   Layer %d: Cells %d Faces %d\n", myid, i_layer, _CELL_DICT(i_layer).number_of_cells, _FACE_DICT(i_layer).number_of_faces);
             }
         }
 

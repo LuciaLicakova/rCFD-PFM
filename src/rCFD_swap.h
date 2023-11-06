@@ -44,7 +44,8 @@
 
     if(rcfd->Solver_Dict->local_diff_on){
 
-        loop_data{
+        //loop_data
+        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             switch (rcfd->Data_Dict[i_phase][i_data].type){
 
@@ -59,13 +60,14 @@
                         i_while = 0;
 
                         // swap_exchange_per_face, active_swap_face
-                        local_swap_exchange = (double*)malloc(_Face_Dict(i_layer).number_of_faces * sizeof(double));
+                        local_swap_exchange = (double*)malloc(_FACE_DICT(i_layer).number_of_faces * sizeof(double));
 
-                        active_swap_face = (int*)malloc(_Face_Dict(i_layer).number_of_faces * sizeof(int));
+                        active_swap_face = (int*)malloc(_FACE_DICT(i_layer).number_of_faces * sizeof(int));
 
                         max_local_swap_exchange = 0.0;
 
-                        loop_faces{
+                        //loop_faces
+                        for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                             c0 = _F(i_layer).c0[i_face];
                             c1 = _F(i_layer).c1[i_face];
@@ -116,14 +118,16 @@
 
                             swap_exchange_active = 0;
 
-                            loop_cells{
+                            //loop_cells
+                            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                                 _C(i_layer).data_swap[i_phase][i_cell][i_data] = 0.0;
                             }
 
                         }
 
-                        loop_faces{
+                        //loop_faces
+                        for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                             if (active_swap_face[i_face]){
 
@@ -202,7 +206,8 @@
 
                         // update _C(i_layer).data
                         {
-                            loop_cells{
+                            //loop_cells
+                            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
 #ifdef RCFD_LIB_ISLANDS
                                 i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
@@ -252,7 +257,8 @@
 
     else{   // global diff
 
-        loop_data{
+        //loop_data
+        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             switch (rcfd->Data_Dict[i_phase][i_data].type){
 
@@ -279,13 +285,15 @@
                     for(i_diff = 0; i_diff < number_of_diff_loops; i_diff++){
 
                         /* init. data_swap */
-                        loop_int_cells{
+                        //loop_int_cells
+                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                             _C(i_layer).data_swap[i_phase][i_cell][i_data] = 0.0;
                         }
 
                         /* define swap masses */
-                        loop_faces{
+                        //loop_faces
+                        for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                             c0 = _F(i_layer).c0[i_face];
                             c1 = _F(i_layer).c1[i_face];
@@ -340,7 +348,8 @@
                         }
 
                         /* update data by data_swap */
-                        loop_int_cells{
+                        //loop_int_cells
+                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
 #ifdef RCFD_LIB_ISLANDS
                             i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
@@ -421,7 +430,8 @@
 
                 d32_bulk = rcfd->Phase_Dict[i_phase].d32_diam;
 
-                loop_faces{
+                //loop_faces
+                for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                     c0 = _F(i_layer).c0[i_face];
 
@@ -432,7 +442,8 @@
                     d32_local_denom = 0.0;
 
                     // local d23
-                    loop_data{
+                    //loop_data
+                    for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                         if(rcfd->Data_Dict[i_phase][i_data].type == concentration_data){
 
@@ -454,7 +465,8 @@
                         d32_local = rcfd->Data_Dict[i_phase][i_data].d1_diam; // no drift
                     }
 
-                    loop_data{
+                    //loop_data
+                    for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                         d32_fraction = rcfd->Data_Dict[i_phase][i_data].d1_diam;
 
@@ -472,14 +484,16 @@
         }
 
         // for each data calculate drift exchange
-        loop_data{
+        //loop_data
+        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             if(rcfd->Data_Dict[i_phase][i_data].drifting_data){
 
                 for(i_drift = 0; i_drift < rcfd->Solver_Dict->number_of_drift_loops; i_drift++){
 
                     /* init _C(i_layer).drift_exchange */
-                    loop_cells{
+                    //loop_cells
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                         _C(i_layer).drift_exchange[i_cell] = 0.0;
                     }
@@ -490,7 +504,8 @@
                         {
 
                             /* set _C(i_layer).drift_exchange */
-                            loop_faces{
+                            //loop_faces
+                            for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                                 c0 = _F(i_layer).c0[i_face];
                                 c1 = _F(i_layer).c1[i_face];
@@ -508,7 +523,8 @@
 
                                     drift_volume = 0.0;
 
-                                    loop_dim{
+                                    //loop_dim
+                                    for(i_dim = 0; i_dim < 3; i_dim++){
 
                                         drift_volume += rcfd->Data_Dict[i_phase][i_data].drift_velocity[i_dim] * _F(i_layer).area[i_face][i_dim] * rcfd->Solver->timestep_width[i_layer] /
 
@@ -551,7 +567,8 @@
                             }
 
                             /* adjust data by _C(i_layer).drift_exchange */
-                            loop_cells{
+                            //loop_cells
+                            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                                 _C(i_layer).data[i_phase][i_cell][i_data] += _C(i_layer).drift_exchange[i_cell];
                             }
@@ -562,7 +579,8 @@
                         case concentration_data:
                         {
                             /* set _C(i_layer).drift_exchange */
-                            loop_faces{
+                            //loop_faces
+                            for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                                 c0 = _F(i_layer).c0[i_face];
                                 c1 = _F(i_layer).c1[i_face];
@@ -580,7 +598,8 @@
 
                                     drift_volume = 0.0;
 
-                                    loop_dim{
+                                    //loop_dim
+                                    for(i_dim = 0; i_dim < 3; i_dim++){
 
                                         drift_volume +=  _F(i_layer).local_drift_adaption[i_face][i_data] *
 
@@ -648,7 +667,8 @@
                             }
 
                             /* adapt _C(i_layer).data by _C(i_layer).drift_exchange */
-                            loop_cells{
+                            //loop_cells
+                            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
 #ifdef RCFD_LIB_ISLANDS
                                 i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
@@ -669,7 +689,8 @@
 
                                         sum_of_other_concs = 0.0;
 
-                                        loop_data{
+                                        //loop_data
+                                        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                                             if(i_data != current_data_index){
 
@@ -681,7 +702,8 @@
 
                                             conc_error = 1.0 - (sum_of_other_concs + current_conc);
 
-                                            loop_data{
+                                            //loop_data
+                                            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                                                 if(i_data != current_data_index){
 
@@ -747,18 +769,21 @@
         i_layer = rcfd->Solver->current_layer;
 
         /* data as outer loop, because it is unlikely that many data get binarized */
-        loop_data{
+        //loop_data
+        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             if(rcfd->Data_Dict[i_phase][i_data].type == binary_data){
 
                 /* Init data_swap */
-                loop_cells{
+                //loop_cells
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     _C(i_layer).data_swap[i_phase][i_cell][i_data] = 0.0;
                 }
 
                 /* Artificial Diffusion (mass neutral) */
-                loop_faces{
+                //loop_faces
+                for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                     c0 = _F(i_layer).c0[i_face];
                     c1 = _F(i_layer).c1[i_face];
@@ -789,7 +814,8 @@
                 }
 
                 /* Binarization (mass acting) */
-                loop_cells{
+                //loop_cells
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     if(_C(i_layer).data[i_phase][i_cell][i_data] > 0.5){
 

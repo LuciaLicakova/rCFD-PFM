@@ -150,7 +150,8 @@ void rcfd_run(void *handle)
 
     report_start_timer(rcfd, UT_RUN);
 
-    loop_runs{
+    //loop_runs
+    for(i_run = 0; i_run < rcfd->Solver_Dict->number_of_runs; i_run++){
 
         report_print0(rcfd, "\n...run %d", i_run);
 
@@ -174,7 +175,8 @@ void rcfd_run(void *handle)
             report_stop_timer(rcfd, UT_USER);
         }
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             /* I: Initialization (weights, data_shift/swap, balance) */
             {
@@ -766,7 +768,7 @@ int rcfd_get_cell_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Cell_Dict(i_layer).number_of_cells;
+        return _CELL_DICT(i_layer).number_of_cells;
     }
 
     return -1;
@@ -788,7 +790,7 @@ int rcfd_get_int_cell_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Cell_Dict(i_layer).number_of_int_cells;
+        return _CELL_DICT(i_layer).number_of_int_cells;
     }
 
     return -1;
@@ -810,7 +812,7 @@ int rcfd_get_cell_user_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Cell_Dict(i_layer).number_of_user_vars;
+        return _CELL_DICT(i_layer).number_of_user_vars;
     }
 
     return -1;
@@ -832,7 +834,7 @@ int rcfd_get_cell_rec_user_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Cell_Dict(i_layer).number_of_rec_user_vars;
+        return _CELL_DICT(i_layer).number_of_rec_user_vars;
     }
 
     return -1;
@@ -855,7 +857,7 @@ int rcfd_get_face_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Face_Dict(i_layer).number_of_faces;
+        return _FACE_DICT(i_layer).number_of_faces;
     }
 
     return -1;
@@ -877,7 +879,7 @@ int rcfd_get_int_face_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Face_Dict(i_layer).number_of_int_faces;
+        return _FACE_DICT(i_layer).number_of_int_faces;
     }
 
     return -1;
@@ -1575,7 +1577,8 @@ void rcfd_set_balance_mass_source_all(void *handle, int i_phase, double ms)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return;
 
-        {int i_data; loop_data{
+        {int i_data; //loop_data
+                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             rcfd->Balance[i_phase][i_data].mass_source = ms;
         }}
@@ -1600,7 +1603,8 @@ void rcfd_set_balance_mass_source_each(void *handle, int i_phase, double *ms)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return;
 
-        {int i_data; loop_data{
+        {int i_data; //loop_data
+                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             rcfd->Balance[i_phase][i_data].mass_source = ms[i_data];
         }}
@@ -1652,7 +1656,8 @@ void rcfd_modify_balance_mass_source_all(void *handle, int i_phase, double dms)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return;
 
-        {int i_data; loop_data{
+        {int i_data; //loop_data
+                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             rcfd->Balance[i_phase][i_data].mass_source += dms;
         }}
@@ -1677,7 +1682,8 @@ void rcfd_modify_balance_mass_source_each(void *handle, int i_phase, double *dms
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return;
 
-        {int i_data; loop_data{
+        {int i_data; //loop_data
+                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             rcfd->Balance[i_phase][i_data].mass_source += dms[i_data];
         }}

@@ -118,7 +118,8 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
         dt_cross_min = (double*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(double));
         dt_cross_max = (double*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(double));
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             dt_cross_min[i_phase] = 1.e10;
             dt_cross_max[i_phase] = -1.e10;
@@ -132,7 +133,8 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 
         i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             /* 2.1. set t_phase */
             {
@@ -194,7 +196,8 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
     {
         dt_cross_min_global = 1.e10;
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             dt_cross_max[i_phase] = PRF_GRHIGH1(dt_cross_max[i_phase]);
             dt_cross_min[i_phase] = PRF_GRLOW1(dt_cross_min[i_phase]);
@@ -262,7 +265,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
             C_CENTROID(x,c,t);
 
-            if  (no_ROI_defined || cell_in_ROI){
+            if  (NO_ROI_DEFINED || CELL_IN_ROI){
 
                 number_of_start_positions++;
             }
@@ -299,7 +302,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
             C_CENTROID(x,c,t);
 
-            if(no_ROI_defined || cell_in_ROI){
+            if(NO_ROI_DEFINED || CELL_IN_ROI){
 
                 for(i_tracer = 0; i_tracer < rcfd->Solver_Dict->number_of_phases * rcfd->Tracer_Dict->number_of_Tracers_per_cell; i_tracer++){
 
@@ -455,7 +458,8 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
         number_of_invalid_tracers = (int*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(int));
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             number_of_valid_tracers[i_phase] = 0;
 
@@ -511,7 +515,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
             {
                 rand_real = (double)rand()/(double)RAND_MAX;
 
-                if((not_Tracer_start_interval) || (too_early_to_start_Tracers) || (Tracer_Database_full) || (kill_Tracer_by_coarse_graining)){
+                if((NOT_TRACER_START_INTERVAL) || (TOO_EARLY_TO_START_TRACERS) || (TRACER_DATABASE_FULL) || (KILL_TRACER_BY_COARSE_GRAINING)){
 
                     p->user[p_invalid] = 1.0;
                 }
@@ -552,7 +556,8 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
                multiply by 2  because of tracer splitting in slow cells
                by default, each phase has the same number_of_shifts */
 
-            loop_phases{
+            //loop_phases
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                 rcfd->Tracer->number_of_shifts[i_phase] = 2 * (node_last + 1) * number_of_cells_in_partition * rcfd->Tracer_Dict->number_of_Tracers_per_cell;
 
@@ -572,7 +577,8 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
     /* 3. Transcript */
     {
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             number_of_valid_tracers[i_phase] = PRF_GISUM1(number_of_valid_tracers[i_phase]);
 
@@ -587,7 +593,8 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
         rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "rcfd_init_tracers at timestep %ld", N_TIME);
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "i_phase = %d: initialized %d valid and %d invalid tracers",
                          i_phase, number_of_valid_tracers[i_phase], number_of_invalid_tracers[i_phase]);
@@ -626,7 +633,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 #endif
 
         /* 1. Remove invalid tracers & exit */
-        if(Tracer_invalid){
+        if(TRACER_INVALID){
 
             MARK_TP(p, P_FL_REMOVED);
 
@@ -655,7 +662,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
         }
 
         /* 3. Initialize Tracers */
-        if(Tracer_just_started){
+        if(TRACER_JUST_STARTED){
 
             rcfd->Tracer->monitoring_started = 1;
 
@@ -689,14 +696,14 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                     _C(i_layer).crossing_time[i_phase][i_cell] = _C(i_layer).grid_spacing[i_cell] / v_mag;
                 }
 
-                if(excess_Tracer_cell_crossing_time){
+                if(EXCESS_TRACER_CELL_CROSSING_TIME){
 
                     time_ratio = _C(i_layer).crossing_time[i_phase][i_cell] / (2. * rcfd->Phase_Dict[i_phase].time_step);  /* (time_ratio > 1.) */
 
                     p->user[p_time_ratio] = time_ratio;
 
                     /* store c0_c0_tracer */
-                    if((Tracer_Database_not_full) && (p->user[p_w0] > 0.0)){
+                    if((TRACER_DATABASE_NOT_FULL) && (p->user[p_w0] > 0.0)){
 
                         i_tracer = rcfd->Tracer->monitor_counter[i_phase];
 
@@ -763,7 +770,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
         }
 
         /* 4. Consider (i) RWM changes across cells  (ii) fast Tracer from slow cells */
-        if(Tracer_has_crossed_cell_border){
+        if(TRACER_HAS_CROSSED_CELL_BORDER){
 
             if(rcfd->Tracer_Dict->random_walk[i_phase]){
 
@@ -782,7 +789,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 p->user[p_vel_rwm_old] = random_walk_velocity;
             }
 
-            if((Tracer_from_slow_cell) && (Tracer_Database_not_full) && (Tracer_not_stored_yet)){
+            if((TRACER_FROM_SLOW_CELL) && (TRACER_DATABASE_NOT_FULL) && (TRACER_NOT_STORED_YET)){
 
                 i_tracer = rcfd->Tracer->monitor_counter[i_phase];
 
@@ -808,7 +815,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
         }
 
         /* 5. store and kill tracers after lifetime */
-        if((Tracer_lifetime_expired) && (Tracer_Database_not_full)){
+        if((TRACER_LIFETIME_EXPIRED) && (TRACER_DATABASE_NOT_FULL)){
 
             i_tracer = rcfd->Tracer->monitor_counter[i_phase];
 
@@ -983,7 +990,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
     rcfd->Tracer->ready2write = PRF_GIHIGH1(rcfd->Tracer->ready2write);
 
-    if((rcfd->Tracer->ready2write == 1) && (Tracer_Database_not_full)){
+    if((rcfd->Tracer->ready2write == 1) && (TRACER_DATABASE_NOT_FULL)){
 
 #if 1   /* local vars */
 
@@ -1008,7 +1015,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
         i_layer = 0;
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             /* open f_out */
             {
@@ -1051,7 +1059,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                         }end_c_loop(i_fluent_cell,t)}};
 
                         // _C(i_layer).weight_after_shift (per phase, used for identifying unhit cells)
-                        loop_cells{
+                        //loop_cells
+                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                             _C(i_layer).weight_after_shift[i_cell] = 0.0;
                         }
@@ -1388,7 +1397,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                         number_of_lock_cells = 0;
 
                         // initialize _C(i_layer).hit_by_other_cell = 0 (all cells)
-                        loop_cells{
+                        //loop_cells
+                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                             _C(i_layer).hit_by_other_cell[i_cell] = 0;
                         }
@@ -1469,7 +1479,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
                         number_of_fill_loops = 0;
 
-                        loop_int_cells{
+                        //loop_int_cells
+                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                             _C(i_layer).weight_after_swap[i_cell] = 0.0;
                         }
@@ -1477,7 +1488,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                         // transfer fluent vars to temporal rCFD field
                         if(rcfd->Solver_Dict->number_of_phases > 1){
 
-                            _C_vof_tmp = (double*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(double));
+                            _C_vof_tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
 
                             thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
@@ -1501,7 +1512,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
                             number_of_fill_loops++;
 
                             /* fill holes by face swaps */
-                            loop_faces{
+                            //loop_faces
+                            for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                                 c0 = _F(i_layer).c0[i_face];
                                 c1 = _F(i_layer).c1[i_face];
@@ -1519,7 +1531,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
                             number_of_unhit_cells = 0;
 
-                            loop_int_cells{
+                            //loop_int_cells
+                            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                 if(_C(i_layer).weight_after_swap[i_cell] > 0.0){
 
@@ -1623,7 +1636,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
     rcfd->Tracer->monitoring_started = PRF_GIHIGH1(rcfd->Tracer->monitoring_started);
 
-    if ((rcfd->Tracer->monitoring_started) && (Norms_write_interval) && (Norm_Database_not_full)){
+    if ((rcfd->Tracer->monitoring_started) && (NORMS_WRITE_INTERVAL) && (NORM_DATABASE_NOT_FULL)){
 
         /* 1. calc norms */
         {
@@ -1686,7 +1699,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
             fprintf(f_out,"%d \n", rcfd->Norms->number_of_norms);
 
-            loop_norms{
+            //loop_norms
+            for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++){
 
                 fprintf(f_out,"%e \n", rcfd->Norms->norm[i_norm]);
             }
@@ -1705,7 +1719,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
             i_state = rcfd->Solver->current_state;
 
-            loop_phases{
+            //loop_phases
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                 // open file
                 {
@@ -1728,11 +1743,11 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                     }
                 }
 
-                fprintf(f_out,"%d \n", _Cell_Dict(i_layer).number_of_cells);
+                fprintf(f_out,"%d \n", _CELL_DICT(i_layer).number_of_cells);
 
                 // transfer fluent vof to temporal rCFD_vof field
                 {
-                    _C_vof_tmp = (double*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(double));
+                    _C_vof_tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
 
                     i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
 
@@ -1754,7 +1769,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                 }
 
                 // write rCFD field
-                loop_cells{
+                //loop_cells
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     fprintf(f_out,"%e \n", _C_vof_tmp[i_cell]);
                 }
@@ -1767,7 +1783,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                 fclose(f_out);
 
-                total_number_of_cells = PRF_GISUM1(_Cell_Dict(i_layer).number_of_cells);
+                total_number_of_cells = PRF_GISUM1(_CELL_DICT(i_layer).number_of_cells);
 
                 rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
                              rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
@@ -1779,7 +1795,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
             i_state = rcfd->Solver->current_state;
 
-            loop_phases{
+            //loop_phases
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                 // open file
                 {
@@ -1802,12 +1819,12 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                     }
                 }
 
-                fprintf(f_out,"%d \n", _Cell_Dict(i_layer).number_of_cells);
+                fprintf(f_out,"%d \n", _CELL_DICT(i_layer).number_of_cells);
 
                 // transfer fluent C_MU_EFF to temporal _C_local_diff field (sub-grid momentum diffusion)
                 {
 
-                    _C_local_diff_tmp = (double*)malloc(_Cell_Dict(i_layer).number_of_cells * sizeof(double));
+                    _C_local_diff_tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
 
                     thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
@@ -1834,7 +1851,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
                 }
 
                 // write rCFD field
-                loop_cells{
+                //loop_cells
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     fprintf(f_out,"%e \n", _C_local_diff_tmp[i_cell]);
                 }
@@ -1847,7 +1865,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                 fclose(f_out);
 
-                total_number_of_cells = PRF_GISUM1(_Cell_Dict(i_layer).number_of_cells);
+                total_number_of_cells = PRF_GISUM1(_CELL_DICT(i_layer).number_of_cells);
 
                 rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
                              rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
@@ -1855,7 +1873,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
         }
 
         /* 5. write rec_user Files */
-        if(_Cell_Dict(i_layer).number_of_rec_user_vars > 0){
+        if(_CELL_DICT(i_layer).number_of_rec_user_vars > 0){
 
             rcfd->rCFD_UDF->_user_set_rec_vars(myrcfd, i_layer);
 
@@ -1885,11 +1903,12 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
             // write rec_user field (int cells)
             {
 
-                fprintf(f_out,"%d \n", _Cell_Dict(i_layer).number_of_int_cells);
+                fprintf(f_out,"%d \n", _CELL_DICT(i_layer).number_of_int_cells);
 
-                loop_int_cells{
+                //loop_int_cells
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
-                    for(i_rec_user = 0; i_rec_user < _Cell_Dict(i_layer).number_of_rec_user_vars; i_rec_user++){
+                    for(i_rec_user = 0; i_rec_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_rec_user++){
 
                         fprintf(f_out,"%e ", _C(i_layer).rec_user[0][i_cell][i_rec_user]);
                     }
@@ -1975,11 +1994,13 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
         }
         else{
 
-            loop_frames{
+            //loop_frames
+            for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                 fscanf(f_in, "%d \n", &i_tmp);
 
-                loop_norms{
+                //loop_norms
+                for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++){
 
                     fscanf(f_in, "%le \n", &Norm_Database[i_frame][i_norm]);
                 }
@@ -1990,16 +2011,19 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 #endif
     }
 
-    loop_islands{
+    //loop_islands
+    for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
         /* calc Rec_Matrix */
         {
 #if RP_NODE
             double  mean_norm, sum_of_all_norms = 0.0;
 
-            loop_frames{
+            //loop_frames
+            for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                loop_norms{
+                //loop_norms
+                for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++){
 
                     sum_of_all_norms += Norm_Database[i_frame][i_norm];
                 }
@@ -2012,13 +2036,16 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                 (double) rcfd->Solver_Dict->number_of_frames;
 #endif
 
-            loop_frames{
+            //loop_frames
+            for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                loop_frames2{
+                //loop_frames2
+                for(i_frame2 = 0; i_frame2 < rcfd->Solver_Dict->number_of_frames; i_frame2++){
 #if RP_NODE
                     norm = 0.0;
 
-                    loop_norms{
+                    //loop_norms
+                    for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++){
 
                         i_cell = i_norm * rcfd->Norm_Dict->coarse_graining;
 
@@ -2065,7 +2092,8 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
                     int j_frame, j_frame_min = 0;
 
-                    loop_frames{
+                    //loop_frames
+                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                         diff = 1e10; /* something large */
 
@@ -2133,7 +2161,8 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                 {
                     int j_frame, j_frame_min = 0;
 
-                    loop_frames{
+                    //loop_frames
+                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                         diff = 1e10;
 
@@ -2173,7 +2202,8 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
                 case replay_format:
                 {
-                    loop_frames{
+                    //loop_frames
+                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                         if(i_frame < (rcfd->Solver_Dict->number_of_frames - 1)){
 
@@ -2211,9 +2241,11 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     return;
                 }
 
-                loop_frames{
+                //loop_frames
+                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                    loop_frames2{
+                    //loop_frames2
+                    for(i_frame2 = 0; i_frame2 < rcfd->Solver_Dict->number_of_frames; i_frame2++){
 
                         fprintf(f_out, "%e ", Rec_matrix[i_frame][i_frame2]);
                     }
@@ -2239,7 +2271,8 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     return;
                 }
 
-                loop_frames{
+                //loop_frames
+                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                     fprintf(f_out, "%d \n", Rec_jump[i_frame]);
                 }
@@ -2262,7 +2295,8 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     return;
                 }
 
-                loop_frames{
+                //loop_frames
+                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                     fprintf(f_out, "%e \n", Rec_jump_diff[i_frame]);
                 }

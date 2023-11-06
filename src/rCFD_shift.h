@@ -37,15 +37,18 @@
             {
                 rcfd->C2Cs = (C2C_type***)malloc(rcfd->Solver_Dict->number_of_states * sizeof(C2C_type**));
 
-                loop_states{
+                //loop_states
+                for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
 
                     rcfd->C2Cs[i_state] = (C2C_type**)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(C2C_type*));
 
-                    loop_phases{
+                    //loop_phases
+                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                         rcfd->C2Cs[i_state][i_phase] = (C2C_type*)malloc(rcfd->Solver_Dict->number_of_frames * sizeof(C2C_type));
 
-                        loop_frames{
+                        //loop_frames
+                        for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                             /* init C2Cs structs */
                             rcfd->C2Cs[i_state][i_phase][i_frame].format = c0_n0_c1_n1_w0;
@@ -54,7 +57,8 @@
                             rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in =    (int*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(int));
                             rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_out =   (int*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(int));
 
-                            loop_layers{
+                            //loop_layers
+                            for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
                                 rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts[i_layer] =        0;
                                 rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[i_layer] =     0;
@@ -65,7 +69,8 @@
                             rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in =    (C2C_shift_type**)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(C2C_shift_type*));
                             rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out =   (C2C_shift_type**)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(C2C_shift_type*));
 
-                            loop_layers{
+                            //loop_layers
+                            for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
                                 rcfd->C2Cs[i_state][i_phase][i_frame].shifts[i_layer] =      NULL;
                                 rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer] =   NULL;
@@ -108,9 +113,11 @@
 
             i_layer = 0;
 
-            loop_states{
+            //loop_states
+            for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
 
-                loop_phases{
+                //loop_phases
+                for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                     /* try to open file[state][phase] */
                     {
@@ -122,13 +129,15 @@
                     /* read C2Cs per [state, phase, frame] */
                     if(fi){
 
-                        loop_frames{
+                        //loop_frames
+                        for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                             /* B.1. initializations per frame */
                             {
                                 i_read = 0; i_read_int = 0; i_read_incoming = 0;
 
-                                loop_islands{
+                                //loop_islands
+                                for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                                     i_island_int[i_island] = 0;
                                     i_island_incoming[i_island] = 0;
@@ -158,7 +167,8 @@
                                     tmp_C2Cs.island_offsets =       (int*)malloc((rcfd->Solver_Dict->number_of_islands+1) * sizeof(int));
                                     tmp_C2Cs.island_offsets_in =    (int*)malloc((rcfd->Solver_Dict->number_of_islands+1) * sizeof(int));
 
-                                    loop_islands{
+                                    //loop_islands
+                                    for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                                         tmp_C2Cs.island_offsets[i_island] =     0;
                                         tmp_C2Cs.island_offsets_in[i_island] =  0;
@@ -212,7 +222,8 @@
                                 tmp_C2Cs.island_offsets[0] =        0;
                                 tmp_C2Cs.island_offsets_in[0] =     0;
 
-                                loop_islands{
+                                //loop_islands
+                                for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                                     tmp_C2Cs.island_offsets[(i_island + 1)] =
                                         tmp_C2Cs.island_offsets[i_island] + i_island_int[i_island];
@@ -226,7 +237,8 @@
                             {
                                 /* B.4.1. initializations per frame */
                                 {
-                                    loop_islands{
+                                    //loop_islands
+                                    for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                                         i_island_int[i_island] = 0;
                                         i_island_incoming[i_island] = 0;
@@ -307,7 +319,8 @@
                                     rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets[0][0] = 0;
                                     rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[0][0] = 0;
 
-                                    loop_islands{
+                                    //loop_islands
+                                    for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                                         rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets[0][(i_island + 1)] = tmp_C2Cs.island_offsets[(i_island + 1)];
                                         rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[0][(i_island + 1)] = tmp_C2Cs.island_offsets_in[(i_island + 1)];
@@ -357,11 +370,14 @@
                 double  w0;
 #endif
 
-                loop_states{
+                //loop_states
+                for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
 
-                    loop_phases{
+                    //loop_phases
+                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                        loop_frames{
+                        //loop_frames
+                        for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                             i_layer = 0;
 
@@ -375,7 +391,8 @@
 
                                     number_of_shifts_in_upper_layer = 0;
 
-                                    loop_shifts{
+                                    //loop_shifts
+                                    for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
 
                                         c0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts[i_layer][i_shift].c0;
                                         c1 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts[i_layer][i_shift].c1;
@@ -399,7 +416,8 @@
 
                                     i_upper_shift = 0;
 
-                                    loop_shifts{
+                                    //loop_shifts
+                                    for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
 
                                         c0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts[i_layer][i_shift].c0;
                                         c1 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts[i_layer][i_shift].c1;
@@ -476,7 +494,8 @@
 
             if(w0 > 0.0){
 
-                loop_data{
+                //loop_data
+                for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                     data0 = _C(i_layer).data[i_phase][c0][i_data];
 
@@ -505,7 +524,8 @@
 
         i_frame = rcfd->Rec->global_frame;
 
-        loop_islands{
+        //loop_islands
+        for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
 #ifdef RCFD_LIB_ISLANDS
 
@@ -545,7 +565,8 @@
             number_of_fill_loops++;
 
             /* fill holes by face swaps */
-            loop_int_faces{
+            //loop_int_faces
+            for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++){
 
                 c0 = _F(i_layer).c0[i_face];
 
@@ -560,7 +581,8 @@
                 if((_C(i_layer).weight_after_shift[c1] > 0.)&&(_C(i_layer).weight_after_shift[c0] == 0.0)){
 
                     // fill c0 with c1 data
-                    loop_data{
+                    //loop_data
+                    for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                         _C(i_layer).data_swap[i_phase][c0][i_data] =
 
@@ -575,11 +597,13 @@
 
             number_of_unhit_cells = 0;
 
-            loop_int_cells{
+            //loop_int_cells
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                 if(_C(i_layer).weight_after_swap[i_cell] > 0.0){
 
-                    loop_data{
+                    //loop_data
+                    for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                         _C(i_layer).data_shift[i_phase][i_cell][i_data] = _C(i_layer).data_swap[i_phase][i_cell][i_data];
                     }
@@ -604,9 +628,11 @@
         }
 
         // data = data_shift
-        loop_int_cells{
+        //loop_int_cells
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
-            loop_data{
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 _C(i_layer).data[i_phase][i_cell][i_data] = _C(i_layer).data_shift[i_phase][i_cell][i_data];
             }

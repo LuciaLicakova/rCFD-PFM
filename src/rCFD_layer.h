@@ -135,7 +135,7 @@
 #if RP_NODE
         short debug_this_code = 0;
 
-        if(upper_layer >= rcfd->Solver_Dict->number_of_layers){
+        if((i_layer + 1) >= rcfd->Solver_Dict->number_of_layers){
 
             report_warning(rcfd, RC_NOTSET, "[%d] Tried to map to non-existing parent of layer %d", myid, i_layer);
 
@@ -156,7 +156,7 @@
                 //loop_data
                 for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                    rcfd->Topo->Cell[upper_layer].data[i_phase][i_cell][i_data] = 0.0;
+                    rcfd->Topo->Cell[(i_layer + 1)].data[i_phase][i_cell][i_data] = 0.0;
                 }
             }
         }
@@ -173,7 +173,7 @@
                 //loop_data
                 for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                    rcfd->Topo->Cell[upper_layer].data[i_phase][upper_cell][i_data] += _C(i_layer).data[i_phase][i_cell][i_data];
+                    rcfd->Topo->Cell[(i_layer + 1)].data[i_phase][upper_cell][i_data] += _C(i_layer).data[i_phase][i_cell][i_data];
                 }
             }
         }
@@ -188,7 +188,7 @@
                 //loop_data
                 for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                    rcfd->Topo->Cell[upper_layer].data[i_phase][i_cell][i_data] /= (double) rcfd->Topo->Cell[upper_layer].number_of_children[i_cell];
+                    rcfd->Topo->Cell[(i_layer + 1)].data[i_phase][i_cell][i_data] /= (double) rcfd->Topo->Cell[(i_layer + 1)].number_of_children[i_cell];
                 }
             }
         }
@@ -202,7 +202,7 @@
             //loop_cells_of_upper_layer
             for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++){
 
-                rcfd->Topo->Cell[upper_layer].data[i_phase][i_cell][i_data] = 0.0;
+                rcfd->Topo->Cell[(i_layer + 1)].data[i_phase][i_cell][i_data] = 0.0;
             }
 
             //loop_cells
@@ -210,7 +210,7 @@
 
                 upper_cell = _C(i_layer).parent_cell[i_cell];
 
-                rcfd->Topo->Cell[upper_layer].data[i_phase][upper_cell][i_data] += 1.0;
+                rcfd->Topo->Cell[(i_layer + 1)].data[i_phase][upper_cell][i_data] += 1.0;
             }
         }
 #endif
@@ -246,7 +246,7 @@
 
                         lower_cell = _C(i_layer).child_index[i_cell][i_child];
 
-                        rcfd->Topo->Cell[lower_layer].data[i_phase][lower_cell][i_data] = _C(i_layer).data[i_phase][i_cell][i_data];
+                        rcfd->Topo->Cell[(i_layer - 1)].data[i_phase][lower_cell][i_data] = _C(i_layer).data[i_phase][i_cell][i_data];
                     }
                 }
             }
@@ -261,7 +261,7 @@
             //loop_cells_of_lower_layer
             for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer - 1)].number_of_cells; i_cell++){
 
-                rcfd->Topo->Cell[lower_layer].data[i_phase][i_cell][i_data] = 0.0;
+                rcfd->Topo->Cell[(i_layer - 1)].data[i_phase][i_cell][i_data] = 0.0;
             }
 
             //loop_cells
@@ -272,7 +272,7 @@
 
                     lower_cell = _C(i_layer).child_index[i_cell][i_child];
 
-                    rcfd->Topo->Cell[lower_layer].data[i_phase][lower_cell][i_data] = _C(i_layer).data[i_phase][i_cell][i_data];
+                    rcfd->Topo->Cell[(i_layer - 1)].data[i_phase][lower_cell][i_data] = _C(i_layer).data[i_phase][i_cell][i_data];
                 }
             }
         }

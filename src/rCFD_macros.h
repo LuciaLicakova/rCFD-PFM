@@ -17,50 +17,6 @@
 
 #endif
 
-#if 1   /* loops */
-
-    #define     loop_cells                      for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++)
-    #define     loop_int_cells                  for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++)
-    #define     loop_ext_cells                  for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++)
-    #define     loop_cells_of_upper_layer       for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer + 1)].number_of_cells; i_cell++)
-    #define     loop_cells_of_lower_layer       for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer - 1)].number_of_cells; i_cell++)
-
-    #define     loop_children                   for(i_child = 0; i_child < rcfd->Topo->Cell[i_layer].number_of_children[i_cell]; i_child++)
-
-    #define     loop_data                       for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++)
-    #define     loop_data_user                  for(i_user = 0; i_user < rcfd->Data_Dict[i_phase][i_data].number_of_user_vars; i_user++)
-
-    #define     loop_dim                        for(i_dim = 0; i_dim < 3; i_dim++)
-
-    #define     loop_faces                      for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++)
-    #define     loop_int_faces                  for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++)
-    #define     loop_ext_faces                  for(i_face = _FACE_DICT(i_layer).number_of_int_faces; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++)
-    #define     loop_faces_of_upper_layer       for(i_face = 0; i_face < rcfd->Topo_Dict->Face_Dict[(i_layer + 1)].number_of_faces; i_face++)
-
-    #define     loop_frames                     for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++)
-    #define     loop_frames2                    for(i_frame2 = 0; i_frame2 < rcfd->Solver_Dict->number_of_frames; i_frame2++)
-
-    #define     loop_islands                    for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++)
-
-    #define     loop_layers                     for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++)
-    #define     loop_layers_but_L0              for(i_layer = 1; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++)
-
-    #define     loop_max_swap_loops             for(i_swap = 0; i_swap < max_swap_loops; i_swap ++)
-
-    #define     loop_norms                      for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++)
-
-    #define     loop_phases                     for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++)
-    #define     loop_phase_user                 for(i_user = 0; i_user < rcfd->Phase_Dict[i_phase].number_of_user_vars; i_user++)
-
-    #define     loop_runs                       for(i_run = 0; i_run < rcfd->Solver_Dict->number_of_runs; i_run++)
-
-    #define     loop_shifts                     for(i_shift = 0; i_shift < number_of_shifts; i_shift++)
-
-    #define     loop_states                     for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++)
-    #define     loop_states2                    for(i_state2 = 0; i_state2 < rcfd->Solver_Dict->number_of_states; i_state2++)
-
-#endif
-
 #if 1   /* indices */
 
     #define     _CELL_DICT(i_layer)                      rcfd->Topo_Dict->Cell_Dict[i_layer]
@@ -68,21 +24,6 @@
 
     #define     _C(i_layer)                              rcfd->Topo->Cell[i_layer]
     #define     _F(i_layer)                              rcfd->Topo->Face[i_layer]
-
-    #define     _i_balance                      i_phase][i_data
-
-    #define     _i_C2C                          i_state][i_phase][i_frame
-
-    #define     _i_data                         i_phase][i_cell][i_data
-    #define     _c0_data                        i_phase][c0][i_data
-    #define     _c1_data                        i_phase][c1][i_data
-
-    #define     _i_shift                        i_layer][i_shift
-
-    #define     _i_vof                          i_frame][i_cell][i_phase
-
-    #define     upper_layer                     (i_layer + 1)
-    #define     lower_layer                     (i_layer - 1)
 
 #endif
 

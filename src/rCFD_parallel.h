@@ -1365,7 +1365,7 @@
 
             i_tmp = 0;
 
-            while(upper_layer < rcfd->Solver_Dict->number_of_layers){
+            while((i_layer + 1) < rcfd->Solver_Dict->number_of_layers){
 
                 /* E.1 Node-0 collects parent_id's */
                 {
@@ -1413,7 +1413,7 @@
                     }
                 }
 
-                /* E.2 set upper_layer C2Cs */
+                /* E.2 set (i_layer + 1) C2Cs */
                 /* TODO remove doublets */
                 //loop_states
                 for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
@@ -1428,17 +1428,17 @@
 
                             number_of_shifts_in_upper_layer = number_of_shifts;
 
-                            rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[upper_layer] = number_of_shifts;
+                            rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[(i_layer + 1)] = number_of_shifts;
 
                             /* TODO: account for multiple islands */
-                            rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[upper_layer][0] = 0;
-                            rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[upper_layer][1] = number_of_shifts;
+                            rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[(i_layer + 1)][0] = 0;
+                            rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[(i_layer + 1)][1] = number_of_shifts;
 
-                            rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[upper_layer] = (C2C_shift_type*)malloc(number_of_shifts_in_upper_layer * sizeof(C2C_shift_type));
+                            rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)] = (C2C_shift_type*)malloc(number_of_shifts_in_upper_layer * sizeof(C2C_shift_type));
 
                             if(myid == 0){
 
-                                /* set upper_layer shifts_in for node-0 */
+                                /* set (i_layer + 1) shifts_in for node-0 */
                                 //loop_shifts
                                 for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
 
@@ -1459,11 +1459,11 @@
                                         i_tmp++;
                                     }
 
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[upper_layer][i_shift].node0 = node0;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[upper_layer][i_shift].c0 =    upper_c0;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[upper_layer][i_shift].node1 = myid;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[upper_layer][i_shift].c1 =    upper_c1;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[upper_layer][i_shift].w0 =    w0;
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].node0 = node0;
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].c0 =    upper_c0;
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].node1 = myid;
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].c1 =    upper_c1;
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].w0 =    w0;
                                 }
 
                                 /* send list_of_upper_c0 to nodes */
@@ -1547,11 +1547,11 @@
                                     }
 
 
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[upper_layer][i_shift].node0 = node0;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[upper_layer][i_shift].c0 =    upper_c0;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[upper_layer][i_shift].node1 = myid;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[upper_layer][i_shift].c1 =    upper_c1;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[upper_layer][i_shift].w0 =    w0;
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].node0 = node0;
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].c0 =    upper_c0;
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].node1 = myid;
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].c1 =    upper_c1;
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].w0 =    w0;
                                 }
 
                                 free(list_of_upper_c0);

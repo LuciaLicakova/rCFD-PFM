@@ -72,7 +72,8 @@
         }
 #else
 
-        loop_islands{
+        //loop_islands
+        for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
             rcfd->Rec->prev_global_frame_of_island[i_island] = rcfd->Rec->global_frame_of_island[i_island];
 
@@ -132,7 +133,8 @@
                     }
 #else
 
-                    loop_islands{
+                    //loop_islands
+                    for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                         if(rcfd->Rec->global_frame_of_island[i_island] < (rcfd->Solver_Dict->number_of_frames - 1)){
 
@@ -166,7 +168,8 @@
 
                     rcfd->Rec->global_frame = rcfd->Rec->jumps[i_state][i_state2][0][rcfd->Rec->global_frame];
 #else
-                    loop_islands{
+                    //loop_islands
+                    for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                         rcfd->Rec->global_frame_of_island[i_island] = rcfd->Rec->jumps[i_state][i_state2][i_island][rcfd->Rec->global_frame_of_island[i_island]];
                     }
@@ -181,7 +184,8 @@
             rcfd->Rec->global_frame = 0;
 #else
 
-            loop_islands{
+            //loop_islands
+            for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                 rcfd->Rec->global_frame_of_island[i_island] = 0;
             }
@@ -203,7 +207,8 @@
 
         i_layer = rcfd->Solver->current_layer;
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             balance_init_source(rcfd, i_layer, i_phase);
         }
@@ -222,17 +227,19 @@
 
         i_layer = rcfd->Solver->current_layer;
 
-        // init _C.weight_after_shift/swap and _C.data_shift/swap
-        loop_cells{
+        // init _C(i_layer).weight_after_shift/swap and _C(i_layer).data_shift/swap
+        //loop_cells
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-            _C.weight_after_shift[i_cell] =  0.0;
-            _C.weight_after_swap[i_cell] =   0.0;
+            _C(i_layer).weight_after_shift[i_cell] =  0.0;
+            _C(i_layer).weight_after_swap[i_cell] =   0.0;
 
 
-            loop_data{
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                _C.data_shift[_i_data] = 0.0;
-                _C.data_swap[_i_data] =  0.0;
+                _C(i_layer).data_shift[i_phase][i_cell][i_data] = 0.0;
+                _C(i_layer).data_swap[i_phase][i_cell][i_data] =  0.0;
             }
         }
 

@@ -19,11 +19,11 @@
 
 #if 1   /* indices */
 
-    #define     _CELL_DICT(i_layer)                      rcfd->Topo_Dict->Cell_Dict[i_layer]
-    #define     _FACE_DICT(i_layer)                      rcfd->Topo_Dict->Face_Dict[i_layer]
+    #define     _CELL_DICT(i_layer)             rcfd->Topo_Dict->Cell_Dict[i_layer]
+    #define     _FACE_DICT(i_layer)             rcfd->Topo_Dict->Face_Dict[i_layer]
 
-    #define     _C(i_layer)                              rcfd->Topo->Cell[i_layer]
-    #define     _F(i_layer)                              rcfd->Topo->Face[i_layer]
+    #define     _C(i_layer)                     rcfd->Topo->Cell[i_layer]
+    #define     _F(i_layer)                     rcfd->Topo->Face[i_layer]
 
 #endif
 

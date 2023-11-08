@@ -1577,11 +1577,13 @@ void rcfd_set_balance_mass_source_all(void *handle, int i_phase, double ms)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return;
 
-        {int i_data; //loop_data
-                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-            rcfd->Balance[i_phase][i_data].mass_source = ms;
-        }}
+        {
+            int i_data;
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+                rcfd->Balance[i_phase][i_data].mass_source = ms;
+            }
+        }
     }
 #endif // RP_NODE
 }
@@ -1603,11 +1605,13 @@ void rcfd_set_balance_mass_source_each(void *handle, int i_phase, double *ms)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return;
 
-        {int i_data; //loop_data
-                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-            rcfd->Balance[i_phase][i_data].mass_source = ms[i_data];
-        }}
+        {
+            int i_data;
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+                rcfd->Balance[i_phase][i_data].mass_source = ms[i_data];
+            }
+        }
     }
 #endif // RP_NODE
 }
@@ -1656,11 +1660,13 @@ void rcfd_modify_balance_mass_source_all(void *handle, int i_phase, double dms)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return;
 
-        {int i_data; //loop_data
-                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-            rcfd->Balance[i_phase][i_data].mass_source += dms;
-        }}
+        {
+            int i_data;
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+                rcfd->Balance[i_phase][i_data].mass_source += dms;
+            }
+        }
     }
 #endif // RP_NODE
 }
@@ -1682,11 +1688,13 @@ void rcfd_modify_balance_mass_source_each(void *handle, int i_phase, double *dms
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return;
 
-        {int i_data; //loop_data
-                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-            rcfd->Balance[i_phase][i_data].mass_source += dms[i_data];
-        }}
+        {
+            int i_data;
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+                rcfd->Balance[i_phase][i_data].mass_source += dms[i_data];
+            }
+        }
     }
 #endif // RP_NODE
 }

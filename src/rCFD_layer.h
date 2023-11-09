@@ -242,11 +242,11 @@
                 for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                     //loop_children
-                    for(i_child = 0; i_child < rcfd->Topo->Cell[i_layer].number_of_children[i_cell]; i_child++){
+                    for(i_child = 0; i_child < _C(i_layer).number_of_children[i_cell]; i_child++){
 
                         lower_cell = _C(i_layer).child_index[i_cell][i_child];
 
-                        rcfd->Topo->Cell[(i_layer - 1)].data[i_phase][lower_cell][i_data] = _C(i_layer).data[i_phase][i_cell][i_data];
+                        _C(i_layer - 1).data[i_phase][lower_cell][i_data] = _C(i_layer).data[i_phase][i_cell][i_data];
                     }
                 }
             }
@@ -259,20 +259,20 @@
             i_phase = 0;
 
             //loop_cells_of_lower_layer
-            for(i_cell = 0; i_cell < rcfd->Topo_Dict->Cell_Dict[(i_layer - 1)].number_of_cells; i_cell++){
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer - 1).number_of_cells; i_cell++){
 
-                rcfd->Topo->Cell[(i_layer - 1)].data[i_phase][i_cell][i_data] = 0.0;
+                _C(i_layer - 1).data[i_phase][i_cell][i_data] = 0.0;
             }
 
             //loop_cells
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                 //loop_children
-                for(i_child = 0; i_child < rcfd->Topo->Cell[i_layer].number_of_children[i_cell]; i_child++){
+                for(i_child = 0; i_child < _C(i_layer).number_of_children[i_cell]; i_child++){
 
                     lower_cell = _C(i_layer).child_index[i_cell][i_child];
 
-                    rcfd->Topo->Cell[(i_layer - 1)].data[i_phase][lower_cell][i_data] = _C(i_layer).data[i_phase][i_cell][i_data];
+                    _C(i_layer - 1).data[i_phase][lower_cell][i_data] = _C(i_layer).data[i_phase][i_cell][i_data];
                 }
             }
         }

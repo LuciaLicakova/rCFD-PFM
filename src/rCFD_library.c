@@ -107,11 +107,11 @@ void rcfd_init(void *handle, int mode)
     switch(mode){
 
     case preparation_mode:
-        init_all_for_prep(rcfd);
+        init_all(rcfd, mode);
         break;
     case run_mode:
         report_start_timer(rcfd, UT_INIT);
-        init_all_for_run(rcfd);
+        init_all(rcfd, mode);
         post_init_all(rcfd);
         break;
     }

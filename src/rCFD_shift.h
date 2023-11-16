@@ -644,9 +644,9 @@
 
         short format = rcfd->Calibration_Dict->format;
 
-        double  min_dist, dist, dist0, dist_c0, dist1, c0_nb0_w0, c0_nb1_w0, c0_nb2_w0, vec_align, c0_w0, w0, sum_of_weights;
+        double  min_dist, dist, dist0, dist_c0, dist1, c0_nb0_w0, c0_nb1_w0, c0_nb2_w0, vec_align, c0_w0, w0, sum_of_weights, pruning_fraction;
 
-        double  max_vec_align, max_ortho, vec_cross_mag, vec_mag, vec_align_cross, det, length_0, length_1, length_2;
+        double  max_vec_align, max_ortho, vec_cross_mag, vec_align_cross, det;
 
         double  x_cal[3], vec_c0_cal[3], vec_c0_nb[3], vec_c0_nb0[3], vec_c0_nb1[3], vec_c0_nb2[3], vec_xyz[3], vec_cross[3];
 
@@ -779,7 +779,6 @@
 
                             // average with nearest nnb cell, however, this doen't prevent information lock ...
                             {
-
                                 dist_c0 = cell2point_distance(rcfd, i_layer, c0, x_cal);
 
                                 if(dist_c0 > 0.0){
@@ -808,7 +807,7 @@
                                     if(sum_of_weights > 0.0){
 
                                         c0_w0 = min_dist / sum_of_weights;
-                                        c0_nb0 = c0_nb;
+                                        c0_nb0 = min_dist_id;
                                         c0_nb0_w0 = dist_c0 / sum_of_weights;
                                         c0_nb1_w0 = -1.0;
                                         c0_nb2_w0 = -1.0;
@@ -832,103 +831,6 @@
 
                             success_nb0 = 0;
                             n_unalign ++;
-                        }
-                    }
-
-                    // look for three nearest aligned nb cells
-                    if(success_nb0){
-
-                        i_nb = 0;
-
-                        length_0 = rcfd->Calibration_Dict->great;
-                        length_1 = rcfd->Calibration_Dict->great;
-                        length_2 = rcfd->Calibration_Dict->great;
-
-                        while((i_nb < rcfd->Calibration_Dict->max_number_of_aligned_nb_cells) && (aligned_nb_list[i_nb] > -1)){
-
-                            c0_nb = aligned_nb_list[i_nb];
-
-                            loop_dim{
-
-                                vec_c0_nb[i_dim] = _C.x[c0_nb][i_dim] - _C.x[c0][i_dim];
-                            }
-
-                            vec_mag = vector_magnitude(vec_c0_nb);
-
-                            if(vec_mag < length_0){
-
-                                c0_nb2 = c0_nb1;
-                                length_2 =length_1;
-                                loop_dim{ vec_c0_nb2[i_dim] = vec_c0_nb1[i_dim]; }
-
-                                c0_nb1 = c0_nb0;
-                                length_1 =length_0;
-                                loop_dim{ vec_c0_nb1[i_dim] = vec_c0_nb0[i_dim]; }
-
-                                c0_nb0 = aligned_nb_list[i_nb];
-                                length_0 = vec_mag;
-                                loop_dim{ vec_c0_nb0[i_dim] = vec_c0_nb[i_dim]; }
-                            }
-                            else if(vec_mag < length_1){
-
-                                c0_nb2 = c0_nb1;
-                                length_2 =length_1;
-                                loop_dim vec_c0_nb2[i_dim] = vec_c0_nb1[i_dim];
-
-                                c0_nb1 = aligned_nb_list[i_nb];
-                                length_1 = vec_mag;
-                                loop_dim vec_c0_nb1[i_dim] = vec_c0_nb[i_dim];
-                            }
-                            else if(vec_mag < length_2){
-
-                                c0_nb2 = aligned_nb_list[i_nb];
-                                length_2 = vec_mag;
-                                loop_dim vec_c0_nb2[i_dim] = vec_c0_nb[i_dim];
-                            }
-
-#if 0
-                            c0_nb = aligned_nb_list[i_nb];
-
-                            loop_dim{
-
-                                vec_cal_nb[i_dim] = _C.x[c0_nb][i_dim] - x_cal[i_dim];
-                            }
-
-                            vec_mag = vector_magnitude(vec_cal_nb);
-
-                            if(vec_mag < length_0){
-
-                                c0_nb2 = c0_nb1;
-                                length_2 =length_1;
-                                loop_dim{ vec_c0_nb2[i_dim] = vec_c0_nb1[i_dim]; }
-
-                                c0_nb1 = c0_nb0;
-                                length_1 =length_0;
-                                loop_dim{ vec_c0_nb1[i_dim] = vec_c0_nb0[i_dim]; }
-
-                                c0_nb0 = c0_nb;
-                                length_0 = vec_mag;
-                                loop_dim{ vec_c0_nb0[i_dim] = _C.x[c0_nb][i_dim] - _C.x[c0][i_dim]; }
-                            }
-                            else if(vec_mag < length_1){
-
-                                c0_nb2 = c0_nb1;
-                                length_2 =length_1;
-                                loop_dim{ vec_c0_nb2[i_dim] = vec_c0_nb1[i_dim]; }
-
-                                c0_nb1 = c0_nb;
-                                length_1 = vec_mag;
-                                loop_dim{ vec_c0_nb1[i_dim] =  _C.x[c0_nb][i_dim] - _C.x[c0][i_dim]; }
-                            }
-                            else if(vec_mag < length_2){
-
-                                c0_nb2 = c0_nb;
-                                length_2 = vec_mag;
-                                loop_dim{ vec_c0_nb2[i_dim] =  _C.x[c0_nb][i_dim] - _C.x[c0][i_dim]; }
-                            }
-#endif
-
-                            i_nb++;
                         }
                     }
 
@@ -1036,18 +938,104 @@
 
                                 n_align_pos++;
                             }
-                            else{
+                            else{	// average with cal-nearest nnb_cell ...
 
-                                c0_w0 = 1.0;
+                                dist_c0 = cell2point_distance(rcfd, i_layer, c0, x_cal);
 
-                                c0_nb0_w0 = -1.0;
-                                c0_nb1_w0 = -1.0;
-                                c0_nb2_w0 = -1.0;
+                                if(dist_c0 > 0.0){
+
+                                    sum_of_weights = dist_c0;
+
+                                    min_dist = rcfd->Calibration_Dict->great;
+
+                                    c0_nb = -1;
+
+                                    loop_nnb_cells(c0){
+
+                                        c0_nb = _C.nnb_cell[c0][i_nnb];
+
+                                        dist = cell2point_distance(rcfd, i_layer, c0_nb, x_cal);
+
+                                        if(dist < min_dist){
+
+                                            min_dist = dist;
+                                            min_dist_id = c0_nb;
+                                        }
+                                    }
+
+                                    sum_of_weights += min_dist;
+
+                                    if(sum_of_weights > 0.0){
+
+                                        c0_w0 = min_dist / sum_of_weights;
+                                        c0_nb0 = min_dist_id;
+                                        c0_nb0_w0 = dist_c0 / sum_of_weights;
+                                        c0_nb1_w0 = -1.0;
+                                        c0_nb2_w0 = -1.0;
+                                    }
+                                    else{
+
+                                        c0_w0 = 1.0;
+                                        c0_nb0_w0 = -1.0;
+                                        c0_nb1_w0 = -1.0;
+                                        c0_nb2_w0 = -1.0;
+                                    }
+                                }
+                                else{
+
+                                    c0_w0 = 1.0;
+                                    c0_nb0_w0 = -1.0;
+                                    c0_nb1_w0 = -1.0;
+                                    c0_nb2_w0 = -1.0;
+                                }
 
                                 n_align_neg++;
                             }
                         }
-                    }
+					}
+					
+					// prune shifts
+					if(success_nb1 && rcfd->Calibration_Dict->calibration_pruning_on){
+						
+						sum_of_weights = c0_w0 + c0_nb0_w0 + c0_nb1_w0 + c0_nb2_w0;
+						
+						pruning_fraction = rcfd->Calibration_Dict->calibration_pruning_fraction;
+						
+						if(sum_of_weights > 0.0){
+						
+							if((c0_w0 / sum_of_weights) < pruning_fraction){
+								
+								c0_w0 = -1.0;
+								
+								if(rcfd->Calibration_Dict->calibration_2nd_pruning_on){
+									
+									if		((c0_nb0_w0 / sum_of_weights) < pruning_fraction) c0_nb0_w0 = -1.0;
+									else if ((c0_nb1_w0 / sum_of_weights) < pruning_fraction) c0_nb1_w0 = -1.0;
+									else if ((c0_nb2_w0 / sum_of_weights) < pruning_fraction) c0_nb2_w0 = -1.0;
+								}
+							}
+							else if((c0_nb0_w0 / sum_of_weights) < pruning_fraction){
+								
+								c0_nb0_w0 = -1.0;
+								
+								if(rcfd->Calibration_Dict->calibration_2nd_pruning_on){
+									
+									if      ((c0_nb1_w0 / sum_of_weights) < pruning_fraction) c0_nb1_w0 = -1.0;
+									else if ((c0_nb2_w0 / sum_of_weights) < pruning_fraction) c0_nb2_w0 = -1.0;
+								}
+							}
+							else if((c0_nb1_w0 / sum_of_weights) < pruning_fraction){
+								
+								c0_nb1_w0 = -1.0;
+								
+								if(rcfd->Calibration_Dict->calibration_2nd_pruning_on){
+									
+									if ((c0_nb2_w0 / sum_of_weights) < pruning_fraction) c0_nb2_w0 = -1.0;
+								}
+							}
+							else if((c0_nb2_w0 / sum_of_weights) < pruning_fraction) c0_nb2_w0 = -1.0;
+						}
+					}
 
                     // event. add new shifts
                     {
@@ -1793,7 +1781,8 @@
                 }
 #endif
             }
-        }
+        
+		}
 #endif // RP_NODE
 
         return 0;

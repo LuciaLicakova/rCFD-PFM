@@ -228,9 +228,9 @@
 
         rcfd->Tracer_Dict->C2C_format = c0_n0_c1_n1_w0;
 
-        rcfd->Tracer_Dict->reverse_direction_on = 1;
+        rcfd->Tracer_Dict->reverse_direction_on = 0;
 
-        rcfd->Tracer_Dict->splitting_on = 0;
+        rcfd->Tracer_Dict->splitting_on = 1;
 
         rcfd->Tracer_Dict->avoid_information_lock_cells_on = 0;
 
@@ -247,6 +247,12 @@
         rcfd->Calibration_Dict->max_number_of_aligned_nb_cells = 100;	// 500
 		
 		rcfd->Calibration_Dict->calibration_parallel_on = 1;
+		
+		rcfd->Calibration_Dict->calibration_pruning_on = 1;
+		
+		rcfd->Calibration_Dict->calibration_2nd_pruning_on = 0;
+		
+		rcfd->Calibration_Dict->calibration_pruning_fraction = 0.05;
 
         rcfd->Calibration_Dict->small = 1.0e-6;
 

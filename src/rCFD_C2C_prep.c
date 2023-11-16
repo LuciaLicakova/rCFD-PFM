@@ -484,6 +484,8 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
             i_fluent_thread = THREAD_ID(t);
 
             i_fluent_cell = P_CELL(p);
+			
+if(C_PART(i_fluent_cell, t) != myid) Message("\nWARNING: rcfd_init_tracers [%]: externior start cell", myid);
 
             i_thread = Fluent_Topo->global_cell_thread_id[i_fluent_thread];
 
@@ -1063,7 +1065,7 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
     int     tracers_are_ready;
 
-    double  x[3], x_new[3];
+    double  x[3]; // x_new[3];
 
     Domain  *d = Get_Domain(1);
 
@@ -1076,7 +1078,7 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
     tracers_are_ready = PRF_GIHIGH1(rcfd->Tracer->ready2write);
 
     // eventually write calibration patterns
-    if((_calibration_reset_counter > 0) && (tracers_are_ready)){
+    if((1==1)||((_calibration_reset_counter > 0) && (tracers_are_ready))){
 
         // write calibration field to _C.user
         {
@@ -1091,17 +1093,6 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
                 for(i_dim = 0; i_dim < 3; i_dim ++){
 
                     _C.user[i_cell][(u_cal_x + i_dim)] = C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim));
-                }
-
-                C_CENTROID(x, i_fluent_cell, t);   // real-world coord.
-
-                for(i_dim = 0; i_dim < 3; i_dim ++){
-
-                    x_new[i_dim] = C_UDSI(i_cell, t, (uds_cal_x + i_dim)) *
-
-                        (_C.x_max_global[i_dim] - _C.x_min_global[i_dim]) + _C.x_min_global[i_dim];    // real-world coord.
-
-                    _C.user[i_cell][(u_cal_dx + i_dim)] = x[i_dim] - x_new[i_dim];
                 }
 
             }end_c_loop_int(i_fluent_cell, t)}
@@ -1121,7 +1112,8 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
                 C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim)) = (x[i_dim] - _C.x_min_global[i_dim]) / (_C.x_max_global[i_dim] - _C.x_min_global[i_dim]);
 				
-				if(N_TIME > 1) C_UDSI_M1(i_fluent_cell, t, (uds_cal_x + i_dim)) = C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim));
+				if(THREAD_STORAGE(t,SV_UDSI_M1(i_dim)) != NULL) C_UDSI_M1(i_fluent_cell, t, (uds_cal_x + i_dim)) = C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim));
+				if(THREAD_STORAGE(t,SV_UDSI_M2(i_dim)) != NULL) C_UDSI_M2(i_fluent_cell, t, (uds_cal_x + i_dim)) = C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim));
             }
 
         }end_c_loop(i_fluent_cell, t)}
@@ -1593,7 +1585,6 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
         ->  single phase
         ->  single layer
-        ->  prune small weighted shifts
     */
 
 #if 1   // local vars
@@ -1673,7 +1664,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                                 (w0 +  _C.weight_after_shift[c1]);
                         }
 
-                        _C.weight_after_shift[c1] += w0;
+                        _C.weight_after_shift[c1] += w0;					
                     }
                 }
             }
@@ -2488,7 +2479,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
         int     c0, c1, c, node0, node1;
 
-        double  w0, average_density, local_flux, local_shift_volume;
+        double  w0, average_density, local_flux, local_shift_volume = 0.0;
 
         double  *_C_vof_tmp = NULL, **CFD_p2p_fluxes = NULL, **rCFD_p2p_fluxes = NULL;
 
@@ -2500,6 +2491,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
         Thread  *t = NULL, *t_phase = NULL, *ct0 = NULL, *ct1 = NULL, *ct0_phase = NULL, *ct1_phase = NULL, *ft = NULL, *ft_phase = NULL;
 #endif
+
 
         i_layer = 0;
 
@@ -3074,9 +3066,8 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
                     rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "consider increasing Solver_Dict.max_fill_loops (current value = %d)",
                                     rcfd->Solver_Dict->max_fill_loops);
-                }
-            }
-
+                }            
+			}
         }
 
         rcfd->Tracer->frame_counter++;
@@ -3087,6 +3078,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
        Message0("\n... no Tracer frame written; already wrote %d frames ...", rcfd->Tracer->frame_counter);
     }
+	
 
 #undef _local_debug_flag
 

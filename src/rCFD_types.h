@@ -202,8 +202,14 @@
     typedef struct Calibration_Dict_struct
     {
         short   format;
+		
         short   calibration_parallel_on;
+
 		short   max_number_of_aligned_nb_cells;
+		
+		short   calibration_pruning_on;
+		short   calibration_2nd_pruning_on;
+		double  calibration_pruning_fraction;
 
         double  small;  /**< distances below this value are considered equal 0 */
         double  great;  /**< value greater than any nearest neighbor cell distance */

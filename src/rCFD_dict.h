@@ -339,10 +339,38 @@ int set_calibration_dict_property_i(void *handle, const char *property, int valu
 
             rcfd->Calibration_Dict->format = value;
         }
+        if(strcmp(property, "calibration_parallel_on") == 0){
+
+            if(value < 0 || value > 1)
+                return -1;
+
+            rcfd->Calibration_Dict->calibration_parallel_on = value;
+        }	
         else if(strcmp(property, "max_number_of_aligned_nb_cells") == 0){
 
-            rcfd->Calibration_Dict->max_number_of_aligned_nb_cells = value;
+            if(value < 1) return -1;
+	
+			rcfd->Calibration_Dict->max_number_of_aligned_nb_cells = value;
         }
+		if(strcmp(property, "calibration_pruning_on") == 0){
+
+            if(value < 0 || value > 1) return -1;
+
+            rcfd->Calibration_Dict->calibration_pruning_on = value;
+        }	
+		if(strcmp(property, "calibration_2nd_pruning_on") == 0){
+
+            if(value < 0 || value > 1) return -1;
+
+            rcfd->Calibration_Dict->calibration_2nd_pruning_on = value;
+        }			
+		if(strcmp(property, "calibration_pruning_fraction") == 0){
+
+            if(value < 0.0 || value > 1.0)
+                return -1;
+
+            rcfd->Calibration_Dict->calibration_pruning_fraction = value;
+        }			
         else{
 
             return -1;

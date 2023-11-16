@@ -269,12 +269,13 @@ void rcfd_run(void *handle)
 void rcfd_close(void *handle)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
+    int mode = rcfd->Solver_Dict->mode;
 
     free_all(rcfd);
 
     parallel_free_all(rcfd);
 
-    post_free(rcfd);
+    post_free(rcfd, mode);
 
 #if defined(RCFD_LIB_MPI)
     if(rcfd->Parallel->finalize){

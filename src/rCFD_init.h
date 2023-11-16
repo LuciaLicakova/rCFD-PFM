@@ -5,7 +5,9 @@
 #include "rCFD_macros.h"
 #include "rCFD_parallel.h"
 #include "rCFD_defaults.h"
+#include "rCFD_user_defaults.h"
 #include "rCFD_layer.h"
+#include "rCFD_report.h"
 #include "rCFD_topo.h"
 
 /* (C)  2021
@@ -15,46 +17,53 @@
     www.particulate-flow.at
 */
 
+void init_user(rCFD_type *rcfd);
+void init_parallel(rCFD_type *rcfd, MPI_Comm comm);
+void init_report(rCFD_type *rcfd);
+
 void test_layer_mapping(rCFD_type *rcfd);
 
-rCFD_type* init_rcfd()
+
+rCFD_type* init_rcfd(MPI_Comm comm)
 {
     rCFD_type *rcfd     = (rCFD_type*)malloc(sizeof(rCFD_type));
 
-    rcfd->Report        = (Report_type*)malloc(sizeof(Report_type));
-
     rcfd->dict_write_permission_mask = 0;
 
-    rcfd->Solver_Dict   = (Solver_Dict_type*)malloc(sizeof(Solver_Dict_type));
+    rcfd->initialized   = 0;
 
-    rcfd->File_Dict     = (File_Dict_type*)malloc(sizeof(File_Dict_type));
+    rcfd->Report        = NULL;
 
-    rcfd->Rec_Dict      = (Rec_Dict_type*)malloc(sizeof(Rec_Dict_type));
+    rcfd->File_Dict     = NULL;
 
-    rcfd->Topo_Dict     = (Topo_Dict_type*)malloc(sizeof(Topo_Dict_type));
+    rcfd->Solver_Dict   = NULL;
 
-    rcfd->Solver        = (Solver_type*)malloc(sizeof(Solver_type));
+    rcfd->Solver        = NULL;
 
-    rcfd->Rec           = (Rec_type*)malloc(sizeof(Rec_type));
+    rcfd->Rec_Dict      = NULL;
 
-    rcfd->rCFD_UDF      = (rCFD_UDF_type*)malloc(sizeof(rCFD_UDF_type));
+    rcfd->Topo_Dict     = NULL;
+
+    rcfd->Rec           = NULL;
+
+    rcfd->rCFD_UDF      = NULL;
 
 #if RP_NODE
-    rcfd->Tracer_Dict   = (Tracer_Dict_type*)malloc(sizeof(Tracer_Dict_type));
-
-    rcfd->Norm_Dict     = (Norm_Dict_type*)malloc(sizeof(Norm_Dict_type));
-
     rcfd->Phase_Dict    = NULL;
+
+    rcfd->Tracer_Dict   = NULL;
+
+    rcfd->Norm_Dict     = NULL;
 
     rcfd->Data_Dict     = NULL;
 
     rcfd->Balance_Dict  = NULL;
 
-    rcfd->Topo          = (Topo_type*)malloc(sizeof(Topo_type));
+    rcfd->Topo          = NULL;
 
-    rcfd->Tracer        = (Tracer_type*)malloc(sizeof(Tracer_type));
+    rcfd->Tracer        = NULL;
 
-    rcfd->Norms         = (Norm_type*)malloc(sizeof(Norm_type));
+    rcfd->Norms         = NULL;
 
     rcfd->C2Cs          = NULL;
 
@@ -63,11 +72,44 @@ rCFD_type* init_rcfd()
     rcfd->Parallel      = NULL;
 #endif
 
+    init_user(rcfd);
+
+    init_parallel(rcfd, comm);
+
+    init_report(rcfd);
+
     return rcfd;
+}
+
+void init_user(rCFD_type *rcfd)
+{
+    if(rcfd->rCFD_UDF == NULL)
+        rcfd->rCFD_UDF = (rCFD_UDF_type*)malloc(sizeof(rCFD_UDF_type));
+
+    user_register_default_functions(rcfd);
+}
+
+void init_parallel(rCFD_type *rcfd, MPI_Comm comm)
+{
+    if(rcfd->Parallel == NULL)
+        rcfd->Parallel = (Parallel_type*)malloc(sizeof(Parallel_type));
+
+    parallel_init(rcfd, comm);
+}
+
+void init_report(rCFD_type *rcfd)
+{
+    if(rcfd->Report == NULL)
+        rcfd->Report = (Report_type*)malloc(sizeof(Report_type));
+
+    default_Report(rcfd);
 }
 
 void init_file_dict(rCFD_type *rcfd, int mode)
 {
+    if(rcfd->File_Dict == NULL)
+        rcfd->File_Dict = (File_Dict_type*)malloc(sizeof(File_Dict_type));
+
     default_File_Dict(rcfd);
 
     rcfd->dict_write_permission_mask = WRITE_FILE_DICT;
@@ -79,10 +121,23 @@ void init_file_dict(rCFD_type *rcfd, int mode)
             rcfd->File_Dict->Prep_Transscript_filename :
             rcfd->File_Dict->Run_Transscript_filename,
         "w");
+
+    report_print0(rcfd, "rCFD %4d.%02d", Global_Version_Year, Global_Version_Month);
+
+    if(myid == 0){
+
+        time_t  current_time = time(NULL);
+        char    *c_time_string = ctime(&current_time);
+
+        report_print0(rcfd, "\n...rCFD_%s started at %s",(mode == run_mode) ? "run" : "prep", c_time_string);
+    }
 }
 
 void init_solver_dict(rCFD_type *rcfd, int mode)
 {
+    if(rcfd->Solver_Dict == NULL)
+        rcfd->Solver_Dict = (Solver_Dict_type*)malloc(sizeof(Solver_Dict_type));
+
     default_Solver_Dict(rcfd);
 
     rcfd->Solver_Dict->mode = mode;
@@ -127,20 +182,10 @@ void init_solver_dict(rCFD_type *rcfd, int mode)
 
 void init_solver(rCFD_type *rcfd)
 {
+    if(rcfd->Solver == NULL)
+        rcfd->Solver = (Solver_type*)malloc(sizeof(Solver_type));
+
     default_Solver(rcfd);
-}
-
-void init_report(rCFD_type *rcfd)
-{
-    report_print0(rcfd, "rCFD %4d.%02d", rcfd->Solver_Dict->version_year, rcfd->Solver_Dict->version_month);
-
-    if(myid == 0){
-
-        time_t  current_time = time(NULL);
-        char    *c_time_string = ctime(&current_time);
-
-        report_print0(rcfd, "\n...rCFD_%s started at %s",(rcfd->Solver_Dict->mode == preparation_mode) ? "prep" : "run", c_time_string);
-    }
 }
 
 void init_phase_dict(rCFD_type *rcfd)
@@ -159,6 +204,9 @@ void init_phase_dict(rCFD_type *rcfd)
 void init_tracer_dict(rCFD_type *rcfd)
 {
 #if RP_NODE
+    if(rcfd->Tracer_Dict == NULL)
+        rcfd->Tracer_Dict = (Tracer_Dict_type*)malloc(sizeof(Tracer_Dict_type));
+
     rcfd->Tracer_Dict->random_walk = NULL;
 
     rcfd->Tracer_Dict->random_walk_velocity_ratio = NULL;
@@ -181,6 +229,9 @@ void init_tracer_dict(rCFD_type *rcfd)
 void init_norm_dict(rCFD_type *rcfd)
 {
 #if RP_NODE
+    if(rcfd->Norm_Dict == NULL)
+        rcfd->Norm_Dict = (Norm_Dict_type*)malloc(sizeof(Norm_Dict_type));
+
     if(rcfd->Solver_Dict->mode == preparation_mode){
 
         default_Norm_Dict(rcfd);
@@ -194,6 +245,9 @@ void init_norm_dict(rCFD_type *rcfd)
 
 void init_rec_dict(rCFD_type *rcfd)
 {
+    if(rcfd->Rec_Dict == NULL)
+        rcfd->Rec_Dict = (Rec_Dict_type*)malloc(sizeof(Rec_Dict_type));
+
     default_Rec_Dict(rcfd);
 
     rcfd->dict_write_permission_mask = WRITE_REC_DICT;
@@ -274,6 +328,9 @@ void init_balance_dict(rCFD_type *rcfd)
 
 void init_topo_dict(rCFD_type *rcfd)
 {
+    if(rcfd->Topo_Dict == NULL)
+        rcfd->Topo_Dict = (Topo_Dict_type*)malloc(sizeof(Topo_Dict_type));
+
     default_Topo_Dict(rcfd);
 
     rcfd->dict_write_permission_mask = WRITE_TOPO_DICT;
@@ -316,6 +373,9 @@ void init_topo_dict(rCFD_type *rcfd)
 
 void init_topo(rCFD_type *rcfd)
 {
+    if(rcfd->Topo == NULL)
+        rcfd->Topo = (Topo_type*)malloc(sizeof(Topo_type));
+
     default_Topo(rcfd);
 
 #if RP_NODE
@@ -435,6 +495,8 @@ void init_topo(rCFD_type *rcfd)
 void init_tracer(rCFD_type *rcfd)
 {
 #if RP_NODE
+    if(rcfd->Tracer == NULL)
+        rcfd->Tracer = (Tracer_type*)malloc(sizeof(Tracer_type));
 
     rcfd->Tracer->monitor_counter = NULL;
 
@@ -457,6 +519,9 @@ void init_tracer(rCFD_type *rcfd)
 
 void init_rec(rCFD_type *rcfd)
 {
+    if(rcfd->Rec == NULL)
+        rcfd->Rec = (Rec_type*)malloc(sizeof(Rec_type));
+
 #ifdef RCFD_LIB_ISLANDS
     rcfd->Rec->global_frame_of_island       = NULL;
     rcfd->Rec->prev_global_frame_of_island  = NULL;
@@ -481,6 +546,9 @@ void init_rec(rCFD_type *rcfd)
 void init_norms(rCFD_type *rcfd)
 {
 #if RP_NODE
+    if(rcfd->Norms == NULL)
+        rcfd->Norms = (Norm_type*)malloc(sizeof(Norm_type));
+
     rcfd->Norms->norm = NULL;
 
     if(rcfd->Solver_Dict->mode == preparation_mode){
@@ -1638,13 +1706,11 @@ void init_all(rCFD_type *rcfd, int mode)
     /* 1. Create directories and define file names */
     init_file_dict(rcfd, mode);
 
-    /* 2. Solver_Dict & Solver */
+    /* 2. Solver_Dict */
     init_solver_dict(rcfd, mode);
 
+    /* 3. Solver */
     init_solver(rcfd);
-
-    /* 3. Start transcript file */
-    init_report(rcfd);
 
     /* 4. Phase_Dict */
     init_phase_dict(rcfd);

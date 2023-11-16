@@ -89,7 +89,6 @@
 
     void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
     {
-        rcfd->Parallel              = (Parallel_type*)malloc(sizeof(Parallel_type));
 #if RP_HOST
         rcfd->Parallel->MPI_Topo    = NULL;
         rcfd->Parallel->C2Cs_MPI    = NULL;

@@ -45,13 +45,9 @@
  */
 void rcfd_open(int argc, char **argv, MPI_Comm comm, void **ptr)
 {
-    rCFD_type *rcfd = init_rcfd();
+    rCFD_type *rcfd = init_rcfd(comm);
 
     if(ptr) *ptr = (void*)rcfd;
-
-    user_register_default_functions(rcfd);
-
-    parallel_init(rcfd, comm);
 }
 
 /**
@@ -101,7 +97,6 @@ void rcfd_init(void *handle, int mode)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    default_Report(rcfd);
     report_start_timer(rcfd, UT_GLOBAL);
 
     switch(mode){

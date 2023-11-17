@@ -113,6 +113,19 @@ void rcfd_init(void *handle, int mode)
 }
 
 /**
+ * @brief get initialization status of rCFD instance
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return initialization status of rCFD instance
+ */
+int rcfd_is_initialized(void *handle)
+{
+    rCFD_type *rcfd = (rCFD_type*)handle;
+
+    return rcfd->initialized;
+}
+
+/**
  * @brief read rCFD database (cell-to-cell shift pattern)
  *
  * @param handle    pointer to previously created rCFD instance

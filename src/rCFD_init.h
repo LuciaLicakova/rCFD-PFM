@@ -1829,6 +1829,8 @@ void init_all(rCFD_type *rcfd, int mode)
 
     /* 19. Initialize C2C shifts */
     init_shift(rcfd);
+
+    rcfd->initialized   = 1;
 }
 
 void test_layer_mapping(rCFD_type *rcfd)

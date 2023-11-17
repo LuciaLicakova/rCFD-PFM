@@ -27,6 +27,7 @@ void rcfd_open(int argc, char **argv, MPI_Comm comm, void **ptr);
 void rcfd_open_no_mpi(int argc, char **argv, void **ptr);
 int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)(void));
 void rcfd_init(void *handle, int mode);
+int  rcfd_is_initialized(void *handle);
 void rcfd_read_db(void *handle);
 void rcfd_run(void *handle);
 void rcfd_close(void *handle);

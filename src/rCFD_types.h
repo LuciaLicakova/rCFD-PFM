@@ -680,7 +680,8 @@
 
     typedef struct rCFD_struct
     {
-        int                 dict_write_permission_mask;
+        int     dict_write_permission_mask; /**< mask for setting write permission of individual dictionaries */
+        int     initialized;                /**< flag indicating if all components are initialized */
 
         Report_type         *Report;
 

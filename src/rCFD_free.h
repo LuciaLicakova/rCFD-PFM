@@ -227,8 +227,8 @@ void free_tracer(rCFD_type *rcfd)
 
 void free_topo(rCFD_type *rcfd)
 {
-    if(rcfd->Topo != NULL){
 #if RP_NODE
+    if(rcfd->Topo != NULL){
         int i_phase, i_cell, i_layer;
 
         if(rcfd->Topo->Cell != NULL){
@@ -335,10 +335,10 @@ void free_topo(rCFD_type *rcfd)
 
             free(rcfd->Topo->Face);
         }
-#endif
         free(rcfd->Topo);
         rcfd->Topo = NULL;
     }
+#endif
 }
 
 void free_topo_dict(rCFD_type *rcfd)

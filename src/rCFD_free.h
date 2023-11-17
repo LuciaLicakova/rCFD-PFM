@@ -239,6 +239,8 @@ void free_topo(rCFD_type *rcfd)
 
                 free(_C(i_layer).volume);
 
+                free(_C(i_layer).grid_spacing);
+
                 free_r_2d(_C(i_layer).average_velocity);
 
                 free_r_2d(_C(i_layer).crossing_time);

@@ -373,13 +373,13 @@ void init_topo_dict(rCFD_type *rcfd)
 
 void init_topo(rCFD_type *rcfd)
 {
+#if RP_NODE
+    int i_layer;
+
     if(rcfd->Topo == NULL)
         rcfd->Topo = (Topo_type*)malloc(sizeof(Topo_type));
 
     default_Topo(rcfd);
-
-#if RP_NODE
-    int i_layer;
 
     rcfd->Topo->Cell = (Cell_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Cell_type));
 

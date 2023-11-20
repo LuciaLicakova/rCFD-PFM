@@ -48,6 +48,8 @@ rCFD_type* init_rcfd(MPI_Comm comm)
 
     rcfd->rCFD_UDF      = NULL;
 
+    rcfd->Parallel      = NULL;
+
 #if RP_NODE
     rcfd->Phase_Dict    = NULL;
 
@@ -69,7 +71,6 @@ rCFD_type* init_rcfd(MPI_Comm comm)
 
     rcfd->Balance       = NULL;
 
-    rcfd->Parallel      = NULL;
 #endif
 
     init_user(rcfd);

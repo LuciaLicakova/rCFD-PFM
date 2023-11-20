@@ -492,7 +492,6 @@ void free_solver_dict(rCFD_type *rcfd)
 
 void free_report(rCFD_type *rcfd)
 {
-#if RP_NODE
     if(rcfd->Report != NULL){
 
         int i;
@@ -515,7 +514,6 @@ void free_report(rCFD_type *rcfd)
         free(rcfd->Report);
         rcfd->Report = NULL;
     }
-#endif
 }
 
 void free_parallel(rCFD_type *rcfd)

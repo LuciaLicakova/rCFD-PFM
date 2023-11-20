@@ -196,7 +196,8 @@ void init_solver(rCFD_type *rcfd)
 void init_phase_dict(rCFD_type *rcfd)
 {
 #if RP_NODE
-    rcfd->Phase_Dict = (Phase_Dict_type*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(Phase_Dict_type));
+    if(rcfd->Phase_Dict == NULL)
+        rcfd->Phase_Dict = (Phase_Dict_type*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(Phase_Dict_type));
 
     default_Phase_Dict(rcfd);
 

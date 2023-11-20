@@ -118,9 +118,9 @@ void init_file_dict(rCFD_type *rcfd, int mode)
     rcfd->dict_write_permission_mask = 0;
 
     report_set_file0(rcfd,
-        (mode == preparation_mode) ?
-            rcfd->File_Dict->Prep_Transscript_filename :
-            rcfd->File_Dict->Run_Transscript_filename,
+        (mode == run_mode) ?
+            rcfd->File_Dict->Run_Transscript_filename :
+            rcfd->File_Dict->Prep_Transscript_filename,
         "w");
 
     report_print0(rcfd, "rCFD %4d.%02d", Global_Version_Year, Global_Version_Month);
@@ -151,7 +151,11 @@ void init_solver_dict(rCFD_type *rcfd, int mode)
     report_toggle_timing(rcfd, rcfd->Solver_Dict->profiling_on);
 
     if(compute_node_count > 1 && rcfd->Solver_Dict->multifile_output_on){
-        report_set_file(rcfd, rcfd->File_Dict->Prep_Transscript_filename, "w");
+        report_set_file(rcfd,
+            (mode == run_mode) ?
+                rcfd->File_Dict->Run_Transscript_filename :
+                rcfd->File_Dict->Prep_Transscript_filename,
+             "w");
     }
 
     if(mode == preparation_mode){

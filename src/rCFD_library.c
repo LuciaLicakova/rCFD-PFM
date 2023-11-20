@@ -286,8 +286,6 @@ void rcfd_close(void *handle)
 
     free_all(rcfd);
 
-    parallel_free_all(rcfd);
-
     post_free(rcfd, mode);
 
 #if defined(RCFD_LIB_MPI)

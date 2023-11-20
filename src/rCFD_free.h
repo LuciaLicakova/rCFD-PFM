@@ -537,6 +537,8 @@ void free_all(rCFD_type *rcfd)
 
     free_shift(rcfd);
 
+    parallel_free_all(rcfd);
+
     free_balance(rcfd);
 
     free_norms(rcfd);

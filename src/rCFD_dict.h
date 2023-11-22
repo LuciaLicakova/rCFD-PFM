@@ -293,7 +293,15 @@ int set_tracer_dict_property_i(void *handle, int i_phase, const char *property, 
 
             rcfd->Tracer_Dict->C2C_format = value;
         }
-        else if(strcmp(property, "avoid_information_lock_cells_on") == 0){
+		else if(strcmp(property, "splitting_on") == 0){
+			
+			rcfd->Tracer_Dict->splitting_on = value;
+        }
+        else if(strcmp(property, "reverse_direction_on") == 0){
+			
+			rcfd->Tracer_Dict->reverse_direction_on = value;
+        }
+		else if(strcmp(property, "avoid_information_lock_cells_on") == 0){
 
             rcfd->Tracer_Dict->avoid_information_lock_cells_on = value;
         }

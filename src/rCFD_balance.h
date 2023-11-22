@@ -320,7 +320,7 @@
 
                             rcfd->Balance[i_phase][i_data].mass_error_global = rcfd->Balance[i_phase][i_data].mass_integral_target_global - rcfd->Balance[i_phase][i_data].mass_integral_global;
 
-                            if(fabs(rcfd->Balance[i_phase][i_data].mass_error_global) < (rcfd->Balance_Dict[i_phase][i_data].accuracy_level * rcfd->Balance[i_phase][i_data].mass_integral_target_global)){
+                            if(fabs(rcfd->Balance[i_phase][i_data].mass_error_global) < fabs(rcfd->Balance_Dict[i_phase][i_data].accuracy_level * rcfd->Balance[i_phase][i_data].mass_integral_target_global)){
 
                                 balance_error_exists = 0;
                             }

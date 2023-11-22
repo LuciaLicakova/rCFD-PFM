@@ -256,7 +256,7 @@
 
             switch (rcfd->Data_Dict[i_phase][i_data].type){
 
-                case concentration_data:
+                case (concentration_data || temperature_data):
                 {
 
                     // define global number_of_diff_loops, swap_per_loop

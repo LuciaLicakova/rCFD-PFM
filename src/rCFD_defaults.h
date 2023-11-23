@@ -382,7 +382,7 @@
         rcfd->Topo_Dict->Face_Dict = NULL;
     }
 
-    void default_Cell_Dict_L0(rCFD_type* rcfd)
+    void default_Cell_Dict(rCFD_type* rcfd)
     {
 
 #if 1   // local vars
@@ -390,11 +390,9 @@
         int     i_layer;
 #endif
 
-        i_layer = 0;
-
-
         // set Cell_Dict Vars
-        {
+        for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+
             _CELL_DICT(i_layer).number_of_int_cells = 0;
 
             _CELL_DICT(i_layer).number_of_ext_cells = 0;
@@ -409,7 +407,7 @@
         // Note: must be set by user via user_set_cell_dict(rcfd, i_layer)
     }
 
-    void default_Face_Dict_L0(rCFD_type* rcfd)
+    void default_Face_Dict(rCFD_type* rcfd)
     {
 
 #if 1   // local vars
@@ -417,10 +415,9 @@
         int     i_layer;
 #endif
 
-        i_layer = 0;
-
         // set Face_Dict vars
-        {
+        for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+
             _FACE_DICT(i_layer).number_of_int_faces = 0;
 
             _FACE_DICT(i_layer).number_of_ext_faces = 0;

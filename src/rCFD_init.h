@@ -347,7 +347,7 @@ void init_topo_dict(rCFD_type *rcfd)
 
     rcfd->Topo_Dict->Cell_Dict = (Cell_Dict_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Cell_Dict_type));
 
-    default_Cell_Dict_L0(rcfd);
+    default_Cell_Dict(rcfd);
 
     int i_layer = 0;
 
@@ -364,7 +364,7 @@ void init_topo_dict(rCFD_type *rcfd)
 
     rcfd->Topo_Dict->Face_Dict = (Face_Dict_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Face_Dict_type));
 
-    default_Face_Dict_L0(rcfd);
+    default_Face_Dict(rcfd);
 
     if(rcfd->Solver_Dict->mode == run_mode) _FACE_DICT(i_layer).number_of_faces = topo_read_face_count(rcfd);
 

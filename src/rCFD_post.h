@@ -218,7 +218,7 @@
 #endif
     }
 
-    void post_free(rCFD_type* rcfd)
+    void post_free(rCFD_type* rcfd, int mode)
     {
 #if RP_NODE
 
@@ -235,45 +235,10 @@
             char    *c_time_string =  ctime(&current_time);
 
             report_print0(rcfd, "\n...rCFD_%s finished at %s",
-                          (rcfd->Solver_Dict->mode == run_mode) ? "run" : "prep",
+                          (mode == run_mode) ? "run" : "prep",
                           c_time_string);
         }
-
 #endif
-
-        {
-            int i;
-            if (rcfd->Report->file_is_open) {
-                fclose(rcfd->Report->report_file);
-                rcfd->Report->report_file = NULL;
-                rcfd->Report->file_is_open = 0;
-            }
-            if (rcfd->Report->file0_is_open) {
-                if (myid == 0) {
-                    fclose(rcfd->Report->report_file0);
-                }
-                rcfd->Report->report_file0 = NULL;
-                rcfd->Report->file0_is_open = 0;
-            }
-            free_i_2d(rcfd->Report->number_of_reports);
-            for(i = 0; i < UT_MAX; ++i)
-                unit_timer_destroy(rcfd->Report->timers[i]);
-        }
-
-
-        free(rcfd->File_Dict->tracer_start_position_filename);
-        free(rcfd->File_Dict->C2C_filename);
-        free(rcfd->File_Dict->Prep_Transscript_filename);
-        free(rcfd->File_Dict->Run_Transscript_filename);
-        free(rcfd->File_Dict->Norm_filename);
-        free(rcfd->File_Dict->vof_filename);
-        free(rcfd->File_Dict->local_diff_filename);
-        free(rcfd->File_Dict->rec_user_filename);
-        free(rcfd->File_Dict->Jump_filename);
-        free(rcfd->File_Dict->Matrix_filename);
-        free(rcfd->File_Dict->Balance_filename);
-        free(rcfd->File_Dict->Rec_Frames_filename);
-        free(rcfd->File_Dict->Topo_filename);
     }
 
 #endif

@@ -45,13 +45,9 @@
  */
 void rcfd_open(int argc, char **argv, MPI_Comm comm, void **ptr)
 {
-    rCFD_type *rcfd = init_rcfd();
+    rCFD_type *rcfd = init_rcfd(comm);
 
     if(ptr) *ptr = (void*)rcfd;
-
-    user_register_default_functions(rcfd);
-
-    parallel_init(rcfd, comm);
 }
 
 /**
@@ -101,20 +97,32 @@ void rcfd_init(void *handle, int mode)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    default_Report(rcfd);
     report_start_timer(rcfd, UT_GLOBAL);
 
     switch(mode){
 
     case preparation_mode:
-        init_all_for_prep(rcfd);
+        init_all(rcfd, mode);
         break;
     case run_mode:
         report_start_timer(rcfd, UT_INIT);
-        init_all_for_run(rcfd);
+        init_all(rcfd, mode);
         post_init_all(rcfd);
         break;
     }
+}
+
+/**
+ * @brief get initialization status of rCFD instance
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return initialization status of rCFD instance
+ */
+int rcfd_is_initialized(void *handle)
+{
+    rCFD_type *rcfd = (rCFD_type*)handle;
+
+    return rcfd->initialized;
 }
 
 /**
@@ -274,12 +282,11 @@ void rcfd_run(void *handle)
 void rcfd_close(void *handle)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
+    int mode = rcfd->Solver_Dict->mode;
 
     free_all(rcfd);
 
-    parallel_free_all(rcfd);
-
-    post_free(rcfd);
+    post_free(rcfd, mode);
 
 #if defined(RCFD_LIB_MPI)
     if(rcfd->Parallel->finalize){

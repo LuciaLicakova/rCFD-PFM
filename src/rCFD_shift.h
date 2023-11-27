@@ -17,7 +17,7 @@
 
 #if 1   // local vars
 
-        int     i_state, i_phase, i_frame, i_shift, i_read, i_read_int, i_read_incoming, i_island, i_layer;
+        int     i_state, i_phase, i_frame, i_shift, i_read, i_read_int, i_read_incoming, i_island;
 
         int     C2C_index;
 
@@ -29,77 +29,14 @@
 
 #endif
 
-        /* A. Allocate C2C's and local indices */
+        /* A. Allocate local indices */
         {
 #if RP_NODE
-
-            /* global C2Cs [state, phase, frame] */
-            {
-                rcfd->C2Cs = (C2C_type***)malloc(rcfd->Solver_Dict->number_of_states * sizeof(C2C_type**));
-
-                //loop_states
-                for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
-
-                    rcfd->C2Cs[i_state] = (C2C_type**)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(C2C_type*));
-
-                    //loop_phases
-                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-                        rcfd->C2Cs[i_state][i_phase] = (C2C_type*)malloc(rcfd->Solver_Dict->number_of_frames * sizeof(C2C_type));
-
-                        //loop_frames
-                        for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                            /* init C2Cs structs */
-                            rcfd->C2Cs[i_state][i_phase][i_frame].format = c0_n0_c1_n1_w0;
-
-                            rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts =       (int*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(int));
-                            rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in =    (int*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(int));
-                            rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_out =   (int*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(int));
-
-                            //loop_layers
-                            for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
-
-                                rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts[i_layer] =        0;
-                                rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[i_layer] =     0;
-                                rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_out[i_layer] =    0;
-                            }
-
-                            rcfd->C2Cs[i_state][i_phase][i_frame].shifts =       (C2C_shift_type**)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(C2C_shift_type*));
-                            rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in =    (C2C_shift_type**)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(C2C_shift_type*));
-                            rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out =   (C2C_shift_type**)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(C2C_shift_type*));
-
-                            //loop_layers
-                            for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
-
-                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts[i_layer] =      NULL;
-                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer] =   NULL;
-                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out[i_layer] =  NULL;
-                            }
-
-                            rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets    = malloc_i_2d(rcfd->Solver_Dict->number_of_layers, rcfd->Solver_Dict->number_of_islands+1);
-                            rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in = malloc_i_2d(rcfd->Solver_Dict->number_of_layers, rcfd->Solver_Dict->number_of_islands+1);
-
-                            memset(rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets[0],    0, rcfd->Solver_Dict->number_of_layers * (rcfd->Solver_Dict->number_of_islands+1) * sizeof(int));
-                            memset(rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[0], 0, rcfd->Solver_Dict->number_of_layers * (rcfd->Solver_Dict->number_of_islands+1) * sizeof(int));
-
-
-                            /* following vars will be allocated in rCFD_parallel.h */
-
-                            rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_to_node_zero = NULL;
-                            rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_from_node_zero = NULL;
-                            rcfd->C2Cs[i_state][i_phase][i_frame].in2out = NULL;
-                        }
-                    }
-                }
-            }
-
             /* local island counters */
             {
                 i_island_int = (int*)malloc(rcfd->Solver_Dict->number_of_islands*sizeof(int));
                 i_island_incoming = (int*)malloc(rcfd->Solver_Dict->number_of_islands*sizeof(int));
             }
-
 #endif
         }
 

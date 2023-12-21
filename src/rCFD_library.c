@@ -319,17 +319,55 @@ void rcfd_close(void *handle)
 }
 
 /**
+ * @brief generate primary cell-to-cell shifts from continuous displacement fields
+ *
+ * @param handle      pointer to previously created rCFD instance
+ * @param i_layer     specifies the layer if the property is per-layer
+ * @param i_phase     specifies the phase if the property is per-phase
+ * @param cal_coord   specifies the displacement field
+ * @return number of generated shifts or -1 in case of an error
+ */
+int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase, double **cal_coord)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: calibration only possible in preparation mode", myid);
+
+            return -1;
+        }
+
+        if((i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)||
+		   (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)||
+		   (!cal_coord)){
+
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields - invalid args", myid);
+
+            return -1;
+        }
+
+        return shift_from_displacement_fields(handle, i_layer, i_phase, cal_coord);
+    }
+#endif // RP_NODE
+
+    return -1;
+}
+/**
  * @brief add additional cell-to-cell shift tracers by calibration
  *
- * @param handle    pointer to previously created rCFD instance
- * @param shifts    pointer to cell-to-cell shifts
- * @param number_of_shifts number of cell-to-cell shifts in \p shifts
- * @param calibration_pos poitner to positions for calibration
- * @param i_layer   specifies the layer if the property is per-layer
- * @param i_phase   specifies the phase if the property is per-phase
+ * @param handle    	pointer to previously created rCFD instance
+ * @param i_layer   	specifies the layer if the property is per-layer
+ * @param i_phase		specifies the phase if the property is per-phase
+ * @param shifts    	pointer to cell-to-cell shifts
+ * @param cal_coords 	poitner to positions for calibration
+ * @param number_of_shifts 	number of cell-to-cell shifts in \p shifts
  * @return new number of shifts or 0 in case of an error
  */
-int rcfd_calibrate_shifts(void *handle, void *shifts, int number_of_shifts, double **calibration_pos, int i_layer, int i_phase)
+int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, double *cal_coords, int number_of_shifts)
 {
 #if RP_NODE
     if(handle){
@@ -344,7 +382,7 @@ int rcfd_calibrate_shifts(void *handle, void *shifts, int number_of_shifts, doub
         }
 
         if(!shifts
-            || !calibration_pos
+            || !cal_coords
             || (number_of_shifts >= rcfd->Tracer->number_of_shifts[i_phase])
             || (number_of_shifts < 1)){
 
@@ -353,7 +391,7 @@ int rcfd_calibrate_shifts(void *handle, void *shifts, int number_of_shifts, doub
             return 0;
         }
 
-        return shift_calibrate(rcfd, (C2C_shift_type*)shifts, number_of_shifts, calibration_pos, i_layer, i_phase);
+        return shift_calibrate(rcfd, i_layer, i_phase, (C2C_shift_type*)shifts, cal_coords, number_of_shifts);
     }
 #endif // RP_NODE
 

@@ -1209,7 +1209,7 @@ if(i_frame == 0){
 
         int     c0, c1, node0, node1, min_dist_id, c0_nb, c0_nnb, c0_nb0, c0_nb1, c0_nb2, c0_old;
 
-        int     success_nb0, success_nb1, success_nb2, n_unalign, n_align_neg, n_align_pos, n_align_nb_cells, update_cell_count;
+        int     success_nb0, success_nb1, success_nb2, n_unalign, n_align_neg, n_align_pos, n_align_nb_cells, update_cell_count, pruning_count;
 
         int     *aligned_nb_list = NULL;
 
@@ -1802,6 +1802,8 @@ if(i_frame == 0){
                                 }
 
                                 n_align_neg++;
+								
+if(myid ==1) Message("ERROR: c1 %d c0 %d x_cal %e %e %e dist_c0 %e", c1, c0, x_cal[0], x_cal[1], x_cal[2], dist_c0);								
                             }
                         }
 
@@ -1815,38 +1817,101 @@ if(i_frame == 0){
 						pruning_fraction = rcfd->Calibration_Dict->calibration_pruning_fraction;
 						
 						if(sum_of_weights > 0.0){
-						
-							if((c0_w0 / sum_of_weights) < pruning_fraction){
-								
-								c0_w0 = -1.0;
-								
-								if(rcfd->Calibration_Dict->calibration_2nd_pruning_on){
-									
-									if		((c0_nb0_w0 / sum_of_weights) < pruning_fraction) c0_nb0_w0 = -1.0;
-									else if ((c0_nb1_w0 / sum_of_weights) < pruning_fraction) c0_nb1_w0 = -1.0;
-									else if ((c0_nb2_w0 / sum_of_weights) < pruning_fraction) c0_nb2_w0 = -1.0;
-								}
-							}
-							else if((c0_nb0_w0 / sum_of_weights) < pruning_fraction){
+							
+							if((c0_nb0_w0 / sum_of_weights) < pruning_fraction){
 								
 								c0_nb0_w0 = -1.0;
 								
+								pruning_count++;
+								
 								if(rcfd->Calibration_Dict->calibration_2nd_pruning_on){
 									
-									if      ((c0_nb1_w0 / sum_of_weights) < pruning_fraction) c0_nb1_w0 = -1.0;
-									else if ((c0_nb2_w0 / sum_of_weights) < pruning_fraction) c0_nb2_w0 = -1.0;
+									if ((c0_nb1_w0 / sum_of_weights) < pruning_fraction){ 
+									
+										c0_nb1_w0 = -1.0;
+										
+										pruning_count++;
+									}
+									else if ((c0_nb2_w0 / sum_of_weights) < pruning_fraction){ 
+									
+										c0_nb2_w0 = -1.0;
+										
+										pruning_count++;
+									}
+									else if ((c0_w0 / sum_of_weights) < pruning_fraction){
+										
+										// replace c0 by c0_nb1 and then set c0_nb1_w0 = -1
+										
+										c0 =    c0_nb1;
+										c0_w0 = c0_nb1_w0;
+										
+										c0_nb1_w0 = -1;
+										
+										pruning_count++;
+									}
 								}
 							}
 							else if((c0_nb1_w0 / sum_of_weights) < pruning_fraction){
 								
 								c0_nb1_w0 = -1.0;
 								
+								pruning_count++;
+								
 								if(rcfd->Calibration_Dict->calibration_2nd_pruning_on){
 									
-									if ((c0_nb2_w0 / sum_of_weights) < pruning_fraction) c0_nb2_w0 = -1.0;
+									if ((c0_nb2_w0 / sum_of_weights) < pruning_fraction){ 
+									
+										c0_nb2_w0 = -1.0;
+										
+										pruning_count++;
+									}
+									else if ((c0_w0 / sum_of_weights) < pruning_fraction){
+										
+										// replace c0 by c0_nb2 and then set c0_nb2_w0 = -1
+										
+										c0 =    c0_nb2;
+										c0_w0 = c0_nb2_w0;
+										
+										c0_nb2_w0 = -1;
+										
+										pruning_count++;
+									}
 								}
 							}
-							else if((c0_nb2_w0 / sum_of_weights) < pruning_fraction) c0_nb2_w0 = -1.0;
+							else if((c0_nb2_w0 / sum_of_weights) < pruning_fraction){
+								
+								c0_nb2_w0 = -1.0;
+								
+								pruning_count++;
+								
+								if(rcfd->Calibration_Dict->calibration_2nd_pruning_on){
+									
+									if ((c0_w0 / sum_of_weights) < pruning_fraction){
+										
+										// replace c0 by c0_nb0 and then set c0_nb0_w0 = -1
+										
+										c0 =    c0_nb0;
+										c0_w0 = c0_nb0_w0;
+										
+										c0_nb0_w0 = -1;
+										
+										pruning_count++;
+									}
+								}
+							}
+							else if((c0_w0 / sum_of_weights) < pruning_fraction){
+								
+								// replace c0 by c0_nb0 and then set c0_nb0_w0 = -1
+
+								c0 =    c0_nb0;
+								c0_w0 = c0_nb0_w0;
+								
+								c0_nb0_w0 = -1;
+								
+								pruning_count++;
+								
+								// no calibration_2nd_pruning needed since nb0..2 are already checked
+							}
 						}
 					}
 
@@ -1908,9 +1973,9 @@ if(i_frame == 0){
                     free(aligned_nb_list);
                 }
 
-                report_print(rcfd, "\n[%d] calibrate_C2Cs: unalign %d align_neg %d align_pos %d update_cell_count %d i_new_shift %d", 
+                report_print(rcfd, "\n[%d] calibrate_C2Cs: unalign %d align_neg %d align_pos %d update_cell_count %d i_new_shift %d pruning_count %d", 
 				
-					myid, n_unalign, n_align_neg, n_align_pos, update_cell_count, i_shift_new);
+					myid, n_unalign, n_align_neg, n_align_pos, update_cell_count, i_shift_new, pruning_count);
 
                 return i_shift_new;
             }

@@ -50,6 +50,7 @@
         short   balance_correction_on;
         short   on_the_fly_post_on;
         short   calibration_on;
+		short   shifts_from_displacement_fields_on;
 
         /* sub-model params (order of occurrence) */
 

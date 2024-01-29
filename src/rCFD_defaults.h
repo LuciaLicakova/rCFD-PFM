@@ -70,7 +70,8 @@
         rcfd->Solver_Dict->data_drifting_on =          0;
         rcfd->Solver_Dict->balance_correction_on =     1;
         rcfd->Solver_Dict->on_the_fly_post_on =        1;
-        rcfd->Solver_Dict->calibration_on =            1;
+        rcfd->Solver_Dict->calibration_on =            0;
+		rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
 
         rcfd->Solver_Dict->analyse_CFD_count = 0;
 
@@ -945,10 +946,26 @@
         loop_phases{
 
             rcfd->Tracer->monitor_counter[i_phase] =  0;
+			
             rcfd->Tracer->number_of_shifts[i_phase] = 0;
 
             rcfd->Tracer->shifts[i_phase] = NULL;
         }
+
+		if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 1){
+			
+			int i_layer = 0;
+			
+		    loop_phases{
+
+                // each cell is hit only once and then max. three additional C2Cs are added by calibration
+                rcfd->Tracer->number_of_shifts[i_phase] = 4 * _Cell_Dict.number_of_int_cells;
+
+                rcfd->Tracer->shifts[i_phase] = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
+            }
+
+            rcfd->Tracer->allocated = 1;
+		}		
 #endif
     }
 

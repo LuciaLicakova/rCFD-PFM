@@ -399,6 +399,47 @@ int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, 
 }
 
 /**
+ * @brief write cell-to-cell shifts to files
+ *
+ * @param handle    	pointer to previously created rCFD instance
+ * @param i_state		specifies the state
+ * @param i_frame   	specifies the frame
+ * @param i_phase		specifies the phase
+ * @param i_layer   	specifies the layer
+ * @return number of shifts written or -1 in case of an error
+ */
+int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_layer){
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_write: only possible in preparation mode", myid);
+
+            return -1;
+        }
+
+        if((i_state < 0) || (i_frame < 0) || (i_phase < 0) || (i_layer < 0)
+            || (i_state > (rcfd->Solver_Dict->number_of_states - 1))
+            || (i_frame > (rcfd->Solver_Dict->number_of_frames - 1))			
+            || (i_phase > (rcfd->Solver_Dict->number_of_phases - 1))
+			|| (i_layer > (rcfd->Solver_Dict->number_of_layers - 1))){
+
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: invalid arguments", myid);
+
+            return 0;
+        }
+
+        return shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
+    }
+#endif // RP_NODE
+
+    return -1;	
+}
+
+/**
  * @brief register user defined functions
  *
  * @param handle    pointer to previously created rCFD instance

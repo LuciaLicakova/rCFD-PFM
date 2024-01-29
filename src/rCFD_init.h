@@ -281,15 +281,15 @@ void init_all_for_prep(rCFD_type *rcfd)
     /* 10. Tracers */
     {
 #if RP_NODE
-
-        rcfd->Tracer->monitor_counter = (int*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(int));
-
+		
+		rcfd->Tracer->monitor_counter = (int*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(int));
+		
         rcfd->Tracer->number_of_shifts = (int*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(int));
 
         rcfd->Tracer->shifts = (C2C_shift_type**)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(C2C_shift_type*));
 
         default_Tracer(rcfd);
-
+		
 #endif
     }
 

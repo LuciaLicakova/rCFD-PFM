@@ -71,7 +71,7 @@
         rcfd->Solver_Dict->balance_correction_on =     1;
         rcfd->Solver_Dict->on_the_fly_post_on =        1;
         rcfd->Solver_Dict->calibration_on =            0;
-		rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
+        rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
 
         rcfd->Solver_Dict->analyse_CFD_count = 0;
 
@@ -245,15 +245,15 @@
 #if RP_NODE
         rcfd->Calibration_Dict->format = nearest_aligned_nb_cells_format;
 
-        rcfd->Calibration_Dict->max_number_of_aligned_nb_cells = 100;	// 500
-		
-		rcfd->Calibration_Dict->calibration_parallel_on = 1;
-		
-		rcfd->Calibration_Dict->calibration_pruning_on = 1;
-		
-		rcfd->Calibration_Dict->calibration_2nd_pruning_on = 0;
-		
-		rcfd->Calibration_Dict->calibration_pruning_fraction = 0.05;
+        rcfd->Calibration_Dict->max_number_of_aligned_nb_cells = 100;
+
+        rcfd->Calibration_Dict->calibration_parallel_on = 1;
+
+        rcfd->Calibration_Dict->calibration_pruning_on = 1;
+
+        rcfd->Calibration_Dict->calibration_2nd_pruning_on = 0;
+
+        rcfd->Calibration_Dict->calibration_pruning_fraction = 0.05;
 
         rcfd->Calibration_Dict->small = 1.0e-6;
 
@@ -946,17 +946,17 @@
         loop_phases{
 
             rcfd->Tracer->monitor_counter[i_phase] =  0;
-			
+
             rcfd->Tracer->number_of_shifts[i_phase] = 0;
 
             rcfd->Tracer->shifts[i_phase] = NULL;
         }
 
-		if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 1){
-			
-			int i_layer = 0;
-			
-		    loop_phases{
+        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 1){
+
+            int i_layer = 0;
+
+            loop_phases{
 
                 // each cell is hit only once and then max. three additional C2Cs are added by calibration
                 rcfd->Tracer->number_of_shifts[i_phase] = 4 * _Cell_Dict.number_of_int_cells;
@@ -965,7 +965,7 @@
             }
 
             rcfd->Tracer->allocated = 1;
-		}		
+        }
 #endif
     }
 

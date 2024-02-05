@@ -139,6 +139,7 @@
         rcfd->File_Dict->Balance_filename               = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Rec_Frames_filename            = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Topo_filename                  = (char*)malloc(32*sizeof(char));
+        rcfd->File_Dict->Dump_filename                  = (char*)malloc(32*sizeof(char));
 
         strcpy(rcfd->File_Dict->tracer_start_position_filename, "./data/tmp/tracer_start_pos.inj");
         strcpy(rcfd->File_Dict->C2C_filename,                   "./data/c2c/c2c");
@@ -153,6 +154,7 @@
         strcpy(rcfd->File_Dict->Balance_filename,               "./post/balance_monitor.out");
         strcpy(rcfd->File_Dict->Rec_Frames_filename,            "./post/rec_frames_monitor.out");
         strcpy(rcfd->File_Dict->Topo_filename,                  "./data/topo/topo");
+        strcpy(rcfd->File_Dict->Dump_filename,                  "./post/dump");
     }
 
     void default_Phase_Dict(rCFD_type* rcfd)

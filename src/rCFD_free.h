@@ -494,6 +494,7 @@ void free_file_dict(rCFD_type *rcfd)
         free(rcfd->File_Dict->Balance_filename);
         free(rcfd->File_Dict->Rec_Frames_filename);
         free(rcfd->File_Dict->Topo_filename);
+        free(rcfd->File_Dict->Dump_filename);
 
         free(rcfd->File_Dict);
         rcfd->File_Dict = NULL;

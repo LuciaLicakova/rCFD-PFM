@@ -111,6 +111,8 @@
 
         char *Topo_filename;
 
+        char *Dump_filename;
+
         char *Dict_filename;
 
     } File_Dict_type;

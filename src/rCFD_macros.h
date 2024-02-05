@@ -14,7 +14,7 @@
 
     #define     CLOCKTIME                       clock
     #define     REPORT_BUFFER_SIZE              1024
-
+    #define     MAX_NODES_PER_CELL_RCFD         8
 #endif
 
 #if 1   /* indices */

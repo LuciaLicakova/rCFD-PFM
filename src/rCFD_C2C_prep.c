@@ -2562,7 +2562,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
     }
 
 
-    /* append node and cell type (for dump during run) of internal cells */
+    /* append node and cell type (for dump during run) of all cells */
     if(write_cell_nodes){
 
         int i_node;
@@ -2626,7 +2626,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
             }
         }
 
-        /* collect cell types and cell nodes */
+        /* collect cell node count and cell node IDs */
         {
             thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
 

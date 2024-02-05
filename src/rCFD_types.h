@@ -297,11 +297,23 @@
 
     } Face_Dict_type;
 
+    typedef struct Node_Dict_struct
+    {
+        int     number_of_nodes;                /**< total number of unique nodes */
+
+        int     number_of_int_node_references;  /**< number of nodes referenced by internal cells (includes multiple counting) */
+
+        int     number_of_ext_node_references;  /**< number of nodes referenced by external cells (includes multiple counting) */
+
+    } Node_Dict_type;
+
     typedef struct Topo_Dict_struct
     {
         Cell_Dict_type  *Cell_Dict;
 
         Face_Dict_type  *Face_Dict;
+
+        Node_Dict_type  *Node_Dict;
 
     } Topo_Dict_type;
 
@@ -374,6 +386,10 @@
         short       *number_of_children;
         int         **child_index;
 
+        int         *type;              /**< VTK cell type */
+        int         *number_of_nodes;   /**< number of cell nodes */
+        int         **nodes;            /**< indices into cell node array */
+
     } Cell_type;
 
     typedef struct Face_struct
@@ -386,11 +402,19 @@
 
     } Face_type;
 
+    typedef struct Node_struct
+    {
+        double      **x;
+
+    } Node_type;
+
     typedef struct Topo_struct
     {
         Cell_type   *Cell;  // [i_layer]
 
         Face_type   *Face;
+
+        Node_type   *Node;
 
     } Topo_type;
 

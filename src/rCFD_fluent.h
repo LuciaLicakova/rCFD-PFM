@@ -34,11 +34,18 @@
 #define     p_w_rwm                         (12 + p_vars_used_by_case)
 #define     p_vel_rwm_old                   (13 + p_vars_used_by_case)
 
+    enum {
+        NODE_VSITED = 0,
+        NODE_LOCAL_ID
+    };
+
     typedef struct  Fluent_Topo_struct
     {
         int     number_of_int_cells, number_of_ext_cells;
 
         int     number_of_int_faces, number_of_ext_faces;
+
+        int     number_of_nodes;
 
         int     *global_cell_thread_id;
 
@@ -53,13 +60,15 @@
 
 #if 1   // local vars
 
-        int     i_thread, i_fluent_cell, i_cell_int, i_cell_ext;
+        int     i_thread, i_fluent_cell, i_cell_int, i_cell_ext, i_node;
 
         int     max_fluent_cell_threads_id, number_of_fluent_cell_threads, max_fluent_cell_id;
 
         Domain  *d = Get_Domain(1);
 
         Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
+
+        Node    *node;
 
 #endif
         Fluent_Topo = (Fluent_Topo_type*)malloc(sizeof(Fluent_Topo_type));
@@ -114,6 +123,13 @@
                         max_fluent_cell_id = i_fluent_cell;
                     }
 
+                    c_node_loop(i_fluent_cell, t, i_node){
+
+                        node = C_NODE(i_fluent_cell, t, i_node);
+
+                        N_UDMI(node, NODE_VSITED) = 0.0; // not yet visited
+                    }
+
                 }end_c_loop_all(i_fluent_cell, t)
 
             }}
@@ -141,6 +157,8 @@
 
             i_cell_ext = 0;
 
+            Fluent_Topo->number_of_nodes = 0;
+
             thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
 
                 i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
@@ -158,6 +176,18 @@
                         Fluent_Topo->global_cell_id[i_thread][i_fluent_cell] = Fluent_Topo->number_of_int_cells + i_cell_ext;
 
                         i_cell_ext++;
+                    }
+
+                    c_node_loop(i_fluent_cell, t, i_node){
+
+                        node = C_NODE(i_fluent_cell, t, i_node);
+
+                        if(N_UDMI(node, NODE_VSITED) == 0.0){
+
+                            N_UDMI(node, NODE_VSITED) = 1.0; // visited
+
+                            Fluent_Topo->number_of_nodes++;
+                        }
                     }
 
                 }end_c_loop_all(i_fluent_cell, t)

@@ -108,7 +108,7 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         else if(strcmp(property, "shifts_from_displacement_fields_on") == 0){
 
             rcfd->Solver_Dict->shifts_from_displacement_fields_on = value;
-        }		
+        }
         else if(strcmp(property, "analyse_CFD_count") == 0){
 
             rcfd->Solver_Dict->analyse_CFD_count = value;
@@ -297,15 +297,15 @@ int set_tracer_dict_property_i(void *handle, int i_phase, const char *property, 
 
             rcfd->Tracer_Dict->C2C_format = value;
         }
-		else if(strcmp(property, "splitting_on") == 0){
-			
-			rcfd->Tracer_Dict->splitting_on = value;
+        else if(strcmp(property, "splitting_on") == 0){
+
+            rcfd->Tracer_Dict->splitting_on = value;
         }
         else if(strcmp(property, "reverse_direction_on") == 0){
-			
-			rcfd->Tracer_Dict->reverse_direction_on = value;
+
+            rcfd->Tracer_Dict->reverse_direction_on = value;
         }
-		else if(strcmp(property, "avoid_information_lock_cells_on") == 0){
+        else if(strcmp(property, "avoid_information_lock_cells_on") == 0){
 
             rcfd->Tracer_Dict->avoid_information_lock_cells_on = value;
         }
@@ -357,32 +357,32 @@ int set_calibration_dict_property_i(void *handle, const char *property, int valu
                 return -1;
 
             rcfd->Calibration_Dict->calibration_parallel_on = value;
-        }	
+        }
         else if(strcmp(property, "max_number_of_aligned_nb_cells") == 0){
 
             if(value < 1) return -1;
-	
-			rcfd->Calibration_Dict->max_number_of_aligned_nb_cells = value;
+
+            rcfd->Calibration_Dict->max_number_of_aligned_nb_cells = value;
         }
-		if(strcmp(property, "calibration_pruning_on") == 0){
+        if(strcmp(property, "calibration_pruning_on") == 0){
 
             if(value < 0 || value > 1) return -1;
 
             rcfd->Calibration_Dict->calibration_pruning_on = value;
-        }	
-		if(strcmp(property, "calibration_2nd_pruning_on") == 0){
+        }
+        if(strcmp(property, "calibration_2nd_pruning_on") == 0){
 
             if(value < 0 || value > 1) return -1;
 
             rcfd->Calibration_Dict->calibration_2nd_pruning_on = value;
-        }			
-		if(strcmp(property, "calibration_pruning_fraction") == 0){
+        }
+        if(strcmp(property, "calibration_pruning_fraction") == 0){
 
             if(value < 0.0 || value > 1.0)
                 return -1;
 
             rcfd->Calibration_Dict->calibration_pruning_fraction = value;
-        }			
+        }
         else{
 
             return -1;

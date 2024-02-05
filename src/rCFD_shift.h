@@ -1709,9 +1709,7 @@ if(i_frame == 0){
 							}
 							else{
 
-								report_warning(rcfd, RC_CALIBRATION, "[%d] calibrate_C2Cs: failed to add new shifts (list is full)", myid);
-
-								return i_shift_new;
+								report_warning(rcfd, RC_CALIBRATION, "[warning] calibrate_C2Cs[%d]: failed to add new shifts (list is full)", myid);
 							}
 
 						}

@@ -380,6 +380,8 @@
         rcfd->Topo_Dict->Cell_Dict = NULL;
 
         rcfd->Topo_Dict->Face_Dict = NULL;
+
+        rcfd->Topo_Dict->Node_Dict = NULL;
     }
 
     void default_Cell_Dict(rCFD_type* rcfd)
@@ -428,6 +430,23 @@
         // Note: must be set by user via user_set_face_dict(rcfd, i_layer)
     }
 
+    void default_Node_Dict(rCFD_type* rcfd)
+    {
+        int     i_layer;
+
+        // set Node_Dict vars
+        for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+
+            _NODE_DICT(i_layer).number_of_nodes = 0;
+
+            _NODE_DICT(i_layer).number_of_int_node_references = 0;
+
+            _NODE_DICT(i_layer).number_of_ext_node_references = 0;
+        }
+
+        // Note: can only be set by from topo file
+    }
+
     /* B. default vars settings */
 
     void default_Solver(rCFD_type* rcfd)
@@ -464,6 +483,8 @@
         rcfd->Topo->Cell = NULL;
 
         rcfd->Topo->Face = NULL;
+
+        rcfd->Topo->Node = NULL;
 #endif
     }
 

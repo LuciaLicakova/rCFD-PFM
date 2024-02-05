@@ -345,6 +345,7 @@ void init_topo_dict(rCFD_type *rcfd)
 
 #if RP_NODE
 
+    // cells
     rcfd->Topo_Dict->Cell_Dict = (Cell_Dict_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Cell_Dict_type));
 
     default_Cell_Dict(rcfd);
@@ -360,6 +361,7 @@ void init_topo_dict(rCFD_type *rcfd)
     }
     rcfd->dict_write_permission_mask = 0;
 
+    // faces
     i_layer = 0;
 
     rcfd->Topo_Dict->Face_Dict = (Face_Dict_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Face_Dict_type));
@@ -374,6 +376,16 @@ void init_topo_dict(rCFD_type *rcfd)
         rcfd->rCFD_UDF->_user_set_face_dict(rcfd, i_layer);
     }
     rcfd->dict_write_permission_mask = 0;
+
+    // nodes
+    i_layer = 0;
+
+    rcfd->Topo_Dict->Node_Dict = (Node_Dict_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Node_Dict_type));
+
+    default_Node_Dict(rcfd);
+
+    if(rcfd->Solver_Dict->mode == run_mode) _NODE_DICT(i_layer).number_of_nodes = topo_read_node_count(rcfd);
+
 #endif
 }
 
@@ -390,6 +402,8 @@ void init_topo(rCFD_type *rcfd)
     rcfd->Topo->Cell = (Cell_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Cell_type));
 
     rcfd->Topo->Face = (Face_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Face_type));
+
+    rcfd->Topo->Node = (Node_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Node_type));
 
     i_layer = 0;
 
@@ -426,6 +440,14 @@ void init_topo(rCFD_type *rcfd)
 
             _F(i_layer).local_drift_adaption = NULL;
         }
+    }
+
+    /* allocate nodes for L0 */
+    {
+        if(_NODE_DICT(i_layer).number_of_nodes > 0 && rcfd->Solver_Dict->mode == run_mode)
+            _N(i_layer).x = malloc_r_2d(_NODE_DICT(i_layer).number_of_nodes, 3);
+        else
+            _N(i_layer).x = NULL;
     }
 
     /* 3. read cell and face topology from topo file (if present) */
@@ -487,12 +509,18 @@ void init_topo(rCFD_type *rcfd)
             _C(i_layer).number_of_children   = NULL;
             _C(i_layer).child_index          = NULL;
 
+            _C(i_layer).type                 = NULL;
+            _C(i_layer).number_of_nodes      = NULL;
+            _C(i_layer).nodes                = NULL;
+
             _F(i_layer).c0                   = NULL;
             _F(i_layer).c1                   = NULL;
 
             _F(i_layer).area                 = NULL;
 
             _F(i_layer).local_drift_adaption = NULL;
+
+            _N(i_layer).x                    = NULL;
         }
     }
 #endif

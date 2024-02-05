@@ -3557,7 +3557,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
     }
     else{
 
-        Message0("\n... no Norm frame written; already wrote %d frames...", rcfd->Norms->frame_counter);
+        rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO, "rCFD_write_fields: no field frame written; already wrote %d frames", rcfd->Tracer->frame_counter);
     }
 #endif
 }

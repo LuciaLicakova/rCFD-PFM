@@ -566,9 +566,13 @@ if(i_frame == 0){
 
         i_frame = rcfd->Rec->global_frame;
 
-        number_of_unhit_cells = 1;
+        if(rcfd-Solver_Dict->shifts_from_displacement_fields_on)	// waterproof C2C patterns
+			
+			number_of_unhit_cells = 0;
+		else
+			number_of_unhit_cells = 1;
 
-        number_of_fill_loops = 0;
+		number_of_fill_loops = 0;
 
         // fill holes with data_shift
         while((number_of_unhit_cells > 0) && (number_of_fill_loops < rcfd->Solver_Dict->max_fill_loops)){
@@ -636,8 +640,8 @@ if(i_frame == 0){
 
         // data = data_shift
         loop_int_cells{
-
-            if(_C.weight_after_shift[i_cell] > 0.0){
+			
+			if((rcfd-Solver_Dict->shifts_from_displacement_fields_on) || (_C.weight_after_shift[i_cell] > 0.0)){
 
                 loop_data{
 

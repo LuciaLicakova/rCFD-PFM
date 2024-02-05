@@ -20,6 +20,7 @@
 #include "rCFD_macros.h"
 #include "rCFD_report.h"
 #include "rCFD_dict.h"
+#include "rCFD_dump.h"
 #include "rCFD_parallel.h"
 #include "rCFD_defaults.h"
 #include "rCFD_init.h"
@@ -264,6 +265,8 @@ void rcfd_run(void *handle)
             rcfd->rCFD_UDF->_user_post(handle);
             report_stop_timer(rcfd, UT_USER);
         }
+
+        dump_data(rcfd);
 
         rcfd->Solver->global_run_counter++;
 

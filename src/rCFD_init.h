@@ -407,12 +407,12 @@ void init_topo(rCFD_type *rcfd)
 
     i_layer = 0;
 
-    /* 1. allocate cells for L0 */
+    /* allocate cells for L0 */
     {
         layer_allocate(rcfd, i_layer);
     }
 
-    /* 2. allocate faces for L0 */
+    /* allocate faces for L0 */
     {
         _F(i_layer).c0 = (int*)malloc(_FACE_DICT(i_layer).number_of_faces * sizeof(int));
 
@@ -450,20 +450,20 @@ void init_topo(rCFD_type *rcfd)
             _N(i_layer).x = NULL;
     }
 
-    /* 3. read cell and face topology from topo file (if present) */
+    /* read cell, face and node topology from topo file (if present) */
     if(rcfd->Solver_Dict->mode == run_mode){
 
         topo_read(rcfd);
     }
 
-    /* 4. set cell default values for L0 */
+    /* set cell default values for L0 */
     {
         rcfd->rCFD_UDF->_user_init_cells(rcfd, i_layer);
 
         default_Cell_L0(rcfd);
     }
 
-    /* 5. set face default values for L0 */
+    /* set face default values for L0 */
     {
         rcfd->rCFD_UDF->_user_init_faces(rcfd, i_layer);
 

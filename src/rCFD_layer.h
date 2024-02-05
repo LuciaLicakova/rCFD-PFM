@@ -118,12 +118,12 @@
 
         if(i_layer > 0){
 
-            _C(i_layer).number_of_children = (short*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(short));
+            _C(i_layer).number_of_children =    (short*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(short));
             _C(i_layer).child_index =           (int**) malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int*));      /* child_index[i_cell] will be allocated later */
         }
         else{
 
-            _C(i_layer).number_of_children = NULL;
+            _C(i_layer).number_of_children =    NULL;
             _C(i_layer).child_index =           NULL;
         }
 

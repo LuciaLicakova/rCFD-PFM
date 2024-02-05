@@ -327,6 +327,16 @@
 
     }Solver_type;
 
+    typedef enum { // VTK
+        CT_VERTEX       = 1,
+        CT_TRIANGLE     = 5,
+        CT_QUADRILATERAL= 9,
+        CT_TETRAHEDRON  = 10,
+        CT_HEXAHEDRON   = 12,
+        CT_WEDGE        = 13,
+        CT_PYRAMID      = 14
+    } CELL_TYPE;
+
     typedef struct Cell_struct
     {
         double      **x;

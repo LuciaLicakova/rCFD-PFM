@@ -207,6 +207,75 @@
             _FACE_DICT(i_layer).number_of_ext_faces = number_of_faces - number_of_int_faces;
         }
 
+        // read cell node data
+        if(_NODE_DICT(i_layer).number_of_nodes > 0){
+
+            int     i_cell;
+            int     i_node;
+            int     number_of_cell_nodes;
+
+            // read node positions
+            for(i_node = 0; i_node < _NODE_DICT(i_layer).number_of_nodes; ++i_node){
+
+                fscanf(f_topo, "%le %le %le \n", &_N(i_layer).x[i_node][0], &_N(i_layer).x[i_node][1], &_N(i_layer).x[i_node][2]);
+            }
+
+            // read cell type and node IDs
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                fscanf(f_topo, "%d ", &_C(i_layer).type[i_cell]);
+
+                number_of_cell_nodes = 0;
+
+                switch(_C(i_layer).type[i_cell]){
+
+                case CT_VERTEX:
+                    number_of_cell_nodes = 1;
+                    break;
+                case CT_TRIANGLE:
+                    number_of_cell_nodes = 3;
+                    break;
+                case CT_QUADRILATERAL:
+                case CT_TETRAHEDRON:
+                    number_of_cell_nodes = 4;
+                    break;
+                case CT_PYRAMID:
+                    number_of_cell_nodes = 5;
+                    break;
+                case CT_WEDGE:
+                    number_of_cell_nodes = 6;
+                    break;
+                case CT_HEXAHEDRON:
+                    number_of_cell_nodes = 8;
+                    break;
+                default:
+                    report_error(rcfd, RC_INITIALIZE, "[%d] topo_read: unknown cell type '%d' for cell %d. "
+
+                                                        "Cell node information will not be available for dump.",
+
+                                                        myid, _C(i_layer).type, i_cell);
+
+                    _NODE_DICT(i_layer).number_of_nodes = -1;
+                    fclose(f_topo);
+                    return;
+                }
+
+                _C(i_layer).number_of_nodes[i_cell] = number_of_cell_nodes;
+                if(i_cell < _CELL_DICT(i_layer).number_of_int_cells)
+                    _NODE_DICT(i_layer).number_of_int_node_references += number_of_cell_nodes;
+                else
+                    _NODE_DICT(i_layer).number_of_ext_node_references += number_of_cell_nodes;
+
+
+                for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
+
+                    fscanf(f_topo, "%d ", &_C(i_layer).nodes[i_cell][i_node]);
+                }
+
+                fscanf(f_topo, "\n");
+            }
+        }
+
         // close topo file
         fclose(f_topo);
 #endif

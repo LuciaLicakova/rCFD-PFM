@@ -19,6 +19,7 @@
         FILE    *f_topo = NULL;
         char    filename[80];
         int     number_of_faces = 0;
+        int     number_of_nodes = 0;
 
         snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
 
@@ -35,7 +36,7 @@
             return 0;
         }
 
-        fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+        fscanf(f_topo, "%d %d %d \n", &number_of_cells, &number_of_faces, &number_of_nodes);
 
         fclose(f_topo);
 
@@ -53,6 +54,7 @@
         FILE    *f_topo = NULL;
         char    filename[80];
         int     number_of_cells = 0;
+        int     number_of_nodes = 0;
 
         snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
 
@@ -69,13 +71,48 @@
             return 0;
         }
 
-        fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+        fscanf(f_topo, "%d %d %d \n", &number_of_cells, &number_of_faces, &number_of_nodes);
 
         fclose(f_topo);
 
 #endif
 
         return number_of_faces;
+    }
+
+
+    int topo_read_node_count(rCFD_type* rcfd)
+    {
+        int     number_of_nodes = 0;
+
+#if RP_NODE
+        FILE    *f_topo = NULL;
+        char    filename[80];
+        int     number_of_cells = 0;
+        int     number_of_faces = 0;
+
+        snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+        f_topo = fopen(filename, "r");
+
+        if(f_topo == NULL){
+
+            report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_node_count: failed to open: '%s'. "
+
+                                                "No node information will be available in data dump.",
+
+                                                myid, filename);
+
+            return 0;
+        }
+
+        fscanf(f_topo, "%d %d %d \n", &number_of_cells, &number_of_faces, &number_of_nodes);
+
+        fclose(f_topo);
+
+#endif
+
+        return number_of_nodes;
     }
 
 
@@ -86,6 +123,7 @@
         int     i_layer = 0;
         int     number_of_cells = 0;
         int     number_of_faces = 0;
+        int     number_of_nodes = 0;
 
         // open topo file
         {
@@ -107,7 +145,7 @@
             }
         }
 
-        fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+        fscanf(f_topo, "%d %d %d \n", &number_of_cells, &number_of_faces, &number_of_nodes);
 
         // read cell data
         {

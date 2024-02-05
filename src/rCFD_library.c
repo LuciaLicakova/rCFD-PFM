@@ -342,8 +342,8 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase, 
         }
 
         if((i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)||
-		   (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)||
-		   (!cal_coord)){
+           (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)||
+           (!cal_coord)){
 
             report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields - invalid args", myid);
 
@@ -359,12 +359,12 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase, 
 /**
  * @brief add additional cell-to-cell shift tracers by calibration
  *
- * @param handle    	pointer to previously created rCFD instance
- * @param i_layer   	specifies the layer if the property is per-layer
- * @param i_phase		specifies the phase if the property is per-phase
- * @param shifts    	pointer to cell-to-cell shifts
- * @param cal_coords 	poitner to positions for calibration
- * @param number_of_shifts 	number of cell-to-cell shifts in \p shifts
+ * @param handle            pointer to previously created rCFD instance
+ * @param i_layer           specifies the layer if the property is per-layer
+ * @param i_phase           specifies the phase if the property is per-phase
+ * @param shifts            pointer to cell-to-cell shifts
+ * @param cal_coords        poitner to positions for calibration
+ * @param number_of_shifts  number of cell-to-cell shifts in \p shifts
  * @return new number of shifts or 0 in case of an error
  */
 int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, double *cal_coords, int number_of_shifts)
@@ -401,11 +401,11 @@ int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, 
 /**
  * @brief write cell-to-cell shifts to files
  *
- * @param handle    	pointer to previously created rCFD instance
- * @param i_state		specifies the state
- * @param i_frame   	specifies the frame
- * @param i_phase		specifies the phase
- * @param i_layer   	specifies the layer
+ * @param handle        pointer to previously created rCFD instance
+ * @param i_state       specifies the state
+ * @param i_frame       specifies the frame
+ * @param i_phase       specifies the phase
+ * @param i_layer       specifies the layer
  * @return number of shifts written or -1 in case of an error
  */
 int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_layer){
@@ -423,9 +423,9 @@ int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_
 
         if((i_state < 0) || (i_frame < 0) || (i_phase < 0) || (i_layer < 0)
             || (i_state > (rcfd->Solver_Dict->number_of_states - 1))
-            || (i_frame > (rcfd->Solver_Dict->number_of_frames - 1))			
+            || (i_frame > (rcfd->Solver_Dict->number_of_frames - 1))
             || (i_phase > (rcfd->Solver_Dict->number_of_phases - 1))
-			|| (i_layer > (rcfd->Solver_Dict->number_of_layers - 1))){
+            || (i_layer > (rcfd->Solver_Dict->number_of_layers - 1))){
 
             report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: invalid arguments", myid);
 
@@ -436,7 +436,7 @@ int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_
     }
 #endif // RP_NODE
 
-    return -1;	
+    return -1;
 }
 
 /**

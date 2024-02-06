@@ -17,8 +17,6 @@
 #if RP_NODE
 
 #if 1   // local vars
-int i_cell, i_user;
-
         int     i_state, i_phase, i_frame, i_shift, i_read, i_read_int, i_read_incoming, i_island, i_layer;
 
         int     C2C_index;
@@ -270,19 +268,6 @@ int i_cell, i_user;
 
                                 /* B.4.3. fill C2Cs.shifts/shifts_in by tmp_C2Cs*/
                                 {
-
-if(i_frame == 0){
-	
-	for(i_cell = 0; i_cell < _Cell_Dict.number_of_int_cells; i_cell++){
-		
-		for(i_user = 0; i_user < 4; i_user++){
-			
-			_C.user[i_cell][i_user] = -1.0;
-		}
-		
-		_C.user[i_cell][4] = 0.0;
-	}
-}
 									
                                     for(i_shift = 0; i_shift < tmp_C2Cs.number_of_shifts; i_shift++){
 
@@ -292,16 +277,6 @@ if(i_frame == 0){
 
                                         node0 = tmp_C2Cs.shifts[i_shift].node0;
                                         node1 = tmp_C2Cs.shifts[i_shift].node1;
-
-if(i_frame == 0){										
-
-	if(_C.user[c1][0] < 0.0) 		_C.user[c1][0] = (double)node0;
-	else if (_C.user[c1][1] < 0.0)	_C.user[c1][1] = (double)node0;
-	else if (_C.user[c1][2] < 0.0)	_C.user[c1][2] = (double)node0;
-	else if (_C.user[c1][3] < 0.0)	_C.user[c1][3] = (double)node0;
-	
-	_C.user[c1][4] += 1.0;
-}
 
                                         if(node0 == node1){
 

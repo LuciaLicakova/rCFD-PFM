@@ -38,9 +38,10 @@ to the library directory (e.g., **libudf_rcfd_run**), and name it **makefile**.
 Note that path is the directory in which you have installed ANSYS Fluent.
 
 3. In the library directory you just created in step 1, make a directory that
-will store your source file and name it **src**.
+will store your source files and name it **src**.
 
-4. Copy all source files from **rCFD-PFM/src** to that source directory (**libudf_rcfd_run/src**).
+4. Copy all source files from **rCFD-PFM/src** and your case-specific **rCFD_user.h** file
+to that source directory (**libudf_rcfd_run/src**).
 
 5. Copy **makefile.udf** from **path/ansys_inc/{version}/fluent/fluent{version}/src/udf**
 to the **libudf_rcfd_run/src** directory, and name it **makefile**.

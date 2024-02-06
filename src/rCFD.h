@@ -36,19 +36,19 @@
     MPI_Send(buffer, nelem, MPI_CHAR, to, tag, rcfd->Parallel->world)
 
 #define PRF_CRECV_CHAR(from, buffer, nelem, tag) \
-    MPI_Recv(buffer, nelem, MPI_CHAR, from, tag, rcfd->Parallel->world, NULL)
+    MPI_Recv(buffer, nelem, MPI_CHAR, from, tag, rcfd->Parallel->world, MPI_STATUS_IGNORE)
 
 #define PRF_CSEND_INT(to, buffer, nelem, tag) \
     MPI_Send(buffer, nelem, MPI_INT, to, tag, rcfd->Parallel->world)
 
 #define PRF_CRECV_INT(from, buffer, nelem, tag) \
-    MPI_Recv(buffer, nelem, MPI_INT, from, tag, rcfd->Parallel->world, NULL)
+    MPI_Recv(buffer, nelem, MPI_INT, from, tag, rcfd->Parallel->world, MPI_STATUS_IGNORE)
 
 #define PRF_CSEND_REAL(to, buffer, nelem, tag) \
     MPI_Send(buffer, nelem, MPI_DOUBLE, to, tag, rcfd->Parallel->world)
 
 #define PRF_CRECV_REAL(from, buffer, nelem, tag) \
-    MPI_Recv(buffer, nelem, MPI_DOUBLE, from, tag, rcfd->Parallel->world, NULL)
+    MPI_Recv(buffer, nelem, MPI_DOUBLE, from, tag, rcfd->Parallel->world, MPI_STATUS_IGNORE)
 
 #define PRF_GISUM(a,b,c) \
     MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_INT, MPI_SUM, rcfd->Parallel->world); \

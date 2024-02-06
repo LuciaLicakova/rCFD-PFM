@@ -125,7 +125,8 @@
             if(f_out){
 
 #ifdef RCFD_LIB_ISLANDS
-                loop_islands{
+                //loop_islands
+                for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                     fprintf(f_out, "%d ", rcfd->Rec->global_frame_of_island[i_island]);
                 }
@@ -180,7 +181,8 @@
 
         if(myid == 0){
 
-            loop_data{
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 if( (rcfd->Balance_Dict[i_phase][i_data].write_balance_to_file) &&
 
@@ -204,7 +206,7 @@
 
                         fprintf(f_balance, "%d, %d, %d, %e, %e\n", rcfd->Solver->global_run_counter, i_phase, i_data,
 
-                            rcfd->Balance[_i_balance].mass_integral_global, rcfd->Balance[_i_balance].mass_integral_target_global);
+                            rcfd->Balance[i_phase][i_data].mass_integral_global, rcfd->Balance[i_phase][i_data].mass_integral_target_global);
 
                         fclose(f_balance);
                     }
@@ -216,7 +218,7 @@
 #endif
     }
 
-    void post_free(rCFD_type* rcfd)
+    void post_free(rCFD_type* rcfd, int mode)
     {
 #if RP_NODE
 
@@ -233,44 +235,10 @@
             char    *c_time_string =  ctime(&current_time);
 
             report_print0(rcfd, "\n...rCFD_%s finished at %s",
-                          (rcfd->Solver_Dict->mode == run_mode) ? "run" : "prep",
+                          (mode == run_mode) ? "run" : "prep",
                           c_time_string);
         }
-
 #endif
-
-        {
-            int i;
-            if (rcfd->Report->file_is_open) {
-                fclose(rcfd->Report->report_file);
-                rcfd->Report->report_file = NULL;
-                rcfd->Report->file_is_open = 0;
-            }
-            if (rcfd->Report->file0_is_open) {
-                if (myid == 0) {
-                    fclose(rcfd->Report->report_file0);
-                }
-                rcfd->Report->report_file0 = NULL;
-                rcfd->Report->file0_is_open = 0;
-            }
-            free_i_2d(rcfd->Report->number_of_reports);
-            for(i = 0; i < UT_MAX; ++i)
-                unit_timer_destroy(rcfd->Report->timers[i]);
-        }
-
-
-        free(rcfd->File_Dict->tracer_start_position_filename);
-        free(rcfd->File_Dict->C2C_filename);
-        free(rcfd->File_Dict->Prep_Transscript_filename);
-        free(rcfd->File_Dict->Run_Transscript_filename);
-        free(rcfd->File_Dict->Norm_filename);
-        free(rcfd->File_Dict->vof_filename);
-        free(rcfd->File_Dict->local_diff_filename);
-        free(rcfd->File_Dict->rec_user_filename);
-        free(rcfd->File_Dict->Jump_filename);
-        free(rcfd->File_Dict->Matrix_filename);
-        free(rcfd->File_Dict->Balance_filename);
-        free(rcfd->File_Dict->Rec_Frames_filename);
     }
 
 #endif

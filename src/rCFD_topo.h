@@ -12,11 +12,166 @@
     www.particulate-flow.at
 */
 
+    int topo_read_cell_count(rCFD_type* rcfd)
+    {
+        int     number_of_cells = 0;
+
+#if RP_NODE
+        FILE    *f_topo = NULL;
+        char    filename[80];
+        int     number_of_faces = 0;
+
+        snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+        f_topo = fopen(filename, "r");
+
+        if(f_topo == NULL){
+
+            report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_cell_count: failed to open: '%s'. "
+
+                                                "Expecting topology to be set via user functions.",
+
+                                                myid, filename);
+
+            return 0;
+        }
+
+        fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+
+        fclose(f_topo);
+
+#endif
+
+        return number_of_cells;
+    }
+
+
+    int topo_read_face_count(rCFD_type* rcfd)
+    {
+        int     number_of_faces = 0;
+
+#if RP_NODE
+        FILE    *f_topo = NULL;
+        char    filename[80];
+        int     number_of_cells = 0;
+
+        snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+        f_topo = fopen(filename, "r");
+
+        if(f_topo == NULL){
+
+            report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_face_count: failed to open: '%s'. "
+
+                                                "Expecting topology to be set via user functions.",
+
+                                                myid, filename);
+
+            return 0;
+        }
+
+        fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+
+        fclose(f_topo);
+
+#endif
+
+        return number_of_faces;
+    }
+
+
     void topo_read(rCFD_type* rcfd)
     {
 #if RP_NODE
+        FILE    *f_topo = NULL;
+        int     i_layer = 0;
+        int     number_of_cells = 0;
+        int     number_of_faces = 0;
 
-        report_warning0(rcfd, RC_READ_DB, "topo_read: Not implemented yet!");
+        // open topo file
+        {
+            char    filename[80];
+
+            snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+            f_topo = fopen(filename, "r");
+
+            if(f_topo == NULL){
+
+                report_info(rcfd, RC_INITIALIZE, "[%d] topo_read: failed to open '%s'. "
+
+                                                    "Expecting topology to be set via user functions",
+
+                                                    myid, filename);
+
+                return;
+            }
+        }
+
+        fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+
+        // read cell data
+        {
+            int     i_cell;
+            int     number_of_int_cells = 0;
+            int     host;
+
+            if(_CELL_DICT(i_layer).number_of_cells > 0 && _CELL_DICT(i_layer).number_of_cells != number_of_cells){
+
+                report_info(rcfd, RC_INITIALIZE, "[%d] topo_read: mismatch of cell count in Cell_Dict (%d) and Topo file (%d)."
+
+                                                    "Expecting topology to be set via user functions",
+
+                                                    myid, _CELL_DICT(i_layer).number_of_cells, number_of_cells);
+
+                fclose(f_topo);
+
+                return;
+            }
+
+            _CELL_DICT(i_layer).number_of_cells = number_of_cells;
+
+            //loop_cells
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                fscanf(f_topo, "%le %le %le %le %d \n", &_C(i_layer).x[i_cell][0], &_C(i_layer).x[i_cell][1], &_C(i_layer).x[i_cell][2], &_C(i_layer).volume[i_cell], &host);
+
+                if(host == myid){
+
+                    ++number_of_int_cells;
+                }
+            }
+
+            _CELL_DICT(i_layer).number_of_int_cells = number_of_int_cells;
+
+            _CELL_DICT(i_layer).number_of_ext_cells = number_of_cells - number_of_int_cells;
+        }
+
+        // read face data
+        {
+            int     i_face;
+            int     number_of_int_faces = 0;
+
+            _FACE_DICT(i_layer).number_of_faces = number_of_faces;
+
+            //loop_faces
+            for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
+
+                fscanf(f_topo, "%d %d %le %le %le \n", &_F(i_layer).c0[i_face], &_F(i_layer).c1[i_face], &_F(i_layer).area[i_face][0], &_F(i_layer).area[i_face][1], &_F(i_layer).area[i_face][2]);
+
+                if(_F(i_layer).c1[i_face] < _CELL_DICT(i_layer).number_of_int_cells){ // c0 is always internal
+
+                    ++number_of_int_faces;
+                }
+            }
+
+            _FACE_DICT(i_layer).number_of_int_faces = number_of_int_faces;
+
+            _FACE_DICT(i_layer).number_of_ext_faces = number_of_faces - number_of_int_faces;
+        }
+
+        // close topo file
+        fclose(f_topo);
 #endif
     }
 
@@ -31,9 +186,10 @@
 
         cell_distance = 0.0;
 
-        loop_dim{
+        //loop_dim
+        for(i_dim = 0; i_dim < 3; i_dim++){
 
-            cell_distance += (_C.x[c0][i_dim] - _C.x[c1][i_dim]) * (_C.x[c0][i_dim] - _C.x[c1][i_dim]);
+            cell_distance += (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]) * (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]);
         }
 
         cell_distance = sqrt(cell_distance);
@@ -49,9 +205,10 @@
 
         face_area = 0.0;
 
-        loop_dim{
+        //loop_dim
+        for(i_dim = 0; i_dim < 3; i_dim++){
 
-            face_area += _F.area[i_face][i_dim] * _F.area[i_face][i_dim];
+            face_area += _F(i_layer).area[i_face][i_dim] * _F(i_layer).area[i_face][i_dim];
         }
 
         face_area = sqrt(face_area);
@@ -80,33 +237,33 @@
         double  *list_of_dist = NULL;
 #endif
 
-        // loop faces and accumulate _C.number_of_nb_cells, allocate per-cell nb lists
+        // loop faces and accumulate _C(i_layer).number_of_nb_cells, allocate per-cell nb lists
         {
-            _C.number_of_nb_cells = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
-            _C.nb_cell = (int**)malloc(_Cell_Dict.number_of_cells * sizeof(int*));
+            _C(i_layer).number_of_nb_cells = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
+            _C(i_layer).nb_cell = (int**)malloc(_Cell_Dict.number_of_cells * sizeof(int*));
 
             loop_cells{
 
-                _C.number_of_nb_cells[i_cell] = 0;
-                _C.nb_cell[i_cell] = NULL;
+                _C(i_layer).number_of_nb_cells[i_cell] = 0;
+                _C(i_layer).nb_cell[i_cell] = NULL;
             }
 
             loop_faces{
 
-                c0 = _F.c0[i_face];
-                c1 = _F.c1[i_face];
+                c0 = _F(i_layer).c0[i_face];
+                c1 = _F(i_layer).c1[i_face];
 
-                _C.number_of_nb_cells[c0]++;
-                _C.number_of_nb_cells[c1]++;
+                _C(i_layer).number_of_nb_cells[c0]++;
+                _C(i_layer).number_of_nb_cells[c1]++;
             }
 
             loop_cells{
 
-                _C.nb_cell[i_cell] = (int*)malloc(_C.number_of_nb_cells[i_cell] * sizeof(int));
+                _C(i_layer).nb_cell[i_cell] = (int*)malloc(_C(i_layer).number_of_nb_cells[i_cell] * sizeof(int));
 
                 loop_nb_cells(i_cell){
 
-                    _C.nb_cell[i_cell][i_nb] = -1;
+                    _C(i_layer).nb_cell[i_cell][i_nb] = -1;
                 }
             }
 
@@ -116,39 +273,39 @@
         {
             loop_faces{
 
-                c0 = _F.c0[i_face];
-                c1 = _F.c1[i_face];
+                c0 = _F(i_layer).c0[i_face];
+                c1 = _F(i_layer).c1[i_face];
 
                 // c1 is nb of c0
                 {
                     i_nb = 0;
 
-                    while((i_nb < _C.number_of_nb_cells[c0]) && (_C.nb_cell[c0][i_nb] > -1)) i_nb++;
+                    while((i_nb < _C(i_layer).number_of_nb_cells[c0]) && (_C(i_layer).nb_cell[c0][i_nb] > -1)) i_nb++;
 
-                    if(i_nb == _C.number_of_nb_cells[c0]){
+                    if(i_nb == _C(i_layer).number_of_nb_cells[c0]){
 
                         report_error(rcfd, RC_READ_DB, "topo_init_nb_cells [%d]: i_nb exceeds number_of_nb_cells", myid);
 
                         return;
                     }
 
-                    _C.nb_cell[c0][i_nb] = c1;
+                    _C(i_layer).nb_cell[c0][i_nb] = c1;
                 }
 
                 // c0 is nb of c1
                 {
                     i_nb = 0;
 
-                    while((i_nb < _C.number_of_nb_cells[c1]) && (_C.nb_cell[c1][i_nb] > -1)) i_nb++;
+                    while((i_nb < _C(i_layer).number_of_nb_cells[c1]) && (_C(i_layer).nb_cell[c1][i_nb] > -1)) i_nb++;
 
-                    if(i_nb == _C.number_of_nb_cells[c1]){
+                    if(i_nb == _C(i_layer).number_of_nb_cells[c1]){
 
                         report_error(rcfd, RC_READ_DB, "topo_init_nb_cells [%d]: i_nb exceeds number_of_nb_cells", myid);
 
                         return;
                     }
 
-                    _C.nb_cell[c1][i_nb] = c0;
+                    _C(i_layer).nb_cell[c1][i_nb] = c0;
                 }
             }
         }
@@ -158,9 +315,9 @@
 
             // alocate and init field vars
             {
-                _C.number_of_nnb_cells = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
+                _C(i_layer).number_of_nnb_cells = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
 
-                _C.nnb_cell = (int**)malloc(_Cell_Dict.number_of_cells * sizeof(int*));
+                _C(i_layer).nnb_cell = (int**)malloc(_Cell_Dict.number_of_cells * sizeof(int*));
 
                 marker = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
             }
@@ -169,7 +326,7 @@
 
                 // sanity check, init marker field, nnb_list_id_full flag
                 {
-                    if(_C.number_of_nb_cells[i_cell] >= _topo_max_number_of_nnb_cells){
+                    if(_C(i_layer).number_of_nb_cells[i_cell] >= _topo_max_number_of_nnb_cells){
 
                         report_error(rcfd, RC_READ_DB, "topo_init_nnb_cells [%d]: number_of_nb_cells[i_cell] >= _topo_max_number_of_nnb_cells", myid);
 
@@ -189,7 +346,7 @@
 
                     loop_nb_cells(i_cell){
 
-                        nb_cell = _C.nb_cell[i_cell][i_nb];
+                        nb_cell = _C(i_layer).nb_cell[i_cell][i_nb];
 
                         dist = cell2cell_distance(rcfd, i_layer, i_cell, nb_cell);
 
@@ -212,11 +369,11 @@
 
                     old_number_of_nnb_cells = 0;
 
-                    number_of_nnb_cells = _C.number_of_nb_cells[i_cell];
+                    number_of_nnb_cells = _C(i_layer).number_of_nb_cells[i_cell];
 
                     loop_nb_cells(i_cell){
 
-                        list_of_int[i_nb] = _C.nb_cell[i_cell][i_nb];   // list_of_int temporaly hosts nnb cell ids
+                        list_of_int[i_nb] = _C(i_layer).nb_cell[i_cell][i_nb];   // list_of_int temporaly hosts nnb cell ids
                     }
 
                     while((old_number_of_nnb_cells != number_of_nnb_cells) && (number_of_nnb_cells < _topo_max_number_of_nnb_cells)){
@@ -231,7 +388,7 @@
 
                             loop_nb_cells(nnb_cell){    // loop nb neighbors of nnb cell
 
-                                nb_cell = _C.nb_cell[nnb_cell][i_nb];
+                                nb_cell = _C(i_layer).nb_cell[nnb_cell][i_nb];
 
                                 if( (nb_cell != i_cell) &&
 
@@ -264,13 +421,13 @@
                 // fill nnb_cell list of i_cell, free list_of_int
                 {
 
-                    _C.number_of_nnb_cells[i_cell] = number_of_nnb_cells;
+                    _C(i_layer).number_of_nnb_cells[i_cell] = number_of_nnb_cells;
 
-                    _C.nnb_cell[i_cell] = (int*)malloc(number_of_nnb_cells * sizeof(int));
+                    _C(i_layer).nnb_cell[i_cell] = (int*)malloc(number_of_nnb_cells * sizeof(int));
 
                     for(i_nnb = 0; i_nnb < number_of_nnb_cells; i_nnb++){
 
-                        _C.nnb_cell[i_cell][i_nnb] = list_of_int[i_nnb];
+                        _C(i_layer).nnb_cell[i_cell][i_nnb] = list_of_int[i_nnb];
                     }
 
                     free(list_of_int);
@@ -282,7 +439,7 @@
 
                     loop_nnb_cells(i_cell){
 
-                        nnb_cell = _C.nnb_cell[i_cell][i_nnb];
+                        nnb_cell = _C(i_layer).nnb_cell[i_cell][i_nnb];
 
                         list_of_dist[i_nnb] = cell2cell_distance(rcfd, i_layer, i_cell, nnb_cell);
                     }
@@ -314,9 +471,9 @@
 
         else{
 
-            _C.number_of_nnb_cells = NULL;
+            _C(i_layer).number_of_nnb_cells = NULL;
 
-            _C.nnb_cell = NULL;
+            _C(i_layer).nnb_cell = NULL;
         }
     }
 
@@ -341,8 +498,8 @@
 
                 loop_dim{
 
-                    if(x_min_node[i_dim] > _C.x[i_cell][i_dim]) x_min_node[i_dim] = _C.x[i_cell][i_dim];
-                    if(x_max_node[i_dim] < _C.x[i_cell][i_dim]) x_max_node[i_dim] = _C.x[i_cell][i_dim];
+                    if(x_min_node[i_dim] > _C(i_layer).x[i_cell][i_dim]) x_min_node[i_dim] = _C(i_layer).x[i_cell][i_dim];
+                    if(x_max_node[i_dim] < _C(i_layer).x[i_cell][i_dim]) x_max_node[i_dim] = _C(i_layer).x[i_cell][i_dim];
                 }
             }
 
@@ -355,17 +512,17 @@
 
         // allocate and set _C bounding box vars
         {
-            _C.x_min_node = (double*)malloc(3 * sizeof(double));
-            _C.x_max_node = (double*)malloc(3 * sizeof(double));
-            _C.x_min_global = (double*)malloc(3 * sizeof(double));
-            _C.x_max_global = (double*)malloc(3 * sizeof(double));
+            _C(i_layer).x_min_node = (double*)malloc(3 * sizeof(double));
+            _C(i_layer).x_max_node = (double*)malloc(3 * sizeof(double));
+            _C(i_layer).x_min_global = (double*)malloc(3 * sizeof(double));
+            _C(i_layer).x_max_global = (double*)malloc(3 * sizeof(double));
 
             loop_dim{
 
-                _C.x_min_node[i_dim] = x_min_node[i_dim];
-                _C.x_max_node[i_dim] = x_max_node[i_dim];
-                _C.x_min_global[i_dim] = x_min_global[i_dim];
-                _C.x_max_global[i_dim] = x_max_global[i_dim];
+                _C(i_layer).x_min_node[i_dim] = x_min_node[i_dim];
+                _C(i_layer).x_max_node[i_dim] = x_max_node[i_dim];
+                _C(i_layer).x_min_global[i_dim] = x_min_global[i_dim];
+                _C(i_layer).x_max_global[i_dim] = x_max_global[i_dim];
             }
         }
     }

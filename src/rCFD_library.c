@@ -45,13 +45,9 @@
  */
 void rcfd_open(int argc, char **argv, MPI_Comm comm, void **ptr)
 {
-    rCFD_type *rcfd = init_rcfd();
+    rCFD_type *rcfd = init_rcfd(comm);
 
     if(ptr) *ptr = (void*)rcfd;
-
-    user_register_default_functions(rcfd);
-
-    parallel_init(rcfd, comm);
 }
 
 /**
@@ -101,36 +97,32 @@ void rcfd_init(void *handle, int mode)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    default_Report(rcfd);
     report_start_timer(rcfd, UT_GLOBAL);
-
-    if(rcfd->rCFD_UDF->_user_init_cells == NULL){
-
-        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_cells'", myid);
-        return;
-    }
-    if(rcfd->rCFD_UDF->_user_init_faces == NULL){
-
-        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_faces'", myid);
-        return;
-    }
-    if(rcfd->rCFD_UDF->_user_init_cell_hosts == NULL){
-
-        report_fatal(rcfd, RC_INITIALIZE, "[%d] Initialization requires user function 'user_init_cell_hosts'", myid);
-        return;
-    }
 
     switch(mode){
 
     case preparation_mode:
-        init_all_for_prep(rcfd);
+        init_all(rcfd, mode);
         break;
     case run_mode:
         report_start_timer(rcfd, UT_INIT);
-        init_all_for_run(rcfd);
+        init_all(rcfd, mode);
         post_init_all(rcfd);
         break;
     }
+}
+
+/**
+ * @brief get initialization status of rCFD instance
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return initialization status of rCFD instance
+ */
+int rcfd_is_initialized(void *handle)
+{
+    rCFD_type *rcfd = (rCFD_type*)handle;
+
+    return rcfd->initialized;
 }
 
 /**
@@ -143,8 +135,6 @@ void rcfd_read_db(void *handle)
     rCFD_type *rcfd = (rCFD_type*)handle;
 
     report_start_timer(rcfd, UT_READ_DB);
-
-    topo_read(rcfd);
 
     report_start_timer(rcfd, UT_READ_C2C);
     shift_read(rcfd);
@@ -168,7 +158,8 @@ void rcfd_run(void *handle)
 
     report_start_timer(rcfd, UT_RUN);
 
-    loop_runs{
+    //loop_runs
+    for(i_run = 0; i_run < rcfd->Solver_Dict->number_of_runs; i_run++){
 
         report_print0(rcfd, "\n...run %d", i_run);
 
@@ -192,7 +183,8 @@ void rcfd_run(void *handle)
             report_stop_timer(rcfd, UT_USER);
         }
 
-        loop_phases{
+        //loop_phases
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             /* I: Initialization (weights, data_shift/swap, balance) */
             {
@@ -290,12 +282,11 @@ void rcfd_run(void *handle)
 void rcfd_close(void *handle)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
+    int mode = rcfd->Solver_Dict->mode;
 
     free_all(rcfd);
 
-    parallel_free_all(rcfd);
-
-    post_free(rcfd);
+    post_free(rcfd, mode);
 
 #if defined(RCFD_LIB_MPI)
     if(rcfd->Parallel->finalize){
@@ -921,7 +912,7 @@ int rcfd_get_cell_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Cell_Dict.number_of_cells;
+        return _CELL_DICT(i_layer).number_of_cells;
     }
 
     return -1;
@@ -943,7 +934,7 @@ int rcfd_get_int_cell_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Cell_Dict.number_of_int_cells;
+        return _CELL_DICT(i_layer).number_of_int_cells;
     }
 
     return -1;
@@ -965,7 +956,7 @@ int rcfd_get_cell_user_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Cell_Dict.number_of_user_vars;
+        return _CELL_DICT(i_layer).number_of_user_vars;
     }
 
     return -1;
@@ -987,7 +978,7 @@ int rcfd_get_cell_rec_user_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Cell_Dict.number_of_rec_user_vars;
+        return _CELL_DICT(i_layer).number_of_rec_user_vars;
     }
 
     return -1;
@@ -1010,7 +1001,7 @@ int rcfd_get_face_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Face_Dict.number_of_faces;
+        return _FACE_DICT(i_layer).number_of_faces;
     }
 
     return -1;
@@ -1032,7 +1023,7 @@ int rcfd_get_int_face_count(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return -1;
 
-        return _Face_Dict.number_of_int_faces;
+        return _FACE_DICT(i_layer).number_of_int_faces;
     }
 
     return -1;
@@ -1299,7 +1290,7 @@ double rcfd_get_timestep(void *handle, int i_layer)
 
 // dealing with multiple cell layers
 /**
- * @brief get timestep width for the specified layer
+ * @brief map cell data from first specified cell layer to second specified cell layer
  *
  * @param handle    pointer to previously created rCFD instance
  * @param from      layer to map from
@@ -1362,7 +1353,7 @@ double** rcfd_get_cell_center(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _C.x;
+        return _C(i_layer).x;
     }
 #endif // RP_NODE
 
@@ -1386,7 +1377,7 @@ double* rcfd_get_cell_volume(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _C.volume;
+        return _C(i_layer).volume;
     }
 #endif // RP_NODE
 
@@ -1410,7 +1401,7 @@ short* rcfd_get_cell_island_id(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _C.island_id;
+        return _C(i_layer).island_id;
     }
 #endif // RP_NODE
 
@@ -1438,7 +1429,7 @@ double** rcfd_get_cell_data(void *handle, int i_layer, int i_phase)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return NULL;
 
-        return _C.data[i_phase]; //[i_cell][i_data]
+        return _C(i_layer).data[i_phase]; //[i_cell][i_data]
     }
 #endif // RP_NODE
 
@@ -1466,7 +1457,7 @@ double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
         if(i_frame < 0 || i_frame >= rcfd->Solver_Dict->number_of_frames)
             return NULL;
 
-        return _C.vof[i_frame]; //[i_cell][i_phase]
+        return _C(i_layer).vof[i_frame]; //[i_cell][i_phase]
     }
 #endif // RP_NODE
 
@@ -1497,7 +1488,7 @@ double** rcfd_get_cell_calibration(void *handle, int i_layer, int i_frame)
         if((rcfd->Solver_Dict->mode == preparation_mode) && (i_frame != 0))
             return NULL;
 
-        return _C.cal_cfd[i_frame]; //[i_cell][i_dim]
+        return _C(i_layer).cal_cfd[i_frame]; //[i_cell][i_dim]
     }
 #endif // RP_NODE
 
@@ -1521,7 +1512,7 @@ double** rcfd_get_cell_user(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _C.user; //[i_cell][i_user] (number_of_user_vars)
+        return _C(i_layer).user; //[i_cell][i_user] (number_of_user_vars)
     }
 #endif // RP_NODE
 
@@ -1552,7 +1543,7 @@ double** rcfd_get_cell_rec_user(void *handle, int i_layer, int i_frame)
         if((rcfd->Solver_Dict->mode == preparation_mode) && (i_frame != 0))
             return NULL;
 
-        return _C.rec_user[i_frame]; //[i_cell][i_rec_user] (number_of_rec_user_vars)
+        return _C(i_layer).rec_user[i_frame]; //[i_cell][i_rec_user] (number_of_rec_user_vars)
     }
 #endif // RP_NODE
 
@@ -1609,7 +1600,7 @@ double* rcfd_get_cell_crossing_time(void *handle, int i_layer, int i_phase)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return NULL;
 
-        return _C.crossing_time[i_phase]; // [i_cell]
+        return _C(i_layer).crossing_time[i_phase]; // [i_cell]
     }
 #endif // RP_NODE
 
@@ -1637,7 +1628,7 @@ double* rcfd_get_cell_ave_velocity(void *handle, int i_layer, int i_phase)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return NULL;
 
-        return _C.average_velocity[i_phase]; // [i_cell]
+        return _C(i_layer).average_velocity[i_phase]; // [i_cell]
     }
 #endif // RP_NODE
 
@@ -1662,7 +1653,7 @@ int* rcfd_get_face_c0(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _F.c0; //[i_face]
+        return _F(i_layer).c0; //[i_face]
     }
 #endif // RP_NODE
 
@@ -1686,7 +1677,7 @@ int* rcfd_get_face_c1(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _F.c1; //[i_face]
+        return _F(i_layer).c1; //[i_face]
     }
 #endif // RP_NODE
 
@@ -1710,7 +1701,7 @@ double** rcfd_get_face_area(void *handle, int i_layer)
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
             return NULL;
 
-        return _F.area; //[i_face][i_dim]
+        return _F(i_layer).area; //[i_face][i_dim]
     }
 #endif // RP_NODE
 
@@ -1839,10 +1830,13 @@ void rcfd_set_balance_mass_source_all(void *handle, int i_phase, double ms)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return;
 
-        {int i_data; loop_data{
-
-            rcfd->Balance[i_phase][i_data].mass_source = ms;
-        }}
+        {
+            int i_data;
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+                rcfd->Balance[i_phase][i_data].mass_source = ms;
+            }
+        }
     }
 #endif // RP_NODE
 }
@@ -1864,10 +1858,13 @@ void rcfd_set_balance_mass_source_each(void *handle, int i_phase, double *ms)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return;
 
-        {int i_data; loop_data{
-
-            rcfd->Balance[i_phase][i_data].mass_source = ms[i_data];
-        }}
+        {
+            int i_data;
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+                rcfd->Balance[i_phase][i_data].mass_source = ms[i_data];
+            }
+        }
     }
 #endif // RP_NODE
 }
@@ -1916,10 +1913,13 @@ void rcfd_modify_balance_mass_source_all(void *handle, int i_phase, double dms)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return;
 
-        {int i_data; loop_data{
-
-            rcfd->Balance[i_phase][i_data].mass_source += dms;
-        }}
+        {
+            int i_data;
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+                rcfd->Balance[i_phase][i_data].mass_source += dms;
+            }
+        }
     }
 #endif // RP_NODE
 }
@@ -1941,10 +1941,13 @@ void rcfd_modify_balance_mass_source_each(void *handle, int i_phase, double *dms
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return;
 
-        {int i_data; loop_data{
-
-            rcfd->Balance[i_phase][i_data].mass_source += dms[i_data];
-        }}
+        {
+            int i_data;
+            //loop_data
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+                rcfd->Balance[i_phase][i_data].mass_source += dms[i_data];
+            }
+        }
     }
 #endif // RP_NODE
 }

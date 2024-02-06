@@ -48,13 +48,6 @@ or `rcfd_open_no_mpi()` - depending if one wants to use the rCFD library with
 support for parallel MPI communication.
 In a second step one may register user-defined functions to change dictionary
 settings or invoke custom code during an rCFD time step.
-Currently, there are five functions that must be provided by the user in any case:
-
-1. `"user_set_cell_dict"` to set the number of internal and external mesh cells
-2. `"user_set_face_dict"` to set the number of internal and external mesh face
-3. `"user_init_cells"` to set the center coordinates and volume of each cell
-4. `"user_init_faces"` to set the cells on either side of each face as well as the face area vector
-5. `"user_init_cell_hosts"` to set the host partition of each cell
 
 After these setup steps rCFD can properly initialize its internal data structures
 when the `rcfd_init()` function is invoked.
@@ -166,7 +159,8 @@ can be set by using the various `rcfd_set_dict_property_*()` functions.
 - The [Face_Dict](#face_dict) dictionary must be used to define the number of
   internal and external faces on a partition.
 
-For initializing the grid topology in the rCFD library, user-defined functions
+For initializing the grid topology in the rCFD library, either topology files
+must be provided (cf. [File Formats](#file_formats)) or user-defined functions
 for the `user_init_cells()`, `user_init_faces()`, and `user_init_cell_hosts()`
 functions must be registered.
 
@@ -235,6 +229,29 @@ The content of these files is structured as follows:
     - the frame with minimum distance (i.e. the start frame of the next sequence)
 
 #### Case-Specific Files
+
+##### Topology
+
+These files define the grid topology information needed by rCFD.
+Each partition loads a partition-specific file.
+If no files are provided, topology data must be set via user defined functions
+in the following way:
+1. `"user_set_cell_dict"` to set the number of internal and external mesh cells
+2. `"user_set_face_dict"` to set the number of internal and external mesh face
+3. `"user_init_cells"` to set the center coordinates and volume of each cell
+4. `"user_init_faces"` to set the cells on either side of each face as well as the face area vector
+5. `"user_init_cell_hosts"` to set the host partition of each cell
+The naming scheme for these files is as follows:
+
+*topo_{partition}*
+
+The content of these files is structured as follows:
+
+- cell count and face count
+- for each cell:
+    - cell center, cell volume and cell host (x y z volume host)
+- for each face:
+    - adjacent cells and face area vector (c0 c1 Ax Ay Az)
 
 ##### VOF Files
 
@@ -334,6 +351,7 @@ function to modify the desired entry. Possible options are:
 | `"Matrix_filename"`                | string | `"./data/rec/matrix"`               | base name; states and island IDs are appended; only used in (ANSYS Fluent) preparation mode |
 | `"Balance_filename"`               | string | `"./post/balance_monitor.out"`      | only used in run mode if `write_balance_to_file` is set in `Balance_Dict` |
 | `"Rec_Frames_filename"`            | string | `"./post/rec_frames_monitor.out"`   | only used in run mode if `monitor_rec_frames_on` is set in `Rec_Dict` |
+| `"Topo_filename"`                  | string | `"./data/topo/topo"`                | base name; partition IDs are appended                  |
 
 
 ### Solver_Dict {#solver_dict}

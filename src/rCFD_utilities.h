@@ -38,7 +38,7 @@ double cell2point_distance(rCFD_type* rcfd, const int i_layer, const int i_cell,
 
     loop_dim{
 
-        cell_distance += (_C.x[i_cell][i_dim] - x[i_dim]) * (_C.x[i_cell][i_dim] - x[i_dim]);
+        cell_distance += (_C(i_layer).x[i_cell][i_dim] - x[i_dim]) * (_C(i_layer).x[i_cell][i_dim] - x[i_dim]);
     }
 
     cell_distance = sqrt(cell_distance);
@@ -70,7 +70,7 @@ double cell2cell_distance(rCFD_type* rcfd, const int i_layer, const int c0, cons
 
     loop_dim{
 
-        cell_distance += (_C.x[c0][i_dim] - _C.x[c1][i_dim]) * (_C.x[c0][i_dim] - _C.x[c1][i_dim]);
+        cell_distance += (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]) * (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]);
     }
 
     cell_distance = sqrt(cell_distance);

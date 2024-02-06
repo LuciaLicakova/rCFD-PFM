@@ -1,7 +1,9 @@
 #ifndef RCFD_USER
 #define RCFD_USER
 
+#ifndef RCFD_STANDALONE
 #include "udf.h"
+#endif
 #include "rCFD_library.h"
 
 /* (C)  2021
@@ -128,7 +130,9 @@
     void user_set_cell_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
+#ifndef RCFD_STANDALONE
         fluent_set_cell_dict(handle, i_layer);
+#endif
 
         rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_user_vars", 3);
 #endif
@@ -137,7 +141,9 @@
     void user_set_face_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
+#ifndef RCFD_STANDALONE
         fluent_set_face_dict(handle, i_layer);
+#endif
 #endif
     }
 
@@ -191,6 +197,7 @@
     void user_pre_proc(void *handle)
     {
 #if RP_NODE
+#ifndef RCFD_STANDALONE
         Domain  *d=Get_Domain(1);
         Thread  *t;
 
@@ -221,6 +228,7 @@
             }
 
         }end_c_loop_int(i_fluent_cell, t)}}
+#endif
 #endif
     }
 
@@ -450,9 +458,11 @@
 
         double x[3], mass_c_gas_A, mixing_index, mixing_nom, mixing_denom, volume, conc_volume;
 
+#ifndef RCFD_STANDALONE
         Domain  *d=Get_Domain(1);
 
         Thread  *t;
+#endif
 
         int     current_layer   = rcfd_get_current_layer(handle);
         int     i_frame         = rcfd_get_rec_global_frame(handle);
@@ -667,6 +677,7 @@
             fclose(f_out);
         }
 
+#ifndef RCFD_STANDALONE
         /* 4. nodes write species conc to UDMI */
         {
 
@@ -694,6 +705,7 @@
 
             }end_c_loop_int(i_fluent_cell, t)}}
         }
+#endif
 
         ref_species_initiated = 1;
 

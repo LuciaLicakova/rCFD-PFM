@@ -36,6 +36,10 @@
 
     typedef struct  Fluent_Topo_struct
     {
+        int     number_of_int_cells, number_of_ext_cells;
+
+        int     number_of_int_faces, number_of_ext_faces;
+
         int     *global_cell_thread_id;
 
         int     **global_cell_id;
@@ -51,11 +55,11 @@
 
         int     i_thread, i_fluent_cell, i_cell_int, i_cell_ext;
 
-        int     max_fluent_cell_threads_id, number_of_fluent_cell_threads, max_fluent_cell_id, number_of_int_cells;
+        int     max_fluent_cell_threads_id, number_of_fluent_cell_threads, max_fluent_cell_id;
 
         Domain  *d = Get_Domain(1);
 
-        Thread  *fluent_cell_thread = NULL;
+        Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
 
 #endif
         Fluent_Topo = (Fluent_Topo_type*)malloc(sizeof(Fluent_Topo_type));
@@ -66,11 +70,11 @@
 
             number_of_fluent_cell_threads = 0;
 
-            thread_loop_c(fluent_cell_thread, d){if(FLUID_CELL_THREAD_P(fluent_cell_thread)){
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
 
-                if(max_fluent_cell_threads_id < THREAD_ID(fluent_cell_thread)){
+                if(max_fluent_cell_threads_id < THREAD_ID(t)){
 
-                    max_fluent_cell_threads_id = THREAD_ID(fluent_cell_thread);
+                    max_fluent_cell_threads_id = THREAD_ID(t);
                 }
 
                 number_of_fluent_cell_threads ++;
@@ -81,9 +85,9 @@
 
             i_thread = 0;
 
-            thread_loop_c(fluent_cell_thread, d){if(FLUID_CELL_THREAD_P(fluent_cell_thread)){
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
 
-                Fluent_Topo->global_cell_thread_id[THREAD_ID(fluent_cell_thread)] = i_thread;
+                Fluent_Topo->global_cell_thread_id[THREAD_ID(t)] = i_thread;
 
                 i_thread ++;
 
@@ -92,17 +96,17 @@
 
         // get number of int. cells and max. of i_fluent_cell, set Fluent_Topo->global_cell_id
         {
-            number_of_int_cells = 0;
+            Fluent_Topo->number_of_int_cells = 0;
 
             max_fluent_cell_id = -1;
 
-            thread_loop_c(fluent_cell_thread, d){if(FLUID_CELL_THREAD_P(fluent_cell_thread)){
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
 
-                begin_c_loop_all(i_fluent_cell, fluent_cell_thread){
+                begin_c_loop_all(i_fluent_cell, t){
 
-                    if(C_PART(i_fluent_cell, fluent_cell_thread) == myid){
+                    if(C_PART(i_fluent_cell, t) == myid){
 
-                        number_of_int_cells ++;
+                        Fluent_Topo->number_of_int_cells ++;
                     }
 
                     if(max_fluent_cell_id < i_fluent_cell){
@@ -110,7 +114,7 @@
                         max_fluent_cell_id = i_fluent_cell;
                     }
 
-                }end_c_loop_all(i_fluent_cell, fluent_cell_thread)
+                }end_c_loop_all(i_fluent_cell, t)
 
             }}
 
@@ -137,13 +141,13 @@
 
             i_cell_ext = 0;
 
-            thread_loop_c(fluent_cell_thread, d){if(FLUID_CELL_THREAD_P(fluent_cell_thread)){
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
 
-                i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(fluent_cell_thread)];
+                i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
-                begin_c_loop_all(i_fluent_cell, fluent_cell_thread){
+                begin_c_loop_all(i_fluent_cell, t){
 
-                    if(C_PART(i_fluent_cell, fluent_cell_thread) == myid){
+                    if(C_PART(i_fluent_cell, t) == myid){
 
                         Fluent_Topo->global_cell_id[i_thread][i_fluent_cell] = i_cell_int;
 
@@ -151,15 +155,47 @@
                     }
                     else{
 
-                        Fluent_Topo->global_cell_id[i_thread][i_fluent_cell] = number_of_int_cells + i_cell_ext;
+                        Fluent_Topo->global_cell_id[i_thread][i_fluent_cell] = Fluent_Topo->number_of_int_cells + i_cell_ext;
 
                         i_cell_ext++;
                     }
 
-                }end_c_loop_all(i_fluent_cell, fluent_cell_thread)
+                }end_c_loop_all(i_fluent_cell, t)
 
             }}
 
+            Fluent_Topo->number_of_ext_cells = i_cell_ext;
+        }
+
+        // get number of int. faces and ext. faces
+        {
+            int c0, c1, i_fluent_face;
+
+            Fluent_Topo->number_of_int_faces = 0;
+            Fluent_Topo->number_of_ext_faces = 0;
+
+            thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){begin_f_loop(i_fluent_face, t){
+
+                c0 = (int)F_C0(i_fluent_face, t);
+
+                c1 = (int)F_C1(i_fluent_face, t);
+
+                ct0 = F_C0_THREAD(i_fluent_face, t);
+
+                ct1 = F_C1_THREAD(i_fluent_face, t);
+
+                if((c0 >= 0)&&(c1 >= 0)){
+
+                    if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
+
+                        Fluent_Topo->number_of_int_faces ++;
+                    }
+                    else if((C_PART(c0, ct0) == myid) || (C_PART(c1, ct1) == myid)){
+
+                        Fluent_Topo->number_of_ext_faces ++;
+                    }
+                }
+            }end_f_loop(i_fluent_face, t)}}
         }
 #endif // RP_NODE
     }
@@ -303,7 +339,7 @@
 
                     begin_c_loop_all(i_fluent_cell, t){
 
-                        // set _C.x, _C.volume
+                        // set _C(i_layer).x, _C(i_layer).volume
                         {
                             i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
@@ -351,7 +387,7 @@
             Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
 #endif
 
-            // set _F.c0/c1 and _F.A
+            // set _F(i_layer).c0/c1 and _F(i_layer).A
             {
                 i_face_int = 0;
 

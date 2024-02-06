@@ -640,23 +640,21 @@ int set_cell_dict_property_i(void *handle, int i_layer, const char *property, in
 
         if(strcmp(property, "number_of_int_cells") == 0){
 
-            rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_int_cells = value;
-            rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_cells =
-                    rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_int_cells + rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_ext_cells;
+            _CELL_DICT(i_layer).number_of_int_cells = value;
+            _CELL_DICT(i_layer).number_of_cells = _CELL_DICT(i_layer).number_of_int_cells + _CELL_DICT(i_layer).number_of_ext_cells;
         }
         else if(strcmp(property, "number_of_ext_cells") == 0){
 
-            rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_ext_cells = value;
-            rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_cells =
-                    rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_int_cells + rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_ext_cells;
+            _CELL_DICT(i_layer).number_of_ext_cells = value;
+            _CELL_DICT(i_layer).number_of_cells = _CELL_DICT(i_layer).number_of_int_cells + _CELL_DICT(i_layer).number_of_ext_cells;
         }
         else if(strcmp(property, "number_of_user_vars") == 0){
 
-            rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_user_vars = value;
+            _CELL_DICT(i_layer).number_of_user_vars = value;
         }
         else if(strcmp(property, "number_of_rec_user_vars") == 0){
 
-            rcfd->Topo_Dict->Cell_Dict[i_layer].number_of_rec_user_vars = value;
+            _CELL_DICT(i_layer).number_of_rec_user_vars = value;
         }
         else{
 
@@ -695,15 +693,13 @@ int set_face_dict_property_i(void *handle, int i_layer, const char *property, in
 
         if(strcmp(property, "number_of_int_faces") == 0){
 
-            rcfd->Topo_Dict->Face_Dict[i_layer].number_of_int_faces = value;
-            rcfd->Topo_Dict->Face_Dict[i_layer].number_of_faces =
-                    rcfd->Topo_Dict->Face_Dict[i_layer].number_of_int_faces + rcfd->Topo_Dict->Face_Dict[i_layer].number_of_ext_faces;
+            _FACE_DICT(i_layer).number_of_int_faces = value;
+            _FACE_DICT(i_layer).number_of_faces = _FACE_DICT(i_layer).number_of_int_faces + _FACE_DICT(i_layer).number_of_ext_faces;
         }
         else if(strcmp(property, "number_of_ext_faces") == 0){
 
-            rcfd->Topo_Dict->Face_Dict[i_layer].number_of_ext_faces = value;
-            rcfd->Topo_Dict->Face_Dict[i_layer].number_of_faces =
-                    rcfd->Topo_Dict->Face_Dict[i_layer].number_of_int_faces + rcfd->Topo_Dict->Face_Dict[i_layer].number_of_ext_faces;
+            _FACE_DICT(i_layer).number_of_ext_faces = value;
+            _FACE_DICT(i_layer).number_of_faces = _FACE_DICT(i_layer).number_of_int_faces + _FACE_DICT(i_layer).number_of_ext_faces;
         }
         else{
 
@@ -1167,6 +1163,12 @@ int set_file_dict_property_s(void *handle, const char *property, const char *val
             free(rcfd->File_Dict->Rec_Frames_filename);
             rcfd->File_Dict->Rec_Frames_filename            = (char*)malloc((strlen(value)+1)*sizeof(char));
             strcpy(rcfd->File_Dict->Rec_Frames_filename, value);
+        }
+        else if(strcmp(property, "Topo_filename") == 0){
+
+            free(rcfd->File_Dict->Topo_filename);
+            rcfd->File_Dict->Topo_filename                  = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->Topo_filename, value);
         }
         else {
 

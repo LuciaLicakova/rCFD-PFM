@@ -113,6 +113,8 @@
 
         char *Rec_Frames_filename;
 
+        char *Topo_filename;
+
         char *Dict_filename;
 
     } File_Dict_type;
@@ -726,17 +728,18 @@
 
     typedef struct rCFD_struct
     {
+        int     dict_write_permission_mask; /**< mask for setting write permission of individual dictionaries */
+        int     initialized;                /**< flag indicating if all components are initialized */
+
         Report_type         *Report;
-
-        int                 dict_write_permission_mask;
-
-        Solver_Dict_type    *Solver_Dict;
 
         File_Dict_type      *File_Dict;
 
-        Rec_Dict_type       *Rec_Dict;
+        Solver_Dict_type    *Solver_Dict;
 
         Solver_type         *Solver;
+
+        Rec_Dict_type       *Rec_Dict;
 
         Rec_type            *Rec;
 
@@ -747,13 +750,13 @@
         Parallel_type       *Parallel;
 
 #if RP_NODE
+        Phase_Dict_type     *Phase_Dict;
+
         Tracer_Dict_type    *Tracer_Dict;
 
         Calibration_Dict_type *Calibration_Dict;
 
         Norm_Dict_type      *Norm_Dict;
-
-        Phase_Dict_type     *Phase_Dict;
 
         Data_Dict_type      **Data_Dict;
 

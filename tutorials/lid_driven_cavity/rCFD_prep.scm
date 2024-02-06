@@ -71,6 +71,7 @@
         rCFD_types.h
         rCFD_user.h
         rCFD_user_defaults.h
+        rCFD_utilities.h
         \"\" ")
 
     (ti-menu-load-string "!rm  ./*.c")

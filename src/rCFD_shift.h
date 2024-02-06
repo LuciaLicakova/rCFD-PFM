@@ -1671,7 +1671,7 @@ if(i_frame == 0){
 
 						// event. add new shifts
 						{
-							if((number_of_shifts + i_shift_new + 3) < rcfd->Tracer->number_of_shifts[i_phase]){
+							if((number_of_shifts + i_shift_new + 3) <= rcfd->Tracer->number_of_shifts[i_phase]){
 
 								if(c0_w0 > 0.0){
 

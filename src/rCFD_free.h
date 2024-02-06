@@ -165,7 +165,7 @@
 
                 free(_C.drift_exchange);
 
-                free_r_3d(_C.cal_cfd);
+                free_r_2d(_C.cal_displ);
 
                 free(_C.tmp);
 

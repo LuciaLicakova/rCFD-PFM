@@ -495,7 +495,7 @@
 
 #if 1   // local vars
 
-        int     i_layer, i_phase, i_cell, i_frame, i_user, i_rec_user, i_data, i_tmp;
+        int     i_layer, i_phase, i_cell, i_frame, i_user, i_rec_user, i_data, i_tmp, i_dim;
 
 #endif
 
@@ -730,82 +730,18 @@
                 _C.drift_exchange[i_cell] = 0.0;
             }
         }
-#if 0
-        if(_C.cal_cfd != NULL){
 
-            if(rcfd->Solver_Dict->mode == preparation_mode){
+        if(_C.cal_displ != NULL){
 
-                loop_cells{
+            loop_cells{
 
-                    loop_dim{
+                loop_dim{
 
-                        _C.cal_cfd[0][i_cell][i_dim] = 0.0;
-                    }
+                    _C.cal_displ[i_cell][i_dim] = 0.0;
                 }
-            }
-            else{   // run mode
-
-                FILE    *f_in = NULL;
-
-                char    file_name[80];
-
-                // first initialization
-                loop_frames{
-
-                    loop_cells{
-
-                        loop_dim{
-
-                            _C.cal_cfd[i_frame][i_cell][i_dim] = 0.0;
-                        }
-                    }
-                }
-
-                // open file: for now, only single-phase
-                {
-                    sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->rec_cal_filename, 0, rcfd->Solver->current_state, myid);
-
-                    f_in = fopen(file_name, "r");
-
-                    if(f_in == NULL){
-
-                        report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell: could not open %s", myid, file_name);
-
-                        return;
-                    }
-                }
-
-                // read cal_cfd field
-                {
-                    loop_frames{
-
-                        fscanf(f_in, "%d\n", &i_tmp);
-
-                        if(i_tmp != _Cell_Dict.number_of_int_cells){
-
-                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell: _C.cal_cfd: i_tmp != _Cell_Dict.number_of_int_cells", myid);
-
-                            return;
-                        }
-
-                        loop_int_cells{
-
-                            loop_dim{
-
-                                fscanf(f_in, "%lf ", &_C.cal_cfd[i_frame][i_cell][i_dim]);
-                            }
-
-                            fscanf(f_in, "\n");
-                        }
-                    }
-                }
-
-                // expand to ext cells later in rcfd_parallel.h
             }
         }
-
-#endif
-
+ 
         loop_cells{
 
             _C.tmp[i_cell] = 0.0;

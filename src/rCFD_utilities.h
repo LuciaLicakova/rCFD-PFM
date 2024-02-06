@@ -13,7 +13,7 @@
  *
  * @param rcfd      pointer to previously created rCFD instance
  * @param i_layer   grid layer
- * @param c0        cell index
+ * @param i_cell    cell index
  * @param x         pointer to point coordinates
  * @return          distance or -1 if no RP_NODE or invalid args
  */
@@ -163,7 +163,7 @@ void vector_cross_product(double* a_vec, double* b_vec, double* axb)
  *
  * @param M     pointer to matrix
  * @param M_inv pointer to inverse matrix
- * @return      determinante or 0 if invalid args
+ * @return      determinant or 0 if invalid args
  */
 double inverse_3x3(double** M, double** M_inv)
 {

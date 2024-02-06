@@ -21,14 +21,14 @@
 #ifdef ALLOW_OLD_RCFD_MACROS
 #if 1   /* loops */
 
-    #define     loop_cells                      for(i_cell = 0; i_cell < _Cell_Dict.number_of_cells; i_cell++)
-    #define     loop_int_cells                  for(i_cell = 0; i_cell < _Cell_Dict.number_of_int_cells; i_cell++)
+    #define     loop_cells                      for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++)
+    #define     loop_int_cells                  for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++)
 
     #define     loop_data                       for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++)
 
     #define     loop_dim                        for(i_dim = 0; i_dim < 3; i_dim++)
 
-    #define     loop_faces                      for(i_face = 0; i_face < _Face_Dict.number_of_faces; i_face++)
+    #define     loop_faces                      for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++)
 
     #define     loop_frames                     for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++)
 
@@ -41,12 +41,6 @@
 
 #if 1   /* indices */
 
-#ifdef ALLOW_OLD_RCFD_MACROS
-    #define     _Cell_Dict                      rcfd->Topo_Dict->Cell_Dict[i_layer]
-    #define     _Face_Dict                      rcfd->Topo_Dict->Face_Dict[i_layer]
-
-    #define     _i_balance                      i_phase][i_data
-#endif
     #define     _CELL_DICT(i_layer)             rcfd->Topo_Dict->Cell_Dict[i_layer]
     #define     _FACE_DICT(i_layer)             rcfd->Topo_Dict->Face_Dict[i_layer]
 

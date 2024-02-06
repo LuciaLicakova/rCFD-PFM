@@ -935,7 +935,7 @@
             loop_phases{
 
                 // each cell is hit only once and then max. three additional C2Cs are added by calibration
-                rcfd->Tracer->number_of_shifts[i_phase] = 4 * _Cell_Dict.number_of_int_cells;
+                rcfd->Tracer->number_of_shifts[i_phase] = 4 * _CELL_DICT(i_layer).number_of_int_cells;
 
                 rcfd->Tracer->shifts[i_phase] = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
             }

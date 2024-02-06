@@ -239,8 +239,8 @@
 
         // loop faces and accumulate _C(i_layer).number_of_nb_cells, allocate per-cell nb lists
         {
-            _C(i_layer).number_of_nb_cells = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
-            _C(i_layer).nb_cell = (int**)malloc(_Cell_Dict.number_of_cells * sizeof(int*));
+            _C(i_layer).number_of_nb_cells = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
+            _C(i_layer).nb_cell = (int**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int*));
 
             loop_cells{
 
@@ -315,11 +315,11 @@
 
             // alocate and init field vars
             {
-                _C(i_layer).number_of_nnb_cells = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
+                _C(i_layer).number_of_nnb_cells = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
 
-                _C(i_layer).nnb_cell = (int**)malloc(_Cell_Dict.number_of_cells * sizeof(int*));
+                _C(i_layer).nnb_cell = (int**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int*));
 
-                marker = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
+                marker = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
             }
 
             loop_cells{
@@ -335,7 +335,7 @@
                         return;
                     }
 
-                    for(i_tmp = 0; i_tmp < _Cell_Dict.number_of_cells; i_tmp++) marker[i_tmp] = -1.0;
+                    for(i_tmp = 0; i_tmp < _CELL_DICT(i_layer).number_of_cells; i_tmp++) marker[i_tmp] = -1.0;
 
                     nnb_list_id_full = 0;
                 }

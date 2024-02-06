@@ -609,7 +609,7 @@
 
         shift_count = rcfd->Tracer->monitor_counter[i_phase];
 
-        max_number_of_shifts = _Cell_Dict.number_of_int_cells;
+        max_number_of_shifts = _CELL_DICT(i_layer).number_of_int_cells;
 
         if((shift_count >= 0) && (shift_count < max_number_of_shifts)){
 
@@ -657,15 +657,15 @@
 
         // allocate and init local vars
         {
-            uncal_cell_c0 =    (int*)malloc(_Cell_Dict.number_of_int_cells * sizeof(int));
-            uncal_cell_node0 = (int*)malloc(_Cell_Dict.number_of_int_cells * sizeof(int));
-            uncal_cell_c1 =    (int*)malloc(_Cell_Dict.number_of_int_cells * sizeof(int));
-            uncal_cell_node1 = (int*)malloc(_Cell_Dict.number_of_int_cells * sizeof(int));
+            uncal_cell_c0 =    (int*)malloc(_CELL_DICT(i_layer).number_of_int_cells * sizeof(int));
+            uncal_cell_node0 = (int*)malloc(_CELL_DICT(i_layer).number_of_int_cells * sizeof(int));
+            uncal_cell_c1 =    (int*)malloc(_CELL_DICT(i_layer).number_of_int_cells * sizeof(int));
+            uncal_cell_node1 = (int*)malloc(_CELL_DICT(i_layer).number_of_int_cells * sizeof(int));
 
-            uncal_cell_w0 =   (double*)malloc(_Cell_Dict.number_of_int_cells * sizeof(double));
-            uncal_cell_dist = (double*)malloc(_Cell_Dict.number_of_int_cells * sizeof(double));
+            uncal_cell_w0 =   (double*)malloc(_CELL_DICT(i_layer).number_of_int_cells * sizeof(double));
+            uncal_cell_dist = (double*)malloc(_CELL_DICT(i_layer).number_of_int_cells * sizeof(double));
 
-            uncal_cell_displacement = (double*)malloc((3 * _Cell_Dict.number_of_int_cells) * sizeof(double));
+            uncal_cell_displacement = (double*)malloc((3 * _CELL_DICT(i_layer).number_of_int_cells) * sizeof(double));
 
             cal_1st_cell_count = 0;
             cal_nnb_cell_count = 0;
@@ -674,16 +674,16 @@
 
             rcfd->Tracer->monitor_counter[i_phase] = 0;
 
-            cell_length = (double*)malloc(_Cell_Dict.number_of_int_cells * sizeof(double));
+            cell_length = (double*)malloc(_CELL_DICT(i_layer).number_of_int_cells * sizeof(double));
 
-            for(i_cell = 0; i_cell < _Cell_Dict.number_of_int_cells; i_cell++){
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                 cell_length[i_cell] = pow((3.0 / (4.0 * 3.14) * _C(i_layer).volume[i_cell]), (1./3.));   // radius of equivalent sphere
             }
         }
 
         // look for nearest {c0 <> x_cal(c1)} pairing on myid
-        for(i_cell = 0; i_cell < _Cell_Dict.number_of_int_cells; i_cell++){
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
             cal_cell_found = 0;
 
@@ -707,7 +707,7 @@
 
                     dist = cell2point_distance(rcfd, i_layer, c0_nnb, x_cal);
 
-                    if(c0_nnb < _Cell_Dict.number_of_int_cells){    // interior cell
+                    if(c0_nnb < _CELL_DICT(i_layer).number_of_int_cells){    // interior cell
 
                         if(dist < min_dist){
 
@@ -737,7 +737,7 @@
 
                 c0_min_dist = -1;
 
-                for(i_cell2 = 0; i_cell2 < _Cell_Dict.number_of_int_cells; i_cell2++){
+                for(i_cell2 = 0; i_cell2 < _CELL_DICT(i_layer).number_of_int_cells; i_cell2++){
 
                     dist = cell2point_distance(rcfd, i_layer, i_cell2, x_cal);
 
@@ -976,7 +976,7 @@
 
                             c0_min_dist = -1;
 
-                            for(i_cell = 0; i_cell < _Cell_Dict.number_of_int_cells; i_cell++){
+                            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                 dist = cell2point_distance(rcfd, i_layer, i_cell, x_cal);
 
@@ -1227,7 +1227,7 @@
                                 }
 
                                 // if interior cell, adapt c0
-                                if(min_dist_id < _Cell_Dict.number_of_int_cells){
+                                if(min_dist_id < _CELL_DICT(i_layer).number_of_int_cells){
 
                                     c0 = min_dist_id;
 

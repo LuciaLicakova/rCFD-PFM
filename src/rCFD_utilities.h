@@ -27,7 +27,7 @@ double cell2point_distance(rCFD_type* rcfd, const int i_layer, const int i_cell,
 
         if((i_layer < 0) || (i_layer >= rcfd->Solver_Dict->number_of_layers)) return -1.0;
 
-        if((i_cell < 0) || (i_cell >= _Cell_Dict.number_of_cells)) return -1.0;
+        if((i_cell < 0) || (i_cell >= _CELL_DICT(i_layer).number_of_cells)) return -1.0;
 
         if(!x) return -1.0;
     }

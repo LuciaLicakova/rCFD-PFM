@@ -1224,9 +1224,9 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_shifts_from_displacement)
 
             i_phase = 0;        // TODO extend to multiphase
 
-            cal_coord = (double**)malloc(_Cell_Dict.number_of_int_cells * sizeof(double*));
+            cal_coord = (double**)malloc(_CELL_DICT(i_layer).number_of_int_cells * sizeof(double*));
 
-            for(i_cell = 0; i_cell < _Cell_Dict.number_of_int_cells; i_cell++){
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                 cal_coord[i_cell] = (double*)malloc(3 * sizeof(double));
 
@@ -1248,7 +1248,7 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_shifts_from_displacement)
 
         // free local vars
         {
-            for(i_cell = 0; i_cell < _Cell_Dict.number_of_int_cells; i_cell++){
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                 free(cal_coord[i_cell]);
             }
@@ -2099,7 +2099,7 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
                     // transfer fluent vars to temporal rCFD field
                     if(rcfd->Solver_Dict->number_of_phases > 1){
 
-                        _C_vof_tmp = (double*)malloc(_Cell_Dict.number_of_cells * sizeof(double));
+                        _C_vof_tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
 
                         thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
@@ -2985,7 +2985,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                     int i_user, i_shift, c1, node0;
 
-                    for(i_cell = 0; i_cell < _Cell_Dict.number_of_int_cells; i_cell++){
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                         for(i_user = 0; i_user < 4; i_user++){
 
@@ -3015,7 +3015,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                     thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_cell, t){
 
-                        for(i_cell = 0; i_cell < _Cell_Dict.number_of_int_cells; i_cell++){
+                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                             for(i_user = u_cal_shift_from_node_1; i_user <= u_number_of_cal_shifts_to_this_cell; i_user++){
 

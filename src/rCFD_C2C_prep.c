@@ -1079,7 +1079,7 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
 #if 1   // local vars
 
-    int     i_dim, i_thread, i_fluent_cell, i_cell, i_layer, i_user;
+    int     i_dim, i_thread, i_fluent_cell, i_cell, i_layer;
 
     double  x[3]; // x_new[3];
 
@@ -1105,19 +1105,16 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
                 for(i_dim = 0; i_dim < 3; i_dim ++){
 
-                    // TODO define dedicated var (not user)
-                    _C(i_layer).user[i_cell][(u_cal_x + i_dim)] = C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim));
+                    _C(i_layer).cal_displ[i_cell][i_dim] = C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim));
 
-                    // TODO needed only for debugging -> remove ?
-                    _C(i_layer).user[i_cell][(u_cal_dx + i_dim)] = C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim)) * (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
+#if debug_calibration
 
-                    _C(i_layer).user[i_cell][(u_cal_dx + i_dim)] -= _C(i_layer).x[i_cell][i_dim];
-                }
+                    C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = _C(i_layer).cal_displ[i_cell][i_dim];
 
-                // TODO needed only for debugging -> remove ?
-                for(i_user = u_cal_x; i_user <= u_cal_dz; i_user++){
+                    C.UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = _C(i_layer).x[i_cell][i_dim];
 
-                    C_UDMI(i_fluent_cell, t, i_user) = _C(i_layer).user[i_cell][i_user];
+                    C.UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) -= C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim)) * (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
+#endif
                 }
 
             }end_c_loop(i_fluent_cell, t)}
@@ -1235,7 +1232,7 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_shifts_from_displacement)
 
                 for(i_dim = 0; i_dim < 3; i_dim++){
 
-                    cal_coord[i_cell][i_dim] = _C(i_layer).user[i_cell][(u_cal_x + i_dim)] *
+                    cal_coord[i_cell][i_dim] = _C(i_layer).cal_displ[i_cell][i_dim] *
 
                                         (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];     // real world coords
                 }
@@ -2398,7 +2395,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                             loop_dim{
 
-                                per_node_shift_cal_coord[(3 * i_per_node_shift + i_dim)] = _C(i_layer).user[c1][(u_cal_x + i_dim)] *
+                                per_node_shift_cal_coord[(3 * i_per_node_shift + i_dim)] = _C(i_layer).cal_displ[c1][i_dim] *
 
                                     (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
                             }
@@ -2475,7 +2472,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                                 loop_dim{
 
-                                    shift_to_my_node_cal_coords[(3 * i_shift_to_my_node + i_dim)] = _C(i_layer).user[c1][(u_cal_x + i_dim)] *
+                                    shift_to_my_node_cal_coords[(3 * i_shift_to_my_node + i_dim)] = _C(i_layer).cal_displ[c1][i_dim] *
 
                                         (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
                                 }

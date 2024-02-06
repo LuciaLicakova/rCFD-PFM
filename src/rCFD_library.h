@@ -90,7 +90,7 @@ short*   rcfd_get_cell_island_id    (void *handle, int i_layer); // [i_cell]
 #endif
 double** rcfd_get_cell_data         (void *handle, int i_layer, int i_phase); // [i_cell][i_data]
 double** rcfd_get_cell_vof          (void *handle, int i_layer, int i_frame); // [i_cell][i_phase]
-double** rcfd_get_cell_calibration  (void *handle, int i_layer, int i_frame); // [i_cell][i_dim]
+double** rcfd_get_cell_calibration  (void *handle, int i_layer);              // [i_cell][i_dim]
 double** rcfd_get_cell_user         (void *handle, int i_layer);              // [i_cell][i_user]
 double** rcfd_get_cell_rec_user     (void *handle, int i_layer, int i_frame); // [i_cell][i_rec_user]
 double   rcfd_cell2point_distance   (void *handle, int i_layer, int cell_id, double* point_x);

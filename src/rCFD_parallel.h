@@ -825,40 +825,9 @@
     void parallel_expand_initial_fields(rCFD_type *rcfd, short i_layer)
     {
 
-        int     i_rec_user, i_frame, i_cell, i_dim;
+        int     i_rec_user, i_frame, i_cell;
 
         double  *tmp = NULL;
-
-        if(_C(i_layer).cal_cfd != NULL){
-
-            // expand cal_cfd values to corona cells
-            {
-                tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
-
-                //loop_frames
-                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                    for(i_dim = 0; i_dim < 3; i_dim++){
-
-                        //loop_cells
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                            tmp[i_cell] = _C(i_layer).cal_cfd[i_frame][i_cell][i_dim];
-                        }
-
-                        parallel_communicate(rcfd, tmp, i_layer, map_host_format);
-
-                        //loop_ext_cells
-                        for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                            _C(i_layer).cal_cfd[i_frame][i_cell][i_dim] = tmp[i_cell];
-                        }
-                    }
-                }
-
-                free(tmp);
-            }
-        }
 
         if(_C(i_layer).rec_user != NULL){
 

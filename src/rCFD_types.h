@@ -397,7 +397,7 @@
 
         double      *drift_exchange;    /* [i_cell] */
 
-        double      ***cal_cfd;         /* [i_frame][i_cell][i_dim] */
+        double      **cal_displ;        /* [i_cell][i_dim] */
 
         double      *tmp;               /* [i_cell] */
 

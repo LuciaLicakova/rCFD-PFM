@@ -76,20 +76,13 @@
             _C(i_layer).drift_exchange = NULL;
         }
 
-        if(rcfd->Solver_Dict->calibration_on){
+        if((rcfd->Solver_Dict->mode == preparation_mode) && (rcfd->Solver_Dict->calibration_on)){
 
-            if(rcfd->Solver_Dict->mode == preparation_mode){
-
-                _C(i_layer).cal_cfd = malloc_r_3d(1, _CELL_DICT(i_layer).number_of_cells, 3);
-            }
-            else{
-
-                _C(i_layer).cal_cfd = malloc_r_3d(rcfd->Solver_Dict->number_of_frames, _CELL_DICT(i_layer).number_of_cells, 3);
-            }
+            _C(i_layer).cal_displ = malloc_r_2d(_Cell_Dict.number_of_cells, 3);
         }
         else{
 
-            _C(i_layer).cal_cfd = NULL;
+            _C(i_layer).cal_displ = NULL;
         }
 
         _C(i_layer).tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));

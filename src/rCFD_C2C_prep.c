@@ -912,7 +912,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 rcfd->Tracer->shifts[i_phase][i_tracer].node0 =    (int)p->user[p_node0];
                 rcfd->Tracer->shifts[i_phase][i_tracer].w0 =       p->user[p_w0];
                 rcfd->Tracer->shifts[i_phase][i_tracer].c1 =       i_cell;
-                rcfd->Tracer->shifts[i_phase][i_tracer].node1 =    C_PART(i_fluent_cell, t);	// myid
+                rcfd->Tracer->shifts[i_phase][i_tracer].node1 =    C_PART(i_fluent_cell, t);
 
                 rcfd->Tracer->monitor_counter[i_phase]++;
 

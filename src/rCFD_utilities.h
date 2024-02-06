@@ -36,7 +36,7 @@ double cell2point_distance(rCFD_type* rcfd, const int i_layer, const int i_cell,
 
     double  cell_distance = 0.0;
 
-    loop_dim{
+    for(i_dim = 0; i_dim < 3; i_dim++){
 
         cell_distance += (_C(i_layer).x[i_cell][i_dim] - x[i_dim]) * (_C(i_layer).x[i_cell][i_dim] - x[i_dim]);
     }
@@ -68,7 +68,7 @@ double cell2cell_distance(rCFD_type* rcfd, const int i_layer, const int c0, cons
 
     double  cell_distance = 0.0;
 
-    loop_dim{
+    for(i_dim = 0; i_dim < 3; i_dim++){
 
         cell_distance += (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]) * (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]);
     }
@@ -98,7 +98,7 @@ double vector_alignment(double* a_vec, double* b_vec)
 
     ab = 0.0; a = 0.0;
 
-    loop_dim{
+    for(i_dim = 0; i_dim < 3; i_dim++){
 
         ab += a_vec[i_dim] * b_vec[i_dim];
 
@@ -127,7 +127,7 @@ double vector_magnitude(double* a_vec)
 
     double magnitude = 0.0;
 
-    loop_dim{
+    for(i_dim = 0; i_dim < 3; i_dim++){
 
         magnitude += a_vec[i_dim] * a_vec[i_dim];
     }

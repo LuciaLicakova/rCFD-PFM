@@ -590,7 +590,7 @@
         }
 
         // parallel mapping to corona
-        loop_data{
+        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             parallel_communicate_data(rcfd, i_layer, i_phase, i_data, map_host_format);
         }
@@ -701,7 +701,7 @@
 
                 min_dist = cell2point_distance(rcfd, i_layer, c0_nnb_min_dist, x_cal);
 
-                loop_nnb_cells(c1){
+                for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c1]; i_nnb++){
 
                     c0_nnb = _C(i_layer).nnb_cell[c1][i_nnb];
 
@@ -1214,7 +1214,7 @@
 
                                 c0_old = c0;
 
-                                loop_nnb_cells(c0){
+                                for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
 
                                     dist = cell2point_distance(rcfd, i_layer, _C(i_layer).nnb_cell[c0][i_nnb], x_cal);
 
@@ -1253,7 +1253,7 @@
                                 aligned_nb_list[i_nb] = -1;
                             }
 
-                            loop_nnb_cells(c0){
+                            for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
 
                                 c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
 
@@ -1298,7 +1298,7 @@
 
                                         c0_nb = -1;
 
-                                        loop_nnb_cells(c0){
+                                        for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
 
                                             c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
 
@@ -1457,7 +1457,7 @@
 
                                         c0_nb = -1;
 
-                                        loop_nnb_cells(c0){
+                                        for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
 
                                             c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
 

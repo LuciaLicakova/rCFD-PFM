@@ -242,13 +242,13 @@
             _C(i_layer).number_of_nb_cells = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
             _C(i_layer).nb_cell = (int**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int*));
 
-            loop_cells{
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                 _C(i_layer).number_of_nb_cells[i_cell] = 0;
                 _C(i_layer).nb_cell[i_cell] = NULL;
             }
 
-            loop_faces{
+            for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                 c0 = _F(i_layer).c0[i_face];
                 c1 = _F(i_layer).c1[i_face];
@@ -257,11 +257,11 @@
                 _C(i_layer).number_of_nb_cells[c1]++;
             }
 
-            loop_cells{
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                 _C(i_layer).nb_cell[i_cell] = (int*)malloc(_C(i_layer).number_of_nb_cells[i_cell] * sizeof(int));
 
-                loop_nb_cells(i_cell){
+                for(i_nb = 0; i_nb < _C(i_layer).number_of_nb_cells[i_cell]; i_nb++){
 
                     _C(i_layer).nb_cell[i_cell][i_nb] = -1;
                 }
@@ -271,7 +271,7 @@
 
         // loop faces and fill per-cell nb lists
         {
-            loop_faces{
+            for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                 c0 = _F(i_layer).c0[i_face];
                 c1 = _F(i_layer).c1[i_face];
@@ -322,7 +322,7 @@
                 marker = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
             }
 
-            loop_cells{
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                 // sanity check, init marker field, nnb_list_id_full flag
                 {
@@ -344,7 +344,7 @@
                 {
                     max_dist = 0.0;
 
-                    loop_nb_cells(i_cell){
+                    for(i_nb = 0; i_nb < _C(i_layer).number_of_nb_cells[i_cell]; i_nb++){
 
                         nb_cell = _C(i_layer).nb_cell[i_cell][i_nb];
 
@@ -371,7 +371,7 @@
 
                     number_of_nnb_cells = _C(i_layer).number_of_nb_cells[i_cell];
 
-                    loop_nb_cells(i_cell){
+                    for(i_nb = 0; i_nb < _C(i_layer).number_of_nb_cells[i_cell]; i_nb++){
 
                         list_of_int[i_nb] = _C(i_layer).nb_cell[i_cell][i_nb];   // list_of_int temporaly hosts nnb cell ids
                     }
@@ -386,7 +386,7 @@
 
                             nnb_cell = list_of_int[i_nnb];
 
-                            loop_nb_cells(nnb_cell){    // loop nb neighbors of nnb cell
+                            for(i_nb = 0; i_nb < _C(i_layer).number_of_nb_cells[nnb_cell]; i_nb++){    // loop nb neighbors of nnb cell
 
                                 nb_cell = _C(i_layer).nb_cell[nnb_cell][i_nb];
 
@@ -437,7 +437,7 @@
                 {
                     list_of_dist = (double*)malloc(number_of_nnb_cells * sizeof(double));
 
-                    loop_nnb_cells(i_cell){
+                    for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[i_cell]; i_nnb++){
 
                         nnb_cell = _C(i_layer).nnb_cell[i_cell][i_nnb];
 
@@ -488,22 +488,22 @@
 
         // loop cells and get min/max coord'sb_type
         {
-            loop_dim{
+            for(i_dim = 0; i_dim < 3; i_dim++){
 
                 x_min_node[i_dim] =   1.0e10;
                 x_max_node[i_dim] = - 1.0e10;
             }
 
-            loop_cells{
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                loop_dim{
+                for(i_dim = 0; i_dim < 3; i_dim++){
 
                     if(x_min_node[i_dim] > _C(i_layer).x[i_cell][i_dim]) x_min_node[i_dim] = _C(i_layer).x[i_cell][i_dim];
                     if(x_max_node[i_dim] < _C(i_layer).x[i_cell][i_dim]) x_max_node[i_dim] = _C(i_layer).x[i_cell][i_dim];
                 }
             }
 
-            loop_dim{
+            for(i_dim = 0; i_dim < 3; i_dim++){
 
                 x_min_global[i_dim] = PRF_GRLOW1(x_min_node[i_dim]);
                 x_max_global[i_dim] = PRF_GRHIGH1(x_max_node[i_dim]);
@@ -517,7 +517,7 @@
             _C(i_layer).x_min_global = (double*)malloc(3 * sizeof(double));
             _C(i_layer).x_max_global = (double*)malloc(3 * sizeof(double));
 
-            loop_dim{
+            for(i_dim = 0; i_dim < 3; i_dim++){
 
                 _C(i_layer).x_min_node[i_dim] = x_min_node[i_dim];
                 _C(i_layer).x_max_node[i_dim] = x_max_node[i_dim];

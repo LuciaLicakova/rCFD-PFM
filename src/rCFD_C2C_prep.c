@@ -1293,7 +1293,7 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
 
 #endif
 
-        loop_phases{
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             /* reverse C2C shifts */
             {
@@ -1702,7 +1702,7 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
                     }end_c_loop(i_fluent_cell,t)}};
 
                     // _C(i_layer).weight_after_shift (per phase, used for identifying unhit cells)
-                    loop_cells{
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                         _C(i_layer).weight_after_shift[i_cell] = 0.0;
                     }
@@ -2039,7 +2039,7 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
                     number_of_lock_cells = 0;
 
                     // initialize _C(i_layer).hit_by_other_cell = 0 (all cells)
-                    loop_cells{
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                         _C(i_layer).hit_by_other_cell[i_cell] = 0;
                     }
@@ -2091,7 +2091,7 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
 
                     number_of_fill_loops = 0;
 
-                    loop_int_cells{
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                         _C(i_layer).weight_after_swap[i_cell] = 0.0;
                     }
@@ -2123,7 +2123,7 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
                         number_of_fill_loops++;
 
                         /* fill holes by face swaps */
-                        loop_faces{
+                        for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                             c0 = _F(i_layer).c0[i_face];
                             c1 = _F(i_layer).c1[i_face];
@@ -2264,10 +2264,10 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
         {
             // init user fields
             {
-                loop_cells{
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     // TODO define local var (or use _C(i_layer).data) instead of _C(i_layer).user
-                    loop_dim{
+                    for(i_dim = 0; i_dim < 3; i_dim++){
 
                         _C(i_layer).user[i_cell][(u_c2c0_x + i_dim)] = 0.0;
                     }
@@ -2285,7 +2285,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                     if(node0 == node1){
 
-                        loop_dim{
+                        for(i_dim = 0; i_dim < 3; i_dim++){
 
                             c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
                             w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
@@ -2311,11 +2311,11 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                 total_volume = 0.0;
                 total_error =  0.0;
 
-                loop_int_cells{
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                     total_volume += _C(i_layer).volume[i_cell];
 
-                    loop_dim{
+                    for(i_dim = 0; i_dim < 3; i_dim++){
 
                         if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
 
@@ -2393,7 +2393,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                             c1 = per_node_shift[i_per_node_shift].c1;
 
-                            loop_dim{
+                            for(i_dim = 0; i_dim < 3; i_dim++){
 
                                 per_node_shift_cal_coord[(3 * i_per_node_shift + i_dim)] = _C(i_layer).cal_displ[c1][i_dim] *
 
@@ -2470,7 +2470,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                                 c1 = shift_to_my_node[i_shift_to_my_node].c1;
 
-                                loop_dim{
+                                for(i_dim = 0; i_dim < 3; i_dim++){
 
                                     shift_to_my_node_cal_coords[(3 * i_shift_to_my_node + i_dim)] = _C(i_layer).cal_displ[c1][i_dim] *
 
@@ -2552,7 +2552,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                             global_inter_node_shift[i_shift].c1 =    shift_to_my_node[i_shift].c1;
                             global_inter_node_shift[i_shift].node1 = shift_to_my_node[i_shift].node1;
 
-                            loop_dim{
+                            for(i_dim = 0; i_dim < 3; i_dim++){
 
                                 global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)] = shift_to_my_node_cal_coords[(3 * i_shift + i_dim)];
                             }
@@ -2585,7 +2585,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                                 global_inter_node_shift[(index_in_global_list + i_shift)].c1 =     list_of_int[(4* i_shift + 2)];
                                 global_inter_node_shift[(index_in_global_list + i_shift)].node1 =  list_of_int[(4* i_shift + 3)];
 
-                                loop_dim{
+                                for(i_dim = 0; i_dim < 3; i_dim++){
 
                                     global_inter_node_shift_cal_coords[(3 * (index_in_global_list + i_shift) + i_dim)] = list_of_double[(3 * i_shift + i_dim)];
                                 }
@@ -2657,7 +2657,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                                 shifts_from_my_node[i_shift_from_my_node].c1 =    global_inter_node_shift[i_shift].c1;
                                 shifts_from_my_node[i_shift_from_my_node].node1 = global_inter_node_shift[i_shift].node1;
 
-                                loop_dim{
+                                for(i_dim = 0; i_dim < 3; i_dim++){
 
                                     shifts_from_my_node_cal_coords[(3 * i_shift_from_my_node + i_dim)] = global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)];
                                 }
@@ -2692,7 +2692,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                                     list_of_w0[i_shift_from_my_node] = global_inter_node_shift[i_shift].w0;
 
-                                    loop_dim{
+                                    for(i_dim = 0; i_dim < 3; i_dim++){
 
                                         list_of_double[(3 * i_shift_from_my_node + i_dim)] = global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)];
                                     }
@@ -2745,7 +2745,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                         shifts_from_my_node[i_shift].c1 =     list_of_int[(4* i_shift + 2)];
                         shifts_from_my_node[i_shift].node1 =  list_of_int[(4* i_shift + 3)];
 
-                        loop_dim{
+                        for(i_dim = 0; i_dim < 3; i_dim++){
 
                             shifts_from_my_node_cal_coords[(3 * i_shift + i_dim)] = list_of_double[(3* i_shift + i_dim)];
                         }
@@ -3061,9 +3061,9 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
         {
             // init user fields
             {
-                loop_cells{
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                    loop_dim{
+                    for(i_dim = 0; i_dim < 3; i_dim++){
 
                         _C(i_layer).user[i_cell][(u_c2c1_x + i_dim)] = 0.0;
                     }
@@ -3088,7 +3088,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                         if(fabs(w0) > 0.0){
 
-                            loop_dim{
+                            for(i_dim = 0; i_dim < 3; i_dim++){
 
                                 data0 = (_C(i_layer).x[c0][i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] -_C(i_layer).x_min_global[i_dim]);
 
@@ -3110,11 +3110,11 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                 total_volume = 0.0;
                 total_error =  0.0;
 
-                loop_int_cells{
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                     total_volume += _C(i_layer).volume[i_cell];
 
-                    loop_dim{
+                    for(i_dim = 0; i_dim < 3; i_dim++){
 
                         if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
 
@@ -3214,7 +3214,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
         i_frame = rcfd->Tracer->frame_counter;
 
-        loop_phases{
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             stored_C2C_count = rcfd_shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
 

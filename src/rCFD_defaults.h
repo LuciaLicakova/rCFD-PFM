@@ -763,16 +763,16 @@
 
         if(_C(i_layer).cal_displ != NULL){
 
-            loop_cells{
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                loop_dim{
+                for(i_dim = 0; i_dim < 3; i_dim++){
 
                     _C(i_layer).cal_displ[i_cell][i_dim] = 0.0;
                 }
             }
         }
 
-        loop_cells{
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
             _C(i_layer).tmp[i_cell] = 0.0;
         }
@@ -932,7 +932,7 @@
 
             int i_layer = 0;
 
-            loop_phases{
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                 // each cell is hit only once and then max. three additional C2Cs are added by calibration
                 rcfd->Tracer->number_of_shifts[i_phase] = 4 * _CELL_DICT(i_layer).number_of_int_cells;

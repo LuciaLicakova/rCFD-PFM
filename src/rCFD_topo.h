@@ -61,7 +61,7 @@
 
 // TODO move to Topo_Dict
 #define _topo_nnb_cell_skin_factor      3.0
-#define _topo_max_number_of_nnb_cells   100	// 500
+#define _topo_max_number_of_nnb_cells   100
 #define _topo_nnb_global_max_dist       0.05
 
     void topo_init_nb_cells(rCFD_type *rcfd, const short i_layer)
@@ -155,8 +155,8 @@
 
         // loop nb_cells and get nnb cells
         if(rcfd->Solver_Dict->mode == preparation_mode){
-			
-			// alocate and init field vars
+
+            // alocate and init field vars
             {
                 _C.number_of_nnb_cells = (int*)malloc(_Cell_Dict.number_of_cells * sizeof(int));
 
@@ -167,21 +167,21 @@
 
             loop_cells{
 
-				// sanity check, init marker field, nnb_list_id_full flag
-				{
-					if(_C.number_of_nb_cells[i_cell] >= _topo_max_number_of_nnb_cells){
-					
-						report_error(rcfd, RC_READ_DB, "topo_init_nnb_cells [%d]: number_of_nb_cells[i_cell] >= _topo_max_number_of_nnb_cells", myid);
-						
-						free(marker);
-						
-						return;
-					}
+                // sanity check, init marker field, nnb_list_id_full flag
+                {
+                    if(_C.number_of_nb_cells[i_cell] >= _topo_max_number_of_nnb_cells){
 
-					for(i_tmp = 0; i_tmp < _Cell_Dict.number_of_cells; i_tmp++) marker[i_tmp] = -1.0;
-					
-					nnb_list_id_full = 0;
-				}
+                        report_error(rcfd, RC_READ_DB, "topo_init_nnb_cells [%d]: number_of_nb_cells[i_cell] >= _topo_max_number_of_nnb_cells", myid);
+
+                        free(marker);
+
+                        return;
+                    }
+
+                    for(i_tmp = 0; i_tmp < _Cell_Dict.number_of_cells; i_tmp++) marker[i_tmp] = -1.0;
+
+                    nnb_list_id_full = 0;
+                }
 
                 // calc. max_dist of nb_cells to i_cell
                 {
@@ -203,7 +203,7 @@
 
                 // aloc list_of_int, look for nnb_cells of i_cell
                 {
-					list_of_int = (int*)malloc(_topo_max_number_of_nnb_cells * sizeof (int));
+                    list_of_int = (int*)malloc(_topo_max_number_of_nnb_cells * sizeof (int));
 
                     for(i_nnb = 0; i_nnb < _topo_max_number_of_nnb_cells; i_nnb++){
 
@@ -242,11 +242,11 @@
                                     if(i_tmp < _topo_max_number_of_nnb_cells){
 
                                         list_of_int[i_tmp] = nb_cell;
-									}
-									else{
-										
-										nnb_list_id_full = 1;
-									}
+                                    }
+                                    else{
+
+                                        nnb_list_id_full = 1;
+                                    }
 
                                     marker[nb_cell] = 1;
 
@@ -255,9 +255,9 @@
                             }
                         }
 
-                        if(nnb_list_id_full)	number_of_nnb_cells = _topo_max_number_of_nnb_cells;
-						else					number_of_nnb_cells = i_tmp;
-							
+                        if(nnb_list_id_full)    number_of_nnb_cells = _topo_max_number_of_nnb_cells;
+                        else                    number_of_nnb_cells = i_tmp;
+
                     }
                 }
 

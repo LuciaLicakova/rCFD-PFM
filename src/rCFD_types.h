@@ -346,6 +346,8 @@
 
         int         current_layer;
 
+        int         cal_reset_counter;
+
         int         global_run_counter;
 
         short       balance_file_opened;

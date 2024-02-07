@@ -94,20 +94,8 @@
         u_c2c1_dy,
         u_c2c1_dz,
 
-        u_shift_from_node_1,            // 18
-        u_number_of_shifts_to_this_cell,
-
-        u_cal_shift_from_node_1,        // 20
-        u_cal_shift_from_node_2,
-        u_cal_shift_from_node_3,
-        u_cal_shift_from_node_4,
-        u_number_of_cal_shifts_to_this_cell,
-
         _number_of_rCFD_user_vars
     };
-
-    // TODO move to Calibration_Dict
-    static int      _cal_reset_counter = 0;
 
 #endif
 
@@ -1107,13 +1095,15 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
                     _C(i_layer).cal_displ[i_cell][i_dim] = C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim));
 
-#if debug_calibration
+#if _debug_calibration
 
                     C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = _C(i_layer).cal_displ[i_cell][i_dim];
 
-                    C.UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = _C(i_layer).x[i_cell][i_dim];
+                    C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = _C(i_layer).x[i_cell][i_dim];
 
-                    C.UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) -= C_UDSI(i_fluent_cell, t, (uds_cal_x + i_dim)) * (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
+                    C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) -= _C(i_layer).cal_displ[i_cell][i_dim] * 
+                    
+                        (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
 #endif
                 }
 
@@ -1139,9 +1129,9 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
             }end_c_loop(i_fluent_cell, t)}
 
-            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_generate_calibration_fields: reset_calibration_patterns # %d", _cal_reset_counter);
+            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_generate_calibration_fields: reset_calibration_patterns # %d", rcfd->Solver->cal_reset_counter);
 
-            _cal_reset_counter++;
+            rcfd->Solver->cal_reset_counter++;
         }
 
     }
@@ -1216,7 +1206,7 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_shifts_from_displacement)
 
 #endif
 
-    if((_cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
+    if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
         // allocate & set displacement field (real world coords)
         {
@@ -2225,9 +2215,9 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
 #if 1   // local vars
 
-    int     i_dim, i_cell, i_layer, i_phase, i_tracer, i_fluent_cell, i_thread;
+    int     i_dim, i_cell, i_layer, i_phase, i_tracer;
 
-    int     i_user, i_UDMI, i_per_node_shift, i_shift, i_shift_new, i_shift_from_my_node, i_shift_to_my_node, i_node;
+    int     i_per_node_shift, i_shift, i_shift_new, i_shift_from_my_node, i_shift_to_my_node, i_node;
 
     int     node0, node1, c0, c1;
 
@@ -2237,19 +2227,26 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
     int     *list_of_int = NULL, *node_to_global_shift_count = NULL, *global_to_node_shift_count = NULL;
 
-    double  total_error, total_volume, w0, data0, x_new[3];
+    double  total_error, total_volume, w0, data0;
 
     double  *per_node_shift_cal_coord = NULL, *shift_to_my_node_cal_coords = NULL, *global_inter_node_shift_cal_coords = NULL;
 
     double  *shifts_from_my_node_cal_coords = NULL, *list_of_double = NULL, *list_of_w0 = NULL;
 
+    double  **test_displ = NULL;
+    
+    rCFD_type       *rcfd = (rCFD_type*)myrcfd;
+
+    C2C_shift_type  *per_node_shift = NULL, *shift_to_my_node = NULL, *global_inter_node_shift = NULL, *shifts_from_my_node = NULL;
+
+#if _debug_calibration
+    
+    int     i_fluent_cell, i_thread;
+    
     Domain  *d = Get_Domain(1);
 
     Thread  *t;
-
-    rCFD_type *rcfd = (rCFD_type*)myrcfd;
-
-    C2C_shift_type  *per_node_shift = NULL, *shift_to_my_node = NULL, *global_inter_node_shift = NULL, *shifts_from_my_node = NULL;
+#endif  
 
 #endif
 
@@ -2257,19 +2254,21 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
     i_phase = 0;    // TODO expand to multiphase
 
-    if((_cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
+    if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
         // propagate information to get first displacement pattern (only seriell)
-        // TODO use local vars instead of _C(i_layer).user[i_cell][(u_c2c0_x + i_dim)]
         {
-            // init user fields
+            // alloc and init test_displ fields
             {
+                test_displ = (double**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double*));
+                
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                    // TODO define local var (or use _C(i_layer).data) instead of _C(i_layer).user
+                    test_displ[i_cell] = (double*)malloc(3 * sizeof(double));
+                    
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
-                        _C(i_layer).user[i_cell][(u_c2c0_x + i_dim)] = 0.0;
+                        test_displ[i_cell][i_dim] = 0.0;
                     }
 
                     _C(i_layer).weight_after_shift[i_cell] = 0.0;
@@ -2284,29 +2283,32 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                     node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
 
                     if(node0 == node1){
+                        
+                        w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
 
-                        for(i_dim = 0; i_dim < 3; i_dim++){
+                        if(fabs(w0) > 0.0){
 
                             c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
-                            w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
                             c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
+                        
+                            for(i_dim = 0; i_dim < 3; i_dim++){
 
-                            data0 = (_C(i_layer).x[c0][i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] -_C(i_layer).x_min_global[i_dim]);
+                                data0 = (_C(i_layer).x[c0][i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] -_C(i_layer).x_min_global[i_dim]);
 
-                            _C(i_layer).user[c1][(u_c2c0_x + i_dim)] =
+                                test_displ[c1][i_dim] =
 
-                                (w0 * data0 + _C(i_layer).weight_after_shift[c1] * _C(i_layer).user[c1][(u_c2c0_x + i_dim)])/
+                                    (w0 * data0 + _C(i_layer).weight_after_shift[c1] * test_displ[c1][i_dim])/
 
-                                (w0 +  _C(i_layer).weight_after_shift[c1]);
+                                    (w0 +  _C(i_layer).weight_after_shift[c1]);
+                            }
+
+                            _C(i_layer).weight_after_shift[c1] += w0;
                         }
-
-                        _C(i_layer).weight_after_shift[c1] += w0;
                     }
                 }
             }
 
             // analyze global error, set new displacement field
-            // TODO for debugging use Fluent UDMI's instead of _C(i_layer).user vars
             {
                 total_volume = 0.0;
                 total_error =  0.0;
@@ -2319,16 +2321,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                         if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
 
-                            total_error += fabs(_C(i_layer).volume[i_cell] * (_C(i_layer).user[i_cell][(u_cal_x + i_dim)] - _C(i_layer).user[i_cell][(u_c2c0_x + i_dim)]));
-                        }
-
-                        x_new[i_dim] = _C(i_layer).user[i_cell][(u_c2c0_x + i_dim)] *
-
-                            (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
-
-                        if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
-
-                            _C(i_layer).user[i_cell][(u_c2c0_dx + i_dim)] =  x_new[i_dim] - _C(i_layer).x[i_cell][i_dim];
+                            total_error += fabs(_C(i_layer).volume[i_cell] * (_C(i_layer).cal_displ[i_cell][i_dim] - test_displ[i_cell][i_dim]));
                         }
                     }
                 }
@@ -2337,6 +2330,50 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                 total_error =  PRF_GRSUM1(total_error);
 
                 if(total_volume > 0.0) total_error /= total_volume;
+            }
+
+#if _debug_calibration
+            // in case of debug_calibration, write to UDMI
+            {
+                
+                thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
+
+                    i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+                    i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+                    for(i_dim = 0; i_dim < 3; i_dim ++){
+                        
+                        if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
+
+                            C_UDMI(i_fluent_cell, t, (u_c2c0_x + i_dim)) = test_displ[i_cell][i_dim];
+                            
+                            C_UDMI(i_fluent_cell, t, (u_c2c0_dx + i_dim)) = _C(i_layer).x[i_cell][i_dim];
+                            
+                            C_UDMI(i_fluent_cell, t, (u_c2c0_dx + i_dim)) -= test_displ[i_cell][i_dim] * 
+                            
+                                (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
+                        }
+                        else{
+                            
+                            C_UDMI(i_fluent_cell, t, (u_c2c0_x + i_dim)) = 0.0;
+                            
+                            C_UDMI(i_fluent_cell, t, (u_c2c0_dx + i_dim)) = 0.0;
+                        }
+                    }
+
+                }end_c_loop(i_fluent_cell, t)}  
+            }
+#endif              
+
+            // free local vars
+            {
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+                    
+                    free(test_displ[i_cell]);
+                }
+                
+                free(test_displ);
             }
 
             rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_calibrate_C2Cs: before calibration error (seriell approx.): %e (m/m3)", total_error);
@@ -2980,50 +3017,6 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                 }
 
                 rcfd->Tracer->monitor_counter[i_phase] = number_of_per_node_shifts + shift_to_my_node_count;
-
-                if(_debug_calibration){
-
-                    int i_user, i_shift, c1, node0;
-
-                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
-
-                        for(i_user = 0; i_user < 4; i_user++){
-
-                            _C(i_layer).user[i_cell][(u_cal_shift_from_node_1 + i_user)] = -1.0;
-                        }
-
-                        _C(i_layer).user[i_cell][u_number_of_cal_shifts_to_this_cell] = 0.0;
-                    }
-
-                    for(i_shift = 0; i_shift < rcfd->Tracer->monitor_counter[i_phase]; i_shift++){
-
-                        c1 = rcfd->Tracer->shifts[i_phase][i_shift].c1;
-                        node0 = rcfd->Tracer->shifts[i_phase][i_shift].node0;
-
-
-                        if(_C(i_layer).user[c1][u_cal_shift_from_node_1] < 0.0)          _C(i_layer).user[c1][u_cal_shift_from_node_1] = (double)node0;
-                        else if (_C(i_layer).user[c1][u_cal_shift_from_node_2] < 0.0)    _C(i_layer).user[c1][u_cal_shift_from_node_2] = (double)node0;
-                        else if (_C(i_layer).user[c1][u_cal_shift_from_node_3] < 0.0)    _C(i_layer).user[c1][u_cal_shift_from_node_3] = (double)node0;
-                        else if (_C(i_layer).user[c1][u_cal_shift_from_node_4] < 0.0)    _C(i_layer).user[c1][u_cal_shift_from_node_4] = (double)node0;
-
-                        _C(i_layer).user[c1][u_number_of_cal_shifts_to_this_cell] += 1.0;
-                    }
-
-                    Domain  *d = Get_Domain(1);
-
-                    Thread  *t;
-
-                    thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_cell, t){
-
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
-
-                            for(i_user = u_cal_shift_from_node_1; i_user <= u_number_of_cal_shifts_to_this_cell; i_user++){
-
-                                C_UDMI(i_cell, t, i_user) = _C(i_layer).user[i_cell][i_user];
-                            }
-                        }
-                    }end_c_loop_int(i_cell, t)}}
-                }
             }
 
             // free local vars
@@ -3057,44 +3050,48 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
         }
 
         // propagate information to get post-cal displacement pattern
-        // TODO use local vars instead of _C(i_layer).user[i_cell][(u_c2c0_x + i_dim)]
         {
-            // init user fields
+
+            // alloc and init test_displ fields
             {
+                test_displ = (double**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double*));
+                
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
+                    test_displ[i_cell] = (double*)malloc(3 * sizeof(double));
+                    
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
-                        _C(i_layer).user[i_cell][(u_c2c1_x + i_dim)] = 0.0;
+                        test_displ[i_cell][i_dim] = 0.0;
                     }
 
                     _C(i_layer).weight_after_shift[i_cell] = 0.0;
                 }
-            }
+            }       
 
             // loop C2Cs and set displacement field
             {
-
                 for(i_tracer = 0; i_tracer < rcfd->Tracer->monitor_counter[i_phase]; i_tracer++){
 
                     node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
                     node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
 
                     if(node0 == node1){
-
-                        c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
+                        
                         w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
-                        c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
 
                         if(fabs(w0) > 0.0){
 
+                            c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
+                            c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
+                        
                             for(i_dim = 0; i_dim < 3; i_dim++){
 
                                 data0 = (_C(i_layer).x[c0][i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] -_C(i_layer).x_min_global[i_dim]);
 
-                                _C(i_layer).user[c1][(u_c2c1_x + i_dim)] =
+                                test_displ[c1][i_dim] =
 
-                                    (w0 * data0 + _C(i_layer).weight_after_shift[c1] * _C(i_layer).user[c1][(u_c2c1_x + i_dim)])/
+                                    (w0 * data0 + _C(i_layer).weight_after_shift[c1] * test_displ[c1][i_dim])/
 
                                     (w0 +  _C(i_layer).weight_after_shift[c1]);
                             }
@@ -3118,16 +3115,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
                         if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
 
-                            total_error += fabs(_C(i_layer).volume[i_cell] * (_C(i_layer).user[i_cell][(u_cal_x + i_dim)] - _C(i_layer).user[i_cell][(u_c2c1_x + i_dim)]));
-                        }
-
-                        x_new[i_dim] = _C(i_layer).user[i_cell][(u_c2c1_x + i_dim)] *
-
-                            (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
-
-                        if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
-
-                            _C(i_layer).user[i_cell][(u_c2c1_dx + i_dim)] =  x_new[i_dim] - _C(i_layer).x[i_cell][i_dim];
+                            total_error += fabs(_C(i_layer).volume[i_cell] * (_C(i_layer).cal_displ[i_cell][i_dim] - test_displ[i_cell][i_dim]));
                         }
                     }
                 }
@@ -3138,26 +3126,51 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                 if(total_volume > 0.0) total_error /= total_volume;
             }
 
-            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_calibrate_C2Cs: after calibration error (seriell approx.): %e (m/m3)", total_error);
-        }
+#if _debug_calibration
+            // in case of debug_calibration, write to UDMI
+            {
+                
+                thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
 
-        // nodes write user to UDMI
-        // TODO not needed because in debug mode individual code sections write for themselves
-        {
-            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
+                    i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
-                i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+                    i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
-                i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+                    for(i_dim = 0; i_dim < 3; i_dim ++){
+                        
+                        if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
 
-                i_UDMI = 0;     /* start index */
+                            C_UDMI(i_fluent_cell, t, (u_c2c1_x + i_dim)) = test_displ[i_cell][i_dim];
+                            
+                            C_UDMI(i_fluent_cell, t, (u_c2c1_dx + i_dim)) = _C(i_layer).x[i_cell][i_dim];
+                            
+                            C_UDMI(i_fluent_cell, t, (u_c2c1_dx + i_dim)) -= test_displ[i_cell][i_dim] * 
+                            
+                                (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
+                        }
+                        else{
+                            
+                            C_UDMI(i_fluent_cell, t, (u_c2c1_x + i_dim)) = 0.0;
+                            
+                            C_UDMI(i_fluent_cell, t, (u_c2c1_dx + i_dim)) = 0.0;
+                        }
+                    }
 
-                for(i_user = 0; i_user < _number_of_rCFD_user_vars; i_user++){
+                }end_c_loop(i_fluent_cell, t)}  
+            }
+#endif      
 
-                    C_UDMI(i_fluent_cell, t, (i_UDMI + i_user)) = _C(i_layer).user[i_cell][i_user];
+            // free local vars
+            {
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+                    
+                    free(test_displ[i_cell]);
                 }
+                
+                free(test_displ);
+            }
 
-            }end_c_loop_int(i_fluent_cell, t)}}
+            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_calibrate_C2Cs: after calibration error (seriell approx.): %e (m/m3)", total_error);
         }
 
     }
@@ -3192,7 +3205,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
         // displacement field based calibration
         else{
 
-            if((_cal_reset_counter > 1) &&
+            if((rcfd->Solver->cal_reset_counter > 1) &&
 
                ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0) &&
 
@@ -3268,7 +3281,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
     rcfd->Tracer->monitoring_started = PRF_GIHIGH1(rcfd->Tracer->monitoring_started);
 
     //if ((rcfd->Tracer->monitoring_started) && (NORMS_WRITE_INTERVAL) && (NORM_DATABASE_NOT_FULL)){
-    if((_cal_reset_counter > 0) && (((N_TIME + (int)floor(rcfd->Solver_Dict->time_steps_per_monitoring_interval/2.0)) % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
+    if((rcfd->Solver->cal_reset_counter > 0) && (((N_TIME + (int)floor(rcfd->Solver_Dict->time_steps_per_monitoring_interval/2.0)) % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
         /* 1. calc norms */
         {

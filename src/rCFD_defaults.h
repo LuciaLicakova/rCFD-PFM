@@ -468,6 +468,8 @@
 
         rcfd->Solver->current_layer = 0;
 
+        rcfd->Solver->cal_reset_counter = 0;
+
         rcfd->Solver->global_run_counter = 0;
 
         rcfd->Solver->timestep_width = (double*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(double));

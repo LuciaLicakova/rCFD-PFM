@@ -1079,6 +1079,16 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
 #endif
 
+    // sanity check
+    {
+        if(rcfd->Solver_Dict->calibration_on == 0){
+            
+            rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "rCFD_generate_calibration_fields: Solver_Dict->calibration_on not set");
+
+            return;
+        }
+    }
+
     if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0){
 
         // write calibration field to _C(i_layer).user
@@ -1205,6 +1215,23 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_shifts_from_displacement)
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
 #endif
+
+    // sanity check
+    {
+        if(rcfd->Solver_Dict->calibration_on == 0){
+            
+            rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "rCFD_generate_shifts_from_displacement: Solver_Dict->calibration_on not set");
+
+            return;
+        }
+        
+        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
+            
+            rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "rCFD_generate_shifts_from_displacement: Solver_Dict->shifts_from_displacement_fields_on not set");
+
+            return;
+        }
+    }
 
     if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
@@ -2212,7 +2239,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
         ->  single phase
         ->  single layer
     */
-
+    
 #if 1   // local vars
 
     int     i_dim, i_cell, i_layer, i_phase, i_tracer;
@@ -2250,12 +2277,23 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
 #endif
 
-    i_layer = rcfd->Solver->current_layer;
+    // sanity check
+    {
+        if(rcfd->Solver_Dict->calibration_on == 0){
+            
+            rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "rCFD_calibrate_C2Cs [%d]: Solver_Dict->calibration_on not set");
 
-    i_phase = 0;    // TODO expand to multiphase
-
+            return;
+        }
+    }
+    
     if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
+        i_layer = rcfd->Solver->current_layer;
+
+        i_phase = 0;    // TODO expand to multiphase
+
+    
         // propagate information to get first displacement pattern (only seriell)
         {
             // alloc and init test_displ fields

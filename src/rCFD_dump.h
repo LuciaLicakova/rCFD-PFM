@@ -399,8 +399,6 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
 }
 
 
-#define WRITE_ALL 1 // TODO: development flag, remove
-
 /**
  * @brief Write the cell data for the current VTK dump file
  * @param rcfd  pointer to rCFD instance
@@ -440,7 +438,7 @@ void dump_vtk_data(rCFD_type *rcfd, FILE *fout)
         double **vof_data   = _C(i_layer).vof[i_frame];
 
         for(i_data = 0; i_data < phase_data_count; ++i_data){
-            if(0 || WRITE_ALL){ // TODO: add flag indicating output on/off
+            if(rcfd->Dump_Dict->dump_cell_data[i_phase][i_data]){
                 fprintf(fout, "SCALARS phase%d_data%d double 1\n", i_phase, i_data); // TODO: custom data label
                 fprintf(fout, "LOOKUP_TABLE default\n");
                 for(i_cell = 0; i_cell < n_cells; ++i_cell){
@@ -451,7 +449,7 @@ void dump_vtk_data(rCFD_type *rcfd, FILE *fout)
         }
 
         // write vof data
-        if(0 || WRITE_ALL){ // TODO: add flag indicating output on/off
+        if(rcfd->Dump_Dict->dump_vof){
             fprintf(fout, "SCALARS vof_phase%d double 1\n", i_phase); // TODO: custom data label
             fprintf(fout, "LOOKUP_TABLE default\n");
             for(i_cell = 0; i_cell < n_cells; ++i_cell){
@@ -465,7 +463,7 @@ void dump_vtk_data(rCFD_type *rcfd, FILE *fout)
         int user_data_count = _CELL_DICT(i_layer).number_of_user_vars;
         double **cell_user_data = _C(i_layer).user;
         for(i_data = 0; i_data < user_data_count; ++i_data){
-            if(0 || WRITE_ALL){ // TODO: add flag indicating output on/off
+            if(rcfd->Dump_Dict->dump_user_data[i_data]){
                 fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
                 fprintf(fout, "LOOKUP_TABLE default\n");
                 for(i_cell = 0; i_cell < n_cells; ++i_cell){
@@ -557,7 +555,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
             }
 
             for(i_data = 0; i_data < phase_data_count; ++i_data){
-                if(0 || WRITE_ALL){ // TODO: add flag indicating output on/off
+                if(rcfd->Dump_Dict->dump_cell_data[i_phase][i_data]){
                     fprintf(fout, "SCALARS phase%d_data%d double 1\n", i_phase, i_data); // TODO: custom data label
                     fprintf(fout, "LOOKUP_TABLE default\n");
 
@@ -580,7 +578,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
         }
 
         // write vof data
-        if(0 || WRITE_ALL){ // TODO: add flag indicating output on/off
+        if(rcfd->Dump_Dict->dump_vof){
             if(myid == 0){
 
                 fprintf(fout, "SCALARS vof_phase%d double 1\n", i_phase); // TODO: custom data label
@@ -602,8 +600,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
     }
 
     // write user data
-    if(0 || WRITE_ALL){ // TODO: add flag indicating output on/off
-
+    {
         int user_data_count = _CELL_DICT(i_layer).number_of_user_vars;
         double **cell_user_data = _C(i_layer).user;
         double ***cell_user_data_all = NULL;
@@ -618,8 +615,8 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                 PRF_CRECV_REAL(i_compute_node, cell_user_data_all[i_compute_node][0], n_cells_all[i_compute_node] * user_data_count, i_compute_node);
             }
 
-            {
-                for(i_data = 0; i_data < user_data_count; ++i_data){
+            for(i_data = 0; i_data < user_data_count; ++i_data){
+                if(rcfd->Dump_Dict->dump_user_data[i_data]){
                     fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
                     fprintf(fout, "LOOKUP_TABLE default\n");
 
@@ -652,15 +649,13 @@ void dump_vtk(rCFD_type *rcfd)
 #if RP_NODE
     int ntimestep = rcfd->Solver->global_run_counter;
 
-#define WRITE_INTERVAL 100 // TODO: development flag, remove
-
-    if(ntimestep % WRITE_INTERVAL == 0){ // TODO: custom dump interval
+    if(rcfd->Dump_Dict->dump_interval > 0 && (ntimestep % rcfd->Dump_Dict->dump_interval == 0)){
 
         char *current_filename = NULL;
         FILE *fout = NULL;
 
+        if(rcfd->Dump_Dict->multifile_output_on){
 
-        if(1){ // TODO: multifile flag
             current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 +4 +1 + 6 + 4) * sizeof(char));
             sprintf(current_filename, "%s_%04d_%06d.vtk",rcfd->File_Dict->Dump_filename, myid, ntimestep);
             fout = fopen(current_filename, "wt");

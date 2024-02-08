@@ -369,6 +369,10 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
 
         rcfd->rCFD_UDF->_user_set_face_dict     = (void(*)(void*,const short))callback;
     }
+    else if(strcmp(udf, "user_set_dump_dict") == 0){
+
+        rcfd->rCFD_UDF->_user_set_dump_dict     = (void(*)(void*))callback;
+    }
     else if(strcmp(udf, "user_pre_proc") == 0){
 
         rcfd->rCFD_UDF->_user_pre_proc          = (void(*)(void*))callback;
@@ -514,6 +518,10 @@ int rcfd_set_dict_property_i(void *handle, const char *dict, int i_layer, int i_
 
             return set_face_dict_property_i(handle, i_layer, property, value);
         }
+        else if(strcmp(dict, "Dump_Dict") == 0){
+
+            return set_dump_dict_property_i(handle, i_phase, i_data, property, value);
+        }
     }
 
     return -1;
@@ -580,6 +588,10 @@ int rcfd_set_dict_property_r(void *handle, const char *dict, int i_layer, int i_
             return -1;
         }
         else if(strcmp(dict, "Face_Dict") == 0){
+
+            return -1;
+        }
+        else if(strcmp(dict, "Dump_Dict") == 0){
 
             return -1;
         }
@@ -678,6 +690,10 @@ int rcfd_set_dict_property_s(void *handle, const char *dict, int i_layer, int i_
             return -1;
         }
         else if(strcmp(dict, "Face_Dict") == 0){
+
+            return -1;
+        }
+        else if(strcmp(dict, "Dump_Dict") == 0){
 
             return -1;
         }

@@ -61,6 +61,8 @@ rCFD_type* init_rcfd(MPI_Comm comm)
 
     rcfd->Balance_Dict  = NULL;
 
+    rcfd->Dump_Dict     = NULL;
+
     rcfd->Topo          = NULL;
 
     rcfd->Tracer        = NULL;
@@ -386,6 +388,44 @@ void init_topo_dict(rCFD_type *rcfd)
 
     if(rcfd->Solver_Dict->mode == run_mode) _NODE_DICT(i_layer).number_of_nodes = topo_read_node_count(rcfd);
 
+#endif
+}
+
+void init_dump_dict(rCFD_type *rcfd)
+{
+#if RP_NODE
+    if(rcfd->Dump_Dict == NULL)
+        rcfd->Dump_Dict = (Dump_Dict_type*)malloc(sizeof(Dump_Dict_type));
+
+    {
+        int i_phase;
+        int i_layer = 0;
+
+        rcfd->Dump_Dict->dump_cell_data = (short**)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(short**));
+
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+            if(rcfd->Phase_Dict[i_phase].number_of_data > 0)
+                rcfd->Dump_Dict->dump_cell_data[i_phase] = (short*)malloc(rcfd->Phase_Dict[i_phase].number_of_data * sizeof(short*));
+            else
+                rcfd->Dump_Dict->dump_cell_data[i_phase] = NULL;
+        }
+
+        if(_CELL_DICT(i_layer).number_of_user_vars > 0){
+
+            rcfd->Dump_Dict->dump_user_data = (short*)malloc(_CELL_DICT(i_layer).number_of_user_vars * sizeof(short*));
+        }
+        else{
+
+            rcfd->Dump_Dict->dump_user_data = NULL;
+        }
+
+        default_Dump_Dict(rcfd);
+
+        rcfd->dict_write_permission_mask = WRITE_DUMP_DICT;
+        rcfd->rCFD_UDF->_user_set_dump_dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
+    }
 #endif
 }
 
@@ -1833,6 +1873,9 @@ void init_all(rCFD_type *rcfd, int mode)
 
     /* 10. Topo_Dict */
     init_topo_dict(rcfd);
+
+    /* 11. Dump_Dict */
+    init_dump_dict(rcfd);
 
     /* 11. Topo */
     init_topo(rcfd);

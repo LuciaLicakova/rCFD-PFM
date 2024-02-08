@@ -356,6 +356,31 @@ void free_topo(rCFD_type *rcfd)
 #endif
 }
 
+void free_dump_dict(rCFD_type *rcfd)
+{
+#if RP_NODE
+    if(rcfd->Dump_Dict != NULL){
+
+        if(rcfd->Dump_Dict->dump_cell_data){
+
+            int i_phase;
+
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+                rcfd->Dump_Dict->dump_cell_data[i_phase];
+            }
+
+            free(rcfd->Dump_Dict->dump_cell_data);
+        }
+
+        free(rcfd->Dump_Dict->dump_user_data);
+
+        free(rcfd->Dump_Dict);
+        rcfd->Dump_Dict = NULL;
+    }
+#endif
+}
+
 void free_topo_dict(rCFD_type *rcfd)
 {
     if(rcfd->Topo_Dict != NULL){
@@ -564,6 +589,8 @@ void free_all(rCFD_type *rcfd)
     free_tracer(rcfd);
 
     free_topo(rcfd);
+
+    free_dump_dict(rcfd);
 
     free_topo_dict(rcfd);
 

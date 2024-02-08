@@ -627,6 +627,67 @@ int set_face_dict_property_i(void *handle, int i_layer, const char *property, in
 }
 
 /**
+ * @brief set integer property in dump dict
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the phase if the property is per-phase
+ * @param i_data    specifies the data index if the property is per-data
+ * @param property  name of the property to be set
+ * @param value     integer value to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int set_dump_dict_property_i(void *handle, int i_phase, int i_data, const char *property, int value)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(!(rcfd->dict_write_permission_mask & WRITE_DUMP_DICT))
+            return -1;
+
+        if(strcmp(property, "dump_interval") == 0){
+
+            rcfd->Dump_Dict->dump_interval = value;
+        }
+        else if(strcmp(property, "multifile_output_on") == 0){
+
+            rcfd->Dump_Dict->multifile_output_on = value;
+        }
+        else if(strcmp(property, "dump_vof") == 0){
+
+            rcfd->Dump_Dict->dump_vof = value;
+        }
+        else if(strcmp(property, "dump_cell_data") == 0){
+
+            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+                return -1;
+
+            if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+                return -1;
+
+            rcfd->Dump_Dict->dump_cell_data[i_phase][i_data] = value;
+        }
+        else if(strcmp(property, "dump_user_data") == 0){
+
+            if(i_data < 0 || i_data >= _CELL_DICT(0).number_of_user_vars)
+                return -1;
+
+            rcfd->Dump_Dict->dump_user_data[i_data] = value;
+        }
+        else{
+
+            return -1;
+        }
+
+        return 0;
+    }
+#endif
+    return -1;
+}
+
+/**
  * @brief set floating point property in solver dict
  *
  * @param handle    pointer to previously created rCFD instance

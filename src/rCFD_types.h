@@ -319,6 +319,20 @@
 
     } Topo_Dict_type;
 
+    typedef struct Dump_Dict_struct
+    {
+        int     dump_interval;          /**< write interval for dump files */
+
+        short   multifile_output_on;    /**< flag indicating on/off status of multifile dump output */
+
+        short   dump_vof;
+
+        short   **dump_cell_data; // [i_phase][i_data]
+
+        short   *dump_user_data;  // [i_user]
+
+    } Dump_Dict_type;
+
     /* B. Global Vars */
 
     typedef struct Solver_struct
@@ -581,6 +595,8 @@
 
         void (*_user_set_balance_dict)(void *);
 
+        void (*_user_set_dump_dict)(void *);
+
         void (*_user_set_topo_dict)(void *);
 
         void (*_user_set_cell_dict)(void *, const short i_layer);
@@ -747,6 +763,8 @@
         Data_Dict_type      **Data_Dict;
 
         Balance_Dict_type   **Balance_Dict;
+
+        Dump_Dict_type      *Dump_Dict;
 
         Topo_type           *Topo;
 

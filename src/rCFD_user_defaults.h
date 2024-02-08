@@ -26,6 +26,8 @@
 
     void user_set_balance_dict_default(void *handle){}
 
+    void user_set_dump_dict_default(void *handle){}
+
     void user_set_topo_dict_default(void *handle){}
 
     void user_set_cell_dict_default(void *handle, const short i_layer){}
@@ -69,6 +71,7 @@
         REGISTER_RCFD_UDF_DEFAULT( user_set_rec_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_data_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_balance_dict );
+        REGISTER_RCFD_UDF_DEFAULT( user_set_dump_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_topo_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_cell_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_face_dict );

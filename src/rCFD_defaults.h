@@ -449,6 +449,32 @@
         // Note: can only be set by from topo file
     }
 
+    void default_Dump_Dict(rCFD_type* rcfd)
+    {
+#if RP_NODE
+        int i_phase, i_data, i_user, i_layer = 0;
+
+        rcfd->Dump_Dict->dump_interval = -1;
+
+        rcfd->Dump_Dict->multifile_output_on = 0;
+
+        rcfd->Dump_Dict->dump_vof = 0;
+
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+
+                rcfd->Dump_Dict->dump_cell_data[i_phase][i_data] = 0;
+            }
+        }
+
+        for(i_user = 0; i_user < _CELL_DICT(i_layer).number_of_user_vars; i_user++){
+
+            rcfd->Dump_Dict->dump_user_data[i_user] = 0;
+        }
+#endif
+    }
+
     /* B. default vars settings */
 
     void default_Solver(rCFD_type* rcfd)

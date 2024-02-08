@@ -187,7 +187,36 @@
 #endif
     }
 
-    #endif
+    void user_set_dump_dict(void *handle)
+    {
+#if RP_NODE
+        int i_phase, i_data;
+
+        int phase_count, phase_data_count;
+
+        phase_count = rcfd_get_phase_count(handle);
+
+        rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1, -1, "dump_interval", 10);
+
+        rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1, -1, "multifile_output_on", 0);
+
+        rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1, -1, "dump_vof", 1);
+
+        for(i_phase = 0; i_phase < phase_count; ++i_phase){
+
+            phase_data_count = rcfd_get_phase_data_count(handle, i_phase);
+
+            for(i_data = 0; i_data < phase_data_count; ++i_data){
+
+                rcfd_set_dict_property_i(handle, "Dump_Dict", -1, i_phase, i_data, "dump_cell_data", 1);
+
+                rcfd_set_dict_property_i(handle, "Dump_Dict", -1, i_phase, i_data, "dump_cell_data", 1);
+            }
+        }
+#endif
+    }
+
+#endif
 
     /* user init */
     /*************************************************************************************/
@@ -729,6 +758,7 @@
         REGISTER_RCFD_UDF( user_set_face_dict );
         REGISTER_RCFD_UDF( user_set_data_dict );
         REGISTER_RCFD_UDF( user_set_balance_dict );
+        REGISTER_RCFD_UDF( user_set_dump_dict );
         REGISTER_RCFD_UDF( user_pre_proc );
         REGISTER_RCFD_UDF( user_init_data );
         REGISTER_RCFD_UDF( user_access_data_before_shift );

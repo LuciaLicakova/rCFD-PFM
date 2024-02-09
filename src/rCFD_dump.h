@@ -29,7 +29,7 @@ void dump_vtk_header(rCFD_type *rcfd, FILE *fout)
 #if RP_NODE
     int i_layer = rcfd->Solver->current_layer;
 
-    fprintf(fout, "# vtk DataFile Version 4.2\n");
+    fprintf(fout, "# vtk DataFile Version 3.0\n");
     fprintf(fout, "rCFD data\n");
     fprintf(fout, "ASCII\n");
 
@@ -65,7 +65,7 @@ void dump_vtk_header0(rCFD_type *rcfd, FILE *fout)
     int n_nodes = PRF_GISUM1(_NODE_DICT(i_layer).number_of_nodes);
 
     if(myid == 0){
-        fprintf(fout, "# vtk DataFile Version 4.2\n");
+        fprintf(fout, "# vtk DataFile Version 3.0\n");
         fprintf(fout, "rCFD data\n");
         fprintf(fout, "ASCII\n");
     }

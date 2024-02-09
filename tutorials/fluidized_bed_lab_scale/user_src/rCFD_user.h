@@ -190,6 +190,7 @@
     void user_set_dump_dict(void *handle)
     {
 #if RP_NODE
+#ifdef RCFD_STANDALONE
         int i_phase, i_data;
 
         int phase_count, phase_data_count;
@@ -213,6 +214,7 @@
                 rcfd_set_dict_property_i(handle, "Dump_Dict", -1, i_phase, i_data, "dump_cell_data", 1);
             }
         }
+#endif
 #endif
     }
 

@@ -200,7 +200,6 @@
 #endif // RP_NODE
     }
 
-
     void fluent_free_topo()
     {
 #if RP_NODE
@@ -219,7 +218,6 @@
         }
 #endif
     }
-
 
     void fluent_set_cell_dict(void *handle, const short i_layer)
     {
@@ -256,7 +254,6 @@
         }
 #endif // RP_NODE
     }
-
 
     void fluent_set_face_dict(void *handle, const short i_layer)
     {
@@ -309,7 +306,6 @@
 #endif // RP_NODE
     }
 
-
     void fluent_init_cells(void *handle, const short i_layer)
     {
 #if RP_NODE
@@ -359,7 +355,6 @@
         }
 #endif // RP_NODE
     }
-
 
     void fluent_init_faces(void *handle, const short i_layer)
     {
@@ -505,7 +500,6 @@
         }
     }
 
-
     short fluent_get_phase_id(rCFD_type *rcfd, const short i_phase)
     {
 #if RP_NODE
@@ -521,5 +515,59 @@
         return 0;
     }
 
+    int fluent_set_vof(rCFD_type *rcfd, const short i_layer)
+    {
+#if RP_NODE
+
+#if 1
+        int     i_cell, i_fluent_cell, i_thread, i_phase, i_phase_fluent;
+
+        Domain  *d=Get_Domain(1);
+
+        Thread  *t = NULL, *t_phase = NULL;
+#endif
+
+        if(rcfd->Solver_Dict->mode == run_mode){
+            
+            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "fluent_set_vof: only sets first frame's vof (not designed for run mode)");
+        }
+
+        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
+
+            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+            begin_c_loop_all(i_fluent_cell,t){
+
+                i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+                
+                if(rcfd->Solver_Dict->single_phase_vof){
+                    
+                    i_phase_fluent = fluent_get_phase_id(rcfd, 0);
+                    
+                    t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
+                    
+                    _C(i_layer).vof[0][i_cell][0] = C_VOF(i_fluent_cell, t_phase);
+                }
+                else{
+
+                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+                        i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
+                        
+                        t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
+                        
+                        _C(i_layer).vof[0][i_cell][i_phase] = C_VOF(i_fluent_cell, t_phase);
+                    }
+                }
+
+            }end_c_loop_all(i_fluent_cell,t)
+
+        }}
+
+        return 1;
+
+#endif
+        return 0;
+    }
 
 #endif // RCFD_FLUENT_H

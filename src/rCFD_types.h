@@ -61,6 +61,7 @@
         int     time_steps_per_monitoring_interval;
         double  start_time_for_monitoring;
 
+        short   single_phase_vof;
         double  vof_cutoff_limit;
 
         int     min_number_of_cells_per_layer;

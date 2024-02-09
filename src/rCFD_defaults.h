@@ -541,67 +541,54 @@
         }
 
         if(_C(i_layer).vof != NULL){
-        /* TODO: check, if _C(i_layer).vof is needed in prep. mode */
 
-            FILE    *f_in = NULL;
-            char    file_name[80];
-
-            int     i_state, i_tmp;
-
-            if((rcfd->Solver_Dict->number_of_phases == 1) && (rcfd->Phase_Dict[0].single_phase_vof == 0)){
-
+            if(rcfd->Solver_Dict->mode == preparation_mode){
+                
+                i_frame = 0;
+                
                 i_phase = 0;
+                
+                //loop_cells
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                //loop_frames
-                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                    //loop_cells
-                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                        _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
-                    }
+                    _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
                 }
-            }
-            else{   // multi-phase or single-phase with vof
-
-                if(rcfd->Solver_Dict->mode == preparation_mode){
-
+                
+                if(rcfd->Solver_Dict->number_of_phases > 1){
+                    
                     //loop_phases
-                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+                    for(i_phase = 1; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                        //loop_frames
-                        for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                        //loop_cells
+                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                            //loop_cells
-                            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                                if(i_phase == 0){
-
-                                    _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
-                                }
-                                else{
-
-                                    _C(i_layer).vof[i_frame][i_cell][i_phase] = 0.0;
-                                }
-                            }
+                            _C(i_layer).vof[i_frame][i_cell][i_phase] = 0.0;
                         }
                     }
                 }
+            }               
+            else{                   
+                    
+                if((rcfd->Solver_Dict->number_of_phases == 1) && (rcfd->Phase_Dict[0].single_phase_vof == 0)){
 
-                else{   /* load vof files in rCFD_run mode */
+                    i_phase = 0;
 
-                    short   vof_file_exists = 1;
+                    //loop_frames
+                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                    i_state = 0;
+                        //loop_cells
+                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                    //loop_phases
-                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+                            _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
+                        }
+                    }
+                }
+                else{   // multi-phase or single-phase with vof
 
-                        sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->vof_filename, i_state, i_phase, myid);
+                    if(rcfd->Solver_Dict->mode == preparation_mode){
 
-                        f_in = fopen(file_name, "r");
-
-                        if(f_in == NULL){
+                        //loop_phases
+                        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                             //loop_frames
                             for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
@@ -619,46 +606,90 @@
                                     }
                                 }
                             }
-
-                            vof_file_exists = 0;
-                        }
-                        else{
-
-                            //loop_frames
-                            for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                                fscanf(f_in,"%d\n", &i_tmp);
-
-                                if(i_tmp != _CELL_DICT(i_layer).number_of_cells){
-
-                                    report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell: _C(i_layer).vof: i_tmp != _CELL_DICT(i_layer).number_of_cells ...", myid);
-
-                                    return;
-                                }
-
-                                //loop_cells
-                                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                                    fscanf(f_in,"%le\n", &_C(i_layer).vof[i_frame][i_cell][i_phase]);
-
-                                    if((_C(i_layer).vof[i_frame][i_cell][i_phase] < 0.0) || (_C(i_layer).vof[i_frame][i_cell][i_phase] > 1.0)){
-
-                                        report_error(rcfd, RC_INITIALIZE, "[%d] i_frame %d i_cell %d i_phase %d vof %e", myid, i_frame, i_cell, i_phase, _C(i_layer).vof[i_frame][i_cell][i_phase]);
-
-                                        return;
-                                    }
-                                }
-                            }
-
-                            fclose(f_in);
                         }
                     }
 
-                    vof_file_exists = PRF_GILOW1(vof_file_exists);
+                    else{   /* load vof files in rCFD_run mode */
+            
+                        int     i_state, i_tmp;
+                        
+                        short   vof_file_exists = 1;
+                        
+                        FILE    *f_in = NULL;
+                        
+                        char    file_name[80];
 
-                    if(!vof_file_exists){
+                        i_state = 0;    // TODO multiple DBs
 
-                        report_warning0(rcfd, RC_INITIALIZE, " default_Cell_L0: at least one vof file doesn't exist");
+                        //loop_phases
+                        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+                            sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->vof_filename, i_state, i_phase, myid);
+
+                            f_in = fopen(file_name, "r");
+
+                            if(f_in == NULL){
+
+                                //loop_frames
+                                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+
+                                    //loop_cells
+                                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                                        if(i_phase == 0){
+
+                                            _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
+                                        }
+                                        else{
+
+                                            _C(i_layer).vof[i_frame][i_cell][i_phase] = 0.0;
+                                        }
+                                    }
+                                }
+
+                                vof_file_exists = 0;
+                            }
+                            
+                            // read vof field
+                            else{
+
+                                //loop_frames
+                                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+
+                                    fscanf(f_in,"%d\n", &i_tmp);
+
+                                    if(i_tmp != _CELL_DICT(i_layer).number_of_cells){
+
+                                        report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell: _C(i_layer).vof: i_tmp != _CELL_DICT(i_layer).number_of_cells ...", myid);
+
+                                        return;
+                                    }
+
+                                    //loop_cells
+                                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                                        fscanf(f_in,"%le\n", &_C(i_layer).vof[i_frame][i_cell][i_phase]);
+
+                                        if((_C(i_layer).vof[i_frame][i_cell][i_phase] < 0.0) || (_C(i_layer).vof[i_frame][i_cell][i_phase] > 1.0)){
+
+                                            report_error(rcfd, RC_INITIALIZE, "[%d] i_frame %d i_cell %d i_phase %d vof %e", myid, i_frame, i_cell, i_phase, _C(i_layer).vof[i_frame][i_cell][i_phase]);
+
+                                            return;
+                                        }
+                                    }
+                                }
+
+                                fclose(f_in);
+                            }
+                        
+                        }
+
+                        vof_file_exists = PRF_GILOW1(vof_file_exists);
+
+                        if(!vof_file_exists){
+
+                            report_warning0(rcfd, RC_INITIALIZE, " default_Cell_L0: at least one vof file doesn't exist");
+                        }
                     }
                 }
             }

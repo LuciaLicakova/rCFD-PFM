@@ -546,7 +546,7 @@
                     
                     t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
                     
-                    _C(i_layer).vof[0][i_cell][0] = C_VOF(i_fluent_cell, t_phase);
+                    rcfd->Topo->Cell[i_layer].vof[0][i_cell][0] = C_VOF(i_fluent_cell, t_phase);
                 }
                 else{
 
@@ -556,7 +556,7 @@
                         
                         t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
                         
-                        _C(i_layer).vof[0][i_cell][i_phase] = C_VOF(i_fluent_cell, t_phase);
+                        rcfd->Topo->Cell[i_layer].vof[0][i_cell][i_phase] = C_VOF(i_fluent_cell, t_phase);
                     }
                 }
 

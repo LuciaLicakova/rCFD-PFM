@@ -685,6 +685,8 @@
         // look for nearest {c0 <> x_cal(c1)} pairing on myid
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
+            // TODO: if c1 is valid vof cell
+            
             cal_cell_found = 0;
 
             for(i_dim = 0; i_dim < 3; i_dim++){
@@ -704,6 +706,8 @@
                 for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c1]; i_nnb++){
 
                     c0_nnb = _C(i_layer).nnb_cell[c1][i_nnb];
+                    
+                    // TODO if c0_nnb is valid vof cell
 
                     dist = cell2point_distance(rcfd, i_layer, c0_nnb, x_cal);
 
@@ -720,7 +724,8 @@
 
                 if(min_dist < cell_length[c0_nnb_min_dist]){
 
-                    w0 = _C(i_layer).volume[c0_nnb_min_dist];
+                    w0 = 1.0;
+                    //w0 = _C(i_layer).volume[c0_nnb_min_dist];
 
                     shift_add_to_list(rcfd, i_layer, i_phase, c0_nnb_min_dist, myid, w0, c1, myid);
 
@@ -739,6 +744,8 @@
 
                 for(i_cell2 = 0; i_cell2 < _CELL_DICT(i_layer).number_of_int_cells; i_cell2++){
 
+                    // TODO if i_cell2 is valid vof cell
+
                     dist = cell2point_distance(rcfd, i_layer, i_cell2, x_cal);
 
                     if(dist < min_dist){
@@ -749,7 +756,8 @@
                     }
                 }
 
-                w0 = _C(i_layer).volume[c0_min_dist];
+                w0 = 1.0;
+                //w0 = _C(i_layer).volume[c0_min_dist];
 
                 if((c0_min_dist != -1) && (min_dist < cell_length[c0_min_dist])){
 
@@ -978,6 +986,8 @@
 
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
+                                // TODO if i_cell is valid vof cell
+                                
                                 dist = cell2point_distance(rcfd, i_layer, i_cell, x_cal);
 
                                 if(dist < min_dist){
@@ -994,7 +1004,8 @@
 
                                 global_uncal_cell_c0[i_shift] =    c0_min_dist;
                                 global_uncal_cell_node0[i_shift] = myid;
-                                global_uncal_cell_w0[i_shift] =    _C(i_layer).volume[c0_min_dist];
+                                //global_uncal_cell_w0[i_shift] =    _C(i_layer).volume[c0_min_dist];
+                                global_uncal_cell_w0[i_shift] = 1.0;
 
                                 cal_node_cell_count++;
                             }
@@ -1215,14 +1226,18 @@
                                 c0_old = c0;
 
                                 for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
+                                    
+                                    c0_nb0 = _C(i_layer).nnb_cell[c0][i_nnb];
+                                    
+                                    // TODO if c0_nb0 is valid vof cell
 
-                                    dist = cell2point_distance(rcfd, i_layer, _C(i_layer).nnb_cell[c0][i_nnb], x_cal);
+                                    dist = cell2point_distance(rcfd, i_layer, c0_nb0, x_cal);
 
                                     if(dist < min_dist){
 
                                         min_dist = dist;
 
-                                        min_dist_id = _C(i_layer).nnb_cell[c0][i_nnb];
+                                        min_dist_id = c0_nb0;
                                     }
                                 }
 
@@ -1256,6 +1271,8 @@
                             for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
 
                                 c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
+                                
+                                // TODO if c0_nb is valid vof cell
 
                                 for(i_dim = 0; i_dim < 3; i_dim++){
 
@@ -1301,6 +1318,8 @@
                                         for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
 
                                             c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
+                                            
+                                            //TODO if c0_nb is valid vof cell
 
                                             dist = cell2point_distance(rcfd, i_layer, c0_nb, x_cal);
 
@@ -1458,6 +1477,8 @@
                                         c0_nb = -1;
 
                                         for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
+                                            
+                                            //TODO if c0_nb is valid vof cell
 
                                             c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
 

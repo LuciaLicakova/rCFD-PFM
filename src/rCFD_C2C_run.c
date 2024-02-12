@@ -1,5 +1,6 @@
 #include "udf.h"
 #include "rCFD_library.h"
+#include "rCFD_macros.h"
 #include "rCFD_fluent.h"
 #include "rCFD_user.h"
 

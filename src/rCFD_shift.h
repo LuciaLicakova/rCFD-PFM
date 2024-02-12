@@ -685,107 +685,114 @@
         // look for nearest {c0 <> x_cal(c1)} pairing on myid
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
-            // TODO: if c1 is valid vof cell
-            
-            cal_cell_found = 0;
+            if(_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
-            for(i_dim = 0; i_dim < 3; i_dim++){
-
-                x_cal[i_dim] = cal_coord[i_cell][i_dim];    // real-world coord.
-            }
-
-            c1 = i_cell;
-
-            // check nnb cells of _C(i_layer).cal_cell_id
-            if(!cal_cell_found){
-
-                c0_nnb_min_dist = c1;
-
-                min_dist = cell2point_distance(rcfd, i_layer, c0_nnb_min_dist, x_cal);
-
-                for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c1]; i_nnb++){
-
-                    c0_nnb = _C(i_layer).nnb_cell[c1][i_nnb];
-                    
-                    // TODO if c0_nnb is valid vof cell
-
-                    dist = cell2point_distance(rcfd, i_layer, c0_nnb, x_cal);
-
-                    if(c0_nnb < _CELL_DICT(i_layer).number_of_int_cells){    // interior cell
-
-                        if(dist < min_dist){
-
-                            c0_nnb_min_dist = c0_nnb;
-
-                            min_dist = dist;
-                        }
-                    }
-                }
-
-                if(min_dist < cell_length[c0_nnb_min_dist]){
-
-                    w0 = 1.0;
-                    //w0 = _C(i_layer).volume[c0_nnb_min_dist];
-
-                    shift_add_to_list(rcfd, i_layer, i_phase, c0_nnb_min_dist, myid, w0, c1, myid);
-
-                    cal_cell_found = 1;
-
-                    cal_nnb_cell_count++;
-                }
-            }
-
-            // check all cells of myid
-            if(!cal_cell_found){
-
-                min_dist = 1.0e10;
-
-                c0_min_dist = -1;
-
-                for(i_cell2 = 0; i_cell2 < _CELL_DICT(i_layer).number_of_int_cells; i_cell2++){
-
-                    // TODO if i_cell2 is valid vof cell
-
-                    dist = cell2point_distance(rcfd, i_layer, i_cell2, x_cal);
-
-                    if(dist < min_dist){
-
-                        min_dist = dist;
-
-                        c0_min_dist = i_cell2;
-                    }
-                }
-
-                w0 = 1.0;
-                //w0 = _C(i_layer).volume[c0_min_dist];
-
-                if((c0_min_dist != -1) && (min_dist < cell_length[c0_min_dist])){
-
-                    shift_add_to_list(rcfd, i_layer, i_phase, c0_min_dist, myid, w0, c1, myid);
-
-                    cal_cell_found = 1;
-
-                    cal_all_cell_count++;
-                }
-                else{
-
-                    uncal_cell_c0[uncal_cell_count] =     c0_min_dist;
-                    uncal_cell_node0[uncal_cell_count] =  myid;
-                    uncal_cell_w0[uncal_cell_count] =     w0;
-                    uncal_cell_c1[uncal_cell_count] =     c1;
-                    uncal_cell_node1[uncal_cell_count] =  myid;
-
-                    uncal_cell_dist[uncal_cell_count] =   min_dist;
+                // init loop vars
+                {
+                    cal_cell_found = 0;
 
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
-                        uncal_cell_displacement[(3 * uncal_cell_count + i_dim)] = x_cal[i_dim];
+                        x_cal[i_dim] = cal_coord[i_cell][i_dim];    // real-world coord.
                     }
 
-                    uncal_cell_count ++;
+                    c1 = i_cell;
                 }
-            }
 
+                // check nnb cells of _C(i_layer).cal_cell_id
+                if(!cal_cell_found){
+
+                    c0_nnb_min_dist = c1;
+
+                    min_dist = cell2point_distance(rcfd, i_layer, c0_nnb_min_dist, x_cal);
+
+                    for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c1]; i_nnb++){
+
+                        c0_nnb = _C(i_layer).nnb_cell[c1][i_nnb];
+
+                        if(_C(i_layer).vof[0][c0_nnb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
+
+                            dist = cell2point_distance(rcfd, i_layer, c0_nnb, x_cal);
+
+                            if(c0_nnb < _CELL_DICT(i_layer).number_of_int_cells){    // interior cell
+
+                                if(dist < min_dist){
+
+                                    c0_nnb_min_dist = c0_nnb;
+
+                                    min_dist = dist;
+                                }
+                            }
+                        }
+                    }
+
+                    if(min_dist < cell_length[c0_nnb_min_dist]){
+
+                        w0 = 1.0;
+                        //w0 = _C(i_layer).volume[c0_nnb_min_dist];
+
+                        shift_add_to_list(rcfd, i_layer, i_phase, c0_nnb_min_dist, myid, w0, c1, myid);
+
+                        cal_cell_found = 1;
+
+                        cal_nnb_cell_count++;
+                    }
+                }
+
+                // check all cells of myid
+                if(!cal_cell_found){
+
+                    min_dist = 1.0e10;
+
+                    c0_min_dist = -1;
+
+                    for(i_cell2 = 0; i_cell2 < _CELL_DICT(i_layer).number_of_int_cells; i_cell2++){
+
+                        if(_C(i_layer).vof[0][i_cell2][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
+
+                            dist = cell2point_distance(rcfd, i_layer, i_cell2, x_cal);
+
+                            if(dist < min_dist){
+
+                                min_dist = dist;
+
+                                c0_min_dist = i_cell2;
+                            }
+                        }
+                    }
+
+                    w0 = 1.0;
+                    //w0 = _C(i_layer).volume[c0_min_dist];
+
+                    if((c0_min_dist != -1) && (min_dist < cell_length[c0_min_dist])){
+
+                        shift_add_to_list(rcfd, i_layer, i_phase, c0_min_dist, myid, w0, c1, myid);
+
+                        cal_cell_found = 1;
+
+                        cal_all_cell_count++;
+                    }
+                    else{
+
+                        uncal_cell_c0[uncal_cell_count] =     c0_min_dist;
+                        uncal_cell_node0[uncal_cell_count] =  myid;
+                        uncal_cell_w0[uncal_cell_count] =     w0;
+                        uncal_cell_c1[uncal_cell_count] =     c1;
+                        uncal_cell_node1[uncal_cell_count] =  myid;
+
+                        uncal_cell_dist[uncal_cell_count] =   min_dist;
+
+                        for(i_dim = 0; i_dim < 3; i_dim++){
+
+                            uncal_cell_displacement[(3 * uncal_cell_count + i_dim)] = x_cal[i_dim];
+                        }
+
+                        uncal_cell_count ++;
+                    }
+                }
+
+            }
+            
         }
 
         // look for nearest {c0 <> x_cal(c1)} pairing on other nodes
@@ -986,15 +993,16 @@
 
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
-                                // TODO if i_cell is valid vof cell
-                                
-                                dist = cell2point_distance(rcfd, i_layer, i_cell, x_cal);
+                                if(_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
+                        
+                                    dist = cell2point_distance(rcfd, i_layer, i_cell, x_cal);
 
-                                if(dist < min_dist){
+                                    if(dist < min_dist){
 
-                                    min_dist = dist;
+                                        min_dist = dist;
 
-                                    c0_min_dist = i_cell;
+                                        c0_min_dist = i_cell;
+                                    }
                                 }
                             }
 
@@ -1229,15 +1237,16 @@
                                     
                                     c0_nb0 = _C(i_layer).nnb_cell[c0][i_nnb];
                                     
-                                    // TODO if c0_nb0 is valid vof cell
+                                    if(_C(i_layer).vof[0][c0_nb0][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
-                                    dist = cell2point_distance(rcfd, i_layer, c0_nb0, x_cal);
+                                        dist = cell2point_distance(rcfd, i_layer, c0_nb0, x_cal);
 
-                                    if(dist < min_dist){
+                                        if(dist < min_dist){
 
-                                        min_dist = dist;
+                                            min_dist = dist;
 
-                                        min_dist_id = c0_nb0;
+                                            min_dist_id = c0_nb0;
+                                        }
                                     }
                                 }
 
@@ -1272,29 +1281,32 @@
 
                                 c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
                                 
-                                // TODO if c0_nb is valid vof cell
+                                if(_C(i_layer).vof[0][c0_nb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
-                                for(i_dim = 0; i_dim < 3; i_dim++){
+                                    for(i_dim = 0; i_dim < 3; i_dim++){
 
-                                    vec_c0_nb[i_dim] = _C(i_layer).x[c0_nb][i_dim] - _C(i_layer).x[c0][i_dim];
-                                }
-
-                                vec_align =  vector_alignment(vec_c0_cal, vec_c0_nb);
-
-                                if(vec_align > 0.0){
-
-                                    if(n_align_nb_cells  < rcfd->Calibration_Dict->max_number_of_aligned_nb_cells){
-
-                                        aligned_nb_list[n_align_nb_cells] = c0_nb;
-
-                                        n_align_nb_cells ++;
+                                        vec_c0_nb[i_dim] = _C(i_layer).x[c0_nb][i_dim] - _C(i_layer).x[c0][i_dim];
                                     }
-                                    else{
 
-                                        report_info(rcfd, RC_CALIBRATION, "[%d] calibrate_C2Cs: c0 = %d has more than %d aligned neighbours",
-                                            myid, c0, rcfd->Calibration_Dict->max_number_of_aligned_nb_cells);
+                                    vec_align =  vector_alignment(vec_c0_cal, vec_c0_nb);
+
+                                    if(vec_align > 0.0){
+
+                                        if(n_align_nb_cells  < rcfd->Calibration_Dict->max_number_of_aligned_nb_cells){
+
+                                            aligned_nb_list[n_align_nb_cells] = c0_nb;
+
+                                            n_align_nb_cells ++;
+                                        }
+                                        else{
+
+                                            report_info(rcfd, RC_CALIBRATION, "[%d] calibrate_C2Cs: c0 = %d has more than %d aligned neighbours",
+                                                myid, c0, rcfd->Calibration_Dict->max_number_of_aligned_nb_cells);
+                                        }
                                     }
+                                    
                                 }
+                            
                             }
 
                             if(n_align_nb_cells >= 3){
@@ -1319,14 +1331,16 @@
 
                                             c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
                                             
-                                            //TODO if c0_nb is valid vof cell
+                                            if(_C(i_layer).vof[0][c0_nb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
-                                            dist = cell2point_distance(rcfd, i_layer, c0_nb, x_cal);
+                                                dist = cell2point_distance(rcfd, i_layer, c0_nb, x_cal);
 
-                                            if(dist < min_dist){
+                                                if(dist < min_dist){
 
                                                 min_dist = dist;
                                                 min_dist_id = c0_nb;
+                                            }
+                                            
                                             }
                                         }
 
@@ -1478,16 +1492,17 @@
 
                                         for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
                                             
-                                            //TODO if c0_nb is valid vof cell
-
                                             c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
+                                            
+                                            if(_C(i_layer).vof[0][c0_nb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
-                                            dist = cell2point_distance(rcfd, i_layer, c0_nb, x_cal);
+                                                dist = cell2point_distance(rcfd, i_layer, c0_nb, x_cal);
 
-                                            if(dist < min_dist){
+                                                if(dist < min_dist){
 
-                                                min_dist = dist;
-                                                min_dist_id = c0_nb;
+                                                    min_dist = dist;
+                                                    min_dist_id = c0_nb;
+                                                }
                                             }
                                         }
 
@@ -1710,8 +1725,6 @@
 #if RP_NODE
 
 #define local_debug 0
-
-// TODO move Fluent-specific code (conservative_cross_partition_shifts_on, avoid_information_lock_cells_on) to dedicated fcts in rCFD_C2C_prep.c
 
 #if 1   /* local vars */
 

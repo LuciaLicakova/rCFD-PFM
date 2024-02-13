@@ -62,6 +62,7 @@
         double  start_time_for_monitoring;
 
         short   single_phase_vof;
+        short   single_phase_vof_id;
         double  vof_cutoff_limit;
 
         int     min_number_of_cells_per_layer;
@@ -400,7 +401,7 @@
 
         double      *drift_exchange;    /* [i_cell] */
 
-        double      **cal_displ;        /* [i_cell][i_dim] */
+        double      ***cal_displ;       /* [i_phase][i_cell][i_dim] */
 
         double      *tmp;               /* [i_cell] */
 

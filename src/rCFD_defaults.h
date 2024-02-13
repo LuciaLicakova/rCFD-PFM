@@ -774,11 +774,14 @@
 
         if(_C(i_layer).cal_displ != NULL){
 
-            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                for(i_dim = 0; i_dim < 3; i_dim++){
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                    _C(i_layer).cal_displ[i_cell][i_dim] = 0.0;
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+
+                        _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = 0.0;
+                    }
                 }
             }
         }

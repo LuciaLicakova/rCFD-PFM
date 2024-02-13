@@ -125,6 +125,10 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->single_phase_vof = value;
         }
+        else if(strcmp(property, "single_phase_vof_id") == 0){
+
+            rcfd->Solver_Dict->single_phase_vof_id = value;
+        }
         else if(strcmp(property, "min_number_of_cells_per_layer") == 0){
 
             rcfd->Solver_Dict->min_number_of_cells_per_layer = value;

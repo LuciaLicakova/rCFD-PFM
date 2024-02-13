@@ -88,7 +88,7 @@
 
         if((rcfd->Solver_Dict->mode == preparation_mode) && (rcfd->Solver_Dict->calibration_on)){
 
-            _C(i_layer).cal_displ = malloc_r_2d(_CELL_DICT(i_layer).number_of_cells, 3);
+            _C(i_layer).cal_displ = malloc_r_3d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells, 3);
         }
         else{
 

@@ -503,9 +503,9 @@
     short fluent_get_phase_id(rCFD_type *rcfd, const short i_phase)
     {
 #if RP_NODE
-        if(rcfd->Phase_Dict[i_phase].single_phase_vof){
+        if(rcfd->Solver_Dict->single_phase_vof){
 
-            return rcfd->Phase_Dict[i_phase].single_phase_vof_id;
+            return rcfd->Solver_Dict->single_phase_vof_id;
         }
         else{
 

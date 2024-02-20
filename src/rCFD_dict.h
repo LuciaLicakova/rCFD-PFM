@@ -384,12 +384,12 @@ int set_calibration_dict_property_i(void *handle, const char *property, int valu
 
             rcfd->Calibration_Dict->calibration_2nd_pruning_on = value;
         }
-        else if(strcmp(property, "calibration_pruning_fraction") == 0){
+        else if(strcmp(property, "adapt_weights_by_vof_on") == 0){
 
-            if(value < 0.0 || value > 1.0)
+            if(value < 0 || value > 1)
                 return -1;
 
-            rcfd->Calibration_Dict->calibration_pruning_fraction = value;
+            rcfd->Calibration_Dict->adapt_weights_by_vof_on = value;
         }
         else{
 
@@ -916,7 +916,14 @@ int set_calibration_dict_property_r(void *handle, const char *property, double v
         if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT))
             return -1;
 
-        if(strcmp(property, "small") == 0){
+        if(strcmp(property, "calibration_pruning_fraction") == 0){
+
+            if(value < 0.0 || value > 1.0)
+                return -1;
+
+            rcfd->Calibration_Dict->calibration_pruning_fraction = value;
+        }
+        else if(strcmp(property, "small") == 0){
 
             rcfd->Calibration_Dict->small = value;
         }

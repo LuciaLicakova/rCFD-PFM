@@ -215,6 +215,8 @@
         short   calibration_pruning_on;
         short   calibration_2nd_pruning_on;
         double  calibration_pruning_fraction;
+        
+        short   adapt_weights_by_vof_on;
 
         double  small;  /**< distances below this value are considered equal 0 */
         double  great;  /**< value greater than any nearest neighbor cell distance */

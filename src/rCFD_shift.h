@@ -1471,7 +1471,7 @@
                                 free_r_2d(M);
                                 free_r_2d(M_inv);
                             }
-
+                            
                             // check success
                             {
                                 if(success_nb1){
@@ -1533,6 +1533,49 @@
                                     }
 
                                     aligned_wo_success_count++;
+                                }
+                            }
+
+                            // eventually, adapt weights by sending vof's
+                            {
+
+                                if((rcfd->Solver_Dict->number_of_phases > 1) && (rcfd->Calibration_Dict->adapt_weights_by_vof_on)){
+                                    
+                                    if(success_nb1){
+                                        
+                                        c0_w0 *= _C(i_layer).vof[0][c0][i_phase];
+
+                                        c0_nb0_w0 *= _C(i_layer).vof[0][c0_nb0][i_phase];
+                                        c0_nb1_w0 *= _C(i_layer).vof[0][c0_nb1][i_phase];
+                                        c0_nb2_w0 *= _C(i_layer).vof[0][c0_nb2][i_phase];
+                                        
+                                        sum_of_weights = c0_w0 + c0_nb0_w0 + c0_nb1_w0 + c0_nb2_w0;
+                                        
+                                        if(sum_of_weights > 0.0){
+                                            
+                                            c0_w0 = c0_w0 / sum_of_weights;
+                                            
+                                            c0_nb0_w0 = c0_nb0_w0 / sum_of_weights;
+                                            c0_nb1_w0 = c0_nb1_w0 / sum_of_weights;
+                                            c0_nb2_w0 = c0_nb2_w0 / sum_of_weights;
+                                        }
+                                    }
+                                    else if ((c0_w0 > 0.0)&&(c0_nb0_w0 > 0.0)){
+                                        
+                                        c0_w0 *= _C(i_layer).vof[0][c0][i_phase];
+                                        
+                                        c0_nb0_w0 *= _C(i_layer).vof[0][c0_nb0][i_phase];
+                                        
+                                        sum_of_weights = c0_w0 + c0_nb0_w0;
+                                        
+                                        if(sum_of_weights > 0.0){
+                                            
+                                            c0_w0 = c0_w0 / sum_of_weights;
+                                            
+                                            c0_nb0_w0 = c0_nb0_w0 / sum_of_weights;
+                                        }
+                                        
+                                    }
                                 }
                             }
 

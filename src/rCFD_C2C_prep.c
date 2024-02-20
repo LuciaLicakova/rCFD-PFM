@@ -1093,7 +1093,7 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
     if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0){
 
-        // write calibration field to _C(i_layer).cal_displ
+        // write calibration field to _C(i_layer).cal_displ[i_phase][i_cell][i_dim]
         {
  
             // set i_layer, _C.vof
@@ -1141,7 +1141,7 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
                             for(i_dim = 0; i_dim < 3; i_dim ++){
 
-                                _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = C_UDSI(i_fluent_cell, t_phase, (uds_cal_x + i_dim));
+                                _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim));
 
 #if _debug_calibration
 
@@ -1207,10 +1207,17 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
                         for(i_dim = 0; i_dim < 3; i_dim ++){
 
-                            C_UDSI(i_fluent_cell, t_phase, (uds_cal_x + i_dim)) = (x[i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]);
+                            C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim)) = 
+                            
+                                (x[i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]);
 
-                            if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL) C_UDSI_M1(i_fluent_cell, t_phase, (uds_cal_x + i_dim)) = C_UDSI(i_fluent_cell, t_phase, (uds_cal_x + i_dim));
-                            if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL) C_UDSI_M2(i_fluent_cell, t_phase, (uds_cal_x + i_dim)) = C_UDSI(i_fluent_cell, t_phase, (uds_cal_x + i_dim));
+                            if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL) C_UDSI_M1(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim)) = 
+                            
+                                C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim));
+                                
+                            if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL) C_UDSI_M2(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim)) = 
+                            
+                                C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim));
                         }
 
                     }end_c_loop(i_fluent_cell, t)

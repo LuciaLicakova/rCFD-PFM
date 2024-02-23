@@ -190,7 +190,7 @@
 
         int     i_layer, i_cell, i_thread, i_UDMI, i_fluent_cell, i_dim;
 
-        double	x[3];
+        double  x[3];
 
         double  **cell_data = NULL;
 

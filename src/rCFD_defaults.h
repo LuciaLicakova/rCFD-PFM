@@ -260,7 +260,7 @@
         rcfd->Calibration_Dict->calibration_2nd_pruning_on = 0;
 
         rcfd->Calibration_Dict->calibration_pruning_fraction = 0.05;
-        
+
         rcfd->Calibration_Dict->adapt_weights_by_vof_on = 1;
 
         rcfd->Calibration_Dict->small = 1.0e-6;
@@ -546,19 +546,19 @@
         if(_C(i_layer).vof != NULL){
 
             if(rcfd->Solver_Dict->mode == preparation_mode){
-                
+
                 i_frame = 0;
-                
+
                 i_phase = 0;
-                
+
                 //loop_cells
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
                 }
-                
+
                 if(rcfd->Solver_Dict->number_of_phases > 1){
-                    
+
                     //loop_phases
                     for(i_phase = 1; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
@@ -570,9 +570,9 @@
                     }
                 }
             }
-            
-            else{ // run mode    
-                    
+
+            else{ // run mode
+
                 if((rcfd->Solver_Dict->number_of_phases == 1) && (rcfd->Solver_Dict->single_phase_vof == 0)){
 
                     i_phase = 0;
@@ -586,17 +586,17 @@
                             _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
                         }
                     }
-                
+
                 }
-                
+
                 else{   // multi-phase or single-phase with vof
 
                     int     i_state, i_tmp;
-                    
+
                     short   vof_file_exists = 1;
-                    
+
                     FILE    *f_in = NULL;
-                    
+
                     char    file_name[80];
 
                     i_state = 0;    // TODO multiple DBs
@@ -629,7 +629,7 @@
 
                             vof_file_exists = 0;
                         }
-                        
+
                         // read vof field
                         else{
 
@@ -661,7 +661,7 @@
 
                             fclose(f_in);
                         }
-                    
+
                     }
 
                     vof_file_exists = PRF_GILOW1(vof_file_exists);

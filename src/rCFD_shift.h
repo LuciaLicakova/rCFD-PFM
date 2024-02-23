@@ -792,7 +792,7 @@
                 }
 
             }
-            
+
         }
 
         // look for nearest {c0 <> x_cal(c1)} pairing on other nodes
@@ -994,7 +994,7 @@
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                 if(_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
-                        
+
                                     dist = cell2point_distance(rcfd, i_layer, i_cell, x_cal);
 
                                     if(dist < min_dist){
@@ -1234,9 +1234,9 @@
                                 c0_old = c0;
 
                                 for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
-                                    
+
                                     c0_nb0 = _C(i_layer).nnb_cell[c0][i_nnb];
-                                    
+
                                     if(_C(i_layer).vof[0][c0_nb0][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
                                         dist = cell2point_distance(rcfd, i_layer, c0_nb0, x_cal);
@@ -1280,7 +1280,7 @@
                             for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
 
                                 c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
-                                
+
                                 if(_C(i_layer).vof[0][c0_nb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
                                     for(i_dim = 0; i_dim < 3; i_dim++){
@@ -1304,9 +1304,9 @@
                                                 myid, c0, rcfd->Calibration_Dict->max_number_of_aligned_nb_cells);
                                         }
                                     }
-                                    
+
                                 }
-                            
+
                             }
 
                             if(n_align_nb_cells >= 3){
@@ -1330,7 +1330,7 @@
                                         for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
 
                                             c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
-                                            
+
                                             if(_C(i_layer).vof[0][c0_nb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
                                                 dist = cell2point_distance(rcfd, i_layer, c0_nb, x_cal);
@@ -1340,7 +1340,7 @@
                                                 min_dist = dist;
                                                 min_dist_id = c0_nb;
                                             }
-                                            
+
                                             }
                                         }
 
@@ -1471,7 +1471,7 @@
                                 free_r_2d(M);
                                 free_r_2d(M_inv);
                             }
-                            
+
                             // check success
                             {
                                 if(success_nb1){
@@ -1491,9 +1491,9 @@
                                         c0_nb = -1;
 
                                         for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
-                                            
+
                                             c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
-                                            
+
                                             if(_C(i_layer).vof[0][c0_nb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
                                                 dist = cell2point_distance(rcfd, i_layer, c0_nb, x_cal);
@@ -1540,41 +1540,41 @@
                             {
 
                                 if((rcfd->Solver_Dict->number_of_phases > 1) && (rcfd->Calibration_Dict->adapt_weights_by_vof_on)){
-                                    
+
                                     if(success_nb1){
-                                        
+
                                         c0_w0 *= _C(i_layer).vof[0][c0][i_phase];
 
                                         c0_nb0_w0 *= _C(i_layer).vof[0][c0_nb0][i_phase];
                                         c0_nb1_w0 *= _C(i_layer).vof[0][c0_nb1][i_phase];
                                         c0_nb2_w0 *= _C(i_layer).vof[0][c0_nb2][i_phase];
-                                        
+
                                         sum_of_weights = c0_w0 + c0_nb0_w0 + c0_nb1_w0 + c0_nb2_w0;
-                                        
+
                                         if(sum_of_weights > 0.0){
-                                            
+
                                             c0_w0 = c0_w0 / sum_of_weights;
-                                            
+
                                             c0_nb0_w0 = c0_nb0_w0 / sum_of_weights;
                                             c0_nb1_w0 = c0_nb1_w0 / sum_of_weights;
                                             c0_nb2_w0 = c0_nb2_w0 / sum_of_weights;
                                         }
                                     }
                                     else if ((c0_w0 > 0.0)&&(c0_nb0_w0 > 0.0)){
-                                        
+
                                         c0_w0 *= _C(i_layer).vof[0][c0][i_phase];
-                                        
+
                                         c0_nb0_w0 *= _C(i_layer).vof[0][c0_nb0][i_phase];
-                                        
+
                                         sum_of_weights = c0_w0 + c0_nb0_w0;
-                                        
+
                                         if(sum_of_weights > 0.0){
-                                            
+
                                             c0_w0 = c0_w0 / sum_of_weights;
-                                            
+
                                             c0_nb0_w0 = c0_nb0_w0 / sum_of_weights;
                                         }
-                                        
+
                                     }
                                 }
                             }

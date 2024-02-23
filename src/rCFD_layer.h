@@ -19,7 +19,7 @@
     #if RP_NODE
 
         int i_phase;
-        
+
         int number_of_vof_frames;
 
         _C(i_layer).x = malloc_r_2d(_CELL_DICT(i_layer).number_of_cells, 3);
@@ -38,15 +38,15 @@
         _C(i_layer).weight_after_swap =   (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
 
         if(rcfd->Solver_Dict->mode == preparation_mode){
-            
+
             number_of_vof_frames = 1;
         }
         else{
             number_of_vof_frames = rcfd->Solver_Dict->number_of_frames;
         }
-        
+
         _C(i_layer).vof = malloc_r_3d( number_of_vof_frames, _CELL_DICT(i_layer).number_of_cells, rcfd->Solver_Dict->number_of_phases);
-        
+
         if(rcfd->Rec_Dict->adapt_vof_stitching_on){
 
             _C(i_layer).vof_changed = malloc_r_2d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells);

@@ -276,7 +276,7 @@ void free_topo(rCFD_type *rcfd)
                 free(_C(i_layer).weight_after_shift);
 
                 free(_C(i_layer).weight_after_swap);
-                    
+
                 free_r_3d(_C(i_layer).vof);
 
                 free_r_2d(_C(i_layer).vof_changed);

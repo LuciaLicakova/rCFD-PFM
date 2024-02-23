@@ -528,7 +528,7 @@
 #endif
 
         if(rcfd->Solver_Dict->mode == run_mode){
-            
+
             rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "fluent_set_vof: only sets first frame's vof (not designed for run mode)");
         }
 
@@ -539,13 +539,13 @@
             begin_c_loop_all(i_fluent_cell,t){
 
                 i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-                
+
                 if(rcfd->Solver_Dict->single_phase_vof){
-                    
+
                     i_phase_fluent = fluent_get_phase_id(rcfd, 0);
-                    
+
                     t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
-                    
+
                     rcfd->Topo->Cell[i_layer].vof[0][i_cell][0] = C_VOF(i_fluent_cell, t_phase);
                 }
                 else{
@@ -553,9 +553,9 @@
                     for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                         i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
-                        
+
                         t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
-                        
+
                         rcfd->Topo->Cell[i_layer].vof[0][i_cell][i_phase] = C_VOF(i_fluent_cell, t_phase);
                     }
                 }

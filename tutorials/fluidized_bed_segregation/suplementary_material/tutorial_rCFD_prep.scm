@@ -41,8 +41,8 @@
 
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
 
-    (ti-menu-load-string (format  #f "!cp ~a/rCFD_C2C_prep.c ."    rCFD_src_dir))
-    (ti-menu-load-string (format  #f "!cp ~a/*.h ."                rCFD_src_dir))
+    (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_src_dir))
+    (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_src_dir))
 
     (ti-menu-load-string "!rm -r libudf_rcfd_prep")
 

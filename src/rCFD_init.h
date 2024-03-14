@@ -1,6 +1,7 @@
 #ifndef RCFD_INIT
 #define RCFD_INIT
 
+#include <stdio.h>
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
 #include "rCFD_parallel.h"
@@ -117,11 +118,17 @@ void init_file_dict(rCFD_type *rcfd, int mode)
     rcfd->rCFD_UDF->_user_set_file_dict(rcfd);
     rcfd->dict_write_permission_mask = 0;
 
-    report_set_file0(rcfd,
-        (mode == run_mode) ?
-            rcfd->File_Dict->Run_Transscript_filename :
-            rcfd->File_Dict->Prep_Transscript_filename,
-        "w");
+    {
+        char *report_filename =
+                (mode == run_mode) ?
+                    rcfd->File_Dict->Run_Transscript_filename :
+                    rcfd->File_Dict->Prep_Transscript_filename;
+
+        if(myid == 0)
+            remove(report_filename);
+        PRF_GSYNC();
+        report_set_file0(rcfd, report_filename, "a");
+    }
 
     report_print0(rcfd, "rCFD %4d.%02d", Global_Version_Year, Global_Version_Month);
 

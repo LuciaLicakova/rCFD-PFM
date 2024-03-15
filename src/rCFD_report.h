@@ -406,7 +406,7 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
 
     if (rcfd->Report->file_output_on && rcfd->Report->file0_is_open){
         int lock_success = 0;
-        int lock_required = (compute_node_count > 1) && (!rcfd->Solver_Dict->multifile_output_on);
+        int lock_required = (compute_node_count > 1) && ((!rcfd->Solver_Dict) || (!rcfd->Solver_Dict->multifile_output_on));
 
         if (lock_required)
             lock_success = report_lock_file(rcfd->Report->report_file0);

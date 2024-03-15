@@ -17,7 +17,9 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdarg.h>
+#if !defined(RCFD_LIB_MPI)
 #include <fcntl.h>
+#endif
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
 #include "rCFD_memory.h"
@@ -224,6 +226,26 @@ int report_set_file(rCFD_type* rcfd, const char *filename, const char *mode)
 int report_set_file0(rCFD_type* rcfd, const char *filename, const char *mode)
 {
 #if RP_NODE
+#if defined(RCFD_LIB_MPI)
+    if (rcfd->Report->file0_is_open){
+        MPI_File_close(&rcfd->Report->report_file0);
+        rcfd->Report->file0_is_open = 0;
+    }
+
+    if (filename){
+        if (MPI_File_open(rcfd->Parallel->world,
+                          filename,
+                          MPI_MODE_CREATE | MPI_MODE_WRONLY,
+                          MPI_INFO_NULL,
+                          &rcfd->Report->report_file0) == MPI_SUCCESS){
+            rcfd->Report->file0_is_open = 1;
+        }
+        else{
+            Message("[%d] Failed to open report file0!\n", myid);
+            fflush(stdout);
+        }
+    }
+#else
     if (rcfd->Report->file0_is_open){
         fclose(rcfd->Report->report_file0);
         rcfd->Report->file0_is_open = 0;
@@ -240,6 +262,7 @@ int report_set_file0(rCFD_type* rcfd, const char *filename, const char *mode)
             fflush(stdout);
         }
     }
+#endif
 
     return rcfd->Report->file0_is_open;
 #endif
@@ -405,6 +428,11 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
     if (myid != 0) return;
 
     if (rcfd->Report->file_output_on && rcfd->Report->file0_is_open){
+#if defined(RCFD_LIB_MPI)
+        static char buffer[REPORT_BUFFER_SIZE] = {0};
+        snprintf(buffer, REPORT_BUFFER_SIZE, "%s%s\n", report_get_priority_name(priority), message);
+        MPI_File_write_shared(rcfd->Report->report_file0, buffer, strlen(buffer), MPI_CHAR, MPI_STATUS_IGNORE);
+#else
         int lock_success = 0;
         int lock_required = (compute_node_count > 1) && ((!rcfd->Solver_Dict) || (!rcfd->Solver_Dict->multifile_output_on));
 
@@ -418,6 +446,7 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
             if (lock_required)
                 report_unlock_file(rcfd->Report->report_file0);
         }
+#endif
     }
 
     if (rcfd->Report->console_output_on){
@@ -447,6 +476,11 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
         }
         else if (rcfd->Report->file0_is_open){
 
+#if defined(RCFD_LIB_MPI)
+            static char buffer[REPORT_BUFFER_SIZE] = {0};
+            snprintf(buffer, REPORT_BUFFER_SIZE, "%s%s\n", report_get_priority_name(priority), message);
+            MPI_File_write_shared(rcfd->Report->report_file0, buffer, strlen(buffer), MPI_CHAR, MPI_STATUS_IGNORE);
+#else
             int lock_success = report_lock_file(rcfd->Report->report_file0);
 
             if (lock_success != -1){
@@ -458,6 +492,7 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
                 Message("[%d] failed to lock report file for writing\n", myid);
                 if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(stdout);
             }
+#endif
         }
     }
 

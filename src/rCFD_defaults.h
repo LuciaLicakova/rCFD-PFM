@@ -31,7 +31,9 @@
         rcfd->Report->file0_is_open     = 0;
         rcfd->Report->priority          = RP_NOTSET;
         rcfd->Report->report_file       = NULL;
+#if !defined(RCFD_LIB_MPI)
         rcfd->Report->report_file0      = NULL;
+#endif
         rcfd->Report->time_unit         = TU_SEC;
         rcfd->Report->ticks_2_time_unit = 1.0/CLOCKS_PER_SEC;
         rcfd->Report->number_of_reports = malloc_i_2d(RC_MAX, RP_MAX);

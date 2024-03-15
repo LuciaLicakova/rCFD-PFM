@@ -502,8 +502,12 @@ void free_report(rCFD_type *rcfd)
         }
         if(rcfd->Report->file0_is_open) {
 
+#if defined(RCFD_LIB_MPI)
+            MPI_File_close(&rcfd->Report->report_file0);
+#else
             fclose(rcfd->Report->report_file0);
             rcfd->Report->report_file0 = NULL;
+#endif
             rcfd->Report->file0_is_open = 0;
         }
         free_i_2d(rcfd->Report->number_of_reports);

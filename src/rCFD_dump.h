@@ -97,67 +97,104 @@ void dump_vtk_header0(rCFD_type *rcfd, FILE *fout)
 }
 
 /**
- * @brief Write the topology information for the current VTK dump file
- * @param rcfd  pointer to rCFD instance
- * @param fout  pointer to open dump file
+ * @brief Write geometry points to the given file (3 points per line)
+ * @param fout              pointer to open dump file
+ * @param x                 array of point coordinates
+ * @param n_points  total   number of points to write
+ * @param n_points_carry    number of points to fill up previous line
  */
-void dump_vtk_topo(rCFD_type *rcfd, FILE *fout)
+void dump_vtk_topo_points(FILE *fout, double **x, int n_points, int n_points_carry)
 {
-#if RP_NODE
-    int i;
-    int i_layer = rcfd->Solver->current_layer;
-    int i_cell = 0;
-    int i_node = 0;
-    int n_cells = _CELL_DICT(i_layer).number_of_int_cells;
-    int i_triple = 0;
-    int i_point = 0;
-    int n_points = 0;
-    double **x = NULL;
+    int i, i_point, i_triple;
 
-    if(_NODE_DICT(i_layer).number_of_nodes > 0){
-        n_points = _NODE_DICT(i_layer).number_of_nodes;
-        x = _N(i_layer).x;
-    }
-    else{
-        n_points = _CELL_DICT(i_layer).number_of_int_cells;
-        x = _C(i_layer).x;
-    }
-
-    fprintf(fout, "POINTS %d float\n", n_points);
-
-    // write 3 points per line (i.e. 9 values)
-    // cell nodes if cell types are available, else cell centers
-    for(i_triple = 0; i_triple < n_points/3; ++i_triple){
-        for(i = 0; i < 3; ++i){
-            i_point = i_triple * 3 + i;
+    // fill up last line from prev process if necessary
+    if(n_points_carry > 0){
+        for(i_point = 0; i_point < n_points_carry && i_point < n_points; ++i_point){
             fprintf(fout, "%f %f %f ", x[i_point][0], x[i_point][1], x[i_point][2]);
         }
         fprintf(fout, "\n");
     }
+    // write 3 points per line (i.e. 9 values)
+    // cell nodes if cell types are available, else cell centers
+    for(i_triple = 0; i_triple < (n_points-n_points_carry)/3; ++i_triple){
+        for(i = 0; i < 3; ++i){
+            i_point = i_triple * 3 + i + n_points_carry;
+            fprintf(fout, "%f %f %f ", x[i_point][0], x[i_point][1], x[i_point][2]);
+        }
+        fprintf(fout, "\n");
+    }
+    // write remaining points
     for(++i_point; i_point < n_points; ++i_point){
         fprintf(fout, "%f %f %f ", x[i_point][0], x[i_point][1], x[i_point][2]);
     }
-    fprintf(fout, "\n");
+}
+
+/**
+ * @brief Write cell definitions to the given file
+ * @param fout              pointer to open dump file
+ * @param nodes             array of node indices for each cell
+ * @param nodes_per_cell    array of node count for each cell
+ * @param n_cells           total number of cells
+ * @param point_offset      offset to be added to the given node indices
+ */
+void dump_vtk_topo_cells(FILE *fout, int **nodes, int *nodes_per_cell, int n_cells, int point_offset)
+{
+    int i_cell, i_node;
+
+    for(i_cell = 0; i_cell < n_cells; ++i_cell){
+
+        int n_nodes = nodes_per_cell[i_cell];
+
+        fprintf(fout, "%d ", n_nodes);
+        for(i_node = 0; i_node < n_nodes; ++i_node){
+            fprintf(fout, "%d ", nodes[i_cell][i_node] + point_offset);
+        }
+        fprintf(fout, "\n");
+    }
+}
+
+/**
+ * @brief Write the topology information for the current VTK dump file
+ * @param rcfd  pointer to rCFD instance
+ * @param fout  pointer to open dump file
+ */
+void dump_vtk_topo_multi(rCFD_type *rcfd, FILE *fout)
+{
+#if RP_NODE
+    int i_layer = rcfd->Solver->current_layer;
+    int i_cell = 0;
+    int n_local_cells = _CELL_DICT(i_layer).number_of_int_cells;
+    int n_local_nodes = _NODE_DICT(i_layer).number_of_nodes;
+    int n_local_points = 0;
+    double **x = NULL;
+
+    if(n_local_nodes > 0){
+        n_local_points = n_local_nodes;
+        x = _N(i_layer).x;
+    }
+    else{
+        n_local_points = n_local_cells;
+        x = _C(i_layer).x;
+    }
+
+    // write points
+    {
+        fprintf(fout, "POINTS %d float\n", n_local_points);
+        dump_vtk_topo_points(fout, x, n_local_points, 0);
+        fprintf(fout, "\n");
+    }
 
     // write cell definitions
-    if(_NODE_DICT(i_layer).number_of_nodes > 0){
+    if(n_local_nodes > 0){
 
         // write cell node IDs
-        fprintf(fout, "CELLS %d %d\n", n_cells, n_cells+_NODE_DICT(i_layer).number_of_int_node_references);
-        for(i_cell = 0; i_cell < n_cells; ++i_cell){
+        fprintf(fout, "CELLS %d %d\n", n_local_cells, n_local_cells + _NODE_DICT(i_layer).number_of_int_node_references);
 
-            int number_of_cell_nodes = _C(i_layer).number_of_nodes[i_cell];
-
-            fprintf(fout, "%d ", number_of_cell_nodes);
-            for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
-                fprintf(fout, "%d ", _C(i_layer).nodes[i_cell][i_node]);
-            }
-            fprintf(fout, "\n");
-        }
+        dump_vtk_topo_cells(fout, _C(i_layer).nodes, _C(i_layer).number_of_nodes, n_local_cells, 0);
 
         // write cell types
-        fprintf(fout, "CELL_TYPES %d\n", n_cells);
-        for(i_cell = 0; i_cell < n_cells; ++i_cell){
+        fprintf(fout, "CELL_TYPES %d\n", n_local_cells);
+        for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
             fprintf(fout, "%d\n", _C(i_layer).type[i_cell]);
         }
     }
@@ -165,10 +202,10 @@ void dump_vtk_topo(rCFD_type *rcfd, FILE *fout)
 #ifdef UNSTRUCTURED_GRID_VTK
         fprintf(fout, "CELLS %d %d\n", n_cells, 2*n_cells);
 #else
-        fprintf(fout, "VERTICES %d %d\n", n_cells, 2*n_cells);
+        fprintf(fout, "VERTICES %d %d\n", n_local_cells, 2*n_local_cells);
 #endif
 
-        for(i_cell = 0; i_cell < n_cells; ++i_cell){
+        for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
             fprintf(fout, "1 %d\n", i_cell); // number of point IDs, point ID
         }
 
@@ -191,14 +228,9 @@ void dump_vtk_topo(rCFD_type *rcfd, FILE *fout)
 void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
 {
 #if RP_NODE
-    int i;
     int i_layer = rcfd->Solver->current_layer;
     int i_cell = 0;
-    int i_node = 0;
     int i_compute_node = 0;
-    int i_triple = 0;
-    int i_point = 0;
-    double **x = NULL;
     int n_local_cells = _CELL_DICT(i_layer).number_of_int_cells;
     int n_local_nodes = _NODE_DICT(i_layer).number_of_nodes;
     int n_local_points = 0;
@@ -206,7 +238,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
     int n_nodes = PRF_GISUM1(n_local_nodes);
     int n_points = 0;
     int *n_points_all = NULL;
-
+    double **x = NULL;
 
     if(n_nodes > 0){
         n_local_points = n_local_nodes;
@@ -219,62 +251,41 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
         x = _C(i_layer).x;
     }
 
+    // gather number of points from all compute nodes
+    {
+        n_points_all = (int*)malloc(sizeof(int) * compute_node_count);
+        for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node)
+            n_points_all[i_compute_node] = 0;
+        n_points_all[myid] = n_local_points;
+        for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node)
+            n_points_all[i_compute_node] = PRF_GIHIGH1(n_points_all[i_compute_node]);
+    }
 
-    n_points_all = (int*)malloc(sizeof(int) * compute_node_count);
-    for(i = 0; i < compute_node_count; ++i)
-        n_points_all[i] = 0;
-    n_points_all[myid] = n_local_points;
-    for(i = 0; i < compute_node_count; ++i)
-        n_points_all[i] = PRF_GIHIGH1(n_points_all[i]);
-
-
-    if (myid == 0){
+    // write points
+    if(myid == 0){
 
         int n_points_written = 0;
         fprintf(fout, "POINTS %d float\n", n_points);
 
-        // write 3 points per line (i.e. 9 values)
-        // cell nodes if cell types are available, else cell centers
-        for(i_triple = 0; i_triple < n_points_all[0]/3; ++i_triple){
-            for(i = 0; i < 3; ++i){
-                i_point = i_triple * 3 + i;
-                fprintf(fout, "%f %f %f ", x[i_point][0], x[i_point][1], x[i_point][2]);
-            }
-            fprintf(fout, "\n");
-        }
-        for(++i_point; i_point < n_points_all[0]; ++i_point){
-            fprintf(fout, "%f %f %f ", x[i_point][0], x[i_point][1], x[i_point][2]);
-        }
+        // proc 0
+        dump_vtk_topo_points(fout, x, n_points_all[0], 0);
+
         n_points_written = n_points_all[0];
 
+        // proc > 0
         for(i_compute_node = 1; i_compute_node < compute_node_count; ++i_compute_node){
 
-            int n_points_carry = 3 - (n_points_written - (n_points_written/3) * 3);
+            int n_points_carry = 3 - (n_points_written % 3);
 
             x = malloc_r_2d(n_points_all[i_compute_node], 3);
+
             PRF_CRECV_REAL(i_compute_node, x[0], n_points_all[i_compute_node] * 3, i_compute_node);
 
-            // fill up last line from prev process if necessary
-            for(i_point = 0; i_point < n_points_carry && i_point < n_points_all[i_compute_node]; ++i_point){
-                fprintf(fout, "%f %f %f ", x[i_point][0], x[i_point][1], x[i_point][2]);
-            }
-            fprintf(fout, "\n");
-            // write 3 points per line (i.e. 9 values)
-            // cell nodes if cell types are available, else cell centers
-            for(i_triple = 0; i_triple < (n_points_all[i_compute_node]-n_points_carry)/3; ++i_triple){
-                for(i = 0; i < 3; ++i){
-                    i_point = i_triple * 3 + i + n_points_carry;
-                    fprintf(fout, "%f %f %f ", x[i_point][0], x[i_point][1], x[i_point][2]);
-                }
-                fprintf(fout, "\n");
-            }
-            for(++i_point; i_point < n_points_all[i_compute_node]; ++i_point){
-                fprintf(fout, "%f %f %f ", x[i_point][0], x[i_point][1], x[i_point][2]);
-            }
-
-            n_points_written += n_points_all[i_compute_node];
+            dump_vtk_topo_points(fout, x, n_points_all[i_compute_node], n_points_carry);
 
             free_r_2d(x);
+
+            n_points_written += n_points_all[i_compute_node];
         }
 
         fprintf(fout, "\n");
@@ -292,14 +303,17 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
         int *n_cells_all = NULL;
         int n_node_ref = PRF_GISUM1(_NODE_DICT(i_layer).number_of_int_node_references);
 
-        n_cells_all = (int*)malloc(sizeof(int) * compute_node_count);
-        for(i = 0; i < compute_node_count; ++i)
-            n_cells_all[i] = 0;
-        n_cells_all[myid] = n_local_cells;
-        for(i = 0; i < compute_node_count; ++i)
-            n_cells_all[i] = PRF_GIHIGH1(n_cells_all[i]);
+        // gather number of cells from all compute nodes
+        {
+            n_cells_all = (int*)malloc(sizeof(int) * compute_node_count);
+            for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node)
+                n_cells_all[i_compute_node] = 0;
+            n_cells_all[myid] = n_local_cells;
+            for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node)
+                n_cells_all[i_compute_node] = PRF_GIHIGH1(n_cells_all[i_compute_node]);
+        }
 
-        if (myid == 0){
+        if(myid == 0){
 
             int point_offset = 0;
 
@@ -307,16 +321,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
             fprintf(fout, "CELLS %d %d\n", n_cells, n_cells + n_node_ref);
 
             // proc 0
-            for(i_cell = 0; i_cell < n_cells_all[0]; ++i_cell){
-
-                int number_of_cell_nodes = number_of_nodes[i_cell];
-
-                fprintf(fout, "%d ", number_of_cell_nodes);
-                for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
-                    fprintf(fout, "%d ", nodes[i_cell][i_node]);
-                }
-                fprintf(fout, "\n");
-            }
+            dump_vtk_topo_cells(fout, nodes, number_of_nodes, n_cells_all[0], point_offset);
 
             // procs > 0
             for(i_compute_node = 1; i_compute_node < compute_node_count; ++i_compute_node){
@@ -328,16 +333,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
                 PRF_CRECV_INT(i_compute_node, number_of_nodes,  n_cells_all[i_compute_node], i_compute_node*3+0);
                 PRF_CRECV_INT(i_compute_node, nodes[0],         n_cells_all[i_compute_node] * MAX_NODES_PER_CELL_RCFD, i_compute_node*3+1);
 
-                for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
-
-                    int number_of_cell_nodes = number_of_nodes[i_cell];
-
-                    fprintf(fout, "%d ", number_of_cell_nodes);
-                    for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
-                        fprintf(fout, "%d ", nodes[i_cell][i_node] + point_offset);
-                    }
-                    fprintf(fout, "\n");
-                }
+                dump_vtk_topo_cells(fout, nodes, number_of_nodes, n_cells_all[i_compute_node], point_offset);
 
                 free(number_of_nodes);
                 free_i_2d(nodes);
@@ -662,7 +658,7 @@ void dump_vtk(rCFD_type *rcfd)
             fout = fopen(current_filename, "wt");
             if(fout){
                 dump_vtk_header_multi(rcfd, fout);
-                dump_vtk_topo(rcfd, fout);
+                dump_vtk_topo_multi(rcfd, fout);
                 dump_vtk_data(rcfd, fout);
                 fclose(fout);
             }

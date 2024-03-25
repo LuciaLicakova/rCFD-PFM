@@ -14,47 +14,64 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
 
 //#define UNSTRUCTURED_GRID_VTK // enable to use unstructured grid also if no nodes are defined
 
 /**
- * @brief Write the header for the current VTK dump file
- * @param rcfd  pointer to rCFD instance
- * @param fout  pointer to open dump file
+ * @brief Write the VTK file header, dataset type, simulation time and timestep to the given file
+ * @param fout              pointer to open dump file
+ * @param dataset           type of data set (UNSTRUCTURED_GRID or POLYDATA)
+ * @param simulation_time   time simulated so far
+ * @param simulation_cycle  time steps simulated so far
  */
-void dump_vtk_header(rCFD_type *rcfd, FILE *fout)
+void dump_vtk_header(FILE *fout, const char *dataset, double simulation_time, int simulation_cycle)
 {
 #if RP_NODE
-    int i_layer = rcfd->Solver->current_layer;
-
+    time_t current_time = time(NULL);
     fprintf(fout, "# vtk DataFile Version 3.0\n");
-    fprintf(fout, "rCFD data\n");
+    fprintf(fout, "rCFD data generated on %s", ctime(&current_time));
     fprintf(fout, "ASCII\n");
-
-    if(_NODE_DICT(i_layer).number_of_nodes > 0){
-        fprintf(fout, "DATASET UNSTRUCTURED_GRID\n");
-    }
-    else{
-#ifdef UNSTRUCTURED_GRID_VTK
-        fprintf(fout, "DATASET UNSTRUCTURED_GRID\n");
-#else
-        fprintf(fout, "DATASET POLYDATA\n");
-#endif
-    }
-
+    fprintf(fout, "DATASET %s\n", dataset);
     // VisIt convention to store time information in legacy vtk files
     fprintf(fout, "FIELD FieldData 2\n");
     fprintf(fout, "TIME 1 1 double\n");
-    fprintf(fout, "%f\n", rcfd->Solver->global_time);
+    fprintf(fout, "%f\n", simulation_time);
     fprintf(fout, "CYCLE 1 1 int\n");
-    fprintf(fout, "%d\n", rcfd->Solver->global_run_counter);
+    fprintf(fout, "%d\n", simulation_cycle);
 #endif
 }
 
 /**
- * @brief Write the header for the current VTK dump file
+ * @brief Write the header for the current (legacy) VTK dump files
+ * @param rcfd  pointer to rCFD instance
+ * @param fout  pointer to open dump file
+ */
+void dump_vtk_header_multi(rCFD_type *rcfd, FILE *fout)
+{
+#if RP_NODE
+    int i_layer = rcfd->Solver->current_layer;
+    int n_nodes = _NODE_DICT(i_layer).number_of_nodes;
+
+    {
+#ifdef UNSTRUCTURED_GRID_VTK
+        dump_vtk_header(fout, "UNSTRUCTURED_GRID", rcfd->Solver->global_time, rcfd->Solver->global_run_counter);
+#else
+        if(n_nodes > 0){
+            dump_vtk_header(fout, "UNSTRUCTURED_GRID", rcfd->Solver->global_time, rcfd->Solver->global_run_counter);
+        }
+        else{
+            dump_vtk_header(fout, "POLYDATA", rcfd->Solver->global_time, rcfd->Solver->global_run_counter);
+        }
+#endif
+    }
+#endif
+}
+
+/**
+ * @brief Write the header for the current (legacy) VTK dump file
  * @param rcfd  pointer to rCFD instance
  * @param fout  pointer to open dump file on node 0
  */
@@ -65,32 +82,16 @@ void dump_vtk_header0(rCFD_type *rcfd, FILE *fout)
     int n_nodes = PRF_GISUM1(_NODE_DICT(i_layer).number_of_nodes);
 
     if(myid == 0){
-        fprintf(fout, "# vtk DataFile Version 3.0\n");
-        fprintf(fout, "rCFD data\n");
-        fprintf(fout, "ASCII\n");
-    }
-
-
-    if(myid == 0){
+#ifdef UNSTRUCTURED_GRID_VTK
+        dump_vtk_header(fout, "UNSTRUCTURED_GRID", rcfd->Solver->global_time, rcfd->Solver->global_run_counter);
+#else
         if(n_nodes > 0){
-            fprintf(fout, "DATASET UNSTRUCTURED_GRID\n");
+            dump_vtk_header(fout, "UNSTRUCTURED_GRID", rcfd->Solver->global_time, rcfd->Solver->global_run_counter);
         }
         else{
-#ifdef UNSTRUCTURED_GRID_VTK
-            fprintf(fout, "DATASET UNSTRUCTURED_GRID\n");
-#else
-            fprintf(fout, "DATASET POLYDATA\n");
-#endif
+            dump_vtk_header(fout, "POLYDATA", rcfd->Solver->global_time, rcfd->Solver->global_run_counter);
         }
-    }
-
-    if(myid == 0){
-        // VisIt convention to store time information in legacy vtk files
-        fprintf(fout, "FIELD FieldData 2\n");
-        fprintf(fout, "TIME 1 1 double\n");
-        fprintf(fout, "%f\n", rcfd->Solver->global_time);
-        fprintf(fout, "CYCLE 1 1 int\n");
-        fprintf(fout, "%d\n", rcfd->Solver->global_run_counter);
+#endif
     }
 #endif
 }
@@ -660,7 +661,7 @@ void dump_vtk(rCFD_type *rcfd)
             sprintf(current_filename, "%s_%04d_%06d.vtk",rcfd->File_Dict->Dump_filename, myid, ntimestep);
             fout = fopen(current_filename, "wt");
             if(fout){
-                dump_vtk_header(rcfd, fout);
+                dump_vtk_header_multi(rcfd, fout);
                 dump_vtk_topo(rcfd, fout);
                 dump_vtk_data(rcfd, fout);
                 fclose(fout);

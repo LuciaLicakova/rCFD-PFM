@@ -325,6 +325,8 @@
 
         short   multifile_output_on;    /**< flag indicating on/off status of multifile dump output */
 
+        short   overwrite_on;           /**< if flag is on, dump file gets overwritten (no timestep in filename) */
+
         short   dump_vof;
 
         short   **dump_cell_data; // [i_phase][i_data]

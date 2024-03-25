@@ -645,7 +645,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
 }
 
 /**
- * @brief Write the current data to a VTK dump file
+ * @brief Write the current data to a (legacy) VTK dump file
  * @param rcfd  pointer to rCFD instance
  */
 void dump_vtk(rCFD_type *rcfd)
@@ -660,8 +660,15 @@ void dump_vtk(rCFD_type *rcfd)
 
         if(rcfd->Dump_Dict->multifile_output_on){
 
-            current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 +4 +1 + 6 + 4) * sizeof(char));
-            sprintf(current_filename, "%s_%04d_%06d.vtk",rcfd->File_Dict->Dump_filename, myid, ntimestep);
+            if(rcfd->Dump_Dict->overwrite_on){
+                current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 + 4) * sizeof(char));
+                sprintf(current_filename, "%s_%04d.vtk",rcfd->File_Dict->Dump_filename, myid);
+            }
+            else{
+                current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 +1 + 6 + 4) * sizeof(char));
+                sprintf(current_filename, "%s_%04d_%06d.vtk",rcfd->File_Dict->Dump_filename, myid, ntimestep);
+            }
+
             fout = fopen(current_filename, "wt");
             if(fout){
                 dump_vtk_header_multi(rcfd, fout);
@@ -672,8 +679,14 @@ void dump_vtk(rCFD_type *rcfd)
         }
         else{
             if(myid == 0){
-                current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) +1 + 6 + 4) * sizeof(char));
-                sprintf(current_filename, "%s_%06d.vtk",rcfd->File_Dict->Dump_filename, ntimestep);
+                if(rcfd->Dump_Dict->overwrite_on){
+                    current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 4) * sizeof(char));
+                    sprintf(current_filename, "%s.vtk",rcfd->File_Dict->Dump_filename);
+                }
+                else{
+                    current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 6 + 4) * sizeof(char));
+                    sprintf(current_filename, "%s_%06d.vtk",rcfd->File_Dict->Dump_filename, ntimestep);
+                }
                 fout = fopen(current_filename, "wt");
             }
 

@@ -655,6 +655,10 @@ int set_dump_dict_property_i(void *handle, int i_phase, int i_data, const char *
 
             rcfd->Dump_Dict->multifile_output_on = value;
         }
+        else if(strcmp(property, "overwrite_on") == 0){
+
+            rcfd->Dump_Dict->overwrite_on = value;
+        }
         else if(strcmp(property, "dump_vof") == 0){
 
             rcfd->Dump_Dict->dump_vof = value;

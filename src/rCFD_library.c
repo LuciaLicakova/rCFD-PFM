@@ -1924,3 +1924,39 @@ double rcfd_get_balance_mass_integral_target_global(void *handle, int i_phase, i
     return 0.0;
 }
 
+
+#if defined(RCFD_LIB_TEST_MODULES)
+/**
+ * @brief run basic tests for the given module
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param module    name of module to test
+ * @return 0 on success, else non-zero error code
+ * @retval -1 invalid handle or module name
+ */
+int rcfd_test_module(void *handle, const char *module)
+{
+    int success = 0;
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(strcmp(module, "all") == 0){
+            success |= test_parallel(rcfd);
+        }
+        else if(strcmp(module, "parallel") == 0){
+            success |= test_parallel(rcfd);
+        }
+        else{
+            return -1;
+        }
+    }
+    else{
+        return -1;
+    }
+#endif // RP_NODE
+    return success;
+}
+#endif // RCFD_LIB_TEST_MODULES
+

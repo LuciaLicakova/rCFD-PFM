@@ -20,35 +20,13 @@
 (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
 (ti-menu-load-string "!rm -r libudf_rcfd_prep")
 ;;
-(ti-menu-load-string "/define/user-defined/compiled-functions compile
-    libudf_rcfd_prep
-    yes
-    rCFD_library.c
-    rCFD_C2C_prep.c
-    \"\"
-    rCFD.h
-    rCFD_balance.h
-    rCFD_defaults.h
-    rCFD_dict.h
-    rCFD_fluent.h
-    rCFD_free.h
-    rCFD_globals.h
-    rCFD_init.h
-    rCFD_layer.h
-    rCFD_library.h
-    rCFD_macros.h
-    rCFD_memory.h
-    rCFD_parallel.h
-    rCFD_post.h
-    rCFD_report.h
-    rCFD_run.h
-    rCFD_shift.h
-    rCFD_swap.h
-    rCFD_topo.h
-    rCFD_types.h
-    rCFD_user.h
-    rCFD_user_defaults.h
-    \"\" ")
+;; rcfd_is_compiled lets the compile-scheme know if rCFD prep/run has already been compiled at least once 
+;; to enable recompilation
+(if (not (symbol-bound? 'rcfd_is_compiled (the-environment)))
+    (define rcfd_is_compiled #f)
+)
+;; load compile scheme
+(load (format  #f "~a/rCFD_C2C_prep_compile.scm" rCFD_src_dir) )
 ;;
 (ti-menu-load-string (format #f "/file/read-case-data ./~a.cas.h5 OK" ANSYS_Fluent_case_file))
 (ti-menu-load-string "/define/user-defined/user-defined-memory 30 q" )

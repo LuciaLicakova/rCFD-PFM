@@ -24,7 +24,6 @@
     \"\"
     \"\" "
 )
-(define fluent_has_compiled #t)
 ;;
 (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_case_dir ANSYS_Fluent_case_file))
 (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_case_dir ANSYS_Fluent_case_file))
@@ -36,7 +35,9 @@
 (ti-menu-load-string "!rm -r data")
 (ti-menu-load-string "!rm -r rec")
 (ti-menu-load-string "!rm -r post")
-;;
+;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled
+;; to enable recompilation
+(define fluent_has_compiled #t)
 ;; load compile scheme
 (load (format  #f "~a/rCFD_C2C_prep_compile.scm" rCFD_src_dir) )
 ;;

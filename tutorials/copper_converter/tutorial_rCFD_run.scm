@@ -40,10 +40,10 @@
     (ti-menu-load-string "!rm -r libudf_rcfd_run")
 )
 
-;; rcfd_is_compiled lets the compile-scheme know if rCFD prep/run has already been compiled at least once 
+;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled 
 ;; to enable recompilation
-(if (not (symbol-bound? 'rcfd_is_compiled (the-environment)))
-    (define rcfd_is_compiled #f)
+(if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
+    (define fluent_has_compiled #f)
 )
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_R2)      ;; compile everything into libudf_rcfd_prep

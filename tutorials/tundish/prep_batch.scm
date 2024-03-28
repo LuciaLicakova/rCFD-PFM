@@ -24,10 +24,10 @@
 (ti-menu-load-string "!rm -r rec")
 (ti-menu-load-string "!rm -r post")
 ;;
-;; rcfd_is_compiled lets the compile-scheme know if rCFD prep/run has already been compiled at least once
+;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled
 ;; to enable recompilation
-(if (not (symbol-bound? 'rcfd_is_compiled (the-environment)))
-    (define rcfd_is_compiled #f)
+(if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
+    (define fluent_has_compiled #f)
 )
 ;; load compile scheme
 (load (format  #f "~a/rCFD_C2C_prep_compile.scm" rCFD_src_dir) )

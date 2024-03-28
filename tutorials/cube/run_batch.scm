@@ -21,12 +21,12 @@
 (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
 (ti-menu-load-string "!rm -r libudf_rcfd_run")
 ;;
-;; load compile scheme
-;; rcfd_is_compiled lets the compile-scheme know if rCFD prep/run has already been compiled at least once 
+;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled
 ;; to enable recompilation
-(if (not (symbol-bound? 'rcfd_is_compiled (the-environment)))
-    (define rcfd_is_compiled #f)
+(if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
+    (define fluent_has_compiled #f)
 )
+;; load compile scheme
 (load (format  #f "~a/rCFD_C2C_run_compile.scm" rCFD_src_dir) )
 ;;
 ;;(ti-menu-load-string (format #f "/file/read-case-data ./~a.cas.h5 OK" ANSYS_Fluent_case_file))

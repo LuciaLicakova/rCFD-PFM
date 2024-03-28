@@ -62,10 +62,10 @@
     (ti-menu-load-string (format  #f "!cp ~a/~a~a/ip/*.ip ./data/ip/ " rCFD_data_scratch_dir rCFD_data_case_dir rCFD_data_case))
 )
 
-;; rcfd_is_compiled lets the compile-scheme know if rCFD prep/run has already been compiled at least once
+;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled
 ;; to enable recompilation
-(if (not (symbol-bound? 'rcfd_is_compiled (the-environment)))
-    (define rcfd_is_compiled #f)
+(if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
+    (define fluent_has_compiled #f)
 )
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_P3)       ;; compile libudf_rcfd_prep

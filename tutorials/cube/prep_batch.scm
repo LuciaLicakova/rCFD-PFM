@@ -24,6 +24,7 @@
     \"\"
     \"\" "
 )
+(define fluent_has_compiled #t)
 ;;
 (ti-menu-load-string (format  #f "!cp ~a/~a.cas.h5 ." ANSYS_Fluent_case_dir ANSYS_Fluent_case_file))
 (ti-menu-load-string (format  #f "!cp ~a/~a.dat.h5 ." ANSYS_Fluent_case_dir ANSYS_Fluent_case_file))
@@ -36,11 +37,6 @@
 (ti-menu-load-string "!rm -r rec")
 (ti-menu-load-string "!rm -r post")
 ;;
-;; rcfd_is_compiled lets the compile-scheme know if rCFD prep/run has already been compiled at least once 
-;; to enable recompilation
-(if (not (symbol-bound? 'rcfd_is_compiled (the-environment)))
-    (define rcfd_is_compiled #f)
-)
 ;; load compile scheme
 (load (format  #f "~a/rCFD_C2C_prep_compile.scm" rCFD_src_dir) )
 ;;

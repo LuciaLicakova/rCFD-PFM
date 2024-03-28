@@ -75,6 +75,8 @@
 #endif
 
 
+#define TAG_GATHERV 101
+#if defined(RCFD_STANDALONE)
 #if defined(RCFD_LIB_MPI)
     int     prf_gisum1  (void *handle, int a)     { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,       MPI_SUM, rcfd->Parallel->world); return a; }
     int     prf_gihigh1 (void *handle, int a)     { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT,       MPI_MAX, rcfd->Parallel->world); return a; }
@@ -85,7 +87,207 @@
     int64_t prf_gi64sum1(void *handle, int64_t a) { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_SUM, rcfd->Parallel->world); return a; }
     int64_t prf_gi64high1(void *handle,int64_t a) { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_MAX, rcfd->Parallel->world); return a; }
     int64_t prf_gi64low1(void *handle, int64_t a) { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_MIN, rcfd->Parallel->world); return a; }
+
+    int prf_create_gatherv0_int(void *handle, int *sarray, int count ,int **rarray0)
+    {
+        rCFD_type *rcfd = (rCFD_type*)handle;
+        int *recvcounts = NULL, *displs = NULL;
+        int count0 = 0;
+
+        recvcounts = (int*)malloc(sizeof(int) * compute_node_count);
+
+        // gather recvcount from each processor
+        MPI_Gather(&count, 1, MPI_INT, recvcounts, 1, MPI_INT, 0, rcfd->Parallel->world);
+
+        if(myid == 0){
+            int i_proc;
+            displs = (int*)malloc(sizeof(int) * compute_node_count);
+            displs[0] = 0;
+            for(i_proc = 1; i_proc < compute_node_count; ++i_proc){
+                count0 += recvcounts[i_proc-1];
+                displs[i_proc] = displs[i_proc-1] + recvcounts[i_proc-1];
+            }
+            count0 += recvcounts[compute_node_count-1];
+            // allocate recv buffer
+            *rarray0 = (int*)malloc(sizeof(int) * count0);
+        }
+
+        MPI_Bcast(&count0, 1, MPI_INT, 0, rcfd->Parallel->world);
+
+        MPI_Gatherv(sarray, count, MPI_INT, *rarray0, recvcounts, displs, MPI_INT, 0, rcfd->Parallel->world);
+
+        free(recvcounts);
+        free(displs);
+
+        return count0;
+    }
+
+    int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **rarray0)
+    {
+        rCFD_type *rcfd = (rCFD_type*)handle;
+        int *recvcounts = NULL, *displs = NULL;
+        int count0 = 0;
+
+        recvcounts = (int*)malloc(sizeof(int) * compute_node_count);
+
+        // gather recvcount from each processor
+        MPI_Gather(&count, 1, MPI_INT, recvcounts, 1, MPI_INT, 0, rcfd->Parallel->world);
+
+        if(myid == 0){
+            int i_proc;
+            displs = (int*)malloc(sizeof(int) * compute_node_count);
+            displs[0] = 0;
+            for(i_proc = 1; i_proc < compute_node_count; ++i_proc){
+                count0 += recvcounts[i_proc-1];
+                displs[i_proc] = displs[i_proc-1] + recvcounts[i_proc-1];
+            }
+            count0 += recvcounts[compute_node_count-1];
+            // allocate recv buffer
+            *rarray0 = (double*)malloc(sizeof(double) * count0);
+        }
+
+        MPI_Bcast(&count0, 1, MPI_INT, 0, rcfd->Parallel->world);
+
+        MPI_Gatherv(sarray, count, MPI_DOUBLE, *rarray0, recvcounts, displs, MPI_DOUBLE, 0, rcfd->Parallel->world);
+
+        free(recvcounts);
+        free(displs);
+
+        return count0;
+    }
+#endif // RCFD_LIB_MPI
+#else
+    void prf_gatherv_int(int *sarray, int scount, int *rarray, const int recvcounts[], const int displs[], int root)
+    {
+#if RP_NODE
+        int i_proc;
+
+        if(myid != root){
+            if(scount > 0){
+                PRF_CSEND_INT(root, sarray, scount, TAG_GATHERV);
+            }
+            return;
+        }
+
+        for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+            if(recvcounts[i_proc] > 0){
+                if(i_proc == root){
+                    if(scount > 0){
+                        memcpy(&rarray[displs[i_proc]], sarray, recvcounts[i_proc]*sizeof(int));
+                    }
+                }
+                else{
+                    PRF_CRECV_INT(i_proc, &rarray[displs[i_proc]], recvcounts[i_proc], TAG_GATHERV);
+                }
+            }
+        }
+#endif // RP_NODE
+    }
+
+    void prf_gatherv_real(double *sarray, int scount, double *rarray, const int recvcounts[], const int displs[], int root)
+    {
+#if RP_NODE
+        int i_proc;
+
+        if(myid != root){
+            if(scount > 0){
+                PRF_CSEND_REAL(root, sarray, scount, TAG_GATHERV);
+            }
+            return;
+        }
+
+        for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+            if(recvcounts[i_proc] > 0){
+                if(i_proc == root){
+                    if(scount > 0){
+                        memcpy(&rarray[displs[i_proc]], sarray, recvcounts[i_proc] * sizeof(double));
+                    }
+                }
+                else{
+                    PRF_CRECV_REAL(i_proc, &rarray[displs[i_proc]], recvcounts[i_proc], TAG_GATHERV);
+                }
+            }
+        }
+#endif // RP_NODE
+    }
+
+    int prf_create_gatherv0_int(int *sarray, int count, int **rarray0)
+    {
+        int count0 = 0;
+
+#if RP_NODE
+
+        int *recvcounts = NULL, *displs = NULL;
+
+        recvcounts = (int*)malloc(sizeof(int) * compute_node_count);
+
+        // gather recvcount for each processor
+        prf_gather_int_even(recvcounts, &count, 1, 0);
+
+        if(myid == 0){
+            int i_proc;
+            displs = (int*)malloc(sizeof(int) * compute_node_count);
+            displs[0] = 0;
+            for(i_proc = 1; i_proc < compute_node_count; ++i_proc){
+                count0 += recvcounts[i_proc-1];
+                displs[i_proc] = displs[i_proc-1] + recvcounts[i_proc-1];
+            }
+            count0 += recvcounts[compute_node_count-1];
+            // allocate recv buffer
+            *rarray0 = (int*)malloc(sizeof(int) * count0);
+        }
+
+        PRF_BCAST_INT(&count0, 1, 0);
+
+        prf_gatherv_int(sarray, count, *rarray0, recvcounts, displs, 0);
+
+        free(recvcounts);
+        free(displs);
+
+#endif // RP_NODE
+
+        return count0;
+    }
+
+    int prf_create_gatherv0_real(double *sarray, int count, double **rarray0)
+    {
+        int count0 = 0;
+
+#if RP_NODE
+
+        int *recvcounts = NULL, *displs = NULL;
+
+        recvcounts = (int*)malloc(sizeof(int) * compute_node_count);
+
+        // gather recvcount for each processor
+        prf_gather_int_even(recvcounts, &count, 1, 0);
+
+        if(myid == 0){
+            int i_proc;
+            displs = (int*)malloc(sizeof(int) * compute_node_count);
+            displs[0] = 0;
+            for(i_proc = 1; i_proc < compute_node_count; ++i_proc){
+                count0 += recvcounts[i_proc-1];
+                displs[i_proc] = displs[i_proc-1] + recvcounts[i_proc-1];
+            }
+            count0 += recvcounts[compute_node_count-1];
+            // allocate recv buffer
+            *rarray0 = (double*)malloc(sizeof(double) * count0);
+        }
+
+        PRF_BCAST_INT(&count0, 1, 0);
+
+        prf_gatherv_real(sarray, count, *rarray0, recvcounts, displs, 0);
+
+        free(recvcounts);
+        free(displs);
+
+#endif // RP_NODE
+
+        return count0;
+    }
 #endif
+
 
     void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
     {
@@ -2009,7 +2211,158 @@
 #endif
     }
 
-
 #endif
 
-#endif
+/*****************************************************************************/
+
+#if defined(RCFD_LIB_TEST_MODULES)
+    int test_parallel(rCFD_type *rcfd)
+    {
+        int success = 0;
+#if RP_NODE
+        int sarray[3] = {0};
+        int *rarray0 = NULL;
+
+        sarray[0] = 3 * (myid) + 0;
+        sarray[1] = 3 * (myid) + 1;
+        sarray[2] = 3 * (myid) + 2;
+
+        PRF_GSYNC();
+
+        {
+            int ret_val;
+            int i_proc;
+            int root = 0;
+            int count = 2;
+            int total_count = 0;
+            int *srcounts   = (int*)malloc(sizeof(int) * compute_node_count);
+            int *displs     = (int*)malloc(sizeof(int) * compute_node_count);
+
+            if(myid == root){
+                rarray0 = (int*)malloc(sizeof(int) * compute_node_count * count);
+            }
+            PRF_GATHER_INT(rarray0, sarray, count, root);
+            if(myid == root){
+                int chars = 3;
+                char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
+                int *expected_rarray = (int*)malloc(sizeof(int) * compute_node_count * count);
+                int i_recv;
+                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                    for(i_recv = 0; i_recv < count; ++i_recv){
+                        int index = i_proc * count + i_recv;
+                        expected_rarray[index] = 3 * (i_proc) + i_recv;
+                        sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
+                        if(expected_rarray[index] != rarray0[index]){
+                            success |= 1;
+                        }
+                    }
+                }
+                Message("Test PRF_GATHER_INT from proc %d expected [%s]\n", myid, message);
+                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                    for(i_recv = 0; i_recv < count; ++i_recv){
+                        int index = i_proc * count + i_recv;
+                        sprintf(&message[index*chars], "%2d ", rarray0[index]);
+                    }
+                }
+                Message("Test PRF_GATHER_INT from proc %d received [%s]\n", myid, message);
+
+                free(message);
+                free(expected_rarray);
+            }
+            free(rarray0); rarray0 = NULL;
+            PRF_GSYNC();
+
+
+            total_count = 0;
+            count = 3;
+            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                srcounts[i_proc] = count;
+                displs[i_proc] = 3 * i_proc;
+                total_count += srcounts[i_proc];
+            }
+            if(myid == root){
+                rarray0 = (int*)malloc(sizeof(int) * compute_node_count * 3);
+            }
+            PRF_GATHERV_INT(rarray0, sarray, srcounts, srcounts[myid], displs, root);
+            if(myid == root){
+                int chars = 3;
+                char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
+                int *expected_rarray = (int*)malloc(sizeof(int) * compute_node_count * count);
+                int i_recv;
+                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                    for(i_recv = 0; i_recv < count; ++i_recv){
+                        int index = displs[i_proc] + i_recv;
+                        expected_rarray[index] = 3 * (i_proc) + i_recv;
+                        sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
+                        if(expected_rarray[index] != rarray0[index]){
+                            success |= 2;
+                        }
+                    }
+                }
+                Message("Test PRF_GATHERV_INT from proc %d expected [%s]\n", myid, message);
+                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                    for(i_recv = 0; i_recv < count; ++i_recv){
+                        int index = displs[i_proc] + i_recv;;
+                        sprintf(&message[index*chars], "%2d ", rarray0[index]);
+                    }
+                }
+                Message("Test PRF_GATHERV_INT from proc %d received [%s]\n", myid, message);
+
+                free(message);
+                free(expected_rarray);
+            }
+            free(rarray0); rarray0 = NULL;
+            PRF_GSYNC();
+
+
+            srcounts[0] = srcounts[1] = 2;
+            total_count = 0;
+            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                total_count += srcounts[i_proc];
+            }
+            ret_val = PRF_CREATE_GATHERV0_INT(&rarray0, sarray, srcounts[myid]);
+            if(ret_val != total_count){
+                success |= 4;
+                Message("Test PRF_CREATE_GATHERV0_INT from proc %d expected %d\n", myid, total_count);
+                Message("Test PRF_CREATE_GATHERV0_INT from proc %d obtained %d\n", myid, ret_val);
+            }
+            else if(myid == 0){
+                int chars = 3;
+                char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
+                int *expected_rarray = (int*)malloc(sizeof(int) * compute_node_count * count);
+                int i_recv;
+                int index;
+                for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
+                    for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
+                        expected_rarray[index] = 3 * (i_proc) + i_recv;
+                        sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
+                        if(expected_rarray[index] != rarray0[index]){
+                            success |= 4;
+                        }
+                        ++index;
+                    }
+                }
+                Message("Test PRF_CREATE_GATHERV0_INT from proc %d expected [%s]\n", myid, message);
+                for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
+                    for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
+                        sprintf(&message[index*chars], "%2d ", rarray0[index]);
+                        ++index;
+                    }
+                }
+                Message("Test PRF_CREATE_GATHERV0_INT from proc %d received [%s]\n", myid, message);
+
+                free(message);
+                free(expected_rarray);
+            }
+            free(rarray0); rarray0 = NULL;
+            PRF_GSYNC();
+
+            free(srcounts);
+            free(displs);
+        }
+#endif //  RP_NODE
+        return success;
+    }
+#endif // RCFD_LIB_TEST_MODULES
+
+#endif // RCFD_PARALLEL

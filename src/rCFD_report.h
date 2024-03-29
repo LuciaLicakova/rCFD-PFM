@@ -781,25 +781,57 @@ void report_summary(rCFD_type* rcfd)
 
 /*****************************************************************************/
 
-#ifdef UNIT_TEST_REPORT
-int64_t test_reporting(rCFD_type* rcfd)
+#if defined(RCFD_LIB_TEST_MODULES)
+int test_report(rCFD_type* rcfd)
 {
-    int64_t value = 0;
+    int success = 0;
 #if RP_NODE
     int i;
+    int ret_val;
+    int64_t value = 0;
     int64_t value_prev = 1;
     int64_t value_prev_prev = 0;
     int64_t niterations = 0;
+    const char *nodefilename = "report_nodelog";
+    const char *summaryfilename = "report_summary";
+
+    Message0("\nStarting rCFD test 'report'\n");
 
     report_set_time_unit(rcfd, TU_SEC);
     report_reset_number_of_reports(rcfd);
     //report_set_time_unit(cfd, TU_MILLISEC);
     //report_set_time_unit(cfd, TU_MICROSEC);
-    report_set_file(rcfd, "report_nodelog", "w");
-    report_set_file0(rcfd, "report_summary", "w");
+
+    ret_val = report_set_file(rcfd, nodefilename, "w");
+    if(ret_val == 0){
+        Message("[%d] New file '%s' was not opened\n", myid, nodefilename);
+        success |= 1;
+    }
+    else if(ret_val == 1){
+        Message("[%d] New file '%s' was opened\n", myid, nodefilename);
+    }
+    else{
+        Message("[%d] Unknown return value when opening '%s'\n", myid, nodefilename);
+        success |= 2;
+    }
+
+    ret_val = report_set_file0(rcfd, summaryfilename, "a");
+    if(ret_val == 0){
+        Message("[%d] New file '%s' was not opened\n", myid, summaryfilename);
+        success |= 4;
+    }
+    else if(ret_val == 1){
+        Message("[%d] New file '%s' was opened\n", myid, summaryfilename);
+    }
+    else{
+        Message("[%d] Unknown return value when opening '%s'\n", myid, summaryfilename);
+        success |= 8;
+    }
+
     report_toggle_file_output(rcfd, 1);
     report_toggle_timing(rcfd, 1);
 
+    // test timing
     PRF_GSYNC();
     report_start_timer(rcfd, UT_GLOBAL);
     report_start_timer(rcfd, UT_RUN);
@@ -852,11 +884,14 @@ int64_t test_reporting(rCFD_type* rcfd)
 
     Message("[%d] 2nd loop: iterations %ld\n", myid, niterations);
 
+    // test reporting
     report_summary(rcfd);
+    // TODO add tests for reporting functions in single and multi file mode
+
 #endif
-    return value;
+    return success;
 }
-#endif
+#endif // RCFD_LIB_TEST_MODULES
 
 #endif
 

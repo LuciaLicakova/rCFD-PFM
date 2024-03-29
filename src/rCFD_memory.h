@@ -163,10 +163,12 @@ void free_i_4d(int ****array)
     free(array);
 }
 
-#if 0
+#if defined(RCFD_LIB_TEST_MODULES)
 // test with valgrind
-void test_memory_allocation()
+int test_memory(rCFD_type* rcfd)
 {
+    int success = 0;
+
     int n1=2, n2=3, n3=4, n4=5;
     int i, j, k, l;
     int **iarray2d = NULL;
@@ -174,6 +176,12 @@ void test_memory_allocation()
     int ****iarray4d = NULL;
     double **rarray2d = NULL;
     double ***rarray3d = NULL;
+
+    // only test on process 0
+    if(myid != 0)
+        return success;
+
+    Message0("\nStarting rCFD test 'memory'\n");
 
     // test free functions with NULL pointers
     free_i_2d(iarray2d);
@@ -189,61 +197,80 @@ void test_memory_allocation()
     rarray2d = malloc_r_2d(n1, n2);
     rarray3d = malloc_r_3d(n1, n2, n3);
 
+    if(!iarray2d) success |= 1;
+    if(!iarray3d) success |= 2;
+    if(!iarray4d) success |= 4;
+    if(!rarray2d) success |= 8;
+    if(!rarray3d) success |= 16;
+
     // fill arrays
     for(i = 0; i < n1; ++i){
         for(j = 0; j < n2; ++j){
-            iarray2d[i][j] = (i+1)*(j+1);
-            rarray2d[i][j] = (i+1)*(j+1)*2.0;
+            if(iarray2d) iarray2d[i][j] = (i+1)*(j+1);
+            if(rarray2d) rarray2d[i][j] = (i+1)*(j+1)*2.0;
             for(k = 0; k < n3; ++k){
-                iarray3d[i][j][k] = (i+1)*(j+1)*(k+1);
-                rarray3d[i][j][k] = (i+1)*(j+1)*(k+1)*2.0;
+                if(iarray3d) iarray3d[i][j][k] = (i+1)*(j+1)*(k+1);
+                if(rarray3d) rarray3d[i][j][k] = (i+1)*(j+1)*(k+1)*2.0;
                 for(l = 0; l< n4; ++l){
-                    iarray4d[i][j][k][l] = (i+1)*(j+1)*(k+1)*(l+1);
+                    if(iarray4d) iarray4d[i][j][k][l] = (i+1)*(j+1)*(k+1)*(l+1);
                 }
             }
         }
     }
 
     // print to screen
-    for(i = 0; i < n1; ++i){
-        for(j = 0; j < n2; ++j){
-            printf("iarray2d[%d][%d] = %6d ", i, j, iarray2d[i][j]);
-        }
-        printf("\n");
-    }
-    printf("\n");
-    for(i = 0; i < n1; ++i){
-        for(j = 0; j < n2; ++j){
-            printf("rarray2d[%d][%d] = %8.2f ", i, j, rarray2d[i][j]);
-        }
-        printf("\n");
-    }
-    printf("\n");
-    for(i = 0; i < n1; ++i){
-        for(j = 0; j < n2; ++j){
-            for(k = 0; k < n3; ++k){
-                printf("iarray3d[%d][%d][%d] = %6d ", i, j, k, iarray3d[i][j][k]);
+    if(iarray2d){
+        for(i = 0; i < n1; ++i){
+            for(j = 0; j < n2; ++j){
+                Message0("iarray2d[%d][%d] = %6d ", i, j, iarray2d[i][j]);
             }
-            printf("\n");
+            Message0("\n");
         }
+        Message0("\n");
     }
-    printf("\n");
-    for(i = 0; i < n1; ++i){
-        for(j = 0; j < n2; ++j){
-            for(k = 0; k < n3; ++k){
-                printf("rarray3d[%d][%d][%d] = %8.2f ", i, j, k, rarray3d[i][j][k]);
+
+    if(rarray2d){
+        for(i = 0; i < n1; ++i){
+            for(j = 0; j < n2; ++j){
+                Message0("rarray2d[%d][%d] = %8.2f ", i, j, rarray2d[i][j]);
             }
-            printf("\n");
+            Message0("\n");
         }
+        Message0("\n");
     }
-    printf("\n");
-    for(i = 0; i < n1; ++i){
-        for(j = 0; j < n2; ++j){
-           for(k = 0; k < n3; ++k){
-                for(l = 0; l< n4; ++l){
-                    printf("iarray4d[%d][%d][%d][%d] = %6d ", i, j, k, l, iarray4d[i][j][k][l]);
+
+    if(iarray3d){
+        for(i = 0; i < n1; ++i){
+            for(j = 0; j < n2; ++j){
+                for(k = 0; k < n3; ++k){
+                    Message0("iarray3d[%d][%d][%d] = %6d ", i, j, k, iarray3d[i][j][k]);
                 }
-                printf("\n");
+                Message0("\n");
+            }
+        }
+        Message0("\n");
+    }
+
+    if(rarray3d){
+        for(i = 0; i < n1; ++i){
+            for(j = 0; j < n2; ++j){
+                for(k = 0; k < n3; ++k){
+                    Message0("rarray3d[%d][%d][%d] = %8.2f ", i, j, k, rarray3d[i][j][k]);
+                }
+                Message0("\n");
+            }
+        }
+        Message0("\n");
+    }
+    if(iarray4d){
+        for(i = 0; i < n1; ++i){
+            for(j = 0; j < n2; ++j){
+               for(k = 0; k < n3; ++k){
+                    for(l = 0; l< n4; ++l){
+                        Message0("iarray4d[%d][%d][%d][%d] = %6d ", i, j, k, l, iarray4d[i][j][k][l]);
+                    }
+                    Message0("\n");
+                }
             }
         }
     }
@@ -254,7 +281,9 @@ void test_memory_allocation()
     free_i_4d(iarray4d);
     free_r_2d(rarray2d);
     free_r_3d(rarray3d);
+
+    return success;
 }
-#endif
+#endif // RCFD_LIB_TEST_MODULES
 
 #endif

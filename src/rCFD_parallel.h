@@ -88,7 +88,7 @@
     int64_t prf_gi64high1(void *handle,int64_t a) { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_MAX, rcfd->Parallel->world); return a; }
     int64_t prf_gi64low1(void *handle, int64_t a) { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_MIN, rcfd->Parallel->world); return a; }
 
-    int prf_create_gatherv0_int(void *handle, int *sarray, int count ,int **rarray0)
+    int prf_create_gatherv0_int(void *handle, int *sarray, int scount, int **rarray0)
     {
         rCFD_type *rcfd = (rCFD_type*)handle;
         int *recvcounts = NULL, *displs = NULL;
@@ -97,7 +97,7 @@
         recvcounts = (int*)malloc(sizeof(int) * compute_node_count);
 
         // gather recvcount from each processor
-        MPI_Gather(&count, 1, MPI_INT, recvcounts, 1, MPI_INT, 0, rcfd->Parallel->world);
+        MPI_Gather(&scount, 1, MPI_INT, recvcounts, 1, MPI_INT, 0, rcfd->Parallel->world);
 
         if(myid == 0){
             int i_proc;
@@ -114,7 +114,7 @@
 
         MPI_Bcast(&count0, 1, MPI_INT, 0, rcfd->Parallel->world);
 
-        MPI_Gatherv(sarray, count, MPI_INT, *rarray0, recvcounts, displs, MPI_INT, 0, rcfd->Parallel->world);
+        MPI_Gatherv(sarray, scount, MPI_INT, *rarray0, recvcounts, displs, MPI_INT, 0, rcfd->Parallel->world);
 
         free(recvcounts);
         free(displs);
@@ -122,7 +122,7 @@
         return count0;
     }
 
-    int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **rarray0)
+    int prf_create_gatherv0_real(void *handle, double *sarray, int scount, double **rarray0)
     {
         rCFD_type *rcfd = (rCFD_type*)handle;
         int *recvcounts = NULL, *displs = NULL;
@@ -131,7 +131,7 @@
         recvcounts = (int*)malloc(sizeof(int) * compute_node_count);
 
         // gather recvcount from each processor
-        MPI_Gather(&count, 1, MPI_INT, recvcounts, 1, MPI_INT, 0, rcfd->Parallel->world);
+        MPI_Gather(&scount, 1, MPI_INT, recvcounts, 1, MPI_INT, 0, rcfd->Parallel->world);
 
         if(myid == 0){
             int i_proc;
@@ -148,7 +148,7 @@
 
         MPI_Bcast(&count0, 1, MPI_INT, 0, rcfd->Parallel->world);
 
-        MPI_Gatherv(sarray, count, MPI_DOUBLE, *rarray0, recvcounts, displs, MPI_DOUBLE, 0, rcfd->Parallel->world);
+        MPI_Gatherv(sarray, scount, MPI_DOUBLE, *rarray0, recvcounts, displs, MPI_DOUBLE, 0, rcfd->Parallel->world);
 
         free(recvcounts);
         free(displs);
@@ -211,7 +211,7 @@
 #endif // RP_NODE
     }
 
-    int prf_create_gatherv0_int(int *sarray, int count, int **rarray0)
+    int prf_create_gatherv0_int(int *sarray, int scount, int **rarray0)
     {
         int count0 = 0;
 
@@ -222,7 +222,7 @@
         recvcounts = (int*)malloc(sizeof(int) * compute_node_count);
 
         // gather recvcount for each processor
-        prf_gather_int_even(recvcounts, &count, 1, 0);
+        prf_gather_int_even(recvcounts, &scount, 1, 0);
 
         if(myid == 0){
             int i_proc;
@@ -239,7 +239,7 @@
 
         PRF_BCAST_INT(&count0, 1, 0);
 
-        prf_gatherv_int(sarray, count, *rarray0, recvcounts, displs, 0);
+        prf_gatherv_int(sarray, scount, *rarray0, recvcounts, displs, 0);
 
         free(recvcounts);
         free(displs);
@@ -249,7 +249,7 @@
         return count0;
     }
 
-    int prf_create_gatherv0_real(double *sarray, int count, double **rarray0)
+    int prf_create_gatherv0_real(double *sarray, int scount, double **rarray0)
     {
         int count0 = 0;
 
@@ -260,7 +260,7 @@
         recvcounts = (int*)malloc(sizeof(int) * compute_node_count);
 
         // gather recvcount for each processor
-        prf_gather_int_even(recvcounts, &count, 1, 0);
+        prf_gather_int_even(recvcounts, &scount, 1, 0);
 
         if(myid == 0){
             int i_proc;
@@ -277,7 +277,7 @@
 
         PRF_BCAST_INT(&count0, 1, 0);
 
-        prf_gatherv_real(sarray, count, *rarray0, recvcounts, displs, 0);
+        prf_gatherv_real(sarray, scount, *rarray0, recvcounts, displs, 0);
 
         free(recvcounts);
         free(displs);

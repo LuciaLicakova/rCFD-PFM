@@ -88,6 +88,15 @@
     int64_t prf_gi64high1(void *handle,int64_t a) { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_MAX, rcfd->Parallel->world); return a; }
     int64_t prf_gi64low1(void *handle, int64_t a) { rCFD_type *rcfd = (rCFD_type*)handle; MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_INT64_T,   MPI_MIN, rcfd->Parallel->world); return a; }
 
+    /**
+     * @brief Gather varying amounts of integer data from all processes to process 0,
+     *          size of receive buffer is calculated and memory is allocated
+     * @param rcfd      pointer to rCFD instance
+     * @param sarray    starting address of send buffer
+     * @param scount    number of elements in send buffer
+     * @param rarray0   address of receive buffer to be allocated (significant only at root)
+     * @return total number of elements received on process 0
+     */
     int prf_create_gatherv0_int(void *handle, int *sarray, int scount, int **rarray0)
     {
         rCFD_type *rcfd = (rCFD_type*)handle;
@@ -122,6 +131,15 @@
         return count0;
     }
 
+    /**
+     * @brief Gather varying amounts of floating point data from all processes to process 0,
+     *          size of receive buffer is calculated and memory is allocated
+     * @param rcfd      pointer to rCFD instance
+     * @param sarray    starting address of send buffer
+     * @param scount    number of elements in send buffer
+     * @param rarray0   address of receive buffer to be allocated (significant only at root)
+     * @return total number of elements received on process 0
+     */
     int prf_create_gatherv0_real(void *handle, double *sarray, int scount, double **rarray0)
     {
         rCFD_type *rcfd = (rCFD_type*)handle;
@@ -157,6 +175,18 @@
     }
 #endif // RCFD_LIB_MPI
 #else
+    /**
+     * @brief Gather varying amounts of integer data from all processes to the root process
+     * @param sarray        starting address of send buffer
+     * @param scount        number of elements in send buffer
+     * @param rarray        address of receive buffer (significant only at root)
+     * @param recvcounts    array (of length compute_node_count) containing the number of elements
+     *                      that are received from each process (significant only at root)
+     * @param displs        array (of length compute_node_count) containing the displacements
+     *                      relative to rarray at which to place the incoming data from each process
+     *                      (significant only at root)
+     * @param root          rank of receiving process
+     */
     void prf_gatherv_int(int *sarray, int scount, int *rarray, const int recvcounts[], const int displs[], int root)
     {
 #if RP_NODE
@@ -184,6 +214,18 @@
 #endif // RP_NODE
     }
 
+    /**
+     * @brief Gather varying amounts of floating point data from all processes to the root process
+     * @param sarray        starting address of send buffer
+     * @param scount        number of elements in send buffer
+     * @param rarray        address of receive buffer (significant only at root)
+     * @param recvcounts    array (of length compute_node_count) containing the number of elements
+     *                      that are received from each process (significant only at root)
+     * @param displs        array (of length compute_node_count) containing the displacements
+     *                      relative to rarray at which to place the incoming data from each process
+     *                      (significant only at root)
+     * @param root          rank of receiving process
+     */
     void prf_gatherv_real(double *sarray, int scount, double *rarray, const int recvcounts[], const int displs[], int root)
     {
 #if RP_NODE
@@ -211,6 +253,14 @@
 #endif // RP_NODE
     }
 
+    /**
+     * @brief Gather varying amounts of integer data from all processes to process 0,
+     *          size of receive buffer is calculated and memory is allocated
+     * @param sarray    starting address of send buffer
+     * @param scount    number of elements in send buffer
+     * @param rarray0   address of receive buffer to be allocated (significant only at root)
+     * @return total number of elements received on process 0
+     */
     int prf_create_gatherv0_int(int *sarray, int scount, int **rarray0)
     {
         int count0 = 0;
@@ -249,6 +299,14 @@
         return count0;
     }
 
+    /**
+     * @brief Gather varying amounts of floating point data from all processes to process 0,
+     *          size of receive buffer is calculated and memory is allocated
+     * @param sarray    starting address of send buffer
+     * @param scount    number of elements in send buffer
+     * @param rarray0   address of receive buffer to be allocated (significant only at root)
+     * @return total number of elements received on process 0
+     */
     int prf_create_gatherv0_real(double *sarray, int scount, double **rarray0)
     {
         int count0 = 0;

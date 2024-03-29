@@ -17,17 +17,11 @@
 #if RP_NODE
 
 #if 1   // local vars
-
         int     i_state, i_phase, i_frame, i_shift, i_read, i_read_int, i_read_incoming, i_island;
-
         int     C2C_index;
-
         int     *i_island_int, *i_island_incoming;
-
         int     total_number_of_C2Cs_read = 0;
-
         tmp_C2C_type    tmp_C2Cs;
-
 #endif
 
         /* A. Allocate local indices */
@@ -51,10 +45,8 @@
 
             i_layer = 0;
 
-            //loop_states
             for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
 
-                //loop_phases
                 for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                     /* try to open file[state][phase] */
@@ -67,14 +59,12 @@
                     /* read C2Cs per [state, phase, frame] */
                     if(fi){
 
-                        //loop_frames
                         for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                             /* B.1. initializations per frame */
                             {
                                 i_read = 0; i_read_int = 0; i_read_incoming = 0;
 
-                                //loop_islands
                                 for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                                     i_island_int[i_island] = 0;
@@ -105,13 +95,11 @@
                                     tmp_C2Cs.island_offsets =       (int*)malloc((rcfd->Solver_Dict->number_of_islands+1) * sizeof(int));
                                     tmp_C2Cs.island_offsets_in =    (int*)malloc((rcfd->Solver_Dict->number_of_islands+1) * sizeof(int));
 
-                                    //loop_islands
                                     for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                                         tmp_C2Cs.island_offsets[i_island] =     0;
                                         tmp_C2Cs.island_offsets_in[i_island] =  0;
                                     }
-
                                 }
 
                                 /* fill tmp_C2Cs and monitor indices */
@@ -160,7 +148,6 @@
                                 tmp_C2Cs.island_offsets[0] =        0;
                                 tmp_C2Cs.island_offsets_in[0] =     0;
 
-                                //loop_islands
                                 for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                                     tmp_C2Cs.island_offsets[(i_island + 1)] =
@@ -175,7 +162,6 @@
                             {
                                 /* B.4.1. initializations per frame */
                                 {
-                                    //loop_islands
                                     for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                                         i_island_int[i_island] = 0;
@@ -212,7 +198,6 @@
                                     }
 
                                     total_number_of_C2Cs_read +=
-
                                         rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts[0] + rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[0];
                                 }
 
@@ -257,7 +242,6 @@
                                     rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets[0][0] = 0;
                                     rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[0][0] = 0;
 
-                                    //loop_islands
                                     for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                                         rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets[0][(i_island + 1)] = tmp_C2Cs.island_offsets[(i_island + 1)];
@@ -269,7 +253,6 @@
                             /* B.5 free tmp_C2Cs stuff */
                             {
                                 free(tmp_C2Cs.shifts);
-
                                 free(tmp_C2Cs.island_offsets);
                                 free(tmp_C2Cs.island_offsets_in);
                             }
@@ -279,7 +262,6 @@
                     }
                 }
             }
-
 #endif
         }
 
@@ -294,27 +276,20 @@
         /* D. Set-up C2Cs for upper layers */
         {
 #if RP_NODE
-
             short   debug_this_code = 0;
 
             if(rcfd->Solver_Dict->number_of_layers > 1){
 
 #if 1       /* local vars */
-
                 int     i_layer, i_upper_shift;
-
                 int     number_of_shifts, number_of_shifts_in_upper_layer, c0, c1, upper_c0, upper_c1;
-
                 double  w0;
 #endif
 
-                //loop_states
                 for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
 
-                    //loop_phases
                     for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                        //loop_frames
                         for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                             i_layer = 0;
@@ -326,10 +301,8 @@
                                     /* TODO remove doublets */
 
                                     number_of_shifts = rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts[i_layer];
-
                                     number_of_shifts_in_upper_layer = 0;
 
-                                    //loop_shifts
                                     for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
 
                                         c0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts[i_layer][i_shift].c0;
@@ -354,7 +327,6 @@
 
                                     i_upper_shift = 0;
 
-                                    //loop_shifts
                                     for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
 
                                         c0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts[i_layer][i_shift].c0;
@@ -413,16 +385,12 @@
 #if RP_NODE
 
 #if 1   // local vars
-
         int     i_shift, i_data;
-
         int     loop_offset0, loop_offset1, c0, c1;
-
         double  w0, data0;
 #endif
 
         // parallel mapping to corona
-        //loop_data
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             parallel_communicate_data(rcfd, i_layer, i_phase, i_data, map_host_format);
@@ -445,10 +413,8 @@
                     data0 = _C(i_layer).data[i_phase][c0][i_data];
 
                     _C(i_layer).data_shift[i_phase][c1][i_data] =
-
                         (w0 * data0 + _C(i_layer).weight_after_shift[c1] * _C(i_layer).data_shift[i_phase][c1][i_data])/
-
-                        (w0 +  _C(i_layer).weight_after_shift[c1]);
+                        (w0         + _C(i_layer).weight_after_shift[c1]);
                 }
 
                 _C(i_layer).weight_after_shift[c1] += w0;
@@ -460,20 +426,14 @@
     void shift_data(rCFD_type* rcfd, const int i_phase)
     {
 #if RP_NODE
-
         int i_state, i_layer, i_island, i_frame;
-
         i_state = rcfd->Solver->current_state;
-
         i_layer = rcfd->Solver->current_layer;
-
         i_frame = rcfd->Rec->global_frame;
 
-        //loop_islands
         for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
 #ifdef RCFD_LIB_ISLANDS
-
             i_frame = rcfd->Rec->global_frame_of_island[i_island];
 #endif
 
@@ -492,7 +452,6 @@
 
 #if 1   // local vars
         int     i_layer, i_frame, i_face, i_data, i_cell;
-
         int     number_of_unhit_cells, number_of_fill_loops, c0, c1, c;
 #endif
 
@@ -513,11 +472,9 @@
             number_of_fill_loops++;
 
             /* fill holes by face swaps */
-            //loop_int_faces
             for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++){
 
                 c0 = _F(i_layer).c0[i_face];
-
                 c1 = _F(i_layer).c1[i_face];
 
                 // swap c0, c1
@@ -529,13 +486,10 @@
                 if((_C(i_layer).weight_after_shift[c1] > 0.)&&(_C(i_layer).weight_after_shift[c0] == 0.0)){
 
                     // fill c0 with c1 data
-                    //loop_data
                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                         _C(i_layer).data_swap[i_phase][c0][i_data] =
-
                             (_C(i_layer).weight_after_shift[c1] * _C(i_layer).data_shift[i_phase][c1][i_data] + _C(i_layer).weight_after_swap[c0] * _C(i_layer).data_swap[i_phase][c0][i_data]) /
-
                             (_C(i_layer).weight_after_shift[c1] + _C(i_layer).weight_after_swap[c0]);
                     }
 
@@ -545,19 +499,16 @@
 
             number_of_unhit_cells = 0;
 
-            //loop_int_cells
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                 if(_C(i_layer).weight_after_swap[i_cell] > 0.0){
 
-                    //loop_data
                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                         _C(i_layer).data_shift[i_phase][i_cell][i_data] = _C(i_layer).data_swap[i_phase][i_cell][i_data];
                     }
 
                     _C(i_layer).weight_after_shift[i_cell] = _C(i_layer).weight_after_swap[i_cell];
-
                     _C(i_layer).weight_after_swap[i_cell] = 0.0;
                 }
 
@@ -570,18 +521,14 @@
 
                     number_of_unhit_cells++;
                 }
-
             }
-
         }
 
         // data = data_shift
-        //loop_int_cells
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
             if((rcfd->Solver_Dict->shifts_from_displacement_fields_on) || (_C(i_layer).weight_after_shift[i_cell] > 0.0)){
 
-                //loop_data
                 for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                     _C(i_layer).data[i_phase][i_cell][i_data] = _C(i_layer).data_shift[i_phase][i_cell][i_data];
@@ -603,7 +550,6 @@
 #if RP_NODE
 
 #if 1
-
         int     shift_count, max_number_of_shifts;
 #endif
 
@@ -636,21 +582,13 @@
 
 #if 1
         int     i_dim, i_cell, i_cell2, i_nnb, i_node, i_shift;
-
         int     cal_1st_cell_count, cal_nnb_cell_count, cal_all_cell_count, uncal_cell_count, cal_node_cell_count, tmp_count, global_uncal_cell_count;
-
         int     cal_cell_found, c0, node0, c1, node1, c0_nnb_min_dist, c0_nnb, c0_min_dist, index_in_global_list;
-
         int     *uncal_cell_c0 = NULL, *uncal_cell_node0 = NULL, *uncal_cell_c1 = NULL, *uncal_cell_node1 = NULL, *list_of_int = NULL;
-
         int     *global_uncal_cell_c0 = NULL, *global_uncal_cell_node0 = NULL, *global_uncal_cell_c1 = NULL, *global_uncal_cell_node1 = NULL;
-
         double  dist, min_dist, w0;
-
         double  x_cal[3];
-
         double  *uncal_cell_dist = NULL, *uncal_cell_w0 = NULL, *cell_length = NULL, *list_of_double = NULL, *list_of_dist = NULL;
-
         double  *global_uncal_cell_w0 = NULL, *uncal_cell_displacement = NULL, *global_uncal_cell_displacement = NULL, *global_uncal_cell_dist = NULL;
 
 #endif
@@ -719,7 +657,6 @@
                                 if(dist < min_dist){
 
                                     c0_nnb_min_dist = c0_nnb;
-
                                     min_dist = dist;
                                 }
                             }
@@ -790,9 +727,7 @@
                         uncal_cell_count ++;
                     }
                 }
-
             }
-
         }
 
         // look for nearest {c0 <> x_cal(c1)} pairing on other nodes
@@ -839,7 +774,6 @@
                 if(myid > 0){
 
                     PRF_CSEND_INT(node_zero, &uncal_cell_count, 1, myid);
-
                     PRF_CSEND_INT(node_zero, uncal_cell_c0, uncal_cell_count, myid);
                     PRF_CSEND_INT(node_zero, uncal_cell_node0, uncal_cell_count, myid);
                     PRF_CSEND_REAL(node_zero, uncal_cell_w0, uncal_cell_count, myid);
@@ -847,7 +781,6 @@
                     PRF_CSEND_INT(node_zero, uncal_cell_node1, uncal_cell_count, myid);
 
                     PRF_CSEND_REAL(node_zero, uncal_cell_dist, uncal_cell_count, myid);
-
                     PRF_CSEND_REAL(node_zero, uncal_cell_displacement, (3 * uncal_cell_count), myid);
                 }
 
@@ -1000,7 +933,6 @@
                                     if(dist < min_dist){
 
                                         min_dist = dist;
-
                                         c0_min_dist = i_cell;
                                     }
                                 }
@@ -1009,7 +941,6 @@
                             if(c0_min_dist != -1){
 
                                 global_uncal_cell_dist[i_shift] =  min_dist;
-
                                 global_uncal_cell_c0[i_shift] =    c0_min_dist;
                                 global_uncal_cell_node0[i_shift] = myid;
                                 //global_uncal_cell_w0[i_shift] =    _C(i_layer).volume[c0_min_dist];
@@ -1033,9 +964,7 @@
                     for(i_node = 1; i_node < (node_last + 1); i_node++){
 
                         PRF_CRECV_REAL(i_node, list_of_dist, global_uncal_cell_count, i_node);
-
                         PRF_CRECV_INT(i_node, list_of_int, global_uncal_cell_count, i_node);
-
                         PRF_CRECV_REAL(i_node, list_of_double, global_uncal_cell_count, i_node);
 
                         for(i_shift = 0; i_shift < global_uncal_cell_count; i_shift++){
@@ -1043,11 +972,8 @@
                             if(list_of_dist[i_shift] < global_uncal_cell_dist[i_shift]){
 
                                 global_uncal_cell_c0[i_shift] = list_of_int[i_shift];
-
                                 global_uncal_cell_node0[i_shift] = i_node;
-
                                 global_uncal_cell_w0[i_shift] = list_of_double[i_shift];
-
                                 global_uncal_cell_dist[i_shift] = list_of_dist[i_shift];
                             }
                         }
@@ -1109,7 +1035,6 @@
             free(uncal_cell_node1);
 
             free(uncal_cell_dist);
-
             free(uncal_cell_displacement);
 
             free(cell_length);
@@ -1120,9 +1045,7 @@
             free(global_uncal_cell_c1);
             free(global_uncal_cell_node1);
 
-
             free(global_uncal_cell_dist);
-
             free(global_uncal_cell_displacement);
 
         }
@@ -1130,7 +1053,6 @@
         if(local_debug){
 
             report_info(rcfd, RC_CALIBRATION, "\n[%d] shift_from_displacement_fields: 1st_cell %d nnb_cell %d all_cell %d no_cell %d node_cell %d",
-
                 myid, cal_1st_cell_count, cal_nnb_cell_count, cal_all_cell_count, uncal_cell_count, cal_node_cell_count);
         }
 
@@ -1156,19 +1078,12 @@
 
 #if 1   // local vars
         int     i_shift, i_shift_new, i_dim, i_nb, i_nnb, i_nb0, i_nb1, i_nb2;
-
         int     c0, c1, node0, node1, min_dist_id, c0_nb, c0_nb0, c0_nb1, c0_nb2, c0_old;
-
         int     success_nb0, success_nb1, unaligned_count, aligned_wo_success_count, aligned_w_success_count, n_align_nb_cells, pruning_count;
-
         int     *aligned_nb_list = NULL;
-
         short   format;
-
         double  min_dist, dist, dist_c0, c0_nb0_w0, c0_nb1_w0, c0_nb2_w0, vec_align, c0_w0, w0, sum_of_weights, pruning_fraction, det;
-
         double  x_cal[3], vec_c0_cal[3], vec_c0_nb[3], vec_c0_nb0[3], vec_c0_nb1[3], vec_c0_nb2[3];
-
         double  **M = NULL, **M_inv = NULL;
 #endif
 
@@ -1184,7 +1099,9 @@
 
                     aligned_nb_list = (int*)malloc(rcfd->Calibration_Dict->max_number_of_aligned_nb_cells * sizeof(int));
 
-                    unaligned_count = 0; aligned_wo_success_count = 0; aligned_w_success_count = 0;
+                    unaligned_count = 0;
+                    aligned_wo_success_count = 0;
+                    aligned_w_success_count = 0;
 
                     pruning_count = 0;
                 }
@@ -1222,11 +1139,8 @@
 
                         // find nearest c0 cell, event. update c0
                         {
-
                             min_dist = cell2point_distance(rcfd, i_layer, c0, x_cal);
-
                             min_dist_id = c0;
-
                             c0_old = -1;
 
                             while(c0 != c0_old){
@@ -1244,7 +1158,6 @@
                                         if(dist < min_dist){
 
                                             min_dist = dist;
-
                                             min_dist_id = c0_nb0;
                                         }
                                     }
@@ -1254,7 +1167,6 @@
                                 if(min_dist_id < _CELL_DICT(i_layer).number_of_int_cells){
 
                                     c0 = min_dist_id;
-
                                     shift[i_shift].c0 = min_dist_id;
                                 }
                             }
@@ -1264,12 +1176,10 @@
 
                                 vec_c0_cal[i_dim] = x_cal[i_dim] - _C(i_layer).x[c0][i_dim];
                             }
-
                         }
 
                         // create list of aligned nb cells
                         {
-
                             n_align_nb_cells = 0;
 
                             for(i_nb = 0; i_nb < rcfd->Calibration_Dict->max_number_of_aligned_nb_cells; i_nb++){
@@ -1295,8 +1205,7 @@
                                         if(n_align_nb_cells  < rcfd->Calibration_Dict->max_number_of_aligned_nb_cells){
 
                                             aligned_nb_list[n_align_nb_cells] = c0_nb;
-
-                                            n_align_nb_cells ++;
+                                            n_align_nb_cells++;
                                         }
                                         else{
 
@@ -1304,9 +1213,7 @@
                                                 myid, c0, rcfd->Calibration_Dict->max_number_of_aligned_nb_cells);
                                         }
                                     }
-
                                 }
-
                             }
 
                             if(n_align_nb_cells >= 3){
@@ -1337,10 +1244,9 @@
 
                                                 if(dist < min_dist){
 
-                                                min_dist = dist;
-                                                min_dist_id = c0_nb;
-                                            }
-
+                                                    min_dist = dist;
+                                                    min_dist_id = c0_nb;
+                                                }
                                             }
                                         }
 
@@ -1394,7 +1300,7 @@
 
                             i_nb0 = 0; i_nb1 = 1; i_nb2 = 2;
 
-                            //loop over indices of aligned nb cells
+                            // loop over indices of aligned nb cells
                             while((success_nb1 == 0) && (i_nb0 < (n_align_nb_cells - 3))){
 
                                 // set vectors to triple nb cells
@@ -1538,7 +1444,6 @@
 
                             // eventually, adapt weights by sending vof's
                             {
-
                                 if((rcfd->Solver_Dict->number_of_phases > 1) && (rcfd->Calibration_Dict->adapt_weights_by_vof_on)){
 
                                     if(success_nb1){
@@ -1563,22 +1468,17 @@
                                     else if ((c0_w0 > 0.0)&&(c0_nb0_w0 > 0.0)){
 
                                         c0_w0 *= _C(i_layer).vof[0][c0][i_phase];
-
                                         c0_nb0_w0 *= _C(i_layer).vof[0][c0_nb0][i_phase];
-
                                         sum_of_weights = c0_w0 + c0_nb0_w0;
 
                                         if(sum_of_weights > 0.0){
 
                                             c0_w0 = c0_w0 / sum_of_weights;
-
                                             c0_nb0_w0 = c0_nb0_w0 / sum_of_weights;
                                         }
-
                                     }
                                 }
                             }
-
                         }
 
                         // prune shifts
@@ -1593,7 +1493,6 @@
                                 if((c0_nb0_w0 / sum_of_weights) < pruning_fraction){
 
                                     c0_nb0_w0 = -1.0;
-
                                     pruning_count++;
 
                                     if(rcfd->Calibration_Dict->calibration_2nd_pruning_on){
@@ -1601,24 +1500,19 @@
                                         if ((c0_nb1_w0 / sum_of_weights) < pruning_fraction){
 
                                             c0_nb1_w0 = -1.0;
-
                                             pruning_count++;
                                         }
                                         else if ((c0_nb2_w0 / sum_of_weights) < pruning_fraction){
 
                                             c0_nb2_w0 = -1.0;
-
                                             pruning_count++;
                                         }
                                         else if ((c0_w0 / sum_of_weights) < pruning_fraction){
 
                                             // replace c0 by c0_nb1 and then set c0_nb1_w0 = -1
-
                                             c0 =    c0_nb1;
                                             c0_w0 = c0_nb1_w0;
-
                                             c0_nb1_w0 = -1;
-
                                             pruning_count++;
                                         }
                                     }
@@ -1626,7 +1520,6 @@
                                 else if((c0_nb1_w0 / sum_of_weights) < pruning_fraction){
 
                                     c0_nb1_w0 = -1.0;
-
                                     pruning_count++;
 
                                     if(rcfd->Calibration_Dict->calibration_2nd_pruning_on){
@@ -1634,18 +1527,14 @@
                                         if ((c0_nb2_w0 / sum_of_weights) < pruning_fraction){
 
                                             c0_nb2_w0 = -1.0;
-
                                             pruning_count++;
                                         }
                                         else if ((c0_w0 / sum_of_weights) < pruning_fraction){
 
                                             // replace c0 by c0_nb2 and then set c0_nb2_w0 = -1
-
                                             c0 =    c0_nb2;
                                             c0_w0 = c0_nb2_w0;
-
                                             c0_nb2_w0 = -1;
-
                                             pruning_count++;
                                         }
                                     }
@@ -1653,7 +1542,6 @@
                                 else if((c0_nb2_w0 / sum_of_weights) < pruning_fraction){
 
                                     c0_nb2_w0 = -1.0;
-
                                     pruning_count++;
 
                                     if(rcfd->Calibration_Dict->calibration_2nd_pruning_on){
@@ -1661,12 +1549,9 @@
                                         if ((c0_w0 / sum_of_weights) < pruning_fraction){
 
                                             // replace c0 by c0_nb0 and then set c0_nb0_w0 = -1
-
                                             c0 =    c0_nb0;
                                             c0_w0 = c0_nb0_w0;
-
                                             c0_nb0_w0 = -1;
-
                                             pruning_count++;
                                         }
                                     }
@@ -1674,12 +1559,9 @@
                                 else if((c0_w0 / sum_of_weights) < pruning_fraction){
 
                                     // replace c0 by c0_nb0 and then set c0_nb0_w0 = -1
-
                                     c0 =    c0_nb0;
                                     c0_w0 = c0_nb0_w0;
-
                                     c0_nb0_w0 = -1;
-
                                     pruning_count++;
 
                                     // no calibration_2nd_pruning needed since nb0..2 are already checked
@@ -1733,9 +1615,7 @@
 
                                 report_warning(rcfd, RC_CALIBRATION, "[warning] calibrate_C2Cs[%d]: failed to add new shifts (list is full)", myid);
                             }
-
                         }
-
                     }
                 }
 
@@ -1747,13 +1627,11 @@
                 if(local_debug){
 
                     report_print(rcfd, "\nDEBUG shift_calibrate[%d]: total new shifts %d ( = unaligned %d + aligned_w/o_sucess %d + 3 * aligned_success %d - pruning_count %d)",
-
                         myid, i_shift_new, unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count);
                 }
 
                 return i_shift_new;
             }
-
         }
 
 #undef local_debug
@@ -1770,24 +1648,17 @@
 #define local_debug 0
 
 #if 1   /* local vars */
-
         int     i_shift;
-
         int     total_number_of_stored_C2Cs;
-
         int     c0, c1, node0, node1;
-
         double  w0;
-
         FILE    *f_out = NULL;
-
         char    file_name[80];
-
 #endif
 
         /* open f_out */
         {
-            sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->C2C_filename, i_state, i_phase, myid);
+            sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->C2C_filename, i_state, i_phase, myid);
 
             if(rcfd->Tracer->frame_counter == 0){
 
@@ -1813,7 +1684,6 @@
                 /* write valid c2c shifts, update _C(i_layer).weight_after_shift */
                 {
                     //fprintf(f_out,"%d \n", (rcfd->Tracer->monitor_counter[i_phase] - number_of_lock_cells));
-
                     fprintf(f_out,"%d \n", rcfd->Tracer->monitor_counter[i_phase]);
 
                     for(i_shift = 0; i_shift < rcfd->Tracer->monitor_counter[i_phase]; i_shift++){
@@ -1839,7 +1709,6 @@
                             _C(i_layer).weight_after_shift[c1] += w0; // set per phase
                         }
 #endif
-
                     }
                 }
 

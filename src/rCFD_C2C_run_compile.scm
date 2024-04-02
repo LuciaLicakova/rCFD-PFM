@@ -1,6 +1,6 @@
 ;; this sceme file is loaded in the tutorials and will both compile and recompile the rCFD code for prep
 
-(if rcfd_is_compiled
+(if fluent_has_compiled
     (define tui_compilation_argument  "y")
     (define tui_compilation_argument  "")
 )
@@ -36,5 +36,5 @@
         rCFD_utilities.h
         \"\" " tui_compilation_argument tui_compilation_argument) )  
 
-(set! rcfd_is_compiled #t)
+(set! fluent_has_compiled #t)
 

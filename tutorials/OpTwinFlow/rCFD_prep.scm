@@ -39,7 +39,10 @@
 ;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled
 ;; to enable recompilation
 (if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
-    (define fluent_has_compiled #f)
+    (begin
+        (define fluent_has_compiled #f)
+        (define fluent_has_compiled_headers #f)
+    )
 )
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_p2)       ;; compile everything into libudf_rcfd_prep
@@ -131,8 +134,7 @@
         \"remove_gas_from_steel::libudf_rh\"
         \"write_circ_rate::libudf_rh\"
         \"adjust_mass::libudf_rh\"
-        \"rCFD_write_fields::libudf_rcfd_prep\"
-        \"rCFD_write_C2Cs::libudf_rcfd_prep\"
+        \"rCFD_execute_at_end::libudf_rcfd_prep\"
         \"\""
     )
 
@@ -174,11 +176,7 @@
         \"remove_gas_from_steel::libudf_rh\"
         \"write_circ_rate::libudf_rh\"
         \"adjust_mass::libudf_rh\"
-        \"rCFD_generate_calibration_fields::libudf_rcfd_prep\"
-        \"rCFD_generate_shifts_from_displacement::libudf_rcfd_prep\"
-        \"rCFD_calibrate_C2Cs::libudf_rcfd_prep\"
-        \"rCFD_write_fields::libudf_rcfd_prep\"
-        \"rCFD_write_C2Cs::libudf_rcfd_prep\"
+        \"rCFD_execute_at_end::libudf_rcfd_prep\"
         \"\""
     )
     ;;\"rCFD_calibrate_C2Cs::libudf_rcfd_prep\"

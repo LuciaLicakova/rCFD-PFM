@@ -65,9 +65,9 @@
         _number_of_Fluent_uds
     };
 
-#define _debug_calibration 1
+#define _DEBUG_CALIBRATION 1
 
-#if _debug_calibration
+#if _DEBUG_CALIBRATION
 
     // in case of debug_calibration intermediate fields (displacement, errors) are written to UDMIs
 
@@ -1060,7 +1060,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 }
 
 /*************************************************************************************/
-DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
+void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 /*************************************************************************************/
 {
 #if RP_NODE
@@ -1077,19 +1077,7 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
     Thread  *t = NULL, *t_phase = NULL;
 
-    rCFD_type *rcfd = (rCFD_type*)myrcfd;
-
 #endif
-
-    // sanity check
-    {
-        if(rcfd->Solver_Dict->calibration_on == 0){
-
-            rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "rCFD_generate_calibration_fields: Solver_Dict->calibration_on not set");
-
-            return;
-        }
-    }
 
     if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0){
 
@@ -1143,7 +1131,7 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
                                 _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim));
 
-#if _debug_calibration
+#if _DEBUG_CALIBRATION
 
                                 C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = _C(i_layer).cal_displ[i_phase][i_cell][i_dim];
 
@@ -1163,7 +1151,7 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_calibration_fields)
 
                                 _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = 0.0;
 
-#if _debug_calibration
+#if _DEBUG_CALIBRATION
 
                                 C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = 0.0;
 
@@ -1284,7 +1272,7 @@ DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
 }
 
 /*************************************************************************************/
-DEFINE_EXECUTE_AT_END(rCFD_generate_shifts_from_displacement)
+void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
 /*************************************************************************************/
 {
 #if RP_NODE
@@ -1297,26 +1285,7 @@ DEFINE_EXECUTE_AT_END(rCFD_generate_shifts_from_displacement)
 
     double  **cal_coord = NULL;
 
-    rCFD_type *rcfd = (rCFD_type*)myrcfd;
-
 #endif
-
-    // sanity check
-    {
-        if(rcfd->Solver_Dict->calibration_on == 0){
-
-            rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "rCFD_generate_shifts_from_displacement: Solver_Dict->calibration_on not set");
-
-            return;
-        }
-
-        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
-
-            rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "rCFD_generate_shifts_from_displacement: Solver_Dict->shifts_from_displacement_fields_on not set");
-
-            return;
-        }
-    }
 
     if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
@@ -2335,7 +2304,7 @@ DEFINE_EXECUTE_AT_END(rCFD_conserve_inter_node_fluxes_for_C2Cs)
 }
 
 /*************************************************************************************/
-DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
+void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 /*************************************************************************************/
 {
 #if RP_NODE
@@ -2368,11 +2337,9 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 
     double  **test_displ = NULL;
 
-    rCFD_type       *rcfd = (rCFD_type*)myrcfd;
-
     C2C_shift_type  *per_node_shift = NULL, *shift_to_my_node = NULL, *global_inter_node_shift = NULL, *shifts_from_my_node = NULL;
 
-#if _debug_calibration
+#if _DEBUG_CALIBRATION
 
     int     i_fluent_cell, i_thread;
 
@@ -2382,17 +2349,6 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 #endif
 
 #endif
-
-    // sanity check
-    {
-        if(rcfd->Solver_Dict->calibration_on == 0){
-
-            rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "rCFD_calibrate_C2Cs [%d]: Solver_Dict->calibration_on not set");
-
-            return;
-        }
-    }
-
     if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
         // init i_layer, _C.vof,
@@ -2495,7 +2451,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                         if(total_volume > 0.0) total_error /= total_volume;
                     }
 
-#if _debug_calibration
+#if _DEBUG_CALIBRATION
                     // in case of debug_calibration, write to UDMI
                     {
 
@@ -3292,7 +3248,7 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
                         if(total_volume > 0.0) total_error /= total_volume;
                     }
 
-#if _debug_calibration
+#if _DEBUG_CALIBRATION
                     // in case of debug_calibration, write to UDMI
                     {
 
@@ -3348,12 +3304,10 @@ DEFINE_EXECUTE_AT_END(rCFD_calibrate_C2Cs)
 }
 
 /*************************************************************************************/
-DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
+void rCFD_write_C2Cs(rCFD_type *rcfd)
 /*************************************************************************************/
 {
 #if RP_NODE
-
-    rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
     int write_C2C_now;
 
@@ -3420,8 +3374,11 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 #endif
 }
 
-/*************************************************************************************/
-DEFINE_EXECUTE_AT_END(rCFD_write_fields)
+/**
+ * @brief rCFD_write_fields Extends the rcfd database by one frame when the rCFD time-step is reached.
+ * @param rcfd the current rcfd data struct
+ */
+void rCFD_write_fields(rCFD_type* rcfd)
 /*************************************************************************************/
 {
 #if RP_NODE
@@ -3443,8 +3400,6 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
     char    file_name[80];
 
 #endif
-    rCFD_type *rcfd = (rCFD_type*)myrcfd;
-
     i_layer = 0;
 
     rcfd->Tracer->monitoring_started = PRF_GIHIGH1(rcfd->Tracer->monitoring_started);
@@ -4389,3 +4344,28 @@ DEFINE_ON_DEMAND(rCFD_free_all)
     fluent_free_topo();
 }
 
+
+/**
+ * Meta function, which is called from fluent via execute-at-end and which calls all other functions
+ * depending on the rcfd->Solver_Dict flags.
+ */
+/*************************************************************************************/
+DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
+/*************************************************************************************/
+{
+    rCFD_type *rcfd = (rCFD_type*)myrcfd;
+
+    rCFD_write_fields(rcfd);
+
+    if(rcfd->Solver_Dict->calibration_on){
+
+        rCFD_generate_calibration_fields(rcfd);
+
+        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){
+
+            rCFD_generate_shifts_from_displacement(rcfd);
+        }
+        rCFD_calibrate_C2Cs(rcfd);
+    }
+    rCFD_write_C2Cs(rcfd);
+}

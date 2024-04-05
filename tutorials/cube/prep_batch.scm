@@ -95,8 +95,7 @@
     15"
 )
 (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-    \"rCFD_write_fields::libudf_rcfd_prep\"
-    \"rCFD_write_C2Cs::libudf_rcfd_prep\"
+    \"rCFD_execute_at_end::libudf_rcfd_prep\"
     \"\""
 )
 (ti-menu-load-string (format #f "/file/write-case-data ./data/tmp/~a_Before_Monitoring.cas.h5 OK" ANSYS_Fluent_case_file))

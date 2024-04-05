@@ -96,8 +96,7 @@
     dpm-bc-type yes escape q"
 )
 (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-    \"rCFD_write_fields::libudf_rcfd_prep\"
-    \"rCFD_write_C2Cs::libudf_rcfd_prep\"
+    \"rCFD_execute_at_end::libudf_rcfd_prep\"
     \"\""
 )
 ;;

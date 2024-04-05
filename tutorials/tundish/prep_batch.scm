@@ -27,7 +27,10 @@
 ;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled
 ;; to enable recompilation
 (if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
-    (define fluent_has_compiled #f)
+    (begin
+        (define fluent_has_compiled #f)
+        (define fluent_has_compiled_headers #f)
+    )
 )
 ;; load compile scheme
 (load (format  #f "~a/rCFD_C2C_prep_compile.scm" rCFD_src_dir) )
@@ -82,8 +85,7 @@
     15"
 )
 (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-    \"rCFD_write_fields::libudf_rcfd_prep\"
-    \"rCFD_write_C2Cs::libudf_rcfd_prep\"
+    \"rCFD_execute_at_end::libudf_rcfd_prep\"
     \"\""
 )
 (ti-menu-load-string (format #f "/file/write-case-data ./data/tmp/~a_Before_Monitoring.cas.h5" ANSYS_Fluent_case_file))

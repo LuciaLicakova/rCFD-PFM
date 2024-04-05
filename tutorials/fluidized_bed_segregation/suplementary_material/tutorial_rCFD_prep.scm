@@ -65,7 +65,10 @@
 ;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled
 ;; to enable recompilation
 (if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
-    (define fluent_has_compiled #f)
+    (begin
+        (define fluent_has_compiled #f)
+        (define fluent_has_compiled_headers #f)
+    )
 )
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_P3)       ;; compile libudf_rcfd_prep
@@ -149,8 +152,7 @@
 
 
     (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
-        \"rCFD_write_fields::libudf_rcfd_prep\"
-        \"rCFD_write_C2Cs::libudf_rcfd_prep\"
+        \"rCFD_execute_at_end::libudf_rcfd_prep\"
         \"\""
     )
 )

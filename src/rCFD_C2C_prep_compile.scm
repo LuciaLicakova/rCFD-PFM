@@ -4,6 +4,10 @@
     (define tui_compilation_argument  "y")
     (define tui_compilation_argument  "")
 )
+(if fluent_has_compiled_headers
+    (define tui_compilation_argument_headers  "y")
+    (define tui_compilation_argument_headers  "")
+)
 
 (ti-menu-load-string (format  #f "/define/user-defined/compiled-functions compile
         libudf_rcfd_prep
@@ -34,7 +38,8 @@
         rCFD_user.h
         rCFD_user_defaults.h
         rCFD_utilities.h
-        \"\" " tui_compilation_argument tui_compilation_argument) )  
+        \"\" " tui_compilation_argument tui_compilation_argument_headers) )  
 
 (set! fluent_has_compiled #t)
+(set! fluent_has_compiled_headers #t)
 

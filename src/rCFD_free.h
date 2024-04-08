@@ -246,24 +246,24 @@ void free_topo(rCFD_type *rcfd)
                 free(_C(i_layer).x_min_global);
                 free(_C(i_layer).x_max_global);
 
-                free(_C(i_layer).number_of_nb_cells);
-                free(_C(i_layer).number_of_nnb_cells);
+                free(_C(i_layer).number_of_neigh_cells);
+                free(_C(i_layer).number_of_next_neigh_cells);
 
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                    free(_C(i_layer).nb_cell[i_cell]);
+                    free(_C(i_layer).neigh_cell[i_cell]);
                 }
 
                 if(rcfd->Solver_Dict->mode == preparation_mode){
 
                     for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                        free(_C(i_layer).nnb_cell[i_cell]);
+                        free(_C(i_layer).next_neigh_cell[i_cell]);
                     }
                 }
 
-                free(_C(i_layer).nb_cell);
-                free(_C(i_layer).nnb_cell);
+                free(_C(i_layer).neigh_cell);
+                free(_C(i_layer).next_neigh_cell);
 
                 free_r_2d(_C(i_layer).average_velocity);
 

@@ -582,7 +582,7 @@
 
 #if 1
         int     i_dim, i_cell, i_cell2, i_nnb, i_node, i_shift;
-        int     cal_1st_cell_count, cal_nnb_cell_count, cal_all_cell_count, uncal_cell_count, cal_node_cell_count, tmp_count, global_uncal_cell_count;
+        int     cal_1st_cell_count, cal_next_neigh_cell_count, cal_all_cell_count, uncal_cell_count, cal_node_cell_count, tmp_count, global_uncal_cell_count;
         int     cal_cell_found, c0, node0, c1, node1, c0_nnb_min_dist, c0_nnb, c0_min_dist, index_in_global_list;
         int     *uncal_cell_c0 = NULL, *uncal_cell_node0 = NULL, *uncal_cell_c1 = NULL, *uncal_cell_node1 = NULL, *list_of_int = NULL;
         int     *global_uncal_cell_c0 = NULL, *global_uncal_cell_node0 = NULL, *global_uncal_cell_c1 = NULL, *global_uncal_cell_node1 = NULL;
@@ -606,7 +606,7 @@
             uncal_cell_displacement = (double*)malloc((3 * _CELL_DICT(i_layer).number_of_int_cells) * sizeof(double));
 
             cal_1st_cell_count = 0;
-            cal_nnb_cell_count = 0;
+            cal_next_neigh_cell_count = 0;
             cal_all_cell_count =  0;
             uncal_cell_count =   0;
 
@@ -644,9 +644,9 @@
 
                     min_dist = cell2point_distance(rcfd, i_layer, c0_nnb_min_dist, x_cal);
 
-                    for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c1]; i_nnb++){
+                    for(i_nnb = 0; i_nnb < _C(i_layer).number_of_next_neigh_cells[c1]; i_nnb++){
 
-                        c0_nnb = _C(i_layer).nnb_cell[c1][i_nnb];
+                        c0_nnb = _C(i_layer).next_neigh_cell[c1][i_nnb];
 
                         if(_C(i_layer).vof[0][c0_nnb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
@@ -672,7 +672,7 @@
 
                         cal_cell_found = 1;
 
-                        cal_nnb_cell_count++;
+                        cal_next_neigh_cell_count++;
                     }
                 }
 
@@ -1052,8 +1052,8 @@
 
         if(local_debug){
 
-            report_info(rcfd, RC_CALIBRATION, "\n[%d] shift_from_displacement_fields: 1st_cell %d nnb_cell %d all_cell %d no_cell %d node_cell %d",
-                myid, cal_1st_cell_count, cal_nnb_cell_count, cal_all_cell_count, uncal_cell_count, cal_node_cell_count);
+            report_info(rcfd, RC_CALIBRATION, "\n[%d] shift_from_displacement_fields: 1st_cell %d next_neigh_cell %d all_cell %d no_cell %d node_cell %d",
+                myid, cal_1st_cell_count, cal_next_neigh_cell_count, cal_all_cell_count, uncal_cell_count, cal_node_cell_count);
         }
 
         return rcfd->Tracer->monitor_counter[i_phase];
@@ -1070,7 +1070,7 @@
     {
 #if RP_NODE
         /* known limitations
-            if format == nearest_aligned_nb_cells_format:
+            if format == nearest_aligned_neigh_cells_format:
                 in some cases three c0-nb cells are not enough to reach cal_x (we might need to use more nb cells)
         */
 
@@ -1079,7 +1079,7 @@
 #if 1   // local vars
         int     i_shift, i_shift_new, i_dim, i_nb, i_nnb, i_nb0, i_nb1, i_nb2;
         int     c0, c1, node0, node1, min_dist_id, c0_nb, c0_nb0, c0_nb1, c0_nb2, c0_old;
-        int     success_nb0, success_nb1, unaligned_count, aligned_wo_success_count, aligned_w_success_count, n_align_nb_cells, pruning_count;
+        int     success_nb0, success_nb1, unaligned_count, aligned_wo_success_count, aligned_w_success_count, n_align_neigh_cells, pruning_count;
         int     *aligned_nb_list = NULL;
         short   format;
         double  min_dist, dist, dist_c0, c0_nb0_w0, c0_nb1_w0, c0_nb2_w0, vec_align, c0_w0, w0, sum_of_weights, pruning_fraction, det;
@@ -1091,13 +1091,13 @@
 
         switch (format){
 
-            case nearest_aligned_nb_cells_format:
+            case nearest_aligned_neigh_cells_format:
             {
                 // init global counters, allocate aligned_nb_list
                 {
                     i_shift_new = 0;
 
-                    aligned_nb_list = (int*)malloc(rcfd->Calibration_Dict->max_number_of_aligned_nb_cells * sizeof(int));
+                    aligned_nb_list = (int*)malloc(rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * sizeof(int));
 
                     unaligned_count = 0;
                     aligned_wo_success_count = 0;
@@ -1147,9 +1147,9 @@
 
                                 c0_old = c0;
 
-                                for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
+                                for(i_nnb = 0; i_nnb < _C(i_layer).number_of_next_neigh_cells[c0]; i_nnb++){
 
-                                    c0_nb0 = _C(i_layer).nnb_cell[c0][i_nnb];
+                                    c0_nb0 = _C(i_layer).next_neigh_cell[c0][i_nnb];
 
                                     if(_C(i_layer).vof[0][c0_nb0][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
@@ -1180,16 +1180,16 @@
 
                         // create list of aligned nb cells
                         {
-                            n_align_nb_cells = 0;
+                            n_align_neigh_cells = 0;
 
-                            for(i_nb = 0; i_nb < rcfd->Calibration_Dict->max_number_of_aligned_nb_cells; i_nb++){
+                            for(i_nb = 0; i_nb < rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells; i_nb++){
 
                                 aligned_nb_list[i_nb] = -1;
                             }
 
-                            for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
+                            for(i_nnb = 0; i_nnb < _C(i_layer).number_of_next_neigh_cells[c0]; i_nnb++){
 
-                                c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
+                                c0_nb = _C(i_layer).next_neigh_cell[c0][i_nnb];
 
                                 if(_C(i_layer).vof[0][c0_nb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
@@ -1202,21 +1202,21 @@
 
                                     if(vec_align > 0.0){
 
-                                        if(n_align_nb_cells  < rcfd->Calibration_Dict->max_number_of_aligned_nb_cells){
+                                        if(n_align_neigh_cells  < rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells){
 
-                                            aligned_nb_list[n_align_nb_cells] = c0_nb;
-                                            n_align_nb_cells++;
+                                            aligned_nb_list[n_align_neigh_cells] = c0_nb;
+                                            n_align_neigh_cells++;
                                         }
                                         else{
 
                                             report_info(rcfd, RC_CALIBRATION, "[%d] calibrate_C2Cs: c0 = %d has more than %d aligned neighbours",
-                                                myid, c0, rcfd->Calibration_Dict->max_number_of_aligned_nb_cells);
+                                                myid, c0, rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells);
                                         }
                                     }
                                 }
                             }
 
-                            if(n_align_nb_cells >= 3){
+                            if(n_align_neigh_cells >= 3){
 
                                 success_nb0 = 1;
                             }
@@ -1234,9 +1234,9 @@
 
                                         c0_nb = -1;
 
-                                        for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
+                                        for(i_nnb = 0; i_nnb < _C(i_layer).number_of_next_neigh_cells[c0]; i_nnb++){
 
-                                            c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
+                                            c0_nb = _C(i_layer).next_neigh_cell[c0][i_nnb];
 
                                             if(_C(i_layer).vof[0][c0_nb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
@@ -1301,7 +1301,7 @@
                             i_nb0 = 0; i_nb1 = 1; i_nb2 = 2;
 
                             // loop over indices of aligned nb cells
-                            while((success_nb1 == 0) && (i_nb0 < (n_align_nb_cells - 3))){
+                            while((success_nb1 == 0) && (i_nb0 < (n_align_neigh_cells - 3))){
 
                                 // set vectors to triple nb cells
                                 {
@@ -1354,11 +1354,11 @@
                                 // event. advance indices
                                 if(!success_nb1){
 
-                                    if(i_nb2 < (n_align_nb_cells - 2)){
+                                    if(i_nb2 < (n_align_neigh_cells - 2)){
 
                                         i_nb2++;
                                     }
-                                    else if(i_nb1 < (n_align_nb_cells - 3)){
+                                    else if(i_nb1 < (n_align_neigh_cells - 3)){
 
                                         i_nb1++;
                                         i_nb2 = i_nb1 + 1;
@@ -1384,7 +1384,7 @@
 
                                     aligned_w_success_count++;
                                 }
-                                else{   // average with cal-nearest nnb_cell ...
+                                else{   // average with cal-nearest next_neigh_cell ...
 
                                     dist_c0 = cell2point_distance(rcfd, i_layer, c0, x_cal);
 
@@ -1396,9 +1396,9 @@
 
                                         c0_nb = -1;
 
-                                        for(i_nnb = 0; i_nnb < _C(i_layer).number_of_nnb_cells[c0]; i_nnb++){
+                                        for(i_nnb = 0; i_nnb < _C(i_layer).number_of_next_neigh_cells[c0]; i_nnb++){
 
-                                            c0_nb = _C(i_layer).nnb_cell[c0][i_nnb];
+                                            c0_nb = _C(i_layer).next_neigh_cell[c0][i_nnb];
 
                                             if(_C(i_layer).vof[0][c0_nb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 

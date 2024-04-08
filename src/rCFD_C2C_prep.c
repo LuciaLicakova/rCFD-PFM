@@ -636,7 +636,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
                 /*if(rcfd->Solver_Dict->calibration_on){
 
                     // each cell is hit only once and then additional C2Cs are added by calibration
-                    rcfd->Tracer->number_of_shifts[i_phase] = rcfd->Calibration_Dict->max_number_of_aligned_nb_cells * number_of_cells_in_partition;
+                    rcfd->Tracer->number_of_shifts[i_phase] = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * number_of_cells_in_partition;
                 }*/
 
                 rcfd->Tracer->shifts[i_phase] = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));

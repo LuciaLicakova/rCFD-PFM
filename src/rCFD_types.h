@@ -197,7 +197,7 @@
     } Tracer_Dict_type;
 
     enum{
-        nearest_aligned_nb_cells_format,
+        nearest_aligned_neigh_cells_format,
         cartesian_cell_format,
         arbitrary_cell_format,
         weighted_distances_format,
@@ -210,7 +210,7 @@
 
         short   calibration_parallel_on;
 
-        short   max_number_of_aligned_nb_cells;
+        short   max_number_of_aligned_neigh_cells;
 
         short   calibration_pruning_on;
         short   calibration_2nd_pruning_on;
@@ -377,10 +377,10 @@
         double      *x_min_global;
         double      *x_max_global;
 
-        int         *number_of_nb_cells;
-        int         *number_of_nnb_cells;
-        int         **nb_cell;
-        int         **nnb_cell;
+        int         *number_of_neigh_cells;
+        int         *number_of_next_neigh_cells;
+        int         **neigh_cell;
+        int         **next_neigh_cell;
 
         double      **average_velocity; /* [i_phase][i_cell] */
         double      **crossing_time;

@@ -466,7 +466,7 @@ void init_topo(rCFD_type *rcfd)
 
     /* 6. set nb cells and bounding box coords for L0 */
     {
-        topo_init_nb_cells(rcfd, i_layer);
+        topo_init_neigh_cells(rcfd, i_layer);
 
         topo_init_bounding_box(rcfd, i_layer);
     }

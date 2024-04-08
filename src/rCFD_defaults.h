@@ -249,9 +249,9 @@
     void default_Calibration_Dict(rCFD_type* rcfd)
     {
 #if RP_NODE
-        rcfd->Calibration_Dict->format = nearest_aligned_nb_cells_format;
+        rcfd->Calibration_Dict->format = nearest_aligned_neigh_cells_format;
 
-        rcfd->Calibration_Dict->max_number_of_aligned_nb_cells = 100;
+        rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells = 100;
 
         rcfd->Calibration_Dict->calibration_parallel_on = 1;
 
@@ -516,7 +516,7 @@
 
         // Note: user must have set _C(i_layer).x, _C(i_layer).volume
 
-        // Note: nb_cells will be set later
+        // Note: neigh_cells will be set later
 
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
             _C(i_layer).grid_spacing[i_cell] = pow(_C(i_layer).volume[i_cell], (1.0/3.0));

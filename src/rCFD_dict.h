@@ -363,11 +363,11 @@ int set_calibration_dict_property_i(void *handle, const char *property, int valu
 
             rcfd->Calibration_Dict->calibration_parallel_on = value;
         }
-        else if(strcmp(property, "max_number_of_aligned_nb_cells") == 0){
+        else if(strcmp(property, "max_number_of_aligned_neigh_cells") == 0){
 
             if(value < 1) return -1;
 
-            rcfd->Calibration_Dict->max_number_of_aligned_nb_cells = value;
+            rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells = value;
         }
         else if(strcmp(property, "calibration_pruning_on") == 0){
 
@@ -1249,9 +1249,9 @@ int set_calibration_dict_property_s(void *handle, const char *property, const ch
 
         if(strcmp(property, "format") == 0){
 
-            if(strcmp(value, "nearest_aligned_nb_cells_format") == 0){
+            if(strcmp(value, "nearest_aligned_neigh_cells_format") == 0){
 
-                rcfd->Calibration_Dict->format = nearest_aligned_nb_cells_format;
+                rcfd->Calibration_Dict->format = nearest_aligned_neigh_cells_format;
             }
             else if(strcmp(value, "cartesian_cell_format") == 0){
 

@@ -511,7 +511,8 @@
 
                         if( (i_while == rcfd->Balance_Dict[i_phase][i_data].max_correction_loops) &&
 
-                            (rcfd->Balance[i_phase][i_data].mass_integral_target_global != rcfd->Balance[i_phase][i_data].mass_integral_global)){
+                            (fabs(rcfd->Balance[i_phase][i_data].mass_integral_target_global - rcfd->Balance[i_phase][i_data].mass_integral_global)
+                                < rcfd->Balance_Dict[i_phase][i_data].accuracy_level)){
 
                             report_warning0(rcfd, RC_RUN_BALANCE, "Balance for i_phase %d i_data %d beyond accuracy level %f",
                                             i_phase, i_data, rcfd->Balance_Dict[i_phase][i_data].accuracy_level);

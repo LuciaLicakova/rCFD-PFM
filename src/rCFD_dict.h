@@ -361,9 +361,6 @@ int set_calibration_dict_property_i(void *handle, const char *property, int valu
         }
         else if(strcmp(property, "calibration_parallel_on") == 0){
 
-            if(value < 0 || value > 1)
-                return -1;
-
             rcfd->Calibration_Dict->calibration_parallel_on = value;
         }
         else if(strcmp(property, "max_number_of_aligned_nb_cells") == 0){
@@ -374,20 +371,13 @@ int set_calibration_dict_property_i(void *handle, const char *property, int valu
         }
         else if(strcmp(property, "calibration_pruning_on") == 0){
 
-            if(value < 0 || value > 1) return -1;
-
             rcfd->Calibration_Dict->calibration_pruning_on = value;
         }
         else if(strcmp(property, "calibration_2nd_pruning_on") == 0){
 
-            if(value < 0 || value > 1) return -1;
-
             rcfd->Calibration_Dict->calibration_2nd_pruning_on = value;
         }
         else if(strcmp(property, "adapt_weights_by_vof_on") == 0){
-
-            if(value < 0 || value > 1)
-                return -1;
 
             rcfd->Calibration_Dict->adapt_weights_by_vof_on = value;
         }

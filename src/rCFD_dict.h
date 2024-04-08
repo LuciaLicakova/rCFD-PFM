@@ -1253,23 +1253,9 @@ int set_calibration_dict_property_s(void *handle, const char *property, const ch
 
                 rcfd->Calibration_Dict->format = nearest_aligned_neigh_cells_format;
             }
-            else if(strcmp(value, "cartesian_cell_format") == 0){
-
-                rcfd->Calibration_Dict->format = cartesian_cell_format;
-            }
-            else if(strcmp(value, "arbitrary_cell_format") == 0){
-
-                rcfd->Calibration_Dict->format = arbitrary_cell_format;
-            }
-            else if(strcmp(value, "weighted_distances_format") == 0){
-
-                rcfd->Calibration_Dict->format = weighted_distances_format;
-            }
             else {
-
                 return -1;
             }
-
             return 0;
         }
     }

@@ -198,9 +198,6 @@
 
     enum{
         nearest_aligned_neigh_cells_format,
-        cartesian_cell_format,
-        arbitrary_cell_format,
-        weighted_distances_format,
         number_of_calibration_formats
     };
 

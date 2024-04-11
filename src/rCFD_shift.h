@@ -577,7 +577,7 @@
     {
 #if RP_NODE
 
-#define local_debug 0
+#define LOCAL_DEBUG 0
 
 #if 1
         int     i_dim, i_cell, i_cell2, i_nnb, i_node, i_shift;
@@ -1049,7 +1049,7 @@
 
         }
 
-        if(local_debug){
+        if(LOCAL_DEBUG){
 
             report_info(rcfd, RC_CALIBRATION, "\n[%d] shift_from_displacement_fields: 1st_cell %d next_neigh_cell %d all_cell %d no_cell %d node_cell %d",
                 myid, cal_1st_cell_count, cal_next_neigh_cell_count, cal_all_cell_count, uncal_cell_count, cal_node_cell_count);
@@ -1057,7 +1057,7 @@
 
         return rcfd->Tracer->monitor_counter[i_phase];
 
-#undef local_debug
+#undef LOCAL_DEBUG
 
 #else
 
@@ -1529,7 +1529,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
         if format == nearest_aligned_neigh_cells_format:
             in some cases three c0-nb cells are not enough to reach cal_x (we might need to use more nb cells)
     */
-#define local_debug 1
+#define LOCAL_DEBUG 1
 
     int     i_shift, i_shift_new, i_dim, n_align_neigh_cells;
     int     success_interpolation, unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count;
@@ -1646,14 +1646,14 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
             // free local var
             free(aligned_nb_list);
 
-            if(local_debug){
+            if(LOCAL_DEBUG){
                 report_print(rcfd, "\nDEBUG shift_calibrate[%d]: total new shifts %d ( = unaligned %d + aligned_w/o_sucess %d + 3 * aligned_success %d - pruning_count %d)",
                     myid, i_shift_new, unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count);
             }
             return i_shift_new;
         }
     }
-#undef local_debug
+#undef LOCAL_DEBUG
 
 #endif // RP_NODE
 
@@ -1664,7 +1664,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
     {
 #if RP_NODE
 
-#define local_debug 0
+#define LOCAL_DEBUG 0
 
 #if 1   /* local vars */
 
@@ -1748,7 +1748,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
         return total_number_of_stored_C2Cs;
 
-#undef local_debug
+#undef LOCAL_DEBUG
 
 #else
         return -1;

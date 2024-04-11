@@ -167,23 +167,25 @@ void vector_cross_product(double* a_vec, double* b_vec, double* axb)
  */
 double inverse_3x3(double** M, double** M_inv)
 {
-    if((!M) || (!M_inv)) return 0;
+    const double c00 = M[1][1] * M[2][2] - M[1][2] * M[2][1];
+    const double c10 = M[1][2] * M[2][0] - M[1][0] * M[2][2];
+    const double c20 = M[1][0] * M[2][1] - M[1][1] * M[2][0];
+    const double det = M[0][0] * c00 + M[0][1] * c10 + M[0][2] * c20;
 
-    // taken from https://forgetcode.com/c/1781-inverse-matrix-of-3x3
+    if(det != 0.0){
 
-    int     i, j;
+        const double det_inv = 1.0 / det;
 
-    double  det = 0;
-
-    for(i=0; i<3; i++)  det += (M[0][i]*(M[1][(i+1)%3]*M[2][(i+2)%3] - M[1][(i+2)%3]*M[2][(i+1)%3]));
-
-    if(det != 0.0)
-
-        for(i=0; i<3; i++)
-
-            for(j=0; j<3; j++)
-
-                M_inv[j][i] = ((M[(i+1)%3][(j+1)%3] * M[(i+2)%3][(j+2)%3]) - (M[(i+1)%3][(j+2)%3]*M[(i+2)%3][(j+1)%3]))/ det;
+        M_inv[0][0] = c00 * det_inv;
+        M_inv[0][1] = (M[0][2] * M[2][1] - M[0][1] * M[2][2]) * det_inv;
+        M_inv[0][2] = (M[0][1] * M[1][2] - M[0][2] * M[1][1]) * det_inv;
+        M_inv[1][0] = c10 * det_inv;
+        M_inv[1][1] = (M[0][0] * M[2][2] - M[0][2] * M[2][0]) * det_inv;
+        M_inv[1][2] = (M[0][2] * M[1][0] - M[0][0] * M[1][2]) * det_inv;
+        M_inv[2][0] = c20 * det_inv;
+        M_inv[2][1] = (M[0][1] * M[2][0] - M[0][0] * M[2][1]) * det_inv;
+        M_inv[2][2] = (M[0][0] * M[1][1] - M[0][1] * M[1][0]) * det_inv;
+    }
 
     return det;
 }

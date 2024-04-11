@@ -257,9 +257,9 @@
 
         rcfd->Calibration_Dict->calibration_pruning_on = 1;
 
-        rcfd->Calibration_Dict->calibration_2nd_pruning_on = 0;
+        rcfd->Calibration_Dict->calibration_min_shifts_after_pruning = 2;
 
-        rcfd->Calibration_Dict->calibration_pruning_fraction = 0.05;
+        rcfd->Calibration_Dict->calibration_pruning_weight = 0.05;
 
         rcfd->Calibration_Dict->adapt_weights_by_vof_on = 1;
 

@@ -321,11 +321,11 @@
     void user_set_calibration_dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_i(handle, "Calibration_Dict", -1, -1, -1, "calibration_pruning_on", 0);
-        
-        rcfd_set_dict_property_i(handle, "Calibration_Dict", -1, -1, -1, "calibration_2nd_pruning_on", 0);
-        
-        rcfd_set_dict_property_r(handle, "Calibration_Dict", -1, -1, -1, "calibration_pruning_fraction", 0.05);
+        rcfd_set_dict_property_i(handle, "Calibration_Dict", -1, -1, -1, "calibration_pruning_on", 1);
+
+        rcfd_set_dict_property_i(handle, "Calibration_Dict", -1, -1, -1, "calibration_min_shifts_after_pruning", 2);
+
+        rcfd_set_dict_property_r(handle, "Calibration_Dict", -1, -1, -1, "calibration_pruning_weight", 0.05);
 #endif
     }
     

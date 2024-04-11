@@ -1149,7 +1149,7 @@ int find_closest_cell(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, int i
 
 /**
  * @brief find_aligned_neighbors Finds all neighbors that could possibly used for interpolation of vec_c0_cal.
- * It does so by checking if the scalar procact of vec_c0_cal and the calclulated C2C vectors is positive.
+ * It does so by checking if the scalar product of vec_c0_cal and the calclulated C2C vectors is positive.
  * @param c0 origin cell from which the neighbors are iterated
  * @param vec_c0_cal the vector that should be interpolated via C2C vectors
  * @param cell_centers used to calculate C2C vectors
@@ -1212,9 +1212,7 @@ int find_aligned_neighbors(int c0, double *vec_c0_cal, double **cell_centers,
 
                 }
             }
-
         }
-
     }
     return n_align_neigh_cells;
 }
@@ -1356,10 +1354,8 @@ void weight_with_dist(rCFD_type *rcfd, C2C_shift_type *new_shifts, double *x_cal
         new_shifts[0].w0 = min_dist / sum_of_weights;
         new_shifts[1].w0 = dist_c0 / sum_of_weights;
         new_shifts[1].c0 = min_dist_id;
-
     }
     else{
-
         new_shifts[0].w0 = 1.0;
         new_shifts[1].w0 = -1.0;
     }
@@ -1385,7 +1381,6 @@ void adapt_weights_by_vof(C2C_shift_type *new_shifts, int len_new_shifts, double
             sum_of_weights += new_shifts[i_shift].w0;
         }
     }
-
     for(i_shift=0; i_shift < len_new_shifts; i_shift++){
         if(new_shifts[i_shift].w0 > 0.0){
             new_shifts[i_shift].w0 /= sum_of_weights;
@@ -1398,8 +1393,7 @@ void adapt_weights_by_vof(C2C_shift_type *new_shifts, int len_new_shifts, double
  * @param xp first pointer
  * @param yp second pointer
  */
-void swap(int* xp, int* yp)
-{
+void swap(int* xp, int* yp){
     int temp = *xp;
     *xp = *yp;
     *yp = temp;
@@ -1422,7 +1416,6 @@ int * selectionArgsort(double *arr, int n)
     for (i = 0; i < n; i++){
         ids[i] = i;
     }
-
     // One by one move boundary of
     // unsorted subarray
     for (i = 0; i < n - 1; i++) {
@@ -1536,20 +1529,14 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
         if format == nearest_aligned_neigh_cells_format:
             in some cases three c0-nb cells are not enough to reach cal_x (we might need to use more nb cells)
     */
-
 #define local_debug 1
 
     int     i_shift, i_shift_new, i_dim, n_align_neigh_cells;
-
     int     success_interpolation, unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count;
-
     int     *aligned_nb_list = NULL;
-
     double  x_cal[3], vec_c0_cal[3];
-
     int n_new_shifts = 4;
     C2C_shift_type *new_shifts = (C2C_shift_type*)malloc(n_new_shifts * sizeof(C2C_shift_type));
-
 
     switch (rcfd->Calibration_Dict->format){
 
@@ -1561,13 +1548,10 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
                 aligned_nb_list = (int*)malloc(rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * sizeof(int));
 
-                unaligned_count = 0; aligned_wo_success_count = 0; aligned_w_success_count = 0;
-
-                pruning_count = 0;
+                unaligned_count = 0; aligned_wo_success_count = 0; aligned_w_success_count = 0; pruning_count = 0;
             }
 
             // loop primary shifts and add new shifts by calibration
-
             for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
 
                 // set loop vars
@@ -1584,15 +1568,11 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                     for(i = 1; i < n_new_shifts; i++){
                         write_shift(&new_shifts[i], &init_shift);
                     }
-
                     for(i_dim = 0; i_dim < 3; i_dim++){
-
                         x_cal[i_dim] = cal_coord[(3 * i_shift + i_dim)];    // real-world coord.
                     }
-
                     success_interpolation = 0;
                 }
-
                 new_shifts->c0 = find_closest_cell(rcfd, new_shifts->c0, x_cal, i_layer, i_phase);
 
                 // vec x_c0 to x_cal
@@ -1600,7 +1580,6 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
                     vec_c0_cal[i_dim] = x_cal[i_dim] - _C(i_layer).x[new_shifts->c0][i_dim];
                 }
-
                 // create list of aligned nb cells
                 // aligned cells are cells that can be used to interpolate x_cal,
                 // unaligned cells can only extrapolate x_cal.
@@ -1622,7 +1601,6 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
                     n_align_neigh_cells = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells;
                 }
-
                 // If three or more aligned cells have been found, try to interpolate.
                 if(n_align_neigh_cells >= 3){
 
@@ -1633,11 +1611,9 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                         aligned_w_success_count++;
                     else
                         aligned_wo_success_count++;
-
                 }else{
                     unaligned_count ++;
                 }
-
                 if(!success_interpolation) // average with nearest nnb cell
                     weight_with_dist(rcfd, new_shifts, x_cal, new_shifts->c0, i_layer, i_phase);
 
@@ -1654,7 +1630,6 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                                                     rcfd->Calibration_Dict->calibration_min_shifts_after_pruning,
                                                     rcfd->Calibration_Dict->calibration_pruning_weight);
                 pruning_count += valid_new_shifts(new_shifts, 4) - added_shifts;
-                //printf("(%d %d)", added_shifts, valid_new_shifts(new_shifts, 4));
 
                 if(added_shifts < 0){
                     i_shift_new = 3 * number_of_shifts;
@@ -1667,9 +1642,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
             free(aligned_nb_list);
 
             if(local_debug){
-
                 report_print(rcfd, "\nDEBUG shift_calibrate[%d]: total new shifts %d ( = unaligned %d + aligned_w/o_sucess %d + 3 * aligned_success %d - pruning_count %d)",
-
                     myid, i_shift_new, unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count);
             }
             return i_shift_new;

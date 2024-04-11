@@ -1535,8 +1535,8 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
     int     success_interpolation, unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count;
     int     *aligned_nb_list = NULL;
     double  x_cal[3], vec_c0_cal[3];
-    int n_new_shifts = 4;
-    C2C_shift_type *new_shifts = (C2C_shift_type*)malloc(n_new_shifts * sizeof(C2C_shift_type));
+    int len_new_shifts;
+    C2C_shift_type *new_shifts;
 
     switch (rcfd->Calibration_Dict->format){
 
@@ -1549,6 +1549,10 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                 aligned_nb_list = (int*)malloc(rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * sizeof(int));
 
                 unaligned_count = 0; aligned_wo_success_count = 0; aligned_w_success_count = 0; pruning_count = 0;
+
+                // the interpolation method will take up to 4 shifts
+                len_new_shifts = 4;
+                new_shifts = (C2C_shift_type*)malloc(len_new_shifts * sizeof(C2C_shift_type));
             }
 
             // loop primary shifts and add new shifts by calibration
@@ -1563,6 +1567,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                                                  .node1 = shifts[i_shift].node1,
                                                  .w0 = -1};
 
+                    //init new_shifts - first shift is primary shift
                     write_shift(new_shifts, &shifts[i_shift]);
 
                     for(i = 1; i < n_new_shifts; i++){
@@ -1618,18 +1623,18 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                     weight_with_dist(rcfd, new_shifts, x_cal, new_shifts->c0, i_layer, i_phase);
 
                 // adapt the weights of all valid shifts with their vof's
-                adapt_weights_by_vof(new_shifts, 4, _C(i_layer).vof[0], i_phase);
+                adapt_weights_by_vof(new_shifts, len_new_shifts, _C(i_layer).vof[0], i_phase);
 
                 // prune and add shifts
                 int added_shifts = prune_add_shifts(&shifts[i_shift],
                                                     &shifts[number_of_shifts + i_shift_new],
                                                     new_shifts,
                                                     (3 * number_of_shifts - i_shift_new),
-                                                    4,
+                                                    len_new_shifts,
                                                     rcfd->Calibration_Dict->calibration_pruning_on,
                                                     rcfd->Calibration_Dict->calibration_min_shifts_after_pruning,
                                                     rcfd->Calibration_Dict->calibration_pruning_weight);
-                pruning_count += valid_new_shifts(new_shifts, 4) - added_shifts;
+                pruning_count += valid_new_shifts(new_shifts, len_new_shifts) - added_shifts;
 
                 if(added_shifts < 0){
                     i_shift_new = 3 * number_of_shifts;

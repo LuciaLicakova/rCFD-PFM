@@ -1070,7 +1070,7 @@
 /***************************************************************/
 #if RP_NODE
 /**
- * @brief find_closest_cell Find the closest cell to a point by iteratively looking through the neighboring cells.
+ * @brief find_closest_neighbor Find the closest neighbor of c0 to a point.
  * @param rcfd the rcfd struct
  * @param c0 the starting point of the search for the closest cell
  * @param x_cal The point for which the closest cell should be found.

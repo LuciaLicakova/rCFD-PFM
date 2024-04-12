@@ -111,6 +111,8 @@
 
         char *Topo_filename;
 
+        char *Dump_filename;
+
         char *Dict_filename;
 
     } File_Dict_type;
@@ -297,13 +299,41 @@
 
     } Face_Dict_type;
 
+    typedef struct Node_Dict_struct
+    {
+        int     number_of_nodes;                /**< total number of unique nodes */
+
+        int     number_of_int_node_references;  /**< number of nodes referenced by internal cells (includes multiple counting) */
+
+        int     number_of_ext_node_references;  /**< number of nodes referenced by external cells (includes multiple counting) */
+
+    } Node_Dict_type;
+
     typedef struct Topo_Dict_struct
     {
         Cell_Dict_type  *Cell_Dict;
 
         Face_Dict_type  *Face_Dict;
 
+        Node_Dict_type  *Node_Dict;
+
     } Topo_Dict_type;
+
+    typedef struct Dump_Dict_struct
+    {
+        int     dump_interval;          /**< write interval for dump files */
+
+        short   multifile_output_on;    /**< flag indicating on/off status of multifile dump output */
+
+        short   overwrite_on;           /**< if flag is on, dump file gets overwritten (no timestep in filename) */
+
+        short   dump_vof;
+
+        short   **dump_cell_data; // [i_phase][i_data]
+
+        short   *dump_user_data;  // [i_user]
+
+    } Dump_Dict_type;
 
     /* B. Global Vars */
 
@@ -326,6 +356,16 @@
         double      *timestep_width;
 
     }Solver_type;
+
+    typedef enum { // VTK
+        CT_VERTEX       = 1,
+        CT_TRIANGLE     = 5,
+        CT_QUADRILATERAL= 9,
+        CT_TETRAHEDRON  = 10,
+        CT_HEXAHEDRON   = 12,
+        CT_WEDGE        = 13,
+        CT_PYRAMID      = 14
+    } CELL_TYPE;
 
     typedef struct Cell_struct
     {
@@ -364,6 +404,10 @@
         short       *number_of_children;
         int         **child_index;
 
+        int         *type;              /**< VTK cell type */
+        int         *number_of_nodes;   /**< number of cell nodes */
+        int         **nodes;            /**< indices into cell node array */
+
     } Cell_type;
 
     typedef struct Face_struct
@@ -376,11 +420,19 @@
 
     } Face_type;
 
+    typedef struct Node_struct
+    {
+        double      **x;
+
+    } Node_type;
+
     typedef struct Topo_struct
     {
         Cell_type   *Cell;  // [i_layer]
 
         Face_type   *Face;
+
+        Node_type   *Node;
 
     } Topo_type;
 
@@ -544,6 +596,8 @@
         void (*_user_set_data_dict)(void *);
 
         void (*_user_set_balance_dict)(void *);
+
+        void (*_user_set_dump_dict)(void *);
 
         void (*_user_set_topo_dict)(void *);
 
@@ -715,6 +769,8 @@
         Data_Dict_type      **Data_Dict;
 
         Balance_Dict_type   **Balance_Dict;
+
+        Dump_Dict_type      *Dump_Dict;
 
         Topo_type           *Topo;
 

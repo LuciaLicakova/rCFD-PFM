@@ -62,6 +62,8 @@ rCFD_type* init_rcfd(MPI_Comm comm)
 
     rcfd->Balance_Dict  = NULL;
 
+    rcfd->Dump_Dict     = NULL;
+
     rcfd->Topo          = NULL;
 
     rcfd->Tracer        = NULL;
@@ -352,6 +354,7 @@ void init_topo_dict(rCFD_type *rcfd)
 
 #if RP_NODE
 
+    // cells
     rcfd->Topo_Dict->Cell_Dict = (Cell_Dict_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Cell_Dict_type));
 
     default_Cell_Dict(rcfd);
@@ -367,6 +370,7 @@ void init_topo_dict(rCFD_type *rcfd)
     }
     rcfd->dict_write_permission_mask = 0;
 
+    // faces
     i_layer = 0;
 
     rcfd->Topo_Dict->Face_Dict = (Face_Dict_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Face_Dict_type));
@@ -381,6 +385,54 @@ void init_topo_dict(rCFD_type *rcfd)
         rcfd->rCFD_UDF->_user_set_face_dict(rcfd, i_layer);
     }
     rcfd->dict_write_permission_mask = 0;
+
+    // nodes
+    i_layer = 0;
+
+    rcfd->Topo_Dict->Node_Dict = (Node_Dict_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Node_Dict_type));
+
+    default_Node_Dict(rcfd);
+
+    if(rcfd->Solver_Dict->mode == run_mode) _NODE_DICT(i_layer).number_of_nodes = topo_read_node_count(rcfd);
+
+#endif
+}
+
+void init_dump_dict(rCFD_type *rcfd)
+{
+#if RP_NODE
+    if(rcfd->Dump_Dict == NULL)
+        rcfd->Dump_Dict = (Dump_Dict_type*)malloc(sizeof(Dump_Dict_type));
+
+    {
+        int i_phase;
+        int i_layer = 0;
+
+        rcfd->Dump_Dict->dump_cell_data = (short**)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(short**));
+
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+            if(rcfd->Phase_Dict[i_phase].number_of_data > 0)
+                rcfd->Dump_Dict->dump_cell_data[i_phase] = (short*)malloc(rcfd->Phase_Dict[i_phase].number_of_data * sizeof(short*));
+            else
+                rcfd->Dump_Dict->dump_cell_data[i_phase] = NULL;
+        }
+
+        if(_CELL_DICT(i_layer).number_of_user_vars > 0){
+
+            rcfd->Dump_Dict->dump_user_data = (short*)malloc(_CELL_DICT(i_layer).number_of_user_vars * sizeof(short*));
+        }
+        else{
+
+            rcfd->Dump_Dict->dump_user_data = NULL;
+        }
+
+        default_Dump_Dict(rcfd);
+
+        rcfd->dict_write_permission_mask = WRITE_DUMP_DICT;
+        rcfd->rCFD_UDF->_user_set_dump_dict(rcfd);
+        rcfd->dict_write_permission_mask = 0;
+    }
 #endif
 }
 
@@ -398,14 +450,16 @@ void init_topo(rCFD_type *rcfd)
 
     rcfd->Topo->Face = (Face_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Face_type));
 
+    rcfd->Topo->Node = (Node_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(Node_type));
+
     i_layer = 0;
 
-    /* 1. allocate cells for L0 */
+    /* allocate cells for L0 */
     {
         layer_allocate(rcfd, i_layer);
     }
 
-    /* 2. allocate faces for L0 */
+    /* allocate faces for L0 */
     {
         _F(i_layer).c0 = (int*)malloc(_FACE_DICT(i_layer).number_of_faces * sizeof(int));
 
@@ -435,20 +489,28 @@ void init_topo(rCFD_type *rcfd)
         }
     }
 
-    /* 3. read cell and face topology from topo file (if present) */
+    /* allocate nodes for L0 */
+    {
+        if(_NODE_DICT(i_layer).number_of_nodes > 0 && rcfd->Solver_Dict->mode == run_mode)
+            _N(i_layer).x = malloc_r_2d(_NODE_DICT(i_layer).number_of_nodes, 3);
+        else
+            _N(i_layer).x = NULL;
+    }
+
+    /* read cell, face and node topology from topo file (if present) */
     if(rcfd->Solver_Dict->mode == run_mode){
 
         topo_read(rcfd);
     }
 
-    /* 4. set cell default values for L0 */
+    /* set cell default values for L0 */
     {
         rcfd->rCFD_UDF->_user_init_cells(rcfd, i_layer);
 
         default_Cell_L0(rcfd);
     }
 
-    /* 5. set face default values for L0 */
+    /* set face default values for L0 */
     {
         rcfd->rCFD_UDF->_user_init_faces(rcfd, i_layer);
 
@@ -494,12 +556,18 @@ void init_topo(rCFD_type *rcfd)
             _C(i_layer).number_of_children   = NULL;
             _C(i_layer).child_index          = NULL;
 
+            _C(i_layer).type                 = NULL;
+            _C(i_layer).number_of_nodes      = NULL;
+            _C(i_layer).nodes                = NULL;
+
             _F(i_layer).c0                   = NULL;
             _F(i_layer).c1                   = NULL;
 
             _F(i_layer).area                 = NULL;
 
             _F(i_layer).local_drift_adaption = NULL;
+
+            _N(i_layer).x                    = NULL;
         }
     }
 #endif
@@ -1812,6 +1880,9 @@ void init_all(rCFD_type *rcfd, int mode)
 
     /* 10. Topo_Dict */
     init_topo_dict(rcfd);
+
+    /* 11. Dump_Dict */
+    init_dump_dict(rcfd);
 
     /* 11. Topo */
     init_topo(rcfd);

@@ -141,6 +141,7 @@
         rcfd->File_Dict->Balance_filename               = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Rec_Frames_filename            = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Topo_filename                  = (char*)malloc(32*sizeof(char));
+        rcfd->File_Dict->Dump_filename                  = (char*)malloc(32*sizeof(char));
 
         strcpy(rcfd->File_Dict->tracer_start_position_filename, "./data/tmp/tracer_start_pos.inj");
         strcpy(rcfd->File_Dict->C2C_filename,                   "./data/c2c/c2c");
@@ -155,6 +156,7 @@
         strcpy(rcfd->File_Dict->Balance_filename,               "./post/balance_monitor.out");
         strcpy(rcfd->File_Dict->Rec_Frames_filename,            "./post/rec_frames_monitor.out");
         strcpy(rcfd->File_Dict->Topo_filename,                  "./data/topo/topo");
+        strcpy(rcfd->File_Dict->Dump_filename,                  "./post/dump");
     }
 
     void default_Phase_Dict(rCFD_type* rcfd)
@@ -382,6 +384,8 @@
         rcfd->Topo_Dict->Cell_Dict = NULL;
 
         rcfd->Topo_Dict->Face_Dict = NULL;
+
+        rcfd->Topo_Dict->Node_Dict = NULL;
     }
 
     void default_Cell_Dict(rCFD_type* rcfd)
@@ -430,6 +434,51 @@
         // Note: must be set by user via user_set_face_dict(rcfd, i_layer)
     }
 
+    void default_Node_Dict(rCFD_type* rcfd)
+    {
+        int     i_layer;
+
+        // set Node_Dict vars
+        for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+
+            _NODE_DICT(i_layer).number_of_nodes = 0;
+
+            _NODE_DICT(i_layer).number_of_int_node_references = 0;
+
+            _NODE_DICT(i_layer).number_of_ext_node_references = 0;
+        }
+
+        // Note: can only be set by from topo file
+    }
+
+    void default_Dump_Dict(rCFD_type* rcfd)
+    {
+#if RP_NODE
+        int i_phase, i_data, i_user, i_layer = 0;
+
+        rcfd->Dump_Dict->dump_interval = -1;
+
+        rcfd->Dump_Dict->multifile_output_on = 0;
+
+        rcfd->Dump_Dict->overwrite_on = 0;
+
+        rcfd->Dump_Dict->dump_vof = 0;
+
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+
+                rcfd->Dump_Dict->dump_cell_data[i_phase][i_data] = 0;
+            }
+        }
+
+        for(i_user = 0; i_user < _CELL_DICT(i_layer).number_of_user_vars; i_user++){
+
+            rcfd->Dump_Dict->dump_user_data[i_user] = 0;
+        }
+#endif
+    }
+
     /* B. default vars settings */
 
     void default_Solver(rCFD_type* rcfd)
@@ -466,6 +515,8 @@
         rcfd->Topo->Cell = NULL;
 
         rcfd->Topo->Face = NULL;
+
+        rcfd->Topo->Node = NULL;
 #endif
     }
 

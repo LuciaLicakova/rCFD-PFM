@@ -54,6 +54,7 @@
         rCFD_balance.h
         rCFD_defaults.h
         rCFD_dict.h
+        rCFD_dump.h
         rCFD_fluent.h
         rCFD_free.h
         rCFD_globals.h
@@ -87,6 +88,8 @@
     (ti-menu-load-string (format #f "/file/read-data ./~a.dat.h5 OK" ANSYS_Fluent_case_file))
 
     (ti-menu-load-string "/define/user-defined/user-defined-memory 50 q" )
+
+    (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
 
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_init_all::libudf_rcfd_prep\"")
 )

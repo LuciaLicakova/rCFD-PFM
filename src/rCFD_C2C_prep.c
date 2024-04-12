@@ -1081,7 +1081,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
                     if(!success_set_vof){
 
-                        rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_ERROR, "rCFD_generate_calibration_fields: could not set _C(i_layer).vof)");
+                        rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_generate_calibration_fields: could not set _C(i_layer).vof)");
 
                         return;
                     }
@@ -1152,7 +1152,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
                 }
 
-                rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_generate_calibration_fields: wrote calibration field for i_phase %d", i_phase);
+                rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_generate_calibration_fields: wrote calibration field for i_phase %d", i_phase);
             }
 
         }
@@ -1198,7 +1198,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                     }end_c_loop(i_fluent_cell, t)
                 }
 
-                rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_generate_calibration_fields: reset_calibration_patterns for i_phase %d, reset_counter %d", i_phase, rcfd->Solver->cal_reset_counter);
+                rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_generate_calibration_fields: reset_calibration_patterns for i_phase %d, reset_counter %d", i_phase, rcfd->Solver->cal_reset_counter);
             }
 
             rcfd->Solver->cal_reset_counter++;
@@ -1286,7 +1286,7 @@ void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
 
                 if(!success_set_vof){
 
-                    rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_ERROR, "rCFD_generate_shifts_from_displacement: could not set _C(i_layer).vof)");
+                    rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_generate_shifts_from_displacement: could not set _C(i_layer).vof)");
 
                     return;
                 }
@@ -1332,7 +1332,7 @@ void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
                     free(cal_coord);
                 }
 
-                rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_generate_shifts_from_displacement (layer %d, phase %d): number of primary shifts: %d", i_layer, i_phase, primary_shift_count);
+                rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_generate_shifts_from_displacement (layer %d, phase %d): number of primary shifts: %d", i_layer, i_phase, primary_shift_count);
             }
         }
 
@@ -2481,7 +2481,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         free(test_displ);
                     }
 
-                    rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_calibrate_C2Cs (layer %d phase %d): before calibration error (seriell approx.): %e (m/m3)", i_layer, i_phase, total_error);
+                    rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_calibrate_C2Cs (layer %d phase %d): before calibration error (seriell approx.): %e (m/m3)", i_layer, i_phase, total_error);
                 }
 
                 // create new c2c shifts by calibration
@@ -2766,7 +2766,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                                     if((node0 < 0)||(node0 > node_last))
 
-                                        rcfd_report0(rcfd, RC_WRITE_C2C, RP_ERROR, "rCFD_calibrate_C2Cs [%d]: inter node shifts: node0 %d out of range", myid, node0);
+                                        rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_calibrate_C2Cs [%d]: inter node shifts: node0 %d out of range", myid, node0);
 
                                     else{
 
@@ -3278,7 +3278,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         free(test_displ);
                     }
 
-                    rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_calibrate_C2Cs (layer %d phase %d):  after calibration error (seriell approx.): %e (m/m3)", i_layer, i_phase, total_error);
+                    rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_calibrate_C2Cs (layer %d phase %d):  after calibration error (seriell approx.): %e (m/m3)", i_layer, i_phase, total_error);
                 }
 
             }

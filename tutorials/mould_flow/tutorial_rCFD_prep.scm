@@ -76,6 +76,8 @@
 
     (ti-menu-load-string "/define/user-defined/user-defined-memory 10 q" )
 
+    (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
+
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rcfd_prep\"")
 
     (ti-menu-load-string (format #f "/file/read-data ./~a.dat.h5 OK" ANSYS_Fluent_case_file))

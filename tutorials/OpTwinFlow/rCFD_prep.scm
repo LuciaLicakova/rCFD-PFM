@@ -88,6 +88,8 @@
 
     (ti-menu-load-string "/define/user-defined/user-defined-memory 50 q" )
 
+    (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
+
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_init_all::libudf_rcfd_prep\"")
 )
 

@@ -1570,7 +1570,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                     //init new_shifts - first shift is primary shift
                     write_shift(new_shifts, &shifts[i_shift]);
 
-                    for(i = 1; i < n_new_shifts; i++){
+                    for(i = 1; i < len_new_shifts; i++){
                         write_shift(&new_shifts[i], &init_shift);
                     }
                     for(i_dim = 0; i_dim < 3; i_dim++){

@@ -1117,7 +1117,7 @@ int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, i
 /**
  * @brief find_closest_cell Find the closest cell to a point by iteratively looking through the neighboring cells.
  * @param rcfd the rcfd struct
- * @param c0 the starting point of the search for the closest cell
+ * @param c0 the starting cell of the search for the closest cell
  * @param x_cal The point for which the closest cell should be found.
  * @param i_layer the current layer
  * @param i_phase the current phase (necessary for vof_cutoff_limit)

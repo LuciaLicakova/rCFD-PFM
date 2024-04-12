@@ -661,11 +661,11 @@ void dump_vtk(rCFD_type *rcfd)
         if(rcfd->Dump_Dict->multifile_output_on){
 
             if(rcfd->Dump_Dict->overwrite_on){
-                current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 + 4) * sizeof(char));
+                current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 + 4 + 1) * sizeof(char));
                 sprintf(current_filename, "%s_%04d.vtk",rcfd->File_Dict->Dump_filename, myid);
             }
             else{
-                current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 +1 + 6 + 4) * sizeof(char));
+                current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 +1 + 6 + 4 + 1) * sizeof(char));
                 sprintf(current_filename, "%s_%04d_%06d.vtk",rcfd->File_Dict->Dump_filename, myid, ntimestep);
             }
 
@@ -680,11 +680,11 @@ void dump_vtk(rCFD_type *rcfd)
         else{
             if(myid == 0){
                 if(rcfd->Dump_Dict->overwrite_on){
-                    current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 4) * sizeof(char));
+                    current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 4 + 1) * sizeof(char));
                     sprintf(current_filename, "%s.vtk",rcfd->File_Dict->Dump_filename);
                 }
                 else{
-                    current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 6 + 4) * sizeof(char));
+                    current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 6 + 4 + 1) * sizeof(char));
                     sprintf(current_filename, "%s_%06d.vtk",rcfd->File_Dict->Dump_filename, ntimestep);
                 }
                 fout = fopen(current_filename, "wt");

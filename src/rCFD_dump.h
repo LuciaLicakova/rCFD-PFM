@@ -369,7 +369,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
         free(n_cells_all);
     }
     else{ // no cell node info
-        if (myid == 0){
+        if(myid == 0){
 
 #ifdef UNSTRUCTURED_GRID_VTK
             fprintf(fout, "CELLS %d %d\n", n_cells, 2*n_cells);
@@ -662,11 +662,11 @@ void dump_vtk(rCFD_type *rcfd)
 
             if(rcfd->Dump_Dict->overwrite_on){
                 current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 + 4 + 1) * sizeof(char));
-                sprintf(current_filename, "%s_%04d.vtk",rcfd->File_Dict->Dump_filename, myid);
+                sprintf(current_filename, "%s_%04d.vtk", rcfd->File_Dict->Dump_filename, myid);
             }
             else{
                 current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 +1 + 6 + 4 + 1) * sizeof(char));
-                sprintf(current_filename, "%s_%04d_%06d.vtk",rcfd->File_Dict->Dump_filename, myid, ntimestep);
+                sprintf(current_filename, "%s_%04d_%06d.vtk", rcfd->File_Dict->Dump_filename, myid, ntimestep);
             }
 
             fout = fopen(current_filename, "wt");
@@ -681,11 +681,11 @@ void dump_vtk(rCFD_type *rcfd)
             if(myid == 0){
                 if(rcfd->Dump_Dict->overwrite_on){
                     current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 4 + 1) * sizeof(char));
-                    sprintf(current_filename, "%s.vtk",rcfd->File_Dict->Dump_filename);
+                    sprintf(current_filename, "%s.vtk", rcfd->File_Dict->Dump_filename);
                 }
                 else{
                     current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 6 + 4 + 1) * sizeof(char));
-                    sprintf(current_filename, "%s_%06d.vtk",rcfd->File_Dict->Dump_filename, ntimestep);
+                    sprintf(current_filename, "%s_%06d.vtk", rcfd->File_Dict->Dump_filename, ntimestep);
                 }
                 fout = fopen(current_filename, "wt");
             }

@@ -1068,7 +1068,7 @@
 /***************************************************************/
 /******************* start shift_calibrate() *******************/
 /***************************************************************/
-
+#if RP_NODE
 /**
  * @brief find_closest_cell Find the closest cell to a point by iteratively looking through the neighboring cells.
  * @param rcfd the rcfd struct
@@ -1080,7 +1080,6 @@
  * @return the cell id of the closest neighbor to x_cal
  */
 int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, int i_phase, int include_c0){
-#if RP_NODE
     double dist, min_dist;
     int i_nnb, c0_nnb, min_dist_id;
 
@@ -1113,7 +1112,6 @@ int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, i
         }
     }
     return min_dist_id;
-#endif
 }
 
 /**
@@ -1126,7 +1124,6 @@ int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, i
  * @return the cell id of the closest cell to x_cal
  */
 int find_closest_cell(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, int i_phase){
-#if RP_NODE
     int min_dist_id;
     int c0_old = -1;
 
@@ -1144,7 +1141,6 @@ int find_closest_cell(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, int i
         }
     }
     return c0;
-#endif
 }
 
 /**
@@ -1336,7 +1332,6 @@ int interpolate_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *new_shifts, int *
 void weight_with_dist(rCFD_type *rcfd, C2C_shift_type *new_shifts, double *x_cal, int c0, int i_layer, int i_phase)
 // average with nearest nnb cell, however, this doesn't prevent information lock ...
 {
-#if RP_NODE
     double dist_c0, sum_of_weights, min_dist_id, min_dist;
 
     dist_c0 = cell2point_distance(rcfd, i_layer, c0, x_cal);
@@ -1361,7 +1356,6 @@ void weight_with_dist(rCFD_type *rcfd, C2C_shift_type *new_shifts, double *x_cal
     }
     new_shifts[2].w0 = -1.0;
     new_shifts[3].w0 = -1.0;
-#endif
 }
 
 /**
@@ -1520,7 +1514,7 @@ int valid_new_shifts(C2C_shift_type *new_shifts, int len_new_shifts){
     //one shift was old
     return valid_shifts - 1;
 }
-
+#endif
 
 int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *shifts, double *cal_coord, int number_of_shifts)
 {

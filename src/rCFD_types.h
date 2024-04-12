@@ -673,7 +673,11 @@
         int         **number_of_reports;    /**< statistics of the number of messages and their priority for each report category */
         double      ticks_2_time_unit;      /**< conversion factor from clock ticks to time unit */
         FILE        *report_file;           /**< pointer to per-process output FILE object */
+#if defined(RCFD_LIB_MPI)
+        MPI_File    report_file0;           /**< shared MPI_File output object */
+#else
         FILE        *report_file0;          /**< pointer to node0 output FILE object */
+#endif
         Timer_type  *timers[UT_MAX];        /**< array of timers for all timeable code units */
     } Report_type;
 

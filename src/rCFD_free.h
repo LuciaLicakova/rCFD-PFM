@@ -495,16 +495,19 @@ void free_report(rCFD_type *rcfd)
     if(rcfd->Report != NULL){
 
         int i;
-        if (rcfd->Report->file_is_open) {
+        if(rcfd->Report->file_is_open) {
             fclose(rcfd->Report->report_file);
             rcfd->Report->report_file = NULL;
             rcfd->Report->file_is_open = 0;
         }
-        if (rcfd->Report->file0_is_open) {
-            if (myid == 0) {
-                fclose(rcfd->Report->report_file0);
-            }
+        if(rcfd->Report->file0_is_open) {
+
+#if defined(RCFD_LIB_MPI)
+            MPI_File_close(&rcfd->Report->report_file0);
+#else
+            fclose(rcfd->Report->report_file0);
             rcfd->Report->report_file0 = NULL;
+#endif
             rcfd->Report->file0_is_open = 0;
         }
         free_i_2d(rcfd->Report->number_of_reports);

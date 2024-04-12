@@ -17,8 +17,8 @@
     www.particulate-flow.at
 */
 
-    #define     Global_Version_Year     2023
-    #define     Global_Version_Month    02
+    #define     GLOBAL_VERSION_YEAR     2023
+    #define     GLOBAL_VERSION_MONTH    02
 
 
     void default_Report(rCFD_type* rcfd)
@@ -44,8 +44,8 @@
 
     void default_Solver_Dict(rCFD_type* rcfd)
     {
-        rcfd->Solver_Dict->version_year =     Global_Version_Year;
-        rcfd->Solver_Dict->version_month =    Global_Version_Month;
+        rcfd->Solver_Dict->version_year =     GLOBAL_VERSION_YEAR;
+        rcfd->Solver_Dict->version_month =    GLOBAL_VERSION_MONTH;
 
         rcfd->Solver_Dict->report_priority =  RP_WARNING;
 
@@ -185,10 +185,6 @@
 
             rcfd->Phase_Dict[i_phase].vof_max = 1.0;
 
-            rcfd->Phase_Dict[i_phase].single_phase_vof = 0;
-
-            rcfd->Phase_Dict[i_phase].single_phase_vof_id = 0;
-
             rcfd->Phase_Dict[i_phase].hindered_drift_on = 0;
 
             rcfd->Phase_Dict[i_phase].local_drift_on = 0;
@@ -289,13 +285,7 @@
 
         // rcfd->Rec_Dict->adapt_vof_stitching_on
         {
-            int single_phase_vof = 0;
-#if RP_NODE
-            single_phase_vof = rcfd->Phase_Dict[0].single_phase_vof; // Phase_Dict exists only on Nodes
-#endif
-            node_to_host_int_1(single_phase_vof);
-
-            if((rcfd->Solver_Dict->number_of_phases > 1) || (single_phase_vof)){
+            if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof)){
 
                 rcfd->Rec_Dict->adapt_vof_stitching_on = 1;
             }

@@ -553,7 +553,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                 p->state.rho = rcfd->Phase_Dict[i_phase].density;
 
-                if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Phase_Dict[0].single_phase_vof)){
+                if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof)){
 
                     c = P_CELL(p);
 
@@ -718,7 +718,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
         /* 2. Multiphase settings, Fluent to rCFD cell id */
         {
-            if((rcfd->Solver_Dict->number_of_phases == 1) || (rcfd->Phase_Dict[0].single_phase_vof)){
+            if((rcfd->Solver_Dict->number_of_phases == 1) || (rcfd->Solver_Dict->single_phase_vof)){
 
                 i_phase = 0;
 
@@ -1360,7 +1360,7 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
 {
 #if RP_NODE
 
-#define _local_debug_flag   0
+#define _LOCAL_DEBUG_FLAG   0
 
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
@@ -1423,7 +1423,7 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
 
                     }
 
-                    if(_local_debug_flag){
+                    if(_LOCAL_DEBUG_FLAG){
 
                         Message("\nrCFD_write_C2Cs (%d): number_of_internal_stuck_C2Cs %d, number_of_internal_cross_cell_C2Cs %d, number_of_external_C2Cs %d",
 
@@ -1451,7 +1451,7 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
                         }
                     }
 
-                    if((myid == 0) && (_local_debug_flag)){
+                    if((myid == 0) && (_LOCAL_DEBUG_FLAG)){
 
                         Message0("\nrCFD_write_C2Cs (%d): number_of_external_C2Cs_per_node\n", myid);
 
@@ -1601,7 +1601,7 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
                         PRF_CRECV_INT(node_zero, &number_of_external_C2Cs, 1, node_zero);
                     }
 
-                    if(_local_debug_flag){
+                    if(_LOCAL_DEBUG_FLAG){
 
                         Message("\nrCFD_write_C2Cs (%d): number_of_external_C2Cs %d", myid, number_of_external_C2Cs);
                     }
@@ -1746,7 +1746,7 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
        Message0("\n... no Tracers reverted ...");
     }
 
-#undef _local_debug_flag
+#undef _LOCAL_DEBUG_FLAG
 
 #endif
 }
@@ -3484,7 +3484,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
         }
 
         /* 3. write vof Files */
-        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Phase_Dict[0].single_phase_vof)){
+        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof)){
 
             i_state = rcfd->Solver->current_state;
 

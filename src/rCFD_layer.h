@@ -352,7 +352,7 @@
     {
 #if RP_NODE
 
-#define local_debug_on  1
+#define _LOCAL_DEBUG_ON  1
 
 #ifdef RCFD_LIB_ISLANDS
             Message0("\nWARNING: layer_map_data_to_new_vof: not yet implemented for rec islands");
@@ -415,7 +415,7 @@
 
                         data_after_stitching = PRF_GRSUM1(data_after_stitching);
 
-                        if(local_debug_on){
+                        if(_LOCAL_DEBUG_ON){
 
                             report_debug0(rcfd, RC_NOTSET, "sequence stitching data before/after initial vof patch: %e/%e\n", data_before_stitching, data_after_stitching);
                         }
@@ -651,7 +651,7 @@
             }
         }
 
-#undef local_debug_on
+#undef _LOCAL_DEBUG_ON
 
 #endif
     }

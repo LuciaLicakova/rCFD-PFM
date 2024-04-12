@@ -139,10 +139,6 @@
 
         double      vof_max;
 
-        short       single_phase_vof;
-
-        short       single_phase_vof_id;
-
         short       hindered_drift_on;
 
         short       local_drift_on;
@@ -210,8 +206,8 @@
         short   max_number_of_aligned_neigh_cells;
 
         short   calibration_pruning_on;
-        short   calibration_2nd_pruning_on;
-        double  calibration_pruning_fraction;
+        short   calibration_min_shifts_after_pruning;
+        double  calibration_pruning_weight;
 
         short   adapt_weights_by_vof_on;
 

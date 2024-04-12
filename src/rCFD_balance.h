@@ -165,7 +165,7 @@
     {
 #if RP_NODE
 
-#define _local_debug_flag   1
+#define _LOCAL_DEBUG_FLAG   1
 
 #if 1   // local vars
 
@@ -173,7 +173,7 @@
 
 #endif
 
-#undef _local_debug_flag
+#undef _LOCAL_DEBUG_FLAG
 
 #endif
     }

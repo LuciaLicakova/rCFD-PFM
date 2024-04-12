@@ -125,7 +125,7 @@ void init_file_dict(rCFD_type *rcfd, int mode)
             rcfd->File_Dict->Prep_Transscript_filename,
         "w");
 
-    report_print0(rcfd, "rCFD %4d.%02d", Global_Version_Year, Global_Version_Month);
+    report_print0(rcfd, "rCFD %4d.%02d", GLOBAL_VERSION_YEAR, GLOBAL_VERSION_MONTH);
 
     if(myid == 0){
 
@@ -1716,7 +1716,7 @@ void init_parallel_comm(rCFD_type *rcfd)
 
         /* not implemented yet
 
-        if(_upper_layer < Solver_Dict.number_of_layers){
+        if(_upper_layer < Solver_Dict->number_of_layers){
 
             create_parent_MPI_topology(i_layer);
         }*/

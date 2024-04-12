@@ -17,7 +17,7 @@
     {
 #if RP_NODE
 
-#define _local_debug_flag   0
+#define _LOCAL_DEBUG_FLAG   0
 
 #if 1   // local vars
 
@@ -104,7 +104,7 @@
 
                         max_local_swap_exchange = PRF_GRSUM1(max_local_swap_exchange);
 
-                        if(_local_debug_flag){
+                        if(_LOCAL_DEBUG_FLAG){
 
                             report_debug0(rcfd, RC_RUN_SWAP, "swap_data: max_local_swap_exchange = %e\n", max_local_swap_exchange);
                         }
@@ -230,7 +230,7 @@
                         swap_exchange_active = PRF_GISUM1(swap_exchange_active);
 
                         // local debug
-                        if(_local_debug_flag){
+                        if(_LOCAL_DEBUG_FLAG){
 
                             report_debug0(rcfd, RC_RUN_SWAP, "data_swap: i_while = %d, swap_exchange_active = %d",
 
@@ -379,7 +379,7 @@
         }
     }
 
-#undef  _local_debug_flag
+#undef  _LOCAL_DEBUG_FLAG
 
 #endif
     }
@@ -399,7 +399,7 @@
         L4: local drift only implemented for concentration_data
     */
 
-#define _local_debug_flag   0
+#define _LOCAL_DEBUG_FLAG   0
 
 #if 1   // local vars
 
@@ -740,7 +740,7 @@
         }
 
 
-#undef _local_debug_flag
+#undef _LOCAL_DEBUG_FLAG
 
 #endif
     }
@@ -755,7 +755,7 @@
 
     */
 
-#define _local_debug_flag   0
+#define _LOCAL_DEBUG_FLAG   0
 
 #if 1   // local vars
 
@@ -831,7 +831,7 @@
             }
         }
 
-#undef _local_debug_flag
+#undef _LOCAL_DEBUG_FLAG
 
 #endif
     }

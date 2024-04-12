@@ -2333,7 +2333,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 /*************************************************************************************/
 {
 #if RP_NODE
-    int     write_cell_nodes = 0;
+    int     write_cell_nodes = 1;
     int     i_thread, i_cell, i_fluent_cell, i_face, i_fluent_face, i_dim;
     int     number_of_cells, number_of_faces, number_of_nodes;
     char    file_name[80];

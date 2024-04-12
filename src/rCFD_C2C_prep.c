@@ -1227,32 +1227,11 @@ DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
 
         F_CENTROID(x, i_face, t);
 
-        switch (i_uds)
-        {
-            case uds_cal_x:
-            {
-                F_PROFILE(i_face, t, i_uds) = (x[0] - _C(i_layer).x_min_global[0]) / (_C(i_layer).x_max_global[0] - _C(i_layer).x_min_global[0]);
-
-                break;
-            }
-
-            case uds_cal_y:
-            {
-                F_PROFILE(i_face, t, i_uds) = (x[1] - _C(i_layer).x_min_global[1]) / (_C(i_layer).x_max_global[1] - _C(i_layer).x_min_global[1]);
-
-                break;
-            }
-
-            case uds_cal_z:
-            {
-                F_PROFILE(i_face, t, i_uds) = (x[2] - _C(i_layer).x_min_global[2]) / (_C(i_layer).x_max_global[2] - _C(i_layer).x_min_global[2]);
-
-                break;
-            }
-
-            default: break;
+        if(i_uds == uds_cal_x || i_uds == uds_cal_y || i_uds == uds_cal_z){
+            int i = i_uds - uds_cal_x;
+            F_PROFILE(i_face, t, i_uds) = (x[i] - _C(i_layer).x_min_global[i])
+                    / (_C(i_layer).x_max_global[i] - _C(i_layer).x_min_global[i]);
         }
-
     }end_f_loop_int(i_face, t)
 
 #endif

@@ -209,7 +209,7 @@
         short   calibration_min_shifts_after_pruning;
         double  calibration_pruning_weight;
 
-        short   adapt_weights_by_vof_on;
+        short   multiply_shift_weights_with_vof_on;
 
         double  small;  /**< distances below this value are considered equal 0 */
         double  great;  /**< value greater than any nearest neighbor cell distance */

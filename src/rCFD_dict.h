@@ -369,9 +369,9 @@ int set_calibration_dict_property_i(void *handle, const char *property, int valu
 
             rcfd->Calibration_Dict->calibration_min_shifts_after_pruning = value;
         }
-        else if(strcmp(property, "adapt_weights_by_vof_on") == 0){
+        else if(strcmp(property, "multiply_shift_weights_with_vof_on") == 0){
 
-            rcfd->Calibration_Dict->adapt_weights_by_vof_on = value;
+            rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on = value;
         }
         else{
 

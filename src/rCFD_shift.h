@@ -679,7 +679,7 @@
                 // check all cells of myid
                 if(!cal_cell_found){
 
-                    min_dist_sq = 1.0e10;
+                    min_dist_sq = rcfd->Calibration_Dict->great;
 
                     c0_min_dist = -1;
 

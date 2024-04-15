@@ -10,6 +10,7 @@
 | cell host            | the partition owning/hosting the cell                 |
 | internal cell        | a cell hosted by the actual partition                 |
 | external cell        | duplicate of a cell hosted by a neighboring partition |
+| aligned cell         | one of four cells that can be used to interpolate a given (cell-to-cell) shift |
 | tracer               | a massless particle tracking flow patterns            |
 | (cell) crossing time | the time a tracer needs to cross a cell               |
 | frame                | a snapshot of a CFD timestep                          |
@@ -495,13 +496,18 @@ functions, i.e.:
 
 to modify the desired entry. Possible options are:
 
-| Dictionary Entry                      | Type     | Default Value             | Note                                                   |
-|---------------------------------------|----------|:-------------------------:|--------------------------------------------------------|
-| `"format"`                            | integer  | `0`                       | `0` (nearest aligned neighbor cells), `1` (Cartesian cells), `2` (arbitrary cells), `3` (weighted distances) |
-| `"format"`                            | string   | `"guide_by_force_format"` | alternative way to set the format; possible values: `"nearest_aligned_nb_cells_format"`, `"cartesian_cell_format"`, `"arbitrary_cell_format"`, `"weighted_distances_format"` |
-| `"max_number_of_aligned_nb_cells"`    | integer  | `500`                     | maximum number of neighbor cells to consider           |
-| `"small"`                             | real     | `1e-6`                    | distances below this value are considered equal 0      |
-| `"great"`                             | real     | `1e10`                    | value greater than any nearest neighbor cell distance  |
+| Dictionary Entry                        | Type     | Default Value             | Note                                                   |
+|-----------------------------------------|----------|:-------------------------:|--------------------------------------------------------|
+| `"format"`                              | integer  | `0`                       | `0` (nearest aligned neighbor cells), `1` (Cartesian cells), `2` (arbitrary cells), `3` (weighted distances) |
+| `"format"`                              | string   | `"guide_by_force_format"` | alternative way to set the format; possible values: `"nearest_aligned_nb_cells_format"`, `"cartesian_cell_format"`, `"arbitrary_cell_format"`, `"weighted_distances_format"` |
+| `"max_number_of_aligned_nb_cells"`      | integer  | `500`                     | maximum number of neighbor cells to consider           |
+| `"calibration_parallel_on"`             | integer  | `1`                       | switch on/off shifts across process boundaries: `0` off, `1` on. If switched off, all cell to cell shifts between cells of different nodes will be ignored.|
+| `"small"`                               | real     | `1e-6`                    | distances below this value are considered equal 0      |
+| `"great"`                               | real     | `1e10`                    | value greater than any nearest neighbor cell distance  |
+| `"calibration_pruning_on"`              | integer  | `1`                       | switch on/off pruning of negligible cell to cell shifts: `0` off, `1` on. If turned on all shifts with a weight below a certain pruning weight will be deleted.|
+| `"calibration_min_shifts_after_pruning"`| integer  | `2`                       | minimal number of cell to cell shifts to each destination cell after pruning.|
+| `"calibration_pruning_weight"`          | real     | `0.05`                    | maximal weight of pruned shifts (weights of shifts to a specific cell sum up to `1.0`)|
+| `"multiply_shift_weights_with_vof_on"`  | integer  | `1`                       | switch on/off wether to adapt shift weights with the vof of the originating cell: `0` off, `1` on|
 
 
 ### Norm_Dict {#norm_dict}

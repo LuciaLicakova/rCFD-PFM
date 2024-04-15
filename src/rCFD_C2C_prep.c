@@ -1256,13 +1256,9 @@ void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
 #if RP_NODE
 
 #if 1
-
     int     i_layer, i_phase, i_cell, i_dim;
 
     int     success_set_vof, primary_shift_count;
-
-    double  **cal_coord = NULL;
-
 #endif
 
     if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
@@ -1288,45 +1284,16 @@ void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
         {
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                // allocate & set displacement field (real world coords)
-                {
-                    cal_coord = (double**)malloc(_CELL_DICT(i_layer).number_of_int_cells * sizeof(double*));
-
-                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
-
-                        cal_coord[i_cell] = (double*)malloc(3 * sizeof(double));
-
-                        for(i_dim = 0; i_dim < 3; i_dim++){
-
-                            cal_coord[i_cell][i_dim] = _C(i_layer).cal_displ[i_phase][i_cell][i_dim] *
-
-                                                (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];     // real world coords
-                        }
-                    }
-
-                }
-
                 // generate primary shifts
                 {
-                    primary_shift_count = rcfd_shift_from_displacement_fields(rcfd, i_layer, i_phase, cal_coord);
+                    primary_shift_count = rcfd_shift_from_displacement_fields(rcfd, i_layer, i_phase);
 
                     primary_shift_count = PRF_GISUM1(primary_shift_count);
-                }
-
-                // free local vars
-                {
-                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
-
-                        free(cal_coord[i_cell]);
-                    }
-
-                    free(cal_coord);
                 }
 
                 rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_generate_shifts_from_displacement (layer %d, phase %d): number of primary shifts: %d", i_layer, i_phase, primary_shift_count);
             }
         }
-
     }
 
 #endif

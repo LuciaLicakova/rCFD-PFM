@@ -315,10 +315,9 @@ void rcfd_close(void *handle)
  * @param handle      pointer to previously created rCFD instance
  * @param i_layer     specifies the layer if the property is per-layer
  * @param i_phase     specifies the phase if the property is per-phase
- * @param cal_coord   specifies the displacement field
  * @return number of generated shifts or -1 in case of an error
  */
-int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase, double **cal_coord)
+int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
 {
 #if RP_NODE
     if(handle){
@@ -333,15 +332,14 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase, 
         }
 
         if((i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)||
-           (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)||
-           (!cal_coord)){
+           (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)){
 
             report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields - invalid args", myid);
 
             return -1;
         }
 
-        return shift_from_displacement_fields(handle, i_layer, i_phase, cal_coord);
+        return shift_from_displacement_fields(handle, i_layer, i_phase);
     }
 #endif // RP_NODE
 

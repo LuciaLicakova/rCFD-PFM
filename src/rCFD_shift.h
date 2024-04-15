@@ -573,7 +573,7 @@
 #endif
     }
 
-    int shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phase, double **cal_coord)
+    int shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phase)
     {
 #if RP_NODE
 
@@ -630,7 +630,9 @@
 
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
-                        x_cal[i_dim] = cal_coord[i_cell][i_dim];    // real-world coord.
+                        x_cal[i_dim] = _C(i_layer).cal_displ[i_phase][i_cell][i_dim] *
+
+                                (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
                     }
 
                     c1 = i_cell;

@@ -42,7 +42,7 @@ int rcfd_set_dict_property_r    (void *handle, const char *dict, int layer, int 
 int rcfd_set_dict_property_r_3d (void *handle, const char *dict, int layer, int phase, int data, const char *key, double *value);
 int rcfd_set_dict_property_s    (void *handle, const char *dict, int layer, int phase, int data, const char *key, const char *value);
 
-int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase, double **cal_coord);
+int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase);
 int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, double *cal_coords, int number_of_shifts);
 int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_layer);
 

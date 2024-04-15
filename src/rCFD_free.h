@@ -241,11 +241,6 @@ void free_topo(rCFD_type *rcfd)
 
                 free(_C(i_layer).grid_spacing);
 
-                free(_C(i_layer).x_min_node);
-                free(_C(i_layer).x_max_node);
-                free(_C(i_layer).x_min_global);
-                free(_C(i_layer).x_max_global);
-
                 free(_C(i_layer).number_of_neigh_cells);
                 free(_C(i_layer).number_of_next_neigh_cells);
 

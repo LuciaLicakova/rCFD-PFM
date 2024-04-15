@@ -508,13 +508,8 @@
             }
         }
 
-        // allocate and set _C bounding box vars
+        // set _C bounding box vars
         {
-            _C(i_layer).x_min_node = (double*)malloc(3 * sizeof(double));
-            _C(i_layer).x_max_node = (double*)malloc(3 * sizeof(double));
-            _C(i_layer).x_min_global = (double*)malloc(3 * sizeof(double));
-            _C(i_layer).x_max_global = (double*)malloc(3 * sizeof(double));
-
             for(i_dim = 0; i_dim < 3; i_dim++){
 
                 _C(i_layer).x_min_node[i_dim] = x_min_node[i_dim];

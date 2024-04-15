@@ -773,26 +773,35 @@
                 if(myid > 0){
 
                     PRF_CSEND_INT(node_zero, &uncal_cell_count, 1, myid);
+
                     PRF_CSEND_INT(node_zero, uncal_cell_c0, uncal_cell_count, myid);
-                    PRF_CSEND_INT(node_zero, uncal_cell_node0, uncal_cell_count, myid);
-                    PRF_CSEND_REAL(node_zero, uncal_cell_w0, uncal_cell_count, myid);
                     PRF_CSEND_INT(node_zero, uncal_cell_c1, uncal_cell_count, myid);
+                    PRF_CSEND_INT(node_zero, uncal_cell_node0, uncal_cell_count, myid);
                     PRF_CSEND_INT(node_zero, uncal_cell_node1, uncal_cell_count, myid);
-
+                    PRF_CSEND_REAL(node_zero, uncal_cell_w0, uncal_cell_count, myid);
                     PRF_CSEND_REAL(node_zero, uncal_cell_dist, uncal_cell_count, myid);
-                    PRF_CSEND_REAL(node_zero, uncal_cell_displacement, (3 * uncal_cell_count), myid);
-                }
 
-                if(myid == 0){
+                    PRF_CSEND_REAL(node_zero, uncal_cell_displacement, (3 * uncal_cell_count), myid);
+
+                    PRF_CRECV_INT(node_zero, global_uncal_cell_c0, global_uncal_cell_count, node_zero);
+                    PRF_CRECV_INT(node_zero, global_uncal_cell_c1, global_uncal_cell_count, node_zero);
+                    PRF_CRECV_INT(node_zero, global_uncal_cell_node0, global_uncal_cell_count, node_zero);
+                    PRF_CRECV_INT(node_zero, global_uncal_cell_node1, global_uncal_cell_count, node_zero);
+                    PRF_CRECV_REAL(node_zero, global_uncal_cell_w0, global_uncal_cell_count, node_zero);
+                    PRF_CRECV_REAL(node_zero, global_uncal_cell_dist, global_uncal_cell_count, node_zero);
+
+                    PRF_CRECV_REAL(node_zero, global_uncal_cell_displacement, (3 * global_uncal_cell_count), node_zero);
+
+                }else if(myid == 0){
 
                     for(i_shift = 0; i_shift < uncal_cell_count; i_shift++){
 
                         global_uncal_cell_c0[i_shift] =    uncal_cell_c0[i_shift];
-                        global_uncal_cell_node0[i_shift] = uncal_cell_node0[i_shift];
-                        global_uncal_cell_w0[i_shift] =    uncal_cell_w0[i_shift];
                         global_uncal_cell_c1[i_shift] =    uncal_cell_c1[i_shift];
+                        global_uncal_cell_node0[i_shift] = uncal_cell_node0[i_shift];
                         global_uncal_cell_node1[i_shift] = uncal_cell_node1[i_shift];
 
+                        global_uncal_cell_w0[i_shift] =    uncal_cell_w0[i_shift];
                         global_uncal_cell_dist[i_shift] =  uncal_cell_dist[i_shift];
 
                         for(i_dim = 0; i_dim < 3; i_dim++){
@@ -809,67 +818,14 @@
 
                         if(tmp_count > 0){
 
-                            list_of_int =    (int*)malloc(tmp_count * sizeof(int));
-                            list_of_double = (double*)malloc(tmp_count * sizeof(double));
+                            PRF_CRECV_INT(i_node, &global_uncal_cell_c0[index_in_global_list], tmp_count, i_node);
+                            PRF_CRECV_INT(i_node, &global_uncal_cell_c1[index_in_global_list], tmp_count, i_node);
+                            PRF_CRECV_INT(i_node, &global_uncal_cell_node0[index_in_global_list], tmp_count, i_node);
+                            PRF_CRECV_INT(i_node, &global_uncal_cell_node1[index_in_global_list], tmp_count, i_node);
+                            PRF_CRECV_REAL(i_node, &global_uncal_cell_w0[index_in_global_list], tmp_count, i_node);
+                            PRF_CRECV_REAL(i_node, &global_uncal_cell_dist[index_in_global_list], tmp_count, i_node);
 
-                            PRF_CRECV_INT(i_node, list_of_int, tmp_count, i_node);
-
-                            for(i_shift = 0; i_shift < tmp_count; i_shift++){
-
-                                global_uncal_cell_c0[(index_in_global_list + i_shift)] = list_of_int[i_shift];
-                            }
-
-                            PRF_CRECV_INT(i_node, list_of_int, tmp_count, i_node);
-
-                            for(i_shift = 0; i_shift < tmp_count; i_shift++){
-
-                                global_uncal_cell_node0[(index_in_global_list + i_shift)] = list_of_int[i_shift];
-                            }
-
-                            PRF_CRECV_REAL(i_node, list_of_double, tmp_count, i_node);
-
-                            for(i_shift = 0; i_shift < tmp_count; i_shift++){
-
-                                global_uncal_cell_w0[(index_in_global_list + i_shift)] = list_of_double[i_shift];
-                            }
-
-                            PRF_CRECV_INT(i_node, list_of_int, tmp_count, i_node);
-
-                            for(i_shift = 0; i_shift < tmp_count; i_shift++){
-
-                                global_uncal_cell_c1[(index_in_global_list + i_shift)] = list_of_int[i_shift];
-                            }
-
-                            PRF_CRECV_INT(i_node, list_of_int, tmp_count, i_node);
-
-                            for(i_shift = 0; i_shift < tmp_count; i_shift++){
-
-                                global_uncal_cell_node1[(index_in_global_list + i_shift)] = list_of_int[i_shift];
-                            }
-
-                            PRF_CRECV_REAL(i_node, list_of_double, tmp_count, i_node);
-
-                            for(i_shift = 0; i_shift < tmp_count; i_shift++){
-
-                                global_uncal_cell_dist[(index_in_global_list + i_shift)] = list_of_double[i_shift];
-                            }
-
-                            free(list_of_int);
-                            free(list_of_double);
-
-                            list_of_double = (double*)malloc((3 * tmp_count) * sizeof(double));
-
-                            PRF_CRECV_REAL(i_node, list_of_double, (3 * tmp_count), i_node);
-
-                            for(i_shift = 0; i_shift < tmp_count; i_shift++){
-
-                                for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                    global_uncal_cell_displacement[(3 * (index_in_global_list + i_shift) + i_dim)] = list_of_double[(3 * i_shift + i_dim)];
-                                }
-                            }
-
-                            free(list_of_double);
+                            PRF_CRECV_REAL(i_node, &global_uncal_cell_displacement[3 * index_in_global_list], (3 * tmp_count), i_node);
 
                             index_in_global_list += tmp_count;
                         }
@@ -878,28 +834,15 @@
                     for(i_node = 1; i_node < (node_last + 1); i_node++){
 
                         PRF_CSEND_INT(i_node, global_uncal_cell_c0, global_uncal_cell_count, myid);
-                        PRF_CSEND_INT(i_node, global_uncal_cell_node0, global_uncal_cell_count, myid);
-                        PRF_CSEND_REAL(i_node, global_uncal_cell_w0, global_uncal_cell_count, myid);
                         PRF_CSEND_INT(i_node, global_uncal_cell_c1, global_uncal_cell_count, myid);
+                        PRF_CSEND_INT(i_node, global_uncal_cell_node0, global_uncal_cell_count, myid);
                         PRF_CSEND_INT(i_node, global_uncal_cell_node1, global_uncal_cell_count, myid);
-
+                        PRF_CSEND_REAL(i_node, global_uncal_cell_w0, global_uncal_cell_count, myid);
                         PRF_CSEND_REAL(i_node, global_uncal_cell_dist, global_uncal_cell_count, myid);
+
                         PRF_CSEND_REAL(i_node, global_uncal_cell_displacement, (3 * global_uncal_cell_count), myid);
                     }
                 }
-
-                if(myid > 0){
-
-                    PRF_CRECV_INT(node_zero, global_uncal_cell_c0, global_uncal_cell_count, node_zero);
-                    PRF_CRECV_INT(node_zero, global_uncal_cell_node0, global_uncal_cell_count, node_zero);
-                    PRF_CRECV_REAL(node_zero, global_uncal_cell_w0, global_uncal_cell_count, node_zero);
-                    PRF_CRECV_INT(node_zero, global_uncal_cell_c1, global_uncal_cell_count, node_zero);
-                    PRF_CRECV_INT(node_zero, global_uncal_cell_node1, global_uncal_cell_count, node_zero);
-
-                    PRF_CRECV_REAL(node_zero, global_uncal_cell_dist, global_uncal_cell_count, node_zero);
-                    PRF_CRECV_REAL(node_zero, global_uncal_cell_displacement, (3 * global_uncal_cell_count), node_zero);
-                }
-
             }
 
             // loop all cells and try to find min_dist

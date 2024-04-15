@@ -1067,7 +1067,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
     if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0){
 
         // write calibration field to _C(i_layer).cal_displ[i_phase][i_cell][i_dim]
-        {
+        if((rcfd->Solver->cal_reset_counter > 1)){
 
             // set i_layer, _C.vof
             {

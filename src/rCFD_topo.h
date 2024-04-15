@@ -218,8 +218,6 @@
 
 // TODO move to Topo_Dict
 #define _topo_next_neigh_cell_skin_factor      3.0
-#define _topo_max_number_of_next_neigh_cells   100
-#define _topo_nnb_global_max_dist       0.05
 
     void topo_init_neigh_cells(rCFD_type *rcfd, const short i_layer)
     {
@@ -326,9 +324,9 @@
 
                 // sanity check, init marker field, nnb_list_id_full flag
                 {
-                    if(_C(i_layer).number_of_neigh_cells[i_cell] >= _topo_max_number_of_next_neigh_cells){
+                    if(_C(i_layer).number_of_neigh_cells[i_cell] >= rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2){
 
-                        report_error(rcfd, RC_READ_DB, "topo_init_next_neigh_cells [%d]: number_of_neigh_cells[i_cell] >= _topo_max_number_of_next_neigh_cells", myid);
+                        report_error(rcfd, RC_READ_DB, "topo_init_next_neigh_cells [%d]: number_of_neigh_cells[i_cell] >= rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2", myid);
 
                         free(marker);
 
@@ -354,15 +352,15 @@
                     }
 
                     max_dist *= _topo_next_neigh_cell_skin_factor;
-
-                    //max_dist = _topo_nnb_global_max_dist;
                 }
 
                 // aloc list_of_int, look for next_neigh_cells of i_cell
                 {
-                    list_of_int = (int*)malloc(_topo_max_number_of_next_neigh_cells * sizeof (int));
+                    int max_neighbors = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2;
 
-                    for(i_nnb = 0; i_nnb < _topo_max_number_of_next_neigh_cells; i_nnb++){
+                    list_of_int = (int*)malloc(max_neighbors * sizeof (int));
+
+                    for(i_nnb = 0; i_nnb < max_neighbors; i_nnb++){
 
                         list_of_int[i_nnb] = -1;
                     }
@@ -376,7 +374,7 @@
                         list_of_int[i_nb] = _C(i_layer).neigh_cell[i_cell][i_nb];   // list_of_int temporaly hosts nnb cell ids
                     }
 
-                    while((old_number_of_next_neigh_cells != number_of_next_neigh_cells) && (number_of_next_neigh_cells < _topo_max_number_of_next_neigh_cells)){
+                    while((old_number_of_next_neigh_cells != number_of_next_neigh_cells) && (number_of_next_neigh_cells < max_neighbors)){
 
                         old_number_of_next_neigh_cells = number_of_next_neigh_cells;
 
@@ -396,7 +394,7 @@
 
                                     (cell2cell_distance(rcfd, i_layer, i_cell, neigh_cell) < max_dist))    // not too far away
                                 {
-                                    if(i_tmp < _topo_max_number_of_next_neigh_cells){
+                                    if(i_tmp < max_neighbors){
 
                                         list_of_int[i_tmp] = neigh_cell;
                                     }
@@ -412,7 +410,7 @@
                             }
                         }
 
-                        if(nnb_list_id_full)    number_of_next_neigh_cells = _topo_max_number_of_next_neigh_cells;
+                        if(nnb_list_id_full)    number_of_next_neigh_cells = max_neighbors;
                         else                    number_of_next_neigh_cells = i_tmp;
 
                     }

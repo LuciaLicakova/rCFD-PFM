@@ -141,16 +141,12 @@ double vector_magnitude(double* a_vec)
  *
  * @param a_vec 1st vector
  * @param b_vec 2nd vector
- * @param axb   vector cross product or NULL if invalid args
+ * @param axb   vector cross product
  */
 void vector_cross_product(double* a_vec, double* b_vec, double* axb)
 {
-    if((!a_vec) || (!b_vec)){
-
-        axb = NULL;
-
+    if(!a_vec || !b_vec || !axb)
         return;
-    }
 
     axb[0] =  a_vec[1] * b_vec[2] - a_vec[2] * b_vec[1];
     axb[1] = -a_vec[0] * b_vec[2] + a_vec[2] * b_vec[0];

@@ -20,18 +20,6 @@
 double cell2point_distance(rCFD_type* rcfd, const int i_layer, const int i_cell, double* x)
 {
 #if RP_NODE
-
-    // check args
-    {
-        if(!rcfd) return -1.0;
-
-        if((i_layer < 0) || (i_layer >= rcfd->Solver_Dict->number_of_layers)) return -1.0;
-
-        if((i_cell < 0) || (i_cell >= _CELL_DICT(i_layer).number_of_cells)) return -1.0;
-
-        if(!x) return -1.0;
-    }
-
     int     i_dim;
 
     double  cell_distance = 0.0;
@@ -40,15 +28,11 @@ double cell2point_distance(rCFD_type* rcfd, const int i_layer, const int i_cell,
 
         cell_distance += (_C(i_layer).x[i_cell][i_dim] - x[i_dim]) * (_C(i_layer).x[i_cell][i_dim] - x[i_dim]);
     }
-
     cell_distance = sqrt(cell_distance);
 
     return cell_distance;
-
 #else
-
     return -1.0;
-
 #endif
 }
 
@@ -76,9 +60,9 @@ double cell2cell_distance(rCFD_type* rcfd, const int i_layer, const int c0, cons
     cell_distance = sqrt(cell_distance);
 
     return cell_distance;
-#endif
-
+#else
     return -1.0;
+#endif
 }
 
 /**

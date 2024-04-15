@@ -1227,10 +1227,22 @@ DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
 
         F_CENTROID(x, i_face, t);
 
-        if(i_uds == uds_cal_x || i_uds == uds_cal_y || i_uds == uds_cal_z){
-            int i = i_uds - uds_cal_x;
-            F_PROFILE(i_face, t, i_uds) = (x[i] - _C(i_layer).x_min_global[i])
-                    / (_C(i_layer).x_max_global[i] - _C(i_layer).x_min_global[i]);
+        switch(i_uds)
+        {
+            case uds_cal_x:
+            case uds_cal_y:
+            case uds_cal_z:
+            {
+                int i = i_uds - uds_cal_x;
+                F_PROFILE(i_face, t, i_uds) = (x[i] - _C(i_layer).x_min_global[i])
+                        / (_C(i_layer).x_max_global[i] - _C(i_layer).x_min_global[i]);
+                break;
+            }
+            default:
+            {
+                rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_calibration_bc: boundary condition set for wrong UDS");
+                break;
+            }
         }
     }end_f_loop_int(i_face, t)
 

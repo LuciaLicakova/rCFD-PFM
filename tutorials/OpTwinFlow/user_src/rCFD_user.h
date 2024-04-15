@@ -80,7 +80,6 @@
         #define     ADD_AL_DURATION 5.     // (s)
         #define     ADD_AL_MASSRATE 1.     // (kg/s)
         #define     TARGET_C_CONC   28e-6
-        #define     POSTPROCESSING_INTERVAL    100 // every 10 seconds ...
 
 #if RP_NODE
 

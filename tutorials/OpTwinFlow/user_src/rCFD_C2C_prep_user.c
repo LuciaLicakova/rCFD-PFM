@@ -655,7 +655,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 #endif
 }
 
-#define _tracer_splitting_on 1
+#define TRACER_SPLITTING_ON 1
 
 /*************************************************************************************/
 DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
@@ -725,7 +725,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
             }
 
             /* tracer_splitting in slow cells */
-            if(_tracer_splitting_on){
+            if(TRACER_SPLITTING_ON){
 
                 v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
                               C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +

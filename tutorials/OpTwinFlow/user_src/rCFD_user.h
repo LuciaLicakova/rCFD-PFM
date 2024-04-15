@@ -48,39 +48,39 @@
         };
 
         // initial concs
-        #define     _N_init          95e-6
-        #define     _H_init           8e-6
-        #define     _C_init          30e-6  // 200
-        #define     _O_init         250e-6  // 520
-        #define     _Al_init          0e-6
-        #define     _Al2O3_init       0e-6
+        #define     N_INIT          95e-6
+        #define     H_INIT           8e-6
+        #define     C_INIT          30e-6  // 200
+        #define     O_INIT         250e-6  // 520
+        #define     AL_INIT          0e-6
+        #define     AL2O3_INIT       0e-6
 
         // const equ assumption
-        #define     _N_eq_const    1.56e-6          // (1/sqrt(Pa)), email RR 13.12.23, evaluated for 5mbar
-        #define     _H_eq_const    6.70e-8
-        #define     _C_eq             5e-6          // guessed
-        #define     _C_O_eq         (10e-6*100e-6)  // guessed - have to ask Roman
+        #define     N_EQ_CONST    1.56e-6          // (1/sqrt(Pa)), email RR 13.12.23, evaluated for 5mbar
+        #define     H_EQ_CONST    6.70e-8
+        #define     C_EQ             5e-6          // guessed
+        #define     C_O_EQ         (10e-6*100e-6)  // guessed - have to ask Roman
         
         // molar weights
-        #define     _C_mol          12e-3   // (kg/mol)     
-        #define     _N_mol          14e-3
-        #define     _O_mol          16e-3
-        #define     _CO_mol         28e-3
-        #define     _H_mol           1e-3
-        #define     _Al_mol         27e-3
-        #define     _Al2O3_mol      (2*27+3*16)*1e-3
+        #define     C_MOL          12e-3   // (kg/mol)
+        #define     N_MOL          14e-3
+        #define     O_MOL          16e-3
+        #define     CO_MOL         28e-3
+        #define     H_MOL           1e-3
+        #define     AL_MOL         27e-3
+        #define     AL2O3_MOL      (2*27+3*16)*1e-3
         
         // additional defs
-        #define     _small_conc_value   1.0e-6
-        #define     _react_trans_coeff  1.0e2
-        #define     _react_trans_coeff_homo     1.0e-3
-        #define     _z_VC_bottom    4.0  // (m)
+        #define     SMALL_CONC_VALUE   1.0e-6
+        #define     REACT_TRANS_COEFF  1.0e2
+        #define     REACT_TRANS_COEFF_HOMO     1.0e-3
+        #define     Z_VC_BOTTOM    4.0  // (m)
         
         // Al addition
-        #define     _add_Al_duration 5.     // (s)  
-        #define     _add_Al_massrate 1.     // (kg/s)
-        #define     _target_C_conc   28e-6
-        #define     _postprocessing_interval    100 // every 10 seconds ...
+        #define     ADD_AL_DURATION 5.     // (s)
+        #define     ADD_AL_MASSRATE 1.     // (kg/s)
+        #define     TARGET_C_CONC   28e-6
+        #define     POSTPROCESSING_INTERVAL    100 // every 10 seconds ...
 
 #if RP_NODE
 
@@ -102,9 +102,9 @@
         
         static int      _number_of_probe_values = 0;
         
-        static double   _N_eq = _N_init;    // will be overwritten accord. to p_VC
+        static double   _N_eq = N_INIT;    // will be overwritten accord. to p_VC
         
-        static double   _H_eq = _H_init;
+        static double   _H_eq = H_INIT;
         
         static double   _last_monitor_time = -9999;
         
@@ -114,7 +114,7 @@
     
         static double   _global_Al_add_volume = -1.0;
         
-        static double   _mean_C_conc = _C_init;
+        static double   _mean_C_conc = C_INIT;
         
         static double   *_vacuum_pressure = NULL;
         
@@ -486,12 +486,12 @@
         // initialize data
         for(i_cell = 0; i_cell < int_cell_count; i_cell ++){
 
-            steel_data[i_cell][c_N] = _N_init;
-            steel_data[i_cell][c_H] = _H_init;
-            steel_data[i_cell][c_C] = _C_init;
-            steel_data[i_cell][c_O] = _O_init;
-            steel_data[i_cell][c_Al] = _Al_init;
-            steel_data[i_cell][c_Al2O3] = _Al2O3_init;
+            steel_data[i_cell][c_N] = N_INIT;
+            steel_data[i_cell][c_H] = H_INIT;
+            steel_data[i_cell][c_C] = C_INIT;
+            steel_data[i_cell][c_O] = O_INIT;
+            steel_data[i_cell][c_Al] = AL_INIT;
+            steel_data[i_cell][c_Al2O3] = AL2O3_INIT;
         }   
 
         rcfd_report0(handle, 0, 2, "\nuser_init_data");
@@ -598,13 +598,13 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
         // 2. event. add aluminium
         {
             // set flag
-            if(_mean_C_conc < _target_C_conc){  
+            if(_mean_C_conc < TARGET_C_CONC){
             
                 _add_Al_flag = 1;
                 
                 if(_add_Al_start_time < 0.0) _add_Al_start_time = global_time;
                 
-                if((global_time - _add_Al_start_time) > _add_Al_duration) _add_Al_flag = 0;              
+                if((global_time - _add_Al_start_time) > ADD_AL_DURATION) _add_Al_flag = 0;
             }
             
             // add Al
@@ -613,7 +613,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                 
                 if(_add_Al_flag){
 
-                    add_Al_mass_per_vol = _add_Al_massrate * global_timestep / _global_Al_add_volume;   // assume const _global_add_Al_volume (vof == 1)
+                    add_Al_mass_per_vol = ADD_AL_MASSRATE * global_timestep / _global_Al_add_volume;   // assume const _global_add_Al_volume (vof == 1)
                     
                     for(i_cell = 0; i_cell < int_cell_count; i_cell++){
                         
@@ -642,9 +642,9 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
             
             if((i_time >= 0) && (i_time < _number_of_probe_values)){
                 
-                _N_eq = _N_eq_const * sqrt(_vacuum_pressure[i_time]);
+                _N_eq = N_EQ_CONST * sqrt(_vacuum_pressure[i_time]);
             
-                _H_eq = _H_eq_const * sqrt(_vacuum_pressure[i_time]);
+                _H_eq = H_EQ_CONST * sqrt(_vacuum_pressure[i_time]);
             }
         }
         
@@ -667,13 +667,13 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                             
                             cell_mass = cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
                             
-                            reaction_potential_hetero = _react_trans_coeff * cell_area * cell_mass * global_timestep; // (kg)
+                            reaction_potential_hetero = REACT_TRANS_COEFF * cell_area * cell_mass * global_timestep; // (kg)
                             
-                            reaction_potential_homo = _react_trans_coeff_homo * cell_mass * global_timestep;
+                            reaction_potential_homo = REACT_TRANS_COEFF_HOMO * cell_mass * global_timestep;
                             
                             for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec++){
                                 
-                                if(steel_data[i_cell][i_spec] > _small_conc_value)
+                                if(steel_data[i_cell][i_spec] > SMALL_CONC_VALUE)
                                 
                                     available_mass[i_spec] = steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
                                 else
@@ -688,7 +688,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                         {
                             
                             // de-N
-                            if(steel_data[i_cell][c_N] > _small_conc_value){
+                            if(steel_data[i_cell][c_N] > SMALL_CONC_VALUE){
                             
                                 dm[c_N] = -(steel_data[i_cell][c_N] - _N_eq) * reaction_potential_hetero;   // (kg, neg)
                                 
@@ -700,7 +700,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                             }
                             
                             // de-H
-                            if(steel_data[i_cell][c_H] > _small_conc_value){
+                            if(steel_data[i_cell][c_H] > SMALL_CONC_VALUE){
                             
                                 dm[c_H] = -(steel_data[i_cell][c_H] - _H_eq) * reaction_potential_hetero; // (kg, neg)
                                 
@@ -712,83 +712,83 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                             }
                             
                             // O + C -> CO (OLD)
-                            if((0==1) && (available_mass[c_C] > _small_conc_value) && (available_mass[c_O] > _small_conc_value)){
+                            if((0==1) && (available_mass[c_C] > SMALL_CONC_VALUE) && (available_mass[c_O] > SMALL_CONC_VALUE)){
                                 
-                                dm_CO =  (steel_data[i_cell][c_C] * steel_data[i_cell][c_O] - _C_O_eq) * reaction_potential_hetero;
+                                dm_CO =  (steel_data[i_cell][c_C] * steel_data[i_cell][c_O] - C_O_EQ) * reaction_potential_hetero;
                                 
                                 if(dm_CO < 0.0) dm_CO = 0.0;
                                 
-                                dm[c_C] = -_C_mol / _CO_mol * dm_CO;    // neg
+                                dm[c_C] = -C_MOL / CO_MOL * dm_CO;    // neg
                                 
-                                dm[c_O] = -_O_mol / _CO_mol * dm_CO;    // neg
+                                dm[c_O] = -O_MOL / CO_MOL * dm_CO;    // neg
                                 
                                 if((available_mass[c_C] + dm[c_C]) < 0.0){
                                     
                                     dm[c_C] = -available_mass[c_C];     // neg
                                     
-                                    dm_CO = -_CO_mol / _C_mol * dm[c_C];    // pos
+                                    dm_CO = -CO_MOL / C_MOL * dm[c_C];    // pos
                                     
-                                    dm[c_O] = -_O_mol / _CO_mol * dm_CO;    // neg
+                                    dm[c_O] = -O_MOL / CO_MOL * dm_CO;    // neg
                                 }
 
                                 if((available_mass[c_O] + dm[c_O]) < 0.0){
                                     
                                     dm[c_O] = -available_mass[c_O];     // neg
                                     
-                                    dm_CO = -_CO_mol / _O_mol * dm[c_O];    //pos
+                                    dm_CO = -CO_MOL / O_MOL * dm[c_O];    //pos
                                     
-                                    dm[c_C] = -_C_mol / _CO_mol * dm_CO;    // neg
+                                    dm[c_C] = -C_MOL / CO_MOL * dm_CO;    // neg
                                 }
                                 
                                 offgas[o_CO] += dm_CO;  // pos
                             }
                             
                             // C + O -> CO
-                            if(steel_data[i_cell][c_C] > _small_conc_value){
+                            if(steel_data[i_cell][c_C] > SMALL_CONC_VALUE){
 
-                                dm[c_C] = -(steel_data[i_cell][c_C] - _C_eq) * reaction_potential_hetero; // (kg, neg)
+                                dm[c_C] = -(steel_data[i_cell][c_C] - C_EQ) * reaction_potential_hetero; // (kg, neg)
                                 
                                 if(dm[c_C] > 0.0) dm[c_C] = 0.0;
                                 
                                 if((available_mass[c_C] + dm[c_C]) < 0.0 ) dm[c_C] = - available_mass[c_C];
                                 
-                                dm[c_O] = _O_mol/_C_mol * dm[c_C];  // (neg)
+                                dm[c_O] = O_MOL/C_MOL * dm[c_C];  // (neg)
                                 
                                 offgas[o_CO] -= (dm[c_C] + dm[c_O]);    // (kg, pos)
                             }
                                 
                             // Al -> AL2O3 (OLD)
-                            if((0==1) && (steel_data[i_cell][c_Al] > _small_conc_value) && (steel_data[i_cell][c_O] > _small_conc_value)){
+                            if((0==1) && (steel_data[i_cell][c_Al] > SMALL_CONC_VALUE) && (steel_data[i_cell][c_O] > SMALL_CONC_VALUE)){
                                 
                                 dm[c_Al2O3] =  (steel_data[i_cell][c_Al] * steel_data[i_cell][c_Al] *
                                 
                                     steel_data[i_cell][c_O] * steel_data[i_cell][c_O] * steel_data[i_cell][c_O]) * reaction_potential_homo;
                                 
-                                dm[c_Al] = -_Al_mol / _Al2O3_mol * dm[c_Al2O3];
+                                dm[c_Al] = -AL_MOL / AL2O3_MOL * dm[c_Al2O3];
                                 
-                                dm[c_O] = -_O_mol / _Al2O3_mol * dm[c_Al2O3];
+                                dm[c_O] = -O_MOL / AL2O3_MOL * dm[c_Al2O3];
                                 
                                 if((available_mass[c_Al] + dm[c_Al]) < 0.0){
                                     
                                     dm[c_Al] = -available_mass[c_Al];
                                     
-                                    dm[c_Al2O3] = -_Al2O3_mol / _Al_mol * dm[c_Al];
+                                    dm[c_Al2O3] = -AL2O3_MOL / AL_MOL * dm[c_Al];
                                     
-                                    dm[c_O] = -_O_mol / _Al2O3_mol * dm[c_Al2O3];
+                                    dm[c_O] = -O_MOL / AL2O3_MOL * dm[c_Al2O3];
                                 }
 
                                 if((available_mass[c_O] + dm[c_O]) < 0.0){
                                     
                                     dm[c_O] = -available_mass[c_O];
                                     
-                                    dm[c_Al2O3] = -_Al2O3_mol / _O_mol * dm[c_O];
+                                    dm[c_Al2O3] = -AL2O3_MOL / O_MOL * dm[c_O];
                                     
-                                    dm[c_Al] = -_Al_mol / _Al2O3_mol * dm[c_Al2O3];
+                                    dm[c_Al] = -AL_MOL / AL2O3_MOL * dm[c_Al2O3];
                                 }
                             }
 
                             // Al -> AL2O3
-                            if((steel_data[i_cell][c_Al] > _small_conc_value) && (steel_data[i_cell][c_O] > _small_conc_value)){
+                            if((steel_data[i_cell][c_Al] > SMALL_CONC_VALUE) && (steel_data[i_cell][c_O] > SMALL_CONC_VALUE)){
                                 
                                 dm_O2Al = -(steel_data[i_cell][c_O] - 0.0) * reaction_potential_homo;   // (kg, neg)
                                 
@@ -796,18 +796,18 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                                 
                                 if((available_mass[c_O] + dm[c_O] + dm_O2Al) < 0.0 ) dm_O2Al = - (available_mass[c_C] +  dm[c_O]);  // neg
                                 
-                                dm[c_Al] = (2.0 * _Al_mol) / (3.0 * _O_mol) * dm_O2Al;  // neg
+                                dm[c_Al] = (2.0 * AL_MOL) / (3.0 * O_MOL) * dm_O2Al;  // neg
                                 
                                 if((available_mass[c_Al] + dm[c_Al]) < 0.0){
                                     
                                     dm[c_Al] = -available_mass[c_Al];   // neg
                                     
-                                    dm_O2Al = (3.0 * _O_mol) / (2.0 * _Al_mol) * dm[c_Al]; // neg
+                                    dm_O2Al = (3.0 * O_MOL) / (2.0 * AL_MOL) * dm[c_Al]; // neg
                                 }
                                 
                                 dm[c_O] += dm_O2Al;
                                 
-                                dm[c_Al2O3] = -_Al2O3_mol / (3.0 * _O_mol) * dm[c_O];   // (kg, pos)
+                                dm[c_Al2O3] = -AL2O3_MOL / (3.0 * O_MOL) * dm[c_O];   // (kg, pos)
                             }
                             
                         }
@@ -839,7 +839,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
             
             if(steel_mass > 0.0) _mean_C_conc = C_mass_global / steel_mass;
             
-            else _mean_C_conc = _C_init;
+            else _mean_C_conc = C_INIT;
         }
 
         // 5. free local vars
@@ -1128,7 +1128,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                     
                     if(vof[i_cell][steel] > vof_cutoff_limit){
                         
-                        if(cell_center[i_cell][2] >= _z_VC_bottom){
+                        if(cell_center[i_cell][2] >= Z_VC_BOTTOM){
                             
                             steel_mass += cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
                     

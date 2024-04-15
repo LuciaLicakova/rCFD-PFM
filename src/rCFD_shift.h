@@ -585,7 +585,7 @@
         int     cal_cell_found, c0, node0, c1, node1, c0_nnb_min_dist, c0_nnb, c0_min_dist, index_in_global_list;
         int     *uncal_cell_c0 = NULL, *uncal_cell_node0 = NULL, *uncal_cell_c1 = NULL, *uncal_cell_node1 = NULL, *list_of_int = NULL;
         int     *global_uncal_cell_c0 = NULL, *global_uncal_cell_node0 = NULL, *global_uncal_cell_c1 = NULL, *global_uncal_cell_node1 = NULL;
-        double  dist, min_dist, w0;
+        double  dist_sq, min_dist_sq, w0;
         double  x_cal[3];
         double  *uncal_cell_dist = NULL, *uncal_cell_w0 = NULL, *cell_length = NULL, *list_of_double = NULL, *list_of_dist = NULL;
         double  *global_uncal_cell_w0 = NULL, *uncal_cell_displacement = NULL, *global_uncal_cell_displacement = NULL, *global_uncal_cell_dist = NULL;
@@ -643,7 +643,7 @@
 
                     c0_nnb_min_dist = c1;
 
-                    min_dist = cell2point_distance(rcfd, i_layer, c0_nnb_min_dist, x_cal);
+                    min_dist_sq = cell2point_distance_sq(rcfd, i_layer, c0_nnb_min_dist, x_cal);
 
                     for(i_nnb = 0; i_nnb < _C(i_layer).number_of_next_neigh_cells[c1]; i_nnb++){
 
@@ -651,23 +651,22 @@
 
                         if(_C(i_layer).vof[0][c0_nnb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
-                            dist = cell2point_distance(rcfd, i_layer, c0_nnb, x_cal);
+                            dist_sq = cell2point_distance_sq(rcfd, i_layer, c0_nnb, x_cal);
 
                             if(c0_nnb < _CELL_DICT(i_layer).number_of_int_cells){    // interior cell
 
-                                if(dist < min_dist){
+                                if(dist_sq < min_dist_sq){
 
                                     c0_nnb_min_dist = c0_nnb;
-                                    min_dist = dist;
+                                    min_dist_sq = dist_sq;
                                 }
                             }
                         }
                     }
 
-                    if(min_dist < cell_length[c0_nnb_min_dist]){
+                    if(min_dist_sq < cell_length[c0_nnb_min_dist] * cell_length[c0_nnb_min_dist]){
 
                         w0 = 1.0;
-                        //w0 = _C(i_layer).volume[c0_nnb_min_dist];
 
                         shift_add_to_list(rcfd, i_layer, i_phase, c0_nnb_min_dist, myid, w0, c1, myid);
 
@@ -680,7 +679,7 @@
                 // check all cells of myid
                 if(!cal_cell_found){
 
-                    min_dist = 1.0e10;
+                    min_dist_sq = 1.0e10;
 
                     c0_min_dist = -1;
 
@@ -688,11 +687,11 @@
 
                         if(_C(i_layer).vof[0][i_cell2][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
-                            dist = cell2point_distance(rcfd, i_layer, i_cell2, x_cal);
+                            dist_sq = cell2point_distance_sq(rcfd, i_layer, i_cell2, x_cal);
 
-                            if(dist < min_dist){
+                            if(dist_sq < min_dist_sq){
 
-                                min_dist = dist;
+                                min_dist_sq = dist_sq;
 
                                 c0_min_dist = i_cell2;
                             }
@@ -700,9 +699,8 @@
                     }
 
                     w0 = 1.0;
-                    //w0 = _C(i_layer).volume[c0_min_dist];
 
-                    if((c0_min_dist != -1) && (min_dist < cell_length[c0_min_dist])){
+                    if((c0_min_dist != -1) && (min_dist_sq < cell_length[c0_min_dist] * cell_length[c0_min_dist])){
 
                         shift_add_to_list(rcfd, i_layer, i_phase, c0_min_dist, myid, w0, c1, myid);
 
@@ -718,7 +716,7 @@
                         uncal_cell_c1[uncal_cell_count] =     c1;
                         uncal_cell_node1[uncal_cell_count] =  myid;
 
-                        uncal_cell_dist[uncal_cell_count] =   min_dist;
+                        uncal_cell_dist[uncal_cell_count] =   sqrt(min_dist_sq);
 
                         for(i_dim = 0; i_dim < 3; i_dim++){
 
@@ -921,7 +919,7 @@
                            (x_cal[1] > _C(i_layer).x_min_node[1]) && (x_cal[1] < _C(i_layer).x_max_node[1]) &&
                            (x_cal[2] > _C(i_layer).x_min_node[2]) && (x_cal[2] < _C(i_layer).x_max_node[2])){
 
-                            min_dist = global_uncal_cell_dist[i_shift];
+                            min_dist_sq = global_uncal_cell_dist[i_shift] * global_uncal_cell_dist[i_shift];
 
                             c0_min_dist = -1;
 
@@ -929,11 +927,11 @@
 
                                 if(_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
-                                    dist = cell2point_distance(rcfd, i_layer, i_cell, x_cal);
+                                    dist_sq = cell2point_distance_sq(rcfd, i_layer, i_cell, x_cal);
 
-                                    if(dist < min_dist){
+                                    if(dist_sq < min_dist_sq){
 
-                                        min_dist = dist;
+                                        min_dist_sq = dist_sq;
                                         c0_min_dist = i_cell;
                                     }
                                 }
@@ -941,7 +939,7 @@
 
                             if(c0_min_dist != -1){
 
-                                global_uncal_cell_dist[i_shift] =  min_dist;
+                                global_uncal_cell_dist[i_shift] =  sqrt(min_dist_sq);
                                 global_uncal_cell_c0[i_shift] =    c0_min_dist;
                                 global_uncal_cell_node0[i_shift] = myid;
                                 //global_uncal_cell_w0[i_shift] =    _C(i_layer).volume[c0_min_dist];
@@ -1082,16 +1080,16 @@
  * @return the cell id of the closest neighbor to x_cal
  */
 int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, int i_phase, int include_c0){
-    double dist, min_dist;
+    double dist_sq, min_dist_sq;
     int i_nnb, c0_nnb, min_dist_id;
 
     // initializing the minimal distance with c0 or the first neighbor
     if(include_c0){
-        min_dist = cell2point_distance(rcfd, i_layer, c0, x_cal);
+        min_dist_sq = cell2point_distance_sq(rcfd, i_layer, c0, x_cal);
         min_dist_id = c0;
         i_nnb = 0;
     }else{
-        min_dist = cell2point_distance(rcfd, i_layer, _C(i_layer).next_neigh_cell[c0][0], x_cal);
+        min_dist_sq = cell2point_distance_sq(rcfd, i_layer, _C(i_layer).next_neigh_cell[c0][0], x_cal);
         min_dist_id = _C(i_layer).next_neigh_cell[c0][0];
         i_nnb = 1;
     }
@@ -1103,11 +1101,11 @@ int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, i
 
         if(_C(i_layer).vof[0][c0_nnb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
-            dist = cell2point_distance(rcfd, i_layer, c0_nnb, x_cal);
+            dist_sq = cell2point_distance_sq(rcfd, i_layer, c0_nnb, x_cal);
 
-            if(dist < min_dist){
+            if(dist_sq < min_dist_sq){
 
-                min_dist = dist;
+                min_dist_sq = dist_sq;
 
                 min_dist_id = c0_nnb;
             }
@@ -1618,7 +1616,6 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                 if(!success_interpolation) // average with nearest nnb cell
                     weight_with_dist(rcfd, new_shifts, x_cal, new_shifts->c0, i_layer, i_phase);
 
-                // adapt the weights of all valid shifts with their vof's
                 // adapt the weights of all valid shifts with their vof's
                 if((rcfd->Solver_Dict->number_of_phases > 1) && (rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on))
                     multiply_shift_weights_with_vof(new_shifts, len_new_shifts, _C(i_layer).vof[0], i_phase);

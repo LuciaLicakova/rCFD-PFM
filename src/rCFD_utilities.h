@@ -9,28 +9,45 @@
 */
 
 /**
+ * @brief calculates squared distance between point and cell center
+ *
+ * @param rcfd      pointer to previously created rCFD instance
+ * @param i_layer   grid layer
+ * @param i_cell    cell index
+ * @param x         pointer to point coordinates
+ * @return          distance or -1 if no RP_NODE
+ */
+double cell2point_distance_sq(rCFD_type* rcfd, const int i_layer, const int i_cell, double* x)
+{
+#if RP_NODE
+    int     i_dim;
+
+    double  cell_distance_sq = 0.0;
+
+    for(i_dim = 0; i_dim < 3; i_dim++){
+
+        cell_distance_sq += (_C(i_layer).x[i_cell][i_dim] - x[i_dim]) * (_C(i_layer).x[i_cell][i_dim] - x[i_dim]);
+    }
+
+    return cell_distance_sq;
+#else
+    return -1.0;
+#endif
+}
+
+/**
  * @brief calculates distance between point and cell center
  *
  * @param rcfd      pointer to previously created rCFD instance
  * @param i_layer   grid layer
  * @param i_cell    cell index
  * @param x         pointer to point coordinates
- * @return          distance or -1 if no RP_NODE or invalid args
+ * @return          distance or -1 if no RP_NODE
  */
 double cell2point_distance(rCFD_type* rcfd, const int i_layer, const int i_cell, double* x)
 {
 #if RP_NODE
-    int     i_dim;
-
-    double  cell_distance = 0.0;
-
-    for(i_dim = 0; i_dim < 3; i_dim++){
-
-        cell_distance += (_C(i_layer).x[i_cell][i_dim] - x[i_dim]) * (_C(i_layer).x[i_cell][i_dim] - x[i_dim]);
-    }
-    cell_distance = sqrt(cell_distance);
-
-    return cell_distance;
+    return sqrt(cell2point_distance_sq(rcfd, i_layer, i_cell, x));
 #else
     return -1.0;
 #endif

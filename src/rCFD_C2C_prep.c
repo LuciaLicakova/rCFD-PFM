@@ -1335,7 +1335,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
         {
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                // propagate information to get first displacement pattern (only seriell)
+                // propagate information to get first displacement pattern (only intra-process)
                 {
                     // alloc and init test_displ fields
                     {

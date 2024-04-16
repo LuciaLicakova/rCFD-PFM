@@ -103,6 +103,7 @@
         rcfd->Solver_Dict->balance_correction_update = 1;
         rcfd->Solver_Dict->control_conc_sum_on = 1;
 
+        rcfd->Solver_Dict->uds_offset = 0;
     }
 
     void default_File_Dict(rCFD_type* rcfd)

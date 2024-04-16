@@ -85,6 +85,10 @@
         short   balance_correction_update;
         short   control_conc_sum_on;
 
+        /* fluent specific params */
+
+        short   uds_offset;
+
     } Solver_Dict_type;
 
     typedef struct File_Dict_struct

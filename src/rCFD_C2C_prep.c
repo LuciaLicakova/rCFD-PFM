@@ -53,18 +53,6 @@
 
 #if RP_NODE
 
-    enum{
-
-        // first three uds are reserved for calibration
-        uds_cal_x,
-        uds_cal_y,
-        uds_cal_z,
-
-        // event additional user uds comes here
-
-        _number_of_Fluent_uds
-    };
-
 #define _DEBUG_CALIBRATION 1
 
 #if _DEBUG_CALIBRATION
@@ -1101,7 +1089,8 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
                             for(i_dim = 0; i_dim < 3; i_dim ++){
 
-                                _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim));
+                                _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = C_UDSI(i_fluent_cell, t_phase,
+                                                                                       ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
 
 #if _DEBUG_CALIBRATION
 
@@ -1167,17 +1156,17 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
                         for(i_dim = 0; i_dim < 3; i_dim ++){
 
-                            C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim)) =
+                            C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
 
                                 (x[i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]);
 
-                            if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL) C_UDSI_M1(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim)) =
+                            if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL)
+                                C_UDSI_M1(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
+                                   C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
 
-                                C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim));
-
-                            if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL) C_UDSI_M2(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim)) =
-
-                                C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + uds_cal_x + i_dim));
+                            if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL)
+                                C_UDSI_M2(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
+                                   C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
                         }
 
                     }end_c_loop(i_fluent_cell, t)
@@ -1199,36 +1188,26 @@ DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
 /*************************************************************************************/
 {
 #if RP_NODE
-
-    int     i_face, i_layer;
-
+    int     i_face, i_layer, i_off;
     double  x[3];
 
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
     i_layer = rcfd->Solver->current_layer;
+    i_off = i_uds - rcfd->Solver_Dict->uds_offset;
+
+    //send error and abort udf if the boundary profile of the wrong UDS gets altered.
+    if(i_off < 0 || i_off >= 3*rcfd->Solver_Dict->number_of_phases){
+        rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_calibration_bc: boundary condition set for wrong UDS");
+        return;
+    }
 
     begin_f_loop_int(i_face, t){
-
         F_CENTROID(x, i_face, t);
 
-        switch(i_uds)
-        {
-            case uds_cal_x:
-            case uds_cal_y:
-            case uds_cal_z:
-            {
-                int i = i_uds - uds_cal_x;
-                F_PROFILE(i_face, t, i_uds) = (x[i] - _C(i_layer).x_min_global[i])
-                        / (_C(i_layer).x_max_global[i] - _C(i_layer).x_min_global[i]);
-                break;
-            }
-            default:
-            {
-                rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_calibration_bc: boundary condition set for wrong UDS");
-                break;
-            }
-        }
+        F_PROFILE(i_face, t, i_uds) = (x[i_off] - _C(i_layer).x_min_global[i_off])
+                / (_C(i_layer).x_max_global[i_off] - _C(i_layer).x_min_global[i_off]);
+
     }end_f_loop_int(i_face, t)
 
 #endif

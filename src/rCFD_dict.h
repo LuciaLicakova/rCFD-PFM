@@ -169,6 +169,10 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->control_conc_sum_on = value;
         }
+        else if(strcmp(property, "uds_offset") == 0){
+
+            rcfd->Solver_Dict->uds_offset = value;
+        }
         else{
             return -1;
         }

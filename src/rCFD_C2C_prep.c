@@ -1380,7 +1380,7 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
 
                     if(myid == 0){
 
-                        number_of_external_C2Cs_per_node = (int*)malloc((node_last + 1) * sizeof(int));
+                        number_of_external_C2Cs_per_node = (int*)malloc(compute_node_count * sizeof(int));
 
                         number_of_external_C2Cs_per_node[0] = number_of_external_C2Cs;
 

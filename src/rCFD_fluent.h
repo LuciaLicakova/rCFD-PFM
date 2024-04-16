@@ -515,7 +515,7 @@
         return 0;
     }
 
-    int fluent_set_vof(rCFD_type *rcfd, const short i_layer)
+    void fluent_set_vof(rCFD_type *rcfd, const short i_layer)
     {
 #if RP_NODE
 
@@ -561,13 +561,8 @@
                 }
 
             }end_c_loop_all(i_fluent_cell,t)
-
         }}
-
-        return 1;
-
 #endif
-        return 0;
     }
 
 #endif // RCFD_FLUENT_H

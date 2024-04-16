@@ -1052,9 +1052,9 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
 #if 1   // local vars
 
-    int     i_dim, i_thread, i_fluent_cell, i_cell, i_layer, i_phase, i_phase_fluent;
+    int     i_dim, i_thread, i_fluent_cell, i_cell, i_phase, i_phase_fluent;
 
-    int     success_set_vof;
+    int     i_layer=rcfd->Solver->current_layer;
 
     double  x[3];
 
@@ -1069,22 +1069,9 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
         // write calibration field to _C(i_layer).cal_displ[i_phase][i_cell][i_dim]
         if((rcfd->Solver->cal_reset_counter > 0)){
 
-            // set i_layer, _C.vof
-            {
-                i_layer = rcfd->Solver->current_layer;
-
-                if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
-
-                    success_set_vof = fluent_set_vof(rcfd, i_layer);
-
-                    if(!success_set_vof){
-
-                        rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_generate_calibration_fields: could not set _C(i_layer).vof)");
-
-                        return;
-                    }
-                }
-            }
+            // set _C.vof
+            if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1))
+                fluent_set_vof(rcfd, i_layer);
 
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
@@ -1254,29 +1241,17 @@ void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
 #if RP_NODE
 
 #if 1
-    int     i_layer, i_phase, i_cell, i_dim;
+    int     i_phase, i_cell, i_dim;
+    int     i_layer = rcfd->Solver->current_layer;
 
-    int     success_set_vof, primary_shift_count;
+    int     primary_shift_count;
 #endif
 
     if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
-        // set i_layer, _C.vof
-        {
-            i_layer = rcfd->Solver->current_layer;
-
-            if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
-
-                success_set_vof = fluent_set_vof(rcfd, i_layer);
-
-                if(!success_set_vof){
-
-                    rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_generate_shifts_from_displacement: could not set _C(i_layer).vof)");
-
-                    return;
-                }
-            }
-        }
+        // set _C.vof
+        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1))
+            fluent_set_vof(rcfd, i_layer);
 
         // generate primary shifts for all phases
         {
@@ -1288,7 +1263,6 @@ void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
 
                     primary_shift_count = PRF_GISUM1(primary_shift_count);
                 }
-
                 rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_generate_shifts_from_displacement (layer %d, phase %d): number of primary shifts: %d", i_layer, i_phase, primary_shift_count);
             }
         }
@@ -1318,13 +1292,14 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
 #if 1   // local vars
 
-    int     i_dim, i_cell, i_layer, i_phase, i_tracer;
+    int     i_dim, i_cell, i_phase, i_tracer;
+    int     i_layer = rcfd->Solver->current_layer;
 
     int     i_per_node_shift, i_shift, i_shift_new, i_shift_from_my_node, i_shift_to_my_node, i_node;
 
     int     node0, node1, c0, c1;
 
-    int     success_set_vof, number_of_shifts_wo_calibration, number_of_per_node_shifts, shift_to_my_node_count, shifts_from_my_node_count;
+    int     number_of_shifts_wo_calibration, number_of_per_node_shifts, shift_to_my_node_count, shifts_from_my_node_count;
 
     int     index_in_global_list, global_inter_node_shift_count, number_of_new_shifts;
 
@@ -1352,22 +1327,9 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 #endif
     if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
-        // init i_layer, _C.vof,
-        {
-            i_layer = rcfd->Solver->current_layer;
-
-            if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
-
-                success_set_vof = fluent_set_vof(rcfd, i_layer);
-
-                if(!success_set_vof){
-
-                    rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_ERROR, "rCFD_calibrate_C2Cs: could not set _C(%d).vof)", i_layer);
-
-                    return;
-                }
-            }
-        }
+        // init _C.vof,
+        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1))
+            fluent_set_vof(rcfd, i_layer);
 
         // generate calibration C2C shifts for all phases
         {

@@ -626,7 +626,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
                    multiply by 2  because of tracer splitting in slow cells
                    by default, each phase has the same number_of_shifts */
 
-                rcfd->Tracer->number_of_shifts[i_phase] = 2 * (node_last + 1) * number_of_cells_in_partition * rcfd->Tracer_Dict->number_of_Tracers_per_cell;
+                rcfd->Tracer->number_of_shifts[i_phase] = 2 * compute_node_count * number_of_cells_in_partition * rcfd->Tracer_Dict->number_of_Tracers_per_cell;
 
                 rcfd->Tracer->shifts[i_phase] = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
 
@@ -1398,7 +1398,7 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
 
                         Message0("\nrCFD_write_C2Cs (%d): number_of_external_C2Cs_per_node\n", myid);
 
-                        for(i_tmp = 0; i_tmp < (node_last + 1); i_tmp++){
+                        for(i_tmp = 0; i_tmp < compute_node_count; i_tmp++){
 
                             Message0("%d\n", number_of_external_C2Cs_per_node[i_tmp]);
                         }
@@ -1518,7 +1518,7 @@ DEFINE_EXECUTE_AT_END(rCFD_reverse_C2Cs)
 
                         // get new number_of_external_C2Cs_per_node
                         {
-                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
                                 number_of_external_C2Cs_per_node[i_node] = 0;
                             }
@@ -1753,7 +1753,7 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
                         // allocate & initialize CFD_p2p_fluxes
                         {
 #if 0
-                            CFD_p2p_fluxes = malloc_r_2d((node_last + 1), (node_last + 1));
+                            CFD_p2p_fluxes = malloc_r_2d(compute_node_count, compute_node_count);
 #else
                             int i, n = 0;
                             double *data = (double*)malloc(sizeof(double) * compute_node_count * compute_node_count);
@@ -1765,9 +1765,9 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
                             }
 #endif
 
-                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                                for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+                                for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
 
                                     CFD_p2p_fluxes[i_node][i_node2] = 0.0;
                                 }
@@ -1856,9 +1856,9 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
 
                         // global sum of fluxes
                         {
-                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                                for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+                                for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
 
                                     CFD_p2p_fluxes[i_node][i_node2] = PRF_GRSUM1(CFD_p2p_fluxes[i_node][i_node2]);
                                 }
@@ -1870,9 +1870,9 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
 
                             Message0("\n\n CFD-fluxes: i_phase = %d\n", i_phase);
 
-                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                                for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+                                for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
 
                                     Message0("%1.1e ", CFD_p2p_fluxes[i_node][i_node2]);
                                 }
@@ -1889,7 +1889,7 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
                         // allocate & initialize rCFD_p2p_fluxes
                         {
 #if 0
-                            rCFD_p2p_fluxes = malloc_r_2d((node_last + 1), (node_last + 1));
+                            rCFD_p2p_fluxes = malloc_r_2d(compute_node_count, compute_node_count);
 #else
                             int i, n = 0;
                             double *data = (double*)malloc(sizeof(double) * compute_node_count * compute_node_count);
@@ -1901,9 +1901,9 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
                             }
 #endif
 
-                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                                for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+                                for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
 
                                     rCFD_p2p_fluxes[i_node][i_node2] = 0.0;
                                 }
@@ -1927,9 +1927,9 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
 
                         // global sum of fluxes
                         {
-                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                                for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+                                for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
 
                                     rCFD_p2p_fluxes[i_node][i_node2] = PRF_GRSUM1(rCFD_p2p_fluxes[i_node][i_node2]);
                                 }
@@ -1941,9 +1941,9 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
 
                             Message0("\n\n rCFD-fluxes: i_phase = %d\n\n", i_phase);
 
-                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                                for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+                                for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
 
                                     Message0("%1.1e ", rCFD_p2p_fluxes[i_node][i_node2]);
                                 }
@@ -1958,9 +1958,9 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
                     // check, if C2C shifts can represent all CFD fluxes
                     if(myid == 0){
 
-                        for(i_node = 0; i_node < (node_last + 1); i_node++){
+                        for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                            for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+                            for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
 
                                 if((CFD_p2p_fluxes[i_node][i_node2] > 0.0) && (rCFD_p2p_fluxes[i_node][i_node2] == 0.0)){
 
@@ -1991,9 +1991,9 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
 
                         // initialize rCFD_p2p_fluxes (again)
                         {
-                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                                for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+                                for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
 
                                     rCFD_p2p_fluxes[i_node][i_node2] = 0.0;
                                 }
@@ -2017,9 +2017,9 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
 
                         // global sum of fluxes
                         {
-                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                                for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+                                for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
 
                                     rCFD_p2p_fluxes[i_node][i_node2] = PRF_GRSUM1(rCFD_p2p_fluxes[i_node][i_node2]);
                                 }
@@ -2031,9 +2031,9 @@ DEFINE_EXECUTE_AT_END(rCFD_remove_lock_cells_from_C2Cs)
 
                             Message0("\n\n rCFD-fluxes (adapted): i_phase = %d\n\n", i_phase);
 
-                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                                for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+                                for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
 
                                     Message0("%1.1e ", rCFD_p2p_fluxes[i_node][i_node2]);
                                 }
@@ -2619,11 +2619,11 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                             {
                                 global_inter_node_shift_count = shift_to_my_node_count; // node-0
 
-                                node_to_global_shift_count = (int*)malloc((node_last + 1) * sizeof(int));
+                                node_to_global_shift_count = (int*)malloc(compute_node_count * sizeof(int));
 
                                 node_to_global_shift_count[0] = shift_to_my_node_count;
 
-                                for(i_node = 1; i_node < (node_last + 1); i_node++){
+                                for(i_node = 1; i_node < compute_node_count; i_node++){
 
                                     PRF_CRECV_INT(i_node, &node_to_global_shift_count[i_node], 1, i_node);
 
@@ -2662,7 +2662,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                             // loop nodes, receive shifts and fill global list
                             {
 
-                                for(i_node = 1; i_node < (node_last + 1); i_node++){
+                                for(i_node = 1; i_node < compute_node_count; i_node++){
 
                                     list_of_int = (int*)malloc(4 * node_to_global_shift_count[i_node] * sizeof(int));
 
@@ -2709,9 +2709,9 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                             // get global_to_node_shift_count list and allocate node-0 lists of shifts_from_my_node and shifts_from_my_node_cal_coords
                             {
-                                global_to_node_shift_count = (int*)malloc((node_last + 1) * sizeof(int));
+                                global_to_node_shift_count = (int*)malloc(compute_node_count * sizeof(int));
 
-                                for(i_node = 0; i_node < (node_last + 1); i_node++){
+                                for(i_node = 0; i_node < compute_node_count; i_node++){
 
                                     global_to_node_shift_count[i_node] = 0;
                                 }
@@ -2726,7 +2726,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                                     else{
 
-                                        for(i_node = 0; i_node < (node_last + 1); i_node++){
+                                        for(i_node = 0; i_node < compute_node_count; i_node++){
 
                                             if(i_node == node0) global_to_node_shift_count[i_node]++;
                                         }
@@ -2767,7 +2767,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                             // generate new node>0 shifts and send them
                             {
-                                for(i_node = 1; i_node < (node_last + 1); i_node++){
+                                for(i_node = 1; i_node < compute_node_count; i_node++){
 
                                     PRF_CSEND_INT(i_node, &global_to_node_shift_count[i_node], 1, myid);
 
@@ -2914,7 +2914,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                             node_to_global_shift_count[0] = shifts_from_my_node_count;
 
                             // node-0 receives shifts and fills global list
-                            for(i_node = 1; i_node < (node_last + 1); i_node++){
+                            for(i_node = 1; i_node < compute_node_count; i_node++){
 
                                 PRF_CRECV_INT(i_node, &node_to_global_shift_count[i_node], 1, i_node);
 
@@ -2949,12 +2949,12 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         // node-0 sends new shifts to nodes
                         if(myid == 0){
 
-                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
                                 global_to_node_shift_count[i_node] = 0;
                             }
 
-                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
                                 for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
 
@@ -2987,7 +2987,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                             // generate new node>0 shifts and send them
                             {
-                                for(i_node = 1; i_node < (node_last + 1); i_node++){
+                                for(i_node = 1; i_node < compute_node_count; i_node++){
 
                                     PRF_CSEND_INT(i_node, &global_to_node_shift_count[i_node], 1, myid);
 

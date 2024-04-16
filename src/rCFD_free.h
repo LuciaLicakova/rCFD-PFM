@@ -112,7 +112,7 @@ void free_shift(rCFD_type *rcfd)
 
                                         if(rcfd->C2Cs[i_state][i_phase][i_frame].in2out[i_layer] != NULL){
 
-                                            for(i_node = 0; i_node < (node_last + 1); i_node++){
+                                            for(i_node = 0; i_node < compute_node_count; i_node++){
 
                                                 free(rcfd->C2Cs[i_state][i_phase][i_frame].in2out[i_layer][i_node]);
                                             }

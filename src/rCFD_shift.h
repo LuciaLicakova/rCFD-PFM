@@ -742,14 +742,14 @@
 
                     global_uncal_cell_count = uncal_cell_count;
 
-                    for(i_node = 1; i_node < (node_last + 1); i_node++){
+                    for(i_node = 1; i_node < compute_node_count; i_node++){
 
                         PRF_CRECV_INT(i_node, &tmp_count, 1, i_node);
 
                         global_uncal_cell_count += tmp_count;
                     }
 
-                    for(i_node = 1; i_node < (node_last + 1); i_node++){
+                    for(i_node = 1; i_node < compute_node_count; i_node++){
 
                         PRF_CSEND_INT(i_node, &global_uncal_cell_count, 1, myid);
                     }
@@ -812,7 +812,7 @@
 
                     index_in_global_list = i_shift;
 
-                    for(i_node = 1; i_node < (node_last + 1); i_node++){
+                    for(i_node = 1; i_node < compute_node_count; i_node++){
 
                         PRF_CRECV_INT(i_node, &tmp_count, 1, i_node);
 
@@ -831,7 +831,7 @@
                         }
                     }
 
-                    for(i_node = 1; i_node < (node_last + 1); i_node++){
+                    for(i_node = 1; i_node < compute_node_count; i_node++){
 
                         PRF_CSEND_INT(i_node, global_uncal_cell_c0, global_uncal_cell_count, myid);
                         PRF_CSEND_INT(i_node, global_uncal_cell_c1, global_uncal_cell_count, myid);
@@ -903,7 +903,7 @@
                     list_of_double = (double*)malloc(global_uncal_cell_count * sizeof(double)); // w0
                     list_of_int =    (int*)malloc(global_uncal_cell_count * sizeof(int));       // c0
 
-                    for(i_node = 1; i_node < (node_last + 1); i_node++){
+                    for(i_node = 1; i_node < compute_node_count; i_node++){
 
                         PRF_CRECV_REAL(i_node, list_of_dist, global_uncal_cell_count, i_node);
                         PRF_CRECV_INT(i_node, list_of_int, global_uncal_cell_count, i_node);
@@ -925,7 +925,7 @@
                     free(list_of_double);
                     free(list_of_int);
 
-                    for(i_node = 1; i_node < (node_last + 1); i_node++){
+                    for(i_node = 1; i_node < compute_node_count; i_node++){
 
                         PRF_CSEND_INT(i_node,  global_uncal_cell_c0,    global_uncal_cell_count, myid);
                         PRF_CSEND_INT(i_node,  global_uncal_cell_node0, global_uncal_cell_count, myid);

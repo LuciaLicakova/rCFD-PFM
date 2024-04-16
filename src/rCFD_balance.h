@@ -147,9 +147,9 @@
 
             if(rcfd->Balance_Dict[i_phase][i_data].type == per_node_balancing){
 
-                for(i_node = 0; i_node < (node_last + 1); i_node++){
+                for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                    for(i_node2 = 0; i_node2 < (node_last + 1); i_node2++){
+                    for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
 
                         rcfd->Balance[i_phase][i_data].node2node_flux[i_node][i_node2] = 0.0;
                         rcfd->Balance[i_phase][i_data].node2node_data_flux[i_node][i_node2] = 0.0;

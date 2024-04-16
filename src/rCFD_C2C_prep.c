@@ -1286,9 +1286,9 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
     double  total_error, total_volume, w0, data0;
 
-    double  *per_node_shift_cal_coord = NULL, *shift_to_my_node_cal_coords = NULL, *global_inter_node_shift_cal_coords = NULL;
+    double  **per_node_shift_cal_coord = NULL, *shift_to_my_node_cal_coords = NULL, *global_inter_node_shift_cal_coords = NULL;
 
-    double  *shifts_from_my_node_cal_coords = NULL, *list_of_double = NULL, *list_of_w0 = NULL;
+    double  **shifts_from_my_node_cal_coords = NULL, *list_of_double = NULL, *list_of_w0 = NULL;
 
     double  **test_displ = NULL;
 
@@ -1465,8 +1465,13 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         per_node_shift = (C2C_shift_type*)malloc(4 * number_of_per_node_shifts * sizeof(C2C_shift_type));
 
                         // x 3 because of 3-dim coords
-                        per_node_shift_cal_coord = (double*)malloc(3 * number_of_per_node_shifts * sizeof(double));
+                        int i;
+                        double *temp = (double*)malloc(3 * number_of_per_node_shifts * sizeof(double));
+                        per_node_shift_cal_coord = (double**)malloc(number_of_per_node_shifts * sizeof(double*));
 
+                        for(i = 0; i < number_of_per_node_shifts; ++i){
+                            per_node_shift_cal_coord[i] = &temp[3*i];
+                        }
                     }
 
                     // consider per_node tracers (seriell)
@@ -1493,7 +1498,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                                     for(i_dim = 0; i_dim < 3; i_dim++){
 
-                                        per_node_shift_cal_coord[(3 * i_per_node_shift + i_dim)] = _C(i_layer).cal_displ[i_phase][c1][i_dim] *
+                                        per_node_shift_cal_coord[i_per_node_shift][i_dim] = _C(i_layer).cal_displ[i_phase][c1][i_dim] *
 
                                             (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
                                     }
@@ -1738,7 +1743,13 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                                 shifts_from_my_node = (C2C_shift_type*)malloc((4 * shifts_from_my_node_count)* sizeof(C2C_shift_type));
 
-                                shifts_from_my_node_cal_coords = (double*)malloc((3 * shifts_from_my_node_count) * sizeof(double));
+                                int i;
+                                double *temp = (double*)malloc(3 * shifts_from_my_node_count * sizeof(double));
+                                shifts_from_my_node_cal_coords = (double**)malloc(shifts_from_my_node_count * sizeof(double*));
+
+                                for(i = 0; i < shifts_from_my_node_count; ++i){
+                                    shifts_from_my_node_cal_coords[i] = &temp[3*i];
+                                }
                             }
 
                             // generate new node-0 shifts
@@ -1757,7 +1768,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                                         for(i_dim = 0; i_dim < 3; i_dim++){
 
-                                            shifts_from_my_node_cal_coords[(3 * i_shift_from_my_node + i_dim)] = global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)];
+                                            shifts_from_my_node_cal_coords[i_shift_from_my_node][i_dim] = global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)];
                                         }
 
                                         i_shift_from_my_node ++;
@@ -1822,17 +1833,21 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                             shifts_from_my_node = (C2C_shift_type*)malloc((4 * shifts_from_my_node_count)* sizeof(C2C_shift_type));
 
-                            shifts_from_my_node_cal_coords = (double*)malloc((3 * shifts_from_my_node_count) * sizeof(double));
+                            int i;
+                            double *temp = (double*)malloc(3 * shifts_from_my_node_count * sizeof(double));
+                            shifts_from_my_node_cal_coords = (double**)malloc(shifts_from_my_node_count * sizeof(double*));
+
+                            for(i = 0; i < shifts_from_my_node_count; ++i){
+                                shifts_from_my_node_cal_coords[i] = &temp[3*i];
+                            }
 
                             list_of_int = (int*)malloc(4 * shifts_from_my_node_count * sizeof(int));
-
-                            list_of_double = (double*)malloc(3 * shifts_from_my_node_count * sizeof(double));
 
                             list_of_w0 = (double*)malloc(shifts_from_my_node_count * sizeof(double));
 
                             PRF_CRECV_INT(node_zero, list_of_int, 4 * shifts_from_my_node_count, node_zero);
 
-                            PRF_CRECV_REAL(node_zero, list_of_double, 3 * shifts_from_my_node_count, node_zero);
+                            PRF_CRECV_REAL(node_zero, shifts_from_my_node_cal_coords[0], 3 * shifts_from_my_node_count, node_zero);
 
                             PRF_CRECV_REAL(node_zero, list_of_w0, shifts_from_my_node_count, node_zero);
 
@@ -1843,18 +1858,9 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                 shifts_from_my_node[i_shift].c1 =     list_of_int[(4* i_shift + 2)];
                                 shifts_from_my_node[i_shift].node1 =  list_of_int[(4* i_shift + 3)];
 
-                                for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                    shifts_from_my_node_cal_coords[(3 * i_shift + i_dim)] = list_of_double[(3* i_shift + i_dim)];
-                                }
-
                                 shifts_from_my_node[i_shift].w0 =     list_of_w0[i_shift];
                             }
-
                             free(list_of_int);
-
-                            free(list_of_double);
-
                             free(list_of_w0);
                         }
 
@@ -1892,7 +1898,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                             PRF_CSEND_REAL(node_zero, list_of_w0, shifts_from_my_node_count, myid);
 
                             free(list_of_int);
-
                             free(list_of_w0);
                         }
 
@@ -2084,6 +2089,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                     {
                         free(per_node_shift);
 
+                        free(per_node_shift_cal_coord[0]);
                         free(per_node_shift_cal_coord);
 
                         if(rcfd->Calibration_Dict->calibration_parallel_on){
@@ -2094,6 +2100,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                             free(shifts_from_my_node);
 
+                            free(shifts_from_my_node_cal_coords[0]);
                             free(shifts_from_my_node_cal_coords);
 
                             if(myid == 0){

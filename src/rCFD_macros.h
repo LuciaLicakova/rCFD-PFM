@@ -14,7 +14,6 @@
 
     #define     CLOCKTIME                       clock
     #define     REPORT_BUFFER_SIZE              1024
-    #define     MAX_NODES_PER_CELL_RCFD         8
 
 #endif
 
@@ -22,11 +21,9 @@
 
     #define     _CELL_DICT(i_layer)             rcfd->Topo_Dict->Cell_Dict[i_layer]
     #define     _FACE_DICT(i_layer)             rcfd->Topo_Dict->Face_Dict[i_layer]
-    #define     _NODE_DICT(i_layer)             rcfd->Topo_Dict->Node_Dict[i_layer]
 
     #define     _C(i_layer)                     rcfd->Topo->Cell[i_layer]
     #define     _F(i_layer)                     rcfd->Topo->Face[i_layer]
-    #define     _N(i_layer)                     rcfd->Topo->Node[i_layer]
 
 #endif
 

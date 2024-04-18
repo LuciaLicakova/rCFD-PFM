@@ -78,5 +78,6 @@
     #define     WRITE_CELL_DICT         (1<<9)
     #define     WRITE_FACE_DICT         (1<<10)
     #define     WRITE_TOPO_DICT         (1<<11)
+    #define     WRITE_DUMP_DICT         (1<<12)
 
 #endif

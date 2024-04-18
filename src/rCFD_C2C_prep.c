@@ -3006,16 +3006,18 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 /*************************************************************************************/
 {
 #if RP_NODE
+    int     write_cell_nodes = 1;
     int     i_thread, i_cell, i_fluent_cell, i_face, i_fluent_face, i_dim;
-    int     number_of_cells, number_of_faces;
+    int     number_of_cells, number_of_faces, number_of_nodes;
     char    file_name[80];
-    FILE    *f_out      = NULL;
-    int     *face_c0    = NULL;
-    int     *face_c1    = NULL;
-    double  **face_area = NULL;
-    int     *cell_host  = NULL;
-    double  *cell_volume= NULL;
-    double  **cell_x    = NULL;
+    FILE    *f_out          = NULL;
+    int     *face_c0        = NULL;
+    int     *face_c1        = NULL;
+    double  **face_area     = NULL;
+    int     *cell_host      = NULL;
+    double  *cell_volume    = NULL;
+    double  **cell_x        = NULL;
+    int     **cell_node_ids = NULL;
 
     Domain  *d = Get_Domain(1);
     Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
@@ -3045,7 +3047,8 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 
     number_of_cells = Fluent_Topo->number_of_int_cells + Fluent_Topo->number_of_ext_cells;
     number_of_faces = Fluent_Topo->number_of_int_faces + Fluent_Topo->number_of_ext_faces;
-    fprintf(f_out, "%d %d \n", number_of_cells, number_of_faces);
+    number_of_nodes = Fluent_Topo->number_of_nodes;
+    fprintf(f_out, "%d %d %d \n", number_of_cells, number_of_faces, write_cell_nodes ? number_of_nodes : 0);
 
     /* allocate cell memory */
     {
@@ -3222,6 +3225,153 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
         }
         free(face_c0);
         free(face_c1);
+    }
+
+
+    /* append node and cell type (for dump during run) of all cells */
+    if(write_cell_nodes){
+
+        int i_node;
+        int node_local_id = 0;
+        Node *node;
+
+        /* write nodes */
+        {
+            /* init node properties for all nodes */
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
+
+                begin_c_loop_all(i_fluent_cell, t){
+
+                    c_node_loop(i_fluent_cell,t,i_node){
+
+                        node = C_NODE(i_fluent_cell,t,i_node);
+
+                        N_UDMI(node, NODE_VSITED)   =  0.0; // not yet visited
+
+                        N_UDMI(node, NODE_LOCAL_ID) = -1.0; // not yet set
+                    }
+                }end_c_loop_all(i_fluent_cell,t)
+            }}
+
+            /* write node positions and set local node IDs */
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
+
+                i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+                begin_c_loop_all(i_fluent_cell, t){
+
+                    c_node_loop(i_fluent_cell,t,i_node){
+
+                        node = C_NODE(i_fluent_cell,t,i_node);
+
+                        if(N_UDMI(node, NODE_VSITED) == 0.0){
+
+                            fprintf(f_out, "%e %e %e \n", NODE_X(node), NODE_Y(node), NODE_Z(node));
+
+                            N_UDMI(node, NODE_VSITED)   = 1.0;
+
+                            N_UDMI(node, NODE_LOCAL_ID) = node_local_id;
+
+                            node_local_id++;
+                        }
+                    }
+                }end_c_loop_all(i_fluent_cell,t)
+            }}
+        }
+
+        /* allocate cell node memory */
+        {
+            // contains number of nodes followed by node IDs
+            int i, n = 0;
+            int *data = (int*)malloc(sizeof(int) * number_of_cells * (1 + MAX_NODES_PER_CELL_RCFD));
+            cell_node_ids = (int**)malloc(sizeof(int*) * number_of_cells);
+
+            for(i = 0; i < number_of_cells; ++i){
+                cell_node_ids[i] = &data[n];
+                n += (1 + MAX_NODES_PER_CELL_RCFD);
+            }
+        }
+
+        /* collect cell node count and cell node IDs */
+        {
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
+
+                i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+                begin_c_loop_all(i_fluent_cell, t){
+
+                    i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+                    cell_node_ids[i_cell][0] = C_NNODES(i_fluent_cell, t);
+
+                    c_node_loop(i_fluent_cell,t,i_node){
+
+                        if(i_node == MAX_NODES_PER_CELL_RCFD) break;
+
+                        node = C_NODE(i_fluent_cell,t,i_node);
+
+                        cell_node_ids[i_cell][i_node+1] = N_UDMI(node, NODE_LOCAL_ID);
+                    }
+                }end_c_loop_all(i_fluent_cell,t)
+            }}
+        }
+
+        /* write cell type and local node IDs */
+        {
+            for(i_cell = 0; i_cell < number_of_cells; ++i_cell){
+
+                // detect cell type based on node count, convert node order to VTK convention
+                switch(cell_node_ids[i_cell][0]){
+
+                case 3:
+                    // Fluent = VTK
+                    fprintf(f_out, "%d %d %d %d \n", CT_TRIANGLE,
+                            cell_node_ids[i_cell][1], cell_node_ids[i_cell][2], cell_node_ids[i_cell][3]);
+                    break;
+                case 4:
+#if RP_2D
+                    // Fluent = VTK
+                    fprintf(f_out, "%d %d %d %d %d \n", CT_QUADRILATERAL,
+                            cell_node_ids[i_cell][1], cell_node_ids[i_cell][2], cell_node_ids[i_cell][3], cell_node_ids[i_cell][4]);
+#else // RP_3D
+                    // Fluent =/= VTK
+                    fprintf(f_out, "%d %d %d %d %d \n", CT_TETRAHEDRON,
+                            cell_node_ids[i_cell][1], cell_node_ids[i_cell][3], cell_node_ids[i_cell][2], cell_node_ids[i_cell][4]);
+#endif
+                    break;
+                case 5:
+                    // Fluent =/= VTK
+                    fprintf(f_out, "%d %d %d %d %d %d \n", CT_PYRAMID,
+                            cell_node_ids[i_cell][1], cell_node_ids[i_cell][4], cell_node_ids[i_cell][3],
+                            cell_node_ids[i_cell][2], cell_node_ids[i_cell][5]);
+                    break;
+                case 6:
+                    // Fluent = VTK
+                    fprintf(f_out, "%d %d %d %d %d %d %d \n", CT_WEDGE,
+                            cell_node_ids[i_cell][1], cell_node_ids[i_cell][2], cell_node_ids[i_cell][3],
+                            cell_node_ids[i_cell][4], cell_node_ids[i_cell][5], cell_node_ids[i_cell][6]);
+                    break;
+                case 8:
+                    // Fluent =/= VTK
+                    fprintf(f_out, "%d %d %d %d %d %d %d %d %d \n", CT_HEXAHEDRON,
+                            cell_node_ids[i_cell][1], cell_node_ids[i_cell][4], cell_node_ids[i_cell][3], cell_node_ids[i_cell][2],
+                            cell_node_ids[i_cell][5], cell_node_ids[i_cell][8], cell_node_ids[i_cell][7], cell_node_ids[i_cell][6]);
+                    break;
+                default:
+                    fprintf(f_out, "%d %d \n", CT_VERTEX, cell_node_ids[i_cell][1]);
+                    // ERROR CT_POLYHEDRON NOT SUPPORTED
+                    break;
+                }
+            }
+        }
+
+        /* free cell node memory */
+        {
+            if(cell_node_ids){
+                free(cell_node_ids[0]);
+                free(cell_node_ids);
+            }
+        }
     }
 
     Message("\n...rCFD_write_Topo: wrote %s ...\n", file_name);

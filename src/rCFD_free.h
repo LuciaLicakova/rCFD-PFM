@@ -333,6 +333,12 @@ void free_topo(rCFD_type *rcfd)
 
                     free(_C(i_layer).child_index);
                 }
+
+                free(_C(i_layer).type);
+
+                free(_C(i_layer).number_of_nodes);
+
+                free_i_2d(_C(i_layer).nodes);
             }
 
             free(rcfd->Topo->Cell);
@@ -356,8 +362,42 @@ void free_topo(rCFD_type *rcfd)
 
             free(rcfd->Topo->Face);
         }
+
+        if(rcfd->Topo->Node != NULL){
+
+            for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+
+                free_r_2d(_N(i_layer).x);
+            }
+        }
+
         free(rcfd->Topo);
         rcfd->Topo = NULL;
+    }
+#endif
+}
+
+void free_dump_dict(rCFD_type *rcfd)
+{
+#if RP_NODE
+    if(rcfd->Dump_Dict != NULL){
+
+        if(rcfd->Dump_Dict->dump_cell_data){
+
+            int i_phase;
+
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+                rcfd->Dump_Dict->dump_cell_data[i_phase];
+            }
+
+            free(rcfd->Dump_Dict->dump_cell_data);
+        }
+
+        free(rcfd->Dump_Dict->dump_user_data);
+
+        free(rcfd->Dump_Dict);
+        rcfd->Dump_Dict = NULL;
     }
 #endif
 }
@@ -370,6 +410,8 @@ void free_topo_dict(rCFD_type *rcfd)
         free(rcfd->Topo_Dict->Cell_Dict);
 
         free(rcfd->Topo_Dict->Face_Dict);
+
+        free(rcfd->Topo_Dict->Node_Dict);
 #endif
         free(rcfd->Topo_Dict);
         rcfd->Topo_Dict = NULL;
@@ -506,6 +548,7 @@ void free_file_dict(rCFD_type *rcfd)
         free(rcfd->File_Dict->Balance_filename);
         free(rcfd->File_Dict->Rec_Frames_filename);
         free(rcfd->File_Dict->Topo_filename);
+        free(rcfd->File_Dict->Dump_filename);
 
         free(rcfd->File_Dict);
         rcfd->File_Dict = NULL;
@@ -524,16 +567,19 @@ void free_report(rCFD_type *rcfd)
     if(rcfd->Report != NULL){
 
         int i;
-        if (rcfd->Report->file_is_open) {
+        if(rcfd->Report->file_is_open) {
             fclose(rcfd->Report->report_file);
             rcfd->Report->report_file = NULL;
             rcfd->Report->file_is_open = 0;
         }
-        if (rcfd->Report->file0_is_open) {
-            if (myid == 0) {
-                fclose(rcfd->Report->report_file0);
-            }
+        if(rcfd->Report->file0_is_open) {
+
+#if defined(RCFD_LIB_MPI)
+            MPI_File_close(&rcfd->Report->report_file0);
+#else
+            fclose(rcfd->Report->report_file0);
             rcfd->Report->report_file0 = NULL;
+#endif
             rcfd->Report->file0_is_open = 0;
         }
         free_i_2d(rcfd->Report->number_of_reports);
@@ -575,6 +621,8 @@ void free_all(rCFD_type *rcfd)
     free_tracer(rcfd);
 
     free_topo(rcfd);
+
+    free_dump_dict(rcfd);
 
     free_topo_dict(rcfd);
 

@@ -17,6 +17,9 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdarg.h>
+#if !defined(RCFD_LIB_MPI)
+#include <fcntl.h>
+#endif
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
 #include "rCFD_memory.h"
@@ -224,29 +227,43 @@ int report_set_file(rCFD_type* rcfd, const char *filename, const char *mode)
 int report_set_file0(rCFD_type* rcfd, const char *filename, const char *mode)
 {
 #if RP_NODE
-    if (myid == 0){
-
-        if (rcfd->Report->file0_is_open){
-            fclose(rcfd->Report->report_file0);
-            rcfd->Report->file0_is_open = 0;
-        }
-
-        if (filename){
-            rcfd->Report->report_file0 = fopen(filename, mode);
-
-            if (rcfd->Report->report_file0){
-                rcfd->Report->file0_is_open = 1;
-            }
-            else{
-                Message0("Failed to open report file0!\n");
-            }
-        }
-    }
-    else{
+#if defined(RCFD_LIB_MPI)
+    if (rcfd->Report->file0_is_open){
+        MPI_File_close(&rcfd->Report->report_file0);
         rcfd->Report->file0_is_open = 0;
     }
 
-    rcfd->Report->file0_is_open = PRF_GIHIGH1(rcfd->Report->file0_is_open);
+    if (filename){
+        if (MPI_File_open(rcfd->Parallel->world,
+                          filename,
+                          MPI_MODE_CREATE | MPI_MODE_WRONLY,
+                          MPI_INFO_NULL,
+                          &rcfd->Report->report_file0) == MPI_SUCCESS){
+            rcfd->Report->file0_is_open = 1;
+        }
+        else{
+            Message("[%d] Failed to open report file0!\n", myid);
+            fflush(stdout);
+        }
+    }
+#else
+    if (rcfd->Report->file0_is_open){
+        fclose(rcfd->Report->report_file0);
+        rcfd->Report->file0_is_open = 0;
+    }
+
+    if (filename){
+        rcfd->Report->report_file0 = fopen(filename, mode);
+
+        if (rcfd->Report->report_file0){
+            rcfd->Report->file0_is_open = 1;
+        }
+        else{
+            Message("[%d] Failed to open report file0!\n", myid);
+            fflush(stdout);
+        }
+    }
+#endif
 
     return rcfd->Report->file0_is_open;
 #endif
@@ -359,6 +376,48 @@ const char* report_get_priority_name(int priority)
 }
 
 /**
+ * @brief Obtain exclusive lock for a given file (blocking)
+ * @param file file to lock for writing
+ * @return -1 upon error
+ */
+int report_lock_file(FILE *file)
+{
+#if !defined(RCFD_LIB_MPI)
+    int fd = fileno(file);      // file descriptor
+    struct flock file_lock;
+
+    file_lock.l_whence  = SEEK_SET;     // from the beginning of the file ...
+    file_lock.l_start   = 0;            // with no further offset ...
+    file_lock.l_len     = 0;            // lock the whole file
+    file_lock.l_type    = F_WRLCK;      // exclusive lock
+
+    return fcntl(fd, F_SETLKW, &file_lock); // wait for lock
+#endif
+    return 0;
+}
+
+/**
+ * @brief Release lock for a given file (blocking)
+ * @param file file to unlock
+ * @return -1 upon error
+ */
+int report_unlock_file(FILE *file)
+{
+#if !defined(RCFD_LIB_MPI)
+    int fd = fileno(file);      // file descriptor
+    struct flock file_lock;
+
+    file_lock.l_whence  = SEEK_SET;
+    file_lock.l_start   = 0;
+    file_lock.l_len     = 0;
+    file_lock.l_type    = F_UNLCK;      // unlock
+
+    return fcntl(fd, F_SETLKW, &file_lock); // wait for unlock
+#endif
+    return 0;
+}
+
+/**
  * @brief Write a single message line to the node0 report output stream
  * @param rcfd      pointer to rCFD instance
  * @param priority  message priority (cf. @ref REPORT_PRIORITY)
@@ -370,8 +429,25 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
     if (myid != 0) return;
 
     if (rcfd->Report->file_output_on && rcfd->Report->file0_is_open){
-        fprintf(rcfd->Report->report_file0, "%s%s\n", report_get_priority_name(priority), message);
-        if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(rcfd->Report->report_file0);
+#if defined(RCFD_LIB_MPI)
+        static char buffer[REPORT_BUFFER_SIZE] = {0};
+        snprintf(buffer, REPORT_BUFFER_SIZE, "%s%s\n", report_get_priority_name(priority), message);
+        MPI_File_write_shared(rcfd->Report->report_file0, buffer, strlen(buffer), MPI_CHAR, MPI_STATUS_IGNORE);
+#else
+        int lock_success = 0;
+        int lock_required = (compute_node_count > 1) && ((!rcfd->Solver_Dict) || (!rcfd->Solver_Dict->multifile_output_on));
+
+        if (lock_required)
+            lock_success = report_lock_file(rcfd->Report->report_file0);
+
+        if (lock_success != -1){
+            fprintf(rcfd->Report->report_file0, "%s%s\n", report_get_priority_name(priority), message);
+            if (rcfd->Report->fflush_on || priority == RP_DEBUG || lock_required) fflush(rcfd->Report->report_file0);
+
+            if (lock_required)
+                report_unlock_file(rcfd->Report->report_file0);
+        }
+#endif
     }
 
     if (rcfd->Report->console_output_on){
@@ -401,28 +477,23 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
         }
         else if (rcfd->Report->file0_is_open){
 
-            if (myid == 0){
+#if defined(RCFD_LIB_MPI)
+            static char buffer[REPORT_BUFFER_SIZE] = {0};
+            snprintf(buffer, REPORT_BUFFER_SIZE, "%s%s\n", report_get_priority_name(priority), message);
+            MPI_File_write_shared(rcfd->Report->report_file0, buffer, strlen(buffer), MPI_CHAR, MPI_STATUS_IGNORE);
+#else
+            int lock_success = report_lock_file(rcfd->Report->report_file0);
 
-                int i_node;
-
-                report_write_line0(rcfd, priority, message);
-
-                for(i_node = 1; i_node < compute_node_count; ++i_node){
-                    char buffer[REPORT_BUFFER_SIZE] = {0};
-                    PRF_CRECV_CHAR(i_node, buffer, REPORT_BUFFER_SIZE, i_node);
-                    report_write_line0(rcfd, priority, buffer);
-                }
+            if (lock_success != -1){
+                fprintf(rcfd->Report->report_file0, "%s%s\n", report_get_priority_name(0), message);
+                fflush(rcfd->Report->report_file0);
+                report_unlock_file(rcfd->Report->report_file0);
             }
             else{
-#ifdef RCFD_STANDALONE
-                PRF_CSEND_CHAR(node_zero, message, strlen(message)+1, myid);
-#else
-                // Note: Ansys Fluent uses a non-const pointer to the send buffer but presumably does not modify it ...
-                PRF_CSEND_CHAR(node_zero, (char*)message, strlen(message)+1, myid);
-#endif
+                Message("[%d] failed to lock report file for writing\n", myid);
+                if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(stdout);
             }
-
-            return;
+#endif
         }
     }
 
@@ -782,25 +853,57 @@ void report_summary(rCFD_type* rcfd)
 
 /*****************************************************************************/
 
-#ifdef UNIT_TEST_REPORT
-int64_t test_reporting(rCFD_type* rcfd)
+#if defined(RCFD_LIB_TEST_MODULES)
+int test_report(rCFD_type* rcfd)
 {
-    int64_t value = 0;
+    int success = 0;
 #if RP_NODE
     int i;
+    int ret_val;
+    int64_t value = 0;
     int64_t value_prev = 1;
     int64_t value_prev_prev = 0;
     int64_t niterations = 0;
+    const char *nodefilename = "report_nodelog";
+    const char *summaryfilename = "report_summary";
+
+    Message0("\nStarting rCFD test 'report'\n");
 
     report_set_time_unit(rcfd, TU_SEC);
     report_reset_number_of_reports(rcfd);
     //report_set_time_unit(cfd, TU_MILLISEC);
     //report_set_time_unit(cfd, TU_MICROSEC);
-    report_set_file(rcfd, "report_nodelog", "w");
-    report_set_file0(rcfd, "report_summary", "w");
+
+    ret_val = report_set_file(rcfd, nodefilename, "w");
+    if(ret_val == 0){
+        Message("[%d] New file '%s' was not opened\n", myid, nodefilename);
+        success |= 1;
+    }
+    else if(ret_val == 1){
+        Message("[%d] New file '%s' was opened\n", myid, nodefilename);
+    }
+    else{
+        Message("[%d] Unknown return value when opening '%s'\n", myid, nodefilename);
+        success |= 2;
+    }
+
+    ret_val = report_set_file0(rcfd, summaryfilename, "a");
+    if(ret_val == 0){
+        Message("[%d] New file '%s' was not opened\n", myid, summaryfilename);
+        success |= 4;
+    }
+    else if(ret_val == 1){
+        Message("[%d] New file '%s' was opened\n", myid, summaryfilename);
+    }
+    else{
+        Message("[%d] Unknown return value when opening '%s'\n", myid, summaryfilename);
+        success |= 8;
+    }
+
     report_toggle_file_output(rcfd, 1);
     report_toggle_timing(rcfd, 1);
 
+    // test timing
     PRF_GSYNC();
     report_start_timer(rcfd, UT_GLOBAL);
     report_start_timer(rcfd, UT_RUN);
@@ -853,11 +956,14 @@ int64_t test_reporting(rCFD_type* rcfd)
 
     Message("[%d] 2nd loop: iterations %ld\n", myid, niterations);
 
+    // test reporting
     report_summary(rcfd);
+    // TODO add tests for reporting functions in single and multi file mode
+
 #endif
-    return value;
+    return success;
 }
-#endif
+#endif // RCFD_LIB_TEST_MODULES
 
 #endif
 

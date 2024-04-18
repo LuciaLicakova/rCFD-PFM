@@ -66,6 +66,7 @@
     (ti-menu-load-string (format #f "/file/read-case-data ./~a.cas.h5 OK" ANSYS_Fluent_case_file))
 
     (ti-menu-load-string "/define/user-defined/user-defined-memory 30 q" )
+    (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
 
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rcfd_prep\"")
 
@@ -251,6 +252,7 @@
     (ti-menu-load-string (format #f "/file/read-case-data ./~a.cas.h5 OK" ANSYS_Fluent_case_file))
 
     (ti-menu-load-string "/define/user-defined/user-defined-memory 30 q" )
+    (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
 
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rcfd_run\"")
 
@@ -446,6 +448,7 @@
     (ti-menu-load-string (format #f "/file/read-case-data ./~a.cas.h5 OK" ANSYS_Fluent_case_file))
 
     (ti-menu-load-string "/define/user-defined/user-defined-memory 30 q" )
+    (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
 
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_cfd\"")
 
@@ -531,6 +534,7 @@
     (ti-menu-load-string (format #f "/file/read-case-data ./~a.cas.h5 OK" ANSYS_Fluent_case_file))
 
     (ti-menu-load-string "/define/user-defined/user-defined-memory 30 q" )
+    (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
 
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rcfd_run\"")
 

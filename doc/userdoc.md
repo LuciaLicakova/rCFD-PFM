@@ -110,6 +110,7 @@ in order to easily access the correct per-layer or per-phase properties, respect
 | `"user_set_topo_dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set Topo_Dict properties (currently unused) |
 | `"user_set_cell_dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()`; allows to set [Cell_Dict](#cell_dict) properties per layer |
 | `"user_set_face_dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()`; allows to set [Face_Dict](#face_dict) properties per layer |
+| `"user_set_dump_dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [Dump_Dict](#dump_dict) properties      |
 | `"user_pre_proc"`                      | `void udf(void*)`              | only used in (ANSYS Fluent) preparation mode when analyzing the CFD simulation |
 | `"user_init_cells"`                    | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the cell center coordinates and volumes per layer |
 | `"user_init_faces"`                    | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the cells on either side of each face and the face area vector per layer |
@@ -159,6 +160,8 @@ can be set by using the various `rcfd_set_dict_property_*()` functions.
   internal and external cells on a partition.
 - The [Face_Dict](#face_dict) dictionary must be used to define the number of
   internal and external faces on a partition.
+- The [Dump_Dict](#dump_dict) dictionary allows to specify the frequency with
+  which dump files are written and what data to include.
 
 For initializing the grid topology in the rCFD library, either topology files
 must be provided (cf. [File Formats](#file_formats)) or user-defined functions
@@ -324,6 +327,11 @@ The content of this file is structured as follows:
 - for each frame
     - the frame number
 
+#### Dump Files
+
+These files record the specified cell data values for each write step.
+The data is stored in (legacy) [VTK](https://docs.vtk.org/) format.
+
 
 ## Dictionaries {#dictionaries}
 
@@ -353,6 +361,7 @@ function to modify the desired entry. Possible options are:
 | `"Balance_filename"`               | string | `"./post/balance_monitor.out"`      | only used in run mode if `write_balance_to_file` is set in `Balance_Dict` |
 | `"Rec_Frames_filename"`            | string | `"./post/rec_frames_monitor.out"`   | only used in run mode if `monitor_rec_frames_on` is set in `Rec_Dict` |
 | `"Topo_filename"`                  | string | `"./data/topo/topo"`                | base name; partition IDs are appended                  |
+| `"Dump_filename"`                  | string | `"./post/dump"`                     | base name; partition IDs (in multifile mode) and timestep are appended |
 
 
 ### Solver_Dict {#solver_dict}
@@ -637,6 +646,23 @@ function to modify the desired entry. Possible options are:
 |---------------------------|-----------|:-------------:|-------------------------------------------------------|
 | `"number_of_int_faces"`   | integer   | `0`           | number of faces between internal cells                |
 | `"number_of_ext_faces"`   | integer   | `0`           | number of faces between internal and external cells   |
+
+
+### Dump_Dict {#dump_dict}
+
+To modify [Dump_Dict](@ref Dump_Dict_type) options register the user-defined function
+`"user_set_dump_dict"` (cf. [Registering User-Defined Functions](#register_user_defined_functions))
+via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
+function to modify the desired entry. Possible options are:
+
+| Dictionary Entry          | Type      | Default Value | Note                                                                       |
+|---------------------------|-----------|:-------------:|----------------------------------------------------------------------------|
+| `"dump_interval"`         | integer   | `-1`          | every how many time steps to write dump files (`<1` means off)             |
+| `"multifile_output_on"`   | integer   | `0`           | switch on/off per-partition dump files: `0` (off), `1` (on)                |
+| `"overwrite_on"`          | integer   | `0`           | switch on/off overwriting of dump files: `0` (off), `1` (on)               |
+| `"dump_vof"`              | integer   | `0`           | switch on/off writing of vof information: `0` (off), `1` (on)              |
+| `"dump_cell_data"`        | integer   | `0`           | switch on/off writing of each cell data of each phase: `0` (off), `1` (on) |
+| `"dump_user_data"`        | integer   | `0`           | switch on/off writing of each user cell data: `0` (off), `1` (on)          |
 
 
 ## Example of Program Structure

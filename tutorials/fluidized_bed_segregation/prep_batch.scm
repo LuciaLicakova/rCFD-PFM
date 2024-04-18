@@ -49,7 +49,7 @@
 ;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled 
 ;; to enable recompilation
 (define fluent_has_compiled #t)
-(define fluent_has_compiled_headers #t)
+(define fluent_has_compiled_headers #f)
 ;; load compile scheme
 (load (format  #f "~a/rCFD_C2C_prep_compile.scm" rCFD_src_dir) )
 ;;

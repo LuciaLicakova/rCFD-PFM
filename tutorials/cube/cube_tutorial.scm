@@ -36,7 +36,6 @@
         \"\"
         \"\" ")
     (set! fluent_has_compiled #t)
-    (set! fluent_has_compiled_headers #t)
 
 )
 

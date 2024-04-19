@@ -476,6 +476,11 @@
 
             rcfd->Dump_Dict->dump_user_data[i_user] = 0;
         }
+
+        for(i_user = 0; i_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_user++){
+
+            rcfd->Dump_Dict->dump_rec_user_data[i_user] = 0;
+        }
 #endif
     }
 

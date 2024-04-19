@@ -374,6 +374,7 @@ void free_dump_dict(rCFD_type *rcfd)
         }
 
         free(rcfd->Dump_Dict->dump_user_data);
+        free(rcfd->Dump_Dict->dump_rec_user_data);
 
         free(rcfd->Dump_Dict);
         rcfd->Dump_Dict = NULL;

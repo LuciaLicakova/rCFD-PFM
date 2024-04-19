@@ -427,6 +427,15 @@ void init_dump_dict(rCFD_type *rcfd)
             rcfd->Dump_Dict->dump_user_data = NULL;
         }
 
+        if(_CELL_DICT(i_layer).number_of_rec_user_vars > 0){
+
+            rcfd->Dump_Dict->dump_rec_user_data = (short*)malloc(_CELL_DICT(i_layer).number_of_rec_user_vars * sizeof(short*));
+        }
+        else{
+
+            rcfd->Dump_Dict->dump_rec_user_data = NULL;
+        }
+
         default_Dump_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_DUMP_DICT;

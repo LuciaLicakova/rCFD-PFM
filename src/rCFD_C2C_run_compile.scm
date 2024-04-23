@@ -10,7 +10,7 @@
 )
 
 (ti-menu-load-string (format  #f "/define/user-defined/compiled-functions compile
-        libudf_rcfd_prep
+        libudf_rcfd_run
         yes ~a
         rCFD_library.c
         rCFD_C2C_run.c

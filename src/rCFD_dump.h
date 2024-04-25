@@ -490,8 +490,9 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
 
     // write rec user data
     {
+        int i_frame = rcfd->Rec->global_frame;
         int rec_user_data_count = _CELL_DICT(i_layer).number_of_rec_user_vars;
-        double **cell_rec_user_data = _C(i_layer).rec_user;
+        double **cell_rec_user_data = _C(i_layer).rec_user[i_frame];
 
         for(i_data = 0; i_data < rec_user_data_count; ++i_data){
             if(rcfd->Dump_Dict->dump_rec_user_data[i_data]){
@@ -710,8 +711,10 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
     {
         int rec_user_data_count = _CELL_DICT(i_layer).number_of_rec_user_vars;
 
-        if(user_data_count > 0){
-            double **cell_rec_user_data = _C(i_layer).rec_user;
+        if(rec_user_data_count > 0){
+
+            int i_frame = rcfd->Rec->global_frame;
+            double **cell_rec_user_data = _C(i_layer).rec_user[i_frame];
             double ***cell_rec_user_data_all = NULL;
 
             if(myid == 0){

@@ -15,6 +15,12 @@ endif()
 ADD_LIBRARY(rcfd_transport_lib SHARED rCFD_library.c)
 SET_TARGET_PROPERTIES(rcfd_transport_lib PROPERTIES OUTPUT_NAME rcfd)
 
+IF(MSVC)
+    TARGET_COMPILE_OPTIONS(rcfd_transport_lib PRIVATE /W4)
+else()
+    TARGET_COMPILE_OPTIONS(rcfd_transport_lib PRIVATE -Wall)
+endif()
+
 IF(NOT WIN32)
     TARGET_LINK_LIBRARIES(rcfd_transport_lib m)
 ENDIF()

@@ -190,7 +190,7 @@
     {
         int     i_cell, i_list, i_node;
 
-        int     size;
+        int     size = 0;
 
         double  *list_of_double;
 
@@ -1351,7 +1351,7 @@
 
             int     i_state, i_phase, i_frame, i_layer, i_node, i_cell, i_shift, i_tmp;
 
-            int     number_of_node_cells, number_of_shifts, number_of_shifts_in_upper_layer, number_of_shifts_from_node;
+            int     number_of_node_cells = 0, number_of_shifts, number_of_shifts_in_upper_layer, number_of_shifts_from_node = 0;
 
             int     node0, c0, c1, upper_c0, upper_c1;
 

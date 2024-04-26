@@ -367,7 +367,7 @@ void free_dump_dict(rCFD_type *rcfd)
 
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                rcfd->Dump_Dict->dump_cell_data[i_phase];
+                free(rcfd->Dump_Dict->dump_cell_data[i_phase]);
             }
 
             free(rcfd->Dump_Dict->dump_cell_data);

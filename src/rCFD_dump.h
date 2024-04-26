@@ -105,7 +105,7 @@ void dump_vtk_header0(rCFD_type *rcfd, FILE *fout)
  */
 void dump_vtk_topo_points(FILE *fout, double **x, int n_points, int n_points_carry)
 {
-    int i, i_point, i_triple;
+    int i, i_point = 0, i_triple;
 
     // fill up last line from prev process if necessary
     if(n_points_carry > 0){

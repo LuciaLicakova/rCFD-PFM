@@ -7,7 +7,7 @@
 
 (define ANSYS_Fluent_case_dir   "./ansys_fluent")
 
-(define ANSYS_Fluent_case_file  "cube_125k")
+(define ANSYS_Fluent_case_file  "cube_125k_lid_driven_t=180")
 
 ;;(define ANSYS_Fluent_case_file  "cube_200k")
 
@@ -355,8 +355,6 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_prep)     ;; run all for preparation
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (set! ANSYS_Fluent_case_file  "cube_125k")
 
     (rCFD_p1)
     (rCFD_p2)

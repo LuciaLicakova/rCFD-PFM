@@ -1168,18 +1168,12 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                                 C_UDSI_M2(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
                                    C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
                         }
-
                     }end_c_loop(i_fluent_cell, t)
                 }
-
                 rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_generate_calibration_fields: reset_calibration_patterns for i_phase %d, reset_counter %d", i_phase, rcfd->Solver->cal_reset_counter);
             }
-
-            rcfd->Solver->cal_reset_counter++;
         }
-
     }
-
 #endif
 }
 
@@ -2919,7 +2913,6 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
             }
 #endif
         }
-
         /* write matrix, jumps */
         {
 #if RP_HOST
@@ -2945,7 +2938,6 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                 Message("\n...rCFD_write_Rec: wrote %s ...\n", file_name);
                 fclose(f_out);
             }
-
             /* Rec Path */
             {
                 sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, rcfd->Solver->current_state, rcfd->Solver->current_state, i_island);
@@ -2963,7 +2955,6 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                 Message("\n...rCFD_write_Rec: wrote %s ...\n", file_name);
                 fclose(f_out);
             }
-
             /* Rec Path Diff */
             {
                 sprintf(file_name, "%s_diff_%d_%d_%d", rcfd->File_Dict->Jump_filename, rcfd->Solver->current_state, rcfd->Solver->current_state, i_island);
@@ -3410,5 +3401,8 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
         }
         rCFD_calibrate_C2Cs(rcfd);
     }
+    if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)
+        rcfd->Solver->cal_reset_counter++;
+
     rCFD_write_C2Cs(rcfd);
 }

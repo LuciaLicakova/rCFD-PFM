@@ -221,7 +221,6 @@
     void post_free(rCFD_type* rcfd, int mode)
     {
 #if RP_NODE
-
         report_stop_timer(rcfd, UT_GLOBAL);
 
         /* Transcript and Message */

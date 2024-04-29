@@ -234,7 +234,6 @@
     {
 #if RP_NODE
         if(Fluent_Topo){
-
             free(Fluent_Topo->global_cell_thread_id);
 
             if(Fluent_Topo->global_cell_id){
@@ -243,7 +242,6 @@
 
                 free(Fluent_Topo->global_cell_id);
             }
-
             free(Fluent_Topo);
         }
 #endif

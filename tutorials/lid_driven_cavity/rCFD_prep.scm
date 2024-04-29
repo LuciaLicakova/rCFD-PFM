@@ -7,7 +7,7 @@
 
 (define ANSYS_Fluent_case_dir   "./ansys_fluent")
 
-(define ANSYS_Fluent_case_file  "cube_125k_lid_driven_t=180")
+(define ANSYS_Fluent_case_file  "cube_125k_lid-driven_t=180")
 
 ;;(define ANSYS_Fluent_case_file  "cube_200k")
 

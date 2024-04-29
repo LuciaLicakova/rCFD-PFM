@@ -760,6 +760,13 @@ int set_dump_dict_property_i(void *handle, int i_phase, int i_data, const char *
 
             rcfd->Dump_Dict->dump_user_data[i_data] = value;
         }
+        else if(strcmp(property, "dump_rec_user_data") == 0){
+
+            if(i_data < 0 || i_data >= _CELL_DICT(0).number_of_rec_user_vars)
+                return -1;
+
+            rcfd->Dump_Dict->dump_rec_user_data[i_data] = value;
+        }
         else{
 
             return -1;

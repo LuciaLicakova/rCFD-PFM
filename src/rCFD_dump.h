@@ -105,7 +105,7 @@ void dump_vtk_header0(rCFD_type *rcfd, FILE *fout)
  */
 void dump_vtk_topo_points(FILE *fout, double **x, int n_points, int n_points_carry)
 {
-    int i, i_point, i_triple;
+    int i, i_point = 0, i_triple;
 
     // fill up last line from prev process if necessary
     if(n_points_carry > 0){
@@ -487,6 +487,23 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
             }
         }
     }
+
+    // write rec user data
+    {
+        int i_frame = rcfd->Rec->global_frame;
+        int rec_user_data_count = _CELL_DICT(i_layer).number_of_rec_user_vars;
+        double **cell_rec_user_data = _C(i_layer).rec_user[i_frame];
+
+        for(i_data = 0; i_data < rec_user_data_count; ++i_data){
+            if(rcfd->Dump_Dict->dump_rec_user_data[i_data]){
+                fprintf(fout, "SCALARS rec_user_data%d double 1\n", i_data); // TODO: custom data label
+                fprintf(fout, "LOOKUP_TABLE default\n");
+                for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
+                    fprintf(fout, "%f\n", cell_rec_user_data[i_cell][i_data]);
+                }
+            }
+        }
+    }
 #endif
 }
 
@@ -685,6 +702,61 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
             else{
                 if(n_cells_all[myid] > 0){
                     PRF_CSEND_REAL(node_zero, cell_user_data[0], n_cells_all[myid] * user_data_count, myid);
+                }
+            }
+        }
+    }
+
+    // write rec user data
+    {
+        int rec_user_data_count = _CELL_DICT(i_layer).number_of_rec_user_vars;
+
+        if(rec_user_data_count > 0){
+
+            int i_frame = rcfd->Rec->global_frame;
+            double **cell_rec_user_data = _C(i_layer).rec_user[i_frame];
+            double ***cell_rec_user_data_all = NULL;
+
+            if(myid == 0){
+
+                // gather user data
+                cell_rec_user_data_all = (double***)malloc(compute_node_count * sizeof(double***));
+                cell_rec_user_data_all[0] = cell_rec_user_data;
+
+                for(i_compute_node = 1; i_compute_node < compute_node_count; ++i_compute_node){
+
+                    if(n_cells_all[i_compute_node] > 0){
+                        cell_rec_user_data_all[i_compute_node] = malloc_r_2d(n_cells_all[i_compute_node], rec_user_data_count);
+                        PRF_CRECV_REAL(i_compute_node, cell_rec_user_data_all[i_compute_node][0], n_cells_all[i_compute_node] * rec_user_data_count, i_compute_node);
+                    }
+                    else{
+                        cell_rec_user_data_all[i_compute_node] = NULL;
+                    }
+                }
+
+                // write user data
+                for(i_data = 0; i_data < rec_user_data_count; ++i_data){
+                    if(rcfd->Dump_Dict->dump_rec_user_data[i_data]){
+                        fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
+                        fprintf(fout, "LOOKUP_TABLE default\n");
+
+                        for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
+                            for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
+                                fprintf(fout, "%f\n", cell_rec_user_data[i_cell][i_data]);
+                            }
+                        }
+                    }
+                }
+
+                // free user data
+                for(i_compute_node = 1; i_compute_node < compute_node_count; ++i_compute_node){
+                    free_r_2d(cell_rec_user_data_all[i_compute_node]);
+                }
+                free(cell_rec_user_data_all);
+            }
+            else{
+                if(n_cells_all[myid] > 0){
+                    PRF_CSEND_REAL(node_zero, cell_rec_user_data[0], n_cells_all[myid] * rec_user_data_count, myid);
                 }
             }
         }

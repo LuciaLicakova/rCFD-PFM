@@ -367,6 +367,8 @@
 
         short   *dump_user_data;  // [i_user]
 
+        short   *dump_rec_user_data;
+
     } Dump_Dict_type;
 
     /* B. Global Vars */

@@ -446,8 +446,6 @@
 
     (ti-menu-load-string "/define/user-defined/user-defined-memory 30 q" )
 
-    (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
-
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_ref\"")
 )
 

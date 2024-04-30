@@ -99,7 +99,7 @@
         return 0.0;
     }
 
-#endif
+#endif // RP_NODE
 #endif
 
 /*************************************************************************************/
@@ -181,7 +181,6 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
                 else{
 
                     Message("\nERROR myid %d rCFD_analyse_CFD THREAD_SUB_THREAD(t,i_phase) == NULL", myid);
-
                     return;
                 }
             }
@@ -195,7 +194,6 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
                 number_of_monitoring_steps = rcfd->Solver_Dict->analyse_CFD_count;
 
                 _C(i_layer).average_velocity[i_phase][i_cell] = ((double)number_of_monitoring_steps * _C(i_layer).average_velocity[i_phase][i_cell] + v_mag) /
-
                     (double)(number_of_monitoring_steps + 1);
 
                 if(_C(i_layer).average_velocity[i_phase][i_cell] > 0.0){
@@ -239,7 +237,6 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
             }
 
             Message0("\n...rCFD_analyse_CFD: cell_crossing_time for phase %d (based on %d time-steps): [%e, %e] ... \n",
-
                 i_phase, (rcfd->Solver_Dict->analyse_CFD_count + 1), dt_cross_min[i_phase], dt_cross_max[i_phase]);
         }
 
@@ -253,7 +250,6 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
         }
 
         Message0("\n...rCFD_analyse_CFD: Recommend %d time_steps_per_monitoring_interval (based on %d time-steps) ... \n",
-
             time_steps_per_monitoring_interval, (rcfd->Solver_Dict->analyse_CFD_count + 1));
     }
 
@@ -267,7 +263,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 
     rcfd->rCFD_UDF->_user_pre_proc(myrcfd);
 
-#endif
+#endif // RP_NODE
 }
 
 /*************************************************************************************/
@@ -284,7 +280,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
     double  *start_position_coords = NULL, x[3];
 
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
-#endif
+#endif // RP_NODE
 
     /* A: set Tracer_Dict, determine number of start_positions & allocate storage */
     {
@@ -315,7 +311,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
             Message("\nmyid %d number_of_start_positions %d", myid, number_of_start_positions);
         }
-#endif
+#endif // RP_NODE
     }
 
     /* B: determine position in cell, fill local start_position_coords */
@@ -358,6 +354,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
                         }
 
                         c_node_loop(c,t,i_node){
+
                             if(i_node==n1_index) {n=C_NODE(c,t,i_node);n1[0]=NODE_X(n);n1[1]=NODE_Y(n);n1[2]=NODE_Z(n);}
                             if(i_node==n2_index) {n=C_NODE(c,t,i_node);n2[0]=NODE_X(n);n2[1]=NODE_Y(n);n2[2]=NODE_Z(n);}
                         }
@@ -394,9 +391,8 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
                     }
                 }
             }
-
         }end_c_loop_int(c,t)}}
-#endif
+#endif // RP_NODE
     }
 
     /* C: communicate to Node-0, which writes to file */
@@ -420,7 +416,6 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
             if(f_out == NULL){
 
                 Message0("\n... ERROR: rCFD_write_tracer_start_pos: fo == NULL ...\n");
-
                 return;
             }
 
@@ -460,7 +455,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
             Message0("\n...rCFD_write_Tracer_Positions: wrote %d positions to %s ...\n",
                 total_number_of_start_postions, rcfd->File_Dict->tracer_start_position_filename);
         }
-#endif
+#endif // RP_NODE
     }
 }
 
@@ -519,7 +514,10 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
             i_fluent_cell = P_CELL(p);
 
-            if(C_PART(i_fluent_cell, t) != myid) Message("\nWARNING: rcfd_init_tracers [%]: exterior start cell", myid);
+            if(C_PART(i_fluent_cell, t) != myid){
+
+                Message("\nWARNING: rcfd_init_tracers [%]: exterior start cell", myid);
+            }
 
             i_thread = Fluent_Topo->global_cell_thread_id[i_fluent_thread];
 
@@ -557,7 +555,6 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                         p->user[p_invalid] = 1.0;
                     }
-
                 }
                 else{
 
@@ -661,7 +658,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
         free(number_of_invalid_tracers);
     }
 
-#endif
+#endif // RP_NODE
 }
 
 /*************************************************************************************/
@@ -687,7 +684,6 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
         if(TRACER_INVALID){
 
             MARK_TP(p, P_FL_REMOVED);
-
             return;
         }
 
@@ -709,7 +705,6 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
             i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
             i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
         }
 
         /* 3. Initialize Tracers */
@@ -892,9 +887,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
             MARK_TP(p, P_FL_REMOVED);
         }
-
     }
-
     // case-specific user input
     else{
 
@@ -903,7 +896,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
     return;
 
-#endif
+#endif // RP_NODE
 }
 
 /*************************************************************************************/
@@ -942,9 +935,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
                 if(rcfd->Solver_Dict->number_of_phases == 1){
 
                     if(i==0)    return p->user[p_time_ratio] * (C_U(c,t) + p->user[p_u_rwm]) - p->state.V[0];
-
                     if(i==1)    return p->user[p_time_ratio] * (C_V(c,t) + p->user[p_v_rwm]) - p->state.V[1];
-
                     if(i==2)    return p->user[p_time_ratio] * (C_W(c,t) + p->user[p_w_rwm]) - p->state.V[2];
                 }
                 else{
@@ -956,9 +947,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
                     t_phase = THREAD_SUB_THREAD(t, i_phase);
 
                     if(i==0)    return p->user[p_time_ratio] * (C_U(c,t_phase) + p->user[p_u_rwm]) - p->state.V[0];
-
                     if(i==1)    return p->user[p_time_ratio] * (C_V(c,t_phase) + p->user[p_v_rwm]) - p->state.V[1];
-
                     if(i==2)    return p->user[p_time_ratio] * (C_W(c,t_phase) + p->user[p_w_rwm]) - p->state.V[2];
                 }
 
@@ -1020,14 +1009,13 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
             }
         }
     }
-
     // case-specific user input
     else{
 
         case_specific_body_forces(p, i);
     }
 
-#endif
+#endif // RP_NODE
 
     return 0.0;
 }
@@ -1058,8 +1046,10 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
         if((rcfd->Solver->cal_reset_counter > 0)){
 
             // set _C.vof
-            if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1))
+            if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
+
                 fluent_set_vof(rcfd, i_layer);
+            }
 
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
@@ -1086,7 +1076,6 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                         // valid vof cell
                         if(_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
-
                             for(i_dim = 0; i_dim < 3; i_dim ++){
 
                                 _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = C_UDSI(i_fluent_cell, t_phase,
@@ -1104,14 +1093,12 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 #endif // DEBUG_CALIBRATION
                             }
                         }
-
                         // invalid vof cell
                         else{
 
                             for(i_dim = 0; i_dim < 3; i_dim ++){
 
                                 _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = 0.0;
-
 #if DEBUG_CALIBRATION
 
                                 C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = 0.0;
@@ -1119,21 +1106,16 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                                 C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = 0.0;
 #endif // DEBUG_CALIBRATION
                             }
-
                         }
-
                     }end_c_loop(i_fluent_cell, t)
-
                 }
 
                 rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_generate_calibration_fields: wrote calibration field for i_phase %d", i_phase);
             }
-
         }
 
         // reset calibration patterns
         {
-
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                 thread_loop_c(t,d){
@@ -1157,24 +1139,28 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                         for(i_dim = 0; i_dim < 3; i_dim ++){
 
                             C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
-
                                 (x[i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]);
 
-                            if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL)
+                            if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL){
+
                                 C_UDSI_M1(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
                                    C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
+                            }
 
-                            if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL)
+                            if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL){
+
                                 C_UDSI_M2(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
                                    C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
+                            }
                         }
                     }end_c_loop(i_fluent_cell, t)
                 }
+
                 rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_generate_calibration_fields: reset_calibration_patterns for i_phase %d, reset_counter %d", i_phase, rcfd->Solver->cal_reset_counter);
             }
         }
     }
-#endif
+#endif // RP_NODE
 }
 
 /*************************************************************************************/
@@ -1192,11 +1178,13 @@ DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
 
     //send error and abort udf if the boundary profile of the wrong UDS gets altered.
     if(i_off < 0 || i_off >= 3*rcfd->Solver_Dict->number_of_phases){
+
         rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_calibration_bc: boundary condition set for wrong UDS");
         return;
     }
 
     begin_f_loop_int(i_face, t){
+
         F_CENTROID(x, i_face, t);
 
         F_PROFILE(i_face, t, i_uds) = (x[i_off] - _C(i_layer).x_min_global[i_off])
@@ -1204,7 +1192,7 @@ DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
 
     }end_f_loop_int(i_face, t)
 
-#endif
+#endif // RP_NODE
 }
 
 /*************************************************************************************/
@@ -1223,8 +1211,10 @@ void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
     if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
         // set _C.vof
-        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1))
+        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
+
             fluent_set_vof(rcfd, i_layer);
+        }
 
         // generate primary shifts for all phases
         {
@@ -1236,12 +1226,13 @@ void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
 
                     primary_shift_count = PRF_GISUM1(primary_shift_count);
                 }
+
                 rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_generate_shifts_from_displacement (layer %d, phase %d): number of primary shifts: %d", i_layer, i_phase, primary_shift_count);
             }
         }
     }
 
-#endif
+#endif // RP_NODE
 }
 
 //TODO
@@ -1297,12 +1288,15 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
     Thread  *t;
 #endif // DEBUG_CALIBRATION
 
-#endif
+#endif // RP_NODE
+
     if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
         // init _C.vof,
-        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1))
+        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
+
             fluent_set_vof(rcfd, i_layer);
+        }
 
         // generate calibration C2C shifts for all phases
         {
@@ -1348,9 +1342,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                         data0 = (_C(i_layer).x[c0][i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] -_C(i_layer).x_min_global[i_dim]);
 
                                         test_displ[c1][i_dim] =
-
                                             (w0 * data0 + _C(i_layer).weight_after_shift[c1] * test_displ[c1][i_dim])/
-
                                             (w0 +  _C(i_layer).weight_after_shift[c1]);
                                     }
 
@@ -1464,6 +1456,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         per_node_shift_cal_coord = (double**)malloc(number_of_per_node_shifts * sizeof(double*));
 
                         for(i = 0; i < number_of_per_node_shifts; ++i){
+
                             per_node_shift_cal_coord[i] = &temp[3*i];
                         }
                     }
@@ -1493,7 +1486,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                     for(i_dim = 0; i_dim < 3; i_dim++){
 
                                         per_node_shift_cal_coord[i_per_node_shift][i_dim] = _C(i_layer).cal_displ[i_phase][c1][i_dim] *
-
                                             (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
                                     }
 
@@ -1505,12 +1497,10 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         // add new tracers by calibration
                         {
                             number_of_new_shifts = rcfd_calibrate_shifts(rcfd, i_layer, i_phase,
-
                                 per_node_shift, per_node_shift_cal_coord, number_of_per_node_shifts);
 
                             number_of_per_node_shifts += number_of_new_shifts;
                         }
-
                     }
 
                     // consider inter_node shifts
@@ -1518,7 +1508,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                         // allocate and collect shift_to_my_node, shift_to_my_node_cal_coords
                         {
-
                             // get number of per-node shift_to_my_node
                             {
                                 i_shift_to_my_node = 0;
@@ -1540,11 +1529,9 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                             // allocate lists of shift_to_my_node and shift_to_my_node_cal_coords
                             {
                                 // list of shift_to_my_node should also host new shifts after calibration (hence 4 x shift_to_my_node_count)
-
                                 shift_to_my_node = (C2C_shift_type*)malloc((4 * shift_to_my_node_count) * sizeof(C2C_shift_type));
 
                                 // shift_to_my_node_cal_coords is only needed for uncalibrated shifts (3 x because of 3-dim coords)
-
                                 shift_to_my_node_cal_coords = (double*)malloc((3 * shift_to_my_node_count) * sizeof(double));
                             }
 
@@ -1570,7 +1557,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                         for(i_dim = 0; i_dim < 3; i_dim++){
 
                                             shift_to_my_node_cal_coords[(3 * i_shift_to_my_node + i_dim)] = _C(i_layer).cal_displ[i_phase][c1][i_dim] *
-
                                                 (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
                                         }
 
@@ -1578,7 +1564,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                     }
                                 }
                             }
-
                         }
 
                         // nodes send shift_to_my_node to node-0
@@ -1633,7 +1618,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                             // allocate global lists
                             {
                                 // assume calibration adds three new c2c shifts per existing shift (hence 4 x)
-
                                 global_inter_node_shift = (C2C_shift_type*)malloc((4 * global_inter_node_shift_count) * sizeof(C2C_shift_type));
 
                                 global_inter_node_shift_cal_coords = (double*)malloc((3 * global_inter_node_shift_count) * sizeof(double));
@@ -1692,15 +1676,12 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                     }
 
                                     free(list_of_int);
-
                                     free(list_of_double);
-
                                     free(list_of_w0);
 
                                     index_in_global_list += node_to_global_shift_count[i_node];
                                 }
                             }
-
                         }
 
                         // node-0 sends calibration requests to sending nodes
@@ -1719,17 +1700,19 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                                     node0 = global_inter_node_shift[i_shift].node0;
 
-                                    if((node0 < 0)||(node0 > node_last))
+                                    if((node0 < 0)||(node0 > node_last)){
 
                                         rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_calibrate_C2Cs [%d]: inter node shifts: node0 %d out of range", myid, node0);
-
+                                    }
                                     else{
 
                                         for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                                            if(i_node == node0) global_to_node_shift_count[i_node]++;
-                                        }
+                                            if(i_node == node0){
 
+                                                global_to_node_shift_count[i_node]++;
+                                            }
+                                        }
                                     }
                                 }
 
@@ -1742,6 +1725,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                 shifts_from_my_node_cal_coords = (double**)malloc(shifts_from_my_node_count * sizeof(double*));
 
                                 for(i = 0; i < shifts_from_my_node_count; ++i){
+
                                     shifts_from_my_node_cal_coords[i] = &temp[3*i];
                                 }
                             }
@@ -1811,13 +1795,10 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                     PRF_CSEND_REAL(i_node, list_of_w0, global_to_node_shift_count[i_node], myid);
 
                                     free(list_of_int);
-
                                     free(list_of_double);
-
                                     free(list_of_w0);
                                 }
                             }
-
                         }
 
                         // nodes receive calibration requests
@@ -1832,6 +1813,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                             shifts_from_my_node_cal_coords = (double**)malloc(shifts_from_my_node_count * sizeof(double*));
 
                             for(i = 0; i < shifts_from_my_node_count; ++i){
+
                                 shifts_from_my_node_cal_coords[i] = &temp[3*i];
                             }
 
@@ -1851,9 +1833,9 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                 shifts_from_my_node[i_shift].node0 =  list_of_int[(4* i_shift + 1)];
                                 shifts_from_my_node[i_shift].c1 =     list_of_int[(4* i_shift + 2)];
                                 shifts_from_my_node[i_shift].node1 =  list_of_int[(4* i_shift + 3)];
-
                                 shifts_from_my_node[i_shift].w0 =     list_of_w0[i_shift];
                             }
+
                             free(list_of_int);
                             free(list_of_w0);
                         }
@@ -1861,12 +1843,10 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         // all nodes produce new shifts
                         {
                             number_of_new_shifts = rcfd_calibrate_shifts(rcfd, i_layer, i_phase,
-
                                 shifts_from_my_node, shifts_from_my_node_cal_coords, shifts_from_my_node_count);
 
                             shifts_from_my_node_count += number_of_new_shifts;
                         }
-
 
                         // nodes send new shifts to node-0
                         if(myid > 0){
@@ -1883,7 +1863,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                 list_of_int[(4 * i_shift + 1)] = shifts_from_my_node[i_shift].node0;
                                 list_of_int[(4 * i_shift + 2)] = shifts_from_my_node[i_shift].c1;
                                 list_of_int[(4 * i_shift + 3)] = shifts_from_my_node[i_shift].node1;
-
                                 list_of_w0[i_shift] = shifts_from_my_node[i_shift].w0;
                             }
 
@@ -1931,14 +1910,12 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                     global_inter_node_shift[(index_in_global_list + i_shift)].node0 = list_of_int[(4 * i_shift + 1)];
                                     global_inter_node_shift[(index_in_global_list + i_shift)].c1    = list_of_int[(4 * i_shift + 2)];
                                     global_inter_node_shift[(index_in_global_list + i_shift)].node1 = list_of_int[(4 * i_shift + 3)];
-
                                     global_inter_node_shift[(index_in_global_list + i_shift)].w0    = list_of_w0[i_shift];
                                 }
 
                                 index_in_global_list += node_to_global_shift_count[i_node];
 
                                 free(list_of_int);
-
                                 free(list_of_w0);
                             }
 
@@ -2004,7 +1981,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                             list_of_int[(4 * i_shift_new + 1)] = global_inter_node_shift[i_shift].node0;
                                             list_of_int[(4 * i_shift_new + 2)] = global_inter_node_shift[i_shift].c1;
                                             list_of_int[(4 * i_shift_new + 3)] = global_inter_node_shift[i_shift].node1;
-
                                             list_of_w0[i_shift_new] = global_inter_node_shift[i_shift].w0;
 
                                             i_shift_new ++;
@@ -2016,11 +1992,9 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                     PRF_CSEND_REAL(i_node, list_of_w0, global_to_node_shift_count[i_node], myid);
 
                                     free(list_of_int);
-
                                     free(list_of_w0);
                                 }
                             }
-
                         }
 
                         // nodes receive calibration requests
@@ -2042,12 +2016,10 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                 shift_to_my_node[i_shift].node0 =  list_of_int[(4* i_shift + 1)];
                                 shift_to_my_node[i_shift].c1 =     list_of_int[(4* i_shift + 2)];
                                 shift_to_my_node[i_shift].node1 =  list_of_int[(4* i_shift + 3)];
-
                                 shift_to_my_node[i_shift].w0 =     list_of_w0[i_shift];
                             }
 
                             free(list_of_int);
-
                             free(list_of_w0);
                         }
                     }
@@ -2082,29 +2054,22 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                     // free local vars
                     {
                         free(per_node_shift);
-
                         free(per_node_shift_cal_coord[0]);
                         free(per_node_shift_cal_coord);
 
                         if(rcfd->Calibration_Dict->calibration_parallel_on){
 
                             free(shift_to_my_node);
-
                             free(shift_to_my_node_cal_coords);
-
                             free(shifts_from_my_node);
-
                             free(shifts_from_my_node_cal_coords[0]);
                             free(shifts_from_my_node_cal_coords);
 
                             if(myid == 0){
 
                                 free(node_to_global_shift_count);
-
                                 free(global_inter_node_shift);
-
                                 free(global_inter_node_shift_cal_coords);
-
                                 free(global_to_node_shift_count);
                             }
                         }
@@ -2113,7 +2078,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                 // propagate information to get post-cal displacement pattern
                 {
-
                     // alloc and init test_displ fields
                     {
                         test_displ = (double**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double*));
@@ -2152,9 +2116,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                         data0 = (_C(i_layer).x[c0][i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] -_C(i_layer).x_min_global[i_dim]);
 
                                         test_displ[c1][i_dim] =
-
                                             (w0 * data0 + _C(i_layer).weight_after_shift[c1] * test_displ[c1][i_dim])/
-
                                             (w0 +  _C(i_layer).weight_after_shift[c1]);
                                     }
 
@@ -2194,7 +2156,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 #if DEBUG_CALIBRATION
                     // in case of debug_calibration, write to UDMI
                     {
-
                         thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
 
                             i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
@@ -2206,17 +2167,13 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                 if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
 
                                     C_UDMI(i_fluent_cell, t, (u_c2c1_x + i_dim)) = test_displ[i_cell][i_dim];
-
                                     C_UDMI(i_fluent_cell, t, (u_c2c1_dx + i_dim)) = _C(i_layer).x[i_cell][i_dim];
-
                                     C_UDMI(i_fluent_cell, t, (u_c2c1_dx + i_dim)) -= test_displ[i_cell][i_dim] *
-
                                         (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
                                 }
                                 else{
 
                                     C_UDMI(i_fluent_cell, t, (u_c2c1_x + i_dim)) = 0.0;
-
                                     C_UDMI(i_fluent_cell, t, (u_c2c1_dx + i_dim)) = 0.0;
                                 }
                             }
@@ -2237,13 +2194,11 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                     rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_calibrate_C2Cs (layer %d phase %d):  after calibration error (seriell approx.): %e (m/m3)", i_layer, i_phase, total_error);
                 }
-
             }
         }
-
     }
 
-#endif
+#endif // RP_NODE
 }
 
 /*************************************************************************************/
@@ -2263,44 +2218,38 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
 
             int shifts_ready2write = PRF_GIHIGH1(rcfd->Tracer->ready2write);
 
-            if((shifts_ready2write) && (rcfd->Tracer->frame_counter < rcfd->Solver_Dict->number_of_frames))
+            if((shifts_ready2write) && (rcfd->Tracer->frame_counter < rcfd->Solver_Dict->number_of_frames)){
 
                 write_C2C_now = 1;
+            }
         }
-
         // displacement field based calibration
         else{
 
             if((rcfd->Solver->cal_reset_counter > 1) &&
-
                ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0) &&
-
-               (rcfd->Tracer->frame_counter < rcfd->Solver_Dict->number_of_frames))
+               (rcfd->Tracer->frame_counter < rcfd->Solver_Dict->number_of_frames)){
 
                 write_C2C_now = 1;
+            }
         }
     }
 
     if( write_C2C_now){
 
         int i_state, i_frame, i_phase, i_layer;
-
         int stored_C2C_count;
 
         i_state = rcfd->Solver->current_state;
-
         i_layer = rcfd->Solver->current_layer;
-
         i_frame = rcfd->Tracer->frame_counter;
 
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             stored_C2C_count = rcfd_shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
-
             stored_C2C_count = PRF_GISUM1(stored_C2C_count);
 
             rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO, "rCFD_write_C2Cs: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
-
                 stored_C2C_count, i_state, i_frame, i_phase, i_layer);
         }
 
@@ -2313,14 +2262,14 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
        rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO, "rCFD_write_C2Cs: no Tracer frame written; already wrote %d frames", rcfd->Tracer->frame_counter);
     }
 
-
-#endif
+#endif // RP_NODE
 }
 
 /**
- * @brief rCFD_write_fields Extends the rcfd database by one frame when the rCFD time-step is reached.
+ * @brief Extends the rcfd database by one frame when the rCFD time-step is reached.
  * @param rcfd the current rcfd data struct
  */
+/*************************************************************************************/
 void rCFD_write_fields(rCFD_type* rcfd)
 /*************************************************************************************/
 {
@@ -2343,6 +2292,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
     char    file_name[80];
 
 #endif
+
     i_layer = 0;
 
     rcfd->Tracer->monitoring_started = PRF_GIHIGH1(rcfd->Tracer->monitoring_started);
@@ -2362,11 +2312,9 @@ void rCFD_write_fields(rCFD_type* rcfd)
 
                         if(rcfd->Solver_Dict->number_of_phases == 1){
 
-                            rcfd->Norms->norm[i_norm] = sqrt(C_U(i_fluent_cell,t) * C_U(i_fluent_cell,t) +
-
-                                C_V(i_fluent_cell,t) * C_V(i_fluent_cell,t) +
-
-                                C_W(i_fluent_cell,t) * C_W(i_fluent_cell,t));
+                            rcfd->Norms->norm[i_norm] = sqrt(   C_U(i_fluent_cell,t) * C_U(i_fluent_cell,t) +
+                                                                C_V(i_fluent_cell,t) * C_V(i_fluent_cell,t) +
+                                                                C_W(i_fluent_cell,t) * C_W(i_fluent_cell,t) );
                         }
                         else{
 
@@ -2379,7 +2327,6 @@ void rCFD_write_fields(rCFD_type* rcfd)
                     }
 
                 }end_c_loop_int(i_fluent_cell,t)}}
-
             }
             else{
 
@@ -2405,7 +2352,6 @@ void rCFD_write_fields(rCFD_type* rcfd)
             if(f_out == NULL){
 
                 Message("\n... ERROR: rCFD_write_Norms: f_out == NULL ...\n");
-
                 return;
             }
 
@@ -2448,7 +2394,6 @@ void rCFD_write_fields(rCFD_type* rcfd)
                     if(f_out == NULL){
 
                         Message("\n... ERROR: rCFD_write_Norms: vof: f_out == NULL ...\n");
-
                         return;
                     }
                 }
@@ -2486,7 +2431,6 @@ void rCFD_write_fields(rCFD_type* rcfd)
 
                 // free temporal rCFD_vof field
                 {
-
                     free(_C_vof_tmp);
                 }
 
@@ -2522,7 +2466,6 @@ void rCFD_write_fields(rCFD_type* rcfd)
                     if(f_out == NULL){
 
                         Message("\n... ERROR: rCFD_write_Norms: vof: f_out == NULL ...\n");
-
                         return;
                     }
                 }
@@ -2531,7 +2474,6 @@ void rCFD_write_fields(rCFD_type* rcfd)
 
                 // transfer fluent C_MU_EFF to temporal _C_local_diff field (sub-grid momentum diffusion)
                 {
-
                     _C_local_diff_tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
 
                     thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
@@ -2566,7 +2508,6 @@ void rCFD_write_fields(rCFD_type* rcfd)
 
                 // free temporal rCFD_vof field
                 {
-
                     free(_C_local_diff_tmp);
                 }
 
@@ -2602,14 +2543,12 @@ void rCFD_write_fields(rCFD_type* rcfd)
                 if(f_out == NULL){
 
                     Message("\nERROR: rCFD_write_fields(%d): rec_user: f_out == NULL ...\n");
-
                     return;
                 }
             }
 
             // write rec_user field (int cells)
             {
-
                 fprintf(f_out,"%d \n", _CELL_DICT(i_layer).number_of_int_cells);
 
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
@@ -2634,7 +2573,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
 
         rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO, "rCFD_write_fields: no field frame written; already wrote %d frames", rcfd->Tracer->frame_counter);
     }
-#endif
+#endif // RP_NODE
 }
 
 /*************************************************************************************/
@@ -2649,7 +2588,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
     FILE    *f_in = NULL;
 
-#endif
+#endif // RP_NODE
 
     int     i_frame, i_frame2, i_island;
 
@@ -2668,7 +2607,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
     double  Rec_jump_diff[rcfd->Solver_Dict->number_of_frames];
 
     FILE    *f_out = NULL;
-#endif
+#endif // RP_HOST
 
 
     /* read Norms */
@@ -2683,6 +2622,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
         Norm_Database = (double**)malloc(sizeof(double*) * rcfd->Solver_Dict->number_of_frames);
 
         for(i = 0; i < rcfd->Solver_Dict->number_of_frames; ++i){
+
             Norm_Database[i] = &data[n];
             n += rcfd->Norms->number_of_norms;
         }
@@ -2699,6 +2639,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
             Message("\n... ERROR: rCFD_read_Norms: f_in == NULL ...\n");
         }
         else{
+
             for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                 fscanf(f_in, "%d \n", &i_tmp);
@@ -2708,9 +2649,10 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     fscanf(f_in, "%le \n", &Norm_Database[i_frame][i_norm]);
                 }
             }
+
             fclose(f_in);
         }
-#endif
+#endif // RP_NODE
     }
     for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
@@ -2728,16 +2670,16 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
             }
 
             mean_norm = PRF_GRSUM1(sum_of_all_norms) /
-
                 (double) PRF_GISUM1(rcfd->Norms->number_of_norms) /
-
                 (double) rcfd->Solver_Dict->number_of_frames;
-#endif
+#endif // RP_NODE
+
             for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                 for(i_frame2 = 0; i_frame2 < rcfd->Solver_Dict->number_of_frames; i_frame2++){
 #if RP_NODE
                     norm = 0.0;
+
                     for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++){
 
                         i_cell = i_norm * rcfd->Norm_Dict->coarse_graining;
@@ -2761,12 +2703,12 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     }
 
                     norm = PRF_GRSUM1(norm);
-#endif
+#endif // RP_NODE
                     node_to_host_real_1(norm);
 #if RP_HOST
                     Rec_matrix[i_frame][i_frame2] = norm;
                     Rec_matrix[i_frame2][i_frame] = norm;
-#endif
+#endif // RP_HOST
                 }
             }
         }
@@ -2793,7 +2735,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
                             for(j_frame = N2_4; j_frame < N3_4; j_frame++){
 
-                                if (Rec_matrix[i_frame][j_frame] < diff){
+                                if(Rec_matrix[i_frame][j_frame] < diff){
 
                                     diff = Rec_matrix[i_frame][j_frame];
 
@@ -2801,7 +2743,6 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                                 }
                             }
                         }
-
                         else if(i_frame <= N2_4){
 
                             for(j_frame = N3_4; j_frame < rcfd->Solver_Dict->number_of_frames; j_frame++){
@@ -2814,7 +2755,6 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                                 }
                             }
                         }
-
                         else if(i_frame <= N3_4){
 
                             for(j_frame = 0; j_frame < N1_4; j_frame++){
@@ -2827,7 +2767,6 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                                 }
                             }
                         }
-
                         else{
 
                             for(j_frame = N1_4; j_frame < N2_4; j_frame++){
@@ -2911,7 +2850,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     break;
                 }
             }
-#endif
+#endif // RP_HOST
         }
         /* write matrix, jumps */
         {
@@ -2923,9 +2862,11 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                 f_out = fopen(file_name, "w");
 
                 if(f_out == NULL){
+
                     Message("\n... ERROR: rCFD_write_Rec: f_out == NULL , Rec_Matrix Filename: %s ...\n", file_name);
                     return;
                 }
+
                 for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                     for(i_frame2 = 0; i_frame2 < rcfd->Solver_Dict->number_of_frames; i_frame2++){
@@ -2935,9 +2876,11 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
                     fprintf(f_out, "\n");
                 }
+
                 Message("\n...rCFD_write_Rec: wrote %s ...\n", file_name);
                 fclose(f_out);
             }
+
             /* Rec Path */
             {
                 sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, rcfd->Solver->current_state, rcfd->Solver->current_state, i_island);
@@ -2945,16 +2888,20 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                 f_out = fopen(file_name, "w");
 
                 if(f_out == NULL){
+
                     Message("\n... ERROR: rCFD_write_Rec: f_out == NULL , Rec_Path Filename: %s ...\n", file_name);
                     return;
                 }
+
                 for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                     fprintf(f_out, "%d \n", Rec_jump[i_frame]);
                 }
+
                 Message("\n...rCFD_write_Rec: wrote %s ...\n", file_name);
                 fclose(f_out);
             }
+
             /* Rec Path Diff */
             {
                 sprintf(file_name, "%s_diff_%d_%d_%d", rcfd->File_Dict->Jump_filename, rcfd->Solver->current_state, rcfd->Solver->current_state, i_island);
@@ -2962,17 +2909,20 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                 f_out = fopen(file_name, "w");
 
                 if(f_out == NULL){
+
                     Message("\n... ERROR: rCFD_write_Rec: f_out == NULL , Rec_Path Filename: %s ...\n", file_name);
                     return;
                 }
+
                 for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                     fprintf(f_out, "%e \n", Rec_jump_diff[i_frame]);
                 }
+
                 Message("\n...rCFD_write_Rec: wrote %s ...\n", file_name);
                 fclose(f_out);
             }
-#endif
+#endif // RP_HOST
         }
     }
 
@@ -2983,11 +2933,12 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
         free_r_2d(Norm_Database);
 #else
         if(Norm_Database){
+
             free(Norm_Database[0]);
             free(Norm_Database);
         }
 #endif
-#endif
+#endif // RP_NODE
     }
     Message0("\n\n...rCFD_write_Rec");
 }
@@ -3018,7 +2969,6 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
     if(!rcfd || !Fluent_Topo){
 
         Message("\n... ERROR: rCFD_write_Topo: rCFD not initialized ...\n");
-
         return;
     }
 
@@ -3031,7 +2981,6 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
         if(f_out == NULL){
 
             Message("\n... ERROR: rCFD_write_Topo: f_out == NULL , Topo Filename: %s ...\n", file_name);
-
             return;
         }
     }
@@ -3039,6 +2988,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
     number_of_cells = Fluent_Topo->number_of_int_cells + Fluent_Topo->number_of_ext_cells;
     number_of_faces = Fluent_Topo->number_of_int_faces + Fluent_Topo->number_of_ext_faces;
     number_of_nodes = Fluent_Topo->number_of_nodes;
+
     fprintf(f_out, "%d %d %d \n", number_of_cells, number_of_faces, write_cell_nodes ? number_of_nodes : 0);
 
     /* allocate cell memory */
@@ -3048,6 +2998,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
         cell_x = (double**)malloc(sizeof(double*) * number_of_cells);
 
         for(i = 0; i < number_of_cells; ++i){
+
             cell_x[i] = &data[n];
             n += 3;
         }
@@ -3094,15 +3045,19 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
                     cell_volume[i_cell], cell_host[i_cell]);
         }
     }
+
     /* free cell memory */
     {
         if(cell_x){
+
             free(cell_x[0]);
             free(cell_x);
         }
+
         free(cell_volume);
         free(cell_host);
     }
+
     /* allocate face memory */
     {
         int i, n = 0;
@@ -3110,6 +3065,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
         face_area = (double**)malloc(sizeof(double*) * number_of_faces);
 
         for(i = 0; i < number_of_faces; ++i){
+
             face_area[i] = &data[n];
             n += 3;
         }
@@ -3117,6 +3073,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
         face_c0     = (int*)malloc(sizeof(int) * number_of_faces);
         face_c1   = (int*)malloc(sizeof(int) * number_of_faces);
     }
+
     /* extract Fluent based face values (c0, c1, area) */
     {
         int c0, c1;
@@ -3127,11 +3084,9 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
         thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){begin_f_loop(i_fluent_face, t){
 
             c0 = (int)F_C0(i_fluent_face, t);
-
             c1 = (int)F_C1(i_fluent_face, t);
 
             ct0 = F_C0_THREAD(i_fluent_face, t);
-
             ct1 = F_C1_THREAD(i_fluent_face, t);
 
             if((c0 >= 0) && (c1 >= 0)){
@@ -3158,6 +3113,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 
                         face_area[i_face][i_dim] = A[i_dim];
                     }
+
                     i_face_int++;
                 }
                 else if((C_PART(c0, ct0) == myid) || (C_PART(c1, ct1) == myid)){
@@ -3192,6 +3148,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 
                         face_area[i_face][i_dim] = A[i_dim];
                     }
+
                     i_face_ext++;
                 }
             }
@@ -3211,9 +3168,11 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
     /* free face memory */
     {
         if(face_area){
+
             free(face_area[0]);
             free(face_area);
         }
+
         free(face_c0);
         free(face_c1);
     }
@@ -3278,6 +3237,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
             cell_node_ids = (int**)malloc(sizeof(int*) * number_of_cells);
 
             for(i = 0; i < number_of_cells; ++i){
+
                 cell_node_ids[i] = &data[n];
                 n += (1 + MAX_NODES_PER_CELL_RCFD);
             }
@@ -3328,7 +3288,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
                     // Fluent =/= VTK
                     fprintf(f_out, "%d %d %d %d %d \n", CT_TETRAHEDRON,
                             cell_node_ids[i_cell][1], cell_node_ids[i_cell][3], cell_node_ids[i_cell][2], cell_node_ids[i_cell][4]);
-#endif
+#endif // RP_2D
                     break;
                 case 5:
                     // Fluent =/= VTK
@@ -3359,6 +3319,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
         /* free cell node memory */
         {
             if(cell_node_ids){
+
                 free(cell_node_ids[0]);
                 free(cell_node_ids);
             }
@@ -3367,7 +3328,7 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 
     Message("\n...rCFD_write_Topo: wrote %s ...\n", file_name);
     fclose(f_out);
-#endif
+#endif // RP_NODE
 }
 
 /*************************************************************************************/
@@ -3380,8 +3341,8 @@ DEFINE_ON_DEMAND(rCFD_free_all)
 
 
 /**
- * Meta function, which is called from fluent via execute-at-end and which calls all other functions
- * depending on the rcfd->Solver_Dict flags.
+ * Meta function, which is called from fluent via execute-at-end and which calls all other
+ * functions depending on the rcfd->Solver_Dict flags.
  */
 /*************************************************************************************/
 DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
@@ -3399,10 +3360,14 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 
             rCFD_generate_shifts_from_displacement(rcfd);
         }
+
         rCFD_calibrate_C2Cs(rcfd);
     }
-    if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)
+
+    if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0){
+
         rcfd->Solver->cal_reset_counter++;
+    }
 
     rCFD_write_C2Cs(rcfd);
 }

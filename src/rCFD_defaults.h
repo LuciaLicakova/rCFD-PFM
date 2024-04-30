@@ -82,8 +82,9 @@
         rcfd->Solver_Dict->time_steps_per_monitoring_interval =   10;
         rcfd->Solver_Dict->start_time_for_monitoring =            0.0;
 
-        rcfd->Solver_Dict->single_phase_vof =  0;
-        rcfd->Solver_Dict->vof_cutoff_limit =  1.0e-4;
+        rcfd->Solver_Dict->single_phase_vof     = 0;
+        rcfd->Solver_Dict->single_phase_vof_id  = 0;
+        rcfd->Solver_Dict->vof_cutoff_limit     = 1.0e-4;
 
         rcfd->Solver_Dict->min_number_of_cells_per_layer =     100;
         rcfd->Solver_Dict->max_number_of_faces_per_cell =      100;

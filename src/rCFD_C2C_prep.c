@@ -82,7 +82,7 @@
         u_c2c1_dy,
         u_c2c1_dz,
 
-        _number_of_rCFD_user_vars
+        number_of_rCFD_user_vars
     };
 
 #endif // DEBUG_CALIBRATION

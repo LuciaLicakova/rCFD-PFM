@@ -1202,7 +1202,7 @@ void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
 #if RP_NODE
 
 #if 1
-    int     i_phase, i_cell, i_dim;
+    int     i_phase;
     int     i_layer = rcfd->Solver->current_layer;
 
     int     primary_shift_count;

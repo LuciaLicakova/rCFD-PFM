@@ -76,6 +76,7 @@
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
 
         rcfd->Solver_Dict->analyse_CFD_count = 0;
+        rcfd->Solver_Dict->uds_offset = 0;
 
         rcfd->Solver_Dict->max_number_of_cells_per_time_step = 10;
 
@@ -105,8 +106,6 @@
 
         rcfd->Solver_Dict->balance_correction_update = 1;
         rcfd->Solver_Dict->control_conc_sum_on = 1;
-
-        rcfd->Solver_Dict->uds_offset = 0;
     }
 
     void default_File_Dict(rCFD_type* rcfd)
@@ -598,10 +597,8 @@
             if(rcfd->Solver_Dict->mode == preparation_mode){
 
                 i_frame = 0;
-
                 i_phase = 0;
 
-                //loop_cells
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
@@ -609,10 +606,8 @@
 
                 if(rcfd->Solver_Dict->number_of_phases > 1){
 
-                    //loop_phases
                     for(i_phase = 1; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                        //loop_cells
                         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                             _C(i_layer).vof[i_frame][i_cell][i_phase] = 0.0;
@@ -620,25 +615,20 @@
                     }
                 }
             }
-
             else{ // run mode
 
                 if((rcfd->Solver_Dict->number_of_phases == 1) && (rcfd->Solver_Dict->single_phase_vof == 0)){
 
                     i_phase = 0;
 
-                    //loop_frames
                     for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                        //loop_cells
                         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                             _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
                         }
                     }
-
                 }
-
                 else{   // multi-phase or single-phase with vof
 
                     int     i_state, i_tmp;
@@ -651,7 +641,6 @@
 
                     i_state = 0;    // TODO multiple DBs
 
-                    //loop_phases
                     for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                         sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->vof_filename, i_state, i_phase, myid);
@@ -660,10 +649,8 @@
 
                         if(f_in == NULL){
 
-                            //loop_frames
                             for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                                //loop_cells
                                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                                     if(i_phase == 0){
@@ -679,11 +666,9 @@
 
                             vof_file_exists = 0;
                         }
-
                         // read vof field
                         else{
 
-                            //loop_frames
                             for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                                 fscanf(f_in,"%d\n", &i_tmp);
@@ -691,7 +676,6 @@
                                 if(i_tmp != _CELL_DICT(i_layer).number_of_cells){
 
                                     report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell: _C(i_layer).vof: i_tmp != _CELL_DICT(i_layer).number_of_cells ...", myid);
-
                                     return;
                                 }
 
@@ -703,7 +687,6 @@
                                     if((_C(i_layer).vof[i_frame][i_cell][i_phase] < 0.0) || (_C(i_layer).vof[i_frame][i_cell][i_phase] > 1.0)){
 
                                         report_error(rcfd, RC_INITIALIZE, "[%d] i_frame %d i_cell %d i_phase %d vof %e", myid, i_frame, i_cell, i_phase, _C(i_layer).vof[i_frame][i_cell][i_phase]);
-
                                         return;
                                     }
                                 }
@@ -711,7 +694,6 @@
 
                             fclose(f_in);
                         }
-
                     }
 
                     vof_file_exists = PRF_GILOW1(vof_file_exists);
@@ -720,7 +702,6 @@
 
                         report_warning0(rcfd, RC_INITIALIZE, " default_Cell_L0: at least one vof file doesn't exist");
                     }
-
                 }
             }
         }

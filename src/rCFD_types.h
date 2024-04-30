@@ -52,9 +52,11 @@
         short   calibration_on;
         short   shifts_from_displacement_fields_on;
 
-        /* sub-model params (order of occurrence) */
+        /* sub-model params */
 
         int     analyse_CFD_count;
+
+        short   uds_offset;
 
         short   max_number_of_cells_per_time_step;
 
@@ -84,10 +86,6 @@
 
         short   balance_correction_update;
         short   control_conc_sum_on;
-
-        /* fluent specific params */
-
-        short   uds_offset;
 
     } Solver_Dict_type;
 

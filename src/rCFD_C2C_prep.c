@@ -53,11 +53,11 @@
 
 #if RP_NODE
 
-#define _DEBUG_CALIBRATION 1
+#define DEBUG_CALIBRATION 0
 
-#if _DEBUG_CALIBRATION
+#if DEBUG_CALIBRATION
 
-    // in case of debug_calibration intermediate fields (displacement, errors) are written to UDMIs
+    // in case of DEBUG_CALIBRATION intermediate fields (displacement, errors) are written to UDMIs
 
     enum{               // rCFD_user_vars
 
@@ -85,7 +85,7 @@
         _number_of_rCFD_user_vars
     };
 
-#endif
+#endif // DEBUG_CALIBRATION
 
     static int p_vars_used_by_case = 0;
 
@@ -1092,7 +1092,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                                 _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = C_UDSI(i_fluent_cell, t_phase,
                                                                                        ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
 
-#if _DEBUG_CALIBRATION
+#if DEBUG_CALIBRATION
 
                                 C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = _C(i_layer).cal_displ[i_phase][i_cell][i_dim];
 
@@ -1101,7 +1101,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                                 C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) -= _C(i_layer).cal_displ[i_phase][i_cell][i_dim] *
 
                                     (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
-#endif
+#endif // DEBUG_CALIBRATION
                             }
                         }
 
@@ -1112,12 +1112,12 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
                                 _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = 0.0;
 
-#if _DEBUG_CALIBRATION
+#if DEBUG_CALIBRATION
 
                                 C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = 0.0;
 
                                 C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = 0.0;
-#endif
+#endif // DEBUG_CALIBRATION
                             }
 
                         }
@@ -1288,14 +1288,14 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
     C2C_shift_type  *per_node_shift = NULL, *shift_to_my_node = NULL, *global_inter_node_shift = NULL, *shifts_from_my_node = NULL;
 
-#if _DEBUG_CALIBRATION
+#if DEBUG_CALIBRATION
 
     int     i_fluent_cell, i_thread;
 
     Domain  *d = Get_Domain(1);
 
     Thread  *t;
-#endif
+#endif // DEBUG_CALIBRATION
 
 #endif
     if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
@@ -1387,7 +1387,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         if(total_volume > 0.0) total_error /= total_volume;
                     }
 
-#if _DEBUG_CALIBRATION
+#if DEBUG_CALIBRATION
                     // in case of debug_calibration, write to UDMI
                     {
 
@@ -1419,7 +1419,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                         }end_c_loop(i_fluent_cell, t)}
                     }
-#endif
+#endif // DEBUG_CALIBRATION
 
                     // free local vars
                     {
@@ -2191,7 +2191,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         if(total_volume > 0.0) total_error /= total_volume;
                     }
 
-#if _DEBUG_CALIBRATION
+#if DEBUG_CALIBRATION
                     // in case of debug_calibration, write to UDMI
                     {
 
@@ -2223,7 +2223,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                         }end_c_loop(i_fluent_cell, t)}
                     }
-#endif
+#endif // DEBUG_CALIBRATION
 
                     // free local vars
                     {

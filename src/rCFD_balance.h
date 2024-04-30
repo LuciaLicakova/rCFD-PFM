@@ -165,15 +165,11 @@
     {
 #if RP_NODE
 
-#define _LOCAL_DEBUG_FLAG   1
-
 #if 1   // local vars
 
-    //int     i_data;
+        //int     i_data;
 
 #endif
-
-#undef _LOCAL_DEBUG_FLAG
 
 #endif
     }
@@ -184,7 +180,7 @@
 
 #if 1   // local vars
 
-    int     i_data;
+        int     i_data;
 
 #endif
 
@@ -510,7 +506,6 @@
                         // i_while = PRF_GIHIGH1(i_while);
 
                         if( (i_while == rcfd->Balance_Dict[i_phase][i_data].max_correction_loops) &&
-
                             (fabs(rcfd->Balance[i_phase][i_data].mass_integral_target_global - rcfd->Balance[i_phase][i_data].mass_integral_global)
                                 < rcfd->Balance_Dict[i_phase][i_data].accuracy_level)){
 

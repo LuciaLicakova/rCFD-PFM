@@ -1502,7 +1502,7 @@ double** rcfd_get_cell_calibration(void *handle, int i_layer, int i_phase)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return NULL;
 
-            if(rcfd->Solver_Dict->mode != preparation_mode)
+        if(rcfd->Solver_Dict->mode != preparation_mode)
             return NULL;
 
         return _C(i_layer).cal_displ[i_phase]; //[i_cell][i_dim]

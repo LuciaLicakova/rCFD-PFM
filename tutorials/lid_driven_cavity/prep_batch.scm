@@ -2,4 +2,5 @@
 
 (load "./rCFD_prep.scm" )
 (rCFD_prep)
+(ti-menu-load-string "/exit OK")
 

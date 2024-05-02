@@ -19,7 +19,7 @@
 
 (define monitoring_timesteps_per_episode     10)
 
-(define number_of_monitoring_episodes        100)
+(define number_of_monitoring_episodes        77) ;; 75 frames + 2 buffer
 
 (define i 0)
 

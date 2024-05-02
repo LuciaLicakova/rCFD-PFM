@@ -392,11 +392,11 @@ int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, 
 /**
  * @brief write cell-to-cell shifts to files
  *
- * @param handle        pointer to previously created rCFD instance
- * @param i_state       specifies the state
- * @param i_frame       specifies the frame
- * @param i_phase       specifies the phase
- * @param i_layer       specifies the layer
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_state   specifies the state
+ * @param i_frame   specifies the frame
+ * @param i_phase   specifies the phase
+ * @param i_layer   specifies the layer
  * @return number of shifts written or -1 in case of an error
  */
 int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_layer)
@@ -409,7 +409,6 @@ int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
             report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_write: only possible in preparation mode", myid);
-
             return -1;
         }
 
@@ -420,7 +419,6 @@ int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_
             (i_layer >= rcfd->Solver_Dict->number_of_layers)){
 
             report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: invalid arguments", myid);
-
             return -1;
         }
 

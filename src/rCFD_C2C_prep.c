@@ -1265,7 +1265,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
     int     number_of_shifts_wo_calibration, number_of_per_node_shifts, shift_to_my_node_count, shifts_from_my_node_count;
 
-    int     index_in_global_list, global_inter_node_shift_count, number_of_new_shifts;
+    int     index_in_global_list, global_inter_node_shift_count;
 
     int     *list_of_int = NULL, *node_to_global_shift_count = NULL, *global_to_node_shift_count = NULL;
 
@@ -1496,10 +1496,13 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                         // add new tracers by calibration
                         {
-                            number_of_new_shifts = rcfd_calibrate_shifts(rcfd, i_layer, i_phase,
+                            int number_of_new_shifts = rcfd_calibrate_shifts(rcfd, i_layer, i_phase,
                                 per_node_shift, per_node_shift_cal_coord, number_of_per_node_shifts);
 
-                            number_of_per_node_shifts += number_of_new_shifts;
+                            if(number_of_new_shifts > 0){
+
+                                number_of_per_node_shifts += number_of_new_shifts;
+                            }
                         }
                     }
 
@@ -1842,10 +1845,13 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                         // all nodes produce new shifts
                         {
-                            number_of_new_shifts = rcfd_calibrate_shifts(rcfd, i_layer, i_phase,
+                            int number_of_new_shifts = rcfd_calibrate_shifts(rcfd, i_layer, i_phase,
                                 shifts_from_my_node, shifts_from_my_node_cal_coords, shifts_from_my_node_count);
 
-                            shifts_from_my_node_count += number_of_new_shifts;
+                            if(number_of_new_shifts > 0){
+
+                                shifts_from_my_node_count += number_of_new_shifts;
+                            }
                         }
 
                         // nodes send new shifts to node-0

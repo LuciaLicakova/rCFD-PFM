@@ -54,6 +54,10 @@
     } Fluent_Topo_type;
 
 
+    /**
+     * @brief allocate and initialize the global Fluent_Topo structure with the
+     *        ANSYS Fluent mesh information
+     */
     void fluent_init_topo()
     {
 #if RP_NODE
@@ -230,23 +234,36 @@
 #endif // RP_NODE
     }
 
+    /**
+     * @brief free the global Fluent_Topo structure
+     */
     void fluent_free_topo()
     {
 #if RP_NODE
         if(Fluent_Topo){
+
             free(Fluent_Topo->global_cell_thread_id);
 
             if(Fluent_Topo->global_cell_id){
 
                 free(Fluent_Topo->global_cell_id[0]);
-
                 free(Fluent_Topo->global_cell_id);
             }
+
             free(Fluent_Topo);
         }
 #endif
     }
 
+    /**
+     * @brief extract the number of internal and external cells from the ANSYS
+     *        Fluent mesh and set those parameters in the rCFD Cell_Dict. Note
+     *        that this overwrites the parameters that may have been read from
+     *        rCFD topo files
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_set_cell_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
@@ -283,6 +300,15 @@
 #endif // RP_NODE
     }
 
+    /**
+     * @brief extract the number of internal and external faces from the ANSYS
+     *        Fluent mesh and set those parameters in the rCFD Face_Dict. Note
+     *        that this overwrites the parameters that may have been read from
+     *        rCFD topo files
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_set_face_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
@@ -334,6 +360,15 @@
 #endif // RP_NODE
     }
 
+    /**
+     * @brief extract cell centers and cell volumes from the ANSYS Fluent mesh
+     *        to initialize the corresponding rCFD cell data structures. Note
+     *        that this overwrites the values that may have been read from rCFD
+     *        topo files
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_init_cells(void *handle, const short i_layer)
     {
 #if RP_NODE
@@ -384,6 +419,15 @@
 #endif // RP_NODE
     }
 
+    /**
+     * @brief extract face area vectors and the cells on either side of the
+     *        faces from the ANSYS Fluent mesh to initialize the corresponding
+     *        rCFD face data structures. Note that this overwrites the values
+     *        that may have been read from rCFD topo files
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_init_faces(void *handle, const short i_layer)
     {
 #if RP_NODE
@@ -497,6 +541,15 @@
 #endif // RP_NODE
     }
 
+    /**
+     * @brief extract the cell host information from the ANSYS Fluent mesh to
+     *        initialize the corresponding rCFD cell data structures. Note that
+     *        this overwrites the values that may have been read from rCFD topo
+     *        files
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_init_cell_hosts(void *handle, const short i_layer)
     {
         if(i_layer == 0){    // only implemented for base layer
@@ -528,6 +581,13 @@
         }
     }
 
+    /**
+     * @brief get the ANSYS Fluent phase ID from the given rCFD phase index
+     *
+     * @param rcfd      pointer to previously created rCFD instance
+     * @param i_phase   specifies the rCFD phase index
+     * @return the ANSYS Fluent phase ID
+     */
     short fluent_get_phase_id(rCFD_type *rcfd, const short i_phase)
     {
 #if RP_NODE
@@ -543,6 +603,14 @@
         return 0;
     }
 
+    /**
+     * @brief extract the cell VOF information from the ANSYS Fluent mesh to
+     *        initialize the corresponding rCFD VOF data structures in
+     *        preparation mode
+     *
+     * @param rcfd      pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_set_vof(rCFD_type *rcfd, const short i_layer)
     {
 #if RP_NODE

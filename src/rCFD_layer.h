@@ -42,10 +42,11 @@
             number_of_vof_frames = 1;
         }
         else{
+
             number_of_vof_frames = rcfd->Solver_Dict->number_of_frames;
         }
 
-        _C(i_layer).vof = malloc_r_3d( number_of_vof_frames, _CELL_DICT(i_layer).number_of_cells, rcfd->Solver_Dict->number_of_phases);
+        _C(i_layer).vof = malloc_r_3d(number_of_vof_frames, _CELL_DICT(i_layer).number_of_cells, rcfd->Solver_Dict->number_of_phases);
 
         if(rcfd->Rec_Dict->adapt_vof_stitching_on){
 
@@ -365,7 +366,7 @@
     {
 #if RP_NODE
 
-#define _LOCAL_DEBUG_ON  1
+#define LOCAL_DEBUG_ON  0
 
 #ifdef RCFD_LIB_ISLANDS
             Message0("\nWARNING: layer_map_data_to_new_vof: not yet implemented for rec islands");
@@ -428,7 +429,7 @@
 
                         data_after_stitching = PRF_GRSUM1(data_after_stitching);
 
-                        if(_LOCAL_DEBUG_ON){
+                        if(LOCAL_DEBUG_ON){
 
                             report_debug0(rcfd, RC_NOTSET, "sequence stitching data before/after initial vof patch: %e/%e\n", data_before_stitching, data_after_stitching);
                         }
@@ -664,7 +665,7 @@
             }
         }
 
-#undef _LOCAL_DEBUG_ON
+#undef LOCAL_DEBUG_ON
 
 #endif
     }

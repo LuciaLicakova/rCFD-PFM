@@ -7,7 +7,7 @@
 
 (define ANSYS_Fluent_case_dir   "./ansys_fluent")
 
-(define ANSYS_Fluent_case_file  "cube_125k_lid-driven_t=180")
+(define ANSYS_Fluent_case_file  "cube_125k")
 
 ;;(define ANSYS_Fluent_case_file  "cube_200k")
 
@@ -362,12 +362,6 @@
     ;;(rCFD_p4)
     ;;(rCFD_p5a)
     (rCFD_p5b)
-
-    (set! simulation_timestep_width   0.1)
-
-    (set! number_of_monitoring_episodes  3)   ;; 103/78 for 100/75 frames 
-
-    (set! monitoring_timesteps_per_episode  15)     ;; 10, 15 
 
     (rCFD_p6)
     (rCFD_p7)

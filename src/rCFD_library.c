@@ -421,7 +421,7 @@ int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_
 
             report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: invalid arguments", myid);
 
-            return 0;
+            return -1;
         }
 
         return shift_write(rcfd, i_state, i_frame, i_phase, i_layer);

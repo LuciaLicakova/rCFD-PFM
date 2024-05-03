@@ -558,6 +558,11 @@ void init_topo(rCFD_type *rcfd)
             _C(i_layer).volume                      = NULL;
             _C(i_layer).grid_spacing                = NULL;
 
+            _C(i_layer).number_of_neigh_cells       = NULL;
+            _C(i_layer).number_of_next_neigh_cells  = NULL;
+            _C(i_layer).neigh_cell                  = NULL;
+            _C(i_layer).next_neigh_cell             = NULL;
+
             _C(i_layer).average_velocity            = NULL;
             _C(i_layer).crossing_time               = NULL;
 
@@ -593,11 +598,6 @@ void init_topo(rCFD_type *rcfd)
             _C(i_layer).type                        = NULL;
             _C(i_layer).number_of_nodes             = NULL;
             _C(i_layer).nodes                       = NULL;
-
-            _C(i_layer).number_of_neigh_cells       = NULL;
-            _C(i_layer).number_of_next_neigh_cells  = NULL;
-            _C(i_layer).neigh_cell                  = NULL;
-            _C(i_layer).next_neigh_cell             = NULL;
 
             _F(i_layer).c0                          = NULL;
             _F(i_layer).c1                          = NULL;

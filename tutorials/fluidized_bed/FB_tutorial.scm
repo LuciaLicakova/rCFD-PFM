@@ -15,15 +15,15 @@
 (define ANSYS_Fluent_simulation_timestep 0.0005)
 (define ANSYS_Fluent_number_of_simulation_timesteps 3050)
 
-(define number_of_rCFD_episodes 10)	;; 10000
+(define number_of_rCFD_episodes 10) ;; 10000
 
 (define number_of_cfd_episodes 10)
 (define number_of_timesteps_for_CFD_episode 10)
 
 (define i 0)
 
-(define img-1 			"rCFD_gas_phase_")
-(define img-2 			"rCFD_solid_phase_")
+(define img-1   "rCFD_gas_phase_")
+(define img-2   "rCFD_solid_phase_")
 
 (define img_CFD_ref  	"CFD_ref_")
 (define img_rCFD_ref 	"rCFD_ref_")
@@ -232,7 +232,7 @@
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_R2)      ;; compile everything into libudf_rcfd_prep
+(define (rCFD_R2)      ;; compile everything into libudf_rcfd_run
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     ;; load compile scheme
@@ -522,7 +522,7 @@
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (CFD_ref)        ;; ref   	set up and run reference cfd simulation for validation
+(define (CFD_ref)        ;; ref     set up and run reference cfd simulation for validation
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (CFD_ref1)

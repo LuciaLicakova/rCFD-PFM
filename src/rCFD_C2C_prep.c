@@ -1141,12 +1141,14 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                             C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
                                 (x[i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]);
 
+                            // previous time step
                             if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL){
 
                                 C_UDSI_M1(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
                                    C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
                             }
 
+                            // second previous time step
                             if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL){
 
                                 C_UDSI_M2(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
@@ -1176,7 +1178,7 @@ DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
     i_layer = rcfd->Solver->current_layer;
     i_off = i_uds - rcfd->Solver_Dict->uds_offset;
 
-    //send error and abort udf if the boundary profile of the wrong UDS gets altered.
+    // send error and abort udf if the boundary profile of the wrong UDS gets altered.
     if(i_off < 0 || i_off >= 3*rcfd->Solver_Dict->number_of_phases){
 
         rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_calibration_bc: boundary condition set for wrong UDS");
@@ -1380,9 +1382,8 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                     }
 
 #if DEBUG_CALIBRATION
-                    // in case of debug_calibration, write to UDMI
+                    // write debug information to UDMI
                     {
-
                         thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
 
                             i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
@@ -2160,7 +2161,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                     }
 
 #if DEBUG_CALIBRATION
-                    // in case of debug_calibration, write to UDMI
+                    // write debug information to UDMI
                     {
                         thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
 

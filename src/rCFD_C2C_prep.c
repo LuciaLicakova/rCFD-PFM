@@ -1248,6 +1248,7 @@ DEFINE_EXECUTE_AT_END(rCFD_conserve_inter_node_fluxes_for_C2Cs)
 void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
 /*************************************************************************************/
 {
+#if RP_NODE
     int i_dim, i_cell, i_tracer;
     int i_layer = rcfd->Solver->current_layer;
     double  total_error, total_volume;
@@ -1377,6 +1378,7 @@ void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
     rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_calibrate_C2Cs (layer %d phase %d):"
                                                 " %s calibration error (intra-process approx.): %e (m/m3)",
                                                 i_layer, i_phase, post?"post":"pre", total_error);
+#endif // RP_NODE
 }
 
 /*************************************************************************************/

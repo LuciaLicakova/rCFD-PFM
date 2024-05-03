@@ -578,6 +578,8 @@ void init_topo(rCFD_type *rcfd)
 
             _C(i_layer).drift_exchange             = NULL;
 
+            _C(i_layer).cal_displ                  = NULL;
+
             _C(i_layer).tmp                        = NULL;
 
             _C(i_layer).user                       = NULL;

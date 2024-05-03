@@ -1245,6 +1245,141 @@ DEFINE_EXECUTE_AT_END(rCFD_conserve_inter_node_fluxes_for_C2Cs)
 }
 
 /*************************************************************************************/
+void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
+/*************************************************************************************/
+{
+    int i_dim, i_cell, i_tracer;
+    int i_layer = rcfd->Solver->current_layer;
+    double  total_error, total_volume;
+    double  **test_displ = NULL;
+
+    // alloc and init test_displ fields
+    {
+        test_displ = (double**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double*));
+
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+            test_displ[i_cell] = (double*)malloc(3 * sizeof(double));
+
+            for(i_dim = 0; i_dim < 3; i_dim++){
+
+                test_displ[i_cell][i_dim] = 0.0;
+            }
+
+            _C(i_layer).weight_after_shift[i_cell] = 0.0;
+        }
+    }
+
+    // loop C2Cs and set displacement field
+    {
+        int node0, node1, c0, c1;
+        double w0, data0;
+
+        for(i_tracer = 0; i_tracer < rcfd->Tracer->monitor_counter[i_phase]; i_tracer++){
+
+            node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
+            node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
+
+            if(node0 == node1){
+
+                w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
+
+                if(fabs(w0) > 0.0){
+
+                    c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
+                    c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
+
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+
+                        data0 = (_C(i_layer).x[c0][i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] -_C(i_layer).x_min_global[i_dim]);
+
+                        test_displ[c1][i_dim] =
+                            (w0 * data0 + _C(i_layer).weight_after_shift[c1] * test_displ[c1][i_dim])/
+                            (w0 +  _C(i_layer).weight_after_shift[c1]);
+                    }
+
+                    _C(i_layer).weight_after_shift[c1] += w0;
+                }
+            }
+        }
+    }
+
+    // analyze global error, set new displacement field
+    {
+        total_volume = 0.0;
+        total_error =  0.0;
+
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
+
+            if(_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
+
+                total_volume += _C(i_layer).volume[i_cell];
+
+                for(i_dim = 0; i_dim < 3; i_dim++){
+
+                    if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
+
+                        total_error += fabs(_C(i_layer).volume[i_cell] * (_C(i_layer).cal_displ[i_phase][i_cell][i_dim] - test_displ[i_cell][i_dim]));
+                    }
+                }
+            }
+        }
+
+        total_volume = PRF_GRSUM1(total_volume);
+        total_error =  PRF_GRSUM1(total_error);
+
+        if(total_volume > 0.0) total_error /= total_volume;
+    }
+
+#if DEBUG_CALIBRATION
+    // write debug information to UDMI
+    {
+        int i_fluent_cell, i_thread;
+        Domain  *d = Get_Domain(1);
+        Thread  *t;
+
+        thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
+
+            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+            for(i_dim = 0; i_dim < 3; i_dim ++){
+
+                if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
+
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_x  : u_c2c0_x ) + i_dim))  = test_displ[i_cell][i_dim];
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim))  = _C(i_layer).x[i_cell][i_dim];
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim)) -= test_displ[i_cell][i_dim] *
+                        (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
+                }
+                else{
+
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_x  : u_c2c0_x ) + i_dim)) = 0.0;
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim)) = 0.0;
+                }
+            }
+
+        }end_c_loop(i_fluent_cell, t)}
+    }
+#endif // DEBUG_CALIBRATION
+
+    // free local vars
+    {
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+            free(test_displ[i_cell]);
+        }
+
+        free(test_displ);
+    }
+
+    rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_calibrate_C2Cs (layer %d phase %d):"
+                                                " %s calibration error (intra-process approx.): %e (m/m3)",
+                                                i_layer, i_phase, post?"post":"pre", total_error);
+}
+
+/*************************************************************************************/
 void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 /*************************************************************************************/
 {
@@ -1304,128 +1439,8 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
         {
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                // propagate information to get first displacement pattern (only intra-process)
-                {
-                    // alloc and init test_displ fields
-                    {
-                        test_displ = (double**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double*));
-
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                            test_displ[i_cell] = (double*)malloc(3 * sizeof(double));
-
-                            for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                test_displ[i_cell][i_dim] = 0.0;
-                            }
-
-                            _C(i_layer).weight_after_shift[i_cell] = 0.0;
-                        }
-                    }
-
-                    // loop C2Cs and set displacement field
-                    {
-                        for(i_tracer = 0; i_tracer < rcfd->Tracer->monitor_counter[i_phase]; i_tracer++){
-
-                            node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
-                            node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
-
-                            if(node0 == node1){
-
-                                w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
-
-                                if(fabs(w0) > 0.0){
-
-                                    c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
-                                    c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
-
-                                    for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                        data0 = (_C(i_layer).x[c0][i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] -_C(i_layer).x_min_global[i_dim]);
-
-                                        test_displ[c1][i_dim] =
-                                            (w0 * data0 + _C(i_layer).weight_after_shift[c1] * test_displ[c1][i_dim])/
-                                            (w0 +  _C(i_layer).weight_after_shift[c1]);
-                                    }
-
-                                    _C(i_layer).weight_after_shift[c1] += w0;
-                                }
-                            }
-                        }
-                    }
-
-                    // analyze global error, set new displacement field
-                    {
-                        total_volume = 0.0;
-                        total_error =  0.0;
-
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
-
-                            if(_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
-
-                                total_volume += _C(i_layer).volume[i_cell];
-
-                                for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                    if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
-
-                                        total_error += fabs(_C(i_layer).volume[i_cell] * (_C(i_layer).cal_displ[i_phase][i_cell][i_dim] - test_displ[i_cell][i_dim]));
-                                    }
-                                }
-                            }
-                        }
-
-                        total_volume = PRF_GRSUM1(total_volume);
-                        total_error =  PRF_GRSUM1(total_error);
-
-                        if(total_volume > 0.0) total_error /= total_volume;
-                    }
-
-#if DEBUG_CALIBRATION
-                    // write debug information to UDMI
-                    {
-                        thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
-
-                            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-
-                            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-                            for(i_dim = 0; i_dim < 3; i_dim ++){
-
-                                if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
-
-                                    C_UDMI(i_fluent_cell, t, (u_c2c0_x + i_dim)) = test_displ[i_cell][i_dim];
-
-                                    C_UDMI(i_fluent_cell, t, (u_c2c0_dx + i_dim)) = _C(i_layer).x[i_cell][i_dim];
-
-                                    C_UDMI(i_fluent_cell, t, (u_c2c0_dx + i_dim)) -= test_displ[i_cell][i_dim] *
-
-                                        (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
-                                }
-                                else{
-
-                                    C_UDMI(i_fluent_cell, t, (u_c2c0_x + i_dim)) = 0.0;
-
-                                    C_UDMI(i_fluent_cell, t, (u_c2c0_dx + i_dim)) = 0.0;
-                                }
-                            }
-
-                        }end_c_loop(i_fluent_cell, t)}
-                    }
-#endif // DEBUG_CALIBRATION
-
-                    // free local vars
-                    {
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                            free(test_displ[i_cell]);
-                        }
-
-                        free(test_displ);
-                    }
-
-                    rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_calibrate_C2Cs (layer %d phase %d): before calibration error (seriell approx.): %e (m/m3)", i_layer, i_phase, total_error);
-                }
+                // propagate information to get initial displacement pattern (only intra-process)
+                rCFD_test_displacement(rcfd, i_phase, 0);
 
                 // create new c2c shifts by calibration
                 {
@@ -2083,124 +2098,8 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                     }
                 }
 
-                // propagate information to get post-cal displacement pattern
-                {
-                    // alloc and init test_displ fields
-                    {
-                        test_displ = (double**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double*));
-
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                            test_displ[i_cell] = (double*)malloc(3 * sizeof(double));
-
-                            for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                test_displ[i_cell][i_dim] = 0.0;
-                            }
-
-                            _C(i_layer).weight_after_shift[i_cell] = 0.0;
-                        }
-                    }
-
-                    // loop C2Cs and set displacement field
-                    {
-                        for(i_tracer = 0; i_tracer < rcfd->Tracer->monitor_counter[i_phase]; i_tracer++){
-
-                            node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
-                            node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
-
-                            if(node0 == node1){
-
-                                w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
-
-                                if(fabs(w0) > 0.0){
-
-                                    c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
-                                    c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
-
-                                    for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                        data0 = (_C(i_layer).x[c0][i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] -_C(i_layer).x_min_global[i_dim]);
-
-                                        test_displ[c1][i_dim] =
-                                            (w0 * data0 + _C(i_layer).weight_after_shift[c1] * test_displ[c1][i_dim])/
-                                            (w0 +  _C(i_layer).weight_after_shift[c1]);
-                                    }
-
-                                    _C(i_layer).weight_after_shift[c1] += w0;
-                                }
-                            }
-                        }
-                    }
-
-                    // analyze global error, set new displacement field
-                    {
-                        total_volume = 0.0;
-                        total_error =  0.0;
-
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
-
-                            if(_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
-
-                                total_volume += _C(i_layer).volume[i_cell];
-
-                                for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                    if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
-
-                                        total_error += fabs(_C(i_layer).volume[i_cell] * (_C(i_layer).cal_displ[i_phase][i_cell][i_dim] - test_displ[i_cell][i_dim]));
-                                    }
-                                }
-                            }
-                        }
-
-                        total_volume = PRF_GRSUM1(total_volume);
-                        total_error =  PRF_GRSUM1(total_error);
-
-                        if(total_volume > 0.0) total_error /= total_volume;
-                    }
-
-#if DEBUG_CALIBRATION
-                    // write debug information to UDMI
-                    {
-                        thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
-
-                            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-
-                            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-                            for(i_dim = 0; i_dim < 3; i_dim ++){
-
-                                if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
-
-                                    C_UDMI(i_fluent_cell, t, (u_c2c1_x + i_dim)) = test_displ[i_cell][i_dim];
-                                    C_UDMI(i_fluent_cell, t, (u_c2c1_dx + i_dim)) = _C(i_layer).x[i_cell][i_dim];
-                                    C_UDMI(i_fluent_cell, t, (u_c2c1_dx + i_dim)) -= test_displ[i_cell][i_dim] *
-                                        (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
-                                }
-                                else{
-
-                                    C_UDMI(i_fluent_cell, t, (u_c2c1_x + i_dim)) = 0.0;
-                                    C_UDMI(i_fluent_cell, t, (u_c2c1_dx + i_dim)) = 0.0;
-                                }
-                            }
-
-                        }end_c_loop(i_fluent_cell, t)}
-                    }
-#endif // DEBUG_CALIBRATION
-
-                    // free local vars
-                    {
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                            free(test_displ[i_cell]);
-                        }
-
-                        free(test_displ);
-                    }
-
-                    rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_calibrate_C2Cs (layer %d phase %d):  after calibration error (seriell approx.): %e (m/m3)", i_layer, i_phase, total_error);
-                }
+                // propagate information to get final displacement pattern (only intra-process)
+                rCFD_test_displacement(rcfd, i_phase, 1);
             }
         }
     }

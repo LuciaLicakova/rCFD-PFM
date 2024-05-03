@@ -35,7 +35,7 @@
 (ti-menu-load-string "!rm -r data")
 (ti-menu-load-string "!rm -r rec")
 (ti-menu-load-string "!rm -r post")
-;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled
+;; fluent_has_compiled lets the compile-scheme know if any udf has already been compiled
 ;; to enable recompilation
 (define fluent_has_compiled #t)
 (define fluent_has_compiled_headers #f)

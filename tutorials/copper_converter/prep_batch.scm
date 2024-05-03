@@ -75,7 +75,7 @@
 (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
 (ti-menu-load-string "!rm -r libudf_rcfd_prep")
 ;;
-;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled
+;; fluent_has_compiled lets the compile-scheme know if any udf has already been compiled
 ;; to enable recompilation
 (define fluent_has_compiled #t)
 (define fluent_has_compiled_headers #t)

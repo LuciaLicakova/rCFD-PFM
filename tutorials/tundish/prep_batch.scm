@@ -24,7 +24,7 @@
 (ti-menu-load-string "!rm -r rec")
 (ti-menu-load-string "!rm -r post")
 ;;
-;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled
+;; fluent_has_compiled lets the compile-scheme know if any udf has already been compiled
 ;; to enable recompilation
 (if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
     (begin

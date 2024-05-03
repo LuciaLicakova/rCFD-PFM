@@ -46,7 +46,7 @@
 (ti-menu-load-string "!rm -r post")
 (ti-menu-load-string "!rm rCFD_prep.trn")
 ;;
-;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled 
+;; fluent_has_compiled lets the compile-scheme know if any udf has already been compiled
 ;; to enable recompilation
 (define fluent_has_compiled #t)
 (define fluent_has_compiled_headers #f)

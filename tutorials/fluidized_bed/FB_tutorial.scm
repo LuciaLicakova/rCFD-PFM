@@ -43,7 +43,7 @@
 
 )
 
-;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled 
+;; fluent_has_compiled lets the compile-scheme know if any udf has already been compiled
 ;; to enable recompilation
 (if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
     (begin
@@ -550,7 +550,7 @@
     (ti-menu-load-string "!mv rCFD_user_ref.h rCFD_user.h")
 )
 
-;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled
+;; fluent_has_compiled lets the compile-scheme know if any udf has already been compiled
 ;; to enable recompilation
 (if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
     (begin

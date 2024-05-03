@@ -122,7 +122,7 @@
     (ti-menu-load-string "!rm rCFD_prep.trn")
 )
 
-;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled 
+;; fluent_has_compiled lets the compile-scheme know if any udf has already been compiled
 ;; to enable recompilation
 (if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
     (begin
@@ -354,7 +354,7 @@
     (ti-menu-load-string (format  #f "!cp ~a/rec/* ./rec" rCFD_data_scratch_dir))
 )
 
-;; fluent_has_compiled lets the compile-scheme know if any udf has already benn compiled
+;; fluent_has_compiled lets the compile-scheme know if any udf has already been compiled
 ;; to enable recompilation
 (if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
     (begin

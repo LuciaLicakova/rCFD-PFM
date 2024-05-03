@@ -1665,8 +1665,10 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
             free(aligned_nb_list);
 
             if(LOCAL_DEBUG){
-                report_print(rcfd, "\nDEBUG shift_calibrate[%d]: total new shifts %d ( = unaligned %d + aligned_w/o_sucess %d + 3 * aligned_success %d - pruning_count %d)",
-                    myid, i_shift_new, unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count);
+                report_debug(rcfd, RC_CALIBRATION, "[%d] shift_calibrate: total new shifts %d "
+                                                   "( = unaligned %d + aligned_w/o_sucess %d + 3 * aligned_success %d - pruning_count %d)",
+                                                    myid, i_shift_new,
+                                                    unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count);
             }
 
             return i_shift_new;

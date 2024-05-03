@@ -9,15 +9,15 @@
 */
 
 /**
- * @brief calculates squared distance between point and cell center
+ * @brief calculate squared distance between point and cell center
  *
  * @param rcfd      pointer to previously created rCFD instance
- * @param i_layer   grid layer
+ * @param i_layer   specifies the cell layer
  * @param i_cell    cell index
- * @param x         pointer to point coordinates
- * @return          distance or -1 if no RP_NODE
+ * @param x         point coordinates
+ * @return distance or -1 if no RP_NODE
  */
-double cell2point_distance_sq(rCFD_type* rcfd, const int i_layer, const int i_cell, double* x)
+double cell2point_distance_sq(rCFD_type *rcfd, const int i_layer, const int i_cell, double *x)
 {
 #if RP_NODE
     int     i_dim;
@@ -36,15 +36,15 @@ double cell2point_distance_sq(rCFD_type* rcfd, const int i_layer, const int i_ce
 }
 
 /**
- * @brief calculates distance between point and cell center
+ * @brief calculate distance between point and cell center
  *
  * @param rcfd      pointer to previously created rCFD instance
- * @param i_layer   grid layer
+ * @param i_layer   specifies the cell layer
  * @param i_cell    cell index
- * @param x         pointer to point coordinates
- * @return          distance or -1 if no RP_NODE
+ * @param x         point coordinates
+ * @return distance or -1 if no RP_NODE
  */
-double cell2point_distance(rCFD_type* rcfd, const int i_layer, const int i_cell, double* x)
+double cell2point_distance(rCFD_type *rcfd, const int i_layer, const int i_cell, double *x)
 {
 #if RP_NODE
     return sqrt(cell2point_distance_sq(rcfd, i_layer, i_cell, x));
@@ -54,15 +54,15 @@ double cell2point_distance(rCFD_type* rcfd, const int i_layer, const int i_cell,
 }
 
 /**
- * @brief calculates distance between cell centers
+ * @brief calculate distance between cell centers
  *
  * @param rcfd      pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer
  * @param c0        specifies the first cell index
  * @param c1        specifies the second cell index
- * @return          distance between cell centers
+ * @return distance between cell centers
  */
-double cell2cell_distance(rCFD_type* rcfd, const int i_layer, const int c0, const int c1)
+double cell2cell_distance(rCFD_type *rcfd, const int i_layer, const int c0, const int c1)
 {
 #if RP_NODE
     int     i_dim;
@@ -120,7 +120,7 @@ double scalar_projection(double *a_vec, double *b_vec)
  * @brief calculates vector magnitude (|a|)
  *
  * @param a_vec vector
- * @return      vector magnitude or 0 if invalid args
+ * @return vector magnitude or 0 if invalid args
  */
 double vector_magnitude(double* a_vec)
 {
@@ -139,13 +139,13 @@ double vector_magnitude(double* a_vec)
 }
 
 /**
- * @brief calculates vector magnitude (a x b)
+ * @brief calculate the cross product of two vectors (a x b)
  *
  * @param a_vec 1st vector
  * @param b_vec 2nd vector
- * @param axb   vector cross product
+ * @param axb resulting cross product
  */
-void vector_cross_product(double* a_vec, double* b_vec, double* axb)
+void vector_cross_product(double *a_vec, double *b_vec, double *axb)
 {
     if(!a_vec || !b_vec || !axb)
         return;
@@ -158,13 +158,13 @@ void vector_cross_product(double* a_vec, double* b_vec, double* axb)
 }
 
 /**
- * @brief calculates inverse of matrix M
+ * @brief calculate inverse of matrix M
  *
  * @param M     pointer to matrix
  * @param M_inv pointer to inverse matrix
- * @return      determinant or 0 if invalid args
+ * @return determinant of matrix M or 0 if invalid args
  */
-double inverse_3x3(double** M, double** M_inv)
+double inverse_3x3(double **M, double **M_inv)
 {
     if(!M || !M_inv)
         return 0;

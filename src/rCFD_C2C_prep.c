@@ -1395,7 +1395,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
 #if 1   // local vars
 
-    int     i_dim, i_cell, i_phase, i_tracer;
+    int     i_dim, i_phase;
     int     i_layer = rcfd->Solver->current_layer;
 
     int     i_per_node_shift, i_shift, i_shift_new, i_shift_from_my_node, i_shift_to_my_node, i_node;
@@ -1408,26 +1408,13 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
     int     *list_of_int = NULL, *node_to_global_shift_count = NULL, *global_to_node_shift_count = NULL;
 
-    double  total_error, total_volume, w0, data0;
-
     double  **per_node_shift_cal_coord = NULL, *shift_to_my_node_cal_coords = NULL, *global_inter_node_shift_cal_coords = NULL;
 
     double  **shifts_from_my_node_cal_coords = NULL, *list_of_double = NULL, *list_of_w0 = NULL;
 
-    double  **test_displ = NULL;
-
     C2C_shift_type  *per_node_shift = NULL, *shift_to_my_node = NULL, *global_inter_node_shift = NULL, *shifts_from_my_node = NULL;
 
-#if DEBUG_CALIBRATION
-
-    int     i_fluent_cell, i_thread;
-
-    Domain  *d = Get_Domain(1);
-
-    Thread  *t;
-#endif // DEBUG_CALIBRATION
-
-#endif // RP_NODE
+#endif
 
     if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 

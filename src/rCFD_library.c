@@ -331,15 +331,15 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: calibration only possible in preparation mode", myid);
-
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields:"
+                                               " generation of shifts only possible in preparation mode", myid);
             return -1;
         }
 
         if((i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers) ||
            (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)){
 
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields - invalid args", myid);
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields: invalid args", myid);
             return -1;
         }
 
@@ -552,6 +552,7 @@ int rcfd_register_user_function(void *handle, const char *udf, void (*callback)(
 
 /**
  * @brief Write a message to the node0 report output stream, depending on the message priority
+ *
  * @param handle    pointer to previously created rCFD instance
  * @param category  code section category, indicating message origin
  * @param priority  message priority determining visibility in output

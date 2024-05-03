@@ -229,6 +229,7 @@ void free_topo(rCFD_type *rcfd)
 {
 #if RP_NODE
     if(rcfd->Topo != NULL){
+
         int i_phase, i_cell, i_layer;
 
         if(rcfd->Topo->Cell != NULL){
@@ -245,13 +246,14 @@ void free_topo(rCFD_type *rcfd)
                 free(_C(i_layer).number_of_next_neigh_cells);
 
                 if(_C(i_layer).neigh_cell != NULL){
+
                     for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                         free(_C(i_layer).neigh_cell[i_cell]);
                     }
                 }
 
-                if(rcfd->Solver_Dict->mode == preparation_mode && _C(i_layer).next_neigh_cell != NULL){
+                if(_C(i_layer).next_neigh_cell != NULL){
 
                     for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 

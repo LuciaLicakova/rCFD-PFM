@@ -244,12 +244,14 @@ void free_topo(rCFD_type *rcfd)
                 free(_C(i_layer).number_of_neigh_cells);
                 free(_C(i_layer).number_of_next_neigh_cells);
 
-                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+                if(_C(i_layer).neigh_cell != NULL){
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                    free(_C(i_layer).neigh_cell[i_cell]);
+                        free(_C(i_layer).neigh_cell[i_cell]);
+                    }
                 }
 
-                if(rcfd->Solver_Dict->mode == preparation_mode){
+                if(rcfd->Solver_Dict->mode == preparation_mode && _C(i_layer).next_neigh_cell != NULL){
 
                     for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 

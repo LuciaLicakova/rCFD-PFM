@@ -359,7 +359,7 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
  * @param shifts            pointer to cell-to-cell shifts
  * @param displacements     pointer to 3 dimensional displacements corresponding to the cell-to-cell shifts
  * @param number_of_shifts  number of cell-to-cell shifts in \p shifts
- * @return new number of shifts or -1 in case of an error
+ * @return number of added shifts or -1 in case of an error
  */
 int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, double **displacements, int number_of_shifts)
 {

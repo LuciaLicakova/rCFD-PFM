@@ -166,6 +166,9 @@ void vector_cross_product(double* a_vec, double* b_vec, double* axb)
  */
 double inverse_3x3(double** M, double** M_inv)
 {
+    if(!M || !M_inv)
+        return 0;
+
     const double c00 = M[1][1] * M[2][2] - M[1][2] * M[2][1];
     const double c10 = M[1][2] * M[2][0] - M[1][0] * M[2][2];
     const double c20 = M[1][0] * M[2][1] - M[1][1] * M[2][0];

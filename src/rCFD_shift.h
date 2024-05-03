@@ -1008,25 +1008,26 @@
 #endif
     }
 
-/***************************************************************/
-/******************* start shift_calibrate() *******************/
-/***************************************************************/
+/*****************************************************************************/
+/************************** start shift_calibrate() **************************/
+/*****************************************************************************/
 #if RP_NODE
 /**
- * @brief find_closest_neighbor Find the closest neighbor of c0 to a point.
- * @param rcfd the rcfd struct
- * @param c0 the starting point of the search for the closest cell
- * @param x_cal The point for which the closest cell should be found.
- * @param i_layer the current layer
- * @param i_phase the current phase (necessary for vof_cutoff_limit)
- * @param inclued_c0 flag sets if c0 should also be considered to obtain the closest cell to x_cal
+ * @brief Find the closest neighbor of c0 to a point.
+ *
+ * @param rcfd          the rcfd struct
+ * @param c0            the starting point of the search for the closest cell
+ * @param x_cal         the point for which the closest cell should be found.
+ * @param i_layer       the current layer
+ * @param i_phase       the current phase (necessary for vof_cutoff_limit)
+ * @param inclued_c0    flag sets if c0 should also be considered to obtain the closest cell to x_cal
  * @return the cell id of the closest neighbor to x_cal
  */
 int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, int i_phase, int include_c0){
     double dist_sq, min_dist_sq;
     int i_nnb, c0_nnb, min_dist_id;
 
-    // initializing the minimal distance with c0 or the first neighbor
+    // initialize the minimal distance with c0 or the first neighbor
     if(include_c0){
         min_dist_sq = cell2point_distance_sq(rcfd, i_layer, c0, x_cal);
         min_dist_id = c0;
@@ -1037,7 +1038,7 @@ int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, i
         i_nnb = 1;
     }
 
-    //going through all neighbors of c0 and finding the closest one to x_cal
+    // loop over all neighbors of c0 to find the one closest to x_cal
     for(; i_nnb < _C(i_layer).number_of_next_neigh_cells[c0]; i_nnb++){
 
         c0_nnb = _C(i_layer).next_neigh_cell[c0][i_nnb];
@@ -1058,12 +1059,13 @@ int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, i
 }
 
 /**
- * @brief find_closest_cell Find the closest cell to a point by iteratively looking through the neighboring cells.
- * @param rcfd the rcfd struct
- * @param c0 the starting cell of the search for the closest cell
- * @param x_cal The point for which the closest cell should be found.
- * @param i_layer the current layer
- * @param i_phase the current phase (necessary for vof_cutoff_limit)
+ * @brief Find the closest cell to a point by iteratively looking through the neighboring cells.
+ *
+ * @param rcfd      the rcfd struct
+ * @param c0        the starting cell of the search for the closest cell
+ * @param x_cal     The point for which the closest cell should be found.
+ * @param i_layer   the current layer
+ * @param i_phase   the current phase (necessary for vof_cutoff_limit)
  * @return the cell id of the closest cell to x_cal
  */
 int find_closest_cell(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, int i_phase){
@@ -1087,18 +1089,20 @@ int find_closest_cell(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, int i
 }
 
 /**
- * @brief find_aligned_neighbors Finds all neighbors that could possibly used for interpolation of vec_c0_cal.
- * It does so by checking if the scalar product of vec_c0_cal and the calclulated C2C vectors is positive.
- * @param c0 origin cell from which the neighbors are iterated
- * @param vec_c0_cal the vector that should be interpolated via C2C vectors
- * @param cell_centers used to calculate C2C vectors
- * @param next_neigh_cells The neighboring cells to be iterated.
- * @param len_next_neigh_cells length of next_neigh_cells
+ * @brief Finds all neighbors that could possibly used for interpolation of vec_c0_cal.
+ *        It does so by checking if the scalar product of vec_c0_cal and the calclulated
+ *        C2C vectors is positive.
+ *
+ * @param c0                    origin cell from which the neighbors are iterated
+ * @param vec_c0_cal            the vector that should be interpolated via C2C vectors
+ * @param cell_centers          used to calculate C2C vectors
+ * @param next_neigh_cells      The neighboring cells to be iterated.
+ * @param len_next_neigh_cells  length of next_neigh_cells
  * @param aligned_neigh_list list to be filled with aligned neighbors
  * @param len_aligned_neigh_list length of aligned_neigh_list
- * @param cell_vofs contains vof of all cells (necessary for vof_cutoff)
- * @param vof_cutoff used to ignore shifts from cells with too little vof's
- * @param i_phase the current phase (necessary for vof_cutoff)
+ * @param cell_vofs             contains vof of all cells (necessary for vof_cutoff)
+ * @param vof_cutoff            used to ignore shifts from cells with too little vof's
+ * @param i_phase               the current phase (necessary for vof_cutoff)
  * @return number of aligned neighbor cells or -1 if there were more than len_aligned_neigh_list
  */
 int find_aligned_neighbors(int c0, double *vec_c0_cal, double **cell_centers,
@@ -1139,7 +1143,7 @@ int find_aligned_neighbors(int c0, double *vec_c0_cal, double **cell_centers,
 
             if(vec_align > 0.0){
 
-                // If it is, add it to the list of possible aligned cells.
+                // if it is, add it to the list of possible aligned cells.
                 if(n_align_neigh_cells  < len_aligned_neigh_list){
 
                     aligned_neigh_list[n_align_neigh_cells] = c0_nb;
@@ -1157,10 +1161,11 @@ int find_aligned_neighbors(int c0, double *vec_c0_cal, double **cell_centers,
 }
 
 /**
- * @brief setup_shift_matrix Calculates the C2C shift vectors between new_shift[0]
- * and new_shift[1] and writes them to M
- * @param new_shifts The list of shifts from which the C2C shift vectors are calculated.
- * @param M The shift matrix to be set up.
+ * @brief Calculate the C2C shift vectors between new_shift[0] and
+ *        new_shift[1,2,3] and writes them to M
+ *
+ * @param new_shifts    The list of shifts from which the C2C shift vectors are calculated.
+ * @param M             The shift matrix to be set up.
  * @param cell_centers The cell positions for the calculation of the C2C shift vectors.
  */
 void setup_shift_matrix(C2C_shift_type *new_shifts, double **M, double **cell_centers){
@@ -1175,10 +1180,11 @@ void setup_shift_matrix(C2C_shift_type *new_shifts, double **M, double **cell_ce
 }
 
 /**
- * @brief advance_indices Advances a set of 3 indices so that all possible combinations of indices
- * will be reached for a given length of a list.
- * @param i the indices to be advanced.
- * @param len_list the length of the list the indices point at.
+ * @brief Advance a set of 3 indices so that all possible combinations of
+ *        indices will be reached for a given length of a list.
+ *
+ * @param i         the indices to be advanced.
+ * @param len_list  the length of the list the indices point at.
  */
 void advance_indices(int *i, int len_list){
     if(i[2] < (len_list - 2)){
@@ -1198,13 +1204,14 @@ void advance_indices(int *i, int len_list){
 }
 
 /**
- * @brief interpolate_vec_c0_cal Tries to interpolate the vector vec_c0_cal by using a combination of cell centers.
- * @param vec_c0_cal The vector to be interpolated.
- * @param new_shifts The C2C shifts from which the weight should be calculated.
- * @param aligned_neigh_list The list of cells that can be used for the interpolation.
+ * @brief Tries to interpolate the vector vec_c0_cal by using a combination of cell centers.
+ *
+ * @param vec_c0_cal            The vector to be interpolated.
+ * @param new_shifts            The C2C shifts from which the weight should be calculated.
+ * @param aligned_neigh_list    The list of cells that can be used for the interpolation.
  * @param len_aligned_neigh_list The length of aligned_neigh_list.
- * @param cell_centers The cell positions for the calculation of the C2C shift vectors.
- * @return True if interpolation is successfull and False if it fails.
+ * @param cell_centers          The cell positions for the calculation of the C2C shift vectors.
+ * @return 1 if interpolation is successfull and 0 if it fails.
  */
 int interpolate_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *new_shifts, int *aligned_neigh_list, int len_aligned_neigh_list, double **cell_centers){
     // allocate and init M, M_inv
@@ -1219,7 +1226,7 @@ int interpolate_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *new_shifts, int *
     memset(M[0],    0, nbytes);
     memset(M_inv[0],0, nbytes);
 
-    //loop over indices of aligned nb cells
+    // loop over indices of aligned nb cells
     while(i_neighbors[2] < (len_aligned_neigh_list - 3)){
 
         // set vectors to triple nb cells
@@ -1264,17 +1271,18 @@ int interpolate_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *new_shifts, int *
 }
 
 /**
- * @brief weight_with_dist Finds the closest neighbor of c0 to x_cal and calculates the shift weights via distance.
- * @param rcfd the rcfd struct
- * @param new_shifts an array of four shifts where .w0 and .c0 will be adapted
- * @param x_cal The point to be described via C2C shifts
- * @param c0 The closest or second-closest cell to x_cal
- * @param i_layer the current layer
+ * @brief Finds the closest neighbor of c0 to x_cal and calculates the shift weights via distance.
+ *
+ * @param rcfd          the rcfd struct
+ * @param new_shifts    an array of four shifts where .w0 and .c0 will be adapted
+ * @param x_cal         The point to be described via C2C shifts
+ * @param c0            The closest or second-closest cell to x_cal
+ * @param i_layer       the current layer
  * @param i_phase the current phase (necessary for vof_cutoff_limit)
  */
 void weight_with_dist(rCFD_type *rcfd, C2C_shift_type *new_shifts, double *x_cal, int c0, int i_layer, int i_phase)
-// average with nearest nnb cell, however, this doesn't prevent information lock ...
 {
+    // average with nearest nnb cell, however, this doesn't prevent information lock ...
     double dist_c0, sum_of_weights, min_dist_id, min_dist;
 
     dist_c0 = cell2point_distance(rcfd, i_layer, c0, x_cal);
@@ -1303,10 +1311,11 @@ void weight_with_dist(rCFD_type *rcfd, C2C_shift_type *new_shifts, double *x_cal
 
 /**
  * @brief adapt_weights_by_vof multiplies the weights of the new shifts with the vof of c0
- * @param new_shifts list of C2C shifts to be re-weighted
- * @param len_new_shifts length of new_shifts
- * @param vofs list of vofs to be used as factors for the new weight.
- * @param i_phase the phase for which the vof should be used.
+ *
+ * @param new_shifts        list of C2C shifts to be re-weighted
+ * @param len_new_shifts    length of new_shifts
+ * @param vofs              list of vofs to be used as factors for the new weight.
+ * @param i_phase           the phase for which the vof should be used.
  */
 void multiply_shift_weights_with_vof(C2C_shift_type *new_shifts, int len_new_shifts, double **vofs, int i_phase){
     int i_shift;
@@ -1326,7 +1335,8 @@ void multiply_shift_weights_with_vof(C2C_shift_type *new_shifts, int len_new_shi
 }
 
 /**
- * @brief swap Swaps the values of two int pointers
+ * @brief Swaps the values of two int pointers
+ *
  * @param xp first pointer
  * @param yp second pointer
  */
@@ -1337,10 +1347,11 @@ void swap(int* xp, int* yp){
 }
 
 /**
- * @brief selectionArgsort Performs selection sort in decending order
-   but will keep the original arr unsorted and just return sorted ids.
- * @param arr double array to be sorted
- * @param n length of arr
+ * @brief Performs selection sort in decending order but will keep the original
+ *        arr unsorted and just return sorted ids.
+ *
+ * @param arr   double array to be sorted
+ * @param n     length of arr
  * @return new int array containing sorted ids
  */
 int * selectionArgsort(double *arr, int n)
@@ -1372,8 +1383,9 @@ int * selectionArgsort(double *arr, int n)
 }
 
 /**
- * @brief write_shift overwrites the content of one shift with another shift
- * @param shift C2C_shift_type to be overwritten
+ * @brief overwrites the content of one shift with another shift
+ *
+ * @param shift     C2C_shift_type to be overwritten
  * @param new_shift C2C_shift_type to be copied
  */
 void write_shift(C2C_shift_type *shift, C2C_shift_type *new_shift){
@@ -1385,16 +1397,17 @@ void write_shift(C2C_shift_type *shift, C2C_shift_type *new_shift){
 }
 
 /**
- * @brief prune_add_shifts prunes new_shifts and adds them to the list of shifts.
- * Overwrites prim_shift and shifts.
- * @param prim_shift pointer to the primary shift to be replaced by a new shift
- * @param shifts list of shifts where the new shifts should be added
- * @param new_shifts list of new shifts that should be added
- * @param new_shifts_max maximum number of shifts that should be added
- * @param new_shifts_len length of new shifts
- * @param pruning_on flag sets wether new shifts should be pruned
+ * @brief prune new_shifts and adds them to the list of shifts. Overwrites
+ *        prim_shift and shifts.
+ *
+ * @param prim_shift        pointer to the primary shift to be replaced by a new shift
+ * @param shifts            list of shifts where the new shifts should be added
+ * @param new_shifts        list of new shifts that should be added
+ * @param new_shifts_max    maximum number of shifts that should be added
+ * @param new_shifts_len    length of new shifts
+ * @param pruning_on        flag sets wether new shifts should be pruned
  * @param min_shifts_after_pruning sets how many shifts should remain at the very least
- * @param pruning_weight sets the minimal weight fraction for pruning shifts
+ * @param pruning_weight    sets the minimal weight fraction for pruning shifts
  * @return either returns the number of new shifts or the negative number of shifts that could not be added anymore
  */
 int prune_add_shifts(C2C_shift_type *prim_shift, C2C_shift_type *shifts,
@@ -1418,11 +1431,13 @@ int prune_add_shifts(C2C_shift_type *prim_shift, C2C_shift_type *shifts,
     sorted_ids = selectionArgsort(weights, new_shifts_len);
 
     for(i = 0; i < new_shifts_len; i++){
-        //if pruning is on and all important shifts have been added or if all possible shifts have been added: break;
+
+        // if pruning is on and all important shifts have been added or if all possible shifts have been added: break;
         if((pruning_on && i >= min_shifts_after_pruning  && (new_shifts[sorted_ids[i]].w0 / sum_of_weights) < pruning_weight)
                 || new_shifts[sorted_ids[i]].w0 < 0.0)
             break;
-        //if no more shifts can be added, returns the negative number of missing shifts.
+
+        // if no more shifts can be added, returns the negative number of missing shifts.
         if(new_shifts_count >= new_shifts_max){
             if(i == 0)
                 return new_shifts_count - new_shifts_len;
@@ -1430,7 +1445,7 @@ int prune_add_shifts(C2C_shift_type *prim_shift, C2C_shift_type *shifts,
                 return new_shifts_count - new_shifts_len + 1;
         }
 
-        //add new_shifts[sorted_ids[i]] either at the primary shift location or the new_shifts location
+        // add new_shifts[sorted_ids[i]] either at the primary shift location or the new_shifts location
         if(i == 0){
             write_shift(prim_shift, &new_shifts[sorted_ids[i]]);
         }else{
@@ -1454,7 +1469,8 @@ int valid_new_shifts(C2C_shift_type *new_shifts, int len_new_shifts){
         if(new_shifts[i].w0 > 0.0)
             valid_shifts++;
     }
-    //one shift was old
+
+    // one shift was old
     return valid_shifts - 1;
 }
 #endif
@@ -1502,7 +1518,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                                                  .node1 = shifts[i_shift].node1,
                                                  .w0 = -1};
 
-                    //init new_shifts - first shift is primary shift
+                    // init new_shifts - first shift is primary shift
                     write_shift(new_shifts, &shifts[i_shift]);
 
                     for(i = 1; i < len_new_shifts; i++){
@@ -1538,12 +1554,13 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
                     n_align_neigh_cells = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells;
                 }
-                // If three or more aligned cells have been found, try to interpolate.
+
+                // if three or more aligned cells have been found, try to interpolate.
                 if(n_align_neigh_cells >= 3){
 
                     success_interpolation = interpolate_vec_c0_cal(vec_c0_cal, new_shifts, aligned_nb_list, n_align_neigh_cells, _C(i_layer).x);
 
-                    //update debug information:
+                    // update debug information:
                     if(success_interpolation)
                         aligned_w_success_count++;
                     else

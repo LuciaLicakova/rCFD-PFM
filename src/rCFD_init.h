@@ -554,59 +554,59 @@ void init_topo(rCFD_type *rcfd)
 
         for(i_layer = 1; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
-            _C(i_layer).x                          = NULL;
-            _C(i_layer).volume                     = NULL;
-            _C(i_layer).grid_spacing               = NULL;
+            _C(i_layer).x                           = NULL;
+            _C(i_layer).volume                      = NULL;
+            _C(i_layer).grid_spacing                = NULL;
 
-            _C(i_layer).average_velocity           = NULL;
-            _C(i_layer).crossing_time              = NULL;
+            _C(i_layer).average_velocity            = NULL;
+            _C(i_layer).crossing_time               = NULL;
 
-            _C(i_layer).hit_by_other_cell          = NULL;
-            _C(i_layer).island_id                  = NULL;
+            _C(i_layer).hit_by_other_cell           = NULL;
+            _C(i_layer).island_id                   = NULL;
 
-            _C(i_layer).weight_after_shift         = NULL;
-            _C(i_layer).weight_after_swap          = NULL;
+            _C(i_layer).weight_after_shift          = NULL;
+            _C(i_layer).weight_after_swap           = NULL;
 
-            _C(i_layer).vof                        = NULL;
-            _C(i_layer).vof_changed                = NULL;
+            _C(i_layer).vof                         = NULL;
+            _C(i_layer).vof_changed                 = NULL;
 
-            _C(i_layer).data                       = NULL;
-            _C(i_layer).data_shift                 = NULL;
-            _C(i_layer).data_swap                  = NULL;
+            _C(i_layer).data                        = NULL;
+            _C(i_layer).data_shift                  = NULL;
+            _C(i_layer).data_swap                   = NULL;
 
-            _C(i_layer).local_diff                 = NULL;
+            _C(i_layer).local_diff                  = NULL;
 
-            _C(i_layer).drift_exchange             = NULL;
+            _C(i_layer).drift_exchange              = NULL;
 
-            _C(i_layer).cal_displ                  = NULL;
+            _C(i_layer).cal_displ                   = NULL;
 
-            _C(i_layer).tmp                        = NULL;
+            _C(i_layer).tmp                         = NULL;
 
-            _C(i_layer).user                       = NULL;
-            _C(i_layer).rec_user                   = NULL;
+            _C(i_layer).user                        = NULL;
+            _C(i_layer).rec_user                    = NULL;
 
-            _C(i_layer).marked                     = NULL;
-            _C(i_layer).parent_cell                = NULL;
-            _C(i_layer).number_of_children         = NULL;
-            _C(i_layer).child_index                = NULL;
+            _C(i_layer).marked                      = NULL;
+            _C(i_layer).parent_cell                 = NULL;
+            _C(i_layer).number_of_children          = NULL;
+            _C(i_layer).child_index                 = NULL;
 
-            _C(i_layer).type                       = NULL;
-            _C(i_layer).number_of_nodes            = NULL;
-            _C(i_layer).nodes                      = NULL;
+            _C(i_layer).type                        = NULL;
+            _C(i_layer).number_of_nodes             = NULL;
+            _C(i_layer).nodes                       = NULL;
 
-            _C(i_layer).number_of_neigh_cells      = NULL;
-            _C(i_layer).number_of_next_neigh_cells = NULL;
-            _C(i_layer).neigh_cell                 = NULL;
-            _C(i_layer).next_neigh_cell            = NULL;
+            _C(i_layer).number_of_neigh_cells       = NULL;
+            _C(i_layer).number_of_next_neigh_cells  = NULL;
+            _C(i_layer).neigh_cell                  = NULL;
+            _C(i_layer).next_neigh_cell             = NULL;
 
-            _F(i_layer).c0                         = NULL;
-            _F(i_layer).c1                         = NULL;
+            _F(i_layer).c0                          = NULL;
+            _F(i_layer).c1                          = NULL;
 
-            _F(i_layer).area                       = NULL;
+            _F(i_layer).area                        = NULL;
 
-            _F(i_layer).local_drift_adaption       = NULL;
+            _F(i_layer).local_drift_adaption        = NULL;
 
-            _N(i_layer).x                          = NULL;
+            _N(i_layer).x                           = NULL;
 
         }
     }

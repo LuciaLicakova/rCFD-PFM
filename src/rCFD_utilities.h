@@ -83,33 +83,35 @@ double cell2cell_distance(rCFD_type* rcfd, const int i_layer, const int c0, cons
 }
 
 /**
- * @brief calculates vector alignement (ab/|a|)
+ * @brief calculate scalar projection of vector a on vector b (ab/|b|)
  *
  * @param a_vec first vector
  * @param b_vec second vector
- * @return      vector alignment or 0 if invalid args
+ * @return scalar projection of vector a on vector b or 0 if invalid args
  */
-double vector_alignment(double* a_vec, double* b_vec)
+double scalar_projection(double *a_vec, double *b_vec)
 {
     if((!a_vec) || (!b_vec)) return 0.0;
 
     int     i_dim;
 
-    double  ab, a;
+    double  ab, b;
 
-    ab = 0.0; a = 0.0;
+    ab = 0.0; b = 0.0;
 
     for(i_dim = 0; i_dim < 3; i_dim++){
 
         ab += a_vec[i_dim] * b_vec[i_dim];
 
-        a += a_vec[i_dim] * a_vec[i_dim];
+        b += b_vec[i_dim] * b_vec[i_dim];
     }
 
-    a = sqrt(a);
-
     // return the length of b_vec projected onto a_vec
-    if(a > 0.0) return ab / a;
+    if(b > 0.0){
+
+        b = sqrt(b);
+        return ab / b;
+    }
 
     return 0.0;
 }

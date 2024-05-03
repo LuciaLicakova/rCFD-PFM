@@ -1131,11 +1131,11 @@ int find_aligned_neighbors(int c0, double *vec_c0_cal, double **cell_centers,
                 vec_c0_nb[i_dim] = cell_centers[c0_nb][i_dim] - cell_centers[c0][i_dim];
             }
 
-            // ... and check if the scalar procuct with vec_c0_cal is positive.
+            // ... and check if the scalar projection on vec_c0_cal is positive.
             // (if it is not, you immediately know that the neighbor cell can only
-            //  extrapolate vec_c0_cal and not interpolate as it is pointing away
-            //  from x_cal.)
-            vec_align =  vector_alignment(vec_c0_cal, vec_c0_nb);
+            // extrapolate vec_c0_cal and not interpolate as it is pointing away
+            // from x_cal.)
+            vec_align =  scalar_projection(vec_c0_nb, vec_c0_cal);
 
             if(vec_align > 0.0){
 

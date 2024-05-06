@@ -430,6 +430,8 @@
         i_layer = rcfd->Solver->current_layer;
         i_frame = rcfd->Rec->global_frame;
 
+        if(i_layer > 0)
+            return; // TODO: implement for layer>0
         for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
 #ifdef RCFD_LIB_ISLANDS
@@ -455,6 +457,8 @@
 #endif
 
         i_layer = rcfd->Solver->current_layer;
+        if(i_layer > 0)
+            return; // TODO: implement for layer>0
 
         i_frame = rcfd->Rec->global_frame;
 

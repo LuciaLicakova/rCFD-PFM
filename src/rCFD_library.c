@@ -219,7 +219,7 @@ void rcfd_run(void *handle)
             {
                 report_start_timer(rcfd, UT_RUN_SWAP);
 
-                if(rcfd->Solver_Dict->face_swap_diffusion_on){
+                if(rcfd->Solver_Dict->face_swap_diffusion_on && rcfd->Solver->current_layer == 0){
 
                     swap_data(rcfd, i_phase);
                 }
@@ -229,7 +229,7 @@ void rcfd_run(void *handle)
                     swap_drift_data(rcfd, i_phase);
                 }
 
-                if(rcfd->Solver_Dict->data_binarization_on){
+                if(rcfd->Solver_Dict->data_binarization_on && rcfd->Solver->current_layer == 0){
 
                     swap_binarize_data(rcfd, i_phase);
                 }

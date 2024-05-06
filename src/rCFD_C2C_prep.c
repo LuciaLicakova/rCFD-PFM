@@ -1400,7 +1400,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
     int     i_per_node_shift, i_shift, i_shift_new, i_shift_from_my_node, i_shift_to_my_node, i_node;
 
-    int     node0, node1, c0, c1;
+    int     node0, node1, c1;
 
     int     number_of_shifts_wo_calibration, number_of_per_node_shifts, shift_to_my_node_count, shifts_from_my_node_count;
 
@@ -1470,7 +1470,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                     {
                         // fill per_node_shifts(_cal_coords)
                         {
-
                             i_per_node_shift = 0;
 
                             for(i_shift = 0; i_shift < number_of_shifts_wo_calibration; i_shift++){

@@ -1410,7 +1410,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
     int     node0, node1, c1;
 
-    int     number_of_shifts_wo_calibration, number_of_per_node_shifts, shift_to_my_node_count, shifts_from_my_node_count;
+    int     number_of_shifts_wo_calibration, number_of_per_node_shifts, shift_to_my_node_count = 0, shifts_from_my_node_count;
 
     int     index_in_global_list, global_inter_node_shift_count;
 

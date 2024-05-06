@@ -1390,6 +1390,547 @@ void rCFD_shiftcpy(C2C_shift_type *destination, const C2C_shift_type *source)
 }
 
 /*************************************************************************************/
+int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type **shift_to_me)
+/*************************************************************************************/
+{
+#if RP_NODE
+    int i_dim, i_node, i_shift;
+    int i_shift_new, i_shift_to_my_node, i_shift_from_my_node;
+    int node0, node1, c1;
+    int index_in_global_list, global_inter_node_shift_count;
+    int number_of_shifts_wo_calibration, shift_to_my_node_count, shifts_from_my_node_count;
+    int *list_of_int = NULL, *node_to_global_shift_count = NULL, *global_to_node_shift_count = NULL;
+    double *shift_to_my_node_cal_coords = NULL, *global_inter_node_shift_cal_coords = NULL;
+    double **shifts_from_my_node_cal_coords = NULL, *list_of_double = NULL, *list_of_w0 = NULL;
+    C2C_shift_type *shift_to_my_node = NULL, *global_inter_node_shift = NULL, *shifts_from_my_node = NULL;
+
+    number_of_shifts_wo_calibration = rcfd->Tracer->monitor_counter[i_phase];
+
+    // allocate and collect shift_to_my_node, shift_to_my_node_cal_coords
+    {
+        // get number of per-node shift_to_my_node
+        {
+            i_shift_to_my_node = 0;
+
+            for(i_shift = 0; i_shift < number_of_shifts_wo_calibration; i_shift++){
+
+                node0 = rcfd->Tracer->shifts[i_phase][i_shift].node0;
+                node1 = rcfd->Tracer->shifts[i_phase][i_shift].node1;
+
+                if(node0 != node1){
+
+                    i_shift_to_my_node++;
+                }
+            }
+
+            shift_to_my_node_count = i_shift_to_my_node;
+        }
+
+        // allocate lists of shift_to_my_node and shift_to_my_node_cal_coords
+        {
+            // list of shift_to_my_node should also host new shifts after calibration (hence 4 x shift_to_my_node_count)
+            shift_to_my_node = (C2C_shift_type*)malloc((4 * shift_to_my_node_count) * sizeof(C2C_shift_type));
+
+            // shift_to_my_node_cal_coords is only needed for uncalibrated shifts (3 x because of 3-dim coords)
+            shift_to_my_node_cal_coords = (double*)malloc((3 * shift_to_my_node_count) * sizeof(double));
+        }
+
+        // fill lists of shift_to_my_node and shift_to_my_node_cal_coords
+        {
+            i_shift_to_my_node = 0;
+
+            for(i_shift = 0; i_shift < number_of_shifts_wo_calibration; i_shift++){
+
+                node0 = rcfd->Tracer->shifts[i_phase][i_shift].node0;
+                node1 = rcfd->Tracer->shifts[i_phase][i_shift].node1;
+
+                if((node1 == myid) && (node0 != myid)){
+
+                    rCFD_shiftcpy(&shift_to_my_node[i_shift_to_my_node], &rcfd->Tracer->shifts[i_phase][i_shift]);
+
+                    c1 = shift_to_my_node[i_shift_to_my_node].c1;
+
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+
+                        shift_to_my_node_cal_coords[(3 * i_shift_to_my_node + i_dim)] = _C(i_layer).cal_displ[i_phase][c1][i_dim] *
+                            (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
+                    }
+
+                    i_shift_to_my_node++;
+                }
+            }
+        }
+    }
+
+    // nodes send shift_to_my_node to node-0
+    if(myid > 0){
+
+        PRF_CSEND_INT(node_zero, &shift_to_my_node_count, 1, myid);
+
+        list_of_int = (int*)malloc(4 * shift_to_my_node_count * sizeof(int));
+
+        list_of_w0 = (double*)malloc(shift_to_my_node_count * sizeof(double));
+
+        for(i_shift = 0; i_shift < shift_to_my_node_count; i_shift++){
+
+            list_of_int[(4* i_shift + 0)] = shift_to_my_node[i_shift].c0;
+            list_of_int[(4* i_shift + 1)] = shift_to_my_node[i_shift].node0;
+            list_of_int[(4* i_shift + 2)] = shift_to_my_node[i_shift].c1;
+            list_of_int[(4* i_shift + 3)] = shift_to_my_node[i_shift].node1;
+
+            list_of_w0[i_shift] = shift_to_my_node[i_shift].w0;
+        }
+
+        PRF_CSEND_INT(node_zero, list_of_int, 4 * shift_to_my_node_count, myid);
+
+        PRF_CSEND_REAL(node_zero, shift_to_my_node_cal_coords, 3 * shift_to_my_node_count, myid);
+
+        PRF_CSEND_REAL(node_zero, list_of_w0, shift_to_my_node_count, myid);
+
+        free(list_of_int);
+
+        free(list_of_w0);
+    }
+
+    // node-0 receives shifts and collects them into global list
+    if(myid == 0){
+
+        // get node_to_global_shift_count
+        {
+            global_inter_node_shift_count = shift_to_my_node_count; // node-0
+
+            node_to_global_shift_count = (int*)malloc(compute_node_count * sizeof(int));
+
+            node_to_global_shift_count[0] = shift_to_my_node_count;
+
+            for(i_node = 1; i_node < compute_node_count; i_node++){
+
+                PRF_CRECV_INT(i_node, &node_to_global_shift_count[i_node], 1, i_node);
+
+                global_inter_node_shift_count += node_to_global_shift_count[i_node];
+            }
+        }
+
+        // allocate global lists
+        {
+            // assume calibration adds three new c2c shifts per existing shift (hence 4 x)
+            global_inter_node_shift = (C2C_shift_type*)malloc((4 * global_inter_node_shift_count) * sizeof(C2C_shift_type));
+            global_inter_node_shift_cal_coords = (double*)malloc((3 * global_inter_node_shift_count) * sizeof(double));
+        }
+
+        // fill node-0 shifts into global list
+        {
+            for(i_shift = 0; i_shift < node_to_global_shift_count[0]; i_shift++){
+
+                rCFD_shiftcpy(&global_inter_node_shift[i_shift], &shift_to_my_node[i_shift]);
+
+                for(i_dim = 0; i_dim < 3; i_dim++){
+
+                    global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)] = shift_to_my_node_cal_coords[(3 * i_shift + i_dim)];
+                }
+            }
+
+            index_in_global_list = node_to_global_shift_count[0];
+        }
+
+        // loop nodes, receive shifts and fill global list
+        {
+
+            for(i_node = 1; i_node < compute_node_count; i_node++){
+
+                list_of_int = (int*)malloc(4 * node_to_global_shift_count[i_node] * sizeof(int));
+
+                PRF_CRECV_INT(i_node, list_of_int, 4 * node_to_global_shift_count[i_node], i_node);
+
+                list_of_double = (double*)malloc(3 * node_to_global_shift_count[i_node] * sizeof(double));
+
+                PRF_CRECV_REAL(i_node, list_of_double, 3 * node_to_global_shift_count[i_node], i_node);
+
+                list_of_w0 = (double*)malloc(node_to_global_shift_count[i_node] * sizeof(double));
+
+                PRF_CRECV_REAL(i_node, list_of_w0, node_to_global_shift_count[i_node], i_node);
+
+                for(i_shift = 0; i_shift < node_to_global_shift_count[i_node]; i_shift++){
+
+                    global_inter_node_shift[(index_in_global_list + i_shift)].c0 =     list_of_int[(4* i_shift + 0)];
+                    global_inter_node_shift[(index_in_global_list + i_shift)].node0 =  list_of_int[(4* i_shift + 1)];
+                    global_inter_node_shift[(index_in_global_list + i_shift)].c1 =     list_of_int[(4* i_shift + 2)];
+                    global_inter_node_shift[(index_in_global_list + i_shift)].node1 =  list_of_int[(4* i_shift + 3)];
+
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+
+                        global_inter_node_shift_cal_coords[(3 * (index_in_global_list + i_shift) + i_dim)] = list_of_double[(3 * i_shift + i_dim)];
+                    }
+
+                    global_inter_node_shift[(index_in_global_list + i_shift)].w0 =     list_of_w0[i_shift];
+
+                }
+
+                free(list_of_int);
+                free(list_of_double);
+                free(list_of_w0);
+
+                index_in_global_list += node_to_global_shift_count[i_node];
+            }
+        }
+    }
+
+    // node-0 sends calibration requests to sending nodes
+    if(myid == 0){
+
+        // get global_to_node_shift_count list and allocate node-0 lists of shifts_from_my_node and shifts_from_my_node_cal_coords
+        {
+            global_to_node_shift_count = (int*)malloc(compute_node_count * sizeof(int));
+
+            for(i_node = 0; i_node < compute_node_count; i_node++){
+
+                global_to_node_shift_count[i_node] = 0;
+            }
+
+            for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
+
+                node0 = global_inter_node_shift[i_shift].node0;
+
+                if((node0 < 0)||(node0 > node_last)){
+
+                    rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_calibrate_C2Cs [%d]: inter node shifts: node0 %d out of range", myid, node0);
+                }
+                else{
+
+                    for(i_node = 0; i_node < compute_node_count; i_node++){
+
+                        if(i_node == node0){
+
+                            global_to_node_shift_count[i_node]++;
+                        }
+                    }
+                }
+            }
+
+            shifts_from_my_node_count = global_to_node_shift_count[0];
+
+            shifts_from_my_node = (C2C_shift_type*)malloc((4 * shifts_from_my_node_count)* sizeof(C2C_shift_type));
+
+            int i;
+            double *temp = (double*)malloc(3 * shifts_from_my_node_count * sizeof(double));
+            shifts_from_my_node_cal_coords = (double**)malloc(shifts_from_my_node_count * sizeof(double*));
+
+            for(i = 0; i < shifts_from_my_node_count; ++i){
+
+                shifts_from_my_node_cal_coords[i] = &temp[3*i];
+            }
+        }
+
+        // generate new node-0 shifts
+        {
+            i_shift_from_my_node = 0;
+
+            for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
+
+                if(global_inter_node_shift[i_shift].node0 == 0){
+
+                    rCFD_shiftcpy(&shifts_from_my_node[i_shift_from_my_node], &global_inter_node_shift[i_shift]);
+
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+
+                        shifts_from_my_node_cal_coords[i_shift_from_my_node][i_dim] = global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)];
+                    }
+
+                    i_shift_from_my_node ++;
+                }
+            }
+        }
+
+        // generate new node>0 shifts and send them
+        {
+            for(i_node = 1; i_node < compute_node_count; i_node++){
+
+                PRF_CSEND_INT(i_node, &global_to_node_shift_count[i_node], 1, myid);
+
+                list_of_int = (int*)malloc(4 * global_to_node_shift_count[i_node] * sizeof(int));
+
+                list_of_double = (double*)malloc(3 * global_to_node_shift_count[i_node] * sizeof(double));
+
+                list_of_w0 = (double*)malloc(global_to_node_shift_count[i_node] * sizeof(double));
+
+                i_shift_from_my_node = 0;
+
+                for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
+
+                    if(global_inter_node_shift[i_shift].node0 == i_node){
+
+                        list_of_int[(4 * i_shift_from_my_node + 0)] = global_inter_node_shift[i_shift].c0;
+                        list_of_int[(4 * i_shift_from_my_node + 1)] = global_inter_node_shift[i_shift].node0;
+                        list_of_int[(4 * i_shift_from_my_node + 2)] = global_inter_node_shift[i_shift].c1;
+                        list_of_int[(4 * i_shift_from_my_node + 3)] = global_inter_node_shift[i_shift].node1;
+
+                        list_of_w0[i_shift_from_my_node] = global_inter_node_shift[i_shift].w0;
+
+                        for(i_dim = 0; i_dim < 3; i_dim++){
+
+                            list_of_double[(3 * i_shift_from_my_node + i_dim)] = global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)];
+                        }
+
+                        i_shift_from_my_node ++;
+                    }
+                }
+
+                PRF_CSEND_INT(i_node, list_of_int, 4 * global_to_node_shift_count[i_node], myid);
+
+                PRF_CSEND_REAL(i_node, list_of_double, 3 * global_to_node_shift_count[i_node], myid);
+
+                PRF_CSEND_REAL(i_node, list_of_w0, global_to_node_shift_count[i_node], myid);
+
+                free(list_of_int);
+                free(list_of_double);
+                free(list_of_w0);
+            }
+        }
+    }
+
+    // nodes receive calibration requests
+    if(myid > 0){
+
+        PRF_CRECV_INT(node_zero, &shifts_from_my_node_count, 1, node_zero);
+
+        shifts_from_my_node = (C2C_shift_type*)malloc((4 * shifts_from_my_node_count)* sizeof(C2C_shift_type));
+
+        int i;
+        double *temp = (double*)malloc(3 * shifts_from_my_node_count * sizeof(double));
+        shifts_from_my_node_cal_coords = (double**)malloc(shifts_from_my_node_count * sizeof(double*));
+
+        for(i = 0; i < shifts_from_my_node_count; ++i){
+
+            shifts_from_my_node_cal_coords[i] = &temp[3*i];
+        }
+
+        list_of_int = (int*)malloc(4 * shifts_from_my_node_count * sizeof(int));
+
+        list_of_w0 = (double*)malloc(shifts_from_my_node_count * sizeof(double));
+
+        PRF_CRECV_INT(node_zero, list_of_int, 4 * shifts_from_my_node_count, node_zero);
+
+        PRF_CRECV_REAL(node_zero, shifts_from_my_node_cal_coords[0], 3 * shifts_from_my_node_count, node_zero);
+
+        PRF_CRECV_REAL(node_zero, list_of_w0, shifts_from_my_node_count, node_zero);
+
+        for(i_shift = 0; i_shift < shifts_from_my_node_count; i_shift++){
+
+            shifts_from_my_node[i_shift].c0 =     list_of_int[(4* i_shift + 0)];
+            shifts_from_my_node[i_shift].node0 =  list_of_int[(4* i_shift + 1)];
+            shifts_from_my_node[i_shift].c1 =     list_of_int[(4* i_shift + 2)];
+            shifts_from_my_node[i_shift].node1 =  list_of_int[(4* i_shift + 3)];
+            shifts_from_my_node[i_shift].w0 =     list_of_w0[i_shift];
+        }
+
+        free(list_of_int);
+        free(list_of_w0);
+    }
+
+    // all nodes produce new shifts
+    {
+        int number_of_new_shifts = rcfd_calibrate_shifts(rcfd, i_layer, i_phase,
+            shifts_from_my_node, shifts_from_my_node_cal_coords, shifts_from_my_node_count);
+
+        if(number_of_new_shifts > 0){
+
+            shifts_from_my_node_count += number_of_new_shifts;
+        }
+    }
+
+    // nodes send new shifts to node-0
+    if(myid > 0){
+
+        PRF_CSEND_INT(node_zero, &shifts_from_my_node_count, 1, myid);
+
+        list_of_int = (int*)malloc(4 * shifts_from_my_node_count * sizeof(int));
+
+        list_of_w0 = (double*)malloc(shifts_from_my_node_count * sizeof(double));
+
+        for(i_shift = 0; i_shift < shifts_from_my_node_count; i_shift++){
+
+            list_of_int[(4 * i_shift + 0)] = shifts_from_my_node[i_shift].c0;
+            list_of_int[(4 * i_shift + 1)] = shifts_from_my_node[i_shift].node0;
+            list_of_int[(4 * i_shift + 2)] = shifts_from_my_node[i_shift].c1;
+            list_of_int[(4 * i_shift + 3)] = shifts_from_my_node[i_shift].node1;
+            list_of_w0[i_shift] = shifts_from_my_node[i_shift].w0;
+        }
+
+        PRF_CSEND_INT(node_zero, list_of_int, 4 * shifts_from_my_node_count, myid);
+
+        PRF_CSEND_REAL(node_zero, list_of_w0, shifts_from_my_node_count, myid);
+
+        free(list_of_int);
+        free(list_of_w0);
+    }
+
+    // node-0 receives new shifts and collects them into new global list
+    if(myid == 0){
+
+        // node-0 fills global list
+        for(i_shift = 0; i_shift < shifts_from_my_node_count; i_shift++){
+
+            rCFD_shiftcpy(&global_inter_node_shift[i_shift], &shifts_from_my_node[i_shift]);
+        }
+
+        index_in_global_list = shifts_from_my_node_count;
+
+        node_to_global_shift_count[0] = shifts_from_my_node_count;
+
+        // node-0 receives shifts and fills global list
+        for(i_node = 1; i_node < compute_node_count; i_node++){
+
+            PRF_CRECV_INT(i_node, &node_to_global_shift_count[i_node], 1, i_node);
+
+            list_of_int = (int*)malloc(4 * node_to_global_shift_count[i_node] * sizeof(int));
+
+            list_of_w0 = (double*)malloc(node_to_global_shift_count[i_node] * sizeof(double));
+
+            PRF_CRECV_INT(i_node, list_of_int, 4 * node_to_global_shift_count[i_node], i_node);
+
+            PRF_CRECV_REAL(i_node, list_of_w0, node_to_global_shift_count[i_node], i_node);
+
+            for(i_shift = 0; i_shift < node_to_global_shift_count[i_node]; i_shift++){
+
+                global_inter_node_shift[(index_in_global_list + i_shift)].c0    = list_of_int[(4 * i_shift + 0)];
+                global_inter_node_shift[(index_in_global_list + i_shift)].node0 = list_of_int[(4 * i_shift + 1)];
+                global_inter_node_shift[(index_in_global_list + i_shift)].c1    = list_of_int[(4 * i_shift + 2)];
+                global_inter_node_shift[(index_in_global_list + i_shift)].node1 = list_of_int[(4 * i_shift + 3)];
+                global_inter_node_shift[(index_in_global_list + i_shift)].w0    = list_of_w0[i_shift];
+            }
+
+            index_in_global_list += node_to_global_shift_count[i_node];
+
+            free(list_of_int);
+            free(list_of_w0);
+        }
+
+        global_inter_node_shift_count = index_in_global_list;
+    }
+
+    // node-0 sends new shifts to nodes
+    if(myid == 0){
+
+        for(i_node = 0; i_node < compute_node_count; i_node++){
+
+            global_to_node_shift_count[i_node] = 0;
+        }
+
+        for(i_node = 0; i_node < compute_node_count; i_node++){
+
+            for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
+
+                if(global_inter_node_shift[i_shift].node1 == i_node)
+
+                    global_to_node_shift_count[i_node]++;
+            }
+        }
+
+        shift_to_my_node_count = global_to_node_shift_count[0];
+
+        // generate new node-0 shifts
+        {
+            i_shift_to_my_node = 0;
+
+            for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
+
+                if(global_inter_node_shift[i_shift].node1 == 0){
+
+                    rCFD_shiftcpy(&shift_to_my_node[i_shift_to_my_node], &global_inter_node_shift[i_shift]);
+
+                    i_shift_to_my_node ++;
+                }
+            }
+        }
+
+        // generate new node>0 shifts and send them
+        {
+            for(i_node = 1; i_node < compute_node_count; i_node++){
+
+                PRF_CSEND_INT(i_node, &global_to_node_shift_count[i_node], 1, myid);
+
+                list_of_int = (int*)malloc(4 * global_to_node_shift_count[i_node] * sizeof(int));
+
+                list_of_w0 = (double*)malloc(global_to_node_shift_count[i_node] * sizeof(double));
+
+                i_shift_new = 0;
+
+                for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
+
+                    if(global_inter_node_shift[i_shift].node1 == i_node){
+
+                        list_of_int[(4 * i_shift_new + 0)] = global_inter_node_shift[i_shift].c0;
+                        list_of_int[(4 * i_shift_new + 1)] = global_inter_node_shift[i_shift].node0;
+                        list_of_int[(4 * i_shift_new + 2)] = global_inter_node_shift[i_shift].c1;
+                        list_of_int[(4 * i_shift_new + 3)] = global_inter_node_shift[i_shift].node1;
+                        list_of_w0[i_shift_new] = global_inter_node_shift[i_shift].w0;
+
+                        i_shift_new ++;
+                    }
+                }
+
+                PRF_CSEND_INT(i_node, list_of_int, 4 * global_to_node_shift_count[i_node], myid);
+
+                PRF_CSEND_REAL(i_node, list_of_w0, global_to_node_shift_count[i_node], myid);
+
+                free(list_of_int);
+                free(list_of_w0);
+            }
+        }
+    }
+
+    // nodes receive calibration requests
+    if(myid > 0){
+
+        PRF_CRECV_INT(node_zero, &shift_to_my_node_count, 1, node_zero);
+
+        list_of_int = (int*)malloc(4 * shift_to_my_node_count * sizeof(int));
+
+        list_of_w0 = (double*)malloc(shift_to_my_node_count * sizeof(double));
+
+        PRF_CRECV_INT(node_zero, list_of_int, 4 * shift_to_my_node_count, node_zero);
+
+        PRF_CRECV_REAL(node_zero, list_of_w0, shift_to_my_node_count, node_zero);
+
+        for(i_shift = 0; i_shift < shift_to_my_node_count; i_shift++){
+
+            shift_to_my_node[i_shift].c0 =     list_of_int[(4* i_shift + 0)];
+            shift_to_my_node[i_shift].node0 =  list_of_int[(4* i_shift + 1)];
+            shift_to_my_node[i_shift].c1 =     list_of_int[(4* i_shift + 2)];
+            shift_to_my_node[i_shift].node1 =  list_of_int[(4* i_shift + 3)];
+            shift_to_my_node[i_shift].w0 =     list_of_w0[i_shift];
+        }
+
+        free(list_of_int);
+        free(list_of_w0);
+    }
+
+    {
+        free(shift_to_my_node_cal_coords);
+        free(shifts_from_my_node);
+        if(shifts_from_my_node_cal_coords){
+
+            free(shifts_from_my_node_cal_coords[0]);
+            free(shifts_from_my_node_cal_coords);
+        }
+
+        if(myid == 0){
+
+            free(node_to_global_shift_count);
+            free(global_inter_node_shift);
+            free(global_inter_node_shift_cal_coords);
+            free(global_to_node_shift_count);
+        }
+    }
+
+    *shift_to_me = shift_to_my_node;
+
+    return shift_to_my_node_count;
+#endif // RP_NODE
+    return 0;
+}
+
+/*************************************************************************************/
 void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 /*************************************************************************************/
 {
@@ -1402,26 +1943,13 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
     */
 
 #if 1   // local vars
-
-    int     i_dim, i_phase;
+    int     i_dim, i_phase, i_shift;
     int     i_layer = rcfd->Solver->current_layer;
-
-    int     i_per_node_shift, i_shift, i_shift_new, i_shift_from_my_node, i_shift_to_my_node, i_node;
-
+    int     i_per_node_shift;
     int     node0, node1, c1;
-
-    int     number_of_shifts_wo_calibration, number_of_per_node_shifts, shift_to_my_node_count = 0, shifts_from_my_node_count;
-
-    int     index_in_global_list, global_inter_node_shift_count;
-
-    int     *list_of_int = NULL, *node_to_global_shift_count = NULL, *global_to_node_shift_count = NULL;
-
-    double  **per_node_shift_cal_coord = NULL, *shift_to_my_node_cal_coords = NULL, *global_inter_node_shift_cal_coords = NULL;
-
-    double  **shifts_from_my_node_cal_coords = NULL, *list_of_double = NULL, *list_of_w0 = NULL;
-
-    C2C_shift_type  *per_node_shift = NULL, *shift_to_my_node = NULL, *global_inter_node_shift = NULL, *shifts_from_my_node = NULL;
-
+    int     number_of_shifts_wo_calibration, number_of_per_node_shifts, shift_to_my_node_count = 0;
+    double  **per_node_shift_cal_coord = NULL;
+    C2C_shift_type  *per_node_shift = NULL, *shift_to_my_node = NULL;
 #endif
 
     if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
@@ -1474,7 +2002,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         }
                     }
 
-                    // consider per_node tracers (seriell)
+                    // consider per_node tracers (intra-process)
                     {
                         // fill per_node_shifts(_cal_coords)
                         {
@@ -1514,508 +2042,10 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         }
                     }
 
-                    // consider inter_node shifts
+                    // consider inter-process shifts
                     if(rcfd->Calibration_Dict->calibration_parallel_on){
 
-                        // allocate and collect shift_to_my_node, shift_to_my_node_cal_coords
-                        {
-                            // get number of per-node shift_to_my_node
-                            {
-                                i_shift_to_my_node = 0;
-
-                                for(i_shift = 0; i_shift < number_of_shifts_wo_calibration; i_shift++){
-
-                                    node0 = rcfd->Tracer->shifts[i_phase][i_shift].node0;
-                                    node1 = rcfd->Tracer->shifts[i_phase][i_shift].node1;
-
-                                    if(node0 != node1){
-
-                                        i_shift_to_my_node++;
-                                    }
-                                }
-
-                                shift_to_my_node_count = i_shift_to_my_node;
-                            }
-
-                            // allocate lists of shift_to_my_node and shift_to_my_node_cal_coords
-                            {
-                                // list of shift_to_my_node should also host new shifts after calibration (hence 4 x shift_to_my_node_count)
-                                shift_to_my_node = (C2C_shift_type*)malloc((4 * shift_to_my_node_count) * sizeof(C2C_shift_type));
-
-                                // shift_to_my_node_cal_coords is only needed for uncalibrated shifts (3 x because of 3-dim coords)
-                                shift_to_my_node_cal_coords = (double*)malloc((3 * shift_to_my_node_count) * sizeof(double));
-                            }
-
-                            // fill lists of shift_to_my_node and shift_to_my_node_cal_coords
-                            {
-                                i_shift_to_my_node = 0;
-
-                                for(i_shift = 0; i_shift < number_of_shifts_wo_calibration; i_shift++){
-
-                                    node0 = rcfd->Tracer->shifts[i_phase][i_shift].node0;
-                                    node1 = rcfd->Tracer->shifts[i_phase][i_shift].node1;
-
-                                    if((node1 == myid) && (node0 != myid)){
-
-                                        rCFD_shiftcpy(&shift_to_my_node[i_shift_to_my_node], &rcfd->Tracer->shifts[i_phase][i_shift]);
-
-                                        c1 = shift_to_my_node[i_shift_to_my_node].c1;
-
-                                        for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                            shift_to_my_node_cal_coords[(3 * i_shift_to_my_node + i_dim)] = _C(i_layer).cal_displ[i_phase][c1][i_dim] *
-                                                (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
-                                        }
-
-                                        i_shift_to_my_node++;
-                                    }
-                                }
-                            }
-                        }
-
-                        // nodes send shift_to_my_node to node-0
-                        if(myid > 0){
-
-                            PRF_CSEND_INT(node_zero, &shift_to_my_node_count, 1, myid);
-
-                            list_of_int = (int*)malloc(4 * shift_to_my_node_count * sizeof(int));
-
-                            list_of_w0 = (double*)malloc(shift_to_my_node_count * sizeof(double));
-
-                            for(i_shift = 0; i_shift < shift_to_my_node_count; i_shift++){
-
-                                list_of_int[(4* i_shift + 0)] = shift_to_my_node[i_shift].c0;
-                                list_of_int[(4* i_shift + 1)] = shift_to_my_node[i_shift].node0;
-                                list_of_int[(4* i_shift + 2)] = shift_to_my_node[i_shift].c1;
-                                list_of_int[(4* i_shift + 3)] = shift_to_my_node[i_shift].node1;
-
-                                list_of_w0[i_shift] = shift_to_my_node[i_shift].w0;
-                            }
-
-                            PRF_CSEND_INT(node_zero, list_of_int, 4 * shift_to_my_node_count, myid);
-
-                            PRF_CSEND_REAL(node_zero, shift_to_my_node_cal_coords, 3 * shift_to_my_node_count, myid);
-
-                            PRF_CSEND_REAL(node_zero, list_of_w0, shift_to_my_node_count, myid);
-
-                            free(list_of_int);
-
-                            free(list_of_w0);
-                        }
-
-                        // node-0 receives shifts and collects them into global list
-                        if(myid == 0){
-
-                            // get node_to_global_shift_count
-                            {
-                                global_inter_node_shift_count = shift_to_my_node_count; // node-0
-
-                                node_to_global_shift_count = (int*)malloc(compute_node_count * sizeof(int));
-
-                                node_to_global_shift_count[0] = shift_to_my_node_count;
-
-                                for(i_node = 1; i_node < compute_node_count; i_node++){
-
-                                    PRF_CRECV_INT(i_node, &node_to_global_shift_count[i_node], 1, i_node);
-
-                                    global_inter_node_shift_count += node_to_global_shift_count[i_node];
-                                }
-                            }
-
-                            // allocate global lists
-                            {
-                                // assume calibration adds three new c2c shifts per existing shift (hence 4 x)
-                                global_inter_node_shift = (C2C_shift_type*)malloc((4 * global_inter_node_shift_count) * sizeof(C2C_shift_type));
-
-                                global_inter_node_shift_cal_coords = (double*)malloc((3 * global_inter_node_shift_count) * sizeof(double));
-                            }
-
-                            // fill node-0 shifts into global list
-                            {
-                                for(i_shift = 0; i_shift < node_to_global_shift_count[0]; i_shift++){
-
-                                    rCFD_shiftcpy(&global_inter_node_shift[i_shift], &shift_to_my_node[i_shift]);
-
-                                    for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                        global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)] = shift_to_my_node_cal_coords[(3 * i_shift + i_dim)];
-                                    }
-                                }
-
-                                index_in_global_list = node_to_global_shift_count[0];
-                            }
-
-                            // loop nodes, receive shifts and fill global list
-                            {
-
-                                for(i_node = 1; i_node < compute_node_count; i_node++){
-
-                                    list_of_int = (int*)malloc(4 * node_to_global_shift_count[i_node] * sizeof(int));
-
-                                    PRF_CRECV_INT(i_node, list_of_int, 4 * node_to_global_shift_count[i_node], i_node);
-
-                                    list_of_double = (double*)malloc(3 * node_to_global_shift_count[i_node] * sizeof(double));
-
-                                    PRF_CRECV_REAL(i_node, list_of_double, 3 * node_to_global_shift_count[i_node], i_node);
-
-                                    list_of_w0 = (double*)malloc(node_to_global_shift_count[i_node] * sizeof(double));
-
-                                    PRF_CRECV_REAL(i_node, list_of_w0, node_to_global_shift_count[i_node], i_node);
-
-                                    for(i_shift = 0; i_shift < node_to_global_shift_count[i_node]; i_shift++){
-
-                                        global_inter_node_shift[(index_in_global_list + i_shift)].c0 =     list_of_int[(4* i_shift + 0)];
-                                        global_inter_node_shift[(index_in_global_list + i_shift)].node0 =  list_of_int[(4* i_shift + 1)];
-                                        global_inter_node_shift[(index_in_global_list + i_shift)].c1 =     list_of_int[(4* i_shift + 2)];
-                                        global_inter_node_shift[(index_in_global_list + i_shift)].node1 =  list_of_int[(4* i_shift + 3)];
-
-                                        for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                            global_inter_node_shift_cal_coords[(3 * (index_in_global_list + i_shift) + i_dim)] = list_of_double[(3 * i_shift + i_dim)];
-                                        }
-
-                                        global_inter_node_shift[(index_in_global_list + i_shift)].w0 =     list_of_w0[i_shift];
-
-                                    }
-
-                                    free(list_of_int);
-                                    free(list_of_double);
-                                    free(list_of_w0);
-
-                                    index_in_global_list += node_to_global_shift_count[i_node];
-                                }
-                            }
-                        }
-
-                        // node-0 sends calibration requests to sending nodes
-                        if(myid == 0){
-
-                            // get global_to_node_shift_count list and allocate node-0 lists of shifts_from_my_node and shifts_from_my_node_cal_coords
-                            {
-                                global_to_node_shift_count = (int*)malloc(compute_node_count * sizeof(int));
-
-                                for(i_node = 0; i_node < compute_node_count; i_node++){
-
-                                    global_to_node_shift_count[i_node] = 0;
-                                }
-
-                                for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
-
-                                    node0 = global_inter_node_shift[i_shift].node0;
-
-                                    if((node0 < 0)||(node0 > node_last)){
-
-                                        rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_calibrate_C2Cs [%d]: inter node shifts: node0 %d out of range", myid, node0);
-                                    }
-                                    else{
-
-                                        for(i_node = 0; i_node < compute_node_count; i_node++){
-
-                                            if(i_node == node0){
-
-                                                global_to_node_shift_count[i_node]++;
-                                            }
-                                        }
-                                    }
-                                }
-
-                                shifts_from_my_node_count = global_to_node_shift_count[0];
-
-                                shifts_from_my_node = (C2C_shift_type*)malloc((4 * shifts_from_my_node_count)* sizeof(C2C_shift_type));
-
-                                int i;
-                                double *temp = (double*)malloc(3 * shifts_from_my_node_count * sizeof(double));
-                                shifts_from_my_node_cal_coords = (double**)malloc(shifts_from_my_node_count * sizeof(double*));
-
-                                for(i = 0; i < shifts_from_my_node_count; ++i){
-
-                                    shifts_from_my_node_cal_coords[i] = &temp[3*i];
-                                }
-                            }
-
-                            // generate new node-0 shifts
-                            {
-                                i_shift_from_my_node = 0;
-
-                                for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
-
-                                    if(global_inter_node_shift[i_shift].node0 == 0){
-
-                                        rCFD_shiftcpy(&shifts_from_my_node[i_shift_from_my_node], &global_inter_node_shift[i_shift]);
-
-                                        for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                            shifts_from_my_node_cal_coords[i_shift_from_my_node][i_dim] = global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)];
-                                        }
-
-                                        i_shift_from_my_node ++;
-                                    }
-                                }
-                            }
-
-                            // generate new node>0 shifts and send them
-                            {
-                                for(i_node = 1; i_node < compute_node_count; i_node++){
-
-                                    PRF_CSEND_INT(i_node, &global_to_node_shift_count[i_node], 1, myid);
-
-                                    list_of_int = (int*)malloc(4 * global_to_node_shift_count[i_node] * sizeof(int));
-
-                                    list_of_double = (double*)malloc(3 * global_to_node_shift_count[i_node] * sizeof(double));
-
-                                    list_of_w0 = (double*)malloc(global_to_node_shift_count[i_node] * sizeof(double));
-
-                                    i_shift_from_my_node = 0;
-
-                                    for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
-
-                                        if(global_inter_node_shift[i_shift].node0 == i_node){
-
-                                            list_of_int[(4 * i_shift_from_my_node + 0)] = global_inter_node_shift[i_shift].c0;
-                                            list_of_int[(4 * i_shift_from_my_node + 1)] = global_inter_node_shift[i_shift].node0;
-                                            list_of_int[(4 * i_shift_from_my_node + 2)] = global_inter_node_shift[i_shift].c1;
-                                            list_of_int[(4 * i_shift_from_my_node + 3)] = global_inter_node_shift[i_shift].node1;
-
-                                            list_of_w0[i_shift_from_my_node] = global_inter_node_shift[i_shift].w0;
-
-                                            for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                                list_of_double[(3 * i_shift_from_my_node + i_dim)] = global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)];
-                                            }
-
-                                            i_shift_from_my_node ++;
-                                        }
-                                    }
-
-                                    PRF_CSEND_INT(i_node, list_of_int, 4 * global_to_node_shift_count[i_node], myid);
-
-                                    PRF_CSEND_REAL(i_node, list_of_double, 3 * global_to_node_shift_count[i_node], myid);
-
-                                    PRF_CSEND_REAL(i_node, list_of_w0, global_to_node_shift_count[i_node], myid);
-
-                                    free(list_of_int);
-                                    free(list_of_double);
-                                    free(list_of_w0);
-                                }
-                            }
-                        }
-
-                        // nodes receive calibration requests
-                        if(myid > 0){
-
-                            PRF_CRECV_INT(node_zero, &shifts_from_my_node_count, 1, node_zero);
-
-                            shifts_from_my_node = (C2C_shift_type*)malloc((4 * shifts_from_my_node_count)* sizeof(C2C_shift_type));
-
-                            int i;
-                            double *temp = (double*)malloc(3 * shifts_from_my_node_count * sizeof(double));
-                            shifts_from_my_node_cal_coords = (double**)malloc(shifts_from_my_node_count * sizeof(double*));
-
-                            for(i = 0; i < shifts_from_my_node_count; ++i){
-
-                                shifts_from_my_node_cal_coords[i] = &temp[3*i];
-                            }
-
-                            list_of_int = (int*)malloc(4 * shifts_from_my_node_count * sizeof(int));
-
-                            list_of_w0 = (double*)malloc(shifts_from_my_node_count * sizeof(double));
-
-                            PRF_CRECV_INT(node_zero, list_of_int, 4 * shifts_from_my_node_count, node_zero);
-
-                            PRF_CRECV_REAL(node_zero, shifts_from_my_node_cal_coords[0], 3 * shifts_from_my_node_count, node_zero);
-
-                            PRF_CRECV_REAL(node_zero, list_of_w0, shifts_from_my_node_count, node_zero);
-
-                            for(i_shift = 0; i_shift < shifts_from_my_node_count; i_shift++){
-
-                                shifts_from_my_node[i_shift].c0 =     list_of_int[(4* i_shift + 0)];
-                                shifts_from_my_node[i_shift].node0 =  list_of_int[(4* i_shift + 1)];
-                                shifts_from_my_node[i_shift].c1 =     list_of_int[(4* i_shift + 2)];
-                                shifts_from_my_node[i_shift].node1 =  list_of_int[(4* i_shift + 3)];
-                                shifts_from_my_node[i_shift].w0 =     list_of_w0[i_shift];
-                            }
-
-                            free(list_of_int);
-                            free(list_of_w0);
-                        }
-
-                        // all nodes produce new shifts
-                        {
-                            int number_of_new_shifts = rcfd_calibrate_shifts(rcfd, i_layer, i_phase,
-                                shifts_from_my_node, shifts_from_my_node_cal_coords, shifts_from_my_node_count);
-
-                            if(number_of_new_shifts > 0){
-
-                                shifts_from_my_node_count += number_of_new_shifts;
-                            }
-                        }
-
-                        // nodes send new shifts to node-0
-                        if(myid > 0){
-
-                            PRF_CSEND_INT(node_zero, &shifts_from_my_node_count, 1, myid);
-
-                            list_of_int = (int*)malloc(4 * shifts_from_my_node_count * sizeof(int));
-
-                            list_of_w0 = (double*)malloc(shifts_from_my_node_count * sizeof(double));
-
-                            for(i_shift = 0; i_shift < shifts_from_my_node_count; i_shift++){
-
-                                list_of_int[(4 * i_shift + 0)] = shifts_from_my_node[i_shift].c0;
-                                list_of_int[(4 * i_shift + 1)] = shifts_from_my_node[i_shift].node0;
-                                list_of_int[(4 * i_shift + 2)] = shifts_from_my_node[i_shift].c1;
-                                list_of_int[(4 * i_shift + 3)] = shifts_from_my_node[i_shift].node1;
-                                list_of_w0[i_shift] = shifts_from_my_node[i_shift].w0;
-                            }
-
-                            PRF_CSEND_INT(node_zero, list_of_int, 4 * shifts_from_my_node_count, myid);
-
-                            PRF_CSEND_REAL(node_zero, list_of_w0, shifts_from_my_node_count, myid);
-
-                            free(list_of_int);
-                            free(list_of_w0);
-                        }
-
-                        // node-0 receives new shifts and collects them into new global list
-                        if(myid == 0){
-
-                            // node-0 fills global list
-                            for(i_shift = 0; i_shift < shifts_from_my_node_count; i_shift++){
-
-                                rCFD_shiftcpy(&global_inter_node_shift[i_shift], &shifts_from_my_node[i_shift]);
-                            }
-
-                            index_in_global_list = shifts_from_my_node_count;
-
-                            node_to_global_shift_count[0] = shifts_from_my_node_count;
-
-                            // node-0 receives shifts and fills global list
-                            for(i_node = 1; i_node < compute_node_count; i_node++){
-
-                                PRF_CRECV_INT(i_node, &node_to_global_shift_count[i_node], 1, i_node);
-
-                                list_of_int = (int*)malloc(4 * node_to_global_shift_count[i_node] * sizeof(int));
-
-                                list_of_w0 = (double*)malloc(node_to_global_shift_count[i_node] * sizeof(double));
-
-                                PRF_CRECV_INT(i_node, list_of_int, 4 * node_to_global_shift_count[i_node], i_node);
-
-                                PRF_CRECV_REAL(i_node, list_of_w0, node_to_global_shift_count[i_node], i_node);
-
-                                for(i_shift = 0; i_shift < node_to_global_shift_count[i_node]; i_shift++){
-
-                                    global_inter_node_shift[(index_in_global_list + i_shift)].c0    = list_of_int[(4 * i_shift + 0)];
-                                    global_inter_node_shift[(index_in_global_list + i_shift)].node0 = list_of_int[(4 * i_shift + 1)];
-                                    global_inter_node_shift[(index_in_global_list + i_shift)].c1    = list_of_int[(4 * i_shift + 2)];
-                                    global_inter_node_shift[(index_in_global_list + i_shift)].node1 = list_of_int[(4 * i_shift + 3)];
-                                    global_inter_node_shift[(index_in_global_list + i_shift)].w0    = list_of_w0[i_shift];
-                                }
-
-                                index_in_global_list += node_to_global_shift_count[i_node];
-
-                                free(list_of_int);
-                                free(list_of_w0);
-                            }
-
-                            global_inter_node_shift_count = index_in_global_list;
-                        }
-
-                        // node-0 sends new shifts to nodes
-                        if(myid == 0){
-
-                            for(i_node = 0; i_node < compute_node_count; i_node++){
-
-                                global_to_node_shift_count[i_node] = 0;
-                            }
-
-                            for(i_node = 0; i_node < compute_node_count; i_node++){
-
-                                for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
-
-                                    if(global_inter_node_shift[i_shift].node1 == i_node)
-
-                                        global_to_node_shift_count[i_node]++;
-                                }
-                            }
-
-                            shift_to_my_node_count = global_to_node_shift_count[0];
-
-                            // generate new node-0 shifts
-                            {
-                                i_shift_to_my_node = 0;
-
-                                for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
-
-                                    if(global_inter_node_shift[i_shift].node1 == 0){
-
-                                        rCFD_shiftcpy(&shift_to_my_node[i_shift_to_my_node], &global_inter_node_shift[i_shift]);
-
-                                        i_shift_to_my_node ++;
-                                    }
-                                }
-                            }
-
-                            // generate new node>0 shifts and send them
-                            {
-                                for(i_node = 1; i_node < compute_node_count; i_node++){
-
-                                    PRF_CSEND_INT(i_node, &global_to_node_shift_count[i_node], 1, myid);
-
-                                    list_of_int = (int*)malloc(4 * global_to_node_shift_count[i_node] * sizeof(int));
-
-                                    list_of_w0 = (double*)malloc(global_to_node_shift_count[i_node] * sizeof(double));
-
-                                    i_shift_new = 0;
-
-                                    for(i_shift = 0; i_shift < global_inter_node_shift_count; i_shift++){
-
-                                        if(global_inter_node_shift[i_shift].node1 == i_node){
-
-                                            list_of_int[(4 * i_shift_new + 0)] = global_inter_node_shift[i_shift].c0;
-                                            list_of_int[(4 * i_shift_new + 1)] = global_inter_node_shift[i_shift].node0;
-                                            list_of_int[(4 * i_shift_new + 2)] = global_inter_node_shift[i_shift].c1;
-                                            list_of_int[(4 * i_shift_new + 3)] = global_inter_node_shift[i_shift].node1;
-                                            list_of_w0[i_shift_new] = global_inter_node_shift[i_shift].w0;
-
-                                            i_shift_new ++;
-                                        }
-                                    }
-
-                                    PRF_CSEND_INT(i_node, list_of_int, 4 * global_to_node_shift_count[i_node], myid);
-
-                                    PRF_CSEND_REAL(i_node, list_of_w0, global_to_node_shift_count[i_node], myid);
-
-                                    free(list_of_int);
-                                    free(list_of_w0);
-                                }
-                            }
-                        }
-
-                        // nodes receive calibration requests
-                        if(myid > 0){
-
-                            PRF_CRECV_INT(node_zero, &shift_to_my_node_count, 1, node_zero);
-
-                            list_of_int = (int*)malloc(4 * shift_to_my_node_count * sizeof(int));
-
-                            list_of_w0 = (double*)malloc(shift_to_my_node_count * sizeof(double));
-
-                            PRF_CRECV_INT(node_zero, list_of_int, 4 * shift_to_my_node_count, node_zero);
-
-                            PRF_CRECV_REAL(node_zero, list_of_w0, shift_to_my_node_count, node_zero);
-
-                            for(i_shift = 0; i_shift < shift_to_my_node_count; i_shift++){
-
-                                shift_to_my_node[i_shift].c0 =     list_of_int[(4* i_shift + 0)];
-                                shift_to_my_node[i_shift].node0 =  list_of_int[(4* i_shift + 1)];
-                                shift_to_my_node[i_shift].c1 =     list_of_int[(4* i_shift + 2)];
-                                shift_to_my_node[i_shift].node1 =  list_of_int[(4* i_shift + 3)];
-                                shift_to_my_node[i_shift].w0 =     list_of_w0[i_shift];
-                            }
-
-                            free(list_of_int);
-                            free(list_of_w0);
-                        }
+                         shift_to_my_node_count = rCFD_calibrate_parallel_C2Cs(rcfd, i_layer, i_phase, &shift_to_my_node);
                     }
 
                     // refill rcfd->Tracer->shifts[i_phase] with per_node_shift and shift_to_my_node
@@ -2046,18 +2076,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         if(rcfd->Calibration_Dict->calibration_parallel_on){
 
                             free(shift_to_my_node);
-                            free(shift_to_my_node_cal_coords);
-                            free(shifts_from_my_node);
-                            free(shifts_from_my_node_cal_coords[0]);
-                            free(shifts_from_my_node_cal_coords);
-
-                            if(myid == 0){
-
-                                free(node_to_global_shift_count);
-                                free(global_inter_node_shift);
-                                free(global_inter_node_shift_cal_coords);
-                                free(global_to_node_shift_count);
-                            }
                         }
                     }
                 }

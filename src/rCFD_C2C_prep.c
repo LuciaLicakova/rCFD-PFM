@@ -1382,6 +1382,14 @@ void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
 }
 
 /*************************************************************************************/
+void rCFD_shiftcpy(C2C_shift_type *destination, const C2C_shift_type *source)
+/*************************************************************************************/
+{
+    // shallow copy
+    *destination = *source;
+}
+
+/*************************************************************************************/
 void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 /*************************************************************************************/
 {
@@ -1479,11 +1487,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                                 if(node0 == node1){
 
-                                    per_node_shift[i_per_node_shift].c0 =    rcfd->Tracer->shifts[i_phase][i_shift].c0;
-                                    per_node_shift[i_per_node_shift].w0 =    rcfd->Tracer->shifts[i_phase][i_shift].w0;
-                                    per_node_shift[i_per_node_shift].node0 = rcfd->Tracer->shifts[i_phase][i_shift].node0;
-                                    per_node_shift[i_per_node_shift].c1 =    rcfd->Tracer->shifts[i_phase][i_shift].c1;
-                                    per_node_shift[i_per_node_shift].node1 = rcfd->Tracer->shifts[i_phase][i_shift].node1;
+                                    rCFD_shiftcpy(&per_node_shift[i_per_node_shift], &rcfd->Tracer->shifts[i_phase][i_shift]);
 
                                     c1 = per_node_shift[i_per_node_shift].c1;
 
@@ -1553,11 +1557,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                                     if((node1 == myid) && (node0 != myid)){
 
-                                        shift_to_my_node[i_shift_to_my_node].c0 =    rcfd->Tracer->shifts[i_phase][i_shift].c0;
-                                        shift_to_my_node[i_shift_to_my_node].node0 = rcfd->Tracer->shifts[i_phase][i_shift].node0;
-                                        shift_to_my_node[i_shift_to_my_node].w0 =    rcfd->Tracer->shifts[i_phase][i_shift].w0;
-                                        shift_to_my_node[i_shift_to_my_node].c1 =    rcfd->Tracer->shifts[i_phase][i_shift].c1;
-                                        shift_to_my_node[i_shift_to_my_node].node1 = rcfd->Tracer->shifts[i_phase][i_shift].node1;
+                                        rCFD_shiftcpy(&shift_to_my_node[i_shift_to_my_node], &rcfd->Tracer->shifts[i_phase][i_shift]);
 
                                         c1 = shift_to_my_node[i_shift_to_my_node].c1;
 
@@ -1634,11 +1634,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                             {
                                 for(i_shift = 0; i_shift < node_to_global_shift_count[0]; i_shift++){
 
-                                    global_inter_node_shift[i_shift].c0 =    shift_to_my_node[i_shift].c0;
-                                    global_inter_node_shift[i_shift].node0 = shift_to_my_node[i_shift].node0;
-                                    global_inter_node_shift[i_shift].w0 =    shift_to_my_node[i_shift].w0;
-                                    global_inter_node_shift[i_shift].c1 =    shift_to_my_node[i_shift].c1;
-                                    global_inter_node_shift[i_shift].node1 = shift_to_my_node[i_shift].node1;
+                                    rCFD_shiftcpy(&global_inter_node_shift[i_shift], &shift_to_my_node[i_shift]);
 
                                     for(i_dim = 0; i_dim < 3; i_dim++){
 
@@ -1745,11 +1741,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                                     if(global_inter_node_shift[i_shift].node0 == 0){
 
-                                        shifts_from_my_node[i_shift_from_my_node].c0 =    global_inter_node_shift[i_shift].c0;
-                                        shifts_from_my_node[i_shift_from_my_node].node0 = global_inter_node_shift[i_shift].node0;
-                                        shifts_from_my_node[i_shift_from_my_node].w0 =    global_inter_node_shift[i_shift].w0;
-                                        shifts_from_my_node[i_shift_from_my_node].c1 =    global_inter_node_shift[i_shift].c1;
-                                        shifts_from_my_node[i_shift_from_my_node].node1 = global_inter_node_shift[i_shift].node1;
+                                        rCFD_shiftcpy(&shifts_from_my_node[i_shift_from_my_node], &global_inter_node_shift[i_shift]);
 
                                         for(i_dim = 0; i_dim < 3; i_dim++){
 
@@ -1890,11 +1882,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                             // node-0 fills global list
                             for(i_shift = 0; i_shift < shifts_from_my_node_count; i_shift++){
 
-                                global_inter_node_shift[i_shift].c0    = shifts_from_my_node[i_shift].c0;
-                                global_inter_node_shift[i_shift].node0 = shifts_from_my_node[i_shift].node0;
-                                global_inter_node_shift[i_shift].w0    = shifts_from_my_node[i_shift].w0;
-                                global_inter_node_shift[i_shift].c1    = shifts_from_my_node[i_shift].c1;
-                                global_inter_node_shift[i_shift].node1 = shifts_from_my_node[i_shift].node1;
+                                rCFD_shiftcpy(&global_inter_node_shift[i_shift], &shifts_from_my_node[i_shift]);
                             }
 
                             index_in_global_list = shifts_from_my_node_count;
@@ -1960,11 +1948,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                                     if(global_inter_node_shift[i_shift].node1 == 0){
 
-                                        shift_to_my_node[i_shift_to_my_node].c0 =    global_inter_node_shift[i_shift].c0;
-                                        shift_to_my_node[i_shift_to_my_node].node0 = global_inter_node_shift[i_shift].node0;
-                                        shift_to_my_node[i_shift_to_my_node].w0 =    global_inter_node_shift[i_shift].w0;
-                                        shift_to_my_node[i_shift_to_my_node].c1 =    global_inter_node_shift[i_shift].c1;
-                                        shift_to_my_node[i_shift_to_my_node].node1 = global_inter_node_shift[i_shift].node1;
+                                        rCFD_shiftcpy(&shift_to_my_node[i_shift_to_my_node], &global_inter_node_shift[i_shift]);
 
                                         i_shift_to_my_node ++;
                                     }
@@ -2039,22 +2023,14 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                         for(i_shift = 0; i_shift < number_of_per_node_shifts; i_shift++){
 
-                            rcfd->Tracer->shifts[i_phase][i_shift].c0 =    per_node_shift[i_shift].c0;
-                            rcfd->Tracer->shifts[i_phase][i_shift].node0 = per_node_shift[i_shift].node0;
-                            rcfd->Tracer->shifts[i_phase][i_shift].w0 =    per_node_shift[i_shift].w0;
-                            rcfd->Tracer->shifts[i_phase][i_shift].c1 =    per_node_shift[i_shift].c1;
-                            rcfd->Tracer->shifts[i_phase][i_shift].node1 = per_node_shift[i_shift].node1;
+                            rCFD_shiftcpy(&rcfd->Tracer->shifts[i_phase][i_shift], &per_node_shift[i_shift]);
                         }
 
                         if(rcfd->Calibration_Dict->calibration_parallel_on){
 
                             for(i_shift = 0; i_shift < shift_to_my_node_count; i_shift++){
 
-                                rcfd->Tracer->shifts[i_phase][(number_of_per_node_shifts + i_shift)].c0 =    shift_to_my_node[i_shift].c0;
-                                rcfd->Tracer->shifts[i_phase][(number_of_per_node_shifts + i_shift)].node0 = shift_to_my_node[i_shift].node0;
-                                rcfd->Tracer->shifts[i_phase][(number_of_per_node_shifts + i_shift)].w0 =    shift_to_my_node[i_shift].w0;
-                                rcfd->Tracer->shifts[i_phase][(number_of_per_node_shifts + i_shift)].c1 =    shift_to_my_node[i_shift].c1;
-                                rcfd->Tracer->shifts[i_phase][(number_of_per_node_shifts + i_shift)].node1 = shift_to_my_node[i_shift].node1;
+                                rCFD_shiftcpy(&rcfd->Tracer->shifts[i_phase][(number_of_per_node_shifts + i_shift)], &shift_to_my_node[i_shift]);
                             }
                         }
 

@@ -1503,7 +1503,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
     int     *aligned_nb_list = NULL;
     double  vec_c0_cal[3];
     int     len_new_shifts;
-    C2C_shift_type *new_shifts;
+    C2C_shift_type *new_shifts = NULL;
 
     switch(rcfd->Calibration_Dict->format){
 
@@ -1624,6 +1624,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
             }
 
             // free local var
+            free(new_shifts);
             free(aligned_nb_list);
 
             if(LOCAL_DEBUG){

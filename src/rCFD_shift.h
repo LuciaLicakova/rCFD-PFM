@@ -1348,7 +1348,7 @@ void shift_weight_with_dist(rCFD_type *rcfd, C2C_shift_type *new_shifts, double 
  * @param vofs              list of vofs to be used as factors for the new weight.
  * @param i_phase           the phase for which the vof should be used.
  */
-void multiply_shift_weights_with_vof(C2C_shift_type *new_shifts, int len_new_shifts, double **vofs, int i_phase)
+void shift_multiply_weights_with_vof(C2C_shift_type *new_shifts, int len_new_shifts, double **vofs, int i_phase)
 {
     int i_shift;
     double sum_of_weights = 0.0;
@@ -1584,7 +1584,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
                 // adapt the weights of all valid shifts with their vof's
                 if((rcfd->Solver_Dict->number_of_phases > 1) && (rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on))
-                    multiply_shift_weights_with_vof(new_shifts, len_new_shifts, _C(i_layer).vof[0], i_phase);
+                    shift_multiply_weights_with_vof(new_shifts, len_new_shifts, _C(i_layer).vof[0], i_phase);
 
                 // prune and add shifts
                 int added_shifts = prune_add_shifts(&shifts[i_shift],

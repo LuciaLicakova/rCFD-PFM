@@ -635,7 +635,6 @@
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
                         x_cal[i_dim] = _C(i_layer).cal_displ[i_phase][i_cell][i_dim] *
-
                                 (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
                     }
 
@@ -795,8 +794,8 @@
                     PRF_CRECV_REAL(node_zero, global_uncal_cell_dist, global_uncal_cell_count, node_zero);
 
                     PRF_CRECV_REAL(node_zero, global_uncal_cell_displacement, (3 * global_uncal_cell_count), node_zero);
-
-                }else if(myid == 0){
+                }
+                else if(myid == 0){
 
                     for(i_shift = 0; i_shift < uncal_cell_count; i_shift++){
 
@@ -969,7 +968,6 @@
                     }
                 }
             }
-
         }
 
         // free local vars
@@ -1058,7 +1056,6 @@ int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, i
             if(dist_sq < min_dist_sq){
 
                 min_dist_sq = dist_sq;
-
                 min_dist_id = c0_nnb;
             }
         }
@@ -1452,6 +1449,7 @@ int prune_add_shifts(C2C_shift_type *prim_shift, C2C_shift_type *shifts,
             new_shifts_count++;
         }
     }
+
     return new_shifts_count;
 }
 
@@ -1491,7 +1489,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
     int     success_interpolation, unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count;
     int     *aligned_nb_list = NULL;
     double  vec_c0_cal[3];
-    int len_new_shifts;
+    int     len_new_shifts;
     C2C_shift_type *new_shifts;
 
     switch(rcfd->Calibration_Dict->format){
@@ -1503,7 +1501,10 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
             aligned_nb_list = (int*)malloc(rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * sizeof(int));
 
-            unaligned_count = 0; aligned_wo_success_count = 0; aligned_w_success_count = 0; pruning_count = 0;
+            unaligned_count = 0;
+            aligned_wo_success_count = 0;
+            aligned_w_success_count = 0;
+            pruning_count = 0;
 
             // the interpolation method will take up to 4 shifts
             len_new_shifts = 4;
@@ -1613,6 +1614,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
             free(aligned_nb_list);
 
             if(LOCAL_DEBUG){
+
                 report_debug(rcfd, RC_CALIBRATION, "[%d] shift_calibrate: total new shifts %d "
                                                    "( = unaligned %d + aligned_w/o_sucess %d + 3 * aligned_success %d - pruning_count %d)",
                                                     myid, i_shift_new,
@@ -1712,6 +1714,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
                 total_number_of_stored_C2Cs = 0;
             }
+
             fclose(f_out);
         }
 

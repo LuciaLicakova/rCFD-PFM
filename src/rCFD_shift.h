@@ -1340,7 +1340,8 @@ void weight_with_dist(rCFD_type *rcfd, C2C_shift_type *new_shifts, double *x_cal
 }
 
 /**
- * @brief adapt_weights_by_vof multiplies the weights of the new shifts with the vof of c0
+ * @brief Multiply the weights of the given shifts with the vof of the
+ *        corresponding c0 cell and re-normalize the resulting weigths
  *
  * @param new_shifts        list of C2C shifts to be re-weighted
  * @param len_new_shifts    length of new_shifts
@@ -1350,7 +1351,7 @@ void weight_with_dist(rCFD_type *rcfd, C2C_shift_type *new_shifts, double *x_cal
 void multiply_shift_weights_with_vof(C2C_shift_type *new_shifts, int len_new_shifts, double **vofs, int i_phase)
 {
     int i_shift;
-    double sum_of_weights = 0;
+    double sum_of_weights = 0.0;
 
     for(i_shift=0; i_shift < len_new_shifts; i_shift++){
 
@@ -1361,11 +1362,14 @@ void multiply_shift_weights_with_vof(C2C_shift_type *new_shifts, int len_new_shi
         }
     }
 
-    for(i_shift=0; i_shift < len_new_shifts; i_shift++){
+    if(sum_of_weights > 0.0){
 
-        if(new_shifts[i_shift].w0 > 0.0){
+        for(i_shift=0; i_shift < len_new_shifts; i_shift++){
 
-            new_shifts[i_shift].w0 /= sum_of_weights;
+            if(new_shifts[i_shift].w0 > 0.0){
+
+                new_shifts[i_shift].w0 /= sum_of_weights;
+            }
         }
     }
 }

@@ -1,0 +1,8 @@
+#ignore project files needed for qt-creator
+src/rcfd_qtc.cflags
+src/rcfd_qtc.config
+src/rcfd_qtc.creator
+src/rcfd_qtc.creator.user
+src/rcfd_qtc.cxxflags
+src/rcfd_qtc.files
+src/rcfd_qtc.includes

@@ -1371,63 +1371,6 @@ void multiply_shift_weights_with_vof(C2C_shift_type *new_shifts, int len_new_shi
 }
 
 /**
- * @brief Swaps the values of two int pointers
- *
- * @param xp first pointer
- * @param yp second pointer
- */
-void swap(int *xp, int *yp)
-{
-    int temp = *xp;
-    *xp = *yp;
-    *yp = temp;
-}
-
-/**
- * @brief Performs selection sort in decending order but will keep the original
- *        arr unsorted and just return sorted ids.
- *
- * @param arr   double array to be sorted
- * @param n     length of arr
- * @return new int array containing sorted ids
- */
-int* selectionArgsort(double *arr, int n)
-{
-    int i, j, max_idx;
-    int *ids = (int*)malloc(n * sizeof(int));
-
-    // initialise the ids array
-    // (at first arr[i] == arr[ids[i]])
-    for (i = 0; i < n; i++){
-
-        ids[i] = i;
-    }
-
-    // One by one move boundary of
-    // unsorted subarray
-    for (i = 0; i < n - 1; i++) {
-
-        // Find the minimum element in
-        // unsorted array
-        max_idx = i;
-
-        for (j = i + 1; j < n; j++){
-
-            if (arr[ids[j]] > arr[ids[max_idx]]){
-
-                max_idx = j;
-            }
-        }
-
-        // Swap the found minimum element
-        // with the first element
-        swap(&ids[max_idx], &ids[i]);
-    }
-
-    return ids;
-}
-
-/**
  * @brief overwrites the content of one shift with another shift
  *
  * @param shift     C2C_shift_type to be overwritten

@@ -1361,11 +1361,13 @@ void shift_multiply_weights_with_vof(C2C_shift_type *new_shifts, int len_new_shi
 
     if(sum_of_weights > 0.0){
 
+        double inv_sum_of_weights = 1.0/sum_of_weights;
+
         for(i_shift=0; i_shift < len_new_shifts; i_shift++){
 
             if(new_shifts[i_shift].w0 > 0.0){
 
-                new_shifts[i_shift].w0 /= sum_of_weights;
+                new_shifts[i_shift].w0 *= inv_sum_of_weights;
             }
         }
     }

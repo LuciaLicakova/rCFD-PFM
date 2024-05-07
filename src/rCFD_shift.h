@@ -1198,25 +1198,25 @@ void setup_shift_matrix(C2C_shift_type *new_shifts, double **M, double **cell_ce
  * @brief Advance a set of 3 indices so that all possible combinations of
  *        indices will be reached for a given length of a list.
  *
- * @param i         the indices to be advanced.
+ * @param indices   the indices to be advanced.
  * @param len_list  the length of the list the indices point at.
  */
-void advance_indices(int *i, int len_list)
+void advance_indices(int *indices, int len_list)
 {
-    if(i[2] < (len_list - 2)){
+    if(indices[2] < (len_list - 2)){
 
-        i[2]++;
+        indices[2]++;
     }
-    else if(i[1] < (len_list - 3)){
+    else if(indices[1] < (len_list - 3)){
 
-        i[1]++;
-        i[2] = i[1] + 1;
+        indices[1]++;
+        indices[2] = indices[1] + 1;
     }
     else{
 
-        i[0]++;
-        i[1] = i[0] + 1;
-        i[2] = i[0] + 2;
+        indices[0]++;
+        indices[1] = indices[0] + 1;
+        indices[2] = indices[0] + 2;
     }
 }
 

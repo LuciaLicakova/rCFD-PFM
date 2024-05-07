@@ -1500,7 +1500,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
     int     i_shift, i_shift_new, i_dim, n_align_neigh_cells;
     int     success_interpolation, unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count;
-    int     *aligned_nb_list = NULL;
+    int     *aligned_neigh_list = NULL;
     double  vec_c0_cal[3];
     int     len_new_shifts;
     C2C_shift_type *new_shifts = NULL;
@@ -1509,10 +1509,10 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
         case nearest_aligned_neigh_cells_format:
         {
-            // init global counters, allocate aligned_nb_list
+            // init global counters, allocate aligned_neigh_list
             i_shift_new = 0;
 
-            aligned_nb_list = (int*)malloc(rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * sizeof(int));
+            aligned_neigh_list = (int*)malloc(rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * sizeof(int));
 
             unaligned_count = 0;
             aligned_wo_success_count = 0;
@@ -1562,7 +1562,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                                                              _C(i_layer).x,
                                                              _C(i_layer).next_neigh_cell[new_shifts[0].c0],
                                                              _C(i_layer).number_of_next_neigh_cells[new_shifts[0].c0],
-                                                             aligned_nb_list,
+                                                             aligned_neigh_list,
                                                              rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells,
                                                              _C(i_layer).vof[0],
                                                              rcfd->Solver_Dict->vof_cutoff_limit,
@@ -1580,7 +1580,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                 // if three or more aligned cells have been found, try to interpolate.
                 if(n_align_neigh_cells >= 3){
 
-                    success_interpolation = interpolate_vec_c0_cal(vec_c0_cal, new_shifts, aligned_nb_list, n_align_neigh_cells, _C(i_layer).x);
+                    success_interpolation = interpolate_vec_c0_cal(vec_c0_cal, new_shifts, aligned_neigh_list, n_align_neigh_cells, _C(i_layer).x);
 
                     // update debug information:
                     if(success_interpolation)
@@ -1625,7 +1625,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
             // free local var
             free(new_shifts);
-            free(aligned_nb_list);
+            free(aligned_neigh_list);
 
             if(LOCAL_DEBUG){
 

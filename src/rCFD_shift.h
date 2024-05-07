@@ -1536,7 +1536,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                                                  .w0 = -1};
 
                     // init new_shifts - first shift is primary shift
-                    shiftcpy(new_shifts, &shifts[i_shift]);
+                    shiftcpy(&new_shifts[0], &shifts[i_shift]);
 
                     for(i = 1; i < len_new_shifts; i++){
 
@@ -1546,22 +1546,22 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                     success_interpolation = 0;
                 }
 
-                new_shifts->c0 = find_closest_cell(rcfd, new_shifts->c0, displ[i_shift], i_layer, i_phase);
+                new_shifts[0].c0 = find_closest_cell(rcfd, new_shifts[0].c0, displ[i_shift], i_layer, i_phase);
 
                 // vec x_c0 to displ[i_shift]
                 for(i_dim = 0; i_dim < 3; i_dim++){
 
-                    vec_c0_cal[i_dim] = displ[i_shift][i_dim] - _C(i_layer).x[new_shifts->c0][i_dim];
+                    vec_c0_cal[i_dim] = displ[i_shift][i_dim] - _C(i_layer).x[new_shifts[0].c0][i_dim];
                 }
 
                 // create list of aligned nb cells
                 // aligned cells are cells that can be used to interpolate displ[i_shift],
                 // unaligned cells can only extrapolate displ[i_shift].
-                n_align_neigh_cells = find_aligned_neighbors(new_shifts->c0,
+                n_align_neigh_cells = find_aligned_neighbors(new_shifts[0].c0,
                                                              vec_c0_cal,
                                                              _C(i_layer).x,
-                                                             _C(i_layer).next_neigh_cell[new_shifts->c0],
-                                                             _C(i_layer).number_of_next_neigh_cells[new_shifts->c0],
+                                                             _C(i_layer).next_neigh_cell[new_shifts[0].c0],
+                                                             _C(i_layer).number_of_next_neigh_cells[new_shifts[0].c0],
                                                              aligned_nb_list,
                                                              rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells,
                                                              _C(i_layer).vof[0],
@@ -1571,8 +1571,8 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                 // if there were more aligned neighbor cells than what fit inside the list, send a warning...
                 if(n_align_neigh_cells == -1){
 
-                    report_warning(rcfd, RC_CALIBRATION, "[%d] shift_calibrate: new_shifts->c0 = %d has more than %d aligned neighbours",
-                        myid, new_shifts->c0, rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells);
+                    report_warning(rcfd, RC_CALIBRATION, "[%d] shift_calibrate: new_shifts[0].c0 = %d has more than %d aligned neighbours",
+                        myid, new_shifts[0].c0, rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells);
 
                     n_align_neigh_cells = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells;
                 }
@@ -1594,7 +1594,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                 }
 
                 if(!success_interpolation) // average with nearest nnb cell
-                    shift_weight_with_dist(rcfd, new_shifts, displ[i_shift], new_shifts->c0, i_layer, i_phase);
+                    shift_weight_with_dist(rcfd, new_shifts, displ[i_shift], new_shifts[0].c0, i_layer, i_phase);
 
                 // adapt the weights of all valid shifts with their vof's
                 if((rcfd->Solver_Dict->number_of_phases > 1) && (rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on))

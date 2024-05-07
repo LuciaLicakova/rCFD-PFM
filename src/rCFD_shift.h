@@ -1426,9 +1426,14 @@ int prune_add_shifts(C2C_shift_type *prim_shift, C2C_shift_type *shifts,
 
     for(i = 0; i < new_shifts_len; i++){
 
-        // if pruning is on and all important shifts have been added or if all possible shifts have been added: break;
-        if((pruning_on && i >= min_shifts_after_pruning  && (new_shifts[sorted_ids[i]].w0 / sum_of_weights) < pruning_weight)
-                || new_shifts[sorted_ids[i]].w0 < 0.0)
+        // break if all valid shifts have been added
+        if(new_shifts[sorted_ids[i]].w0 < 0.0)
+            break;
+
+        // break if pruning is on and all desired shifts have been added
+        if( pruning_on &&
+            (i >= min_shifts_after_pruning) &&
+            (new_shifts[sorted_ids[i]].w0 / sum_of_weights) < pruning_weight)
             break;
 
         // if no more shifts can be added, returns the negative number of missing shifts.

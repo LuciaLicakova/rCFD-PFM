@@ -572,7 +572,7 @@
         }
         else{
 
-            report_warning(rcfd, RC_CALIBRATION, "WARNING shift_add_to_list[%d] shift_count %d out of range", myid, shift_count);
+            report_warning(rcfd, RC_CALIBRATION, "[%d] shift_add_to_list: shift_count %d out of range", myid, shift_count);
         }
 #endif
     }
@@ -998,7 +998,7 @@
 
         if(LOCAL_DEBUG){
 
-            report_info(rcfd, RC_CALIBRATION, "\n[%d] shift_from_displacement_fields: 1st_cell %d next_neigh_cell %d all_cell %d no_cell %d node_cell %d",
+            report_debug(rcfd, RC_CALIBRATION, "[%d] shift_from_displacement_fields: 1st_cell %d next_neigh_cell %d all_cell %d no_cell %d node_cell %d",
                 myid, cal_1st_cell_count, cal_next_neigh_cell_count, cal_all_cell_count, uncal_cell_count, cal_node_cell_count);
         }
 
@@ -1553,7 +1553,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                 // if there were more aligned neighbor cells than what fit inside the list, send a warning...
                 if(n_align_neigh_cells == -1){
 
-                    report_info(rcfd, RC_CALIBRATION, "[%d] calibrate_C2Cs: new_shifts->c0 = %d has more than %d aligned neighbours",
+                    report_warning(rcfd, RC_CALIBRATION, "[%d] shift_calibrate: new_shifts->c0 = %d has more than %d aligned neighbours",
                         myid, new_shifts->c0, rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells);
 
                     n_align_neigh_cells = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells;
@@ -1597,7 +1597,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                 if(added_shifts < 0){
 
                     i_shift_new = 3 * number_of_shifts; // set to max number of new shifts
-                    report_warning(rcfd, RC_CALIBRATION, "[%d] calibrate_C2Cs: failed to add new shifts (list is full)", myid);
+                    report_warning(rcfd, RC_CALIBRATION, "[%d] shift_calibrate: failed to add new shifts (list is full)", myid);
                 }
                 else{
 

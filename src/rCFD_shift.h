@@ -1371,18 +1371,15 @@ void multiply_shift_weights_with_vof(C2C_shift_type *new_shifts, int len_new_shi
 }
 
 /**
- * @brief overwrites the content of one shift with another shift
+ * @brief Copy the content of one shift to another shift
  *
  * @param shift     C2C_shift_type to be overwritten
  * @param new_shift C2C_shift_type to be copied
  */
-void write_shift(C2C_shift_type *shift, C2C_shift_type *new_shift)
+void shiftcpy(C2C_shift_type *destination, const C2C_shift_type *source)
 {
-    shift->c0 = new_shift->c0;
-    shift->c1 = new_shift->c1;
-    shift->node0 = new_shift->node0;
-    shift->node1 = new_shift->node1;
-    shift->w0 = new_shift->w0;
+    // shallow copy
+    *destination = *source;
 }
 
 /**
@@ -1443,11 +1440,11 @@ int prune_add_shifts(C2C_shift_type *prim_shift, C2C_shift_type *shifts,
         // add new_shifts[sorted_ids[i]] either at the primary shift location or the new_shifts location
         if(i == 0){
 
-            write_shift(prim_shift, &new_shifts[sorted_ids[i]]);
+            shiftcpy(prim_shift, &new_shifts[sorted_ids[i]]);
         }
         else{
 
-            write_shift(&shifts[new_shifts_count], &new_shifts[sorted_ids[i]]);
+            shiftcpy(&shifts[new_shifts_count], &new_shifts[sorted_ids[i]]);
             new_shifts_count++;
         }
     }
@@ -1521,11 +1518,11 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                                                  .w0 = -1};
 
                     // init new_shifts - first shift is primary shift
-                    write_shift(new_shifts, &shifts[i_shift]);
+                    shiftcpy(new_shifts, &shifts[i_shift]);
 
                     for(i = 1; i < len_new_shifts; i++){
 
-                        write_shift(&new_shifts[i], &init_shift);
+                        shiftcpy(&new_shifts[i], &init_shift);
                     }
 
                     success_interpolation = 0;

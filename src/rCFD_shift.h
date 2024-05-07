@@ -1308,7 +1308,7 @@ int interpolate_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *new_shifts,
  * @param i_layer       the current layer
  * @param i_phase the current phase (necessary for vof_cutoff_limit)
  */
-void weight_with_dist(rCFD_type *rcfd, C2C_shift_type *new_shifts, double *x_cal, int c0, int i_layer, int i_phase)
+void shift_weight_with_dist(rCFD_type *rcfd, C2C_shift_type *new_shifts, double *x_cal, int c0, int i_layer, int i_phase)
 {
     // average with nearest nnb cell, however, this doesn't prevent information lock ...
     double dist_c0, sum_of_weights, min_dist_id, min_dist;
@@ -1580,7 +1580,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                 }
 
                 if(!success_interpolation) // average with nearest nnb cell
-                    weight_with_dist(rcfd, new_shifts, displ[i_shift], new_shifts->c0, i_layer, i_phase);
+                    shift_weight_with_dist(rcfd, new_shifts, displ[i_shift], new_shifts->c0, i_layer, i_phase);
 
                 // adapt the weights of all valid shifts with their vof's
                 if((rcfd->Solver_Dict->number_of_phases > 1) && (rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on))

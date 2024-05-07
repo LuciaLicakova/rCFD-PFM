@@ -1422,6 +1422,8 @@ int prune_add_shifts(C2C_shift_type *prim_shift, C2C_shift_type *shifts,
     //sort shifts with their weights.
     sorted_ids = selectionArgsort(weights, new_shifts_len);
 
+    free(weights);
+
     for(i = 0; i < new_shifts_len; i++){
 
         // if pruning is on and all important shifts have been added or if all possible shifts have been added: break;
@@ -1431,6 +1433,8 @@ int prune_add_shifts(C2C_shift_type *prim_shift, C2C_shift_type *shifts,
 
         // if no more shifts can be added, returns the negative number of missing shifts.
         if(new_shifts_count >= new_shifts_max){
+
+            free(sorted_ids);
 
             if(i == 0)
                 return new_shifts_count - new_shifts_len;
@@ -1449,6 +1453,8 @@ int prune_add_shifts(C2C_shift_type *prim_shift, C2C_shift_type *shifts,
             new_shifts_count++;
         }
     }
+
+    free(sorted_ids);
 
     return new_shifts_count;
 }

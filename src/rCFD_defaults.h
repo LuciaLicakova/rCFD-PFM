@@ -604,14 +604,11 @@
                     _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
                 }
 
-                if(rcfd->Solver_Dict->number_of_phases > 1){
+                for(i_phase = 1; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                    for(i_phase = 1; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                            _C(i_layer).vof[i_frame][i_cell][i_phase] = 0.0;
-                        }
+                        _C(i_layer).vof[i_frame][i_cell][i_phase] = 0.0;
                     }
                 }
             }

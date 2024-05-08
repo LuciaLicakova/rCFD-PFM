@@ -210,11 +210,12 @@ void swap_i(int *xp, int *yp)
  * @brief Performs selection sort in decending order but will keep the original
  *        arr unsorted and just return sorted ids.
  *
- * @param arr   double array to be sorted
- * @param n     length of arr
+ * @param arr       double array to be sorted
+ * @param n         length of arr
+ * @param ascending if 0: orders in descending order - else: orders in ascending order
  * @return new int array containing sorted ids
  */
-int* selectionArgsort(double *arr, int n)
+int* selectionArgsort(double *arr, int n, const short ascending)
 {
     int i, j, max_idx;
     int *ids = (int*)malloc(n * sizeof(int));
@@ -236,8 +237,9 @@ int* selectionArgsort(double *arr, int n)
 
         for (j = i + 1; j < n; j++){
 
-            if (arr[ids[j]] > arr[ids[max_idx]]){
-
+            if (   ( ascending && arr[ids[j]] < arr[ids[max_idx]])
+                || (!ascending && arr[ids[j]] > arr[ids[max_idx]]))
+            {
                 max_idx = j;
             }
         }
@@ -248,5 +250,14 @@ int* selectionArgsort(double *arr, int n)
     }
 
     return ids;
+}
+
+int list_contains_elem(int *list, int len, int elem){
+    int i;
+    for(i=0; i<len; i++){
+        if(list[i] == elem)
+            return 1;
+    }
+    return 0;
 }
 #endif

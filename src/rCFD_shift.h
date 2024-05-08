@@ -1422,7 +1422,7 @@ int prune_add_shifts(C2C_shift_type *prim_shift, C2C_shift_type *shifts,
     }
 
     //sort shifts with their weights.
-    sorted_ids = selectionArgsort(weights, new_shifts_len);
+    sorted_ids = selectionArgsort(weights, new_shifts_len, 0);
 
     free(weights);
 

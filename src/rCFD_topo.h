@@ -345,7 +345,23 @@
     }
 
 // TODO move to Topo_Dict
-#define _topo_next_neigh_cell_skin_factor      3.0
+#define TOPO_NEXT_NEIGH_CELL_SKIN_FACTOR      3.0
+
+    double get_max_dist(rCFD_type *rcfd, const short i_layer, const int i_cell){
+        double max_dist = 0.0;
+        double dist;
+        int i_nb;
+
+        for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[i_cell]; i_nb++){
+
+            dist = cell2cell_distance(rcfd, i_layer, i_cell, _C(i_layer).neigh_cell[i_cell][i_nb]);
+
+            if(dist > max_dist) max_dist = dist;
+        }
+
+        return max_dist * TOPO_NEXT_NEIGH_CELL_SKIN_FACTOR;
+    }
+
 
     void topo_init_neigh_cells(rCFD_type *rcfd, const short i_layer)
     {
@@ -354,13 +370,9 @@
 
         int     i_face, i_cell, i_nb, i_nnb, i_tmp;
 
-        int     c0, c1, neigh_cell, next_neigh_cell, number_of_next_neigh_cells, old_number_of_next_neigh_cells, min_index, nnb_list_id_full;
-
-        int     *list_of_int = NULL, *marker = NULL;
+        int     c0, c1, neigh_cell, next_neigh_cell, number_of_next_neigh_cells, old_number_of_next_neigh_cells, min_index;
 
         double  dist, max_dist, tmp;
-
-        double  *list_of_dist = NULL;
 #endif
 
         // loop faces and accumulate _C(i_layer).number_of_neigh_cells, allocate per-cell nb lists
@@ -440,159 +452,90 @@
         if(rcfd->Solver_Dict->mode == preparation_mode){
 
             // alocate and init field vars
-            {
-                _C(i_layer).number_of_next_neigh_cells = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
+            _C(i_layer).number_of_next_neigh_cells = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
 
-                _C(i_layer).next_neigh_cell = (int**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int*));
+            _C(i_layer).next_neigh_cell = (int**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int*));
 
-                marker = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
-            }
+            // allocate temporary neighbor lists (no need to init them)
+            int      max_neighbors = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2;
+            int     *neighbor_ids      = (int*)malloc(max_neighbors * sizeof(int));
+            double  *neighbor_dists = (double*)malloc(max_neighbors * sizeof(double));
 
+            // iterate all cells and store references to their direct and indirect neighbors ordered by distance
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                // sanity check, init marker field, nnb_list_id_full flag
-                {
-                    if(_C(i_layer).number_of_neigh_cells[i_cell] >= rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2){
-
-                        report_error(rcfd, RC_READ_DB, "topo_init_next_neigh_cells [%d]: number_of_neigh_cells[i_cell] >= rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2", myid);
-
-                        free(marker);
-
-                        return;
-                    }
-
-                    for(i_tmp = 0; i_tmp < _CELL_DICT(i_layer).number_of_cells; i_tmp++) marker[i_tmp] = -1.0;
-
-                    nnb_list_id_full = 0;
-                }
+                int found_neighbors_count = _C(i_layer).number_of_neigh_cells[i_cell];
 
                 // calc. max_dist of neigh_cells to i_cell
-                {
-                    max_dist = 0.0;
+                max_dist = get_max_dist(rcfd, i_layer, i_cell);
 
-                    for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[i_cell]; i_nb++){
+                // fill the neighbor_ids with direct neighbors
+                for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[i_cell]; i_nb++){
 
-                        neigh_cell = _C(i_layer).neigh_cell[i_cell][i_nb];
-
-                        dist = cell2cell_distance(rcfd, i_layer, i_cell, neigh_cell);
-
-                        if(dist > max_dist) max_dist = dist;
-                    }
-
-                    max_dist *= _topo_next_neigh_cell_skin_factor;
+                    neighbor_ids[i_nb] = _C(i_layer).neigh_cell[i_cell][i_nb];
                 }
 
-                // aloc list_of_int, look for next_neigh_cells of i_cell
-                {
-                    int max_neighbors = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2;
+                // use the list of neighbor_ids to further fill in indirect neighbors
+                i_nb = 0;
 
-                    list_of_int = (int*)malloc(max_neighbors * sizeof (int));
+                // stop when no new neighbors can be found or when the list is full
+                while(i_nb < found_neighbors_count && found_neighbors_count < max_neighbors){
 
-                    for(i_nnb = 0; i_nnb < max_neighbors; i_nnb++){
+                    //look at neighbors of neighbor_ids[i_nb]
+                    for(i_nnb = 0; i_nnb < _C(i_layer).number_of_neigh_cells[neighbor_ids[i_nb]]; i_nnb++){
 
-                        list_of_int[i_nnb] = -1;
-                    }
+                        neigh_cell = _C(i_layer).neigh_cell[neighbor_ids[i_nb]][i_nnb];
 
-                    old_number_of_next_neigh_cells = 0;
+                        // if neighbor is valid and new, add it to the list of neighbor_ids,
+                        // if neighbor_ids is full - report error and return
+                        if( (neigh_cell != i_cell) &&
 
-                    number_of_next_neigh_cells = _C(i_layer).number_of_neigh_cells[i_cell];
+                            !list_contains_elem(neighbor_ids, found_neighbors_count, neigh_cell) &&    // new nnb cell
 
-                    for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[i_cell]; i_nb++){
+                            (cell2cell_distance(rcfd, i_layer, i_cell, neigh_cell) < max_dist))           // not too far away
+                        {
 
-                        list_of_int[i_nb] = _C(i_layer).neigh_cell[i_cell][i_nb];   // list_of_int temporaly hosts nnb cell ids
-                    }
-
-                    while((old_number_of_next_neigh_cells != number_of_next_neigh_cells) && (number_of_next_neigh_cells < max_neighbors)){
-
-                        old_number_of_next_neigh_cells = number_of_next_neigh_cells;
-
-                        i_tmp = number_of_next_neigh_cells;
-
-                        for(i_nnb = 0; i_nnb < number_of_next_neigh_cells; i_nnb ++){  // loop temporaly list of nnb cells
-
-                            next_neigh_cell = list_of_int[i_nnb];
-
-                            for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[next_neigh_cell]; i_nb++){    // loop nb neighbors of nnb cell
-
-                                neigh_cell = _C(i_layer).neigh_cell[next_neigh_cell][i_nb];
-
-                                if( (neigh_cell != i_cell) &&
-
-                                    (marker[neigh_cell] < 0) &&    // new nnb cell
-
-                                    (cell2cell_distance(rcfd, i_layer, i_cell, neigh_cell) < max_dist))    // not too far away
-                                {
-                                    if(i_tmp < max_neighbors){
-
-                                        list_of_int[i_tmp] = neigh_cell;
-                                    }
-                                    else{
-
-                                        nnb_list_id_full = 1;
-                                    }
-
-                                    marker[neigh_cell] = 1;
-
-                                    i_tmp ++;
-                                }
+                            if(found_neighbors_count >= max_neighbors){
+                                report_error(rcfd, RC_READ_DB,
+                                             "topo_init_next_neigh_cells [%d]: number_of_neigh_cells[i_cell]"
+                                             " >= rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2", myid);
+                                return;
                             }
-                        }
-
-                        if(nnb_list_id_full)    number_of_next_neigh_cells = max_neighbors;
-                        else                    number_of_next_neigh_cells = i_tmp;
-
-                    }
-                }
-
-                // fill next_neigh_cell list of i_cell, free list_of_int
-                {
-
-                    _C(i_layer).number_of_next_neigh_cells[i_cell] = number_of_next_neigh_cells;
-
-                    _C(i_layer).next_neigh_cell[i_cell] = (int*)malloc(number_of_next_neigh_cells * sizeof(int));
-
-                    for(i_nnb = 0; i_nnb < number_of_next_neigh_cells; i_nnb++){
-
-                        _C(i_layer).next_neigh_cell[i_cell][i_nnb] = list_of_int[i_nnb];
-                    }
-
-                    free(list_of_int);
-                }
-
-                // sort nnb list
-                {
-                    list_of_dist = (double*)malloc(number_of_next_neigh_cells * sizeof(double));
-
-                    for(i_nnb = 0; i_nnb < _C(i_layer).number_of_next_neigh_cells[i_cell]; i_nnb++){
-
-                        next_neigh_cell = _C(i_layer).next_neigh_cell[i_cell][i_nnb];
-
-                        list_of_dist[i_nnb] = cell2cell_distance(rcfd, i_layer, i_cell, next_neigh_cell);
-                    }
-
-                    // sort according to dist
-                    for(i_nnb = 0; i_nnb < (number_of_next_neigh_cells - 1); i_nnb++){
-
-                        min_index = i_nnb;
-
-                        for(i_nb = i_nnb + 1; i_nb < number_of_next_neigh_cells; i_nb++){
-
-                            if(list_of_dist[min_index] > list_of_dist[i_nb]){
-
-                                tmp = list_of_dist[min_index];
-
-                                list_of_dist[min_index] = list_of_dist[i_nb];
-
-                                list_of_dist[i_nb] = tmp;
-                            }
+                            neighbor_ids[found_neighbors_count] = neigh_cell;
+                            found_neighbors_count++;
                         }
                     }
+                    i_nb++;
+                }
 
-                    free(list_of_dist);
+                // alloc memory for the exact amount of found (in)direct neighbors and write the sorted neighbor_ids into the list
+                {
+                    int *sorted_ids;
+
+                    _C(i_layer).number_of_next_neigh_cells[i_cell] = found_neighbors_count;
+
+                    _C(i_layer).next_neigh_cell[i_cell] = (int*)malloc(found_neighbors_count * sizeof(int));
+
+                    // sort nnb list
+
+                    // store distances in a list and get their sorted IDs
+
+                    for(i_nnb = 0; i_nnb < found_neighbors_count; i_nnb++){
+
+                        neighbor_dists[i_nnb] = cell2cell_distance(rcfd, i_layer, i_cell, neighbor_ids[i_nnb]);
+                    }
+                    sorted_ids = selectionArgsort(neighbor_dists, found_neighbors_count, 1);
+
+                    //use the sorted IDs to rearrange the list of neighbors
+                    for(i_nnb = 0; i_nnb < found_neighbors_count; i_nnb++){
+
+                        _C(i_layer).next_neigh_cell[i_cell][i_nnb] = neighbor_ids[sorted_ids[i_nnb]];
+                    }
                 }
             }
 
-            free(marker);
+            free(neighbor_dists);
+            free(neighbor_ids);
         }
 
         else{
@@ -601,6 +544,7 @@
 
             _C(i_layer).next_neigh_cell = NULL;
         }
+
     }
 
     void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)

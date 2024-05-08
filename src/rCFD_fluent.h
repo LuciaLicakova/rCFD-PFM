@@ -626,6 +626,7 @@
         if(rcfd->Solver_Dict->mode == run_mode){
 
             rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "fluent_set_vof: only sets first frame's vof (not designed for run mode)");
+            return;
         }
 
         thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){

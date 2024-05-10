@@ -1618,7 +1618,7 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
 
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
-                        shifts_from_my_node_cal_coords[i_shift_from_my_node + i_dim] = global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)];
+                        shifts_from_my_node_cal_coords[3 * i_shift_from_my_node + i_dim] = global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)];
                     }
 
                     i_shift_from_my_node ++;

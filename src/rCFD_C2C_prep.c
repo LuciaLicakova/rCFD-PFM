@@ -1542,7 +1542,7 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
 
                 PRF_CRECV_INT(i_node, list_of_int, 4 * node_to_global_shift_count[i_node], i_node);
 
-                PRF_CRECV_REAL(i_node, &global_inter_node_shift_cal_coords[index_in_global_list], 3 * node_to_global_shift_count[i_node], i_node);
+                PRF_CRECV_REAL(i_node, &global_inter_node_shift_cal_coords[3 * index_in_global_list], 3 * node_to_global_shift_count[i_node], i_node);
 
                 list_of_w0 = (double*)malloc(node_to_global_shift_count[i_node] * sizeof(double));
 

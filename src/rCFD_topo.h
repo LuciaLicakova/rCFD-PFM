@@ -368,11 +368,11 @@
 
 #if 1   // local vars
 
-        int     i_face, i_cell, i_nb, i_nnb, i_tmp;
+        int     i_face, i_cell, i_nb, i_nnb;
 
-        int     c0, c1, neigh_cell, next_neigh_cell, number_of_next_neigh_cells, old_number_of_next_neigh_cells, min_index;
+        int     c0, c1, neigh_cell;
 
-        double  dist, max_dist, tmp;
+        double  max_dist;
 #endif
 
         // loop faces and accumulate _C(i_layer).number_of_neigh_cells, allocate per-cell nb lists

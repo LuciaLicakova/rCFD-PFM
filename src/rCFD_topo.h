@@ -306,25 +306,6 @@
 
 #if RP_NODE
 
-    double topo_cell_distance(rCFD_type* rcfd, const int i_layer, const int c0, const int c1)
-    {
-        int     i_dim;
-
-        double  cell_distance;
-
-        cell_distance = 0.0;
-
-        //loop_dim
-        for(i_dim = 0; i_dim < 3; i_dim++){
-
-            cell_distance += (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]) * (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]);
-        }
-
-        cell_distance = sqrt(cell_distance);
-
-        return cell_distance;
-    }
-
     double topo_face_area(rCFD_type* rcfd, const int i_layer, const int i_face)
     {
         int     i_dim;

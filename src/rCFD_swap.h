@@ -79,7 +79,7 @@
 
                             average_local_diff = (_C(i_layer).local_diff[i_frame_c0][i_phase][c0] + _C(i_layer).local_diff[i_frame_c1][i_phase][c1]) / 2.0;
 
-                            local_cell_distance = topo_cell_distance(rcfd, i_layer, c0, c1);
+                            local_cell_distance = cell2cell_distance(rcfd, i_layer, c0, c1);
 
                             local_face_area = topo_face_area(rcfd, i_layer, i_face);
 

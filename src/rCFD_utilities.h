@@ -252,10 +252,11 @@ int* selectionArgsort(double *arr, int n, const short ascending)
     return ids;
 }
 
-int list_contains_elem(int *list, int len, int elem){
+int array_contains_value(int *arr, int len, int value)
+{
     int i;
-    for(i=0; i<len; i++){
-        if(list[i] == elem)
+    for(i = 0; i < len; i++){
+        if(arr[i] == value)
             return 1;
     }
     return 0;

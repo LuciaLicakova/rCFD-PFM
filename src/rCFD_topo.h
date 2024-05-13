@@ -513,6 +513,8 @@
 
                         _C(i_layer).next_neigh_cell[i_cell][i_nnb] = neighbor_ids[sorted_ids[i_nnb]];
                     }
+
+                    free(sorted_ids);
                 }
             }
 

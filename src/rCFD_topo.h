@@ -328,7 +328,7 @@
 // TODO move to Topo_Dict
 #define TOPO_NEXT_NEIGH_CELL_SKIN_FACTOR      3.0
 
-    double topo_get_max_neigh_dist(rCFD_type *rcfd, const short i_layer, const int i_cell)
+    double topo_get_neigh_cutoff_dist(rCFD_type *rcfd, const short i_layer, const int i_cell)
     {
         double max_dist = 0.0;
         double dist;
@@ -353,8 +353,6 @@
         int     i_face, i_cell, i_nb, i_nnb;
 
         int     c0, c1, neigh_cell;
-
-        double  max_dist;
 #endif
 
         // loop faces and accumulate _C(i_layer).number_of_neigh_cells, allocate per-cell nb lists
@@ -448,8 +446,8 @@
 
                 int found_neighbors_count = _C(i_layer).number_of_neigh_cells[i_cell];
 
-                // calc. max_dist of neigh_cells to i_cell
-                max_dist = topo_get_max_neigh_dist(rcfd, i_layer, i_cell);
+                // calc. cutoff for next neighbor cells of i_cell based on the max. distance to its neighbor cells
+                double neigh_cutoff_dist = topo_get_neigh_cutoff_dist(rcfd, i_layer, i_cell);
 
                 // fill the neighbor_ids with direct neighbors
                 for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[i_cell]; i_nb++){
@@ -473,8 +471,7 @@
                         if( (neigh_cell != i_cell) &&
 
                             !list_contains_elem(neighbor_ids, found_neighbors_count, neigh_cell) &&    // new nnb cell
-
-                            (cell2cell_distance(rcfd, i_layer, i_cell, neigh_cell) < max_dist))           // not too far away
+                            (cell2cell_distance(rcfd, i_layer, i_cell, neigh_cell) < neigh_cutoff_dist))    // within cutoff distance
                         {
 
                             if(found_neighbors_count >= max_neighbors){

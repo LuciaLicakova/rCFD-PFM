@@ -328,7 +328,8 @@
 // TODO move to Topo_Dict
 #define TOPO_NEXT_NEIGH_CELL_SKIN_FACTOR      3.0
 
-    double get_max_dist(rCFD_type *rcfd, const short i_layer, const int i_cell){
+    double topo_get_max_neigh_dist(rCFD_type *rcfd, const short i_layer, const int i_cell)
+    {
         double max_dist = 0.0;
         double dist;
         int i_nb;
@@ -448,7 +449,7 @@
                 int found_neighbors_count = _C(i_layer).number_of_neigh_cells[i_cell];
 
                 // calc. max_dist of neigh_cells to i_cell
-                max_dist = get_max_dist(rcfd, i_layer, i_cell);
+                max_dist = topo_get_max_neigh_dist(rcfd, i_layer, i_cell);
 
                 // fill the neighbor_ids with direct neighbors
                 for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[i_cell]; i_nb++){

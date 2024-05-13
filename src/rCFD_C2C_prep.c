@@ -1305,7 +1305,7 @@ void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
         }
     }
 
-    // analyze global error, set new displacement field
+    // analyze global error
     {
         total_volume = 0.0;
         total_error =  0.0;

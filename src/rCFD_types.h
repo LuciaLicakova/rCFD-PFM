@@ -416,8 +416,8 @@
 
         int         *number_of_neigh_cells;
         int         *number_of_next_neigh_cells;
-        int         **neigh_cell;
-        int         **next_neigh_cell;
+        int         **neigh_cell;       /* neighbor cells */
+        int         **next_neigh_cell;  /* neighbor and next neighbor cells */
 
         double      **average_velocity; /* [i_phase][i_cell] */
         double      **crossing_time;

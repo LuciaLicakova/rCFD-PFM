@@ -568,7 +568,7 @@
             rcfd->Tracer->shifts[i_phase][shift_count].c1 =       c1;
             rcfd->Tracer->shifts[i_phase][shift_count].node1 =    node1;
 
-            rcfd->Tracer->monitor_counter[i_phase] ++;
+            rcfd->Tracer->monitor_counter[i_phase]++;
         }
         else{
 
@@ -1065,11 +1065,12 @@ int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, i
 }
 
 /**
- * @brief Find the closest cell to a point by iteratively looking through the neighboring cells.
+ * @brief Find the closest cell to a point by iteratively looking through
+ *        c0 and its neighboring cells.
  *
  * @param rcfd      the rcfd struct
  * @param c0        the starting cell of the search for the closest cell
- * @param x_cal     The point for which the closest cell should be found.
+ * @param x_cal     the point for which the closest cell should be found.
  * @param i_layer   the current layer
  * @param i_phase   the current phase (necessary for vof_cutoff_limit)
  * @return the cell id of the closest cell to x_cal
@@ -1107,7 +1108,7 @@ int find_closest_cell(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, int i
  * @param cell_centers          used to calculate C2C vectors
  * @param next_neigh_cells      The neighboring cells to be iterated.
  * @param len_next_neigh_cells  length of next_neigh_cells
- * @param aligned_neigh_list list to be filled with aligned neighbors
+ * @param aligned_neigh_list    list to be filled with aligned neighbors
  * @param len_aligned_neigh_list length of aligned_neigh_list
  * @param cell_vofs             contains vof of all cells (necessary for vof_cutoff)
  * @param vof_cutoff            used to ignore shifts from cells with too little vof's
@@ -1218,7 +1219,7 @@ void advance_indices(int *indices, int len_list)
 }
 
 /**
- * @brief Tries to interpolate the vector vec_c0_cal by using a combination of cell centers.
+ * @brief Try to interpolate the vector vec_c0_cal by using a combination of cell centers.
  *
  * @param vec_c0_cal            The vector to be interpolated.
  * @param new_shifts            The C2C shifts from which the weight should be calculated.
@@ -1404,7 +1405,7 @@ int prune_add_shifts(C2C_shift_type *prim_shift, C2C_shift_type *shifts,
                      int pruning_on, int min_shifts_after_pruning, double pruning_weight)
 {
     int new_shifts_count = 0;
-    double sum_of_weights=0.0;
+    double sum_of_weights = 0.0;
     double *weights = (double*)malloc(new_shifts_len * sizeof(double));
 
     int *sorted_ids;
@@ -1467,7 +1468,9 @@ int prune_add_shifts(C2C_shift_type *prim_shift, C2C_shift_type *shifts,
 }
 
 /**
- * @brief valid_new_shifts returns the number of valid new shifts contained in new_shifts.
+ * @brief Count the number of valid shifts (with a weight larger than zero)
+ *        contained in the given list of shifts.
+ *
  * @param new_shifts list of C2C shifts
  * @param len_new_shifts length of new_shifts
  * @return Number of valid shifts (-1 as one shift is old)

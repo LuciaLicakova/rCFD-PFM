@@ -213,7 +213,7 @@ void swap_i(int *xp, int *yp)
  * @param arr       double array to be sorted
  * @param n         length of arr
  * @param ascending if 0: orders in descending order - else: orders in ascending order
- * @return new int array containing sorted ids
+ * @return int array containing sorted ids, must be freed by caller
  */
 int* selectionArgsort(double *arr, int n, const short ascending)
 {
@@ -222,30 +222,27 @@ int* selectionArgsort(double *arr, int n, const short ascending)
 
     // initialise the ids array
     // (at first arr[i] == arr[ids[i]])
-    for (i = 0; i < n; i++){
+    for(i = 0; i < n; i++){
 
         ids[i] = i;
     }
 
-    // One by one move boundary of
-    // unsorted subarray
-    for (i = 0; i < n - 1; i++) {
+    // One by one move boundary of unsorted subarray
+    for(i = 0; i < n - 1; i++){
 
-        // Find the minimum element in
-        // unsorted array
+        // Find the minimum element in unsorted array
         max_idx = i;
 
         for (j = i + 1; j < n; j++){
 
-            if (   ( ascending && arr[ids[j]] < arr[ids[max_idx]])
-                || (!ascending && arr[ids[j]] > arr[ids[max_idx]]))
-            {
+            if(( ascending && arr[ids[j]] < arr[ids[max_idx]]) ||
+               (!ascending && arr[ids[j]] > arr[ids[max_idx]])){
+
                 max_idx = j;
             }
         }
 
-        // Swap the found minimum element
-        // with the first element
+        // Swap the found minimum element with the first element
         swap_i(&ids[max_idx], &ids[i]);
     }
 

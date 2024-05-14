@@ -256,7 +256,7 @@
 
         rcfd->Calibration_Dict->calibration_parallel_on = 1;
 
-        rcfd->Calibration_Dict->calibration_pruning_on = 1;
+        rcfd->Calibration_Dict->calibration_pruning_on = 0;
 
         rcfd->Calibration_Dict->calibration_min_shifts_after_pruning = 2;
 

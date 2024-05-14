@@ -141,10 +141,11 @@
             int     i_cell;
             int     number_of_cells = 0;
             int     number_of_faces = 0;
+            int     number_of_nodes = 0;
             double  x[3];
             double  volume;
 
-            fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+            fscanf(f_topo, "%d %d %d \n", &number_of_cells, &number_of_faces, &number_of_nodes);
 
             if(_CELL_DICT(i_layer).number_of_cells > 0 && _CELL_DICT(i_layer).number_of_cells != number_of_cells){
 

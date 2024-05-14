@@ -1,0 +1,9 @@
+# ignore project files needed for qt-creator 
+# (Info: use eg !dummy.config for specific files if you don't want to ignore them)
+*.cflags
+*.config
+*.creator
+*.creator.user
+*.cxxflags
+*.files
+*.includes

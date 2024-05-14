@@ -229,6 +229,7 @@ void free_topo(rCFD_type *rcfd)
 {
 #if RP_NODE
     if(rcfd->Topo != NULL){
+
         int i_phase, i_cell, i_layer;
 
         if(rcfd->Topo->Cell != NULL){
@@ -240,6 +241,28 @@ void free_topo(rCFD_type *rcfd)
                 free(_C(i_layer).volume);
 
                 free(_C(i_layer).grid_spacing);
+
+                free(_C(i_layer).number_of_neigh_cells);
+                free(_C(i_layer).number_of_next_neigh_cells);
+
+                if(_C(i_layer).neigh_cell != NULL){
+
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                        free(_C(i_layer).neigh_cell[i_cell]);
+                    }
+                }
+
+                if(_C(i_layer).next_neigh_cell != NULL){
+
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                        free(_C(i_layer).next_neigh_cell[i_cell]);
+                    }
+                }
+
+                free(_C(i_layer).neigh_cell);
+                free(_C(i_layer).next_neigh_cell);
 
                 free_r_2d(_C(i_layer).average_velocity);
 
@@ -290,6 +313,8 @@ void free_topo(rCFD_type *rcfd)
                 free_r_3d(_C(i_layer).local_diff);
 
                 free(_C(i_layer).drift_exchange);
+
+                free_r_3d(_C(i_layer).cal_displ);
 
                 free(_C(i_layer).tmp);
 
@@ -458,6 +483,14 @@ void free_norm_dict(rCFD_type *rcfd)
 #endif
 }
 
+void free_calibration_dict(rCFD_type *rcfd)
+{
+#if RP_NODE
+    free(rcfd->Calibration_Dict);
+    rcfd->Calibration_Dict = NULL;
+#endif
+}
+
 void free_tracer_dict(rCFD_type *rcfd)
 {
 #if RP_NODE
@@ -605,6 +638,8 @@ void free_all(rCFD_type *rcfd)
     free_rec_dict(rcfd);
 
     free_norm_dict(rcfd);
+
+    free_calibration_dict(rcfd);
 
     free_tracer_dict(rcfd);
 

@@ -15,6 +15,7 @@
     #define     CLOCKTIME                       clock
     #define     REPORT_BUFFER_SIZE              1024
     #define     MAX_NODES_PER_CELL_RCFD         8
+
 #endif
 
 #if 1   /* indices */
@@ -68,17 +69,18 @@
 
     #define     REGISTER_RCFD_UDF_DEFAULT(funcName) rcfd->rCFD_UDF->_##funcName = funcName##_default;
 
-    #define     WRITE_FILE_DICT     (1<<0)
-    #define     WRITE_SOLVER_DICT   (1<<1)
-    #define     WRITE_PHASE_DICT    (1<<2)
-    #define     WRITE_TRACER_DICT   (1<<3)
-    #define     WRITE_NORM_DICT     (1<<4)
-    #define     WRITE_REC_DICT      (1<<5)
-    #define     WRITE_DATA_DICT     (1<<6)
-    #define     WRITE_BALANCE_DICT  (1<<7)
-    #define     WRITE_CELL_DICT     (1<<8)
-    #define     WRITE_FACE_DICT     (1<<9)
-    #define     WRITE_TOPO_DICT     (1<<10)
-    #define     WRITE_DUMP_DICT     (1<<11)
+    #define     WRITE_FILE_DICT         (1<<0)
+    #define     WRITE_SOLVER_DICT       (1<<1)
+    #define     WRITE_PHASE_DICT        (1<<2)
+    #define     WRITE_TRACER_DICT       (1<<3)
+    #define     WRITE_CALIBRATION_DICT  (1<<4)
+    #define     WRITE_NORM_DICT         (1<<5)
+    #define     WRITE_REC_DICT          (1<<6)
+    #define     WRITE_DATA_DICT         (1<<7)
+    #define     WRITE_BALANCE_DICT      (1<<8)
+    #define     WRITE_CELL_DICT         (1<<9)
+    #define     WRITE_FACE_DICT         (1<<10)
+    #define     WRITE_TOPO_DICT         (1<<11)
+    #define     WRITE_DUMP_DICT         (1<<12)
 
 #endif

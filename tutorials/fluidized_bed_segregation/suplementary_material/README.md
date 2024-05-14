@@ -5,9 +5,9 @@
 - *.scm files to control Fluent runs
 
 - *.h files to 
-    - convert CFD-DEM output into Fluent ip files, 
-    - generate rCFD database (for replay and jump mode) and 
-    - run rCFD for bi-disperse and poly-disperse solid inventory (psd-2, psd-4) 
+    - convert CFD-DEM output into Fluent ip files,
+    - generate rCFD database (for replay and jump mode) and
+    - run rCFD for bi-disperse and poly-disperse solid inventory (psd-2, psd-4)
     
 - *.m files to generate result plots
 

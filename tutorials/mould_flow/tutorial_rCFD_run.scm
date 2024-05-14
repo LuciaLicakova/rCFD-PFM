@@ -11,11 +11,11 @@
 
 (define rCFD_src_dir  "../../src")
 
-(define rCFD_user_src_dir   "./user_src")
+(define rCFD_post_dir  "rCFD")
 
-(define rCFD_post_dir   "./post/rCFD")
+(define user_src_dir   "./user_src")
 
-(define number_of_rCFD_episodes     1000)
+(define number_of_rCFD_episodes   100)      ;; 0.01/0.015 sec per rCFD timestep
 
 (define i 0)
 
@@ -30,43 +30,32 @@
 
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_src_dir))
-    (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
+
+    (ti-menu-load-string (format  #f "!cp ~a/*.h ." user_src_dir))
+    (ti-menu-load-string (format  #f "!cp ~a/*.c ." user_src_dir))
 )
 
+;; fluent_has_compiled lets the compile-scheme know if any udf has already been compiled
+;; to enable recompilation
+(if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
+    (begin
+        (define fluent_has_compiled #f)
+        (define fluent_has_compiled_headers #f)
+    )
+)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_r2)       ;; compile everything into libudf_rcfd_run
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string "/define/user-defined/compiled-functions compile
-        libudf_rcfd_run
-        yes
-        rCFD_library.c
-        rCFD_C2C_run.c
-        \"\"
-        rCFD.h
-        rCFD_balance.h
-        rCFD_defaults.h
-        rCFD_dict.h
-        rCFD_dump.h
-        rCFD_fluent.h
-        rCFD_free.h
-        rCFD_globals.h
-        rCFD_init.h
-        rCFD_layer.h
-        rCFD_library.h
-        rCFD_macros.h
-        rCFD_memory.h
-        rCFD_parallel.h
-        rCFD_post.h
-        rCFD_report.h
-        rCFD_run.h
-        rCFD_shift.h
-        rCFD_swap.h
-        rCFD_topo.h
-        rCFD_types.h
-        rCFD_user.h
-        rCFD_user_defaults.h
-        \"\" ")
+    (ti-menu-load-string "!rm -r libudf_rcfd_run")
+
+    (ti-menu-load-string "!mv rCFD_user_val.h rCFD_user.h")
+
+    ;; load compile scheme
+    (load (format  #f "~a/rCFD_C2C_run_compile.scm" rCFD_src_dir) )
+
+    (ti-menu-load-string "!rm  ./*.c")
+    (ti-menu-load-string "!rm  ./*.h")
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -76,7 +65,6 @@
     (ti-menu-load-string (format #f "/file/read-case ./~a.cas.h5 OK" ANSYS_Fluent_case_file))
 
     (ti-menu-load-string "/define/user-defined/user-defined-memory 10 q" )
-
     (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
 
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rcfd_run\"")
@@ -93,7 +81,6 @@
 
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_read_DB::libudf_rcfd_run\"")
 )
-
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_r5)       ;; run simulation without post-processing
@@ -162,7 +149,6 @@
         (ti-menu-load-string "!rm temp1.tif")
         (ti-menu-load-string "display/hardcopy temp1.tif")
         (ti-menu-load-string (format #f "! convert temp1.tif ~a~04d.jpg &" img-1 i))
-
     )
 
 )
@@ -185,27 +171,22 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!mkdir ./post")
+    (ti-menu-load-string (format #f "!mkdir ./post/~a" rCFD_post_dir))
 
-    (ti-menu-load-string (format #f "!mkdir ~a" rCFD_post_dir))
+    (ti-menu-load-string (format #f "!mv ./*.jpg ./post/~a" rCFD_post_dir))
+    (ti-menu-load-string (format #f "!mv ./rCFD_run.trn ./post/~a" rCFD_post_dir))
+    (ti-menu-load-string (format #f "!mv ./~a_After_Run.cas.h5 ./post/~a" ANSYS_Fluent_case_file rCFD_post_dir))
 
-    (ti-menu-load-string (format #f "!mv ./*.jpg ~a" rCFD_post_dir))
-
-    (ti-menu-load-string (format #f "!mv ./rCFD_run.trn ~a" rCFD_post_dir))
-
-    (ti-menu-load-string (format #f "!mv ./*After_Run.* ~a" rCFD_post_dir))
-
-    (ti-menu-load-string (format #f "!mv ./*.out ~a" rCFD_post_dir))
-
-    (ti-menu-load-string (format #f "!mv ./post/*.out ~a" rCFD_post_dir))
-
+    (ti-menu-load-string "!rm ./*.h5")
     (ti-menu-load-string "!rm  ./*.c")
     (ti-menu-load-string "!rm  ./*.h")
-    (ti-menu-load-string "!rm  ./*.h5")
     (ti-menu-load-string "!rm  ./*.tiff")
     (ti-menu-load-string "!rm  ./*.tif")
     (ti-menu-load-string "!rm  ./fluent*")
     (ti-menu-load-string "!rm  ./log")
+    (ti-menu-load-string "!rm  ./*.out")
 )
+
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_run)          ;; run.1-8
@@ -216,22 +197,32 @@
     (rCFD_r3)
     (rCFD_r4)
     (rCFD_r5)
-    (rCFD_r6)
+    ;;(rCFD_r6)
     (rCFD_r7)
-    (rCFD_r8)
+    ;;(rCFD_r8)
 )
+
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_run_post)      ;; run.1-8
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+    (set! ANSYS_Fluent_case_file  "mould_3M")
+
+    (set! rCFD_post_dir  "rCFD_Cal_100frames")
+
     (rCFD_r1)
     (rCFD_r2)
     (rCFD_r3)
     (rCFD_r4)
+
+    (set! number_of_rCFD_episodes   1000)
+
     (rCFD_r5_post)
+
     (rCFD_r6)
     (rCFD_r7)
     (rCFD_r8)
 )
+
 

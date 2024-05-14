@@ -20,6 +20,8 @@
 
         int i_phase;
 
+        int number_of_vof_frames;
+
         _C(i_layer).x = malloc_r_2d(_CELL_DICT(i_layer).number_of_cells, 3);
 
         _C(i_layer).volume = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
@@ -35,7 +37,16 @@
         _C(i_layer).weight_after_shift =  (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
         _C(i_layer).weight_after_swap =   (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
 
-        _C(i_layer).vof = malloc_r_3d(rcfd->Solver_Dict->number_of_frames, _CELL_DICT(i_layer).number_of_cells, rcfd->Solver_Dict->number_of_phases);
+        if(rcfd->Solver_Dict->mode == preparation_mode){
+
+            number_of_vof_frames = 1;
+        }
+        else{
+
+            number_of_vof_frames = rcfd->Solver_Dict->number_of_frames;
+        }
+
+        _C(i_layer).vof = malloc_r_3d(number_of_vof_frames, _CELL_DICT(i_layer).number_of_cells, rcfd->Solver_Dict->number_of_phases);
 
         if(rcfd->Rec_Dict->adapt_vof_stitching_on){
 
@@ -74,6 +85,15 @@
         else{
 
             _C(i_layer).drift_exchange = NULL;
+        }
+
+        if((rcfd->Solver_Dict->mode == preparation_mode) && (rcfd->Solver_Dict->calibration_on)){
+
+            _C(i_layer).cal_displ = malloc_r_3d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells, 3);
+        }
+        else{
+
+            _C(i_layer).cal_displ = NULL;
         }
 
         _C(i_layer).tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
@@ -346,7 +366,7 @@
     {
 #if RP_NODE
 
-#define local_debug_on  1
+#define LOCAL_DEBUG_ON  0
 
 #ifdef RCFD_LIB_ISLANDS
             Message0("\nWARNING: layer_map_data_to_new_vof: not yet implemented for rec islands");
@@ -409,7 +429,7 @@
 
                         data_after_stitching = PRF_GRSUM1(data_after_stitching);
 
-                        if(local_debug_on){
+                        if(LOCAL_DEBUG_ON){
 
                             report_debug0(rcfd, RC_NOTSET, "sequence stitching data before/after initial vof patch: %e/%e\n", data_before_stitching, data_after_stitching);
                         }
@@ -645,7 +665,7 @@
             }
         }
 
-#undef local_debug_on
+#undef LOCAL_DEBUG_ON
 
 #endif
     }

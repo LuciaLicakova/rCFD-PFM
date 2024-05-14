@@ -17,7 +17,7 @@
     {
 #if RP_NODE
 
-#define _local_debug_flag   0
+#define LOCAL_DEBUG_FLAG    0
 
 #if 1   // local vars
 
@@ -79,7 +79,7 @@
 
                             average_local_diff = (_C(i_layer).local_diff[i_frame_c0][i_phase][c0] + _C(i_layer).local_diff[i_frame_c1][i_phase][c1]) / 2.0;
 
-                            local_cell_distance = topo_cell_distance(rcfd, i_layer, c0, c1);
+                            local_cell_distance = cell2cell_distance(rcfd, i_layer, c0, c1);
 
                             local_face_area = topo_face_area(rcfd, i_layer, i_face);
 
@@ -104,7 +104,7 @@
 
                         max_local_swap_exchange = PRF_GRSUM1(max_local_swap_exchange);
 
-                        if(_local_debug_flag){
+                        if(LOCAL_DEBUG_FLAG){
 
                             report_debug0(rcfd, RC_RUN_SWAP, "swap_data: max_local_swap_exchange = %e\n", max_local_swap_exchange);
                         }
@@ -230,7 +230,7 @@
                         swap_exchange_active = PRF_GISUM1(swap_exchange_active);
 
                         // local debug
-                        if(_local_debug_flag){
+                        if(LOCAL_DEBUG_FLAG){
 
                             report_debug0(rcfd, RC_RUN_SWAP, "data_swap: i_while = %d, swap_exchange_active = %d",
 
@@ -263,6 +263,7 @@
             switch (rcfd->Data_Dict[i_phase][i_data].type){
 
                 case concentration_data:
+                case temperature_data:
                 {
 
                     // define global number_of_diff_loops, swap_per_loop
@@ -378,7 +379,7 @@
         }
     }
 
-#undef  _local_debug_flag
+#undef  LOCAL_DEBUG_FLAG
 
 #endif
     }
@@ -398,7 +399,7 @@
         L4: local drift only implemented for concentration_data
     */
 
-#define _local_debug_flag   0
+#define LOCAL_DEBUG_FLAG    0
 
 #if 1   // local vars
 
@@ -739,7 +740,7 @@
         }
 
 
-#undef _local_debug_flag
+#undef LOCAL_DEBUG_FLAG
 
 #endif
     }
@@ -754,7 +755,7 @@
 
     */
 
-#define _local_debug_flag   0
+#define LOCAL_DEBUG_FLAG    0
 
 #if 1   // local vars
 
@@ -830,7 +831,7 @@
             }
         }
 
-#undef _local_debug_flag
+#undef LOCAL_DEBUG_FLAG
 
 #endif
     }

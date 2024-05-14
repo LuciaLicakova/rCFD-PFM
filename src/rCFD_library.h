@@ -42,6 +42,11 @@ int rcfd_set_dict_property_r    (void *handle, const char *dict, int layer, int 
 int rcfd_set_dict_property_r_3d (void *handle, const char *dict, int layer, int phase, int data, const char *key, double *value);
 int rcfd_set_dict_property_s    (void *handle, const char *dict, int layer, int phase, int data, const char *key, const char *value);
 
+int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase);
+int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, double **displacements, int number_of_shifts);
+int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_layer);
+
+
 // getter methods
 // from Solver_Dict_type
 double  rcfd_get_global_timestep(void *handle);
@@ -64,6 +69,7 @@ int     rcfd_get_phase_data_count   (void *handle, int i_phase);
 double  rcfd_get_phase_density      (void *handle, int i_phase);
 double  rcfd_get_phase_heat_capacity(void *handle, int i_phase);
 double  rcfd_get_phase_reference_temperature(void *handle, int i_phase);
+int     rcfd_get_phase_user_count   (void *handle, int i_phase);
 
 // from Solver_type
 int     rcfd_get_current_state  (void *handle);
@@ -84,8 +90,10 @@ short*   rcfd_get_cell_island_id    (void *handle, int i_layer); // [i_cell]
 #endif
 double** rcfd_get_cell_data         (void *handle, int i_layer, int i_phase); // [i_cell][i_data]
 double** rcfd_get_cell_vof          (void *handle, int i_layer, int i_frame); // [i_cell][i_phase]
+double** rcfd_get_cell_calibration  (void *handle, int i_layer, int i_phase); // [i_cell][i_dim]
 double** rcfd_get_cell_user         (void *handle, int i_layer);              // [i_cell][i_user]
 double** rcfd_get_cell_rec_user     (void *handle, int i_layer, int i_frame); // [i_cell][i_rec_user]
+double   rcfd_cell2point_distance   (void *handle, int i_layer, int cell_id, double* point_x);
 // for preparation mode
 double* rcfd_get_cell_crossing_time (void *handle, int i_layer, int i_phase); // [i_cell]
 double* rcfd_get_cell_ave_velocity  (void *handle, int i_layer, int i_phase); // [i_cell]
@@ -94,6 +102,9 @@ double* rcfd_get_cell_ave_velocity  (void *handle, int i_layer, int i_phase); //
 int*     rcfd_get_face_c0   (void *handle, int i_layer); // [i_face]
 int*     rcfd_get_face_c1   (void *handle, int i_layer); // [i_face]
 double** rcfd_get_face_area (void *handle, int i_layer); // [i_face][i_dim]
+
+// direct access to Phase_Dict_type arrays
+double* rcfd_get_phase_user (void *handle, int i_phase);
 
 // direct access to Rec_type arrays
 int  rcfd_get_rec_global_frame          (void *handle);

@@ -18,6 +18,8 @@
 
     void user_set_tracer_dict_default(void *handle){}
 
+    void user_set_calibration_dict_default(void *handle){}
+
     void user_set_norm_dict_default(void *handle){}
 
     void user_set_rec_dict_default(void *handle){}
@@ -67,6 +69,7 @@
         REGISTER_RCFD_UDF_DEFAULT( user_set_file_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_phase_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_tracer_dict );
+        REGISTER_RCFD_UDF_DEFAULT( user_set_calibration_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_norm_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_rec_dict );
         REGISTER_RCFD_UDF_DEFAULT( user_set_data_dict );

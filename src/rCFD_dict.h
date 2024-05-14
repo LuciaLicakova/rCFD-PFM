@@ -101,6 +101,14 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->balance_correction_on = value;
         }
+        else if(strcmp(property, "calibration_on") == 0){
+
+            rcfd->Solver_Dict->calibration_on = value;
+        }
+        else if(strcmp(property, "shifts_from_displacement_fields_on") == 0){
+
+            rcfd->Solver_Dict->shifts_from_displacement_fields_on = value;
+        }
         else if(strcmp(property, "analyse_CFD_count") == 0){
 
             rcfd->Solver_Dict->analyse_CFD_count = value;
@@ -112,6 +120,14 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         else if(strcmp(property, "time_steps_per_monitoring_interval") == 0){
 
             rcfd->Solver_Dict->time_steps_per_monitoring_interval = value;
+        }
+        else if(strcmp(property, "single_phase_vof") == 0){
+
+            rcfd->Solver_Dict->single_phase_vof = value;
+        }
+        else if(strcmp(property, "single_phase_vof_id") == 0){
+
+            rcfd->Solver_Dict->single_phase_vof_id = value;
         }
         else if(strcmp(property, "min_number_of_cells_per_layer") == 0){
 
@@ -153,6 +169,10 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->control_conc_sum_on = value;
         }
+        else if(strcmp(property, "uds_offset") == 0){
+
+            rcfd->Solver_Dict->uds_offset = value;
+        }
         else{
             return -1;
         }
@@ -193,14 +213,6 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
         else if(strcmp(property, "number_of_concentration_data") == 0){
 
             rcfd->Phase_Dict[i_phase].number_of_concentration_data = value;
-        }
-        else if(strcmp(property, "single_phase_vof") == 0){
-
-            rcfd->Phase_Dict[i_phase].single_phase_vof = value;
-        }
-        else if(strcmp(property, "single_phase_vof_id") == 0){
-
-            rcfd->Phase_Dict[i_phase].single_phase_vof_id = value;
         }
         else if(strcmp(property, "hindered_drift_on") == 0){
 
@@ -289,6 +301,14 @@ int set_tracer_dict_property_i(void *handle, int i_phase, const char *property, 
 
             rcfd->Tracer_Dict->C2C_format = value;
         }
+        else if(strcmp(property, "splitting_on") == 0){
+
+            rcfd->Tracer_Dict->splitting_on = value;
+        }
+        else if(strcmp(property, "reverse_direction_on") == 0){
+
+            rcfd->Tracer_Dict->reverse_direction_on = value;
+        }
         else if(strcmp(property, "avoid_information_lock_cells_on") == 0){
 
             rcfd->Tracer_Dict->avoid_information_lock_cells_on = value;
@@ -296,6 +316,66 @@ int set_tracer_dict_property_i(void *handle, int i_phase, const char *property, 
         else if(strcmp(property, "conservative_cross_partition_shifts_on") == 0){
 
             rcfd->Tracer_Dict->conservative_cross_partition_shifts_on = value;
+        }
+        else{
+
+            return -1;
+        }
+
+        return 0;
+    }
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief set integer property in calibration dict
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param property  name of the property to be set
+ * @param value     integer value to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int set_calibration_dict_property_i(void *handle, const char *property, int value)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT))
+            return -1;
+
+        if(strcmp(property, "format") == 0){
+
+            if(value < 0 || value >= number_of_calibration_formats)
+                return -1;
+
+            rcfd->Calibration_Dict->format = value;
+        }
+        else if(strcmp(property, "calibration_parallel_on") == 0){
+
+            rcfd->Calibration_Dict->calibration_parallel_on = value;
+        }
+        else if(strcmp(property, "max_number_of_aligned_neigh_cells") == 0){
+
+            if(value < 1) return -1;
+
+            rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells = value;
+        }
+        else if(strcmp(property, "calibration_pruning_on") == 0){
+
+            rcfd->Calibration_Dict->calibration_pruning_on = value;
+        }
+        else if(strcmp(property, "calibration_min_shifts_after_pruning") == 0){
+
+            rcfd->Calibration_Dict->calibration_min_shifts_after_pruning = value;
+        }
+        else if(strcmp(property, "multiply_shift_weights_with_vof_on") == 0){
+
+            rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on = value;
         }
         else{
 
@@ -813,6 +893,7 @@ int set_phase_dict_property_r(void *handle, int i_phase, const char *property, d
  * @brief set floating point property in tracer dict
  *
  * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the phase if the property is per-phase
  * @param property  name of the property to be set
  * @param value     floating point value to assign to the property
  * @retval -1 Error
@@ -861,6 +942,52 @@ int set_tracer_dict_property_r(void *handle, int i_phase, const char *property, 
                 return -1;
 
             rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] = value;
+        }
+        else{
+
+            return -1;
+        }
+
+        return 0;
+    }
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief set floating point property in calibration dict
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param property  name of the property to be set
+ * @param value     floating point value to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int set_calibration_dict_property_r(void *handle, const char *property, double value)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT))
+            return -1;
+
+        if(strcmp(property, "calibration_pruning_weight") == 0){
+
+            if(value < 0.0 || value > 1.0)
+                return -1;
+
+            rcfd->Calibration_Dict->calibration_pruning_weight = value;
+        }
+        else if(strcmp(property, "small") == 0){
+
+            rcfd->Calibration_Dict->small = value;
+        }
+        else if(strcmp(property, "great") == 0){
+
+            rcfd->Calibration_Dict->great = value;
         }
         else{
 
@@ -1167,6 +1294,42 @@ int set_tracer_dict_property_s(void *handle, const char *property, const char *v
                 return -1;
             }
 
+            return 0;
+        }
+    }
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief set string property in calibration dict
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param property  name of the property to be set
+ * @param value     string value to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int set_calibration_dict_property_s(void *handle, const char *property, const char *value)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT))
+            return -1;
+
+        if(strcmp(property, "format") == 0){
+
+            if(strcmp(value, "nearest_aligned_neigh_cells_format") == 0){
+
+                rcfd->Calibration_Dict->format = nearest_aligned_neigh_cells_format;
+            }
+            else {
+                return -1;
+            }
             return 0;
         }
     }

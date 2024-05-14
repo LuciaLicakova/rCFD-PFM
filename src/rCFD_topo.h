@@ -3,6 +3,7 @@
 
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
+#include "rCFD_utilities.h"
 
 /* (C)  2023
     Stefan Pirker
@@ -305,25 +306,6 @@
 
 #if RP_NODE
 
-    double topo_cell_distance(rCFD_type* rcfd, const int i_layer, const int c0, const int c1)
-    {
-        int     i_dim;
-
-        double  cell_distance;
-
-        cell_distance = 0.0;
-
-        //loop_dim
-        for(i_dim = 0; i_dim < 3; i_dim++){
-
-            cell_distance += (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]) * (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]);
-        }
-
-        cell_distance = sqrt(cell_distance);
-
-        return cell_distance;
-    }
-
     double topo_face_area(rCFD_type* rcfd, const int i_layer, const int i_face)
     {
         int     i_dim;
@@ -341,6 +323,247 @@
         face_area = sqrt(face_area);
 
         return face_area;
+    }
+
+// TODO move to Topo_Dict
+#define TOPO_NEXT_NEIGH_CELL_SKIN_FACTOR      3.0
+
+    double topo_get_neigh_cutoff_dist(rCFD_type *rcfd, const short i_layer, const int i_cell)
+    {
+        double max_dist = 0.0;
+        double dist;
+        int i_nb;
+
+        for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[i_cell]; i_nb++){
+
+            dist = cell2cell_distance(rcfd, i_layer, i_cell, _C(i_layer).neigh_cell[i_cell][i_nb]);
+
+            if(dist > max_dist) max_dist = dist;
+        }
+
+        return max_dist * TOPO_NEXT_NEIGH_CELL_SKIN_FACTOR;
+    }
+
+
+    void topo_init_neigh_cells(rCFD_type *rcfd, const short i_layer)
+    {
+
+#if 1   // local vars
+        int i_face, i_cell, i_nb, i_nnb;
+        int c0, c1, neigh_cell;
+#endif
+
+        // loop faces and accumulate _C(i_layer).number_of_neigh_cells, allocate per-cell nb lists
+        {
+            _C(i_layer).number_of_neigh_cells = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
+            _C(i_layer).neigh_cell = (int**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int*));
+
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                _C(i_layer).number_of_neigh_cells[i_cell] = 0;
+                _C(i_layer).neigh_cell[i_cell] = NULL;
+            }
+
+            for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
+
+                c0 = _F(i_layer).c0[i_face];
+                c1 = _F(i_layer).c1[i_face];
+
+                _C(i_layer).number_of_neigh_cells[c0]++;
+                _C(i_layer).number_of_neigh_cells[c1]++;
+            }
+
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                _C(i_layer).neigh_cell[i_cell] = (int*)malloc(_C(i_layer).number_of_neigh_cells[i_cell] * sizeof(int));
+
+                for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[i_cell]; i_nb++){
+
+                    _C(i_layer).neigh_cell[i_cell][i_nb] = -1;
+                }
+            }
+        }
+
+        // loop faces and fill per-cell neighbor lists
+        {
+            for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
+
+                c0 = _F(i_layer).c0[i_face];
+                c1 = _F(i_layer).c1[i_face];
+
+                // c1 is neighbor of c0
+                {
+                    i_nb = 0;
+
+                    while((i_nb < _C(i_layer).number_of_neigh_cells[c0]) && (_C(i_layer).neigh_cell[c0][i_nb] > -1)) i_nb++;
+
+                    if(i_nb == _C(i_layer).number_of_neigh_cells[c0]){
+
+                        report_error(rcfd, RC_READ_DB, "[%d] topo_init_neigh_cells: i_nb exceeds number_of_neigh_cells", myid);
+
+                        return;
+                    }
+
+                    _C(i_layer).neigh_cell[c0][i_nb] = c1;
+                }
+
+                // c0 is neighbor of c1
+                {
+                    i_nb = 0;
+
+                    while((i_nb < _C(i_layer).number_of_neigh_cells[c1]) && (_C(i_layer).neigh_cell[c1][i_nb] > -1)) i_nb++;
+
+                    if(i_nb == _C(i_layer).number_of_neigh_cells[c1]){
+
+                        report_error(rcfd, RC_READ_DB, "[%d] topo_init_neigh_cells: i_nb exceeds number_of_neigh_cells", myid);
+
+                        return;
+                    }
+
+                    _C(i_layer).neigh_cell[c1][i_nb] = c0;
+                }
+            }
+        }
+
+        // loop neighbor cells and get next neighbor cells
+        if(rcfd->Solver_Dict->mode == preparation_mode){
+
+            // allocate temporary neighbor lists (no need to init them)
+            int     max_neighbors   = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2;
+            int     *neighbor_ids   = (int*)malloc(max_neighbors * sizeof(int));
+            double  *neighbor_dists = (double*)malloc(max_neighbors * sizeof(double));
+
+            // allocate and init field vars
+            _C(i_layer).number_of_next_neigh_cells = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
+            _C(i_layer).next_neigh_cell = (int**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int*));
+
+            // iterate all cells and store references to their direct and indirect neighbors ordered by distance
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                int found_neighbors_count = _C(i_layer).number_of_neigh_cells[i_cell];
+
+                // calc. cutoff for next neighbor cells of i_cell based on the max. distance to its neighbor cells
+                double neigh_cutoff_dist = topo_get_neigh_cutoff_dist(rcfd, i_layer, i_cell);
+
+                // fill the neighbor_ids with direct neighbors
+                for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[i_cell]; i_nb++){
+
+                    neighbor_ids[i_nb] = _C(i_layer).neigh_cell[i_cell][i_nb];
+                }
+
+                // use the list of neighbor_ids to further fill in indirect neighbors
+                i_nb = 0;
+
+                // stop when no new neighbors can be found or when the list is full
+                while(i_nb < found_neighbors_count && found_neighbors_count < max_neighbors){
+
+                    // look at neighbors of neighbor_ids[i_nb]
+                    for(i_nnb = 0; i_nnb < _C(i_layer).number_of_neigh_cells[neighbor_ids[i_nb]]; i_nnb++){
+
+                        neigh_cell = _C(i_layer).neigh_cell[neighbor_ids[i_nb]][i_nnb];
+
+                        // if neighbor is valid and new, add it to the list of neighbor_ids,
+                        // if neighbor_ids is full - report error and return
+                        if( (neigh_cell != i_cell) &&
+                            !array_contains_value(neighbor_ids, found_neighbors_count, neigh_cell) &&       // new next neighbor cell
+                            (cell2cell_distance(rcfd, i_layer, i_cell, neigh_cell) < neigh_cutoff_dist)){   // within cutoff distance
+
+                            if(found_neighbors_count >= max_neighbors){
+
+                                report_error(rcfd, RC_READ_DB,
+                                             "[%d] topo_init_next_neigh_cells: number_of_neigh_cells[i_cell]"
+                                             " >= rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2", myid);
+                                return;
+                            }
+                            neighbor_ids[found_neighbors_count] = neigh_cell;
+                            found_neighbors_count++;
+                        }
+                    }
+                    i_nb++;
+                }
+
+                // alloc memory for the exact amount of found (in)direct neighbors and write the sorted neighbor_ids into the list
+                {
+                    int *sorted_ids;
+
+                    _C(i_layer).number_of_next_neigh_cells[i_cell] = found_neighbors_count;
+
+                    _C(i_layer).next_neigh_cell[i_cell] = (int*)malloc(found_neighbors_count * sizeof(int));
+
+                    // sort next neighbor list by distance
+
+                    // store distances in a list and get their sorted IDs
+
+                    for(i_nnb = 0; i_nnb < found_neighbors_count; i_nnb++){
+
+                        neighbor_dists[i_nnb] = cell2cell_distance(rcfd, i_layer, i_cell, neighbor_ids[i_nnb]);
+                    }
+                    sorted_ids = selectionArgsort(neighbor_dists, found_neighbors_count, 1);
+
+                    // use the sorted IDs to rearrange the list of neighbors
+                    for(i_nnb = 0; i_nnb < found_neighbors_count; i_nnb++){
+
+                        _C(i_layer).next_neigh_cell[i_cell][i_nnb] = neighbor_ids[sorted_ids[i_nnb]];
+                    }
+
+                    free(sorted_ids);
+                }
+            }
+
+            free(neighbor_dists);
+            free(neighbor_ids);
+        }
+
+        else{
+
+            _C(i_layer).number_of_next_neigh_cells = NULL;
+            _C(i_layer).next_neigh_cell = NULL;
+        }
+    }
+
+    void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)
+    {
+#if 1   // local vars
+
+        int     i_cell, i_dim;
+
+        double  x_min_node[3], x_max_node[3], x_min_global[3], x_max_global[3];
+#endif
+
+        // loop cells and get min/max coord'sb_type
+        {
+            for(i_dim = 0; i_dim < 3; i_dim++){
+
+                x_min_node[i_dim] =   1.0e10;
+                x_max_node[i_dim] = - 1.0e10;
+            }
+
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                for(i_dim = 0; i_dim < 3; i_dim++){
+
+                    if(x_min_node[i_dim] > _C(i_layer).x[i_cell][i_dim]) x_min_node[i_dim] = _C(i_layer).x[i_cell][i_dim];
+                    if(x_max_node[i_dim] < _C(i_layer).x[i_cell][i_dim]) x_max_node[i_dim] = _C(i_layer).x[i_cell][i_dim];
+                }
+            }
+
+            for(i_dim = 0; i_dim < 3; i_dim++){
+
+                x_min_global[i_dim] = PRF_GRLOW1(x_min_node[i_dim]);
+                x_max_global[i_dim] = PRF_GRHIGH1(x_max_node[i_dim]);
+            }
+        }
+
+        // set _C bounding box vars
+        {
+            for(i_dim = 0; i_dim < 3; i_dim++){
+
+                _C(i_layer).x_min_node[i_dim] = x_min_node[i_dim];
+                _C(i_layer).x_max_node[i_dim] = x_max_node[i_dim];
+                _C(i_layer).x_min_global[i_dim] = x_min_global[i_dim];
+                _C(i_layer).x_max_global[i_dim] = x_max_global[i_dim];
+            }
+        }
     }
 #endif
 

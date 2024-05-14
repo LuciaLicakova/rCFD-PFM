@@ -56,6 +56,8 @@ rCFD_type* init_rcfd(MPI_Comm comm)
 
     rcfd->Tracer_Dict   = NULL;
 
+    rcfd->Calibration_Dict  = NULL;
+
     rcfd->Norm_Dict     = NULL;
 
     rcfd->Data_Dict     = NULL;
@@ -132,7 +134,7 @@ void init_file_dict(rCFD_type *rcfd, int mode)
         report_set_file0(rcfd, report_filename, "a");
     }
 
-    report_print0(rcfd, "rCFD %4d.%02d", Global_Version_Year, Global_Version_Month);
+    report_print0(rcfd, "rCFD %4d.%02d", GLOBAL_VERSION_YEAR, GLOBAL_VERSION_MONTH);
 
     if(myid == 0){
 
@@ -238,6 +240,20 @@ void init_tracer_dict(rCFD_type *rcfd)
         rcfd->rCFD_UDF->_user_set_tracer_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
     }
+#endif
+}
+
+void init_calibration_dict(rCFD_type *rcfd)
+{
+#if RP_NODE
+    if(rcfd->Calibration_Dict == NULL)
+        rcfd->Calibration_Dict  = (Calibration_Dict_type*)malloc(sizeof(Calibration_Dict_type));
+
+    default_Calibration_Dict(rcfd);
+
+    rcfd->dict_write_permission_mask = WRITE_CALIBRATION_DICT;
+    rcfd->rCFD_UDF->_user_set_calibration_dict(rcfd);
+    rcfd->dict_write_permission_mask = 0;
 #endif
 }
 
@@ -526,57 +542,72 @@ void init_topo(rCFD_type *rcfd)
         default_Face_L0(rcfd);
     }
 
-    /* 6. set pointers of upper grid layers to NULL */
+    /* 6. set nb cells and bounding box coords for L0 */
+    {
+        topo_init_neigh_cells(rcfd, i_layer);
+
+        topo_init_bounding_box(rcfd, i_layer);
+    }
+
+    /* 7. set pointers of upper grid layers to NULL */
     if(rcfd->Solver_Dict->number_of_layers > 1){ // only ever > 1 in run mode
 
         for(i_layer = 1; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
-            _C(i_layer).x                    = NULL;
-            _C(i_layer).volume               = NULL;
-            _C(i_layer).grid_spacing         = NULL;
+            _C(i_layer).x                           = NULL;
+            _C(i_layer).volume                      = NULL;
+            _C(i_layer).grid_spacing                = NULL;
 
-            _C(i_layer).average_velocity     = NULL;
-            _C(i_layer).crossing_time        = NULL;
+            _C(i_layer).number_of_neigh_cells       = NULL;
+            _C(i_layer).number_of_next_neigh_cells  = NULL;
+            _C(i_layer).neigh_cell                  = NULL;
+            _C(i_layer).next_neigh_cell             = NULL;
 
-            _C(i_layer).hit_by_other_cell    = NULL;
-            _C(i_layer).island_id            = NULL;
+            _C(i_layer).average_velocity            = NULL;
+            _C(i_layer).crossing_time               = NULL;
 
-            _C(i_layer).weight_after_shift   = NULL;
-            _C(i_layer).weight_after_swap    = NULL;
+            _C(i_layer).hit_by_other_cell           = NULL;
+            _C(i_layer).island_id                   = NULL;
 
-            _C(i_layer).vof                  = NULL;
-            _C(i_layer).vof_changed          = NULL;
+            _C(i_layer).weight_after_shift          = NULL;
+            _C(i_layer).weight_after_swap           = NULL;
 
-            _C(i_layer).data                 = NULL;
-            _C(i_layer).data_shift           = NULL;
-            _C(i_layer).data_swap            = NULL;
+            _C(i_layer).vof                         = NULL;
+            _C(i_layer).vof_changed                 = NULL;
 
-            _C(i_layer).local_diff           = NULL;
+            _C(i_layer).data                        = NULL;
+            _C(i_layer).data_shift                  = NULL;
+            _C(i_layer).data_swap                   = NULL;
 
-            _C(i_layer).drift_exchange       = NULL;
+            _C(i_layer).local_diff                  = NULL;
 
-            _C(i_layer).tmp                  = NULL;
+            _C(i_layer).drift_exchange              = NULL;
 
-            _C(i_layer).user                 = NULL;
-            _C(i_layer).rec_user             = NULL;
+            _C(i_layer).cal_displ                   = NULL;
 
-            _C(i_layer).marked               = NULL;
-            _C(i_layer).parent_cell          = NULL;
-            _C(i_layer).number_of_children   = NULL;
-            _C(i_layer).child_index          = NULL;
+            _C(i_layer).tmp                         = NULL;
 
-            _C(i_layer).type                 = NULL;
-            _C(i_layer).number_of_nodes      = NULL;
-            _C(i_layer).nodes                = NULL;
+            _C(i_layer).user                        = NULL;
+            _C(i_layer).rec_user                    = NULL;
 
-            _F(i_layer).c0                   = NULL;
-            _F(i_layer).c1                   = NULL;
+            _C(i_layer).marked                      = NULL;
+            _C(i_layer).parent_cell                 = NULL;
+            _C(i_layer).number_of_children          = NULL;
+            _C(i_layer).child_index                 = NULL;
 
-            _F(i_layer).area                 = NULL;
+            _C(i_layer).type                        = NULL;
+            _C(i_layer).number_of_nodes             = NULL;
+            _C(i_layer).nodes                       = NULL;
 
-            _F(i_layer).local_drift_adaption = NULL;
+            _F(i_layer).c0                          = NULL;
+            _F(i_layer).c1                          = NULL;
 
-            _N(i_layer).x                    = NULL;
+            _F(i_layer).area                        = NULL;
+
+            _F(i_layer).local_drift_adaption        = NULL;
+
+            _N(i_layer).x                           = NULL;
+
         }
     }
 #endif
@@ -1777,7 +1808,7 @@ void init_parallel_comm(rCFD_type *rcfd)
 
         /* not implemented yet
 
-        if(_upper_layer < Solver_Dict.number_of_layers){
+        if(_upper_layer < Solver_Dict->number_of_layers){
 
             create_parent_MPI_topology(i_layer);
         }*/
@@ -1871,6 +1902,9 @@ void init_all(rCFD_type *rcfd, int mode)
 
     /* 5. Tracer_Dict */
     init_tracer_dict(rcfd);
+
+    /* 6. Calibration_Dict */
+    init_calibration_dict(rcfd);
 
     /* 6. Norm_Dict */
     /* only used in preparation mode */

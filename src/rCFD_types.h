@@ -49,16 +49,22 @@
         short   data_drifting_on;
         short   balance_correction_on;
         short   on_the_fly_post_on;
+        short   calibration_on;
+        short   shifts_from_displacement_fields_on;
 
-        /* sub-model params (order of occurrence) */
+        /* sub-model params */
 
         int     analyse_CFD_count;
+
+        short   uds_offset;
 
         short   max_number_of_cells_per_time_step;
 
         int     time_steps_per_monitoring_interval;
         double  start_time_for_monitoring;
 
+        short   single_phase_vof;
+        short   single_phase_vof_id;
         double  vof_cutoff_limit;
 
         int     min_number_of_cells_per_layer;
@@ -99,6 +105,8 @@
 
         char *local_diff_filename;
 
+        char *rec_cal_filename;
+
         char *rec_user_filename;
 
         char *Jump_filename;
@@ -134,10 +142,6 @@
         double      reference_temperature;
 
         double      vof_max;
-
-        short       single_phase_vof;
-
-        short       single_phase_vof_id;
 
         short       hindered_drift_on;
 
@@ -182,11 +186,39 @@
 
         short   C2C_format;
 
+        short   reverse_direction_on;
+
+        short   splitting_on;
+
         short   avoid_information_lock_cells_on;
 
         short   conservative_cross_partition_shifts_on;
 
     } Tracer_Dict_type;
+
+    enum{
+        nearest_aligned_neigh_cells_format,
+        number_of_calibration_formats
+    };
+
+    typedef struct Calibration_Dict_struct
+    {
+        short   format;
+
+        short   calibration_parallel_on;
+
+        short   max_number_of_aligned_neigh_cells;
+
+        short   calibration_pruning_on;
+        short   calibration_min_shifts_after_pruning;
+        double  calibration_pruning_weight;
+
+        short   multiply_shift_weights_with_vof_on;
+
+        double  small;  /**< distances below this value are considered equal 0 */
+        double  great;  /**< value greater than any nearest neighbor cell distance */
+
+    } Calibration_Dict_type;
 
     enum{ /* norm_types */
         standard,
@@ -345,6 +377,8 @@
 
         int         current_layer;
 
+        int         cal_reset_counter;
+
         int         global_run_counter;
 
         short       balance_file_opened;
@@ -375,6 +409,16 @@
         double      *volume;
         double      *grid_spacing;
 
+        double      x_min_node[3];
+        double      x_max_node[3];
+        double      x_min_global[3];
+        double      x_max_global[3];
+
+        int         *number_of_neigh_cells;
+        int         *number_of_next_neigh_cells;
+        int         **neigh_cell;       /* neighbor cells */
+        int         **next_neigh_cell;  /* neighbor and next neighbor cells */
+
         double      **average_velocity; /* [i_phase][i_cell] */
         double      **crossing_time;
 
@@ -395,6 +439,8 @@
         double      ***local_diff;      /* [i_frame][i_cell][i_phase] */
 
         double      *drift_exchange;    /* [i_cell] */
+
+        double      ***cal_displ;       /* [i_phase][i_cell][i_dim] */
 
         double      *tmp;               /* [i_cell] */
 
@@ -591,6 +637,8 @@
 
         void (*_user_set_tracer_dict)(void *);
 
+        void (*_user_set_calibration_dict)(void *);
+
         void (*_user_set_norm_dict)(void *);
 
         void (*_user_set_rec_dict)(void *);
@@ -684,6 +732,7 @@
         RC_ANALYSE_CFD,
         RC_WRITE_TRACER_POS,
         RC_INIT_TRACERS,
+        RC_CALIBRATION,
         RC_WRITE_C2C,
         RC_WRITE_FIELDS,
         RC_READ_DB,
@@ -765,6 +814,8 @@
         Phase_Dict_type     *Phase_Dict;
 
         Tracer_Dict_type    *Tracer_Dict;
+
+        Calibration_Dict_type *Calibration_Dict;
 
         Norm_Dict_type      *Norm_Dict;
 

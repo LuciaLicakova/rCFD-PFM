@@ -219,7 +219,7 @@ void rcfd_run(void *handle)
             {
                 report_start_timer(rcfd, UT_RUN_SWAP);
 
-                if(rcfd->Solver_Dict->face_swap_diffusion_on){
+                if(rcfd->Solver_Dict->face_swap_diffusion_on && rcfd->Solver->current_layer == 0){
 
                     swap_data(rcfd, i_phase);
                 }
@@ -229,7 +229,7 @@ void rcfd_run(void *handle)
                     swap_drift_data(rcfd, i_phase);
                 }
 
-                if(rcfd->Solver_Dict->data_binarization_on){
+                if(rcfd->Solver_Dict->data_binarization_on && rcfd->Solver->current_layer == 0){
 
                     swap_binarize_data(rcfd, i_phase);
                 }
@@ -313,6 +313,123 @@ void rcfd_close(void *handle)
 }
 
 /**
+ * @brief generate primary cell-to-cell shifts from continuous displacement fields,
+ *        additional shifts may be generated after this function has succeeded by
+ *        calling rcfd_calibrate_shifts()
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the layer
+ * @param i_phase   specifies the phase
+ * @return number of generated shifts or -1 in case of an error
+ */
+int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields:"
+                                               " generation of shifts only possible in preparation mode", myid);
+            return -1;
+        }
+
+        if((i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers) ||
+           (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)){
+
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields: invalid args", myid);
+            return -1;
+        }
+
+        return shift_from_displacement_fields(handle, i_layer, i_phase);
+    }
+#endif // RP_NODE
+
+    return -1;
+}
+
+/**
+ * @brief create additional cell-to-cell shifts by interpolation
+ *
+ * @param handle            pointer to previously created rCFD instance
+ * @param i_layer           specifies the layer
+ * @param i_phase           specifies the phase
+ * @param shifts            pointer to cell-to-cell shifts
+ * @param displacements     pointer to 3 dimensional displacements corresponding to the cell-to-cell shifts
+ * @param number_of_shifts  number of cell-to-cell shifts in \p shifts
+ * @return number of added shifts or -1 in case of an error
+ */
+int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, double **displacements, int number_of_shifts)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: calibration only possible in preparation mode", myid);
+            return -1;
+        }
+
+        if( !shifts || !displacements ||
+            (number_of_shifts < 1) ||
+            (number_of_shifts >= rcfd->Tracer->number_of_shifts[i_phase])){
+
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: invalid arguments (number_of_shifts %d)", myid, number_of_shifts);
+            return -1;
+        }
+
+        return shift_calibrate(rcfd, i_layer, i_phase, (C2C_shift_type*)shifts, displacements, number_of_shifts);
+    }
+#endif // RP_NODE
+
+    return 0;
+}
+
+/**
+ * @brief write cell-to-cell shifts to files
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_state   specifies the state
+ * @param i_frame   specifies the frame
+ * @param i_phase   specifies the phase
+ * @param i_layer   specifies the layer
+ * @return number of shifts written or -1 in case of an error
+ */
+int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_layer)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_write: only possible in preparation mode", myid);
+            return -1;
+        }
+
+        if( (i_state < 0) || (i_frame < 0) || (i_phase < 0) || (i_layer < 0) ||
+            (i_state >= rcfd->Solver_Dict->number_of_states) ||
+            (i_frame >= rcfd->Solver_Dict->number_of_frames) ||
+            (i_phase >= rcfd->Solver_Dict->number_of_phases) ||
+            (i_layer >= rcfd->Solver_Dict->number_of_layers)){
+
+            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: invalid arguments", myid);
+            return -1;
+        }
+
+        return shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
+    }
+#endif // RP_NODE
+
+    return -1;
+}
+
+/**
  * @brief register user defined functions
  *
  * @param handle    pointer to previously created rCFD instance
@@ -321,7 +438,7 @@ void rcfd_close(void *handle)
  * @retval -1 Error (invalid udf string)
  * @retval 0 OK
  */
-int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)(void))
+int rcfd_register_user_function(void *handle, const char *udf, void (*callback)(void))
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
@@ -340,6 +457,10 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
     else if(strcmp(udf, "user_set_tracer_dict") == 0){
 
         rcfd->rCFD_UDF->_user_set_tracer_dict   = (void(*)(void*))callback;
+    }
+    else if(strcmp(udf, "user_set_calibration_dict") == 0){
+
+        rcfd->rCFD_UDF->_user_set_calibration_dict  = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_norm_dict") == 0){
 
@@ -431,6 +552,7 @@ int  rcfd_register_user_function(void *handle, const char *udf, void (*callback)
 
 /**
  * @brief Write a message to the node0 report output stream, depending on the message priority
+ *
  * @param handle    pointer to previously created rCFD instance
  * @param category  code section category, indicating message origin
  * @param priority  message priority determining visibility in output
@@ -487,6 +609,10 @@ int rcfd_set_dict_property_i(void *handle, const char *dict, int i_layer, int i_
         else if(strcmp(dict, "Tracer_Dict") == 0){
 
             return set_tracer_dict_property_i(handle, i_phase, property, value);
+        }
+        else if(strcmp(dict, "Calibration_Dict") == 0){
+
+            return set_calibration_dict_property_i(handle, property, value);
         }
         else if(strcmp(dict, "Norm_Dict") == 0){
 
@@ -559,6 +685,10 @@ int rcfd_set_dict_property_r(void *handle, const char *dict, int i_layer, int i_
         else if(strcmp(dict, "Tracer_Dict") == 0){
 
             return set_tracer_dict_property_r(handle, i_phase, property, value);
+        }
+        else if(strcmp(dict, "Calibration_Dict") == 0){
+
+            return set_calibration_dict_property_r(handle, property, value);
         }
 #if 0
         else if(strcmp(dict, "Norm_Dict") == 0){
@@ -661,6 +791,10 @@ int rcfd_set_dict_property_s(void *handle, const char *dict, int i_layer, int i_
         else if(strcmp(dict, "Tracer_Dict") == 0){
 
             return set_tracer_dict_property_s(handle, property, value);
+        }
+        else if(strcmp(dict, "Calibration_Dict") == 0){
+
+            return set_calibration_dict_property_s(handle, property, value);
         }
 #if 0
         else if(strcmp(dict, "Norm_Dict") == 0){
@@ -1008,6 +1142,55 @@ double  rcfd_get_phase_reference_temperature(void *handle, int i_phase)
     return 0.0;
 }
 
+/**
+ * @brief get number of user variables for the specified phase
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the phase
+ * @return number of user variables or -1 if handle or i_phase is invalid or not RP_NODE
+ */
+int rcfd_get_phase_user_count(void *handle, int i_phase)
+{
+#if RP_NODE
+
+    if(handle == NULL) return -1;
+
+    rCFD_type *rcfd = (rCFD_type*)handle;
+
+    if((i_phase < 0) || (i_phase >= rcfd->Solver_Dict->number_of_phases)) return -1;
+
+    return rcfd->Phase_Dict[i_phase].number_of_user_vars;
+
+#endif // RP_NODE
+
+    return -1;
+}
+
+/**
+ * @brief get user vars for the specified phase
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   specifies the phase
+ * @return pointer to array of user_vars or NULL if handle, i_phase is invalid or not RP_NODE
+ */
+
+double* rcfd_get_phase_user(void *handle, int i_phase)
+{
+#if RP_NODE
+
+    if(handle == NULL) return NULL;
+
+    rCFD_type *rcfd = (rCFD_type*)handle;
+
+    if((i_phase < 0) || (i_phase >= rcfd->Solver_Dict->number_of_phases)) return NULL;
+
+    return rcfd->Phase_Dict[i_phase].user;
+
+#endif // RP_NODE
+
+    return NULL;
+}
+
 // from Solver_type
 /**
  * @brief get current state
@@ -1298,6 +1481,36 @@ double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
 }
 
 /**
+ * @brief get (process-local) cell calibration data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return pointer to cell calibration data or NULL if handle or i_layer or i_frame is invalid
+ */
+double** rcfd_get_cell_calibration(void *handle, int i_layer, int i_phase)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return NULL;
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            return NULL;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode)
+            return NULL;
+
+        return _C(i_layer).cal_displ[i_phase]; //[i_cell][i_dim]
+    }
+#endif // RP_NODE
+
+    return NULL;
+}
+
+/**
  * @brief get (process-local) cell user data
  *
  * @param handle    pointer to previously created rCFD instance
@@ -1350,6 +1563,37 @@ double** rcfd_get_cell_rec_user(void *handle, int i_layer, int i_frame)
 #endif // RP_NODE
 
     return NULL;
+}
+
+/**
+ * @brief get distance between a cell center and given point coordinates
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_cell    specifies the cell
+ * @param point_x   specifies the point coordinates
+ * @return distance or -1.0 if handle, i_layer or i_cell is invalid
+ */
+double rcfd_cell2point_distance(void *handle, int i_layer, int i_cell, double* point_x)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return -1.0;
+
+        if(i_cell < 0 || i_cell >= _CELL_DICT(i_layer).number_of_cells)
+            return -1.0;
+
+        if(!point_x) return -1;
+
+        return cell2point_distance(rcfd, i_layer, i_cell, point_x);
+    }
+#endif // RP_NODE
+
+    return -1.0;
 }
 
 /**

@@ -81,6 +81,7 @@
         double  face_swap_max_per_loop;
         double  face_swap_min;
         short   face_swap_max_loops;
+        short   local_diff_format;
 
         short   number_of_drift_loops;
 
@@ -161,6 +162,12 @@
         guide_by_force_format,
         guide_by_value_format,
         number_of_tracer_formats
+    };
+
+    enum{ /* local diff format */
+        viscosity_based_format,
+        field_based_format,
+        number_of_local_diff_formats
     };
 
     typedef struct Tracer_Dict_struct
@@ -440,7 +447,8 @@
 
         double      *drift_exchange;    /* [i_cell] */
 
-        double      ***cal_displ;       /* [i_phase][i_cell][i_dim] */
+        double      ***cfd_displ;       /* [i_phase][i_cell][i_dim] */
+        double      ***cfd_diff;        /* [i_phase][i_cell][i_dim] ; i_dim == {xx, yy, zz, xy, yz, zx} */
 
         double      *tmp;               /* [i_cell] */
 

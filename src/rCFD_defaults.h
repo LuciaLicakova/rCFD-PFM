@@ -101,6 +101,7 @@
         rcfd->Solver_Dict->face_swap_max_per_loop =   (1./8.);
         rcfd->Solver_Dict->face_swap_min =            (1./64.);
         rcfd->Solver_Dict->face_swap_max_loops =      4;
+        rcfd->Solver_Dict->local_diff_format =        viscosity_based_format;
 
         rcfd->Solver_Dict->number_of_drift_loops =    1;
 
@@ -767,15 +768,16 @@
 
                         fscanf(f_local_diff, "%d \n", &i_tmp);
 
-                        if(i_tmp != _CELL_DICT(i_layer).number_of_int_cells){
+                        if(i_tmp != _CELL_DICT(i_layer).number_of_cells){
 
-                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of int cells in %s does not match _Cell.Dict", myid, local_diff_filename);
+                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of int cells in %s does not match _Cell.Dict (%d %d - %d)",
+                                         myid, local_diff_filename, i_tmp, _CELL_DICT(i_layer).number_of_cells, i_frame);
 
                             return;
                         }
 
                         //loop_int_cells
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
+                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                             fscanf(f_local_diff, "%le \n", &_C(i_layer).local_diff[i_frame][i_phase][i_cell]);
 
@@ -802,7 +804,7 @@
             }
         }
 
-        if(_C(i_layer).cal_displ != NULL){
+        if(_C(i_layer).cfd_displ != NULL || _C(i_layer).cfd_diff != NULL){
 
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
@@ -810,7 +812,13 @@
 
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
-                        _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = 0.0;
+                        if( _C(i_layer).cfd_displ != NULL)
+                            _C(i_layer).cfd_displ[i_phase][i_cell][i_dim] = 0.0;
+
+                        if( _C(i_layer).cfd_diff  != NULL){
+                            _C(i_layer).cfd_diff [i_phase][i_cell][i_dim    ] = 0.0;
+                            _C(i_layer).cfd_diff [i_phase][i_cell][i_dim + 3] = 0.0;
+                        }
                     }
                 }
             }

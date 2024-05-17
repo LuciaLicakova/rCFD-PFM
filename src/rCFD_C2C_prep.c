@@ -1028,7 +1028,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
 #if 1   // local vars
 
-    int     i_dim, i_thread, i_fluent_cell, i_cell, i_phase, i_phase_fluent;
+    int     i_dim, i_thread, i_fluent_cell, i_cell, i_phase, i_phase_fluent, udsi_per_phase;
 
     int     i_layer=rcfd->Solver->current_layer;
 
@@ -1038,11 +1038,17 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
     Thread  *t = NULL, *t_phase = NULL;
 
+    if(rcfd->Solver_Dict->local_diff_format == field_based_format)
+        udsi_per_phase = 9;
+    else
+        udsi_per_phase = 3;
+
 #endif
 
     if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0){
 
-        // write calibration field to _C(i_layer).cal_displ[i_phase][i_cell][i_dim]
+        // read cfd field and store in _C(i_layer).cfd_displ[i_phase][i_cell][i_dim]
+        //                      and in _C(i_layer).cfd_diff [i_phase][i_cell][i_dim]
         if((rcfd->Solver->cal_reset_counter > 0)){
 
             // set _C.vof
@@ -1078,18 +1084,21 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
                             for(i_dim = 0; i_dim < 3; i_dim ++){
 
-                                _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = C_UDSI(i_fluent_cell, t_phase,
-                                                                                       ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
+                                _C(i_layer).cfd_displ[i_phase][i_cell][i_dim] = C_UDSI(i_fluent_cell, t_phase,
+                                                                                ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
+                                if(rcfd->Solver_Dict->local_diff_format == field_based_format){
 
+                                    _C(i_layer).cfd_diff [i_phase][i_cell][i_dim] =
+                                            C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3));
+                                    _C(i_layer).cfd_diff [i_phase][i_cell][i_dim + 3] =
+                                            C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6));
+                                }
 #if DEBUG_CALIBRATION
+                                C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = _C(i_layer).cfd_displ[i_phase][i_cell][i_dim];
 
-                                C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = _C(i_layer).cal_displ[i_phase][i_cell][i_dim];
-
-                                C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = _C(i_layer).x[i_cell][i_dim];
-
-                                C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) -= _C(i_layer).cal_displ[i_phase][i_cell][i_dim] *
-
-                                    (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
+                                if(rcfd->Solver_Dict->local_diff_format == field_based_format){
+                                    C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = _C(i_layer).cfd_diff[i_phase][i_cell][i_dim];
+                                }
 #endif // DEBUG_CALIBRATION
                             }
                         }
@@ -1098,7 +1107,12 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
                             for(i_dim = 0; i_dim < 3; i_dim ++){
 
-                                _C(i_layer).cal_displ[i_phase][i_cell][i_dim] = 0.0;
+                                _C(i_layer).cfd_displ[i_phase][i_cell][i_dim] = 0.0;
+
+                                if(rcfd->Solver_Dict->local_diff_format == field_based_format){
+                                    _C(i_layer).cfd_diff [i_phase][i_cell][i_dim] = 0.0;
+                                    _C(i_layer).cfd_diff [i_phase][i_cell][i_dim + 3] = 0.0;
+                                }
 #if DEBUG_CALIBRATION
 
                                 C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = 0.0;
@@ -1138,21 +1152,37 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
                         for(i_dim = 0; i_dim < 3; i_dim ++){
 
-                            C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
-                                (x[i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]);
+                            C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
 
                             // previous time step
                             if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL){
 
-                                C_UDSI_M1(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
-                                   C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
+                                C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
                             }
 
                             // second previous time step
                             if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL){
 
-                                C_UDSI_M2(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset)) =
-                                   C_UDSI(i_fluent_cell, t_phase, ((3 * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
+                                C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
+                            }
+
+                            if(rcfd->Solver_Dict->local_diff_format == field_based_format){
+                                C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim] * x[i_dim];
+                                C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6)) = x[i_dim] * x[(i_dim + 1) % 3];
+
+                                // previous time step
+                                if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL){
+
+                                    C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim] * x[i_dim];
+                                    C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6)) = x[i_dim] * x[(i_dim + 1) % 3];
+                                }
+
+                                // second previous time step
+                                if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL){
+
+                                    C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim] * x[i_dim];
+                                    C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6)) = x[i_dim] * x[(i_dim + 1) % 3];
+                                }
                             }
                         }
                     }end_c_loop(i_fluent_cell, t)
@@ -1165,12 +1195,17 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 #endif // RP_NODE
 }
 
+DEFINE_DIFFUSIVITY(flow_diffusivity,c,t,i)
+{
+    return C_MU_EFF(c,t);
+}
+
 /*************************************************************************************/
 DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
 /*************************************************************************************/
 {
 #if RP_NODE
-    int     i_face, i_layer, i_off;
+    int     i_face, i_layer, i_off, udsi_per_phase;
     double  x[3];
 
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
@@ -1178,8 +1213,13 @@ DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
     i_layer = rcfd->Solver->current_layer;
     i_off = i_uds - rcfd->Solver_Dict->uds_offset;
 
+    if(rcfd->Solver_Dict->local_diff_format == field_based_format)
+        udsi_per_phase = 9;
+    else
+        udsi_per_phase = 3;
+
     // send error and abort udf if the boundary profile of the wrong UDS gets altered.
-    if(i_off < 0 || i_off >= 3*rcfd->Solver_Dict->number_of_phases){
+    if(i_off < 0 || i_off >= udsi_per_phase*rcfd->Solver_Dict->number_of_phases){
 
         rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_calibration_bc: boundary condition set for wrong UDS");
         return;
@@ -1189,9 +1229,16 @@ DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
 
         F_CENTROID(x, i_face, t);
 
-        F_PROFILE(i_face, t, i_uds) = (x[i_off] - _C(i_layer).x_min_global[i_off])
-                / (_C(i_layer).x_max_global[i_off] - _C(i_layer).x_min_global[i_off]);
-
+        if(i_off % udsi_per_phase < 3){
+            // Profiles depending on i_off = {0,1,2}: {x, y, z}
+            F_PROFILE(i_face, t, i_uds) = x[i_off % 3];
+        }else if(i_off % udsi_per_phase < 6){
+            // Profiles depending on i_off = {3,4,5}: {x*x, y*y, z*z}
+            F_PROFILE(i_face, t, i_uds) = x[i_off % 3] * x[i_off % 3];
+        }else{
+            // Profiles depending on i_off = {6,7,8}: {x*y, y*z, z*x}
+            F_PROFILE(i_face, t, i_uds) = x[i_off % 3] * x[(i_off + 1) % 3];
+        }
     }end_f_loop_int(i_face, t)
 
 #endif // RP_NODE
@@ -1292,10 +1339,8 @@ void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
 
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
-                        data0 = (_C(i_layer).x[c0][i_dim] - _C(i_layer).x_min_global[i_dim]) / (_C(i_layer).x_max_global[i_dim] -_C(i_layer).x_min_global[i_dim]);
-
                         test_displ[c1][i_dim] =
-                            (w0 * data0 + _C(i_layer).weight_after_shift[c1] * test_displ[c1][i_dim])/
+                            (w0 * _C(i_layer).x[c0][i_dim] + _C(i_layer).weight_after_shift[c1] * test_displ[c1][i_dim])/
                             (w0 +  _C(i_layer).weight_after_shift[c1]);
                     }
 
@@ -1305,7 +1350,7 @@ void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
         }
     }
 
-    // analyze global error
+    // analyze global error, set new displacement field
     {
         total_volume = 0.0;
         total_error =  0.0;
@@ -1320,7 +1365,9 @@ void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
 
                     if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
 
-                        total_error += fabs(_C(i_layer).volume[i_cell] * (_C(i_layer).cal_displ[i_phase][i_cell][i_dim] - test_displ[i_cell][i_dim]));
+                        total_error += fabs(_C(i_layer).volume[i_cell]
+                                            * (_C(i_layer).cfd_displ[i_phase][i_cell][i_dim] - test_displ[i_cell][i_dim])
+                                            / (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim])); //error independent of bounding-box-size
                     }
                 }
             }
@@ -1351,8 +1398,7 @@ void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
 
                     C_UDMI(i_fluent_cell, t, ((post? u_c2c1_x  : u_c2c0_x ) + i_dim))  = test_displ[i_cell][i_dim];
                     C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim))  = _C(i_layer).x[i_cell][i_dim];
-                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim)) -= test_displ[i_cell][i_dim] *
-                        (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim)) -= test_displ[i_cell][i_dim];
                 }
                 else{
 
@@ -1452,8 +1498,7 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
 
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
-                        shift_to_my_node_cal_coords[(3 * i_shift_to_my_node + i_dim)] = _C(i_layer).cal_displ[i_phase][c1][i_dim] *
-                            (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
+                        shift_to_my_node_cal_coords[(3 * i_shift_to_my_node + i_dim)] = _C(i_layer).cfd_displ[i_phase][c1][i_dim];
                     }
 
                     i_shift_to_my_node++;
@@ -2004,8 +2049,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                                     for(i_dim = 0; i_dim < 3; i_dim++){
 
-                                        per_node_shift_cal_coord[i_per_node_shift][i_dim] = _C(i_layer).cal_displ[i_phase][c1][i_dim] *
-                                            (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
+                                        per_node_shift_cal_coord[i_per_node_shift][i_dim] = _C(i_layer).cfd_displ[i_phase][c1][i_dim];    // real-world coord.
                                     }
 
                                     i_per_node_shift++;
@@ -2134,6 +2178,24 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
     }
 
 #endif // RP_NODE
+}
+
+/**
+ * @brief Uses the first and second moment of the propagator of a field to calculate the cell-wise diffusion constant
+ *        Uses the following approximation: diff_const = tr(diff_ij - displ_i * displ_j) / (2 * timestep_size)
+ * @param displ 3D vector of the displacement (first moment of the propagator) for the current cell
+ * @param diff 6D vector of the second moment of the propagator for the current cell
+ * @param timestep_size the time that passed for the first and second moment
+ * @return the diffusion constant for the current cell
+ */
+double get_diff_const(double *displ, double *diff, double timestep_size){
+    double diff_const = 0.0;
+    int i_dim;
+    //use the trace of diff to calculate the diff_const
+    for(i_dim = 0; i_dim < 3; i_dim++){
+        diff_const += fabs(diff[i_dim] - displ[i_dim] * displ[i_dim]);
+    }
+    return diff_const / (2 * timestep_size);
 }
 
 /**
@@ -2364,7 +2426,13 @@ void rCFD_write_fields(rCFD_type* rcfd)
 
                             i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
-                            _C_local_diff_tmp[i_cell] = C_MU_EFF(i_fluent_cell, t_phase)/C_R(i_fluent_cell, t_phase);   // (m2/s)
+                            if(rcfd->Solver_Dict->local_diff_format == viscosity_based_format)
+                                _C_local_diff_tmp[i_cell] = C_MU_EFF(i_fluent_cell, t_phase) / C_R(i_fluent_cell, t_phase);   // (m2/s)
+
+                            else if(rcfd->Solver_Dict->local_diff_format == field_based_format)
+                                C_UDMI(i_fluent_cell, t, 18) = get_diff_const(_C(i_layer).cfd_displ[i_phase][i_cell],
+                                                                              _C(i_layer).cfd_diff [i_phase][i_cell],
+                                                                              rcfd->Solver_Dict->global_time_step);    // (m2/s)
 
                         }end_c_loop_all(i_fluent_cell, t)
 
@@ -2374,7 +2442,13 @@ void rCFD_write_fields(rCFD_type* rcfd)
                 // write rCFD field
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                    fprintf(f_out,"%e \n", _C_local_diff_tmp[i_cell]);
+                    if(rcfd->Solver_Dict->local_diff_format == viscosity_based_format)
+                        fprintf(f_out,"%e \n", _C_local_diff_tmp[i_cell]);
+
+                    else if(rcfd->Solver_Dict->local_diff_format == field_based_format)
+                        fprintf(f_out,"%e \n", get_diff_const(_C(i_layer).cfd_displ[i_phase][i_cell],
+                                                              _C(i_layer).cfd_diff [i_phase][i_cell],
+                                                              rcfd->Solver_Dict->global_time_step));
                 }
 
                 // free temporal rCFD_vof field

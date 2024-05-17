@@ -634,8 +634,7 @@
 
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
-                        x_cal[i_dim] = _C(i_layer).cal_displ[i_phase][i_cell][i_dim] *
-                                (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim]) + _C(i_layer).x_min_global[i_dim];    // real-world coord.
+                        x_cal[i_dim] = _C(i_layer).cfd_displ[i_phase][i_cell][i_dim];
                     }
 
                     c1 = i_cell;

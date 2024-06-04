@@ -398,11 +398,14 @@ to modify the desired entry. Possible options are:
 | `"data_binarization_on"`               | integer  | `0`           | switch on/off binarization of binary data after diffusion operation: `0` (off), `1` (on) |
 | `"data_drifting_on"`                   | integer  | `0`           | switch on/off drifting of generic and concentration data after diffusion operation: `0` (off), `1` (on) |
 | `"balance_correction_on"`              | integer  | `1`           | currently unused                                                       |
-| `"calibration_on"`                     | integer  | `1`           | switch on/off calibration: `0` (off), `1` (on)                         |
+| `"calibration_on"`                     | integer  | `0`           | switch on/off calibration: `0` (off), `1` (on)                         |
+| `"shifts_from_displacement_fields_on   | integer  | `0`           | switch on/off cell-to-cell shift generation via displacement fields: `0` (off), `1` (on) |
 | **Sub-Model Parameters**               ||||
 | `"max_number_of_cells_per_time_step"`  | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
 | `"time_steps_per_monitoring_interval"` | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
 | `"start_time_for_monitoring"`          | real     | `0.0`         | only used in (ANSYS Fluent) preparation mode                           |
+| `"single_phase_vof"`                   | integer  | `0`           | switch to perform rCFD preparation for a single phase of a VOF simulation: `0` (off), `1` (on); only used in (ANSYS Fluent) preparation mode |
+| `"single_phase_vof_id"`                | integer  | `0`           | ID of VOF in a VOF simulation to use in (ANSYS Fluent) preparation mode       |
 | `"vof_cutoff_limit"`                   | real     | `1e-4`        | volume fractions below the cutoff limit are ignored                    |
 | `"min_number_of_cells_per_layer"`      | integer  | `100`         | used for consistency check of coarser cell layers                      |
 | `"max_number_of_faces_per_cell"`       | integer  | `100`         | used for consistency check of coarser cell layers                      |
@@ -445,8 +448,6 @@ Possible options are:
 | `"heat_capacity"`                 | real      | `1.0`             | heat capacity of phase                                                        |
 | `"reference_temperature"`         | real      | `300.0`           | zero offset of temperature data                                               |
 | `"vof_max"`                       | real      | `1.0`             | maximum volume fraction of phase; e.g. use to calculate hindering factor      |
-| `"single_phase_vof"`              | integer   | `0`               | switch to perform rCFD preparation for a single phase of a VOF simulation: `0` (off), `1` (on); only used in (ANSYS Fluent) preparation mode |
-| `"single_phase_vof_id"`           | integer   | `0`               | ID of VOF in a VOF simulation to use in (ANSYS Fluent) preparation mode       |
 | `"hindered_drift_on"`             | integer   | `0`               | switch on/off drift hindrance (based on volume fraction): `0` (off), `1` (on) |
 | `"local_drift_on"`                | integer   | `0`               | switch on/off drift adaption based on local concentration (concentration data only): `0` (off), `1` (on)  |
 | `"drift_control_conc_sum_on"`     | integer   | `1`               | switch on/off conservation of concentration upon drift (concentration data only): `0` (off), `1` (on)     |
@@ -628,11 +629,12 @@ To modify [Cell_Dict](@ref Cell_Dict_type) options register the user-defined fun
 via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
 function to modify the desired entry. Possible options are:
 
-| Dictionary Entry          | Type      | Default Value | Note                                                      |
-|---------------------------|-----------|:-------------:|-----------------------------------------------------------|
-| `"number_of_int_cells"`   | integer   | `0`           | number of cells hosted on partition                       |
-| `"number_of_ext_cells"`   | integer   | `0`           | number of boundary cells hosted by neighboring partitions |
-| `"number_of_user_vars"`   | integer   | `0`           | number of user-defined cell-variables                     |
+| Dictionary Entry              | Type      | Default Value | Note                                                      |
+|-------------------------------|-----------|:-------------:|-----------------------------------------------------------|
+| `"number_of_int_cells"`       | integer   | `0`           | number of cells hosted on partition                       |
+| `"number_of_ext_cells"`       | integer   | `0`           | number of boundary cells hosted by neighboring partitions |
+| `"number_of_user_vars"`       | integer   | `0`           | number of user-defined cell-variables                     |
+| `"number_of_rec_user_vars"`   | integer   | `0`           | number of recurrence-specific user-defined cell-variables |
 
 
 ### Face_Dict {#face_dict}
@@ -655,14 +657,15 @@ To modify [Dump_Dict](@ref Dump_Dict_type) options register the user-defined fun
 via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
 function to modify the desired entry. Possible options are:
 
-| Dictionary Entry          | Type      | Default Value | Note                                                                       |
-|---------------------------|-----------|:-------------:|----------------------------------------------------------------------------|
-| `"dump_interval"`         | integer   | `-1`          | every how many time steps to write dump files (`<1` means off)             |
-| `"multifile_output_on"`   | integer   | `0`           | switch on/off per-partition dump files: `0` (off), `1` (on)                |
-| `"overwrite_on"`          | integer   | `0`           | switch on/off overwriting of dump files: `0` (off), `1` (on)               |
-| `"dump_vof"`              | integer   | `0`           | switch on/off writing of vof information: `0` (off), `1` (on)              |
-| `"dump_cell_data"`        | integer   | `0`           | switch on/off writing of each cell data of each phase: `0` (off), `1` (on) |
-| `"dump_user_data"`        | integer   | `0`           | switch on/off writing of each user cell data: `0` (off), `1` (on)          |
+| Dictionary Entry          | Type      | Default Value | Note                                                                          |
+|---------------------------|-----------|:-------------:|-------------------------------------------------------------------------------|
+| `"dump_interval"`         | integer   | `-1`          | every how many time steps to write dump files (`<1` means off)                |
+| `"multifile_output_on"`   | integer   | `0`           | switch on/off per-partition dump files: `0` (off), `1` (on)                   |
+| `"overwrite_on"`          | integer   | `0`           | switch on/off overwriting of dump files: `0` (off), `1` (on)                  |
+| `"dump_vof"`              | integer   | `0`           | switch on/off writing of vof information: `0` (off), `1` (on)                 |
+| `"dump_cell_data"`        | integer   | `0`           | switch on/off writing of each cell data of each phase: `0` (off), `1` (on)    |
+| `"dump_user_data"`        | integer   | `0`           | switch on/off writing of each user cell data: `0` (off), `1` (on)             |
+| `"dump_rec_user_data"`    | integer   | `0`           | switch on/off writing of each recurrence user cell data: `0` (off), `1` (on)  |
 
 
 ## Example of Program Structure

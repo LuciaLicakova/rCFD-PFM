@@ -17,9 +17,6 @@
     www.particulate-flow.at
 */
 
-    #define     GLOBAL_VERSION_YEAR     2023
-    #define     GLOBAL_VERSION_MONTH    02
-
 
     void default_Report(rCFD_type* rcfd)
     {
@@ -46,9 +43,6 @@
 
     void default_Solver_Dict(rCFD_type* rcfd)
     {
-        rcfd->Solver_Dict->version_year =     GLOBAL_VERSION_YEAR;
-        rcfd->Solver_Dict->version_month =    GLOBAL_VERSION_MONTH;
-
         rcfd->Solver_Dict->report_priority =  RP_WARNING;
 
         rcfd->Solver_Dict->profiling_on =         1;

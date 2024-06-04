@@ -19,8 +19,6 @@
 
     typedef struct Solver_Dict_struct
     {
-        short   version_year, version_month;
-
         short   report_priority;
 
         short   profiling_on;

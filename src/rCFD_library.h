@@ -20,6 +20,8 @@
 extern "C" {
 #endif
 
+const char* rcfd_version(int *major, int *minor, int *patch);
+
 // main flow control methods
 #if defined(RCFD_LIB_MPI)
 void rcfd_open(int argc, char **argv, MPI_Comm comm, void **ptr);

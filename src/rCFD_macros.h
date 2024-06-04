@@ -12,6 +12,14 @@
 
 #if 1   /* global definitions */
 
+    #define     STR_HELPER(x) #x
+    #define     STR(x) STR_HELPER(x)
+
+    #define     RCFD_VERSION_MAJOR  24
+    #define     RCFD_VERSION_MINOR  06
+    #define     RCFD_VERSION_PATCH  0
+    #define     RCFD_VERSION_STRING "rCFD " STR(RCFD_VERSION_MAJOR) "." STR(RCFD_VERSION_MINOR) "." STR(RCFD_VERSION_PATCH)
+
     #define     CLOCKTIME                       clock
     #define     REPORT_BUFFER_SIZE              1024
     #define     MAX_NODES_PER_CELL_RCFD         8

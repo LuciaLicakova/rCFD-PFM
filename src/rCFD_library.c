@@ -36,6 +36,23 @@
 
 
 /**
+ * @brief get rCFD library version as a string of the form "rCFD major.minor.patch"
+ *
+ * @param major get major version
+ * @param minor get minor version
+ * @param patch get patch level
+ * @return rCFD library version string
+ */
+const char* rcfd_version(int *major, int *minor, int *patch)
+{
+    if(major) *major = RCFD_VERSION_MAJOR;
+    if(minor) *minor = RCFD_VERSION_MINOR;
+    if(patch) *patch = RCFD_VERSION_PATCH;
+
+    return RCFD_VERSION_STRING;
+}
+
+/**
  * @brief create an instance of rCFD and return a pointer to it;
  *        pass in command-line args and MPI communicator to run on
  *

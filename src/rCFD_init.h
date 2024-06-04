@@ -134,7 +134,7 @@ void init_file_dict(rCFD_type *rcfd, int mode)
         report_set_file0(rcfd, report_filename, "a");
     }
 
-    report_print0(rcfd, "rCFD %4d.%02d", GLOBAL_VERSION_YEAR, GLOBAL_VERSION_MONTH);
+    report_print0(rcfd, RCFD_VERSION_STRING);
 
     if(myid == 0){
 

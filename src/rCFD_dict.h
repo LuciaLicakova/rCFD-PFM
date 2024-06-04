@@ -210,10 +210,6 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
 
             rcfd->Phase_Dict[i_phase].number_of_data = value;
         }
-        else if(strcmp(property, "number_of_concentration_data") == 0){
-
-            rcfd->Phase_Dict[i_phase].number_of_concentration_data = value;
-        }
         else if(strcmp(property, "hindered_drift_on") == 0){
 
             rcfd->Phase_Dict[i_phase].hindered_drift_on = value;

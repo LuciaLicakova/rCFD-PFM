@@ -160,15 +160,15 @@ int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **r
 
 void prf_gatherv_int(int *sarray, int scount, int *rarray, const int recvcounts[], const int displs[], int root);
 void prf_gatherv_real(double *sarray, int scount, double *rarray, const int recvcounts[], const int displs[], int root);
-int prf_create_gatherv0_int(int *sarray, int count, int **rarray0);
-int prf_create_gatherv0_real(double *sarray, int count, double **rarray0);
+int prf_create_gatherv0_int(void *handle, int *sarray, int count, int **rarray0);
+int prf_create_gatherv0_real(void *handle, double *sarray, int count, double **rarray0);
 
 #define PRF_GATHER_INT(rarray, sarray, count, root)   prf_gather_int_even(rarray, sarray, count, root)
 #define PRF_GATHER_REAL(rarray, sarray, count, root)  prf_gather_real_even(rarray, sarray, count, root)
 #define PRF_GATHERV_INT(rarray, sarray, rcounts, scount, displs, root)  prf_gatherv_int(sarray, scount, rarray, rcounts, displs, root)
 #define PRF_GATHERV_REAL(rarray, sarray, rcounts, scount, displs, root) prf_gatherv_real(sarray, scount, rarray, rcounts, displs, root)
-#define PRF_CREATE_GATHERV0_INT(rarray0, sarray, scount)    prf_create_gatherv0_int(sarray, scount, rarray0)
-#define PRF_CREATE_GATHERV0_REAL(rarray0, sarray, scount)   prf_create_gatherv0_real(sarray, scount, rarray0)
+#define PRF_CREATE_GATHERV0_INT(rarray0, sarray, scount)    prf_create_gatherv0_int(NULL, sarray, scount, rarray0)
+#define PRF_CREATE_GATHERV0_REAL(rarray0, sarray, scount)   prf_create_gatherv0_real(NULL, sarray, scount, rarray0)
 
 #endif
 

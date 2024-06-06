@@ -40,41 +40,21 @@
     (ti-menu-load-string (format  #f "!cp ~a/rCFD_user.h ." rCFD_user_src_dir))
 )
 
+;; fluent_has_compiled lets the compile-scheme know if any udf has already been compiled
+;; to enable recompilation
+(if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
+    (begin
+        (define fluent_has_compiled #f)
+        (define fluent_has_compiled_headers #f)
+    )
+)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_r2)       ;; compile everything into libudf_rcfd_run
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!rm -r libudf_rcfd_run")
 
-    (ti-menu-load-string "/define/user-defined/compiled-functions compile
-        libudf_rcfd_run
-        yes
-        rCFD_library.c
-        rCFD_C2C_run.c
-        \"\"
-        rCFD.h
-        rCFD_balance.h
-        rCFD_defaults.h
-        rCFD_dict.h
-        rCFD_fluent.h
-        rCFD_free.h
-        rCFD_globals.h
-        rCFD_init.h
-        rCFD_layer.h
-        rCFD_library.h
-        rCFD_macros.h
-        rCFD_memory.h
-        rCFD_parallel.h
-        rCFD_post.h
-        rCFD_report.h
-        rCFD_run.h
-        rCFD_shift.h
-        rCFD_swap.h
-        rCFD_topo.h
-        rCFD_types.h
-        rCFD_user.h
-        rCFD_user_defaults.h
-        \"\" ")
+    (load (format  #f "~a/rCFD_C2C_run_compile.scm" rCFD_src_dir) )
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -88,6 +68,8 @@
     (ti-menu-load-string (format #f "/file/read-data ./~a.dat.h5 OK" ANSYS_Fluent_case_file))
 
     (ti-menu-load-string "/define/user-defined/user-defined-memory 50 q" )
+
+    (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
 
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_init_all::libudf_rcfd_run\"")
 

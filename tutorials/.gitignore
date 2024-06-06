@@ -1,6 +1,7 @@
 *.h5
 *.log
 *.trn
+*.autosave
 cleanup-*
 libudf_*/
 data/

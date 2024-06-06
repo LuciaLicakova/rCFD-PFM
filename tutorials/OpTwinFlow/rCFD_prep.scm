@@ -14,9 +14,9 @@
 
 (define rCFD_data_dir   "./data")
 
-(define simulation_timestep_width   0.01)
+(define simulation_timestep_width 0.01)
 
-(define monitoring_timesteps        100)
+(define monitoring_timesteps 100)
 
 (define i 0)
 
@@ -36,44 +36,23 @@
     (ti-menu-load-string (format  #f "!cp ~a/CFD_specific/rh_plant.h ." rCFD_user_src_dir))
 )
 
+;; fluent_has_compiled lets the compile-scheme know if any udf has already been compiled
+;; to enable recompilation
+(if (not (symbol-bound? 'fluent_has_compiled (the-environment)))
+    (begin
+        (define fluent_has_compiled #f)
+        (define fluent_has_compiled_headers #f)
+    )
+)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_p2)       ;; compile everything into libudf_rcfd_prep
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "!rm -r libudf_rcfd_prep")
 
-    (ti-menu-load-string "!mv rCFD_C2C_prep_user.c rCFD_C2C_prep.c")
+    ;;(ti-menu-load-string "!mv rCFD_C2C_prep_user.c rCFD_C2C_prep.c")
 
-    (ti-menu-load-string "/define/user-defined/compiled-functions compile
-        libudf_rcfd_prep
-        yes
-        rCFD_library.c
-        rCFD_C2C_prep.c
-        \"\"
-        rCFD.h
-        rCFD_balance.h
-        rCFD_defaults.h
-        rCFD_dict.h
-        rCFD_fluent.h
-        rCFD_free.h
-        rCFD_globals.h
-        rCFD_init.h
-        rCFD_layer.h
-        rCFD_library.h
-        rCFD_macros.h
-        rCFD_memory.h
-        rCFD_parallel.h
-        rCFD_post.h
-        rCFD_report.h
-        rCFD_run.h
-        rCFD_shift.h
-        rCFD_swap.h
-        rCFD_topo.h
-        rCFD_types.h
-        rCFD_user.h
-        rCFD_user_defaults.h
-        rh_plant.h
-        \"\" ")
+    (load (format  #f "~a/rCFD_C2C_prep_compile.scm" rCFD_src_dir) )
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -87,6 +66,8 @@
     (ti-menu-load-string (format #f "/file/read-data ./~a.dat.h5 OK" ANSYS_Fluent_case_file))
 
     (ti-menu-load-string "/define/user-defined/user-defined-memory 50 q" )
+
+    (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
 
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_init_all::libudf_rcfd_prep\"")
 )
@@ -155,8 +136,7 @@
         \"remove_gas_from_steel::libudf_rh\"
         \"write_circ_rate::libudf_rh\"
         \"adjust_mass::libudf_rh\"
-        \"rCFD_write_fields::libudf_rcfd_prep\"
-        \"rCFD_write_C2Cs::libudf_rcfd_prep\"
+        \"rCFD_execute_at_end::libudf_rcfd_prep\"
         \"\""
     )
 
@@ -164,8 +144,44 @@
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(define (rCFD_p5b)      ;; settings for calibration
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (ti-menu-load-string "/define/user-defined/user-defined-scalars
+        3 no no
+        ph-steel yes \"mass flow rate\" \"default\"
+        ph-steel yes \"mass flow rate\" \"default\"
+        ph-steel yes \"mass flow rate\" \"default\"")
+
+    (ti-menu-load-string "/define/materials/change-create steel steel
+        no no no no no no
+        yes defined-per-uds
+        0 constant 1e-10
+        1 constant 1e-10
+        2 constant 1e-10
+        -1
+        no")
+
+    (ti-menu-load-string "/solve/set/discretization-scheme/
+        uds-0 1
+        uds-1 1
+        uds-2 1")
+)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_p6)       ;; run CFD for monitoring
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
+        \"adjust_gas_vel::libudf_rh\"
+        \"init_bubble_UDMI::libudf_rh\"
+        \"remove_gas_from_steel::libudf_rh\"
+        \"write_circ_rate::libudf_rh\"
+        \"adjust_mass::libudf_rh\"
+        \"rCFD_execute_at_end::libudf_rcfd_prep\"
+        \"\""
+    )
+    ;;\"rCFD_calibrate_C2Cs::libudf_rcfd_prep\"
 
     (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width))
     (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" monitoring_timesteps))
@@ -207,7 +223,7 @@
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(define (rCFD_prep_2.5M_50f)     ;; run all for preparation
+(define (rCFD_prep)     ;; run all for preparation
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (set! ANSYS_Fluent_case_file  "CFD_2.5M_dynLES_t=156s")
@@ -215,8 +231,10 @@
     (rCFD_p1)
     (rCFD_p2)
     (rCFD_p3)
-    (rCFD_p4)
-    (rCFD_p5)
+    ;;(rCFD_p4)
+    ;;(rCFD_p5)
+
+    (rCFD_p5b)
 
     (set! simulation_timestep_width   0.01)
 

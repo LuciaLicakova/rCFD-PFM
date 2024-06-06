@@ -3,6 +3,7 @@
 
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
+#include "rCFD_utilities.h"
 
 /* (C)  2023
     Stefan Pirker
@@ -19,6 +20,7 @@
         FILE    *f_topo = NULL;
         char    filename[80];
         int     number_of_faces = 0;
+        int     number_of_nodes = 0;
 
         snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
 
@@ -27,15 +29,13 @@
         if(f_topo == NULL){
 
             report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_cell_count: failed to open: '%s'. "
-
                                                 "Expecting topology to be set via user functions.",
-
                                                 myid, filename);
 
             return 0;
         }
 
-        fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+        fscanf(f_topo, "%d %d %d \n", &number_of_cells, &number_of_faces, &number_of_nodes);
 
         fclose(f_topo);
 
@@ -53,6 +53,7 @@
         FILE    *f_topo = NULL;
         char    filename[80];
         int     number_of_cells = 0;
+        int     number_of_nodes = 0;
 
         snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
 
@@ -61,21 +62,198 @@
         if(f_topo == NULL){
 
             report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_face_count: failed to open: '%s'. "
-
                                                 "Expecting topology to be set via user functions.",
-
                                                 myid, filename);
 
             return 0;
         }
 
-        fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+        fscanf(f_topo, "%d %d %d \n", &number_of_cells, &number_of_faces, &number_of_nodes);
 
         fclose(f_topo);
 
 #endif
 
         return number_of_faces;
+    }
+
+
+    int topo_read_node_count(rCFD_type* rcfd)
+    {
+        int     number_of_nodes = 0;
+
+#if RP_NODE
+        FILE    *f_topo = NULL;
+        char    filename[80];
+        int     number_of_cells = 0;
+        int     number_of_faces = 0;
+
+        snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+        f_topo = fopen(filename, "r");
+
+        if(f_topo == NULL){
+
+            report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_node_count: failed to open: '%s'. "
+                                                "No node information will be available in data dump.",
+                                                myid, filename);
+
+            return 0;
+        }
+
+        fscanf(f_topo, "%d %d %d \n", &number_of_cells, &number_of_faces, &number_of_nodes);
+
+        fclose(f_topo);
+
+#endif
+
+        return number_of_nodes;
+    }
+
+
+    int topo_read_cells(rCFD_type* rcfd, int i_layer, FILE *f_topo, int number_of_cells)
+    {
+#if RP_NODE
+        int i_cell;
+        int number_of_int_cells = 0;
+        int host;
+
+        if(_CELL_DICT(i_layer).number_of_cells > 0 && _CELL_DICT(i_layer).number_of_cells != number_of_cells){
+
+            report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_cells: mismatch of cell count in Cell_Dict (%d) and Topo file (%d)."
+                                                "Expecting topology to be set via user functions",
+                                                myid, _CELL_DICT(i_layer).number_of_cells, number_of_cells);
+
+            fclose(f_topo);
+            return -1;
+        }
+
+        _CELL_DICT(i_layer).number_of_cells = number_of_cells;
+
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+            fscanf(f_topo, "%le %le %le %le %d \n", &_C(i_layer).x[i_cell][0], &_C(i_layer).x[i_cell][1], &_C(i_layer).x[i_cell][2], &_C(i_layer).volume[i_cell], &host);
+
+            if(host == myid){
+
+                ++number_of_int_cells;
+            }
+        }
+
+        _CELL_DICT(i_layer).number_of_int_cells = number_of_int_cells;
+
+        _CELL_DICT(i_layer).number_of_ext_cells = number_of_cells - number_of_int_cells;
+#endif
+        return 0;
+    }
+
+
+    int topo_read_faces(rCFD_type* rcfd, int i_layer, FILE *f_topo, int number_of_faces)
+    {
+#if RP_NODE
+        int i_face;
+        int number_of_int_faces = 0;
+
+        _FACE_DICT(i_layer).number_of_faces = number_of_faces;
+
+        for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
+
+            fscanf(f_topo, "%d %d %le %le %le \n", &_F(i_layer).c0[i_face], &_F(i_layer).c1[i_face], &_F(i_layer).area[i_face][0], &_F(i_layer).area[i_face][1], &_F(i_layer).area[i_face][2]);
+
+            if(_F(i_layer).c1[i_face] < _CELL_DICT(i_layer).number_of_int_cells){ // c0 is always internal
+
+                ++number_of_int_faces;
+            }
+        }
+
+        _FACE_DICT(i_layer).number_of_int_faces = number_of_int_faces;
+
+        _FACE_DICT(i_layer).number_of_ext_faces = number_of_faces - number_of_int_faces;
+#endif
+        return 0;
+    }
+
+
+    int topo_read_nodes(rCFD_type* rcfd, int i_layer, FILE *f_topo, int number_of_nodes)
+    {
+#if RP_NODE
+        if(_NODE_DICT(i_layer).number_of_nodes != number_of_nodes){
+            report_error(rcfd, RC_INITIALIZE, "[%d] topo_read_nodes: inconsistent cell node count. "
+                                                "Cell node information will not be available for dump.",
+                                                myid);
+
+            _NODE_DICT(i_layer).number_of_nodes = -1;
+            fclose(f_topo);
+            return -1;
+        }
+
+        if(number_of_nodes > 0){
+
+            int i_cell;
+            int i_node;
+            int number_of_cell_nodes;
+
+            // read node positions
+            for(i_node = 0; i_node < _NODE_DICT(i_layer).number_of_nodes; ++i_node){
+
+                fscanf(f_topo, "%le %le %le \n", &_N(i_layer).x[i_node][0], &_N(i_layer).x[i_node][1], &_N(i_layer).x[i_node][2]);
+            }
+
+            // read cell type and node IDs
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                fscanf(f_topo, "%d ", &_C(i_layer).type[i_cell]);
+
+                number_of_cell_nodes = 0;
+
+                switch(_C(i_layer).type[i_cell]){
+
+                case CT_VERTEX:
+                    number_of_cell_nodes = 1;
+                    break;
+                case CT_TRIANGLE:
+                    number_of_cell_nodes = 3;
+                    break;
+                case CT_QUADRILATERAL:
+                case CT_TETRAHEDRON:
+                    number_of_cell_nodes = 4;
+                    break;
+                case CT_PYRAMID:
+                    number_of_cell_nodes = 5;
+                    break;
+                case CT_WEDGE:
+                    number_of_cell_nodes = 6;
+                    break;
+                case CT_HEXAHEDRON:
+                    number_of_cell_nodes = 8;
+                    break;
+                default:
+                    report_error(rcfd, RC_INITIALIZE, "[%d] topo_read_nodes: unknown cell type '%d' for cell %d. "
+                                                        "Cell node information will not be available for dump.",
+                                                        myid, _C(i_layer).type, i_cell);
+
+                    _NODE_DICT(i_layer).number_of_nodes = -1;
+                    fclose(f_topo);
+                    return -1;
+                }
+
+                _C(i_layer).number_of_nodes[i_cell] = number_of_cell_nodes;
+
+                if(i_cell < _CELL_DICT(i_layer).number_of_int_cells)
+                    _NODE_DICT(i_layer).number_of_int_node_references += number_of_cell_nodes;
+                else
+                    _NODE_DICT(i_layer).number_of_ext_node_references += number_of_cell_nodes;
+
+                for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
+
+                    fscanf(f_topo, "%d ", &_C(i_layer).nodes[i_cell][i_node]);
+                }
+
+                fscanf(f_topo, "\n");
+            }
+        }
+#endif
+        return 0;
     }
 
 
@@ -86,6 +264,7 @@
         int     i_layer = 0;
         int     number_of_cells = 0;
         int     number_of_faces = 0;
+        int     number_of_nodes = 0;
 
         // open topo file
         {
@@ -98,76 +277,26 @@
             if(f_topo == NULL){
 
                 report_info(rcfd, RC_INITIALIZE, "[%d] topo_read: failed to open '%s'. "
-
                                                     "Expecting topology to be set via user functions",
-
                                                     myid, filename);
 
                 return;
             }
         }
 
-        fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+        fscanf(f_topo, "%d %d %d \n", &number_of_cells, &number_of_faces, &number_of_nodes);
 
         // read cell data
-        {
-            int     i_cell;
-            int     number_of_int_cells = 0;
-            int     host;
-
-            if(_CELL_DICT(i_layer).number_of_cells > 0 && _CELL_DICT(i_layer).number_of_cells != number_of_cells){
-
-                report_info(rcfd, RC_INITIALIZE, "[%d] topo_read: mismatch of cell count in Cell_Dict (%d) and Topo file (%d)."
-
-                                                    "Expecting topology to be set via user functions",
-
-                                                    myid, _CELL_DICT(i_layer).number_of_cells, number_of_cells);
-
-                fclose(f_topo);
-
-                return;
-            }
-
-            _CELL_DICT(i_layer).number_of_cells = number_of_cells;
-
-            //loop_cells
-            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                fscanf(f_topo, "%le %le %le %le %d \n", &_C(i_layer).x[i_cell][0], &_C(i_layer).x[i_cell][1], &_C(i_layer).x[i_cell][2], &_C(i_layer).volume[i_cell], &host);
-
-                if(host == myid){
-
-                    ++number_of_int_cells;
-                }
-            }
-
-            _CELL_DICT(i_layer).number_of_int_cells = number_of_int_cells;
-
-            _CELL_DICT(i_layer).number_of_ext_cells = number_of_cells - number_of_int_cells;
-        }
+        if(topo_read_cells(rcfd, i_layer, f_topo, number_of_cells) < 0)
+            return;
 
         // read face data
-        {
-            int     i_face;
-            int     number_of_int_faces = 0;
+        if(topo_read_faces(rcfd, i_layer, f_topo, number_of_faces) < 0)
+            return;
 
-            _FACE_DICT(i_layer).number_of_faces = number_of_faces;
-
-            //loop_faces
-            for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
-
-                fscanf(f_topo, "%d %d %le %le %le \n", &_F(i_layer).c0[i_face], &_F(i_layer).c1[i_face], &_F(i_layer).area[i_face][0], &_F(i_layer).area[i_face][1], &_F(i_layer).area[i_face][2]);
-
-                if(_F(i_layer).c1[i_face] < _CELL_DICT(i_layer).number_of_int_cells){ // c0 is always internal
-
-                    ++number_of_int_faces;
-                }
-            }
-
-            _FACE_DICT(i_layer).number_of_int_faces = number_of_int_faces;
-
-            _FACE_DICT(i_layer).number_of_ext_faces = number_of_faces - number_of_int_faces;
-        }
+        // read cell node data
+        if(topo_read_nodes(rcfd, i_layer, f_topo, number_of_nodes) < 0)
+            return;
 
         // close topo file
         fclose(f_topo);
@@ -176,25 +305,6 @@
 
 
 #if RP_NODE
-
-    double topo_cell_distance(rCFD_type* rcfd, const int i_layer, const int c0, const int c1)
-    {
-        int     i_dim;
-
-        double  cell_distance;
-
-        cell_distance = 0.0;
-
-        //loop_dim
-        for(i_dim = 0; i_dim < 3; i_dim++){
-
-            cell_distance += (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]) * (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]);
-        }
-
-        cell_distance = sqrt(cell_distance);
-
-        return cell_distance;
-    }
 
     double topo_face_area(rCFD_type* rcfd, const int i_layer, const int i_face)
     {
@@ -213,6 +323,247 @@
         face_area = sqrt(face_area);
 
         return face_area;
+    }
+
+// TODO move to Topo_Dict
+#define TOPO_NEXT_NEIGH_CELL_SKIN_FACTOR      3.0
+
+    double topo_get_neigh_cutoff_dist(rCFD_type *rcfd, const short i_layer, const int i_cell)
+    {
+        double max_dist = 0.0;
+        double dist;
+        int i_nb;
+
+        for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[i_cell]; i_nb++){
+
+            dist = cell2cell_distance(rcfd, i_layer, i_cell, _C(i_layer).neigh_cell[i_cell][i_nb]);
+
+            if(dist > max_dist) max_dist = dist;
+        }
+
+        return max_dist * TOPO_NEXT_NEIGH_CELL_SKIN_FACTOR;
+    }
+
+
+    void topo_init_neigh_cells(rCFD_type *rcfd, const short i_layer)
+    {
+
+#if 1   // local vars
+        int i_face, i_cell, i_nb, i_nnb;
+        int c0, c1, neigh_cell;
+#endif
+
+        // loop faces and accumulate _C(i_layer).number_of_neigh_cells, allocate per-cell nb lists
+        {
+            _C(i_layer).number_of_neigh_cells = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
+            _C(i_layer).neigh_cell = (int**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int*));
+
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                _C(i_layer).number_of_neigh_cells[i_cell] = 0;
+                _C(i_layer).neigh_cell[i_cell] = NULL;
+            }
+
+            for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
+
+                c0 = _F(i_layer).c0[i_face];
+                c1 = _F(i_layer).c1[i_face];
+
+                _C(i_layer).number_of_neigh_cells[c0]++;
+                _C(i_layer).number_of_neigh_cells[c1]++;
+            }
+
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                _C(i_layer).neigh_cell[i_cell] = (int*)malloc(_C(i_layer).number_of_neigh_cells[i_cell] * sizeof(int));
+
+                for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[i_cell]; i_nb++){
+
+                    _C(i_layer).neigh_cell[i_cell][i_nb] = -1;
+                }
+            }
+        }
+
+        // loop faces and fill per-cell neighbor lists
+        {
+            for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
+
+                c0 = _F(i_layer).c0[i_face];
+                c1 = _F(i_layer).c1[i_face];
+
+                // c1 is neighbor of c0
+                {
+                    i_nb = 0;
+
+                    while((i_nb < _C(i_layer).number_of_neigh_cells[c0]) && (_C(i_layer).neigh_cell[c0][i_nb] > -1)) i_nb++;
+
+                    if(i_nb == _C(i_layer).number_of_neigh_cells[c0]){
+
+                        report_error(rcfd, RC_READ_DB, "[%d] topo_init_neigh_cells: i_nb exceeds number_of_neigh_cells", myid);
+
+                        return;
+                    }
+
+                    _C(i_layer).neigh_cell[c0][i_nb] = c1;
+                }
+
+                // c0 is neighbor of c1
+                {
+                    i_nb = 0;
+
+                    while((i_nb < _C(i_layer).number_of_neigh_cells[c1]) && (_C(i_layer).neigh_cell[c1][i_nb] > -1)) i_nb++;
+
+                    if(i_nb == _C(i_layer).number_of_neigh_cells[c1]){
+
+                        report_error(rcfd, RC_READ_DB, "[%d] topo_init_neigh_cells: i_nb exceeds number_of_neigh_cells", myid);
+
+                        return;
+                    }
+
+                    _C(i_layer).neigh_cell[c1][i_nb] = c0;
+                }
+            }
+        }
+
+        // loop neighbor cells and get next neighbor cells
+        if(rcfd->Solver_Dict->mode == preparation_mode){
+
+            // allocate temporary neighbor lists (no need to init them)
+            int     max_neighbors   = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2;
+            int     *neighbor_ids   = (int*)malloc(max_neighbors * sizeof(int));
+            double  *neighbor_dists = (double*)malloc(max_neighbors * sizeof(double));
+
+            // allocate and init field vars
+            _C(i_layer).number_of_next_neigh_cells = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
+            _C(i_layer).next_neigh_cell = (int**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int*));
+
+            // iterate all cells and store references to their direct and indirect neighbors ordered by distance
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                int found_neighbors_count = _C(i_layer).number_of_neigh_cells[i_cell];
+
+                // calc. cutoff for next neighbor cells of i_cell based on the max. distance to its neighbor cells
+                double neigh_cutoff_dist = topo_get_neigh_cutoff_dist(rcfd, i_layer, i_cell);
+
+                // fill the neighbor_ids with direct neighbors
+                for(i_nb = 0; i_nb < _C(i_layer).number_of_neigh_cells[i_cell]; i_nb++){
+
+                    neighbor_ids[i_nb] = _C(i_layer).neigh_cell[i_cell][i_nb];
+                }
+
+                // use the list of neighbor_ids to further fill in indirect neighbors
+                i_nb = 0;
+
+                // stop when no new neighbors can be found or when the list is full
+                while(i_nb < found_neighbors_count && found_neighbors_count < max_neighbors){
+
+                    // look at neighbors of neighbor_ids[i_nb]
+                    for(i_nnb = 0; i_nnb < _C(i_layer).number_of_neigh_cells[neighbor_ids[i_nb]]; i_nnb++){
+
+                        neigh_cell = _C(i_layer).neigh_cell[neighbor_ids[i_nb]][i_nnb];
+
+                        // if neighbor is valid and new, add it to the list of neighbor_ids,
+                        // if neighbor_ids is full - report error and return
+                        if( (neigh_cell != i_cell) &&
+                            !array_contains_value(neighbor_ids, found_neighbors_count, neigh_cell) &&       // new next neighbor cell
+                            (cell2cell_distance(rcfd, i_layer, i_cell, neigh_cell) < neigh_cutoff_dist)){   // within cutoff distance
+
+                            if(found_neighbors_count >= max_neighbors){
+
+                                report_error(rcfd, RC_READ_DB,
+                                             "[%d] topo_init_next_neigh_cells: number_of_neigh_cells[i_cell]"
+                                             " >= rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2", myid);
+                                return;
+                            }
+                            neighbor_ids[found_neighbors_count] = neigh_cell;
+                            found_neighbors_count++;
+                        }
+                    }
+                    i_nb++;
+                }
+
+                // alloc memory for the exact amount of found (in)direct neighbors and write the sorted neighbor_ids into the list
+                {
+                    int *sorted_ids;
+
+                    _C(i_layer).number_of_next_neigh_cells[i_cell] = found_neighbors_count;
+
+                    _C(i_layer).next_neigh_cell[i_cell] = (int*)malloc(found_neighbors_count * sizeof(int));
+
+                    // sort next neighbor list by distance
+
+                    // store distances in a list and get their sorted IDs
+
+                    for(i_nnb = 0; i_nnb < found_neighbors_count; i_nnb++){
+
+                        neighbor_dists[i_nnb] = cell2cell_distance(rcfd, i_layer, i_cell, neighbor_ids[i_nnb]);
+                    }
+                    sorted_ids = selectionArgsort(neighbor_dists, found_neighbors_count, 1);
+
+                    // use the sorted IDs to rearrange the list of neighbors
+                    for(i_nnb = 0; i_nnb < found_neighbors_count; i_nnb++){
+
+                        _C(i_layer).next_neigh_cell[i_cell][i_nnb] = neighbor_ids[sorted_ids[i_nnb]];
+                    }
+
+                    free(sorted_ids);
+                }
+            }
+
+            free(neighbor_dists);
+            free(neighbor_ids);
+        }
+
+        else{
+
+            _C(i_layer).number_of_next_neigh_cells = NULL;
+            _C(i_layer).next_neigh_cell = NULL;
+        }
+    }
+
+    void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)
+    {
+#if 1   // local vars
+
+        int     i_cell, i_dim;
+
+        double  x_min_node[3], x_max_node[3], x_min_global[3], x_max_global[3];
+#endif
+
+        // loop cells and get min/max coord'sb_type
+        {
+            for(i_dim = 0; i_dim < 3; i_dim++){
+
+                x_min_node[i_dim] =   1.0e10;
+                x_max_node[i_dim] = - 1.0e10;
+            }
+
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                for(i_dim = 0; i_dim < 3; i_dim++){
+
+                    if(x_min_node[i_dim] > _C(i_layer).x[i_cell][i_dim]) x_min_node[i_dim] = _C(i_layer).x[i_cell][i_dim];
+                    if(x_max_node[i_dim] < _C(i_layer).x[i_cell][i_dim]) x_max_node[i_dim] = _C(i_layer).x[i_cell][i_dim];
+                }
+            }
+
+            for(i_dim = 0; i_dim < 3; i_dim++){
+
+                x_min_global[i_dim] = PRF_GRLOW1(x_min_node[i_dim]);
+                x_max_global[i_dim] = PRF_GRHIGH1(x_max_node[i_dim]);
+            }
+        }
+
+        // set _C bounding box vars
+        {
+            for(i_dim = 0; i_dim < 3; i_dim++){
+
+                _C(i_layer).x_min_node[i_dim] = x_min_node[i_dim];
+                _C(i_layer).x_max_node[i_dim] = x_max_node[i_dim];
+                _C(i_layer).x_min_global[i_dim] = x_min_global[i_dim];
+                _C(i_layer).x_max_global[i_dim] = x_max_global[i_dim];
+            }
+        }
     }
 #endif
 

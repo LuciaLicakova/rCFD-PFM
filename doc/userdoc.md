@@ -10,6 +10,7 @@
 | cell host            | the partition owning/hosting the cell                 |
 | internal cell        | a cell hosted by the actual partition                 |
 | external cell        | duplicate of a cell hosted by a neighboring partition |
+| aligned cell         | one of four cells that can be used to interpolate a given (cell-to-cell) shift |
 | tracer               | a massless particle tracking flow patterns            |
 | (cell) crossing time | the time a tracer needs to cross a cell               |
 | frame                | a snapshot of a CFD timestep                          |
@@ -101,6 +102,7 @@ in order to easily access the correct per-layer or per-phase properties, respect
 | `"user_set_solver_dict"`               | `void udf(void*)`              | in `rcfd_init()`; allows to set [Solver_Dict](#solver_dict) properties  |
 | `"user_set_phase_dict"`                | `void udf(void*)`              | in `rcfd_init()`; allows to set [Phase_Dict](#phase_dict) properties    |
 | `"user_set_tracer_dict"`               | `void udf(void*)`              | in `rcfd_init()`; allows to set [Tracer_Dict](#tracer_dict) properties; only used in (ANSYS Fluent) preparation mode |
+| `"user_set_calibration_dict"`          | `void udf(void*)`              | in `rcfd_init()`; allows to set [Calibration_Dict](#calibration_dict) properties; only used in (ANSYS Fluent) preparation mode |
 | `"user_set_norm_dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [Norm_Dict](#norm_dict) properties; only used in (ANSYS Fluent) preparation mode |
 | `"user_set_rec_dict"`                  | `void udf(void*)`              | in `rcfd_init()`; allows to set [Rec_Dict](#rec_dict) properties        |
 | `"user_set_data_dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [Data_Dict](#data_dict) properties; only used in run mode |
@@ -108,6 +110,7 @@ in order to easily access the correct per-layer or per-phase properties, respect
 | `"user_set_topo_dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set Topo_Dict properties (currently unused) |
 | `"user_set_cell_dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()`; allows to set [Cell_Dict](#cell_dict) properties per layer |
 | `"user_set_face_dict"`                 | `void udf(void*,const short)`  | in `rcfd_init()`; allows to set [Face_Dict](#face_dict) properties per layer |
+| `"user_set_dump_dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [Dump_Dict](#dump_dict) properties      |
 | `"user_pre_proc"`                      | `void udf(void*)`              | only used in (ANSYS Fluent) preparation mode when analyzing the CFD simulation |
 | `"user_init_cells"`                    | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the cell center coordinates and volumes per layer |
 | `"user_init_faces"`                    | `void udf(void*,const short)`  | in `rcfd_init()`; used to set the cells on either side of each face and the face area vector per layer |
@@ -141,6 +144,9 @@ can be set by using the various `rcfd_set_dict_property_*()` functions.
 - The [Tracer_Dict](#tracer_dict) dictionary allows to specify how tracers are
   updated during database generation. These settings are only applicable in the
   (ANSYS Fluent) preparation mode.
+- The [Calibration_Dict](#calibration_dict) dictionary allows to specify how neighbor
+  cells are detected for creating additional tracers during database generation.
+  These settings are only applicable in the (ANSYS Fluent) preparation mode.
 - The [Norm_Dict](#norm_dict) dictionary offers some options for the calculation
   of the recurrence norm. These settings are only applicable in the (ANSYS Fluent)
   preparation mode.
@@ -154,6 +160,8 @@ can be set by using the various `rcfd_set_dict_property_*()` functions.
   internal and external cells on a partition.
 - The [Face_Dict](#face_dict) dictionary must be used to define the number of
   internal and external faces on a partition.
+- The [Dump_Dict](#dump_dict) dictionary allows to specify the frequency with
+  which dump files are written and what data to include.
 
 For initializing the grid topology in the rCFD library, either topology files
 must be provided (cf. [File Formats](#file_formats)) or user-defined functions
@@ -319,6 +327,11 @@ The content of this file is structured as follows:
 - for each frame
     - the frame number
 
+#### Dump Files
+
+These files record the specified cell data values for each write step.
+The data is stored in (legacy) [VTK](https://docs.vtk.org/) format.
+
 
 ## Dictionaries {#dictionaries}
 
@@ -348,6 +361,7 @@ function to modify the desired entry. Possible options are:
 | `"Balance_filename"`               | string | `"./post/balance_monitor.out"`      | only used in run mode if `write_balance_to_file` is set in `Balance_Dict` |
 | `"Rec_Frames_filename"`            | string | `"./post/rec_frames_monitor.out"`   | only used in run mode if `monitor_rec_frames_on` is set in `Rec_Dict` |
 | `"Topo_filename"`                  | string | `"./data/topo/topo"`                | base name; partition IDs are appended                  |
+| `"Dump_filename"`                  | string | `"./post/dump"`                     | base name; partition IDs (in multifile mode) and timestep are appended |
 
 
 ### Solver_Dict {#solver_dict}
@@ -384,10 +398,14 @@ to modify the desired entry. Possible options are:
 | `"data_binarization_on"`               | integer  | `0`           | switch on/off binarization of binary data after diffusion operation: `0` (off), `1` (on) |
 | `"data_drifting_on"`                   | integer  | `0`           | switch on/off drifting of generic and concentration data after diffusion operation: `0` (off), `1` (on) |
 | `"balance_correction_on"`              | integer  | `1`           | currently unused                                                       |
+| `"calibration_on"`                     | integer  | `0`           | switch on/off calibration: `0` (off), `1` (on)                         |
+| `"shifts_from_displacement_fields_on   | integer  | `0`           | switch on/off cell-to-cell shift generation via displacement fields: `0` (off), `1` (on) |
 | **Sub-Model Parameters**               ||||
 | `"max_number_of_cells_per_time_step"`  | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
 | `"time_steps_per_monitoring_interval"` | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
 | `"start_time_for_monitoring"`          | real     | `0.0`         | only used in (ANSYS Fluent) preparation mode                           |
+| `"single_phase_vof"`                   | integer  | `0`           | switch to perform rCFD preparation for a single phase of a VOF simulation: `0` (off), `1` (on); only used in (ANSYS Fluent) preparation mode |
+| `"single_phase_vof_id"`                | integer  | `0`           | ID of VOF in a VOF simulation to use in (ANSYS Fluent) preparation mode       |
 | `"vof_cutoff_limit"`                   | real     | `1e-4`        | volume fractions below the cutoff limit are ignored                    |
 | `"min_number_of_cells_per_layer"`      | integer  | `100`         | used for consistency check of coarser cell layers                      |
 | `"max_number_of_faces_per_cell"`       | integer  | `100`         | used for consistency check of coarser cell layers                      |
@@ -402,6 +420,8 @@ to modify the desired entry. Possible options are:
 | `"number_of_drift_loops"`              | integer  | `1`           | number of loops for applying data drifting                             |
 | `"balance_correction_update"`          | integer  | `1`           | every how many time steps balance corrections are applied              |
 | `"control_conc_sum_on"`                | integer  | `1`           | adjust concentration data such that their sum is one: `0` (off), `1` (on) |
+| **Fluent-Specific Parameters**         ||||
+| `"uds_offset"`                         | integer  | `0`           | when rCFD prep is used with fluent, it will use fluent UDS to calculate the displacement. This offset will tell rCFD at what UDS ID the rCFD UDS start and it will ignore any UDS before that. |
 
 
 ### Phase_Dict {#phase_dict}
@@ -428,8 +448,6 @@ Possible options are:
 | `"heat_capacity"`                 | real      | `1.0`             | heat capacity of phase                                                        |
 | `"reference_temperature"`         | real      | `300.0`           | zero offset of temperature data                                               |
 | `"vof_max"`                       | real      | `1.0`             | maximum volume fraction of phase; e.g. use to calculate hindering factor      |
-| `"single_phase_vof"`              | integer   | `0`               | switch to perform rCFD preparation for a single phase of a VOF simulation: `0` (off), `1` (on); only used in (ANSYS Fluent) preparation mode |
-| `"single_phase_vof_id"`           | integer   | `0`               | ID of VOF in a VOF simulation to use in (ANSYS Fluent) preparation mode       |
 | `"hindered_drift_on"`             | integer   | `0`               | switch on/off drift hindrance (based on volume fraction): `0` (off), `1` (on) |
 | `"local_drift_on"`                | integer   | `0`               | switch on/off drift adaption based on local concentration (concentration data only): `0` (off), `1` (on)  |
 | `"drift_control_conc_sum_on"`     | integer   | `1`               | switch on/off conservation of concentration upon drift (concentration data only): `0` (off), `1` (on)     |
@@ -468,8 +486,40 @@ to modify the desired entry. Possible options are:
 | `"random_walk"`                            | integer  | `0`                       | switch on/off (phase-specific!) random component of tracer propagation: `0` (off), `1` (on) |
 | `"random_walk_velocity_ratio"`             | real     | `0.1`                     | fraction of tracer velocity to be used for random walk velocity   |
 | `"C2C_format"`                             | integer  | `0`                       | currently only 1 format is supported: `c0 node0 c1 node1 weight0` |
+| `"reverse_direction_on"`                   | integer  | `1`                       | switch on/off reversing of tracer direction: `0` off (forward), `1` on (backward) |
+| `"splitting_on"`                           | integer  | `0`                       | switch on/off splitting of tracers in slow transport cells: `0` off, `1` on |
 | `"avoid_information_lock_cells_on"`        | integer  | `0`                       | switch on/off cell-to-cell shifts with c0 = c1: `0` off, `1` on   |
 | `"conservative_cross_partition_shifts_on"` | integer  | `0`                       | switch on/off mass conservation across partitions: `0` off, `1` on |
+
+
+### Calibration_Dict {#calibration_dict}
+
+Calibration is used to enhance cell-to-cell shift patterns in the (ANSYS Fluent) preparation mode.
+The [Calibration_Dict](@ref Calibration_Dict_type) allows to adjust certain aspects of the creation
+of additional tracers.
+To modify these options register the user-defined function `"user_set_calibration_dict"`
+(cf. [Registering User-Defined Functions](#register_user_defined_functions)) via the
+`rcfd_register_user_function()` function.
+Within that user-defined function call one of the `rcfd_set_dict_property_*`
+functions, i.e.:
+- `rcfd_set_dict_property_i()`
+- `rcfd_set_dict_property_r()`
+- `rcfd_set_dict_property_s()`
+
+to modify the desired entry. Possible options are:
+
+| Dictionary Entry                        | Type     | Default Value                         | Note                                                   |
+|-----------------------------------------|----------|:-------------------------------------:|--------------------------------------------------------|
+| `"format"`                              | integer  | `0`                                   | `0` (nearest aligned neighbor cells)                   |
+| `"format"`                              | string   | `"nearest_aligned_nb_cells_format"`   | alternative way to set the format; possible values: `"nearest_aligned_nb_cells_format"` |
+| `"max_number_of_aligned_nb_cells"`      | integer  | `500`                                 | maximum number of neighbor cells to consider           |
+| `"calibration_parallel_on"`             | integer  | `1`                                   | switch on/off shifts across process boundaries: `0` off, `1` on. If switched off, all cell to cell shifts between cells of different nodes will be ignored.|
+| `"small"`                               | real     | `1e-6`                                | distances below this value are considered equal 0      |
+| `"great"`                               | real     | `1e10`                                | value greater than any nearest neighbor cell distance  |
+| `"calibration_pruning_on"`              | integer  | `1`                                   | switch on/off pruning of negligible cell to cell shifts: `0` off, `1` on. If turned on all shifts with a weight below a certain pruning weight will be deleted.|
+| `"calibration_min_shifts_after_pruning"`| integer  | `2`                                   | minimal number of cell to cell shifts to each destination cell after pruning.|
+| `"calibration_pruning_weight"`          | real     | `0.05`                                | maximal weight of pruned shifts (weights of shifts to a specific cell sum up to `1.0`)|
+| `"multiply_shift_weights_with_vof_on"`  | integer  | `1`                                   | switch on/off wether to adapt shift weights with the vof of the originating cell: `0` off, `1` on|
 
 
 ### Norm_Dict {#norm_dict}
@@ -579,11 +629,12 @@ To modify [Cell_Dict](@ref Cell_Dict_type) options register the user-defined fun
 via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
 function to modify the desired entry. Possible options are:
 
-| Dictionary Entry          | Type      | Default Value | Note                                                      |
-|---------------------------|-----------|:-------------:|-----------------------------------------------------------|
-| `"number_of_int_cells"`   | integer   | `0`           | number of cells hosted on partition                       |
-| `"number_of_ext_cells"`   | integer   | `0`           | number of boundary cells hosted by neighboring partitions |
-| `"number_of_user_vars"`   | integer   | `0`           | number of user-defined cell-variables                     |
+| Dictionary Entry              | Type      | Default Value | Note                                                      |
+|-------------------------------|-----------|:-------------:|-----------------------------------------------------------|
+| `"number_of_int_cells"`       | integer   | `0`           | number of cells hosted on partition                       |
+| `"number_of_ext_cells"`       | integer   | `0`           | number of boundary cells hosted by neighboring partitions |
+| `"number_of_user_vars"`       | integer   | `0`           | number of user-defined cell-variables                     |
+| `"number_of_rec_user_vars"`   | integer   | `0`           | number of recurrence-specific user-defined cell-variables |
 
 
 ### Face_Dict {#face_dict}
@@ -597,6 +648,24 @@ function to modify the desired entry. Possible options are:
 |---------------------------|-----------|:-------------:|-------------------------------------------------------|
 | `"number_of_int_faces"`   | integer   | `0`           | number of faces between internal cells                |
 | `"number_of_ext_faces"`   | integer   | `0`           | number of faces between internal and external cells   |
+
+
+### Dump_Dict {#dump_dict}
+
+To modify [Dump_Dict](@ref Dump_Dict_type) options register the user-defined function
+`"user_set_dump_dict"` (cf. [Registering User-Defined Functions](#register_user_defined_functions))
+via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
+function to modify the desired entry. Possible options are:
+
+| Dictionary Entry          | Type      | Default Value | Note                                                                          |
+|---------------------------|-----------|:-------------:|-------------------------------------------------------------------------------|
+| `"dump_interval"`         | integer   | `-1`          | every how many time steps to write dump files (`<1` means off)                |
+| `"multifile_output_on"`   | integer   | `0`           | switch on/off per-partition dump files: `0` (off), `1` (on)                   |
+| `"overwrite_on"`          | integer   | `0`           | switch on/off overwriting of dump files: `0` (off), `1` (on)                  |
+| `"dump_vof"`              | integer   | `0`           | switch on/off writing of vof information: `0` (off), `1` (on)                 |
+| `"dump_cell_data"`        | integer   | `0`           | switch on/off writing of each cell data of each phase: `0` (off), `1` (on)    |
+| `"dump_user_data"`        | integer   | `0`           | switch on/off writing of each user cell data: `0` (off), `1` (on)             |
+| `"dump_rec_user_data"`    | integer   | `0`           | switch on/off writing of each recurrence user cell data: `0` (off), `1` (on)  |
 
 
 ## Example of Program Structure

@@ -401,10 +401,11 @@
             int     i_cell;
             int     number_of_cells = 0;
             int     number_of_faces = 0;
+            int     number_of_nodes = 0;
             double  x[3];
             double  volume;
 
-            fscanf(f_topo, "%d %d \n", &number_of_cells, &number_of_faces);
+            fscanf(f_topo, "%d %d %d \n", &number_of_cells, &number_of_faces, &number_of_nodes);
 
             if(_CELL_DICT(i_layer).number_of_cells > 0 && _CELL_DICT(i_layer).number_of_cells != number_of_cells){
 
@@ -450,7 +451,7 @@
     {
         int     i_cell, i_list, i_node;
 
-        int     size;
+        int     size = 0;
 
         double  *list_of_double;
 
@@ -489,7 +490,7 @@
                     i_list++;
                 }
 
-                for(i_node = 1; i_node < (node_last+1); i_node++){
+                for(i_node = 1; i_node < compute_node_count; i_node++){
 
                     PRF_CRECV_INT(i_node, &size, 1, i_node);
 
@@ -515,7 +516,7 @@
 
                 i_list = _MPI_Cell.number_of_host_cells_per_node[0];
 
-                for(i_node = 1; i_node < (node_last+1); i_node++){
+                for(i_node = 1; i_node < compute_node_count; i_node++){
 
                     PRF_CSEND_INT(i_node, &_MPI_Cell.number_of_host_cells_per_node[i_node], 1, node_zero);
 
@@ -610,7 +611,7 @@
 
                 i_list = _MPI_Cell.number_of_host_cells_per_node[0];
 
-                for(i_node = 1; i_node < (node_last+1); i_node++){
+                for(i_node = 1; i_node < compute_node_count; i_node++){
 
                     PRF_CRECV_INT(i_node, &size, 1, i_node);
 
@@ -646,7 +647,7 @@
                     i_list++;
                 }
 
-                for(i_node = 1; i_node < (node_last+1); i_node++){
+                for(i_node = 1; i_node < compute_node_count; i_node++){
 
                     PRF_CSEND_INT(i_node, &_MPI_Cell.number_of_ext_cells_per_node[i_node], 1, node_zero);
 
@@ -701,7 +702,7 @@
             _C(i_layer).tmp[i_cell] = _C(i_layer).data[i_phase][i_cell][i_data];
         }
 
-        parallel_communicate(rcfd, _C(i_layer).tmp, i_layer, map_host_format);
+        parallel_communicate(rcfd, _C(i_layer).tmp, i_layer, comm_format);
 
         // re-fill ext cells with updated corona values
         //loop_ext_cells
@@ -784,13 +785,13 @@
 
                 // per node and total number corona cells
 
-                _MPI_Cell.number_of_ext_cells_per_node = (int*)malloc((node_last+1) * sizeof(int));
+                _MPI_Cell.number_of_ext_cells_per_node = (int*)malloc(compute_node_count * sizeof(int));
 
                 _MPI_Cell.number_of_ext_cells_per_node[0] = _CELL_DICT(i_layer).number_of_ext_cells;
 
                 _MPI_Cell.total_number_of_ext_cells = _CELL_DICT(i_layer).number_of_ext_cells;
 
-                for(i_node = 1; i_node < (node_last+1); i_node++){
+                for(i_node = 1; i_node < compute_node_count; i_node++){
 
                     PRF_CRECV_INT(i_node, &_MPI_Cell.number_of_ext_cells_per_node[i_node], 1, i_node);
 
@@ -799,7 +800,7 @@
 
                 // other node-0 MPI vars allocated, but not set yet
 
-                _MPI_Cell.number_of_host_cells_per_node = (int*)malloc((node_last+1) * sizeof(int));
+                _MPI_Cell.number_of_host_cells_per_node = (int*)malloc(compute_node_count * sizeof(int));
 
                 _MPI_Cell.host_of_ext_cells = (int*)malloc(_MPI_Cell.total_number_of_ext_cells * sizeof(int));
 
@@ -868,7 +869,7 @@
                     }
 
                     /* get ext cell info from Nodes */
-                    for(i_node = 1; i_node < (node_last+1); i_node++){
+                    for(i_node = 1; i_node < compute_node_count; i_node++){
 
                         list_of_int = (int*)malloc(_MPI_Cell.number_of_ext_cells_per_node[i_node] * sizeof(int));
 
@@ -900,7 +901,7 @@
             {
                 if(myid == 0){
 
-                    for(i_host = 0; i_host < (node_last+1); i_host++){
+                    for(i_host = 0; i_host < compute_node_count; i_host++){
 
                         _MPI_Cell.number_of_host_cells_per_node[i_host] = 0;
                     }
@@ -913,11 +914,11 @@
                         _MPI_Cell.number_of_host_cells_per_node[i_host]++;
                     }
 
-                    int host_start_index[(node_last+1)], host_index[(node_last+1)];
+                    int host_start_index[compute_node_count], host_index[compute_node_count];
 
                     host_start_index[0] = 0; host_index[0] = 0;
 
-                    for(i_host = 1; i_host < (node_last+1); i_host++){
+                    for(i_host = 1; i_host < compute_node_count; i_host++){
 
                         host_start_index[i_host] = host_start_index[(i_host-1)] + _MPI_Cell.number_of_host_cells_per_node[(i_host-1)];
 
@@ -985,7 +986,7 @@
                     free(list_of_double);
 
                     /* send tmp_x to Nodes */
-                    for(i_node = 1; i_node < (node_last+1); i_node++){
+                    for(i_node = 1; i_node < compute_node_count; i_node++){
 
                         PRF_CSEND_INT(i_node, &_MPI_Cell.number_of_host_cells_per_node[i_node], 1, node_zero);
 
@@ -1071,7 +1072,7 @@
 
                 report_debug0(rcfd, RC_INITIALIZE, "total_number_of_ext_cells = %d", _MPI_Cell.total_number_of_ext_cells);
 
-                for(i_node = 0; i_node < (node_last + 1); i_node ++){
+                for(i_node = 0; i_node < compute_node_count; i_node ++){
 
                     report_debug0(rcfd, RC_INITIALIZE, "number_of_ext/host_cells_per_node[%d] = %d / %d",
 
@@ -1265,11 +1266,11 @@
 
                                     index_in_total_list = rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[i_layer];    /* first index from Node-0 */
 
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_to_node_zero[i_layer] = (int*)malloc((node_last + 1) * sizeof(int));
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_to_node_zero[i_layer] = (int*)malloc(compute_node_count * sizeof(int));
 
                                     rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_to_node_zero[i_layer][0] = rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[i_layer];
 
-                                    for(i_node = 1; i_node < (node_last+1); i_node++){
+                                    for(i_node = 1; i_node < compute_node_count; i_node++){
 
                                         PRF_CRECV_INT(i_node, &number_of_shifts, 1, i_node);
 
@@ -1350,7 +1351,7 @@
 
                                     rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out[i_layer] = (C2C_shift_type*)malloc(i_out * sizeof(C2C_shift_type));
 
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_from_node_zero[i_layer] = (int*)malloc((node_last + 1) * sizeof(int));
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_from_node_zero[i_layer] = (int*)malloc(compute_node_count * sizeof(int));
 
                                     rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_from_node_zero[i_layer][0] = i_out;
 
@@ -1373,7 +1374,7 @@
                                     }
 
                                     /* loop other nodes */
-                                    for(i_node = 1; i_node < (node_last+1); i_node++){
+                                    for(i_node = 1; i_node < compute_node_count; i_node++){
 
                                         i_out = 0;
 
@@ -1539,15 +1540,15 @@
 
                                 if(myid == 0){
 
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].in2out[i_layer] = (int**)malloc((node_last+1) * sizeof(int*));
+                                    rcfd->C2Cs[i_state][i_phase][i_frame].in2out[i_layer] = (int**)malloc(compute_node_count * sizeof(int*));
 
-                                    for(i_node = 0; i_node < (node_last+1); i_node++){
+                                    for(i_node = 0; i_node < compute_node_count; i_node++){
 
                                         rcfd->C2Cs[i_state][i_phase][i_frame].in2out[i_layer][i_node] = (int*)malloc(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_from_node_zero[i_layer][i_node] * sizeof(int));
                                     }
 
 
-                                    for(i_node = 0; i_node < (node_last+1); i_node++){
+                                    for(i_node = 0; i_node < compute_node_count; i_node++){
 
                                         i_out = 0;
 
@@ -1611,7 +1612,7 @@
 
             int     i_state, i_phase, i_frame, i_layer, i_node, i_cell, i_shift, i_tmp;
 
-            int     number_of_node_cells, number_of_shifts, number_of_shifts_in_upper_layer, number_of_shifts_from_node;
+            int     number_of_node_cells = 0, number_of_shifts, number_of_shifts_in_upper_layer, number_of_shifts_from_node = 0;
 
             int     node0, c0, c1, upper_c0, upper_c1;
 
@@ -1630,7 +1631,7 @@
                 {
                     if(myid == 0){
 
-                        tmp_parent_ids = (int**)malloc((node_last+1) * sizeof(int*));
+                        tmp_parent_ids = (int**)malloc(compute_node_count * sizeof(int*));
 
                         tmp_parent_ids[0] = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
 
@@ -1640,7 +1641,7 @@
                             tmp_parent_ids[0][i_cell] = _C(i_layer).parent_cell[i_cell];
                         }
 
-                        for(i_node = 1; i_node < (node_last + 1); i_node++){
+                        for(i_node = 1; i_node < compute_node_count; i_node++){
 
                             PRF_CRECV_INT(i_node, &number_of_node_cells, 1, i_node);
 
@@ -1726,7 +1727,7 @@
                                 }
 
                                 /* send list_of_upper_c0 to nodes */
-                                for(i_node = 1; i_node < (node_last + 1); i_node++){
+                                for(i_node = 1; i_node < compute_node_count; i_node++){
 
                                     PRF_CRECV_INT(i_node, &number_of_shifts_from_node, 1, i_node);
 
@@ -1829,7 +1830,7 @@
                 {
                     if(tmp_parent_ids != NULL){
 
-                        for(i_node = 0; i_node < (node_last + 1); i_node++){
+                        for(i_node = 0; i_node < compute_node_count; i_node++){
 
                             if(tmp_parent_ids[i_node] != NULL){
 
@@ -1996,7 +1997,7 @@
                 }
 
                 /* fill rCFD_TRACER_COMM by Node>0 rCFD_TRACER_OUTGOING data */
-                for(i_node = 1; i_node < (node_last+1); i_node++){
+                for(i_node = 1; i_node < compute_node_count; i_node++){
 
                     PRF_CRECV_INT(i_node, &number_of_shifts, 1, i_node);
 
@@ -2035,7 +2036,7 @@
 
                 index_in_total_list = number_of_shifts;
 
-                for(i_node = 1; i_node < (node_last+1); i_node++){
+                for(i_node = 1; i_node < compute_node_count; i_node++){
 
                     number_of_shifts = rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_to_node_zero[i_layer][i_node];
 

@@ -19,8 +19,6 @@
 
     typedef struct Solver_Dict_struct
     {
-        short   version_year, version_month;
-
         short   report_priority;
 
         short   profiling_on;
@@ -49,16 +47,22 @@
         short   data_drifting_on;
         short   balance_correction_on;
         short   on_the_fly_post_on;
+        short   calibration_on;
+        short   shifts_from_displacement_fields_on;
 
-        /* sub-model params (order of occurrence) */
+        /* sub-model params */
 
         int     analyse_CFD_count;
+
+        short   uds_offset;
 
         short   max_number_of_cells_per_time_step;
 
         int     time_steps_per_monitoring_interval;
         double  start_time_for_monitoring;
 
+        short   single_phase_vof;
+        short   single_phase_vof_id;
         double  vof_cutoff_limit;
 
         int     min_number_of_cells_per_layer;
@@ -99,6 +103,8 @@
 
         char *local_diff_filename;
 
+        char *rec_cal_filename;
+
         char *rec_user_filename;
 
         char *Jump_filename;
@@ -110,6 +116,8 @@
         char *Rec_Frames_filename;
 
         char *Topo_filename;
+
+        char *Dump_filename;
 
         char *Dict_filename;
 
@@ -132,10 +140,6 @@
         double      reference_temperature;
 
         double      vof_max;
-
-        short       single_phase_vof;
-
-        short       single_phase_vof_id;
 
         short       hindered_drift_on;
 
@@ -180,11 +184,39 @@
 
         short   C2C_format;
 
+        short   reverse_direction_on;
+
+        short   splitting_on;
+
         short   avoid_information_lock_cells_on;
 
         short   conservative_cross_partition_shifts_on;
 
     } Tracer_Dict_type;
+
+    enum{
+        nearest_aligned_neigh_cells_format,
+        number_of_calibration_formats
+    };
+
+    typedef struct Calibration_Dict_struct
+    {
+        short   format;
+
+        short   calibration_parallel_on;
+
+        short   max_number_of_aligned_neigh_cells;
+
+        short   calibration_pruning_on;
+        short   calibration_min_shifts_after_pruning;
+        double  calibration_pruning_weight;
+
+        short   multiply_shift_weights_with_vof_on;
+
+        double  small;  /**< distances below this value are considered equal 0 */
+        double  great;  /**< value greater than any nearest neighbor cell distance */
+
+    } Calibration_Dict_type;
 
     enum{ /* norm_types */
         standard,
@@ -297,13 +329,43 @@
 
     } Face_Dict_type;
 
+    typedef struct Node_Dict_struct
+    {
+        int     number_of_nodes;                /**< total number of unique nodes */
+
+        int     number_of_int_node_references;  /**< number of nodes referenced by internal cells (includes multiple counting) */
+
+        int     number_of_ext_node_references;  /**< number of nodes referenced by external cells (includes multiple counting) */
+
+    } Node_Dict_type;
+
     typedef struct Topo_Dict_struct
     {
         Cell_Dict_type  *Cell_Dict;
 
         Face_Dict_type  *Face_Dict;
 
+        Node_Dict_type  *Node_Dict;
+
     } Topo_Dict_type;
+
+    typedef struct Dump_Dict_struct
+    {
+        int     dump_interval;          /**< write interval for dump files */
+
+        short   multifile_output_on;    /**< flag indicating on/off status of multifile dump output */
+
+        short   overwrite_on;           /**< if flag is on, dump file gets overwritten (no timestep in filename) */
+
+        short   dump_vof;
+
+        short   **dump_cell_data; // [i_phase][i_data]
+
+        short   *dump_user_data;  // [i_user]
+
+        short   *dump_rec_user_data;
+
+    } Dump_Dict_type;
 
     /* B. Global Vars */
 
@@ -312,6 +374,8 @@
         int         current_state, upcoming_state;
 
         int         current_layer;
+
+        int         cal_reset_counter;
 
         int         global_run_counter;
 
@@ -327,11 +391,31 @@
 
     }Solver_type;
 
+    typedef enum { // VTK
+        CT_VERTEX       = 1,
+        CT_TRIANGLE     = 5,
+        CT_QUADRILATERAL= 9,
+        CT_TETRAHEDRON  = 10,
+        CT_HEXAHEDRON   = 12,
+        CT_WEDGE        = 13,
+        CT_PYRAMID      = 14
+    } CELL_TYPE;
+
     typedef struct Cell_struct
     {
         double      **x;
         double      *volume;
         double      *grid_spacing;
+
+        double      x_min_node[3];
+        double      x_max_node[3];
+        double      x_min_global[3];
+        double      x_max_global[3];
+
+        int         *number_of_neigh_cells;
+        int         *number_of_next_neigh_cells;
+        int         **neigh_cell;       /* neighbor cells */
+        int         **next_neigh_cell;  /* neighbor and next neighbor cells */
 
         double      **average_velocity; /* [i_phase][i_cell] */
         double      **crossing_time;
@@ -354,6 +438,8 @@
 
         double      *drift_exchange;    /* [i_cell] */
 
+        double      ***cal_displ;       /* [i_phase][i_cell][i_dim] */
+
         double      *tmp;               /* [i_cell] */
 
         double      **user;             /* [i_cell][i_user] */
@@ -363,6 +449,10 @@
         int         *parent_cell;
         short       *number_of_children;
         int         **child_index;
+
+        int         *type;              /**< VTK cell type */
+        int         *number_of_nodes;   /**< number of cell nodes */
+        int         **nodes;            /**< indices into cell node array */
 
     } Cell_type;
 
@@ -376,11 +466,19 @@
 
     } Face_type;
 
+    typedef struct Node_struct
+    {
+        double      **x;
+
+    } Node_type;
+
     typedef struct Topo_struct
     {
         Cell_type   *Cell;  // [i_layer]
 
         Face_type   *Face;
+
+        Node_type   *Node;
 
     } Topo_type;
 
@@ -537,6 +635,8 @@
 
         void (*_user_set_tracer_dict)(void *);
 
+        void (*_user_set_calibration_dict)(void *);
+
         void (*_user_set_norm_dict)(void *);
 
         void (*_user_set_rec_dict)(void *);
@@ -544,6 +644,8 @@
         void (*_user_set_data_dict)(void *);
 
         void (*_user_set_balance_dict)(void *);
+
+        void (*_user_set_dump_dict)(void *);
 
         void (*_user_set_topo_dict)(void *);
 
@@ -628,6 +730,7 @@
         RC_ANALYSE_CFD,
         RC_WRITE_TRACER_POS,
         RC_INIT_TRACERS,
+        RC_CALIBRATION,
         RC_WRITE_C2C,
         RC_WRITE_FIELDS,
         RC_READ_DB,
@@ -673,7 +776,11 @@
         int         **number_of_reports;    /**< statistics of the number of messages and their priority for each report category */
         double      ticks_2_time_unit;      /**< conversion factor from clock ticks to time unit */
         FILE        *report_file;           /**< pointer to per-process output FILE object */
+#if defined(RCFD_LIB_MPI)
+        MPI_File    report_file0;           /**< shared MPI_File output object */
+#else
         FILE        *report_file0;          /**< pointer to node0 output FILE object */
+#endif
         Timer_type  *timers[UT_MAX];        /**< array of timers for all timeable code units */
     } Report_type;
 
@@ -706,11 +813,15 @@
 
         Tracer_Dict_type    *Tracer_Dict;
 
+        Calibration_Dict_type *Calibration_Dict;
+
         Norm_Dict_type      *Norm_Dict;
 
         Data_Dict_type      **Data_Dict;
 
         Balance_Dict_type   **Balance_Dict;
+
+        Dump_Dict_type      *Dump_Dict;
 
         Topo_type           *Topo;
 

@@ -34,11 +34,18 @@
 #define     p_w_rwm                         (12 + p_vars_used_by_case)
 #define     p_vel_rwm_old                   (13 + p_vars_used_by_case)
 
+    enum {
+        NODE_VSITED = 0,
+        NODE_LOCAL_ID
+    };
+
     typedef struct  Fluent_Topo_struct
     {
         int     number_of_int_cells, number_of_ext_cells;
 
         int     number_of_int_faces, number_of_ext_faces;
+
+        int     number_of_nodes;
 
         int     *global_cell_thread_id;
 
@@ -47,19 +54,25 @@
     } Fluent_Topo_type;
 
 
+    /**
+     * @brief allocate and initialize the global Fluent_Topo structure with the
+     *        ANSYS Fluent mesh information
+     */
     void fluent_init_topo()
     {
 #if RP_NODE
 
 #if 1   // local vars
 
-        int     i_thread, i_fluent_cell, i_cell_int, i_cell_ext;
+        int     i_thread, i_fluent_cell, i_cell_int, i_cell_ext, i_node;
 
         int     max_fluent_cell_threads_id, number_of_fluent_cell_threads, max_fluent_cell_id;
 
         Domain  *d = Get_Domain(1);
 
         Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
+
+        Node    *node;
 
 #endif
         Fluent_Topo = (Fluent_Topo_type*)malloc(sizeof(Fluent_Topo_type));
@@ -114,6 +127,13 @@
                         max_fluent_cell_id = i_fluent_cell;
                     }
 
+                    c_node_loop(i_fluent_cell, t, i_node){
+
+                        node = C_NODE(i_fluent_cell, t, i_node);
+
+                        N_UDMI(node, NODE_VSITED) = 0.0; // not yet visited
+                    }
+
                 }end_c_loop_all(i_fluent_cell, t)
 
             }}
@@ -141,6 +161,8 @@
 
             i_cell_ext = 0;
 
+            Fluent_Topo->number_of_nodes = 0;
+
             thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
 
                 i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
@@ -158,6 +180,18 @@
                         Fluent_Topo->global_cell_id[i_thread][i_fluent_cell] = Fluent_Topo->number_of_int_cells + i_cell_ext;
 
                         i_cell_ext++;
+                    }
+
+                    c_node_loop(i_fluent_cell, t, i_node){
+
+                        node = C_NODE(i_fluent_cell, t, i_node);
+
+                        if(N_UDMI(node, NODE_VSITED) == 0.0){
+
+                            N_UDMI(node, NODE_VSITED) = 1.0; // visited
+
+                            Fluent_Topo->number_of_nodes++;
+                        }
                     }
 
                 }end_c_loop_all(i_fluent_cell, t)
@@ -200,7 +234,9 @@
 #endif // RP_NODE
     }
 
-
+    /**
+     * @brief free the global Fluent_Topo structure
+     */
     void fluent_free_topo()
     {
 #if RP_NODE
@@ -211,7 +247,6 @@
             if(Fluent_Topo->global_cell_id){
 
                 free(Fluent_Topo->global_cell_id[0]);
-
                 free(Fluent_Topo->global_cell_id);
             }
 
@@ -220,7 +255,15 @@
 #endif
     }
 
-
+    /**
+     * @brief extract the number of internal and external cells from the ANSYS
+     *        Fluent mesh and set those parameters in the rCFD Cell_Dict. Note
+     *        that this overwrites the parameters that may have been read from
+     *        rCFD topo files
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_set_cell_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
@@ -257,7 +300,15 @@
 #endif // RP_NODE
     }
 
-
+    /**
+     * @brief extract the number of internal and external faces from the ANSYS
+     *        Fluent mesh and set those parameters in the rCFD Face_Dict. Note
+     *        that this overwrites the parameters that may have been read from
+     *        rCFD topo files
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_set_face_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
@@ -309,7 +360,15 @@
 #endif // RP_NODE
     }
 
-
+    /**
+     * @brief extract cell centers and cell volumes from the ANSYS Fluent mesh
+     *        to initialize the corresponding rCFD cell data structures. Note
+     *        that this overwrites the values that may have been read from rCFD
+     *        topo files
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_init_cells(void *handle, const short i_layer)
     {
 #if RP_NODE
@@ -360,7 +419,15 @@
 #endif // RP_NODE
     }
 
-
+    /**
+     * @brief extract face area vectors and the cells on either side of the
+     *        faces from the ANSYS Fluent mesh to initialize the corresponding
+     *        rCFD face data structures. Note that this overwrites the values
+     *        that may have been read from rCFD topo files
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_init_faces(void *handle, const short i_layer)
     {
 #if RP_NODE
@@ -474,6 +541,15 @@
 #endif // RP_NODE
     }
 
+    /**
+     * @brief extract the cell host information from the ANSYS Fluent mesh to
+     *        initialize the corresponding rCFD cell data structures. Note that
+     *        this overwrites the values that may have been read from rCFD topo
+     *        files
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_init_cell_hosts(void *handle, const short i_layer)
     {
         if(i_layer == 0){    // only implemented for base layer
@@ -505,13 +581,19 @@
         }
     }
 
-
+    /**
+     * @brief get the ANSYS Fluent phase ID from the given rCFD phase index
+     *
+     * @param rcfd      pointer to previously created rCFD instance
+     * @param i_phase   specifies the rCFD phase index
+     * @return the ANSYS Fluent phase ID
+     */
     short fluent_get_phase_id(rCFD_type *rcfd, const short i_phase)
     {
 #if RP_NODE
-        if(rcfd->Phase_Dict[i_phase].single_phase_vof){
+        if(rcfd->Solver_Dict->single_phase_vof){
 
-            return rcfd->Phase_Dict[i_phase].single_phase_vof_id;
+            return rcfd->Solver_Dict->single_phase_vof_id;
         }
         else{
 
@@ -521,5 +603,51 @@
         return 0;
     }
 
+    /**
+     * @brief extract the cell VOF information from the ANSYS Fluent mesh to
+     *        initialize the corresponding rCFD VOF data structures in
+     *        preparation mode
+     *
+     * @param rcfd      pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
+    void fluent_set_vof(rCFD_type *rcfd, const short i_layer)
+    {
+#if RP_NODE
+
+#if 1
+        int     i_cell, i_fluent_cell, i_thread, i_phase, i_phase_fluent;
+
+        Domain  *d=Get_Domain(1);
+
+        Thread  *t = NULL, *t_phase = NULL;
+#endif
+
+        if(rcfd->Solver_Dict->mode == run_mode){
+
+            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_WARNING, "fluent_set_vof: only sets first frame's vof (not designed for run mode)");
+            return;
+        }
+
+        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
+
+            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+            begin_c_loop_all(i_fluent_cell,t){
+
+                i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+                for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+                    i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
+
+                    t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
+
+                    rcfd->Topo->Cell[i_layer].vof[0][i_cell][i_phase] = C_VOF(i_fluent_cell, t_phase);
+                }
+            }end_c_loop_all(i_fluent_cell,t)
+        }}
+#endif
+    }
 
 #endif // RCFD_FLUENT_H

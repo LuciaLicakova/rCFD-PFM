@@ -2208,12 +2208,18 @@
     {
         int success = 0;
 #if RP_NODE
-        int sarray[3] = {0};
-        int *rarray0 = NULL;
+        int sarray_i[3] = {0};
+        int *rarray0_i = NULL;
+        double sarray_r[3] = {0.};
+        double *rarray0_r = NULL;
 
-        sarray[0] = 3 * (myid) + 0;
-        sarray[1] = 3 * (myid) + 1;
-        sarray[2] = 3 * (myid) + 2;
+        sarray_i[0] = 3 * (myid) + 0;
+        sarray_i[1] = 3 * (myid) + 1;
+        sarray_i[2] = 3 * (myid) + 2;
+
+        sarray_r[0] = 3.0 * (myid) + 0 + 0.5;
+        sarray_r[1] = 3.0 * (myid) + 1 + 0.5;
+        sarray_r[2] = 3.0 * (myid) + 2 + 0.5;
 
         PRF_GSYNC();
 
@@ -2226,10 +2232,11 @@
             int *srcounts   = (int*)malloc(sizeof(int) * compute_node_count);
             int *displs     = (int*)malloc(sizeof(int) * compute_node_count);
 
+            // test integer versions of gather functions
             if(myid == root){
-                rarray0 = (int*)malloc(sizeof(int) * compute_node_count * count);
+                rarray0_i = (int*)malloc(sizeof(int) * compute_node_count * count);
             }
-            PRF_GATHER_INT(rarray0, sarray, count, root);
+            PRF_GATHER_INT(rarray0_i, sarray_i, count, root);
             if(myid == root){
                 int chars = 3;
                 char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
@@ -2240,7 +2247,7 @@
                         int index = i_proc * count + i_recv;
                         expected_rarray[index] = 3 * (i_proc) + i_recv;
                         sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
-                        if(expected_rarray[index] != rarray0[index]){
+                        if(expected_rarray[index] != rarray0_i[index]){
                             success |= 1;
                         }
                     }
@@ -2249,7 +2256,7 @@
                 for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
                     for(i_recv = 0; i_recv < count; ++i_recv){
                         int index = i_proc * count + i_recv;
-                        sprintf(&message[index*chars], "%2d ", rarray0[index]);
+                        sprintf(&message[index*chars], "%2d ", rarray0_i[index]);
                     }
                 }
                 Message("Test PRF_GATHER_INT from proc %d received [%s]\n", myid, message);
@@ -2257,7 +2264,7 @@
                 free(message);
                 free(expected_rarray);
             }
-            free(rarray0); rarray0 = NULL;
+            free(rarray0_i); rarray0_i = NULL;
             PRF_GSYNC();
 
 
@@ -2269,9 +2276,9 @@
                 total_count += srcounts[i_proc];
             }
             if(myid == root){
-                rarray0 = (int*)malloc(sizeof(int) * compute_node_count * 3);
+                rarray0_i = (int*)malloc(sizeof(int) * compute_node_count * 3);
             }
-            PRF_GATHERV_INT(rarray0, sarray, srcounts, srcounts[myid], displs, root);
+            PRF_GATHERV_INT(rarray0_i, sarray_i, srcounts, srcounts[myid], displs, root);
             if(myid == root){
                 int chars = 3;
                 char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
@@ -2282,7 +2289,7 @@
                         int index = displs[i_proc] + i_recv;
                         expected_rarray[index] = 3 * (i_proc) + i_recv;
                         sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
-                        if(expected_rarray[index] != rarray0[index]){
+                        if(expected_rarray[index] != rarray0_i[index]){
                             success |= 2;
                         }
                     }
@@ -2291,7 +2298,7 @@
                 for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
                     for(i_recv = 0; i_recv < count; ++i_recv){
                         int index = displs[i_proc] + i_recv;;
-                        sprintf(&message[index*chars], "%2d ", rarray0[index]);
+                        sprintf(&message[index*chars], "%2d ", rarray0_i[index]);
                     }
                 }
                 Message("Test PRF_GATHERV_INT from proc %d received [%s]\n", myid, message);
@@ -2299,7 +2306,7 @@
                 free(message);
                 free(expected_rarray);
             }
-            free(rarray0); rarray0 = NULL;
+            free(rarray0_i); rarray0_i = NULL;
             PRF_GSYNC();
 
 
@@ -2308,7 +2315,7 @@
             for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
                 total_count += srcounts[i_proc];
             }
-            ret_val = PRF_CREATE_GATHERV0_INT(&rarray0, sarray, srcounts[myid]);
+            ret_val = PRF_CREATE_GATHERV0_INT(&rarray0_i, sarray_i, srcounts[myid]);
             if(ret_val != total_count){
                 success |= 4;
                 Message("Test PRF_CREATE_GATHERV0_INT from proc %d expected %d\n", myid, total_count);
@@ -2324,7 +2331,7 @@
                     for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
                         expected_rarray[index] = 3 * (i_proc) + i_recv;
                         sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
-                        if(expected_rarray[index] != rarray0[index]){
+                        if(expected_rarray[index] != rarray0_i[index]){
                             success |= 4;
                         }
                         ++index;
@@ -2333,7 +2340,7 @@
                 Message("Test PRF_CREATE_GATHERV0_INT from proc %d expected [%s]\n", myid, message);
                 for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
                     for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
-                        sprintf(&message[index*chars], "%2d ", rarray0[index]);
+                        sprintf(&message[index*chars], "%2d ", rarray0_i[index]);
                         ++index;
                     }
                 }
@@ -2342,7 +2349,131 @@
                 free(message);
                 free(expected_rarray);
             }
-            free(rarray0); rarray0 = NULL;
+            free(rarray0_i); rarray0_i = NULL;
+            PRF_GSYNC();
+
+
+            // test floating point versions of gather functions
+            count = 2;
+            total_count = 0;
+
+            if(myid == root){
+                rarray0_r = (double*)malloc(sizeof(double) * compute_node_count * count);
+            }
+            PRF_GATHER_REAL(rarray0_r, sarray_r, count, root);
+            if(myid == root){
+                int chars = 6;
+                char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
+                double *expected_rarray = (double*)malloc(sizeof(double) * compute_node_count * count);
+                int i_recv;
+                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                    for(i_recv = 0; i_recv < count; ++i_recv){
+                        int index = i_proc * count + i_recv;
+                        expected_rarray[index] = 3.0 * (i_proc) + i_recv + 0.5;
+                        sprintf(&message[index*chars], "%5.2f ", expected_rarray[index]);
+                        if(expected_rarray[index] != rarray0_r[index]){
+                            success |= 1;
+                        }
+                    }
+                }
+                Message("Test PRF_GATHER_REAL from proc %d expected [%s]\n", myid, message);
+                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                    for(i_recv = 0; i_recv < count; ++i_recv){
+                        int index = i_proc * count + i_recv;
+                        sprintf(&message[index*chars], "%5.2f ", rarray0_r[index]);
+                    }
+                }
+                Message("Test PRF_GATHER_REAL from proc %d received [%s]\n", myid, message);
+
+                free(message);
+                free(expected_rarray);
+            }
+            free(rarray0_r); rarray0_r = NULL;
+            PRF_GSYNC();
+
+
+            total_count = 0;
+            count = 3;
+            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                srcounts[i_proc] = count;
+                displs[i_proc] = 3 * i_proc;
+                total_count += srcounts[i_proc];
+            }
+            if(myid == root){
+                rarray0_r = (double*)malloc(sizeof(double) * compute_node_count * 3);
+            }
+            PRF_GATHERV_REAL(rarray0_r, sarray_r, srcounts, srcounts[myid], displs, root);
+            if(myid == root){
+                int chars = 6;
+                char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
+                double *expected_rarray = (double*)malloc(sizeof(double) * compute_node_count * count);
+                int i_recv;
+                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                    for(i_recv = 0; i_recv < count; ++i_recv){
+                        int index = displs[i_proc] + i_recv;
+                        expected_rarray[index] = 3.0 * (i_proc) + i_recv + 0.5;
+                        sprintf(&message[index*chars], "%5.2f ", expected_rarray[index]);
+                        if(expected_rarray[index] != rarray0_r[index]){
+                            success |= 2;
+                        }
+                    }
+                }
+                Message("Test PRF_GATHERV_REAL from proc %d expected [%s]\n", myid, message);
+                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                    for(i_recv = 0; i_recv < count; ++i_recv){
+                        int index = displs[i_proc] + i_recv;;
+                        sprintf(&message[index*chars], "%5.2f ", rarray0_r[index]);
+                    }
+                }
+                Message("Test PRF_GATHERV_REAL from proc %d received [%s]\n", myid, message);
+
+                free(message);
+                free(expected_rarray);
+            }
+            free(rarray0_r); rarray0_r = NULL;
+            PRF_GSYNC();
+
+
+            srcounts[0] = srcounts[1] = 2;
+            total_count = 0;
+            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                total_count += srcounts[i_proc];
+            }
+            ret_val = PRF_CREATE_GATHERV0_REAL(&rarray0_r, sarray_r, srcounts[myid]);
+            if(ret_val != total_count){
+                success |= 4;
+                Message("Test PRF_CREATE_GATHERV0_REAL from proc %d expected %d\n", myid, total_count);
+                Message("Test PRF_CREATE_GATHERV0_REAL from proc %d obtained %d\n", myid, ret_val);
+            }
+            else if(myid == 0){
+                int chars = 6;
+                char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
+                double *expected_rarray = (double*)malloc(sizeof(double) * compute_node_count * count);
+                int i_recv;
+                int index;
+                for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
+                    for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
+                        expected_rarray[index] = 3.0 * (i_proc) + i_recv + 0.5;
+                        sprintf(&message[index*chars], "%5.2f ", expected_rarray[index]);
+                        if(expected_rarray[index] != rarray0_r[index]){
+                            success |= 4;
+                        }
+                        ++index;
+                    }
+                }
+                Message("Test PRF_CREATE_GATHERV0_REAL from proc %d expected [%s]\n", myid, message);
+                for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
+                    for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
+                        sprintf(&message[index*chars], "%5.2f ", rarray0_r[index]);
+                        ++index;
+                    }
+                }
+                Message("Test PRF_CREATE_GATHERV0_REAL from proc %d received [%s]\n", myid, message);
+
+                free(message);
+                free(expected_rarray);
+            }
+            free(rarray0_r); rarray0_r = NULL;
             PRF_GSYNC();
 
             free(srcounts);

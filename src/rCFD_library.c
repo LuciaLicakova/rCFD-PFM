@@ -2223,10 +2223,18 @@ int rcfd_test_module(void *handle, const char *module)
         rCFD_type *rcfd = (rCFD_type*)handle;
 
         if(strcmp(module, "all") == 0){
+            success |= test_memory(rcfd);
             success |= test_parallel(rcfd);
+            success |= test_report(rcfd);
+        }
+        else if(strcmp(module, "memory") == 0){
+            success |= test_memory(rcfd);
         }
         else if(strcmp(module, "parallel") == 0){
             success |= test_parallel(rcfd);
+        }
+        else if(strcmp(module, "report") == 0){
+            success |= test_report(rcfd);
         }
         else{
             return -1;

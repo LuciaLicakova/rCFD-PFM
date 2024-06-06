@@ -135,6 +135,11 @@ double rcfd_get_balance_mass_integral_target(void *handle, int i_phase, int i_da
 double rcfd_get_balance_mass_integral_global(void *handle, int i_phase, int i_data);
 double rcfd_get_balance_mass_integral_target_global(void *handle, int i_phase, int i_data);
 
+
+#if defined(RCFD_LIB_TEST_MODULES)
+int rcfd_test_module(void *handle, const char *module);
+#endif
+
 #ifdef __cplusplus
 }
 #endif

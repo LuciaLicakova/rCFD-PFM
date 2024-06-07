@@ -33,13 +33,13 @@ int **realloc_i_2d(int **array, int n1, int n2)
         return malloc_i_2d(n1, n2);
     }
 
+    int i, n = 0;
     int nbytes = (int)(sizeof(int) * n1 * n2);
     int *data = (int*)realloc(array[0], nbytes);
     nbytes = (int)(sizeof(int*) * n1);
     array = (int**)realloc(array, nbytes);
 
-    int n = 0;
-    for (int i = 0; i < n1; ++i) {
+    for (i = 0; i < n1; ++i) {
       array[i] = &data[n];
       n += n2;
     }
@@ -76,13 +76,13 @@ double **realloc_r_2d(double **array, int n1, int n2)
         return malloc_r_2d(n1, n2);
     }
 
+    int i, n = 0;
     int nbytes = (int)(sizeof(double) * n1 * n2);
     double *data = (double*)realloc(array[0], nbytes);
     nbytes = (int)(sizeof(double*) * n1);
     array = (double**)realloc(array, nbytes);
 
-    int n = 0;
-    for (int i = 0; i < n1; ++i) {
+    for (i = 0; i < n1; ++i) {
       array[i] = &data[n];
       n += n2;
     }

@@ -485,7 +485,7 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
             int lock_success = report_lock_file(rcfd->Report->report_file0);
 
             if (lock_success != -1){
-                fprintf(rcfd->Report->report_file0, "%s%s\n", report_get_priority_name(0), message);
+                fprintf(rcfd->Report->report_file0, "%s%s\n", report_get_priority_name(priority), message);
                 fflush(rcfd->Report->report_file0);
                 report_unlock_file(rcfd->Report->report_file0);
             }

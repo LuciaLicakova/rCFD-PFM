@@ -474,7 +474,8 @@
                                 report_error(rcfd, RC_READ_DB,
                                              "[%d] topo_init_next_neigh_cells: number_of_neigh_cells[i_cell]"
                                              " >= rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2", myid);
-                                return;
+                                i_nb = found_neighbors_count;
+                                break;
                             }
                             neighbor_ids[found_neighbors_count] = neigh_cell;
                             found_neighbors_count++;

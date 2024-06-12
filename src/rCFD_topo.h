@@ -399,7 +399,7 @@
 
                     if(i_nb == _C(i_layer).number_of_neigh_cells[c0]){
 
-                        report_error(rcfd, RC_READ_DB, "[%d] topo_init_neigh_cells: i_nb exceeds number_of_neigh_cells", myid);
+                        report_error(rcfd, RC_INITIALIZE, "[%d] topo_init_neigh_cells: i_nb exceeds number_of_neigh_cells", myid);
 
                         return;
                     }
@@ -415,7 +415,7 @@
 
                     if(i_nb == _C(i_layer).number_of_neigh_cells[c1]){
 
-                        report_error(rcfd, RC_READ_DB, "[%d] topo_init_neigh_cells: i_nb exceeds number_of_neigh_cells", myid);
+                        report_error(rcfd, RC_INITIALIZE, "[%d] topo_init_neigh_cells: i_nb exceeds number_of_neigh_cells", myid);
 
                         return;
                     }
@@ -471,9 +471,10 @@
 
                             if(found_neighbors_count >= max_neighbors){
 
-                                report_error(rcfd, RC_READ_DB,
-                                             "[%d] topo_init_next_neigh_cells: number_of_neigh_cells[i_cell]"
-                                             " >= rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2", myid);
+                                report_warning(rcfd, RC_INITIALIZE,
+                                                "[%d] topo_init_neigh_cells: number_of_neigh_cells[i_cell]"
+                                                " >= rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2 (%d)",
+                                                myid, max_neighbors);
                                 i_nb = found_neighbors_count;
                                 break;
                             }

@@ -349,8 +349,8 @@
     {
 
 #if 1   // local vars
-        int i_face, i_cell, i_nb, i_nnb;
-        int c0, c1, neigh_cell;
+        int i_face, i_cell, i_nb;
+        int c0, c1;
 #endif
 
         // loop faces and accumulate _C(i_layer).number_of_neigh_cells, allocate per-cell nb lists
@@ -429,6 +429,7 @@
         if(rcfd->Solver_Dict->mode == preparation_mode){
 
             // allocate temporary neighbor lists (no need to init them)
+            int     i_nnb, neigh_cell;
             int     max_neighbors   = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2;
             int     *neighbor_ids   = (int*)malloc(max_neighbors * sizeof(int));
             double  *neighbor_dists = (double*)malloc(max_neighbors * sizeof(double));

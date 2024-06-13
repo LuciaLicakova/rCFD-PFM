@@ -1001,7 +1001,7 @@
 
                 report_debug0(rcfd, RC_INITIALIZE, "total_number_of_ext_cells = %d", _MPI_Cell.total_number_of_ext_cells);
 
-                for(i_node = 0; i_node < compute_node_count; i_node ++){
+                for(i_node = 0; i_node < compute_node_count; i_node++){
 
                     report_debug0(rcfd, RC_INITIALIZE, "number_of_ext/host_cells_per_node[%d] = %d / %d",
 

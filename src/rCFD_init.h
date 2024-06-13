@@ -315,7 +315,7 @@ void init_data_dict(rCFD_type *rcfd)
 
                 if(rcfd->Data_Dict[i_phase][i_data].type == concentration_data){
 
-                    rcfd->Phase_Dict[i_phase].number_of_concentration_data ++;
+                    rcfd->Phase_Dict[i_phase].number_of_concentration_data++;
                 }
             }
         }

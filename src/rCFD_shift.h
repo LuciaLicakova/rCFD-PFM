@@ -726,7 +726,7 @@
                             uncal_cell_displacement[(3 * uncal_cell_count + i_dim)] = x_cal[i_dim];
                         }
 
-                        uncal_cell_count ++;
+                        uncal_cell_count++;
                     }
                 }
             }
@@ -991,7 +991,6 @@
 
             free(global_uncal_cell_dist);
             free(global_uncal_cell_displacement);
-
         }
 
         if(LOCAL_DEBUG){
@@ -1150,16 +1149,16 @@ int find_aligned_neighbors(int c0, double *vec_c0_cal, double **cell_centers,
             // (if it is not, you immediately know that the neighbor cell can only
             // extrapolate vec_c0_cal and not interpolate as it is pointing away
             // from x_cal.)
-            vec_align =  scalar_projection(vec_c0_nb, vec_c0_cal);
+            vec_align = scalar_projection(vec_c0_nb, vec_c0_cal);
 
             if(vec_align > 0.0){
 
                 // if it is, add it to the list of possible aligned cells.
-                if(n_align_neigh_cells  < len_aligned_neigh_list){
+                if(n_align_neigh_cells < len_aligned_neigh_list){
 
                     aligned_neigh_list[n_align_neigh_cells] = c0_nb;
 
-                    n_align_neigh_cells ++;
+                    n_align_neigh_cells++;
                 }
                 else{
 
@@ -1593,7 +1592,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                 }
                 else{
 
-                    unaligned_count ++;
+                    unaligned_count++;
                 }
 
                 if(!success_interpolation) // average with nearest nnb cell

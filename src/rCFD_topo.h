@@ -347,7 +347,6 @@
 
     void topo_init_neigh_cells(rCFD_type *rcfd, const short i_layer)
     {
-
 #if 1   // local vars
         int i_face, i_cell, i_nb;
         int c0, c1;
@@ -516,7 +515,6 @@
             free(neighbor_dists);
             free(neighbor_ids);
         }
-
         else{
 
             _C(i_layer).number_of_next_neigh_cells = NULL;

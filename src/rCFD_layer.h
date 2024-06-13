@@ -694,7 +694,7 @@
                                 data_after_stitching = PRF_GRSUM1(data_after_stitching);
                             }
 
-                            i_adapt ++;
+                            i_adapt++;
                         }
 
                         /* free local vars */

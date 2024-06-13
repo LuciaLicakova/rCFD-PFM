@@ -114,7 +114,7 @@
 
                         // init loop vars, _C(i_layer).data_swap
                         {
-                            i_while ++;
+                            i_while++;
 
                             swap_exchange_active = 0;
 
@@ -192,7 +192,7 @@
                                 {
                                     if(local_swap_exchange[i_face] > 0.0){
 
-                                        swap_exchange_active ++;
+                                        swap_exchange_active++;
                                     }
                                     else{
 

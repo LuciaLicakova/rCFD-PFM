@@ -231,7 +231,7 @@
         if(myid == 0){
 
             time_t  current_time = time(NULL);
-            char    *c_time_string =  ctime(&current_time);
+            char    *c_time_string = ctime(&current_time);
 
             report_print0(rcfd, "\n...rCFD_%s finished at %s",
                           (mode == run_mode) ? "run" : "prep",

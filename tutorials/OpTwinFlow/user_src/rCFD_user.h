@@ -301,6 +301,11 @@ enum            /* Phases */
 
                 if(!f_probe){
 
+                    int i_node;
+
+                    for(i_node = 1; i_node < compute_node_count; i_node++)
+                        PRF_CSEND_INT(i_node, &_number_of_probe_values, 1, myid);
+
                     rcfd_report0(handle, 0, 2, "\n_load_vacuum_pressure: Could not open file");
 
                     return;
@@ -370,11 +375,12 @@ enum            /* Phases */
 
                     int i_node;
 
-                    for(i_node = 1; i_node < (node_last + 1); i_node++){
+                    for(i_node = 1; i_node < compute_node_count; i_node++){
 
                         PRF_CSEND_INT(i_node, &_number_of_probe_values, 1, myid);
 
-                        PRF_CSEND_REAL(i_node, _vacuum_pressure, _number_of_probe_values, myid);
+                        if(_number_of_probe_values > 0)
+                            PRF_CSEND_REAL(i_node, _vacuum_pressure, _number_of_probe_values, myid);
                     }
                 }
 
@@ -382,9 +388,11 @@ enum            /* Phases */
 
                     PRF_CRECV_INT(node_zero, &_number_of_probe_values, 1, node_zero);
 
-                    _vacuum_pressure =  (double*)malloc(_number_of_probe_values * sizeof(double));
+                    if(_number_of_probe_values > 0) {
+                        _vacuum_pressure =  (double*)malloc(_number_of_probe_values * sizeof(double));
 
-                    PRF_CRECV_REAL(node_zero, _vacuum_pressure, _number_of_probe_values, node_zero);
+                        PRF_CRECV_REAL(node_zero, _vacuum_pressure, _number_of_probe_values, node_zero);
+                    }
                 }
             }
 

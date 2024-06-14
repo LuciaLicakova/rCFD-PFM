@@ -1,7 +1,8 @@
 #ifndef RCFD_USER
 #define RCFD_USER
 
-#include "udf.h"
+#include <malloc.h>
+#include <string.h>
 #include "rCFD_library.h"
 
 /* (C)  2023
@@ -11,8 +12,6 @@
     www.particulate-flow.at
 */
 
-
-#include "udf.h"
 
 
 /* (C)  2016
@@ -494,22 +493,42 @@ enum            /* Phases */
     void user_set_cell_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
+#ifndef RCFD_STANDALONE
         fluent_set_cell_dict(handle, i_layer);
-
+#endif // RCFD_STANDALONE
         rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_rec_user_vars", 1);
 
         rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_user_vars", 1);
-#endif
+#endif // RP_NODE
     }
 
     void user_set_face_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
+#ifndef RCFD_STANDALONE
         fluent_set_face_dict(handle, i_layer);
-#endif
+#endif // RCFD_STANDALONE
+#endif // RP_NODE
     }
 
 #endif
+
+    void user_set_dump_dict(void *handle)
+    {
+#if RP_NODE
+#ifdef RCFD_STANDALONE
+        int i_spec;
+        rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1, -1, "dump_interval", 20);
+        rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1, -1, "multifile_output_on", 0);
+        rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1, -1, "dump_vof", 1);
+        rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1,  0, "dump_rec_user_data", 1);
+        for(i_spec = 0; i_spec < _number_of_steel_spec; ++i_spec){
+            rcfd_set_dict_property_i(handle, "Dump_Dict", -1, steel, i_spec, "dump_cell_data", 1);
+        }
+#endif
+#endif
+    }
+
 
     /* user initialization */
     /*************************************************************************************/
@@ -518,6 +537,7 @@ enum            /* Phases */
 
     void user_set_rec_vars(void *handle, const int i_layer)
     {
+#ifndef RCFD_STANDALONE
 #if RP_NODE
 
 #if 1
@@ -571,6 +591,7 @@ enum            /* Phases */
         Message0("\nuser_set_rec_vars, area_cell_count %d\n", area_cell_count);
 
 #endif
+#endif // RCFD_STANDALONE
     }
 
     void user_init_data(void *handle, const short i_layer)
@@ -981,7 +1002,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
 #if 1   /* local vars */
 
-        int     i_layer, i_cell, i_thread, i_UDMI, i_fluent_cell, i_spec, i_off, i_frame, i_time;
+        int     i_layer, i_cell, i_spec, i_off, i_frame, i_time;
 
         int     int_cell_count;
 
@@ -992,10 +1013,6 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
         double  *conc_min = NULL, *conc_max = NULL, *conc_vc_mean = NULL;
 
         double  **steel_data = NULL, **vof = NULL, **rec_user = NULL, **cell_center = NULL;
-
-        Domain  *d = Get_Domain(1);
-
-        Thread  *t;
 
         FILE    *f_out = NULL;
 #endif
@@ -1039,7 +1056,11 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
             }
 
             // 2. nodes write data to UDMI
+#ifndef RCFD_STANDALONE
             {
+                int i_thread, i_UDMI, i_fluent_cell;
+                Domain  *d = Get_Domain(1);
+                Thread  *t;
 
                 thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
 
@@ -1060,6 +1081,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                 }end_c_loop_int(i_fluent_cell, t)}}
             }
+#endif
 
             // 3. write offgas
             {
@@ -1375,6 +1397,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
         REGISTER_RCFD_UDF( user_set_cell_dict );
         REGISTER_RCFD_UDF( user_set_face_dict );
         REGISTER_RCFD_UDF( user_set_data_dict );
+        REGISTER_RCFD_UDF( user_set_dump_dict );
 
         REGISTER_RCFD_UDF( user_set_rec_vars );
         REGISTER_RCFD_UDF( user_init_data );

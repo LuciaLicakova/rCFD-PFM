@@ -6,7 +6,7 @@
 
 | Term                 | Meaning                                               |
 |----------------------|-------------------------------------------------------|
-| c0, c1               | the cells on either side of a face                    |
+| c0, c1               | the cells on either side of a face, or the start and end cells of a (cell-to-cell) shift |
 | cell host            | the partition owning/hosting the cell                 |
 | internal cell        | a cell hosted by the actual partition                 |
 | external cell        | duplicate of a cell hosted by a neighboring partition |
@@ -251,11 +251,15 @@ The naming scheme for these files is as follows:
 
 The content of these files is structured as follows:
 
-- cell count and face count
+- cell count, face count and node count
 - for each cell:
     - cell center, cell volume and cell host (x y z volume host)
 - for each face:
     - adjacent cells and face area vector (c0 c1 Ax Ay Az)
+- for each node:
+    - node position (x y z)
+- for each cell:
+    - cell type, cell nodes (type n0 n1 n2 ...)
 
 ##### VOF Files
 
@@ -399,7 +403,7 @@ to modify the desired entry. Possible options are:
 | `"data_drifting_on"`                   | integer  | `0`           | switch on/off drifting of generic and concentration data after diffusion operation: `0` (off), `1` (on) |
 | `"balance_correction_on"`              | integer  | `1`           | currently unused                                                       |
 | `"calibration_on"`                     | integer  | `0`           | switch on/off calibration: `0` (off), `1` (on)                         |
-| `"shifts_from_displacement_fields_on   | integer  | `0`           | switch on/off cell-to-cell shift generation via displacement fields: `0` (off), `1` (on) |
+| `"shifts_from_displacement_fields_on"` | integer  | `0`           | switch on/off cell-to-cell shift generation via displacement fields: `0` (off), `1` (on) |
 | **Sub-Model Parameters**               ||||
 | `"max_number_of_cells_per_time_step"`  | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
 | `"time_steps_per_monitoring_interval"` | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |

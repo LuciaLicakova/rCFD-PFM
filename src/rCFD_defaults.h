@@ -730,7 +730,7 @@
                     //loop_cells
                     for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                        _C(i_layer).local_diff[0][i_phase][i_cell] = -1.0;
+                        _C(i_layer).local_diff[0][i_phase][i_cell] = 0.0;
                     }
                 }
             }

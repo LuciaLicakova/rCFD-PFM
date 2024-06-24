@@ -336,6 +336,11 @@ The content of this file is structured as follows:
 These files record the specified cell data values for each write step.
 The data is stored in (legacy) [VTK](https://docs.vtk.org/) format.
 
+#### Probe File
+
+This file records the probed cell data values for each write step.
+The data is stored in csv format.
+
 
 ## Dictionaries {#dictionaries}
 
@@ -366,6 +371,7 @@ function to modify the desired entry. Possible options are:
 | `"Rec_Frames_filename"`            | string | `"./post/rec_frames_monitor.out"`   | only used in run mode if `monitor_rec_frames_on` is set in `Rec_Dict` |
 | `"Topo_filename"`                  | string | `"./data/topo/topo"`                | base name; partition IDs are appended                  |
 | `"Dump_filename"`                  | string | `"./post/dump"`                     | base name; partition IDs (in multifile mode) and timestep are appended |
+| `"Probe_filename"`                 | string | `"./post/probes"`                   | only used if any probes are defined                    |
 
 
 ### Solver_Dict {#solver_dict}
@@ -658,8 +664,13 @@ function to modify the desired entry. Possible options are:
 
 To modify [Dump_Dict](@ref Dump_Dict_type) options register the user-defined function
 `"user_set_dump_dict"` (cf. [Registering User-Defined Functions](#register_user_defined_functions))
-via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
-function to modify the desired entry. Possible options are:
+via the `rcfd_register_user_function()` function.
+Within that user-defined function call one of the `rcfd_set_dict_property_*`
+functions, i.e.:
+- `rcfd_set_dict_property_i()`
+- `rcfd_set_dict_property_r_3d()`
+
+to modify the desired entry. Possible options are:
 
 | Dictionary Entry          | Type      | Default Value | Note                                                                          |
 |---------------------------|-----------|:-------------:|-------------------------------------------------------------------------------|
@@ -670,6 +681,11 @@ function to modify the desired entry. Possible options are:
 | `"dump_cell_data"`        | integer   | `0`           | switch on/off writing of each cell data of each phase: `0` (off), `1` (on)    |
 | `"dump_user_data"`        | integer   | `0`           | switch on/off writing of each user cell data: `0` (off), `1` (on)             |
 | `"dump_rec_user_data"`    | integer   | `0`           | switch on/off writing of each recurrence user cell data: `0` (off), `1` (on)  |
+| `"probe_interval"`        | integer   | `0`           | every how many time steps to write data to the probe file (`<1` means off)    |
+| `"probe_cell_data"`       | vector    |  none         | add a probe location for phase-specific cell data                             |
+| `"probe_vof"`             | vector    |  none         | add a probe location for phase-specific vof                                   |
+| `"probe_user"`            | vector    |  none         | add a probe location for user-defined data                                    |
+| `"probe_rec_user"`        | vector    |  none         | add a probe location for recurrence-specific user-defined data                |
 
 
 ## Example of Program Structure

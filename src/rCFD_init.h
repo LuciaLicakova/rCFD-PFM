@@ -457,6 +457,14 @@ void init_dump_dict(rCFD_type *rcfd)
         rcfd->dict_write_permission_mask = WRITE_DUMP_DICT;
         rcfd->rCFD_UDF->_user_set_dump_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
+
+        if(rcfd->Dump_Dict->probe_count > 0){
+
+            if(myid == 0){
+
+                remove(rcfd->File_Dict->Probe_filename);
+            }
+        }
     }
 #endif
 }

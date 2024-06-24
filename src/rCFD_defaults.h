@@ -142,6 +142,7 @@
         rcfd->File_Dict->Rec_Frames_filename            = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Topo_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Dump_filename                  = (char*)malloc(32*sizeof(char));
+        rcfd->File_Dict->Probe_filename                 = (char*)malloc(32*sizeof(char));
 
         strcpy(rcfd->File_Dict->tracer_start_position_filename, "./data/tmp/tracer_start_pos.inj");
         strcpy(rcfd->File_Dict->C2C_filename,                   "./data/c2c/c2c");
@@ -158,6 +159,7 @@
         strcpy(rcfd->File_Dict->Rec_Frames_filename,            "./post/rec_frames_monitor.out");
         strcpy(rcfd->File_Dict->Topo_filename,                  "./data/topo/topo");
         strcpy(rcfd->File_Dict->Dump_filename,                  "./post/dump");
+        strcpy(rcfd->File_Dict->Probe_filename,                 "./post/probes");
     }
 
     void default_Phase_Dict(rCFD_type* rcfd)
@@ -499,6 +501,15 @@
 
             rcfd->Dump_Dict->dump_rec_user_data[i_user] = 0;
         }
+
+        rcfd->Dump_Dict->probe_count = 0;
+        rcfd->Dump_Dict->probe_interval = 0;
+        rcfd->Dump_Dict->probe_cell = NULL;
+        rcfd->Dump_Dict->probe_type = NULL;
+        rcfd->Dump_Dict->probe_phase = NULL;
+        rcfd->Dump_Dict->probe_data = NULL;
+        rcfd->Dump_Dict->probe_value = NULL;
+        rcfd->Dump_Dict->probe_x = NULL;
 #endif
     }
 

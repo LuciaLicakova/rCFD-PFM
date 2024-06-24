@@ -769,6 +769,10 @@ int rcfd_set_dict_property_r_3d(void *handle, const char *dict, int i_layer, int
 
             return set_data_dict_property_r_3d(handle, i_phase, i_data, property, value);
         }
+        else if(strcmp(dict, "Dump_Dict") == 0){
+
+            return set_dump_dict_property_r_3d(handle, i_layer, i_phase, i_data, property, value);
+        }
     }
 
     return -1;

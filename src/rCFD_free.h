@@ -401,6 +401,13 @@ void free_dump_dict(rCFD_type *rcfd)
         free(rcfd->Dump_Dict->dump_user_data);
         free(rcfd->Dump_Dict->dump_rec_user_data);
 
+        free(rcfd->Dump_Dict->probe_cell);
+        free(rcfd->Dump_Dict->probe_type);
+        free(rcfd->Dump_Dict->probe_phase);
+        free(rcfd->Dump_Dict->probe_data);
+        free(rcfd->Dump_Dict->probe_value);
+        free_r_2d(rcfd->Dump_Dict->probe_x);
+
         free(rcfd->Dump_Dict);
         rcfd->Dump_Dict = NULL;
     }
@@ -554,6 +561,7 @@ void free_file_dict(rCFD_type *rcfd)
         free(rcfd->File_Dict->Rec_Frames_filename);
         free(rcfd->File_Dict->Topo_filename);
         free(rcfd->File_Dict->Dump_filename);
+        free(rcfd->File_Dict->Probe_filename);
 
         free(rcfd->File_Dict);
         rcfd->File_Dict = NULL;

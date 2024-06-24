@@ -119,6 +119,8 @@
 
         char *Dump_filename;
 
+        char *Probe_filename;
+
         char *Dict_filename;
 
     } File_Dict_type;
@@ -349,6 +351,14 @@
 
     } Topo_Dict_type;
 
+    typedef enum {
+        PT_CELL = 0,
+        PT_VOF,
+        PT_USER,
+        PT_REC_USER,
+        PT_MAX
+    } PROBE_TYPE;
+
     typedef struct Dump_Dict_struct
     {
         int     dump_interval;          /**< write interval for dump files */
@@ -364,6 +374,22 @@
         short   *dump_user_data;  // [i_user]
 
         short   *dump_rec_user_data;
+
+        int     probe_interval;         /**< write interval for probe file */
+
+        int     probe_count;            /**< global number of data probes */
+
+        int     *probe_cell;            /**< array of probed cells */ // [i_probe]
+
+        int     *probe_type;            /**< array of probe types (one of PROBE_TYPE) */ // [i_probe]
+
+        int     *probe_phase;           /**< array of phase indices */ // [i_probe]
+
+        int     *probe_data;            /**< array of data indices */ // [i_probe]
+
+        double  *probe_value;           /**< value at probe coordinates */ // [i_probe]
+
+        double  **probe_x;              /**< probe coordinates */ // [i_probe][i_dim]
 
     } Dump_Dict_type;
 

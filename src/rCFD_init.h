@@ -1895,11 +1895,11 @@ void init_all(rCFD_type *rcfd, int mode)
     /* 10. Topo_Dict */
     init_topo_dict(rcfd);
 
-    /* 11. Dump_Dict */
-    init_dump_dict(rcfd);
-
     /* 11. Topo */
     init_topo(rcfd);
+
+    /* 11. Dump_Dict */
+    init_dump_dict(rcfd);
 
     /* 12. Tracers */
     init_tracer(rcfd);

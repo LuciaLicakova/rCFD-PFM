@@ -401,6 +401,7 @@ void free_dump_dict(rCFD_type *rcfd)
         free(rcfd->Dump_Dict->dump_user_data);
         free(rcfd->Dump_Dict->dump_rec_user_data);
 
+        free(rcfd->Dump_Dict->probe_layer);
         free(rcfd->Dump_Dict->probe_cell);
         free(rcfd->Dump_Dict->probe_type);
         free(rcfd->Dump_Dict->probe_phase);
@@ -633,9 +634,9 @@ void free_all(rCFD_type *rcfd)
 
     free_tracer(rcfd);
 
-    free_topo(rcfd);
-
     free_dump_dict(rcfd);
+
+    free_topo(rcfd);
 
     free_topo_dict(rcfd);
 

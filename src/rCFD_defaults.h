@@ -504,6 +504,7 @@
 
         rcfd->Dump_Dict->probe_count = 0;
         rcfd->Dump_Dict->probe_interval = 0;
+        rcfd->Dump_Dict->probe_layer = NULL;
         rcfd->Dump_Dict->probe_cell = NULL;
         rcfd->Dump_Dict->probe_type = NULL;
         rcfd->Dump_Dict->probe_phase = NULL;

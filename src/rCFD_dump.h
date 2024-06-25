@@ -841,12 +841,13 @@ void dump_probes(rCFD_type *rcfd)
             }
 
             {
-                int i_probe, i_layer = 0;
+                int i_probe;
                 int i_frame = rcfd->Rec->global_frame;
                 double *work = (double*)malloc(sizeof(double) * rcfd->Dump_Dict->probe_count);
 
                 for(i_probe = 0; i_probe < rcfd->Dump_Dict->probe_count; ++i_probe){
 
+                    int i_layer = rcfd->Dump_Dict->probe_layer[i_probe];
                     int i_cell = rcfd->Dump_Dict->probe_cell[i_probe];
 
                     if(i_cell < 0){

@@ -1179,6 +1179,7 @@ void dump_dict_add_probe(rCFD_type *rcfd, int probe_type, int i_layer, int i_pha
 
     rcfd->Dump_Dict->probe_count++;
 
+    rcfd->Dump_Dict->probe_layer= (int*)realloc(rcfd->Dump_Dict->probe_layer,sizeof(int) * rcfd->Dump_Dict->probe_count);
     rcfd->Dump_Dict->probe_cell = (int*)realloc(rcfd->Dump_Dict->probe_cell, sizeof(int) * rcfd->Dump_Dict->probe_count);
     rcfd->Dump_Dict->probe_type = (int*)realloc(rcfd->Dump_Dict->probe_type, sizeof(int) * rcfd->Dump_Dict->probe_count);
     rcfd->Dump_Dict->probe_phase= (int*)realloc(rcfd->Dump_Dict->probe_phase,sizeof(int) * rcfd->Dump_Dict->probe_count);
@@ -1186,6 +1187,7 @@ void dump_dict_add_probe(rCFD_type *rcfd, int probe_type, int i_layer, int i_pha
     rcfd->Dump_Dict->probe_value= (double*)realloc(rcfd->Dump_Dict->probe_value, sizeof(double) * rcfd->Dump_Dict->probe_count);
     rcfd->Dump_Dict->probe_x    = realloc_r_2d(rcfd->Dump_Dict->probe_x, rcfd->Dump_Dict->probe_count, 3);
 
+    rcfd->Dump_Dict->probe_layer[i_probe]   = i_layer;
     rcfd->Dump_Dict->probe_cell[i_probe]    = i_cell;
     rcfd->Dump_Dict->probe_type[i_probe]    = probe_type;
     rcfd->Dump_Dict->probe_phase[i_probe]   = i_phase;

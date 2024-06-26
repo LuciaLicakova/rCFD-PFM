@@ -1165,16 +1165,38 @@ int set_data_dict_property_r_3d(void *handle, int i_phase, int i_data, const cha
  */
 void dump_dict_add_probe(rCFD_type *rcfd, int probe_type, int i_layer, int i_phase, int i_data, double *x)
 {
+    int probe_node = 0;
     int i_probe = rcfd->Dump_Dict->probe_count;
 
     // find closest local cell center
-    double local_dist_sq = 0.;
-    int i_cell = find_closest_cell_to_point(rcfd, i_layer, x, &local_dist_sq);
+    double dist_sq = 0.;
+    int i_cell = find_closest_cell_to_point(rcfd, i_layer, x, &dist_sq);
 
-    // check if a cell on a different compute node is closer
-    double min_dist_sq = PRF_GRLOW1(local_dist_sq);
+    double *dist_sq_all = (double*)malloc(sizeof(double) * compute_node_count);
 
-    if(min_dist_sq < local_dist_sq)
+    // find closest global cell center
+    PRF_GATHER_REAL(dist_sq_all, &dist_sq, 1, 0);
+
+    if(myid == 0){
+
+        int i_node;
+        double min_dist_sq = dist_sq;
+
+        for(i_node = 1; i_node < compute_node_count; ++i_node){
+
+            if(dist_sq_all[i_node] < min_dist_sq){
+
+                min_dist_sq = dist_sq_all[i_node];
+                probe_node = i_node;
+            }
+        }
+    }
+
+    free(dist_sq_all);
+
+    PRF_BCAST_INT(&probe_node, 1, 0);
+
+    if(probe_node != myid)
         i_cell = -1; // nearest cell center not on this compute node
 
     rcfd->Dump_Dict->probe_count++;

@@ -824,6 +824,48 @@ void dump_vtk(rCFD_type *rcfd)
 #endif
 }
 
+/**
+ * @brief get (process-local) probe value
+ * @param rcfd      pointer to rCFD instance
+ * @param i_probe   the probe to query
+ * @return probe value if probe is on process else zero
+ */
+double dump_get_probe_value_local(rCFD_type *rcfd, int i_probe)
+{
+#if RP_NODE
+    int i_cell = rcfd->Dump_Dict->probe_cell[i_probe];
+
+    if(i_cell < 0){
+        return 0.0;
+    }
+    else{
+        int i_frame = rcfd->Rec->global_frame;
+        int i_layer = rcfd->Dump_Dict->probe_layer[i_probe];
+        int i_data = rcfd->Dump_Dict->probe_data[i_probe];
+        int i_phase = rcfd->Dump_Dict->probe_phase[i_probe];
+
+        switch(rcfd->Dump_Dict->probe_type[i_probe]){
+        case PT_CELL:
+            return _C(i_layer).data[i_phase][i_cell][i_data];
+        case PT_VOF:
+            return _C(i_layer).vof[i_frame][i_cell][i_phase];
+        case PT_USER:
+            return _C(i_layer).user[i_cell][i_data];
+        case PT_REC_USER:
+            return _C(i_layer).rec_user[i_frame][i_cell][i_data];
+        default:
+            return 0.0;
+        }
+    }
+#else
+    return 0.0;
+#endif
+}
+
+/**
+ * @brief Write current probe values to a csv file
+ * @param rcfd  pointer to rCFD instance
+ */
 void dump_probes(rCFD_type *rcfd)
 {
 #if RP_NODE
@@ -842,38 +884,11 @@ void dump_probes(rCFD_type *rcfd)
             }
 
             {
-                int i_frame = rcfd->Rec->global_frame;
                 double *work = (double*)malloc(sizeof(double) * rcfd->Dump_Dict->probe_count);
 
                 for(i_probe = 0; i_probe < rcfd->Dump_Dict->probe_count; ++i_probe){
 
-                    int i_layer = rcfd->Dump_Dict->probe_layer[i_probe];
-                    int i_cell = rcfd->Dump_Dict->probe_cell[i_probe];
-
-                    if(i_cell < 0){
-                        rcfd->Dump_Dict->probe_value[i_probe] = 0.0;
-                    }
-                    else{
-                        int i_data = rcfd->Dump_Dict->probe_data[i_probe];
-                        int i_phase = rcfd->Dump_Dict->probe_phase[i_probe];
-
-                        switch(rcfd->Dump_Dict->probe_type[i_probe]){
-                        case PT_CELL: // cell data
-                            rcfd->Dump_Dict->probe_value[i_probe] = _C(i_layer).data[i_phase][i_cell][i_data];
-                            break;
-                        case PT_VOF: // vof data
-                            rcfd->Dump_Dict->probe_value[i_probe] = _C(i_layer).vof[i_frame][i_cell][i_phase];
-                            break;
-                        case PT_USER: // user data
-                            rcfd->Dump_Dict->probe_value[i_probe] = _C(i_layer).user[i_cell][i_data];
-                            break;
-                        case PT_REC_USER: // rec user data
-                            rcfd->Dump_Dict->probe_value[i_probe] = _C(i_layer).rec_user[i_frame][i_cell][i_data];
-                            break;
-                        default:
-                            rcfd->Dump_Dict->probe_value[i_probe] = 0.0;
-                        }
-                    }
+                    rcfd->Dump_Dict->probe_value[i_probe] = dump_get_probe_value_local(rcfd, i_probe);
                 }
 
                 PRF_GRSUM(rcfd->Dump_Dict->probe_value, rcfd->Dump_Dict->probe_count, work);

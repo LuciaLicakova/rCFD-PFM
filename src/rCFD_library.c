@@ -1587,6 +1587,30 @@ double** rcfd_get_cell_rec_user(void *handle, int i_layer, int i_frame)
 }
 
 /**
+ * @brief get the value for a given probe (collective function, must be called from all processes)
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_probe   specifies the probe to query
+ * @return probe value or zero if handle or i_probe is invalid
+ */
+double rcfd_get_probe_value(void *handle, int i_probe)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_probe < 0 || i_probe >= rcfd->Dump_Dict->probe_count)
+            return 0.0;
+
+        return dump_get_probe_value(rcfd, i_probe);
+    }
+#endif // RP_NODE
+
+    return 0.0;
+}
+
+/**
  * @brief get distance between a cell center and given point coordinates
  *
  * @param handle    pointer to previously created rCFD instance

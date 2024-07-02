@@ -863,6 +863,22 @@ double dump_get_probe_value_local(rCFD_type *rcfd, int i_probe)
 }
 
 /**
+ * @brief get probe value
+ * @param rcfd      pointer to rCFD instance
+ * @param i_probe   the probe to query
+ * @return probe value
+ */
+double dump_get_probe_value(rCFD_type *rcfd, int i_probe)
+{
+#if RP_NODE
+    double value = dump_get_probe_value_local(rcfd, i_probe);
+    return PRF_GRSUM1(value);
+#else
+    return 0.0;
+#endif
+}
+
+/**
  * @brief Write current probe values to a csv file
  * @param rcfd  pointer to rCFD instance
  */

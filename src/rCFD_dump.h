@@ -833,6 +833,7 @@ void dump_probes(rCFD_type *rcfd)
 
         if(rcfd->Dump_Dict->probe_interval > 0 && (ntimestep % rcfd->Dump_Dict->probe_interval == 0)){
 
+            int i_probe;
             FILE *fout = NULL;
 
             if(myid == 0){
@@ -841,7 +842,6 @@ void dump_probes(rCFD_type *rcfd)
             }
 
             {
-                int i_probe;
                 int i_frame = rcfd->Rec->global_frame;
                 double *work = (double*)malloc(sizeof(double) * rcfd->Dump_Dict->probe_count);
 
@@ -878,23 +878,21 @@ void dump_probes(rCFD_type *rcfd)
 
                 PRF_GRSUM(rcfd->Dump_Dict->probe_value, rcfd->Dump_Dict->probe_count, work);
                 free(work);
-
-                // writes
-                // t, probe1, probe2, ...
-                if(myid == 0){
-
-                    fprintf(fout, "%f ", rcfd->Solver->global_time);
-
-                    for(i_probe = 0; i_probe < rcfd->Dump_Dict->probe_count; ++i_probe){
-
-                        fprintf(fout, "%f ", rcfd->Dump_Dict->probe_value[i_probe]);
-                    }
-
-                    fprintf(fout, "\n");
-                }
             }
 
+            // writes
+            // t probe1 probe2 ...
             if(fout){
+
+                fprintf(fout, "%f ", rcfd->Solver->global_time);
+
+                for(i_probe = 0; i_probe < rcfd->Dump_Dict->probe_count; ++i_probe){
+
+                    fprintf(fout, "%f ", rcfd->Dump_Dict->probe_value[i_probe]);
+                }
+
+                fprintf(fout, "\n");
+
                 fclose(fout);
             }
         }

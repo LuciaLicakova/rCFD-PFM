@@ -1165,6 +1165,7 @@ int set_data_dict_property_r_3d(void *handle, int i_phase, int i_data, const cha
  */
 void dump_dict_add_probe(rCFD_type *rcfd, int probe_type, int i_layer, int i_phase, int i_data, double *x)
 {
+#if RP_NODE
     int probe_node = 0;
     int i_probe = rcfd->Dump_Dict->probe_count;
 
@@ -1217,6 +1218,7 @@ void dump_dict_add_probe(rCFD_type *rcfd, int probe_type, int i_layer, int i_pha
     rcfd->Dump_Dict->probe_x[i_probe][0]    = x[0];
     rcfd->Dump_Dict->probe_x[i_probe][1]    = x[1];
     rcfd->Dump_Dict->probe_x[i_probe][2]    = x[2];
+#endif
 }
 
 /**

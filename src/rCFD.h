@@ -54,6 +54,10 @@
     MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_INT, MPI_SUM, rcfd->Parallel->world); \
     memcpy(c, a, b*sizeof(int))
 
+#define PRF_GRSUM(a,b,c) \
+    MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_DOUBLE, MPI_SUM, rcfd->Parallel->world); \
+    memcpy(c, a, b*sizeof(double))
+
 #define PRF_GSYNC() \
     MPI_Barrier(rcfd->Parallel->world)
 
@@ -132,6 +136,7 @@ int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **r
 #define PRF_GI64LOW1(a)  (a)
 
 #define PRF_GISUM(a,b,c) memcpy(c, a, b*sizeof(int))
+#define PRF_GRSUM(a,b,c) memcpy(c, a, b*sizeof(double))
 
 #define host_to_node_int_1(a)
 

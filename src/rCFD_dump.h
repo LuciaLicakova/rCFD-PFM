@@ -825,11 +825,122 @@ void dump_vtk(rCFD_type *rcfd)
 }
 
 /**
+ * @brief get (process-local) probe value
+ * @param rcfd      pointer to rCFD instance
+ * @param i_probe   the probe to query
+ * @return probe value if probe is on process else zero
+ */
+double dump_get_probe_value_local(rCFD_type *rcfd, int i_probe)
+{
+#if RP_NODE
+    int i_cell = rcfd->Dump_Dict->probe_cell[i_probe];
+
+    if(i_cell < 0){
+        return 0.0;
+    }
+    else{
+        int i_frame = rcfd->Rec->global_frame;
+        int i_layer = rcfd->Dump_Dict->probe_layer[i_probe];
+        int i_data = rcfd->Dump_Dict->probe_data[i_probe];
+        int i_phase = rcfd->Dump_Dict->probe_phase[i_probe];
+
+        switch(rcfd->Dump_Dict->probe_type[i_probe]){
+        case PT_CELL:
+            return _C(i_layer).data[i_phase][i_cell][i_data];
+        case PT_VOF:
+            return _C(i_layer).vof[i_frame][i_cell][i_phase];
+        case PT_USER:
+            return _C(i_layer).user[i_cell][i_data];
+        case PT_REC_USER:
+            return _C(i_layer).rec_user[i_frame][i_cell][i_data];
+        default:
+            return 0.0;
+        }
+    }
+#else
+    return 0.0;
+#endif
+}
+
+/**
+ * @brief get probe value
+ * @param rcfd      pointer to rCFD instance
+ * @param i_probe   the probe to query
+ * @return probe value
+ */
+double dump_get_probe_value(rCFD_type *rcfd, int i_probe)
+{
+#if RP_NODE
+    double value = dump_get_probe_value_local(rcfd, i_probe);
+    return PRF_GRSUM1(value);
+#else
+    return 0.0;
+#endif
+}
+
+/**
+ * @brief Write current probe values to a csv file
+ * @param rcfd  pointer to rCFD instance
+ */
+void dump_probes(rCFD_type *rcfd)
+{
+#if RP_NODE
+    if(rcfd->Dump_Dict->probe_count > 0){
+
+        int ntimestep = rcfd->Solver->global_run_counter;
+
+        if(rcfd->Dump_Dict->probe_interval > 0 && (ntimestep % rcfd->Dump_Dict->probe_interval == 0)){
+
+            int i_probe;
+            FILE *fout = NULL;
+
+            if(myid == 0){
+
+                fout = fopen(rcfd->File_Dict->Probe_filename, "at");
+            }
+
+            {
+                double *work = (double*)malloc(sizeof(double) * rcfd->Dump_Dict->probe_count);
+
+                for(i_probe = 0; i_probe < rcfd->Dump_Dict->probe_count; ++i_probe){
+
+                    rcfd->Dump_Dict->probe_value[i_probe] = dump_get_probe_value_local(rcfd, i_probe);
+                }
+
+                PRF_GRSUM(rcfd->Dump_Dict->probe_value, rcfd->Dump_Dict->probe_count, work);
+                free(work);
+            }
+
+            // writes
+            // t probe1 probe2 ...
+            if(fout){
+
+                fprintf(fout, "%f ", rcfd->Solver->global_time);
+
+                for(i_probe = 0; i_probe < rcfd->Dump_Dict->probe_count; ++i_probe){
+
+                    fprintf(fout, "%f ", rcfd->Dump_Dict->probe_value[i_probe]);
+                }
+
+                fprintf(fout, "\n");
+
+                fclose(fout);
+            }
+        }
+    }
+#endif // RP_NODE
+}
+
+/**
  * @brief Write the current data to a dump file or stream
  * @param rcfd  pointer to rCFD instance
  */
 void dump_data(rCFD_type *rcfd)
 {
+    if(1){
+        dump_probes(rcfd);
+    }
+
     if(1){ // TODO: add other dump options
         dump_vtk(rcfd);
     }

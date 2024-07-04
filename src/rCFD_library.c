@@ -769,6 +769,10 @@ int rcfd_set_dict_property_r_3d(void *handle, const char *dict, int i_layer, int
 
             return set_data_dict_property_r_3d(handle, i_phase, i_data, property, value);
         }
+        else if(strcmp(dict, "Dump_Dict") == 0){
+
+            return set_dump_dict_property_r_3d(handle, i_layer, i_phase, i_data, property, value);
+        }
     }
 
     return -1;
@@ -1580,6 +1584,30 @@ double** rcfd_get_cell_rec_user(void *handle, int i_layer, int i_frame)
 #endif // RP_NODE
 
     return NULL;
+}
+
+/**
+ * @brief get the value for a given probe (collective function, must be called from all processes)
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_probe   specifies the probe to query
+ * @return probe value or zero if handle or i_probe is invalid
+ */
+double rcfd_get_probe_value(void *handle, int i_probe)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_probe < 0 || i_probe >= rcfd->Dump_Dict->probe_count)
+            return 0.0;
+
+        return dump_get_probe_value(rcfd, i_probe);
+    }
+#endif // RP_NODE
+
+    return 0.0;
 }
 
 /**

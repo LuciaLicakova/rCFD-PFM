@@ -210,9 +210,20 @@
             for(i_data = 0; i_data < phase_data_count; ++i_data){
 
                 rcfd_set_dict_property_i(handle, "Dump_Dict", -1, i_phase, i_data, "dump_cell_data", 1);
-
-                rcfd_set_dict_property_i(handle, "Dump_Dict", -1, i_phase, i_data, "dump_cell_data", 1);
             }
+        }
+
+        {
+            double probe0[3] = { 0.0, -0.07, 0.1 };
+            double probe1[3] = { 0.0,  0.00, 0.1 };
+
+            rcfd_set_dict_property_i    (handle, "Dump_Dict", -1, -1, -1, "probe_interval", 10);
+
+            rcfd_set_dict_property_r_3d (handle, "Dump_Dict", 0, gas,   c_gas_A,    "probe_cell_data",  probe0);
+
+            rcfd_set_dict_property_r_3d (handle, "Dump_Dict", 0, solid, c_drift_0,  "probe_cell_data",  probe1);
+
+            rcfd_set_dict_property_r_3d (handle, "Dump_Dict", 0, solid, -1,         "probe_vof",        probe1);
         }
 #endif
 #endif

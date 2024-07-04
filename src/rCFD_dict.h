@@ -1215,6 +1215,7 @@ void dump_dict_add_probe(rCFD_type *rcfd, int probe_type, int i_layer, int i_pha
     rcfd->Dump_Dict->probe_type[i_probe]    = probe_type;
     rcfd->Dump_Dict->probe_phase[i_probe]   = i_phase;
     rcfd->Dump_Dict->probe_data[i_probe]    = i_data;
+    rcfd->Dump_Dict->probe_value[i_probe]   = 0.0;
     rcfd->Dump_Dict->probe_x[i_probe][0]    = x[0];
     rcfd->Dump_Dict->probe_x[i_probe][1]    = x[1];
     rcfd->Dump_Dict->probe_x[i_probe][2]    = x[2];

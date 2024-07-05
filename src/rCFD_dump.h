@@ -81,7 +81,7 @@ void dump_vtk_header0(rCFD_type *rcfd, FILE *fout)
     int i_layer = rcfd->Solver->current_layer;
     int n_nodes = PRF_GISUM1(_NODE_DICT(i_layer).number_of_nodes);
 
-    if(myid == 0){
+    if(myid == 0 && fout){
 #ifdef UNSTRUCTURED_GRID_VTK
         dump_vtk_header(fout, "UNSTRUCTURED_GRID", rcfd->Solver->global_time, rcfd->Solver->global_run_counter);
 #else
@@ -265,10 +265,14 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
     if(myid == 0){
 
         int n_points_written = 0;
-        fprintf(fout, "POINTS %d float\n", n_points);
 
-        // proc 0
-        dump_vtk_topo_points(fout, x, n_points_all[0], 0);
+        if(fout){
+
+            fprintf(fout, "POINTS %d float\n", n_points);
+
+            // proc 0
+            dump_vtk_topo_points(fout, x, n_points_all[0], 0);
+        }
 
         n_points_written = n_points_all[0];
 
@@ -283,7 +287,10 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
 
                 PRF_CRECV_REAL(i_compute_node, x[0], n_points_all[i_compute_node] * 3, i_compute_node);
 
-                dump_vtk_topo_points(fout, x, n_points_all[i_compute_node], n_points_carry);
+                if(fout){
+
+                    dump_vtk_topo_points(fout, x, n_points_all[i_compute_node], n_points_carry);
+                }
 
                 free_r_2d(x);
 
@@ -291,7 +298,10 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
             }
         }
 
-        fprintf(fout, "\n");
+        if(fout){
+
+            fprintf(fout, "\n");
+        }
     }
     else{
         if(n_points_all[myid] > 0){
@@ -323,10 +333,13 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
             int point_offset = 0;
 
             // write cell node IDs
-            fprintf(fout, "CELLS %d %d\n", n_cells, n_cells + n_node_ref);
+            if(fout){
 
-            // proc 0
-            dump_vtk_topo_cells(fout, nodes, number_of_nodes, n_cells_all[0], point_offset);
+                fprintf(fout, "CELLS %d %d\n", n_cells, n_cells + n_node_ref);
+
+                // proc 0
+                dump_vtk_topo_cells(fout, nodes, number_of_nodes, n_cells_all[0], point_offset);
+            }
 
             // procs > 0
             for(i_compute_node = 1; i_compute_node < compute_node_count; ++i_compute_node){
@@ -341,7 +354,10 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
                     PRF_CRECV_INT(i_compute_node, number_of_nodes,  n_cells_all[i_compute_node], i_compute_node*3+0);
                     PRF_CRECV_INT(i_compute_node, nodes[0],         n_cells_all[i_compute_node] * MAX_NODES_PER_CELL_RCFD, i_compute_node*3+1);
 
-                    dump_vtk_topo_cells(fout, nodes, number_of_nodes, n_cells_all[i_compute_node], point_offset);
+                    if(fout){
+
+                        dump_vtk_topo_cells(fout, nodes, number_of_nodes, n_cells_all[i_compute_node], point_offset);
+                    }
 
                     free(number_of_nodes);
                     free_i_2d(nodes);
@@ -349,11 +365,14 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
             }
 
             // write cell types
-            fprintf(fout, "CELL_TYPES %d\n", n_cells);
+            if(fout){
 
-            // proc 0
-            for(i_cell = 0; i_cell < n_cells_all[0]; ++i_cell){
-                fprintf(fout, "%d\n", type[i_cell]);
+                fprintf(fout, "CELL_TYPES %d\n", n_cells);
+
+                // proc 0
+                for(i_cell = 0; i_cell < n_cells_all[0]; ++i_cell){
+                    fprintf(fout, "%d\n", type[i_cell]);
+                }
             }
 
             // procs > 0
@@ -364,8 +383,11 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
                     type = (int*)malloc(n_cells_all[i_compute_node] * sizeof(int));
                     PRF_CRECV_INT(i_compute_node, type, n_cells_all[i_compute_node], i_compute_node*3+2);
 
-                    for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
-                        fprintf(fout, "%d\n", type[i_cell]);
+                    if(fout){
+
+                        for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
+                            fprintf(fout, "%d\n", type[i_cell]);
+                        }
                     }
 
                     free(type);
@@ -383,7 +405,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
         free(n_cells_all);
     }
     else{ // no cell node info
-        if(myid == 0){
+        if(myid == 0 && fout){
 
 #ifdef UNSTRUCTURED_GRID_VTK
             fprintf(fout, "CELLS %d %d\n", n_cells, 2*n_cells);
@@ -537,7 +559,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
     for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node)
         n_cells_all[i_compute_node] = PRF_GIHIGH1(n_cells_all[i_compute_node]);
 
-    if(myid == 0){
+    if(myid == 0 && fout){
 
         if(n_nodes > 0){
             fprintf(fout, "CELL_DATA %d\n", n_cells);
@@ -578,7 +600,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
         }
 
         // write vof data
-        if(myid == 0){
+        if(myid == 0 && fout){
             for(i_phase = 0; i_phase < phase_count; ++i_phase){
                 fprintf(fout, "SCALARS vof_phase%d double 1\n", i_phase); // TODO: custom data label
                 fprintf(fout, "LOOKUP_TABLE default\n");
@@ -627,14 +649,16 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                 }
 
                 // write cell data
-                for(i_data = 0; i_data < phase_data_count; ++i_data){
-                    if(rcfd->Dump_Dict->dump_cell_data[i_phase][i_data]){
-                        fprintf(fout, "SCALARS phase%d_data%d double 1\n", i_phase, i_data); // TODO: custom data label
-                        fprintf(fout, "LOOKUP_TABLE default\n");
+                if(fout){
+                    for(i_data = 0; i_data < phase_data_count; ++i_data){
+                        if(rcfd->Dump_Dict->dump_cell_data[i_phase][i_data]){
+                            fprintf(fout, "SCALARS phase%d_data%d double 1\n", i_phase, i_data); // TODO: custom data label
+                            fprintf(fout, "LOOKUP_TABLE default\n");
 
-                        for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
-                            for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
-                                fprintf(fout, "%f\n", cell_data_all[i_compute_node][i_cell][i_data]);
+                            for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
+                                for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
+                                    fprintf(fout, "%f\n", cell_data_all[i_compute_node][i_cell][i_data]);
+                                }
                             }
                         }
                     }
@@ -680,14 +704,16 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                 }
 
                 // write user data
-                for(i_data = 0; i_data < user_data_count; ++i_data){
-                    if(rcfd->Dump_Dict->dump_user_data[i_data]){
-                        fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
-                        fprintf(fout, "LOOKUP_TABLE default\n");
+                if(fout){
+                    for(i_data = 0; i_data < user_data_count; ++i_data){
+                        if(rcfd->Dump_Dict->dump_user_data[i_data]){
+                            fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
+                            fprintf(fout, "LOOKUP_TABLE default\n");
 
-                        for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
-                            for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
-                                fprintf(fout, "%f\n", cell_user_data[i_cell][i_data]);
+                            for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
+                                for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
+                                    fprintf(fout, "%f\n", cell_user_data[i_cell][i_data]);
+                                }
                             }
                         }
                     }
@@ -735,14 +761,16 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                 }
 
                 // write user data
-                for(i_data = 0; i_data < rec_user_data_count; ++i_data){
-                    if(rcfd->Dump_Dict->dump_rec_user_data[i_data]){
-                        fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
-                        fprintf(fout, "LOOKUP_TABLE default\n");
+                if(fout){
+                    for(i_data = 0; i_data < rec_user_data_count; ++i_data){
+                        if(rcfd->Dump_Dict->dump_rec_user_data[i_data]){
+                            fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
+                            fprintf(fout, "LOOKUP_TABLE default\n");
 
-                        for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
-                            for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
-                                fprintf(fout, "%f\n", cell_rec_user_data[i_cell][i_data]);
+                            for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
+                                for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
+                                    fprintf(fout, "%f\n", cell_rec_user_data[i_cell][i_data]);
+                                }
                             }
                         }
                     }

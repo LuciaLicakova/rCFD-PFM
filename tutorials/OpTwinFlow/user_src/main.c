@@ -36,6 +36,10 @@ int compute_node_count = 0;
     MPI_Send(buffer, nelem, MPI_DOUBLE, to, tag, MPI_COMM_WORLD)
 #define PRF_CRECV_REAL(from, buffer, nelem, tag) \
     MPI_Recv(buffer, nelem, MPI_DOUBLE, from, tag, MPI_COMM_WORLD, MPI_STATUS_IGNORE)
+#define PRF_BCAST_INT(array, count, root) \
+    MPI_Bcast(array, count, MPI_INT, root, MPI_COMM_WORLD)
+#define PRF_BCAST_REAL(array, count, root) \
+    MPI_Bcast(array, count, MPI_DOUBLE, root, MPI_COMM_WORLD)
 #define PRF_GRSUM1(a)    prf_grsum1(a)
 double prf_grsum1(double a) { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD); return a; }
 

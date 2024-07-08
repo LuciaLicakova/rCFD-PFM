@@ -369,33 +369,14 @@ enum            /* Phases */
 
             // node-0 shares probe values with other nodes
             {
+                PRF_BCAST_INT(&g_number_of_probe_values, 1, 0);
 
-                if(myid == 0){
+                if(g_number_of_probe_values > 0 && myid > 0){
 
-                    int i_node;
-
-                    for(i_node = 1; i_node < compute_node_count; i_node++){
-
-                        PRF_CSEND_INT(i_node, &g_number_of_probe_values, 1, myid);
-
-                        if(g_number_of_probe_values > 0){
-
-                            PRF_CSEND_REAL(i_node, g_vacuum_pressure, g_number_of_probe_values, myid);
-                        }
-                    }
+                    g_vacuum_pressure = (double*)malloc(g_number_of_probe_values * sizeof(double));
                 }
 
-                if(myid > 0){
-
-                    PRF_CRECV_INT(node_zero, &g_number_of_probe_values, 1, node_zero);
-
-                    if(g_number_of_probe_values > 0) {
-
-                        g_vacuum_pressure =  (double*)malloc(g_number_of_probe_values * sizeof(double));
-
-                        PRF_CRECV_REAL(node_zero, g_vacuum_pressure, g_number_of_probe_values, node_zero);
-                    }
-                }
+                PRF_BCAST_REAL(g_vacuum_pressure, g_number_of_probe_values, 0);
             }
 
             g_probe_values_loaded = 1;

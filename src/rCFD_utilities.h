@@ -10,6 +10,28 @@
 
 
 /**
+ * @brief calculate squared distance between point and cell center
+ *
+ * @param rcfd      pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_cell    cell index
+ * @param x         point coordinates
+ * @return distance or -1 if no RP_NODE
+ */
+double cell2point_distance_sq(rCFD_type *rcfd, const int i_layer, const int i_cell, double *x)
+{
+#if RP_NODE
+    const double *cell_center = _C(i_layer).x[i_cell];
+
+    return (cell_center[0] - x[0]) * (cell_center[0] - x[0]) +
+           (cell_center[1] - x[1]) * (cell_center[1] - x[1]) +
+           (cell_center[2] - x[2]) * (cell_center[2] - x[2]);
+#else
+    return -1.0;
+#endif
+}
+
+/**
  * @brief Find the closest (internal) cell a given point
  *
  * @param rcfd      pointer to previously created rCFD instance
@@ -25,13 +47,10 @@ int find_closest_cell_to_point(rCFD_type *rcfd, const int i_layer, double *x, do
 
     double  min_cell_distance_sq = 1e200;
     double  cell_distance_sq = 0.0;
-    double  **cell_centers = _C(i_layer).x;
 
     for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
-        cell_distance_sq =  (cell_centers[i_cell][0] - x[0]) * (cell_centers[i_cell][0] - x[0]) +
-                            (cell_centers[i_cell][1] - x[1]) * (cell_centers[i_cell][1] - x[1]) +
-                            (cell_centers[i_cell][2] - x[2]) * (cell_centers[i_cell][2] - x[2]);
+        cell_distance_sq = cell2point_distance_sq(rcfd, i_layer, i_cell, x);
 
         if(cell_distance_sq < min_cell_distance_sq){
 
@@ -45,33 +64,6 @@ int find_closest_cell_to_point(rCFD_type *rcfd, const int i_layer, double *x, do
     return closest_cell;
 #else
     return -1;
-#endif
-}
-
-/**
- * @brief calculate squared distance between point and cell center
- *
- * @param rcfd      pointer to previously created rCFD instance
- * @param i_layer   specifies the cell layer
- * @param i_cell    cell index
- * @param x         point coordinates
- * @return distance or -1 if no RP_NODE
- */
-double cell2point_distance_sq(rCFD_type *rcfd, const int i_layer, const int i_cell, double *x)
-{
-#if RP_NODE
-    int     i_dim;
-
-    double  cell_distance_sq = 0.0;
-
-    for(i_dim = 0; i_dim < 3; i_dim++){
-
-        cell_distance_sq += (_C(i_layer).x[i_cell][i_dim] - x[i_dim]) * (_C(i_layer).x[i_cell][i_dim] - x[i_dim]);
-    }
-
-    return cell_distance_sq;
-#else
-    return -1.0;
 #endif
 }
 

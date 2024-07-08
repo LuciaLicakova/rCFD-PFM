@@ -33,7 +33,10 @@
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_user_src_dir))
 
+    (ti-menu-load-string "!mv ./rCFD_user.h /rCFD_user_orig.h")
     (ti-menu-load-string (format  #f "!cp ~a/CFD_specific/rh_plant.h ." rCFD_user_src_dir))
+
+    (ti-menu-load-string "!cat ./rh_plant.h ./rCFD_user_orig.h >> ./rCFD_user.h")
 )
 
 ;; fluent_has_compiled lets the compile-scheme know if any udf has already been compiled

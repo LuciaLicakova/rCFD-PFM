@@ -44,6 +44,7 @@ int compute_node_count = 0;
 double prf_grsum1(double a) { MPI_Allreduce(MPI_IN_PLACE, &a, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD); return a; }
 
 // user defined functions
+#include "CFD_specific/rh_plant.h"
 #include "rCFD_user.h"
 
 int main(int argc, char *argv[])

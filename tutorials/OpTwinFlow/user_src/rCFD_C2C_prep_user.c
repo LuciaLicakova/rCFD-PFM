@@ -49,8 +49,6 @@
 // case-specific udf extensions
 #if 1
 
-#include "rh_plant.h"
-
 #if RP_NODE
 
     static int p_vars_used_by_case = 0;

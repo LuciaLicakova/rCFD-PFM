@@ -1057,10 +1057,10 @@ enum            /* Phases */
 
                     for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
-                        C_UDMI(i_fluent_cell, t, (i_UDMI + i_spec)) = steel_data[i_cell][i_spec] * vof[i_cell][steel];
+                        C_UDMI(i_fluent_cell, t, (i_UDMI + i_spec)) = steel_data[i_cell][i_spec] * vof[i_cell][STEEL];
                     }
 
-                    C_UDMI(i_fluent_cell, t, STEEL_SPECIES_COUNT) = vof[i_cell][steel];
+                    C_UDMI(i_fluent_cell, t, STEEL_SPECIES_COUNT) = vof[i_cell][STEEL];
 
                     C_UDMI(i_fluent_cell, t, (i_UDMI + STEEL_SPECIES_COUNT + 1)) = rec_user[i_cell][0];
 

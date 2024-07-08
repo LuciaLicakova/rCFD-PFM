@@ -103,6 +103,9 @@ int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **r
 #define PRF_BCAST_INT(array, count, root) \
     MPI_Bcast(array, count, MPI_INT, root, rcfd->Parallel->world)
 
+#define PRF_BCAST_REAL(array, count, root) \
+    MPI_Bcast(array, count, MPI_DOUBLE, root, rcfd->Parallel->world)
+
 #else // RCFD_SERIAL
 
 #define MPI_Comm int
@@ -145,6 +148,7 @@ int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **r
 #define PRF_CREATE_GATHERV0_INT(rarray0, sarray, scount)    (scount)
 #define PRF_CREATE_GATHERV0_REAL(rarray0, sarray, scount)   (scount)
 #define PRF_BCAST_INT(array, count, root)
+#define PRF_BCAST_REAL(array, count, root)
 
 #endif // RCFD_LIB_MPI
 

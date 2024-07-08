@@ -195,41 +195,42 @@ enum            /* Phases */
 
 #if RP_NODE
 
-        static int      _add_Al_flag = 0;
+        static int      g_add_Al_flag = 0;
 
-        static int      _foam_area_initialized = 0;
+        static int      g_foam_area_initialized = 0;
 
-        static int      _monitor_conc_initialized = 0;
+        static int      g_monitor_conc_initialized = 0;
 
-        static int      _monitor_conc_minmax_initialized = 0;
+        static int      g_monitor_conc_minmax_initialized = 0;
 
-        static int      _monitor_conc_vc_mean_initialized = 0;
+        static int      g_monitor_conc_vc_mean_initialized = 0;
 
-        static int      _monitor_offgas_initialized = 0;
+        static int      g_monitor_offgas_initialized = 0;
 
-        static int      _monitor_vacuum_pressure_initialized = 0;
+        static int      g_monitor_vacuum_pressure_initialized = 0;
 
-        static int      _probe_values_loaded = 0;
+        static int      g_probe_values_loaded = 0;
 
-        static int      _number_of_probe_values = 0;
+        static int      g_number_of_probe_values = 0;
 
-        static double   _N_eq = N_INIT;    // will be overwritten accord. to p_VC
+        static double   g_N_eq = N_INIT;    // will be overwritten accord. to p_VC
 
-        static double   _H_eq = H_INIT;
+        static double   g_H_eq = H_INIT;
 
-        static double   _last_monitor_time = -9999;
+        static double   g_last_monitor_time = -9999;
 
-        static double   _monitor_time_interval = 1.0;
+        static double   g_monitor_time_interval = 1.0;
 
-        static double   _add_Al_start_time = -1.0;
+        static double   g_add_Al_start_time = -1.0;
 
-        static double   _global_Al_add_volume = -1.0;
+        static double   g_global_Al_add_volume = -1.0;
 
-        static double   _mean_C_conc = C_INIT;
+        static double   g_mean_C_conc = C_INIT;
 
-        static double   *_vacuum_pressure = NULL;
+        static double   *g_vacuum_pressure = NULL;
 
-        short _inside_Al_add_region(double *x)
+
+        short inside_Al_add_region(double *x)
         {
 
             double radius = sqrt(x[0]*x[0] + x[1]*x[1]);
@@ -239,7 +240,7 @@ enum            /* Phases */
             return 0;
         }
 
-        double _init_global_Al_add_volume(int int_cell_count, double **cell_center, double *cell_volume)
+        double init_global_Al_add_volume(int int_cell_count, double **cell_center, double *cell_volume)
         {
             int i_cell;
 
@@ -247,7 +248,7 @@ enum            /* Phases */
 
             for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
-                if(_inside_Al_add_region(cell_center[i_cell])){
+                if(inside_Al_add_region(cell_center[i_cell])){
 
                     volume += cell_volume[i_cell];      // vof == 1
                 }
@@ -258,7 +259,7 @@ enum            /* Phases */
             return volume;
         }
 
-        void _init_foam_area(int int_cell_count, double **user, double **cell_center, double *cell_volume)
+        void init_foam_area(int int_cell_count, double **user, double **cell_center, double *cell_volume)
         {
             int     i_cell;
 
@@ -280,11 +281,11 @@ enum            /* Phases */
                 user[i_cell][u_foam_area] = foam_area;
             }
 
-            _foam_area_initialized = 1;
+            g_foam_area_initialized = 1;
         }
 
-        void _load_vacuum_pressure(void *handle){
-
+        void load_vacuum_pressure(void *handle)
+        {
             // node-0 loads csv file
             if(myid == 0){
 
@@ -303,7 +304,7 @@ enum            /* Phases */
                     int i_node;
 
                     for(i_node = 1; i_node < compute_node_count; i_node++)
-                        PRF_CSEND_INT(i_node, &_number_of_probe_values, 1, myid);
+                        PRF_CSEND_INT(i_node, &g_number_of_probe_values, 1, myid);
 
                     rcfd_report0(handle, 0, 2, "\n_load_vacuum_pressure: Could not open file");
 
@@ -322,11 +323,11 @@ enum            /* Phases */
                     }
                 }
 
-                _vacuum_pressure =  (double*)malloc((number_of_lines - 1) * sizeof(double));
+                g_vacuum_pressure =  (double*)malloc((number_of_lines - 1) * sizeof(double));
 
                 for(i_time = 0; i_time < (number_of_lines - 1); i_time++){
 
-                    _vacuum_pressure[i_time] = 0.0;
+                    g_vacuum_pressure[i_time] = 0.0;
                 }
 
                 i_time = 0;
@@ -347,11 +348,11 @@ enum            /* Phases */
 
                             col_token = strtok_r(NULL, ";", &rest_of_line);
 
-                            if(col_token != NULL) sscanf(col_token, "%lf", &_vacuum_pressure[i_time]);
+                            if(col_token != NULL) sscanf(col_token, "%lf", &g_vacuum_pressure[i_time]);
                             else Message ("\n col_token == NULL");
 
                             // convert (mbar) to (Pa)
-                            _vacuum_pressure[i_time] *= 100.;
+                            g_vacuum_pressure[i_time] *= 100.;
 
                             i_time++;
                         }
@@ -364,7 +365,7 @@ enum            /* Phases */
 
                 fclose(f_probe);
 
-                _number_of_probe_values = number_of_lines - 1;
+                g_number_of_probe_values = number_of_lines - 1;
             }
 
             // node-0 shares probe values with other nodes
@@ -376,28 +377,31 @@ enum            /* Phases */
 
                     for(i_node = 1; i_node < compute_node_count; i_node++){
 
-                        PRF_CSEND_INT(i_node, &_number_of_probe_values, 1, myid);
+                        PRF_CSEND_INT(i_node, &g_number_of_probe_values, 1, myid);
 
-                        if(_number_of_probe_values > 0)
-                            PRF_CSEND_REAL(i_node, _vacuum_pressure, _number_of_probe_values, myid);
+                        if(g_number_of_probe_values > 0){
+
+                            PRF_CSEND_REAL(i_node, g_vacuum_pressure, g_number_of_probe_values, myid);
+                        }
                     }
                 }
 
                 if(myid > 0){
 
-                    PRF_CRECV_INT(node_zero, &_number_of_probe_values, 1, node_zero);
+                    PRF_CRECV_INT(node_zero, &g_number_of_probe_values, 1, node_zero);
 
-                    if(_number_of_probe_values > 0) {
-                        _vacuum_pressure =  (double*)malloc(_number_of_probe_values * sizeof(double));
+                    if(g_number_of_probe_values > 0) {
 
-                        PRF_CRECV_REAL(node_zero, _vacuum_pressure, _number_of_probe_values, node_zero);
+                        g_vacuum_pressure =  (double*)malloc(g_number_of_probe_values * sizeof(double));
+
+                        PRF_CRECV_REAL(node_zero, g_vacuum_pressure, g_number_of_probe_values, node_zero);
                     }
                 }
             }
 
-            _probe_values_loaded = 1;
+            g_probe_values_loaded = 1;
 
-            rcfd_report0(handle, 0, 2, "\n_load_vacuum_pressure: %d time-stamps\n", _number_of_probe_values);
+            rcfd_report0(handle, 0, 2, "load_vacuum_pressure: %d time-stamps", g_number_of_probe_values);
         }
 
 #endif
@@ -637,7 +641,7 @@ enum            /* Phases */
 
         rcfd_report0(handle, 0, 2, "\nuser_init_data");
 
-        _load_vacuum_pressure(handle); // to be shifted to user_init (not user_init_data)
+        load_vacuum_pressure(handle);
 #endif
     }
 
@@ -705,9 +709,9 @@ enum            /* Phases */
 
             offgas = rcfd_get_phase_user(handle, i_phase);      // will be stored in phase.user for rcfd_post
 
-            if(_global_Al_add_volume < 0.0) _global_Al_add_volume = _init_global_Al_add_volume(int_cell_count, cell_center, cell_volume);
+            if(g_global_Al_add_volume < 0.0) g_global_Al_add_volume = init_global_Al_add_volume(int_cell_count, cell_center, cell_volume);
 
-if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, cell_volume);    // better move to user_data_init
+            if(!g_foam_area_initialized) init_foam_area(int_cell_count, user, cell_center, cell_volume);    // better move to user_data_init
 
             // sanity checks
             if( (rec_user == NULL) || (user == NULL) || (steel_data == NULL) || (vof == NULL) ||
@@ -739,26 +743,26 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
         // 2. event. add aluminium
         {
             // set flag
-            if(_mean_C_conc < TARGET_C_CONC){
+            if(g_mean_C_conc < TARGET_C_CONC){
 
-                _add_Al_flag = 1;
+                g_add_Al_flag = 1;
 
-                if(_add_Al_start_time < 0.0) _add_Al_start_time = global_time;
+                if(g_add_Al_start_time < 0.0) g_add_Al_start_time = global_time;
 
-                if((global_time - _add_Al_start_time) > ADD_AL_DURATION) _add_Al_flag = 0;
+                if((global_time - g_add_Al_start_time) > ADD_AL_DURATION) g_add_Al_flag = 0;
             }
 
             // add Al
             {
                 per_node_Al_add = 0.0;
 
-                if(_add_Al_flag){
+                if(g_add_Al_flag){
 
-                    add_Al_mass_per_vol = ADD_AL_MASSRATE * global_timestep / _global_Al_add_volume;   // assume const _global_add_Al_volume (vof == 1)
+                    add_Al_mass_per_vol = ADD_AL_MASSRATE * global_timestep / g_global_Al_add_volume;   // assume const g_global_add_Al_volume (vof == 1)
 
                     for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
-                        if(_inside_Al_add_region(cell_center[i_cell])){
+                        if(inside_Al_add_region(cell_center[i_cell])){
 
                             dm[c_Al] = cell_volume[i_cell] * add_Al_mass_per_vol;   // (kg)
 
@@ -777,15 +781,15 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
             }
         }
 
-        // 3.a. calc. equilibrium conc (at the moment, _N_eq ... is calc. as global scalar -> not per-cell)
+        // 3.a. calc. equilibrium conc (at the moment, g_N_eq ... is calc. as global scalar -> not per-cell)
         {
             i_time = (int)floor(global_time);
 
-            if((i_time >= 0) && (i_time < _number_of_probe_values)){
+            if((i_time >= 0) && (i_time < g_number_of_probe_values)){
 
-                _N_eq = N_EQ_CONST * sqrt(_vacuum_pressure[i_time]);
+                g_N_eq = N_EQ_CONST * sqrt(g_vacuum_pressure[i_time]);
 
-                _H_eq = H_EQ_CONST * sqrt(_vacuum_pressure[i_time]);
+                g_H_eq = H_EQ_CONST * sqrt(g_vacuum_pressure[i_time]);
             }
         }
 
@@ -831,7 +835,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                             // de-N
                             if(steel_data[i_cell][c_N] > SMALL_CONC_VALUE){
 
-                                dm[c_N] = -(steel_data[i_cell][c_N] - _N_eq) * reaction_potential_hetero;   // (kg, neg)
+                                dm[c_N] = -(steel_data[i_cell][c_N] - g_N_eq) * reaction_potential_hetero;   // (kg, neg)
 
                                 if(dm[c_N] > 0.0) dm[c_N] = 0.0;
 
@@ -843,7 +847,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                             // de-H
                             if(steel_data[i_cell][c_H] > SMALL_CONC_VALUE){
 
-                                dm[c_H] = -(steel_data[i_cell][c_H] - _H_eq) * reaction_potential_hetero; // (kg, neg)
+                                dm[c_H] = -(steel_data[i_cell][c_H] - g_H_eq) * reaction_potential_hetero; // (kg, neg)
 
                                 if(dm[c_H] > 0.0) dm[c_H] = 0.0;
 
@@ -972,15 +976,15 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
             rcfd_set_balance_mass_source_each(handle, steel, acc_dm);
         }
 
-        // 4. calc _mean_C_conc
+        // 4. calc g_mean_C_conc
         {
             C_mass_global = rcfd_get_balance_mass_integral_global(handle, steel, c_C);
 
             steel_mass = PRF_GRSUM1(steel_mass);
 
-            if(steel_mass > 0.0) _mean_C_conc = C_mass_global / steel_mass;
+            if(steel_mass > 0.0) g_mean_C_conc = C_mass_global / steel_mass;
 
-            else _mean_C_conc = C_INIT;
+            else g_mean_C_conc = C_INIT;
         }
 
         // 5. free local vars
@@ -1019,9 +1023,9 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
         global_time = rcfd_get_time(handle);
 
-        if(global_time >= (_last_monitor_time + _monitor_time_interval)){
+        if(global_time >= (g_last_monitor_time + g_monitor_time_interval)){
 
-            _last_monitor_time = global_time;
+            g_last_monitor_time = global_time;
 
             // 1. access rCFD vars, init local vars
             {
@@ -1092,11 +1096,11 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                 if(myid == 0){
 
-                    if(_monitor_offgas_initialized == 0){
+                    if(g_monitor_offgas_initialized == 0){
 
                         f_out = fopen("./monitor_offgas.out","w");
 
-                        _monitor_offgas_initialized = 1;
+                        g_monitor_offgas_initialized = 1;
                     }
                     else{
 
@@ -1176,11 +1180,11 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                 // write mean_conc's
                 if(myid == 0){
 
-                    if(_monitor_conc_initialized == 0){
+                    if(g_monitor_conc_initialized == 0){
 
                         f_out = fopen("./monitor_conc.out","w");
 
-                        _monitor_conc_initialized = 1;
+                        g_monitor_conc_initialized = 1;
                     }
                     else{
 
@@ -1209,16 +1213,16 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                 free(mass); free(mean_conc);
             }
 
-            // 5. write _vacuum_pressure
+            // 5. write g_vacuum_pressure
             {
 
                 if(myid == 0){
 
-                    if(_monitor_vacuum_pressure_initialized == 0){
+                    if(g_monitor_vacuum_pressure_initialized == 0){
 
                         f_out = fopen("./monitor_vacuum_pressure.out","w");
 
-                        _monitor_vacuum_pressure_initialized = 1;
+                        g_monitor_vacuum_pressure_initialized = 1;
                     }
                     else{
 
@@ -1234,9 +1238,9 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                     i_time = (int)floor(global_time);
 
-                    if((i_time >= 0) && (i_time < _number_of_probe_values)){
+                    if((i_time >= 0) && (i_time < g_number_of_probe_values)){
 
-                        fprintf(f_out, "%e %e", global_time, _vacuum_pressure[i_time]);
+                        fprintf(f_out, "%e %e", global_time, g_vacuum_pressure[i_time]);
 
                         fprintf(f_out, "\n");
                     }
@@ -1288,11 +1292,11 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                 // write conc min/max
                 if(myid == 0){
 
-                    if(_monitor_conc_minmax_initialized == 0){
+                    if(g_monitor_conc_minmax_initialized == 0){
 
                         f_out = fopen("./monitor_conc_minmax.out","w");
 
-                        _monitor_conc_minmax_initialized = 1;
+                        g_monitor_conc_minmax_initialized = 1;
                     }
                     else{
 
@@ -1343,11 +1347,11 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                 // write conc_vc_mean
                 if(myid == 0){
 
-                    if(_monitor_conc_vc_mean_initialized == 0){
+                    if(g_monitor_conc_vc_mean_initialized == 0){
 
                         f_out = fopen("./monitor_conc_vc_mean.out","w");
 
-                        _monitor_conc_vc_mean_initialized = 1;
+                        g_monitor_conc_vc_mean_initialized = 1;
                     }
                     else{
 

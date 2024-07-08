@@ -130,8 +130,8 @@ enum            /* Phases */
 #if 1
         // names of phases
         enum{
-            steel,
-            _number_of_phase_names
+            STEEL,
+            PHASE_COUNT
         };
 
         // names of data
@@ -142,7 +142,7 @@ enum            /* Phases */
             c_O,
             c_Al,
             c_Al2O3,
-            _number_of_steel_spec
+            STEEL_SPECIES_COUNT
         };
 
         // names of offgases (only used for postproc.)
@@ -150,13 +150,13 @@ enum            /* Phases */
             o_N2,
             o_H2,
             o_CO,
-            _number_of_offgas_specs
+            OFFGAS_SPECIES_COUNT
         };
 
         // names of cell user vars
         enum{
-            u_foam_area,
-            _number_of_cell_user_vars
+            U_FOAM_AREA,
+            USER_VAR_COUNT
         };
 
         // initial concs
@@ -278,7 +278,7 @@ enum            /* Phases */
                     foam_area = 0.0;
                 }
 
-                user[i_cell][u_foam_area] = foam_area;
+                user[i_cell][U_FOAM_AREA] = foam_area;
             }
 
             g_foam_area_initialized = 1;
@@ -455,15 +455,15 @@ enum            /* Phases */
     void user_set_phase_dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "number_of_data", 6);
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, STEEL, -1, "number_of_data", 6);
 
-        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, steel, -1, "density", 7800.0);
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, STEEL, -1, "density", 7800.0);
 
         //  perform rCFD just for the steel-phase of Fluent's VOF simulations
         //  (i.e. no C2C patterns for the gas phase in the freeboard)
 
-        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "number_of_user_vars",_number_of_offgas_specs);
-#endif
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, STEEL, -1, "number_of_user_vars", OFFGAS_SPECIES_COUNT);
+#endif // RP_NODE
     }
 
     void user_set_tracer_dict(void *handle)
@@ -485,13 +485,13 @@ enum            /* Phases */
 #if RP_NODE
         int i_spec;
 
-        for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec++){
+        for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
-            rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, i_spec, "type", "concentration_data");
+            rcfd_set_dict_property_s(handle, "Data_Dict", -1, STEEL, i_spec, "type", "concentration_data");
 
-            rcfd_set_dict_property_r(handle, "Data_Dict", -1, steel, i_spec, "face_swap_diffusion", 0.01);
+            rcfd_set_dict_property_r(handle, "Data_Dict", -1, STEEL, i_spec, "face_swap_diffusion", 0.01);
         }
-#endif
+#endif // RP_NODE
     }
 
     void user_set_cell_dict(void *handle, const short i_layer)
@@ -526,8 +526,8 @@ enum            /* Phases */
         rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1, -1, "multifile_output_on", 0);
         rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1, -1, "dump_vof", 1);
         rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1,  0, "dump_rec_user_data", 1);
-        for(i_spec = 0; i_spec < _number_of_steel_spec; ++i_spec){
-            rcfd_set_dict_property_i(handle, "Dump_Dict", -1, steel, i_spec, "dump_cell_data", 1);
+        for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
+            rcfd_set_dict_property_i(handle, "Dump_Dict", -1, STEEL, i_spec, "dump_cell_data", 1);
         }
 #endif
 #endif
@@ -615,7 +615,7 @@ enum            /* Phases */
         {
             int_cell_count = rcfd_get_int_cell_count(handle, i_layer);
 
-            i_phase = steel;
+            i_phase = STEEL;
 
             steel_data = rcfd_get_cell_data(handle, i_layer, i_phase);
 
@@ -685,7 +685,7 @@ enum            /* Phases */
 
             vof = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
-            steel_density = rcfd_get_phase_density(handle, steel);
+            steel_density = rcfd_get_phase_density(handle, STEEL);
 
             global_time = rcfd_get_time(handle);
 
@@ -701,11 +701,11 @@ enum            /* Phases */
 
             cell_volume = rcfd_get_cell_volume(handle, i_layer);
 
-            available_mass = (double*)malloc(_number_of_steel_spec * sizeof(double));
+            available_mass = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
 
-            dm = (double*)malloc(_number_of_steel_spec * sizeof(double));
+            dm = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
 
-            acc_dm = (double*)malloc(_number_of_steel_spec * sizeof(double));
+            acc_dm = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
 
             offgas = rcfd_get_phase_user(handle, i_phase);      // will be stored in phase.user for rcfd_post
 
@@ -724,7 +724,7 @@ enum            /* Phases */
 
                 return;
             }
-            if(i_phase != steel){
+            if(i_phase != STEEL){
 
                 rcfd_report0(handle, 0, 4, "\nuser_access_data_before_shift: i_phase != steel");
 
@@ -733,9 +733,9 @@ enum            /* Phases */
 
             // init per node offgas, acc_dm
             {
-                for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec++) acc_dm[i_spec] = 0.0;
+                for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++) acc_dm[i_spec] = 0.0;
 
-                for(i_off = 0; i_off < _number_of_offgas_specs; i_off++) offgas[i_off] = 0.0;
+                for(i_off = 0; i_off < OFFGAS_SPECIES_COUNT; i_off++) offgas[i_off] = 0.0;
             }
 
         }
@@ -766,11 +766,11 @@ enum            /* Phases */
 
                             dm[c_Al] = cell_volume[i_cell] * add_Al_mass_per_vol;   // (kg)
 
-                            available_mass[c_Al] = steel_data[i_cell][c_Al] * cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                            available_mass[c_Al] = steel_data[i_cell][c_Al] * cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
 
                             // event add limit to not overfill cells
 
-                            steel_data[i_cell][c_Al] = (available_mass[c_Al] + dm[c_Al]) / (cell_volume[i_cell] * vof[i_cell][steel] * steel_density);
+                            steel_data[i_cell][c_Al] = (available_mass[c_Al] + dm[c_Al]) / (cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density);
 
                             per_node_Al_add += dm[c_Al];      // per-node accumulation
                         }
@@ -804,23 +804,23 @@ enum            /* Phases */
 
                     cell_mass = 0.0;
 
-                    if(vof[i_cell][steel] > vof_cuttoff){
+                    if(vof[i_cell][STEEL] > vof_cuttoff){
 
                         // cell_area, reaction_potential, available_mass
                         {
-                            cell_area = user[i_cell][u_foam_area] * vof[i_cell][steel];  // might also include alpha_b in future
+                            cell_area = user[i_cell][U_FOAM_AREA] * vof[i_cell][STEEL];  // might also include alpha_b in future
 
-                            cell_mass = cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                            cell_mass = cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
 
                             reaction_potential_hetero = REACT_TRANS_COEFF * cell_area * cell_mass * global_timestep; // (kg)
 
                             reaction_potential_homo = REACT_TRANS_COEFF_HOMO * cell_mass * global_timestep;
 
-                            for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec++){
+                            for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                                 if(steel_data[i_cell][i_spec] > SMALL_CONC_VALUE)
 
-                                    available_mass[i_spec] = steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                                    available_mass[i_spec] = steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
                                 else
 
                                     available_mass[i_spec] = 0.0;
@@ -959,7 +959,7 @@ enum            /* Phases */
 
                         // change concs, update acc_dm
                         {
-                            for (i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                            for (i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                                 steel_data[i_cell][i_spec] = (steel_data[i_cell][i_spec] * cell_mass + dm[i_spec]) / cell_mass;
 
@@ -973,12 +973,12 @@ enum            /* Phases */
                 }
             }
 
-            rcfd_set_balance_mass_source_each(handle, steel, acc_dm);
+            rcfd_set_balance_mass_source_each(handle, STEEL, acc_dm);
         }
 
         // 4. calc g_mean_C_conc
         {
-            C_mass_global = rcfd_get_balance_mass_integral_global(handle, steel, c_C);
+            C_mass_global = rcfd_get_balance_mass_integral_global(handle, STEEL, c_C);
 
             steel_mass = PRF_GRSUM1(steel_mass);
 
@@ -1035,7 +1035,7 @@ enum            /* Phases */
 
                 int_cell_count = rcfd_get_int_cell_count(handle, i_layer);
 
-                steel_density = rcfd_get_phase_density(handle, steel);
+                steel_density = rcfd_get_phase_density(handle, STEEL);
 
                 vof_cutoff_limit = rcfd_get_vof_cutoff_limit(handle);
 
@@ -1043,9 +1043,9 @@ enum            /* Phases */
 
                 cell_center = rcfd_get_cell_center(handle, i_layer);
 
-                offgas = rcfd_get_phase_user(handle, steel);
+                offgas = rcfd_get_phase_user(handle, STEEL);
 
-                steel_data = rcfd_get_cell_data(handle, i_layer, steel);
+                steel_data = rcfd_get_cell_data(handle, i_layer, STEEL);
 
                 vof = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
@@ -1074,14 +1074,14 @@ enum            /* Phases */
 
                     i_UDMI = 0;     /* start index */
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; ++i_spec){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         C_UDMI(i_fluent_cell, t, (i_UDMI + i_spec)) = steel_data[i_cell][i_spec] * vof[i_cell][steel];
                     }
 
-                    C_UDMI(i_fluent_cell, t, _number_of_steel_spec) = vof[i_cell][steel];
+                    C_UDMI(i_fluent_cell, t, STEEL_SPECIES_COUNT) = vof[i_cell][steel];
 
-                    C_UDMI(i_fluent_cell, t, (i_UDMI + _number_of_steel_spec + 1)) = rec_user[i_cell][0];
+                    C_UDMI(i_fluent_cell, t, (i_UDMI + STEEL_SPECIES_COUNT + 1)) = rec_user[i_cell][0];
 
                 }end_c_loop_int(i_fluent_cell, t)}}
             }
@@ -1089,7 +1089,7 @@ enum            /* Phases */
 
             // 3. write offgas
             {
-                for(i_off = 0; i_off < _number_of_offgas_specs; i_off++){
+                for(i_off = 0; i_off < OFFGAS_SPECIES_COUNT; i_off++){
 
                     offgas[i_off] = PRF_GRSUM1(offgas[i_off]);
                 }
@@ -1116,7 +1116,7 @@ enum            /* Phases */
 
                     fprintf(f_out, "%e ", global_time);
 
-                    for(i_off = 0; i_off < _number_of_offgas_specs; i_off++){
+                    for(i_off = 0; i_off < OFFGAS_SPECIES_COUNT; i_off++){
 
                         fprintf(f_out, "%e ", offgas[i_off]);
                     }
@@ -1129,11 +1129,11 @@ enum            /* Phases */
 
             // 4. write mean conc
             {
-                mass = (double*)malloc(_number_of_steel_spec * sizeof(double));
+                mass = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
 
-                mean_conc = (double*)malloc(_number_of_steel_spec * sizeof(double));
+                mean_conc = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
 
-                for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                     mass[i_spec] = 0.0;
 
@@ -1144,34 +1144,34 @@ enum            /* Phases */
 
                 for(i_cell = 0; i_cell < int_cell_count; i_cell ++){
 
-                    if(vof[i_cell][steel] > vof_cutoff_limit){
+                    if(vof[i_cell][STEEL] > vof_cutoff_limit){
 
-                        steel_mass += cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                        steel_mass += cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
 
-                        for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                        for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
-                            mass[i_spec] += steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                            mass[i_spec] += steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
                         }
                     }
                 }
 
                 steel_mass = PRF_GRSUM1(steel_mass);
 
-                for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                     mass[i_spec] = PRF_GRSUM1(mass[i_spec]);
                 }
 
                 if(steel_mass > 0.0){
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         mean_conc[i_spec] = mass[i_spec] / steel_mass;
                     }
                 }
                 else{
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         mean_conc[i_spec] = 0.0;
                     }
@@ -1200,7 +1200,7 @@ enum            /* Phases */
 
                     fprintf(f_out, "%e ", global_time);
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         fprintf(f_out, "%e ", mean_conc[i_spec]);
                     }
@@ -1251,14 +1251,14 @@ enum            /* Phases */
 
             // 6. write min/max and conc_vc_mean
             {
-                mass = (double*)malloc(_number_of_steel_spec * sizeof(double));
+                mass = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
 
-                conc_min = (double*)malloc(_number_of_steel_spec * sizeof(double));
-                conc_max = (double*)malloc(_number_of_steel_spec * sizeof(double));
+                conc_min = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
+                conc_max = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
 
-                conc_vc_mean = (double*)malloc(_number_of_steel_spec * sizeof(double));
+                conc_vc_mean = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
 
-                for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                     mass[i_spec] = 0.0;
 
@@ -1272,15 +1272,15 @@ enum            /* Phases */
 
                 for(i_cell = 0; i_cell < int_cell_count; i_cell ++){
 
-                    if(vof[i_cell][steel] > vof_cutoff_limit){
+                    if(vof[i_cell][STEEL] > vof_cutoff_limit){
 
                         if(cell_center[i_cell][2] >= Z_VC_BOTTOM){
 
-                            steel_mass += cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                            steel_mass += cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
 
-                            for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                            for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
-                                mass[i_spec] += steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                                mass[i_spec] += steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
 
                                 if(conc_min[i_spec] > steel_data[i_cell][i_spec]) conc_min[i_spec] = steel_data[i_cell][i_spec];
                                 if(conc_max[i_spec] < steel_data[i_cell][i_spec]) conc_max[i_spec] = steel_data[i_cell][i_spec];
@@ -1312,7 +1312,7 @@ enum            /* Phases */
 
                     fprintf(f_out, "%e ", global_time);
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         fprintf(f_out, "%e %e ", conc_min[i_spec], conc_max[i_spec]);
                     }
@@ -1324,21 +1324,21 @@ enum            /* Phases */
 
                 steel_mass = PRF_GRSUM1(steel_mass);
 
-                for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                     mass[i_spec] = PRF_GRSUM1(mass[i_spec]);
                 }
 
                 if(steel_mass > 0.0){
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         conc_vc_mean[i_spec] = mass[i_spec] / steel_mass;
                     }
                 }
                 else{
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         conc_vc_mean[i_spec] = 0.0;
                     }
@@ -1367,7 +1367,7 @@ enum            /* Phases */
 
                     fprintf(f_out, "%e ", global_time);
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         fprintf(f_out, "%e ", conc_vc_mean[i_spec]);
                     }

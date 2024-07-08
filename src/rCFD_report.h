@@ -736,9 +736,11 @@ void report_summary(rCFD_type* rcfd)
 {
 #if RP_NODE
     int i,j;
-    int **number_of_reports_all = malloc_i_2d(RC_MAX,RP_MAX);
+    int **number_of_reports_work = malloc_i_2d(RC_MAX,RP_MAX);
 
-    PRF_GISUM(&rcfd->Report->number_of_reports[0][0], RC_MAX*RP_MAX, &number_of_reports_all[0][0]);
+    PRF_GISUM(&rcfd->Report->number_of_reports[0][0], RC_MAX*RP_MAX, &number_of_reports_work[0][0]);
+
+    free_i_2d(number_of_reports_work);
 
     report_print0(rcfd, "=== rCFD report summary ===");
     report_print0(rcfd, "category \\ priority | %-9s| %-9s| %-9s| %-9s| %-9s| %-9s| [generic]",
@@ -748,12 +750,11 @@ void report_summary(rCFD_type* rcfd)
     report_print0(rcfd, "--------------------+-----------+-----------+-----------+-----------+-----------+-----------+-----------");
     for (i = 0; i < RC_MAX; ++i){
         report_print0(rcfd, "%-19s | %9d | %9d | %9d | %9d | %9d | %9d | %9d", Report_Category_Names[i],
-                            number_of_reports_all[i][RP_UNKNOWN], number_of_reports_all[i][RP_FATAL],
-                            number_of_reports_all[i][RP_ERROR],   number_of_reports_all[i][RP_WARNING],
-                            number_of_reports_all[i][RP_INFO],    number_of_reports_all[i][RP_DEBUG],
-                            number_of_reports_all[i][RP_NOTSET]);
+                            rcfd->Report->number_of_reports[i][RP_UNKNOWN], rcfd->Report->number_of_reports[i][RP_FATAL],
+                            rcfd->Report->number_of_reports[i][RP_ERROR],   rcfd->Report->number_of_reports[i][RP_WARNING],
+                            rcfd->Report->number_of_reports[i][RP_INFO],    rcfd->Report->number_of_reports[i][RP_DEBUG],
+                            rcfd->Report->number_of_reports[i][RP_NOTSET]);
     }
-    free_i_2d(number_of_reports_all);
 
     if (!rcfd->Report->timing_on) return;
 

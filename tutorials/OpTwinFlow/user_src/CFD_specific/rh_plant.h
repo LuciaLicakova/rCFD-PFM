@@ -1,6 +1,3 @@
-#include "udf.h"
-
-
 /* (C)  2016 
     Stefan Pirker
     Particulate Flow Modelling

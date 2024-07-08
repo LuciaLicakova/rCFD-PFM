@@ -232,10 +232,9 @@ enum            /* Phases */
 
         short inside_Al_add_region(double *x)
         {
+            double radius_sq = x[0]*x[0] + x[1]*x[1];
 
-            double radius = sqrt(x[0]*x[0] + x[1]*x[1]);
-
-            if((x[2] > 4.0) && (x[2] < 4.2) && (radius < 0.2)) return 1;
+            if((x[2] > 4.0) && (x[2] < 4.2) && (radius_sq < 0.2*0.2)) return 1;
 
             return 0;
         }

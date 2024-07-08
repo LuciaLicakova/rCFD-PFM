@@ -51,12 +51,10 @@
     MPI_Recv(buffer, nelem, MPI_DOUBLE, from, tag, rcfd->Parallel->world, MPI_STATUS_IGNORE)
 
 #define PRF_GISUM(a,b,c) \
-    MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_INT, MPI_SUM, rcfd->Parallel->world); \
-    memcpy(c, a, b*sizeof(int))
+    MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_INT, MPI_SUM, rcfd->Parallel->world);
 
 #define PRF_GRSUM(a,b,c) \
-    MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_DOUBLE, MPI_SUM, rcfd->Parallel->world); \
-    memcpy(c, a, b*sizeof(double))
+    MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_DOUBLE, MPI_SUM, rcfd->Parallel->world);
 
 #define PRF_GSYNC() \
     MPI_Barrier(rcfd->Parallel->world)

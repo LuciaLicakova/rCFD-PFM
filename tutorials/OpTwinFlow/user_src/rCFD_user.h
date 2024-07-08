@@ -371,12 +371,15 @@ enum            /* Phases */
             {
                 PRF_BCAST_INT(&g_number_of_probe_values, 1, 0);
 
-                if(g_number_of_probe_values > 0 && myid > 0){
+                if(g_number_of_probe_values > 0){
 
-                    g_vacuum_pressure = (double*)malloc(g_number_of_probe_values * sizeof(double));
+                    if(myid > 0){
+
+                        g_vacuum_pressure = (double*)malloc(g_number_of_probe_values * sizeof(double));
+                    }
+
+                    PRF_BCAST_REAL(g_vacuum_pressure, g_number_of_probe_values, 0);
                 }
-
-                PRF_BCAST_REAL(g_vacuum_pressure, g_number_of_probe_values, 0);
             }
 
             g_probe_values_loaded = 1;

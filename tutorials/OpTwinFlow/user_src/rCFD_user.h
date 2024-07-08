@@ -992,9 +992,7 @@ enum            /* Phases */
 
         double  global_time, steel_density, steel_mass, vof_cutoff_limit;
 
-        double  *mass = NULL, *mean_conc = NULL, *cell_volume = NULL, *offgas = NULL;
-
-        double  *conc_min = NULL, *conc_max = NULL, *conc_vc_mean = NULL;
+        double  *cell_volume = NULL, *offgas = NULL;
 
         double  **steel_data = NULL, **vof = NULL, **rec_user = NULL, **cell_center = NULL;
 
@@ -1109,16 +1107,8 @@ enum            /* Phases */
 
             // 4. write mean conc
             {
-                mass = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
-
-                mean_conc = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
-
-                for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
-
-                    mass[i_spec] = 0.0;
-
-                    mean_conc[i_spec] = 0.0;
-                }
+                double mass[STEEL_SPECIES_COUNT] = {0.0};
+                double mean_conc[STEEL_SPECIES_COUNT] = {0.0};
 
                 steel_mass = 0.0;
 
@@ -1189,8 +1179,6 @@ enum            /* Phases */
 
                     fclose(f_out);
                 }
-
-                free(mass); free(mean_conc);
             }
 
             // 5. write g_vacuum_pressure
@@ -1231,21 +1219,14 @@ enum            /* Phases */
 
             // 6. write min/max and conc_vc_mean
             {
-                mass = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
-
-                conc_min = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
-                conc_max = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
-
-                conc_vc_mean = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
+                double mass[STEEL_SPECIES_COUNT] = {0.0};
+                double conc_min[STEEL_SPECIES_COUNT] = {0.0};
+                double conc_max[STEEL_SPECIES_COUNT] = {0.0};
+                double conc_vc_mean[STEEL_SPECIES_COUNT] = {0.0};
 
                 for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
-                    mass[i_spec] = 0.0;
-
                     conc_min[i_spec] = 1e10;
-                    conc_max[i_spec] = 0.0;
-
-                    conc_vc_mean[i_spec] = 0.0;
                 }
 
                 steel_mass = 0.0;
@@ -1356,8 +1337,6 @@ enum            /* Phases */
 
                     fclose(f_out);
                 }
-
-                free(mass); free(conc_vc_mean); free(conc_min); free(conc_max);
             }
 
         }

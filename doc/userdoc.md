@@ -674,9 +674,9 @@ to modify the desired entry. Possible options are:
 
 | Dictionary Entry          | Type      | Default Value | Note                                                                          |
 |---------------------------|-----------|:-------------:|-------------------------------------------------------------------------------|
-| `"dump_interval"`         | integer   | `-1`          | every how many time steps to write dump files (`<1` means off)                |
+| `"dump_interval"`         | integer   | `0`           | every how many time steps to write dump files (`<1` means off)                |
+| `"overwrite_interval"`    | integer   | `0`           | every how many time steps to start overwriting dump files: (`<1` means off)   |
 | `"multifile_output_on"`   | integer   | `0`           | switch on/off per-partition dump files: `0` (off), `1` (on)                   |
-| `"overwrite_on"`          | integer   | `0`           | switch on/off overwriting of dump files: `0` (off), `1` (on)                  |
 | `"dump_vof"`              | integer   | `0`           | switch on/off writing of vof information: `0` (off), `1` (on)                 |
 | `"dump_cell_data"`        | integer   | `0`           | switch on/off writing of each cell data of each phase: `0` (off), `1` (on)    |
 | `"dump_user_data"`        | integer   | `0`           | switch on/off writing of each user cell data: `0` (off), `1` (on)             |

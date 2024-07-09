@@ -476,11 +476,11 @@
 #if RP_NODE
         int i_phase, i_data, i_user, i_layer = 0;
 
-        rcfd->Dump_Dict->dump_interval = -1;
+        rcfd->Dump_Dict->dump_interval = 0;
+
+        rcfd->Dump_Dict->overwrite_interval = 0;
 
         rcfd->Dump_Dict->multifile_output_on = 0;
-
-        rcfd->Dump_Dict->overwrite_on = 0;
 
         rcfd->Dump_Dict->dump_vof = 0;
 

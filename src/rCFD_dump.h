@@ -793,6 +793,35 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
 }
 
 /**
+ * @brief rename temporary file to vtk file by replacing the "tmp" file extension by "vtk"
+ * @param tmp_filename  file to be renamed
+ * @return zero if file was renamed successfully, non-zero on failure
+ */
+int dump_rename_tmp_to_vtk(const char *tmp_filename)
+{
+    int success = 0;
+
+#if RP_NODE
+    char *final_filename = NULL;
+    size_t filename_length = strlen(tmp_filename) + 1;
+
+    final_filename = (char*)malloc(filename_length * sizeof(char));
+    strcpy(final_filename, tmp_filename);
+
+    final_filename[filename_length-4] = 'v';
+    final_filename[filename_length-3] = 't';
+    final_filename[filename_length-2] = 'k';
+
+    // move current_filename to final_filename
+    success = rename(tmp_filename, final_filename);
+
+    free(final_filename);
+#endif
+
+    return success;
+}
+
+/**
  * @brief Write the current data to a (legacy) VTK dump file
  * @param rcfd  pointer to rCFD instance
  */
@@ -804,16 +833,26 @@ void dump_vtk(rCFD_type *rcfd)
     if(rcfd->Dump_Dict->dump_interval > 0 && (ntimestep % rcfd->Dump_Dict->dump_interval == 0)){
 
         char *current_filename = NULL;
+        size_t filename_length = 0;
         FILE *fout = NULL;
 
         if(rcfd->Dump_Dict->multifile_output_on){
 
-            if(rcfd->Dump_Dict->overwrite_on){
-                current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 + 4 + 1) * sizeof(char));
-                sprintf(current_filename, "%s_%04d.vtk", rcfd->File_Dict->Dump_filename, myid);
+            if(rcfd->Dump_Dict->overwrite_interval > 0){
+                if(rcfd->Dump_Dict->overwrite_interval > 1){
+                    filename_length = strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 + 1 + 6 + 4 + 1;
+                    current_filename = (char*)malloc(filename_length * sizeof(char));
+                    sprintf(current_filename, "%s_%04d_%06d.tmp", rcfd->File_Dict->Dump_filename, myid, ntimestep % rcfd->Dump_Dict->overwrite_interval);
+                }
+                else{
+                    filename_length = strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 + 4 + 1;
+                    current_filename = (char*)malloc(filename_length * sizeof(char));
+                    sprintf(current_filename, "%s_%04d.tmp", rcfd->File_Dict->Dump_filename, myid);
+                }
             }
             else{
-                current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 +1 + 6 + 4 + 1) * sizeof(char));
+                filename_length = strlen(rcfd->File_Dict->Dump_filename) + 1 + 4 + 1 + 6 + 4 + 1;
+                current_filename = (char*)malloc(filename_length * sizeof(char));
                 sprintf(current_filename, "%s_%04d_%06d.vtk", rcfd->File_Dict->Dump_filename, myid, ntimestep);
             }
 
@@ -823,16 +862,31 @@ void dump_vtk(rCFD_type *rcfd)
                 dump_vtk_topo_multi(rcfd, fout);
                 dump_vtk_data_multi(rcfd, fout);
                 fclose(fout);
+
+                if(rcfd->Dump_Dict->overwrite_interval > 0){
+                    if(dump_rename_tmp_to_vtk(current_filename) != 0){
+                        report_error(rcfd, RC_POSTPROCESS, "failed to rename temporary file %s", current_filename);
+                    }
+                }
             }
         }
         else{
             if(myid == 0){
-                if(rcfd->Dump_Dict->overwrite_on){
-                    current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 4 + 1) * sizeof(char));
-                    sprintf(current_filename, "%s.vtk", rcfd->File_Dict->Dump_filename);
+                if(rcfd->Dump_Dict->overwrite_interval > 0){
+                    if(rcfd->Dump_Dict->overwrite_interval > 1){
+                        filename_length = strlen(rcfd->File_Dict->Dump_filename) + 1 + 6 + 4 + 1;
+                        current_filename = (char*)malloc(filename_length * sizeof(char));
+                        sprintf(current_filename, "%s_%06d.tmp", rcfd->File_Dict->Dump_filename, ntimestep % rcfd->Dump_Dict->overwrite_interval);
+                    }
+                    else{
+                        filename_length = strlen(rcfd->File_Dict->Dump_filename) + 4 + 1;
+                        current_filename = (char*)malloc(filename_length * sizeof(char));
+                        sprintf(current_filename, "%s.vtk", rcfd->File_Dict->Dump_filename);
+                    }
                 }
                 else{
-                    current_filename = (char*)malloc((strlen(rcfd->File_Dict->Dump_filename) + 1 + 6 + 4 + 1) * sizeof(char));
+                    filename_length = strlen(rcfd->File_Dict->Dump_filename) + 1 + 6 + 4 + 1;
+                    current_filename = (char*)malloc(filename_length * sizeof(char));
                     sprintf(current_filename, "%s_%06d.vtk", rcfd->File_Dict->Dump_filename, ntimestep);
                 }
                 fout = fopen(current_filename, "wt");
@@ -844,6 +898,12 @@ void dump_vtk(rCFD_type *rcfd)
 
             if(fout){
                 fclose(fout);
+
+                if(rcfd->Dump_Dict->overwrite_interval > 0){
+                    if(dump_rename_tmp_to_vtk(current_filename) != 0){
+                        report_error(rcfd, RC_POSTPROCESS, "failed to rename temporary file %s", current_filename);
+                    }
+                }
             }
         }
 

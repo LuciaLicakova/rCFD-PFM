@@ -363,9 +363,9 @@
     {
         int     dump_interval;          /**< write interval for dump files */
 
-        short   multifile_output_on;    /**< flag indicating on/off status of multifile dump output */
+        int     overwrite_interval;     /**< overwrite interval for dump files */
 
-        short   overwrite_on;           /**< if flag is on, dump file gets overwritten (no timestep in filename) */
+        short   multifile_output_on;    /**< flag indicating on/off status of multifile dump output */
 
         short   dump_vof;
 

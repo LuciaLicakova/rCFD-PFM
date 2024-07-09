@@ -764,7 +764,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                 if(fout){
                     for(i_data = 0; i_data < rec_user_data_count; ++i_data){
                         if(rcfd->Dump_Dict->dump_rec_user_data[i_data]){
-                            fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
+                            fprintf(fout, "SCALARS rec_user_data%d double 1\n", i_data); // TODO: custom data label
                             fprintf(fout, "LOOKUP_TABLE default\n");
 
                             for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){

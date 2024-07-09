@@ -200,7 +200,7 @@ void dump_vtk_topo_multi(rCFD_type *rcfd, FILE *fout)
     }
     else{ // no cell node info
 #ifdef UNSTRUCTURED_GRID_VTK
-        fprintf(fout, "CELLS %d %d\n", n_cells, 2*n_cells);
+        fprintf(fout, "CELLS %d %d\n", n_local_cells, 2*n_local_cells);
 #else
         fprintf(fout, "VERTICES %d %d\n", n_local_cells, 2*n_local_cells);
 #endif
@@ -211,8 +211,8 @@ void dump_vtk_topo_multi(rCFD_type *rcfd, FILE *fout)
 
 #ifdef UNSTRUCTURED_GRID_VTK
         // write cell types
-        fprintf(fout, "CELL_TYPES %d\n", n_cells);
-        for(i_cell = 0; i_cell < n_cells; ++i_cell){
+        fprintf(fout, "CELL_TYPES %d\n", n_local_cells);
+        for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
             fprintf(fout, "%d\n", CT_VERTEX);
         }
 #endif

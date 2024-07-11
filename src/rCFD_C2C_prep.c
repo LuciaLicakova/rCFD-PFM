@@ -1185,6 +1185,9 @@ DEFINE_PROFILE(rCFD_calibration_bc, t, i_uds)
         return;
     }
 
+    // map from phase-specific dim index to basic dim index (all phases get the same values)
+    i_off %= 3;
+
     begin_f_loop_int(i_face, t){
 
         F_CENTROID(x, i_face, t);

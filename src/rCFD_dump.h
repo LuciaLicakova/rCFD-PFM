@@ -512,16 +512,20 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
 
     // write rec user data
     {
-        int i_frame = rcfd->Rec->global_frame;
         int rec_user_data_count = _CELL_DICT(i_layer).number_of_rec_user_vars;
-        double **cell_rec_user_data = _C(i_layer).rec_user[i_frame];
 
-        for(i_data = 0; i_data < rec_user_data_count; ++i_data){
-            if(rcfd->Dump_Dict->dump_rec_user_data[i_data]){
-                fprintf(fout, "SCALARS rec_user_data%d double 1\n", i_data); // TODO: custom data label
-                fprintf(fout, "LOOKUP_TABLE default\n");
-                for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
-                    fprintf(fout, "%f\n", cell_rec_user_data[i_cell][i_data]);
+        if(rec_user_data_count > 0){
+
+            int i_frame = rcfd->Rec->global_frame;
+            double **cell_rec_user_data = _C(i_layer).rec_user[i_frame];
+
+            for(i_data = 0; i_data < rec_user_data_count; ++i_data){
+                if(rcfd->Dump_Dict->dump_rec_user_data[i_data]){
+                    fprintf(fout, "SCALARS rec_user_data%d double 1\n", i_data); // TODO: custom data label
+                    fprintf(fout, "LOOKUP_TABLE default\n");
+                    for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
+                        fprintf(fout, "%f\n", cell_rec_user_data[i_cell][i_data]);
+                    }
                 }
             }
         }

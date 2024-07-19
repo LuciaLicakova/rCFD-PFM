@@ -352,6 +352,12 @@
     } Topo_Dict_type;
 
     typedef enum {
+        FT_ASCII = 0,
+        FT_BINARY,
+        FT_MAX
+    } FILE_TYPE;
+
+    typedef enum {
         PT_CELL = 0,
         PT_VOF,
         PT_USER,
@@ -364,6 +370,8 @@
         int     dump_interval;          /**< write interval for dump files */
 
         int     overwrite_interval;     /**< overwrite interval for dump files */
+
+        int     dump_file_type;         /**< flag indicating dump file type */
 
         short   multifile_output_on;    /**< flag indicating on/off status of multifile dump output */
 

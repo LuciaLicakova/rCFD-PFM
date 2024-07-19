@@ -732,6 +732,13 @@ int set_dump_dict_property_i(void *handle, int i_phase, int i_data, const char *
 
             rcfd->Dump_Dict->overwrite_interval = value;
         }
+        else if(strcmp(property, "dump_file_type") == 0){
+
+            if(value < 0 || value >= FT_MAX)
+                return -1;
+
+            rcfd->Dump_Dict->dump_file_type = value;
+        }
         else if(strcmp(property, "multifile_output_on") == 0){
 
             rcfd->Dump_Dict->multifile_output_on = value;

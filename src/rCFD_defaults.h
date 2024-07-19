@@ -482,6 +482,8 @@
 
         rcfd->Dump_Dict->multifile_output_on = 0;
 
+        rcfd->Dump_Dict->dump_file_type = FT_BINARY;
+
         rcfd->Dump_Dict->dump_vof = 0;
 
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){

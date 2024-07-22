@@ -846,10 +846,10 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
             for(i_data = 0; i_data < rec_user_data_count; ++i_data){
                 if(rcfd->Dump_Dict->dump_rec_user_data[i_data]){
                     if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
-                    fprintf(fout, "SCALARS rec_user_data%d double 1\n", i_data); // TODO: custom data label
-                    fprintf(fout, "LOOKUP_TABLE default\n");
-                    for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
-                        fprintf(fout, "%f\n", cell_rec_user_data[i_cell][i_data]);
+                        fprintf(fout, "SCALARS rec_user_data%d double 1\n", i_data); // TODO: custom data label
+                        fprintf(fout, "LOOKUP_TABLE default\n");
+                        for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
+                            fprintf(fout, "%f\n", cell_rec_user_data[i_cell][i_data]);
                         }
                     }
                     else{
@@ -859,15 +859,15 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
                         fwrite(buffer, sizeof(char), strlen(buffer), fout);
 
                         for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
-    #if DOUBLE_PRECISION
+#if DOUBLE_PRECISION
                             double rudata = cell_rec_user_data[i_cell][i_data];
                             swap8((char*)&rudata);
                             fwrite(&rudata, sizeof(double), 1, fout);
-    #else
+#else
                             float rudata = cell_rec_user_data[i_cell][i_data];
                             swap4((char*)&rudata);
                             fwrite(&rudata, sizeof(float), 1, fout);
-    #endif // DOUBLE_PRECISION
+#endif // DOUBLE_PRECISION
                         }
                     }
                 }

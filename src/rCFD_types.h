@@ -256,6 +256,8 @@
 
         short   number_of_adapt_vof_loops;
 
+        int     seed;
+
     } Rec_Dict_type;
 
     enum{ /* data_types */

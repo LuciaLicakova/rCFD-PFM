@@ -571,6 +571,7 @@ to modify the desired entry. Possible options are:
 | `"min_seq_length"`            | integer   | `max(1, #frames/25)`      | minimum length of frame sequence                                          |
 | `"max_seq_length"`            | integer   | `max(1, #frames/4)`       | maximum length of frame sequence                                          |
 | `"off_diagonal_band_width"`   | integer   | `max(1, #frames/10)`      | band width in case of off diagonal band format                            |
+| `"seed"`                      | integer   | `time(0)`                 | value to initialize pseudo-random number generator (must be >= 0)         |
 
 
 ### Data_Dict {#data_dict}

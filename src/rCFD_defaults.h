@@ -284,6 +284,8 @@
 
         rcfd->Rec_Dict->monitor_rec_frames_on = 0;
 
+        rcfd->Rec_Dict->seed = -1;
+
         // rcfd->Rec_Dict->adapt_vof_stitching_on
         {
             if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof)){

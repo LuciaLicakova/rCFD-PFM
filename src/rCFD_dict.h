@@ -474,6 +474,13 @@ int set_rec_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Rec_Dict->number_of_adapt_vof_loops = value;
         }
+        else if(strcmp(property, "seed") == 0){
+
+            if(value < 0)
+                return -1;
+
+            rcfd->Rec_Dict->seed = value;
+        }
         else{
 
             return -1;

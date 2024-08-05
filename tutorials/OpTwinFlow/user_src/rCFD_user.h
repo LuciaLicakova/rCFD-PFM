@@ -1,7 +1,8 @@
 #ifndef RCFD_USER
 #define RCFD_USER
 
-#include "udf.h"
+#include <malloc.h>
+#include <string.h>
 #include "rCFD_library.h"
 
 /* (C)  2023
@@ -12,127 +13,14 @@
 */
 
 
-#include "udf.h"
-
-
-/* (C)  2016
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
-
-    /* copied constants and enums from rh_plant.h */
-    /*************************************************************************************/
-
-/* rh_init */
-#define V_FLUC_MAX      0.05        /* internal control for LES initialization */
-#define LIQ_VC_LEVEL    4.6
-#define LIQ_RHO         7800
-#define LIQ_MASS        232123.     /* corresponds to LIQ_VC_LEVEL */
-
-/* write_probes */
-#define NUM_PROBES      10      /* number of point monitors */
-
-#define HIST_UPDATE     10      /* update intervall fpr histograms */
-#define N_BINS          20      /* number of bins in histogram */
-#define MAX_BIN_CONC        1.e-4       /* max/min conc in histogram */
-#define MIN_BIN_CONC        1.e-5
-
-
-/* reset_gas_vel */
-#define VOF_GAS_VEL_RESET   0.75        /* vof(gas) for gas vel reset */
-
-/* bubbles */
-#define PART_V_MAX      10.     /* bubble vel. limit */
-
-/* reactions */
-#define REACT_START_TIME    80.2        /* start time for reactions */
-#define REACT_VOF_MIN       1.e-3
-
-#define REACT_D_DROPLET     1.e-2       /* param. react area */
-#define REACT_D_BUBBLE      1.e-2
-
-#define REACT_H_KAPPA       1.e-2
-#define REACT_H_EQ      10.e-6
-
-#define REACT_H_TMP     1.e-3
-#define PRES_BUBBLE_VC          1.e4
-
-#define SPEC_H_0        100.e-6
-
-/* limit conc */
-#define VOF_MIN_RESET_CONC  0.01        /* below conc is set to zero */
-
-enum            /* USER FIELDS */
-{
-        u_cal_x,        // 0
-        u_cal_y,
-        u_cal_z,
-        u_cal_dx,
-        u_cal_dy,
-        u_cal_dz,
-
-        u_c2c0_x,       // 6
-        u_c2c0_y,
-        u_c2c0_z,
-        u_c2c0_dx,
-        u_c2c0_dy,
-        u_c2c0_dz,
-
-        u_c2c1_x,       // 12
-        u_c2c1_y,
-        u_c2c1_z,
-        u_c2c1_dx,
-        u_c2c1_dy,
-        u_c2c1_dz,
-
-        alpha_b,        // 18
-        alpha_b_new,
-        react_H_area,
-        react_H,
-        react_H_dS,
-        alpha_old,
-        alpha_dt,
-        flux_imbalance,
-        fabs_flux_imbalance,
-        flux_tot_area,
-        alpha_H,
-        liq_source,
-        UDMI_NUM
-};
-
-enum            /* PARTICLE SCALARS */
-{
-  p_init,
-  p_flowrate,
-  p_p0,
-  USER_NUM
-};
-
-enum            /* Species */
-{
- SPEC_H,
- NUM_OF_MY_STEEL_SPECS
-};
-
-enum            /* Phases */
-{
- PH_LIQ,
- PH_GAS,
- NUM_OF_MY_PHASES
-};
-
-
-
     /* user names, definitions, global vars & auxiliary functions */
     /*************************************************************************************/
 
 #if 1
         // names of phases
         enum{
-            steel,
-            _number_of_phase_names
+            STEEL,
+            PHASE_COUNT
         };
 
         // names of data
@@ -143,7 +31,7 @@ enum            /* Phases */
             c_O,
             c_Al,
             c_Al2O3,
-            _number_of_steel_spec
+            STEEL_SPECIES_COUNT
         };
 
         // names of offgases (only used for postproc.)
@@ -151,13 +39,13 @@ enum            /* Phases */
             o_N2,
             o_H2,
             o_CO,
-            _number_of_offgas_specs
+            OFFGAS_SPECIES_COUNT
         };
 
         // names of cell user vars
         enum{
-            u_foam_area,
-            _number_of_cell_user_vars
+            U_FOAM_AREA,
+            USER_VAR_COUNT
         };
 
         // initial concs
@@ -196,51 +84,51 @@ enum            /* Phases */
 
 #if RP_NODE
 
-        static int      _add_Al_flag = 0;
+        static int      g_add_Al_flag = 0;
 
-        static int      _foam_area_initialized = 0;
+        static int      g_foam_area_initialized = 0;
 
-        static int      _monitor_conc_initialized = 0;
+        static int      g_monitor_conc_initialized = 0;
 
-        static int      _monitor_conc_minmax_initialized = 0;
+        static int      g_monitor_conc_minmax_initialized = 0;
 
-        static int      _monitor_conc_vc_mean_initialized = 0;
+        static int      g_monitor_conc_vc_mean_initialized = 0;
 
-        static int      _monitor_offgas_initialized = 0;
+        static int      g_monitor_offgas_initialized = 0;
 
-        static int      _monitor_vacuum_pressure_initialized = 0;
+        static int      g_monitor_vacuum_pressure_initialized = 0;
 
-        static int      _probe_values_loaded = 0;
+        static int      g_probe_values_loaded = 0;
 
-        static int      _number_of_probe_values = 0;
+        static int      g_number_of_probe_values = 0;
 
-        static double   _N_eq = N_INIT;    // will be overwritten accord. to p_VC
+        static double   g_N_eq = N_INIT;    // will be overwritten accord. to p_VC
 
-        static double   _H_eq = H_INIT;
+        static double   g_H_eq = H_INIT;
 
-        static double   _last_monitor_time = -9999;
+        static double   g_last_monitor_time = -9999;
 
-        static double   _monitor_time_interval = 1.0;
+        static double   g_monitor_time_interval = 1.0;
 
-        static double   _add_Al_start_time = -1.0;
+        static double   g_add_Al_start_time = -1.0;
 
-        static double   _global_Al_add_volume = -1.0;
+        static double   g_global_Al_add_volume = -1.0;
 
-        static double   _mean_C_conc = C_INIT;
+        static double   g_mean_C_conc = C_INIT;
 
-        static double   *_vacuum_pressure = NULL;
+        static double   *g_vacuum_pressure = NULL;
 
-        short _inside_Al_add_region(double *x)
+
+        short inside_Al_add_region(double *x)
         {
+            double radius_sq = x[0]*x[0] + x[1]*x[1];
 
-            double radius = sqrt(x[0]*x[0] + x[1]*x[1]);
-
-            if((x[2] > 4.0) && (x[2] < 4.2) && (radius < 0.2)) return 1;
+            if((x[2] > 4.0) && (x[2] < 4.2) && (radius_sq < 0.2*0.2)) return 1;
 
             return 0;
         }
 
-        double _init_global_Al_add_volume(int int_cell_count, double **cell_center, double *cell_volume)
+        double init_global_Al_add_volume(int int_cell_count, double **cell_center, double *cell_volume)
         {
             int i_cell;
 
@@ -248,7 +136,7 @@ enum            /* Phases */
 
             for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
-                if(_inside_Al_add_region(cell_center[i_cell])){
+                if(inside_Al_add_region(cell_center[i_cell])){
 
                     volume += cell_volume[i_cell];      // vof == 1
                 }
@@ -259,7 +147,7 @@ enum            /* Phases */
             return volume;
         }
 
-        void _init_foam_area(int int_cell_count, double **user, double **cell_center, double *cell_volume)
+        void init_foam_area(int int_cell_count, double **user, double **cell_center, double *cell_volume)
         {
             int     i_cell;
 
@@ -278,14 +166,14 @@ enum            /* Phases */
                     foam_area = 0.0;
                 }
 
-                user[i_cell][u_foam_area] = foam_area;
+                user[i_cell][U_FOAM_AREA] = foam_area;
             }
 
-            _foam_area_initialized = 1;
+            g_foam_area_initialized = 1;
         }
 
-        void _load_vacuum_pressure(void *handle){
-
+        void load_vacuum_pressure(void *handle)
+        {
             // node-0 loads csv file
             if(myid == 0){
 
@@ -300,6 +188,11 @@ enum            /* Phases */
                 FILE    *f_probe = fopen("./data/probe/plant_degas.csv", "r");
 
                 if(!f_probe){
+
+                    int i_node;
+
+                    for(i_node = 1; i_node < compute_node_count; i_node++)
+                        PRF_CSEND_INT(i_node, &g_number_of_probe_values, 1, myid);
 
                     rcfd_report0(handle, 0, 2, "\n_load_vacuum_pressure: Could not open file");
 
@@ -318,11 +211,11 @@ enum            /* Phases */
                     }
                 }
 
-                _vacuum_pressure =  (double*)malloc((number_of_lines - 1) * sizeof(double));
+                g_vacuum_pressure =  (double*)malloc((number_of_lines - 1) * sizeof(double));
 
                 for(i_time = 0; i_time < (number_of_lines - 1); i_time++){
 
-                    _vacuum_pressure[i_time] = 0.0;
+                    g_vacuum_pressure[i_time] = 0.0;
                 }
 
                 i_time = 0;
@@ -343,11 +236,11 @@ enum            /* Phases */
 
                             col_token = strtok_r(NULL, ";", &rest_of_line);
 
-                            if(col_token != NULL) sscanf(col_token, "%lf", &_vacuum_pressure[i_time]);
+                            if(col_token != NULL) sscanf(col_token, "%lf", &g_vacuum_pressure[i_time]);
                             else Message ("\n col_token == NULL");
 
                             // convert (mbar) to (Pa)
-                            _vacuum_pressure[i_time] *= 100.;
+                            g_vacuum_pressure[i_time] *= 100.;
 
                             i_time++;
                         }
@@ -360,37 +253,27 @@ enum            /* Phases */
 
                 fclose(f_probe);
 
-                _number_of_probe_values = number_of_lines - 1;
+                g_number_of_probe_values = number_of_lines - 1;
             }
 
             // node-0 shares probe values with other nodes
             {
+                PRF_BCAST_INT(&g_number_of_probe_values, 1, 0);
 
-                if(myid == 0){
+                if(g_number_of_probe_values > 0){
 
-                    int i_node;
+                    if(myid > 0){
 
-                    for(i_node = 1; i_node < (node_last + 1); i_node++){
-
-                        PRF_CSEND_INT(i_node, &_number_of_probe_values, 1, myid);
-
-                        PRF_CSEND_REAL(i_node, _vacuum_pressure, _number_of_probe_values, myid);
+                        g_vacuum_pressure = (double*)malloc(g_number_of_probe_values * sizeof(double));
                     }
-                }
 
-                if(myid > 0){
-
-                    PRF_CRECV_INT(node_zero, &_number_of_probe_values, 1, node_zero);
-
-                    _vacuum_pressure =  (double*)malloc(_number_of_probe_values * sizeof(double));
-
-                    PRF_CRECV_REAL(node_zero, _vacuum_pressure, _number_of_probe_values, node_zero);
+                    PRF_BCAST_REAL(g_vacuum_pressure, g_number_of_probe_values, 0);
                 }
             }
 
-            _probe_values_loaded = 1;
+            g_probe_values_loaded = 1;
 
-            rcfd_report0(handle, 0, 2, "\n_load_vacuum_pressure: %d time-stamps\n", _number_of_probe_values);
+            rcfd_report0(handle, 0, 2, "load_vacuum_pressure: %d time-stamps", g_number_of_probe_values);
         }
 
 #endif
@@ -444,15 +327,15 @@ enum            /* Phases */
     void user_set_phase_dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "number_of_data", 6);
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, STEEL, -1, "number_of_data", 6);
 
-        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, steel, -1, "density", 7800.0);
+        rcfd_set_dict_property_r(handle, "Phase_Dict", -1, STEEL, -1, "density", 7800.0);
 
         //  perform rCFD just for the steel-phase of Fluent's VOF simulations
         //  (i.e. no C2C patterns for the gas phase in the freeboard)
 
-        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, steel, -1, "number_of_user_vars",_number_of_offgas_specs);
-#endif
+        rcfd_set_dict_property_i(handle, "Phase_Dict", -1, STEEL, -1, "number_of_user_vars", OFFGAS_SPECIES_COUNT);
+#endif // RP_NODE
     }
 
     void user_set_tracer_dict(void *handle)
@@ -474,34 +357,54 @@ enum            /* Phases */
 #if RP_NODE
         int i_spec;
 
-        for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec++){
+        for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
-            rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, i_spec, "type", "concentration_data");
+            rcfd_set_dict_property_s(handle, "Data_Dict", -1, STEEL, i_spec, "type", "concentration_data");
 
-            rcfd_set_dict_property_r(handle, "Data_Dict", -1, steel, i_spec, "face_swap_diffusion", 0.01);
+            rcfd_set_dict_property_r(handle, "Data_Dict", -1, STEEL, i_spec, "face_swap_diffusion", 0.01);
         }
-#endif
+#endif // RP_NODE
     }
 
     void user_set_cell_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
+#ifndef RCFD_STANDALONE
         fluent_set_cell_dict(handle, i_layer);
-
+#endif // RCFD_STANDALONE
         rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_rec_user_vars", 1);
 
         rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_user_vars", 1);
-#endif
+#endif // RP_NODE
     }
 
     void user_set_face_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
+#ifndef RCFD_STANDALONE
         fluent_set_face_dict(handle, i_layer);
-#endif
+#endif // RCFD_STANDALONE
+#endif // RP_NODE
     }
 
 #endif
+
+    void user_set_dump_dict(void *handle)
+    {
+#if RP_NODE
+#ifdef RCFD_STANDALONE
+        int i_spec;
+        rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1, -1, "dump_interval", 20);
+        rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1, -1, "multifile_output_on", 0);
+        rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1, -1, "dump_vof", 1);
+        rcfd_set_dict_property_i(handle, "Dump_Dict", -1, -1,  0, "dump_rec_user_data", 1);
+        for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
+            rcfd_set_dict_property_i(handle, "Dump_Dict", -1, STEEL, i_spec, "dump_cell_data", 1);
+        }
+#endif
+#endif
+    }
+
 
     /* user initialization */
     /*************************************************************************************/
@@ -510,6 +413,7 @@ enum            /* Phases */
 
     void user_set_rec_vars(void *handle, const int i_layer)
     {
+#ifndef RCFD_STANDALONE
 #if RP_NODE
 
 #if 1
@@ -563,6 +467,7 @@ enum            /* Phases */
         Message0("\nuser_set_rec_vars, area_cell_count %d\n", area_cell_count);
 
 #endif
+#endif // RCFD_STANDALONE
     }
 
     void user_init_data(void *handle, const short i_layer)
@@ -582,7 +487,7 @@ enum            /* Phases */
         {
             int_cell_count = rcfd_get_int_cell_count(handle, i_layer);
 
-            i_phase = steel;
+            i_phase = STEEL;
 
             steel_data = rcfd_get_cell_data(handle, i_layer, i_phase);
 
@@ -608,7 +513,7 @@ enum            /* Phases */
 
         rcfd_report0(handle, 0, 2, "\nuser_init_data");
 
-        _load_vacuum_pressure(handle); // to be shifted to user_init (not user_init_data)
+        load_vacuum_pressure(handle);
 #endif
     }
 
@@ -652,7 +557,7 @@ enum            /* Phases */
 
             vof = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
-            steel_density = rcfd_get_phase_density(handle, steel);
+            steel_density = rcfd_get_phase_density(handle, STEEL);
 
             global_time = rcfd_get_time(handle);
 
@@ -668,17 +573,17 @@ enum            /* Phases */
 
             cell_volume = rcfd_get_cell_volume(handle, i_layer);
 
-            available_mass = (double*)malloc(_number_of_steel_spec * sizeof(double));
+            available_mass = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
 
-            dm = (double*)malloc(_number_of_steel_spec * sizeof(double));
+            dm = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
 
-            acc_dm = (double*)malloc(_number_of_steel_spec * sizeof(double));
+            acc_dm = (double*)malloc(STEEL_SPECIES_COUNT * sizeof(double));
 
             offgas = rcfd_get_phase_user(handle, i_phase);      // will be stored in phase.user for rcfd_post
 
-            if(_global_Al_add_volume < 0.0) _global_Al_add_volume = _init_global_Al_add_volume(int_cell_count, cell_center, cell_volume);
+            if(g_global_Al_add_volume < 0.0) g_global_Al_add_volume = init_global_Al_add_volume(int_cell_count, cell_center, cell_volume);
 
-if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, cell_volume);    // better move to user_data_init
+            if(!g_foam_area_initialized) init_foam_area(int_cell_count, user, cell_center, cell_volume);    // better move to user_data_init
 
             // sanity checks
             if( (rec_user == NULL) || (user == NULL) || (steel_data == NULL) || (vof == NULL) ||
@@ -691,7 +596,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                 return;
             }
-            if(i_phase != steel){
+            if(i_phase != STEEL){
 
                 rcfd_report0(handle, 0, 4, "\nuser_access_data_before_shift: i_phase != steel");
 
@@ -700,9 +605,9 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
             // init per node offgas, acc_dm
             {
-                for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec++) acc_dm[i_spec] = 0.0;
+                for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++) acc_dm[i_spec] = 0.0;
 
-                for(i_off = 0; i_off < _number_of_offgas_specs; i_off++) offgas[i_off] = 0.0;
+                for(i_off = 0; i_off < OFFGAS_SPECIES_COUNT; i_off++) offgas[i_off] = 0.0;
             }
 
         }
@@ -710,34 +615,34 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
         // 2. event. add aluminium
         {
             // set flag
-            if(_mean_C_conc < TARGET_C_CONC){
+            if(g_mean_C_conc < TARGET_C_CONC){
 
-                _add_Al_flag = 1;
+                g_add_Al_flag = 1;
 
-                if(_add_Al_start_time < 0.0) _add_Al_start_time = global_time;
+                if(g_add_Al_start_time < 0.0) g_add_Al_start_time = global_time;
 
-                if((global_time - _add_Al_start_time) > ADD_AL_DURATION) _add_Al_flag = 0;
+                if((global_time - g_add_Al_start_time) > ADD_AL_DURATION) g_add_Al_flag = 0;
             }
 
             // add Al
             {
                 per_node_Al_add = 0.0;
 
-                if(_add_Al_flag){
+                if(g_add_Al_flag){
 
-                    add_Al_mass_per_vol = ADD_AL_MASSRATE * global_timestep / _global_Al_add_volume;   // assume const _global_add_Al_volume (vof == 1)
+                    add_Al_mass_per_vol = ADD_AL_MASSRATE * global_timestep / g_global_Al_add_volume;   // assume const g_global_add_Al_volume (vof == 1)
 
                     for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
-                        if(_inside_Al_add_region(cell_center[i_cell])){
+                        if(inside_Al_add_region(cell_center[i_cell])){
 
                             dm[c_Al] = cell_volume[i_cell] * add_Al_mass_per_vol;   // (kg)
 
-                            available_mass[c_Al] = steel_data[i_cell][c_Al] * cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                            available_mass[c_Al] = steel_data[i_cell][c_Al] * cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
 
                             // event add limit to not overfill cells
 
-                            steel_data[i_cell][c_Al] = (available_mass[c_Al] + dm[c_Al]) / (cell_volume[i_cell] * vof[i_cell][steel] * steel_density);
+                            steel_data[i_cell][c_Al] = (available_mass[c_Al] + dm[c_Al]) / (cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density);
 
                             per_node_Al_add += dm[c_Al];      // per-node accumulation
                         }
@@ -748,15 +653,15 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
             }
         }
 
-        // 3.a. calc. equilibrium conc (at the moment, _N_eq ... is calc. as global scalar -> not per-cell)
+        // 3.a. calc. equilibrium conc (at the moment, g_N_eq ... is calc. as global scalar -> not per-cell)
         {
             i_time = (int)floor(global_time);
 
-            if((i_time >= 0) && (i_time < _number_of_probe_values)){
+            if((i_time >= 0) && (i_time < g_number_of_probe_values)){
 
-                _N_eq = N_EQ_CONST * sqrt(_vacuum_pressure[i_time]);
+                g_N_eq = N_EQ_CONST * sqrt(g_vacuum_pressure[i_time]);
 
-                _H_eq = H_EQ_CONST * sqrt(_vacuum_pressure[i_time]);
+                g_H_eq = H_EQ_CONST * sqrt(g_vacuum_pressure[i_time]);
             }
         }
 
@@ -771,23 +676,23 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                     cell_mass = 0.0;
 
-                    if(vof[i_cell][steel] > vof_cuttoff){
+                    if(vof[i_cell][STEEL] > vof_cuttoff){
 
                         // cell_area, reaction_potential, available_mass
                         {
-                            cell_area = user[i_cell][u_foam_area] * vof[i_cell][steel];  // might also include alpha_b in future
+                            cell_area = user[i_cell][U_FOAM_AREA] * vof[i_cell][STEEL];  // might also include alpha_b in future
 
-                            cell_mass = cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                            cell_mass = cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
 
                             reaction_potential_hetero = REACT_TRANS_COEFF * cell_area * cell_mass * global_timestep; // (kg)
 
                             reaction_potential_homo = REACT_TRANS_COEFF_HOMO * cell_mass * global_timestep;
 
-                            for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec++){
+                            for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                                 if(steel_data[i_cell][i_spec] > SMALL_CONC_VALUE)
 
-                                    available_mass[i_spec] = steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                                    available_mass[i_spec] = steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
                                 else
 
                                     available_mass[i_spec] = 0.0;
@@ -802,7 +707,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                             // de-N
                             if(steel_data[i_cell][c_N] > SMALL_CONC_VALUE){
 
-                                dm[c_N] = -(steel_data[i_cell][c_N] - _N_eq) * reaction_potential_hetero;   // (kg, neg)
+                                dm[c_N] = -(steel_data[i_cell][c_N] - g_N_eq) * reaction_potential_hetero;   // (kg, neg)
 
                                 if(dm[c_N] > 0.0) dm[c_N] = 0.0;
 
@@ -814,7 +719,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                             // de-H
                             if(steel_data[i_cell][c_H] > SMALL_CONC_VALUE){
 
-                                dm[c_H] = -(steel_data[i_cell][c_H] - _H_eq) * reaction_potential_hetero; // (kg, neg)
+                                dm[c_H] = -(steel_data[i_cell][c_H] - g_H_eq) * reaction_potential_hetero; // (kg, neg)
 
                                 if(dm[c_H] > 0.0) dm[c_H] = 0.0;
 
@@ -926,7 +831,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                         // change concs, update acc_dm
                         {
-                            for (i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                            for (i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                                 steel_data[i_cell][i_spec] = (steel_data[i_cell][i_spec] * cell_mass + dm[i_spec]) / cell_mass;
 
@@ -940,18 +845,18 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                 }
             }
 
-            rcfd_set_balance_mass_source_each(handle, steel, acc_dm);
+            rcfd_set_balance_mass_source_each(handle, STEEL, acc_dm);
         }
 
-        // 4. calc _mean_C_conc
+        // 4. calc g_mean_C_conc
         {
-            C_mass_global = rcfd_get_balance_mass_integral_global(handle, steel, c_C);
+            C_mass_global = rcfd_get_balance_mass_integral_global(handle, STEEL, c_C);
 
             steel_mass = PRF_GRSUM1(steel_mass);
 
-            if(steel_mass > 0.0) _mean_C_conc = C_mass_global / steel_mass;
+            if(steel_mass > 0.0) g_mean_C_conc = C_mass_global / steel_mass;
 
-            else _mean_C_conc = C_INIT;
+            else g_mean_C_conc = C_INIT;
         }
 
         // 5. free local vars
@@ -973,30 +878,24 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
 #if 1   /* local vars */
 
-        int     i_layer, i_cell, i_thread, i_UDMI, i_fluent_cell, i_spec, i_off, i_frame, i_time;
+        int     i_layer, i_cell, i_spec, i_off, i_frame, i_time;
 
         int     int_cell_count;
 
         double  global_time, steel_density, steel_mass, vof_cutoff_limit;
 
-        double  *mass = NULL, *mean_conc = NULL, *cell_volume = NULL, *offgas = NULL;
-
-        double  *conc_min = NULL, *conc_max = NULL, *conc_vc_mean = NULL;
+        double  *cell_volume = NULL, *offgas = NULL;
 
         double  **steel_data = NULL, **vof = NULL, **rec_user = NULL, **cell_center = NULL;
-
-        Domain  *d = Get_Domain(1);
-
-        Thread  *t;
 
         FILE    *f_out = NULL;
 #endif
 
         global_time = rcfd_get_time(handle);
 
-        if(global_time >= (_last_monitor_time + _monitor_time_interval)){
+        if(global_time >= (g_last_monitor_time + g_monitor_time_interval)){
 
-            _last_monitor_time = global_time;
+            g_last_monitor_time = global_time;
 
             // 1. access rCFD vars, init local vars
             {
@@ -1006,7 +905,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                 int_cell_count = rcfd_get_int_cell_count(handle, i_layer);
 
-                steel_density = rcfd_get_phase_density(handle, steel);
+                steel_density = rcfd_get_phase_density(handle, STEEL);
 
                 vof_cutoff_limit = rcfd_get_vof_cutoff_limit(handle);
 
@@ -1014,9 +913,9 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                 cell_center = rcfd_get_cell_center(handle, i_layer);
 
-                offgas = rcfd_get_phase_user(handle, steel);
+                offgas = rcfd_get_phase_user(handle, STEEL);
 
-                steel_data = rcfd_get_cell_data(handle, i_layer, steel);
+                steel_data = rcfd_get_cell_data(handle, i_layer, STEEL);
 
                 vof = rcfd_get_cell_vof(handle, i_layer, i_frame);
 
@@ -1031,7 +930,11 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
             }
 
             // 2. nodes write data to UDMI
+#ifndef RCFD_STANDALONE
             {
+                int i_thread, i_UDMI, i_fluent_cell;
+                Domain  *d = Get_Domain(1);
+                Thread  *t;
 
                 thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell, t){
 
@@ -1041,32 +944,33 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                     i_UDMI = 0;     /* start index */
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; ++i_spec){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
-                        C_UDMI(i_fluent_cell, t, (i_UDMI + i_spec)) = steel_data[i_cell][i_spec] * vof[i_cell][steel];
+                        C_UDMI(i_fluent_cell, t, (i_UDMI + i_spec)) = steel_data[i_cell][i_spec] * vof[i_cell][STEEL];
                     }
 
-                    C_UDMI(i_fluent_cell, t, _number_of_steel_spec) = vof[i_cell][steel];
+                    C_UDMI(i_fluent_cell, t, STEEL_SPECIES_COUNT) = vof[i_cell][STEEL];
 
-                    C_UDMI(i_fluent_cell, t, (i_UDMI + _number_of_steel_spec + 1)) = rec_user[i_cell][0];
+                    C_UDMI(i_fluent_cell, t, (i_UDMI + STEEL_SPECIES_COUNT + 1)) = rec_user[i_cell][0];
 
                 }end_c_loop_int(i_fluent_cell, t)}}
             }
+#endif
 
             // 3. write offgas
             {
-                for(i_off = 0; i_off < _number_of_offgas_specs; i_off++){
+                for(i_off = 0; i_off < OFFGAS_SPECIES_COUNT; i_off++){
 
                     offgas[i_off] = PRF_GRSUM1(offgas[i_off]);
                 }
 
                 if(myid == 0){
 
-                    if(_monitor_offgas_initialized == 0){
+                    if(g_monitor_offgas_initialized == 0){
 
                         f_out = fopen("./monitor_offgas.out","w");
 
-                        _monitor_offgas_initialized = 1;
+                        g_monitor_offgas_initialized = 1;
                     }
                     else{
 
@@ -1082,7 +986,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                     fprintf(f_out, "%e ", global_time);
 
-                    for(i_off = 0; i_off < _number_of_offgas_specs; i_off++){
+                    for(i_off = 0; i_off < OFFGAS_SPECIES_COUNT; i_off++){
 
                         fprintf(f_out, "%e ", offgas[i_off]);
                     }
@@ -1095,49 +999,41 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
             // 4. write mean conc
             {
-                mass = (double*)malloc(_number_of_steel_spec * sizeof(double));
-
-                mean_conc = (double*)malloc(_number_of_steel_spec * sizeof(double));
-
-                for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
-
-                    mass[i_spec] = 0.0;
-
-                    mean_conc[i_spec] = 0.0;
-                }
+                double mass[STEEL_SPECIES_COUNT] = {0.0};
+                double mean_conc[STEEL_SPECIES_COUNT] = {0.0};
 
                 steel_mass = 0.0;
 
                 for(i_cell = 0; i_cell < int_cell_count; i_cell ++){
 
-                    if(vof[i_cell][steel] > vof_cutoff_limit){
+                    if(vof[i_cell][STEEL] > vof_cutoff_limit){
 
-                        steel_mass += cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                        steel_mass += cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
 
-                        for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                        for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
-                            mass[i_spec] += steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                            mass[i_spec] += steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
                         }
                     }
                 }
 
                 steel_mass = PRF_GRSUM1(steel_mass);
 
-                for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                     mass[i_spec] = PRF_GRSUM1(mass[i_spec]);
                 }
 
                 if(steel_mass > 0.0){
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         mean_conc[i_spec] = mass[i_spec] / steel_mass;
                     }
                 }
                 else{
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         mean_conc[i_spec] = 0.0;
                     }
@@ -1146,11 +1042,11 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                 // write mean_conc's
                 if(myid == 0){
 
-                    if(_monitor_conc_initialized == 0){
+                    if(g_monitor_conc_initialized == 0){
 
                         f_out = fopen("./monitor_conc.out","w");
 
-                        _monitor_conc_initialized = 1;
+                        g_monitor_conc_initialized = 1;
                     }
                     else{
 
@@ -1166,7 +1062,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                     fprintf(f_out, "%e ", global_time);
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         fprintf(f_out, "%e ", mean_conc[i_spec]);
                     }
@@ -1175,20 +1071,18 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                     fclose(f_out);
                 }
-
-                free(mass); free(mean_conc);
             }
 
-            // 5. write _vacuum_pressure
+            // 5. write g_vacuum_pressure
             {
 
                 if(myid == 0){
 
-                    if(_monitor_vacuum_pressure_initialized == 0){
+                    if(g_monitor_vacuum_pressure_initialized == 0){
 
                         f_out = fopen("./monitor_vacuum_pressure.out","w");
 
-                        _monitor_vacuum_pressure_initialized = 1;
+                        g_monitor_vacuum_pressure_initialized = 1;
                     }
                     else{
 
@@ -1204,9 +1098,9 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                     i_time = (int)floor(global_time);
 
-                    if((i_time >= 0) && (i_time < _number_of_probe_values)){
+                    if((i_time >= 0) && (i_time < g_number_of_probe_values)){
 
-                        fprintf(f_out, "%e %e", global_time, _vacuum_pressure[i_time]);
+                        fprintf(f_out, "%e %e", global_time, g_vacuum_pressure[i_time]);
 
                         fprintf(f_out, "\n");
                     }
@@ -1217,36 +1111,29 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
             // 6. write min/max and conc_vc_mean
             {
-                mass = (double*)malloc(_number_of_steel_spec * sizeof(double));
+                double mass[STEEL_SPECIES_COUNT] = {0.0};
+                double conc_min[STEEL_SPECIES_COUNT] = {0.0};
+                double conc_max[STEEL_SPECIES_COUNT] = {0.0};
+                double conc_vc_mean[STEEL_SPECIES_COUNT] = {0.0};
 
-                conc_min = (double*)malloc(_number_of_steel_spec * sizeof(double));
-                conc_max = (double*)malloc(_number_of_steel_spec * sizeof(double));
-
-                conc_vc_mean = (double*)malloc(_number_of_steel_spec * sizeof(double));
-
-                for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
-
-                    mass[i_spec] = 0.0;
+                for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                     conc_min[i_spec] = 1e10;
-                    conc_max[i_spec] = 0.0;
-
-                    conc_vc_mean[i_spec] = 0.0;
                 }
 
                 steel_mass = 0.0;
 
                 for(i_cell = 0; i_cell < int_cell_count; i_cell ++){
 
-                    if(vof[i_cell][steel] > vof_cutoff_limit){
+                    if(vof[i_cell][STEEL] > vof_cutoff_limit){
 
                         if(cell_center[i_cell][2] >= Z_VC_BOTTOM){
 
-                            steel_mass += cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                            steel_mass += cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
 
-                            for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                            for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
-                                mass[i_spec] += steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][steel] * steel_density;
+                                mass[i_spec] += steel_data[i_cell][i_spec] * cell_volume[i_cell] * vof[i_cell][STEEL] * steel_density;
 
                                 if(conc_min[i_spec] > steel_data[i_cell][i_spec]) conc_min[i_spec] = steel_data[i_cell][i_spec];
                                 if(conc_max[i_spec] < steel_data[i_cell][i_spec]) conc_max[i_spec] = steel_data[i_cell][i_spec];
@@ -1258,11 +1145,11 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                 // write conc min/max
                 if(myid == 0){
 
-                    if(_monitor_conc_minmax_initialized == 0){
+                    if(g_monitor_conc_minmax_initialized == 0){
 
                         f_out = fopen("./monitor_conc_minmax.out","w");
 
-                        _monitor_conc_minmax_initialized = 1;
+                        g_monitor_conc_minmax_initialized = 1;
                     }
                     else{
 
@@ -1278,7 +1165,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                     fprintf(f_out, "%e ", global_time);
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         fprintf(f_out, "%e %e ", conc_min[i_spec], conc_max[i_spec]);
                     }
@@ -1290,21 +1177,21 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                 steel_mass = PRF_GRSUM1(steel_mass);
 
-                for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                     mass[i_spec] = PRF_GRSUM1(mass[i_spec]);
                 }
 
                 if(steel_mass > 0.0){
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         conc_vc_mean[i_spec] = mass[i_spec] / steel_mass;
                     }
                 }
                 else{
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         conc_vc_mean[i_spec] = 0.0;
                     }
@@ -1313,11 +1200,11 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
                 // write conc_vc_mean
                 if(myid == 0){
 
-                    if(_monitor_conc_vc_mean_initialized == 0){
+                    if(g_monitor_conc_vc_mean_initialized == 0){
 
                         f_out = fopen("./monitor_conc_vc_mean.out","w");
 
-                        _monitor_conc_vc_mean_initialized = 1;
+                        g_monitor_conc_vc_mean_initialized = 1;
                     }
                     else{
 
@@ -1333,7 +1220,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                     fprintf(f_out, "%e ", global_time);
 
-                    for(i_spec = 0; i_spec < _number_of_steel_spec; i_spec ++){
+                    for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
                         fprintf(f_out, "%e ", conc_vc_mean[i_spec]);
                     }
@@ -1342,8 +1229,6 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
 
                     fclose(f_out);
                 }
-
-                free(mass); free(conc_vc_mean); free(conc_min); free(conc_max);
             }
 
         }
@@ -1367,6 +1252,7 @@ if(!_foam_area_initialized) _init_foam_area(int_cell_count, user, cell_center, c
         REGISTER_RCFD_UDF( user_set_cell_dict );
         REGISTER_RCFD_UDF( user_set_face_dict );
         REGISTER_RCFD_UDF( user_set_data_dict );
+        REGISTER_RCFD_UDF( user_set_dump_dict );
 
         REGISTER_RCFD_UDF( user_set_rec_vars );
         REGISTER_RCFD_UDF( user_init_data );

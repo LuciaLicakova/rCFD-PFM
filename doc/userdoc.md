@@ -6,7 +6,7 @@
 
 | Term                 | Meaning                                               |
 |----------------------|-------------------------------------------------------|
-| c0, c1               | the cells on either side of a face                    |
+| c0, c1               | the cells on either side of a face, or the start and end cells of a (cell-to-cell) shift |
 | cell host            | the partition owning/hosting the cell                 |
 | internal cell        | a cell hosted by the actual partition                 |
 | external cell        | duplicate of a cell hosted by a neighboring partition |
@@ -251,11 +251,15 @@ The naming scheme for these files is as follows:
 
 The content of these files is structured as follows:
 
-- cell count and face count
+- cell count, face count and node count
 - for each cell:
     - cell center, cell volume and cell host (x y z volume host)
 - for each face:
     - adjacent cells and face area vector (c0 c1 Ax Ay Az)
+- for each node:
+    - node position (x y z)
+- for each cell:
+    - cell type, cell nodes (type n0 n1 n2 ...)
 
 ##### VOF Files
 
@@ -332,6 +336,11 @@ The content of this file is structured as follows:
 These files record the specified cell data values for each write step.
 The data is stored in (legacy) [VTK](https://docs.vtk.org/) format.
 
+#### Probe File
+
+This file records the probed cell data values for each write step.
+The data is stored in csv format.
+
 
 ## Dictionaries {#dictionaries}
 
@@ -362,6 +371,7 @@ function to modify the desired entry. Possible options are:
 | `"Rec_Frames_filename"`            | string | `"./post/rec_frames_monitor.out"`   | only used in run mode if `monitor_rec_frames_on` is set in `Rec_Dict` |
 | `"Topo_filename"`                  | string | `"./data/topo/topo"`                | base name; partition IDs are appended                  |
 | `"Dump_filename"`                  | string | `"./post/dump"`                     | base name; partition IDs (in multifile mode) and timestep are appended |
+| `"Probe_filename"`                 | string | `"./post/probes"`                   | only used if any probes are defined                    |
 
 
 ### Solver_Dict {#solver_dict}
@@ -398,11 +408,14 @@ to modify the desired entry. Possible options are:
 | `"data_binarization_on"`               | integer  | `0`           | switch on/off binarization of binary data after diffusion operation: `0` (off), `1` (on) |
 | `"data_drifting_on"`                   | integer  | `0`           | switch on/off drifting of generic and concentration data after diffusion operation: `0` (off), `1` (on) |
 | `"balance_correction_on"`              | integer  | `1`           | currently unused                                                       |
-| `"calibration_on"`                     | integer  | `1`           | switch on/off calibration: `0` (off), `1` (on)                         |
+| `"calibration_on"`                     | integer  | `0`           | switch on/off calibration: `0` (off), `1` (on)                         |
+| `"shifts_from_displacement_fields_on"` | integer  | `0`           | switch on/off cell-to-cell shift generation via displacement fields: `0` (off), `1` (on) |
 | **Sub-Model Parameters**               ||||
 | `"max_number_of_cells_per_time_step"`  | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
 | `"time_steps_per_monitoring_interval"` | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
 | `"start_time_for_monitoring"`          | real     | `0.0`         | only used in (ANSYS Fluent) preparation mode                           |
+| `"single_phase_vof"`                   | integer  | `0`           | switch to perform rCFD preparation for a single phase of a VOF simulation: `0` (off), `1` (on); only used in (ANSYS Fluent) preparation mode |
+| `"single_phase_vof_id"`                | integer  | `0`           | ID of VOF in a VOF simulation to use in (ANSYS Fluent) preparation mode       |
 | `"vof_cutoff_limit"`                   | real     | `1e-4`        | volume fractions below the cutoff limit are ignored                    |
 | `"min_number_of_cells_per_layer"`      | integer  | `100`         | used for consistency check of coarser cell layers                      |
 | `"max_number_of_faces_per_cell"`       | integer  | `100`         | used for consistency check of coarser cell layers                      |
@@ -445,8 +458,6 @@ Possible options are:
 | `"heat_capacity"`                 | real      | `1.0`             | heat capacity of phase                                                        |
 | `"reference_temperature"`         | real      | `300.0`           | zero offset of temperature data                                               |
 | `"vof_max"`                       | real      | `1.0`             | maximum volume fraction of phase; e.g. use to calculate hindering factor      |
-| `"single_phase_vof"`              | integer   | `0`               | switch to perform rCFD preparation for a single phase of a VOF simulation: `0` (off), `1` (on); only used in (ANSYS Fluent) preparation mode |
-| `"single_phase_vof_id"`           | integer   | `0`               | ID of VOF in a VOF simulation to use in (ANSYS Fluent) preparation mode       |
 | `"hindered_drift_on"`             | integer   | `0`               | switch on/off drift hindrance (based on volume fraction): `0` (off), `1` (on) |
 | `"local_drift_on"`                | integer   | `0`               | switch on/off drift adaption based on local concentration (concentration data only): `0` (off), `1` (on)  |
 | `"drift_control_conc_sum_on"`     | integer   | `1`               | switch on/off conservation of concentration upon drift (concentration data only): `0` (off), `1` (on)     |
@@ -507,18 +518,18 @@ functions, i.e.:
 
 to modify the desired entry. Possible options are:
 
-| Dictionary Entry                        | Type     | Default Value                         | Note                                                   |
-|-----------------------------------------|----------|:-------------------------------------:|--------------------------------------------------------|
-| `"format"`                              | integer  | `0`                                   | `0` (nearest aligned neighbor cells)                   |
-| `"format"`                              | string   | `"nearest_aligned_nb_cells_format"`   | alternative way to set the format; possible values: `"nearest_aligned_nb_cells_format"` |
-| `"max_number_of_aligned_nb_cells"`      | integer  | `500`                                 | maximum number of neighbor cells to consider           |
-| `"calibration_parallel_on"`             | integer  | `1`                                   | switch on/off shifts across process boundaries: `0` off, `1` on. If switched off, all cell to cell shifts between cells of different nodes will be ignored.|
-| `"small"`                               | real     | `1e-6`                                | distances below this value are considered equal 0      |
-| `"great"`                               | real     | `1e10`                                | value greater than any nearest neighbor cell distance  |
-| `"calibration_pruning_on"`              | integer  | `1`                                   | switch on/off pruning of negligible cell to cell shifts: `0` off, `1` on. If turned on all shifts with a weight below a certain pruning weight will be deleted.|
-| `"calibration_min_shifts_after_pruning"`| integer  | `2`                                   | minimal number of cell to cell shifts to each destination cell after pruning.|
-| `"calibration_pruning_weight"`          | real     | `0.05`                                | maximal weight of pruned shifts (weights of shifts to a specific cell sum up to `1.0`)|
-| `"multiply_shift_weights_with_vof_on"`  | integer  | `1`                                   | switch on/off wether to adapt shift weights with the vof of the originating cell: `0` off, `1` on|
+| Dictionary Entry                        | Type     | Default Value                            | Note                                                   |
+|-----------------------------------------|----------|:----------------------------------------:|--------------------------------------------------------|
+| `"format"`                              | integer  | `0`                                      | `0` (nearest aligned neighbor cells)                   |
+| `"format"`                              | string   | `"nearest_aligned_neigh_cells_format"`   | alternative way to set the format; possible values: `"nearest_aligned_neigh_cells_format"` |
+| `"max_number_of_aligned_neigh_cells"`   | integer  | `500`                                    | maximum number of neighbor cells to consider           |
+| `"calibration_parallel_on"`             | integer  | `1`                                      | switch on/off shifts across process boundaries: `0` off, `1` on. If switched off, all cell to cell shifts between cells of different nodes will be ignored.|
+| `"small"`                               | real     | `1e-6`                                   | distances below this value are considered equal 0      |
+| `"great"`                               | real     | `1e10`                                   | value greater than any nearest neighbor cell distance  |
+| `"calibration_pruning_on"`              | integer  | `1`                                      | switch on/off pruning of negligible cell to cell shifts: `0` off, `1` on. If turned on all shifts with a weight below a certain pruning weight will be deleted.|
+| `"calibration_min_shifts_after_pruning"`| integer  | `2`                                      | minimal number of cell to cell shifts to each destination cell after pruning.|
+| `"calibration_pruning_weight"`          | real     | `0.05`                                   | maximal weight of pruned shifts (weights of shifts to a specific cell sum up to `1.0`)|
+| `"multiply_shift_weights_with_vof_on"`  | integer  | `1`                                      | switch on/off wether to adapt shift weights with the vof of the originating cell: `0` off, `1` on|
 
 
 ### Norm_Dict {#norm_dict}
@@ -560,6 +571,7 @@ to modify the desired entry. Possible options are:
 | `"min_seq_length"`            | integer   | `max(1, #frames/25)`      | minimum length of frame sequence                                          |
 | `"max_seq_length"`            | integer   | `max(1, #frames/4)`       | maximum length of frame sequence                                          |
 | `"off_diagonal_band_width"`   | integer   | `max(1, #frames/10)`      | band width in case of off diagonal band format                            |
+| `"seed"`                      | integer   | `time(0)`                 | value to initialize pseudo-random number generator (must be >= 0)         |
 
 
 ### Data_Dict {#data_dict}
@@ -628,11 +640,12 @@ To modify [Cell_Dict](@ref Cell_Dict_type) options register the user-defined fun
 via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
 function to modify the desired entry. Possible options are:
 
-| Dictionary Entry          | Type      | Default Value | Note                                                      |
-|---------------------------|-----------|:-------------:|-----------------------------------------------------------|
-| `"number_of_int_cells"`   | integer   | `0`           | number of cells hosted on partition                       |
-| `"number_of_ext_cells"`   | integer   | `0`           | number of boundary cells hosted by neighboring partitions |
-| `"number_of_user_vars"`   | integer   | `0`           | number of user-defined cell-variables                     |
+| Dictionary Entry              | Type      | Default Value | Note                                                      |
+|-------------------------------|-----------|:-------------:|-----------------------------------------------------------|
+| `"number_of_int_cells"`       | integer   | `0`           | number of cells hosted on partition                       |
+| `"number_of_ext_cells"`       | integer   | `0`           | number of boundary cells hosted by neighboring partitions |
+| `"number_of_user_vars"`       | integer   | `0`           | number of user-defined cell-variables                     |
+| `"number_of_rec_user_vars"`   | integer   | `0`           | number of recurrence-specific user-defined cell-variables |
 
 
 ### Face_Dict {#face_dict}
@@ -652,17 +665,28 @@ function to modify the desired entry. Possible options are:
 
 To modify [Dump_Dict](@ref Dump_Dict_type) options register the user-defined function
 `"user_set_dump_dict"` (cf. [Registering User-Defined Functions](#register_user_defined_functions))
-via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
-function to modify the desired entry. Possible options are:
+via the `rcfd_register_user_function()` function.
+Within that user-defined function call one of the `rcfd_set_dict_property_*`
+functions, i.e.:
+- `rcfd_set_dict_property_i()`
+- `rcfd_set_dict_property_r_3d()`
 
-| Dictionary Entry          | Type      | Default Value | Note                                                                       |
-|---------------------------|-----------|:-------------:|----------------------------------------------------------------------------|
-| `"dump_interval"`         | integer   | `-1`          | every how many time steps to write dump files (`<1` means off)             |
-| `"multifile_output_on"`   | integer   | `0`           | switch on/off per-partition dump files: `0` (off), `1` (on)                |
-| `"overwrite_on"`          | integer   | `0`           | switch on/off overwriting of dump files: `0` (off), `1` (on)               |
-| `"dump_vof"`              | integer   | `0`           | switch on/off writing of vof information: `0` (off), `1` (on)              |
-| `"dump_cell_data"`        | integer   | `0`           | switch on/off writing of each cell data of each phase: `0` (off), `1` (on) |
-| `"dump_user_data"`        | integer   | `0`           | switch on/off writing of each user cell data: `0` (off), `1` (on)          |
+to modify the desired entry. Possible options are:
+
+| Dictionary Entry          | Type      | Default Value | Note                                                                          |
+|---------------------------|-----------|:-------------:|-------------------------------------------------------------------------------|
+| `"dump_interval"`         | integer   | `0`           | every how many time steps to write dump files (`<1` means off)                |
+| `"overwrite_interval"`    | integer   | `0`           | every how many time steps to start overwriting dump files: (`<1` means off)   |
+| `"multifile_output_on"`   | integer   | `0`           | switch on/off per-partition dump files: `0` (off), `1` (on)                   |
+| `"dump_vof"`              | integer   | `0`           | switch on/off writing of vof information: `0` (off), `1` (on)                 |
+| `"dump_cell_data"`        | integer   | `0`           | switch on/off writing of each cell data of each phase: `0` (off), `1` (on)    |
+| `"dump_user_data"`        | integer   | `0`           | switch on/off writing of each user cell data: `0` (off), `1` (on)             |
+| `"dump_rec_user_data"`    | integer   | `0`           | switch on/off writing of each recurrence user cell data: `0` (off), `1` (on)  |
+| `"probe_interval"`        | integer   | `0`           | every how many time steps to write data to the probe file (`<1` means off)    |
+| `"probe_cell_data"`       | vector    |  none         | add a probe location for phase-specific cell data                             |
+| `"probe_vof"`             | vector    |  none         | add a probe location for phase-specific vof                                   |
+| `"probe_user"`            | vector    |  none         | add a probe location for user-defined data                                    |
+| `"probe_rec_user"`        | vector    |  none         | add a probe location for recurrence-specific user-defined data                |
 
 
 ## Example of Program Structure

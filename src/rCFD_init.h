@@ -134,7 +134,7 @@ void init_file_dict(rCFD_type *rcfd, int mode)
         report_set_file0(rcfd, report_filename, "a");
     }
 
-    report_print0(rcfd, "rCFD %4d.%02d", GLOBAL_VERSION_YEAR, GLOBAL_VERSION_MONTH);
+    report_print0(rcfd, RCFD_VERSION_STRING);
 
     if(myid == 0){
 
@@ -315,7 +315,7 @@ void init_data_dict(rCFD_type *rcfd)
 
                 if(rcfd->Data_Dict[i_phase][i_data].type == concentration_data){
 
-                    rcfd->Phase_Dict[i_phase].number_of_concentration_data ++;
+                    rcfd->Phase_Dict[i_phase].number_of_concentration_data++;
                 }
             }
         }
@@ -457,6 +457,14 @@ void init_dump_dict(rCFD_type *rcfd)
         rcfd->dict_write_permission_mask = WRITE_DUMP_DICT;
         rcfd->rCFD_UDF->_user_set_dump_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
+
+        if(rcfd->Dump_Dict->probe_count > 0){
+
+            if(myid == 0){
+
+                remove(rcfd->File_Dict->Probe_filename);
+            }
+        }
     }
 #endif
 }
@@ -480,22 +488,27 @@ void init_topo(rCFD_type *rcfd)
     i_layer = 0;
 
     /* allocate cells for L0 */
-    {
+    if(_CELL_DICT(i_layer).number_of_cells > 0){
+
         layer_allocate(rcfd, i_layer);
+    }
+    else{
+
+        layer_default(rcfd, i_layer);
+
+        report_error(rcfd, RC_INITIALIZE, "[%d] init_topo: _CELL_DICT(%d).number_of_cells < 1 ...", myid, i_layer);
     }
 
     /* allocate faces for L0 */
-    {
+    if(_FACE_DICT(i_layer).number_of_faces > 0){
+
         _F(i_layer).c0 = (int*)malloc(_FACE_DICT(i_layer).number_of_faces * sizeof(int));
-
         _F(i_layer).c1 = (int*)malloc(_FACE_DICT(i_layer).number_of_faces * sizeof(int));
-
         _F(i_layer).area = malloc_r_2d(_FACE_DICT(i_layer).number_of_faces, 3);
 
         if(rcfd->Solver_Dict->data_drifting_on){ // only ever on in run mode
 
             int i_phase;
-
             int max_number_of_data = 0;
 
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
@@ -513,6 +526,16 @@ void init_topo(rCFD_type *rcfd)
             _F(i_layer).local_drift_adaption = NULL;
         }
     }
+    else{
+
+        _F(i_layer).c0 = NULL;
+        _F(i_layer).c1 = NULL;
+        _F(i_layer).area = NULL;
+        _F(i_layer).local_drift_adaption = NULL;
+
+        report_error(rcfd, RC_INITIALIZE, "[%d] init_topo: _FACE_DICT(%d).number_of_faces < 1 ...", myid, i_layer);
+    }
+
 
     /* allocate nodes for L0 */
     {
@@ -554,6 +577,7 @@ void init_topo(rCFD_type *rcfd)
 
         for(i_layer = 1; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
+<<<<<<< HEAD
             _C(i_layer).x                           = NULL;
             _C(i_layer).volume                      = NULL;
             _C(i_layer).grid_spacing                = NULL;
@@ -599,6 +623,9 @@ void init_topo(rCFD_type *rcfd)
             _C(i_layer).type                        = NULL;
             _C(i_layer).number_of_nodes             = NULL;
             _C(i_layer).nodes                       = NULL;
+=======
+            layer_default(rcfd, i_layer);
+>>>>>>> develop
 
             _F(i_layer).c0                          = NULL;
             _F(i_layer).c1                          = NULL;
@@ -608,7 +635,6 @@ void init_topo(rCFD_type *rcfd)
             _F(i_layer).local_drift_adaption        = NULL;
 
             _N(i_layer).x                           = NULL;
-
         }
     }
 #endif
@@ -1925,11 +1951,11 @@ void init_all(rCFD_type *rcfd, int mode)
     /* 10. Topo_Dict */
     init_topo_dict(rcfd);
 
-    /* 11. Dump_Dict */
-    init_dump_dict(rcfd);
-
     /* 11. Topo */
     init_topo(rcfd);
+
+    /* 11. Dump_Dict */
+    init_dump_dict(rcfd);
 
     /* 12. Tracers */
     init_tracer(rcfd);

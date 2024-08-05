@@ -94,7 +94,16 @@
             {
                 if(rcfd->Solver->global_run_counter == 0){
 
-                    unsigned int seed = (unsigned int)time(0);
+                    unsigned int seed;
+
+                    if(rcfd->Rec_Dict->seed < 0){
+
+                        seed = (unsigned int)time(0);
+                    }
+                    else{
+
+                        seed = (unsigned int)rcfd->Rec_Dict->seed;
+                    }
 
                     srand(seed);
 

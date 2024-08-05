@@ -19,8 +19,6 @@
 
     typedef struct Solver_Dict_struct
     {
-        short   version_year, version_month;
-
         short   report_priority;
 
         short   profiling_on;
@@ -121,6 +119,8 @@
         char *Topo_filename;
 
         char *Dump_filename;
+
+        char *Probe_filename;
 
         char *Dict_filename;
 
@@ -263,6 +263,8 @@
 
         short   number_of_adapt_vof_loops;
 
+        int     seed;
+
     } Rec_Dict_type;
 
     enum{ /* data_types */
@@ -358,13 +360,29 @@
 
     } Topo_Dict_type;
 
+    typedef enum {
+        FT_ASCII = 0,
+        FT_BINARY,
+        FT_MAX
+    } FILE_TYPE;
+
+    typedef enum {
+        PT_CELL = 0,
+        PT_VOF,
+        PT_USER,
+        PT_REC_USER,
+        PT_MAX
+    } PROBE_TYPE;
+
     typedef struct Dump_Dict_struct
     {
         int     dump_interval;          /**< write interval for dump files */
 
-        short   multifile_output_on;    /**< flag indicating on/off status of multifile dump output */
+        int     overwrite_interval;     /**< overwrite interval for dump files */
 
-        short   overwrite_on;           /**< if flag is on, dump file gets overwritten (no timestep in filename) */
+        int     dump_file_type;         /**< flag indicating dump file type */
+
+        short   multifile_output_on;    /**< flag indicating on/off status of multifile dump output */
 
         short   dump_vof;
 
@@ -373,6 +391,24 @@
         short   *dump_user_data;  // [i_user]
 
         short   *dump_rec_user_data;
+
+        int     probe_interval;         /**< write interval for probe file */
+
+        int     probe_count;            /**< global number of data probes */
+
+        int     *probe_layer;            /**< array of probed cell layers */ // [i_probe]
+
+        int     *probe_cell;            /**< array of probed cells */ // [i_probe]
+
+        int     *probe_type;            /**< array of probe types (one of PROBE_TYPE) */ // [i_probe]
+
+        int     *probe_phase;           /**< array of phase indices */ // [i_probe]
+
+        int     *probe_data;            /**< array of data indices */ // [i_probe]
+
+        double  *probe_value;           /**< value at probe coordinates */ // [i_probe]
+
+        double  **probe_x;              /**< probe coordinates */ // [i_probe][i_dim]
 
     } Dump_Dict_type;
 

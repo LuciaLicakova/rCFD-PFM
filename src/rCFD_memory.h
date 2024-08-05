@@ -27,6 +27,25 @@ int **malloc_i_2d(int n1, int n2)
     return array;
 }
 
+int **realloc_i_2d(int **array, int n1, int n2)
+{
+    if(array == NULL){
+        return malloc_i_2d(n1, n2);
+    }
+
+    int i, n = 0;
+    int nbytes = (int)(sizeof(int) * n1 * n2);
+    int *data = (int*)realloc(array[0], nbytes);
+    nbytes = (int)(sizeof(int*) * n1);
+    array = (int**)realloc(array, nbytes);
+
+    for (i = 0; i < n1; ++i) {
+      array[i] = &data[n];
+      n += n2;
+    }
+    return array;
+}
+
 void free_i_2d(int **array)
 {
     if (array == NULL) return;
@@ -47,6 +66,25 @@ double **malloc_r_2d(int n1, int n2)
     for(i = 0; i < n1; ++i){
         array[i] = &data[n];
         n += n2;
+    }
+    return array;
+}
+
+double **realloc_r_2d(double **array, int n1, int n2)
+{
+    if(array == NULL){
+        return malloc_r_2d(n1, n2);
+    }
+
+    int i, n = 0;
+    int nbytes = (int)(sizeof(double) * n1 * n2);
+    double *data = (double*)realloc(array[0], nbytes);
+    nbytes = (int)(sizeof(double*) * n1);
+    array = (double**)realloc(array, nbytes);
+
+    for (i = 0; i < n1; ++i) {
+      array[i] = &data[n];
+      n += n2;
     }
     return array;
 }
@@ -211,7 +249,7 @@ int test_memory(rCFD_type* rcfd)
             for(k = 0; k < n3; ++k){
                 if(iarray3d) iarray3d[i][j][k] = (i+1)*(j+1)*(k+1);
                 if(rarray3d) rarray3d[i][j][k] = (i+1)*(j+1)*(k+1)*2.0;
-                for(l = 0; l< n4; ++l){
+                for(l = 0; l < n4; ++l){
                     if(iarray4d) iarray4d[i][j][k][l] = (i+1)*(j+1)*(k+1)*(l+1);
                 }
             }
@@ -273,7 +311,45 @@ int test_memory(rCFD_type* rcfd)
                 }
             }
         }
+        Message0("\n");
     }
+
+    // test realloc functions
+    iarray2d = realloc_i_2d(iarray2d, n1+2, n2);
+    rarray2d = realloc_r_2d(rarray2d, n1+2, n2);
+
+    if(!iarray2d) success |= 32;
+    if(!rarray2d) success |= 64;
+
+    // fill arrays
+    for(i = n1; i < n1+2; ++i){
+        for(j = 0; j < n2; ++j){
+            if(iarray2d) iarray2d[i][j] = (i+1)*(j+1);
+            if(rarray2d) rarray2d[i][j] = (i+1)*(j+1)*2.0;
+        }
+    }
+
+    // print to screen
+    if(iarray2d){
+        for(i = 0; i < n1+2; ++i){
+            for(j = 0; j < n2; ++j){
+                Message0("iarray2d[%d][%d] = %6d ", i, j, iarray2d[i][j]);
+            }
+            Message0("\n");
+        }
+        Message0("\n");
+    }
+
+    if(rarray2d){
+        for(i = 0; i < n1+2; ++i){
+            for(j = 0; j < n2; ++j){
+                Message0("rarray2d[%d][%d] = %8.2f ", i, j, rarray2d[i][j]);
+            }
+            Message0("\n");
+        }
+        Message0("\n");
+    }
+
 
     // test free functions with non-NULL pointers
     free_i_2d(iarray2d);

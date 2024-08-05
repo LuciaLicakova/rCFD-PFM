@@ -90,7 +90,7 @@
                     max_fluent_cell_threads_id = THREAD_ID(t);
                 }
 
-                number_of_fluent_cell_threads ++;
+                number_of_fluent_cell_threads++;
 
             }}
 
@@ -102,7 +102,7 @@
 
                 Fluent_Topo->global_cell_thread_id[THREAD_ID(t)] = i_thread;
 
-                i_thread ++;
+                i_thread++;
 
             }}
         }
@@ -119,7 +119,7 @@
 
                     if(C_PART(i_fluent_cell, t) == myid){
 
-                        Fluent_Topo->number_of_int_cells ++;
+                        Fluent_Topo->number_of_int_cells++;
                     }
 
                     if(max_fluent_cell_id < i_fluent_cell){
@@ -222,11 +222,11 @@
 
                     if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
 
-                        Fluent_Topo->number_of_int_faces ++;
+                        Fluent_Topo->number_of_int_faces++;
                     }
                     else if((C_PART(c0, ct0) == myid) || (C_PART(c1, ct1) == myid)){
 
-                        Fluent_Topo->number_of_ext_faces ++;
+                        Fluent_Topo->number_of_ext_faces++;
                     }
                 }
             }end_f_loop(i_fluent_face, t)}}
@@ -285,11 +285,11 @@
 
                 if(C_PART(i_fluent_cell, t) == myid){
 
-                    number_of_int_cells ++;
+                    number_of_int_cells++;
                 }
                 else{
 
-                    number_of_ext_cells ++;
+                    number_of_ext_cells++;
                 }
 
             }end_c_loop_all(i_fluent_cell, t)}}
@@ -343,11 +343,11 @@
 
                         if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
 
-                            number_of_int_faces ++;
+                            number_of_int_faces++;
                         }
                         else if((C_PART(c0, ct0) == myid) || (C_PART(c1, ct1) == myid)){
 
-                            number_of_ext_faces ++;
+                            number_of_ext_faces++;
                         }
                     }
 

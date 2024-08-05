@@ -51,8 +51,10 @@
     MPI_Recv(buffer, nelem, MPI_DOUBLE, from, tag, rcfd->Parallel->world, MPI_STATUS_IGNORE)
 
 #define PRF_GISUM(a,b,c) \
-    MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_INT, MPI_SUM, rcfd->Parallel->world); \
-    memcpy(c, a, b*sizeof(int))
+    MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_INT, MPI_SUM, rcfd->Parallel->world);
+
+#define PRF_GRSUM(a,b,c) \
+    MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_DOUBLE, MPI_SUM, rcfd->Parallel->world);
 
 #define PRF_GSYNC() \
     MPI_Barrier(rcfd->Parallel->world)
@@ -79,6 +81,30 @@ int64_t prf_gi64low1(void *handle, int64_t a);
 
 #define host_to_node_int_1(a) \
     MPI_Bcast(&a, 1, MPI_INT, node_zero, rcfd->Parallel->world)
+
+int prf_create_gatherv0_int(void *handle, int *sarray, int count ,int **rarray0);
+int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **rarray0);
+
+#define PRF_GATHER_INT(rarray, sarray, count, root) \
+    MPI_Gather(sarray, count, MPI_INT, rarray, count, MPI_INT, root, rcfd->Parallel->world)
+
+#define PRF_GATHER_REAL(rarray, sarray, count, root) \
+    MPI_Gather(sarray, count, MPI_DOUBLE, rarray, count, MPI_DOUBLE, root, rcfd->Parallel->world)
+
+#define PRF_GATHERV_INT(rarray, sarray, rcounts, scount, displs, root) \
+    MPI_Gatherv(sarray, scount, MPI_INT, rarray, rcounts, displs, MPI_INT, root, rcfd->Parallel->world);
+
+#define PRF_GATHERV_REAL(rarray, sarray, rcounts, scount, displs, root) \
+    MPI_Gatherv(sarray, scount, MPI_DOUBLE, rarray, rcounts, displs, MPI_DOUBLE, root, rcfd->Parallel->world);
+
+#define PRF_CREATE_GATHERV0_INT(rarray0, sarray, scount)    prf_create_gatherv0_int(rcfd, sarray, scount, rarray0)
+#define PRF_CREATE_GATHERV0_REAL(rarray0, sarray, scount)   prf_create_gatherv0_real(rcfd, sarray, scount, rarray0)
+
+#define PRF_BCAST_INT(array, count, root) \
+    MPI_Bcast(array, count, MPI_INT, root, rcfd->Parallel->world)
+
+#define PRF_BCAST_REAL(array, count, root) \
+    MPI_Bcast(array, count, MPI_DOUBLE, root, rcfd->Parallel->world)
 
 #else // RCFD_SERIAL
 
@@ -111,8 +137,18 @@ int64_t prf_gi64low1(void *handle, int64_t a);
 #define PRF_GI64LOW1(a)  (a)
 
 #define PRF_GISUM(a,b,c) memcpy(c, a, b*sizeof(int))
+#define PRF_GRSUM(a,b,c) memcpy(c, a, b*sizeof(double))
 
 #define host_to_node_int_1(a)
+
+#define PRF_GATHER_INT(rarray, sarray, count, root)
+#define PRF_GATHER_REAL(rarray, sarray, count, root)
+#define PRF_GATHERV_INT(rarray, sarray, rcounts, scount, displs, root)
+#define PRF_GATHERV_REAL(rarray, sarray, rcounts, scount, displs, root)
+#define PRF_CREATE_GATHERV0_INT(rarray0, sarray, scount)    (scount)
+#define PRF_CREATE_GATHERV0_REAL(rarray0, sarray, scount)   (scount)
+#define PRF_BCAST_INT(array, count, root)
+#define PRF_BCAST_REAL(array, count, root)
 
 #endif // RCFD_LIB_MPI
 
@@ -128,6 +164,19 @@ int64_t prf_gi64low1(void *handle, int64_t a);
 #define MPI_Init(x, y)
 #define MPI_Comm_rank(world, rankptr)   if(rankptr) *(rankptr) = myid
 #define MPI_Comm_size(world, sizeptr)   if(sizeptr) *(sizeptr) = compute_node_count
+
+void prf_gatherv_int(int *sarray, int scount, int *rarray, const int recvcounts[], const int displs[], int root);
+void prf_gatherv_real(double *sarray, int scount, double *rarray, const int recvcounts[], const int displs[], int root);
+int prf_create_gatherv0_int(void *handle, int *sarray, int count, int **rarray0);
+int prf_create_gatherv0_real(void *handle, double *sarray, int count, double **rarray0);
+
+#define PRF_GATHER_INT(rarray, sarray, count, root)   prf_gather_int_even(rarray, sarray, count, root)
+#define PRF_GATHER_REAL(rarray, sarray, count, root)  prf_gather_real_even(rarray, sarray, count, root)
+#define PRF_GATHERV_INT(rarray, sarray, rcounts, scount, displs, root)  prf_gatherv_int(sarray, scount, rarray, rcounts, displs, root)
+#define PRF_GATHERV_REAL(rarray, sarray, rcounts, scount, displs, root) prf_gatherv_real(sarray, scount, rarray, rcounts, displs, root)
+#define PRF_CREATE_GATHERV0_INT(rarray0, sarray, scount)    prf_create_gatherv0_int(NULL, sarray, scount, rarray0)
+#define PRF_CREATE_GATHERV0_REAL(rarray0, sarray, scount)   prf_create_gatherv0_real(NULL, sarray, scount, rarray0)
+
 #endif
 
 #endif // RCFD_H

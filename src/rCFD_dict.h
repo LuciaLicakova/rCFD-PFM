@@ -12,6 +12,7 @@
 #include <string.h>
 #include "rCFD_macros.h"
 #include "rCFD_types.h"
+#include "rCFD_utilities.h"
 
 /**
  * @brief set integer property in solver dict
@@ -215,10 +216,6 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
         if(strcmp(property, "number_of_data") == 0){
 
             rcfd->Phase_Dict[i_phase].number_of_data = value;
-        }
-        else if(strcmp(property, "number_of_concentration_data") == 0){
-
-            rcfd->Phase_Dict[i_phase].number_of_concentration_data = value;
         }
         else if(strcmp(property, "hindered_drift_on") == 0){
 
@@ -483,6 +480,13 @@ int set_rec_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Rec_Dict->number_of_adapt_vof_loops = value;
         }
+        else if(strcmp(property, "seed") == 0){
+
+            if(value < 0)
+                return -1;
+
+            rcfd->Rec_Dict->seed = value;
+        }
         else{
 
             return -1;
@@ -737,13 +741,20 @@ int set_dump_dict_property_i(void *handle, int i_phase, int i_data, const char *
 
             rcfd->Dump_Dict->dump_interval = value;
         }
+        else if(strcmp(property, "overwrite_interval") == 0){
+
+            rcfd->Dump_Dict->overwrite_interval = value;
+        }
+        else if(strcmp(property, "dump_file_type") == 0){
+
+            if(value < 0 || value >= FT_MAX)
+                return -1;
+
+            rcfd->Dump_Dict->dump_file_type = value;
+        }
         else if(strcmp(property, "multifile_output_on") == 0){
 
             rcfd->Dump_Dict->multifile_output_on = value;
-        }
-        else if(strcmp(property, "overwrite_on") == 0){
-
-            rcfd->Dump_Dict->overwrite_on = value;
         }
         else if(strcmp(property, "dump_vof") == 0){
 
@@ -772,6 +783,10 @@ int set_dump_dict_property_i(void *handle, int i_phase, int i_data, const char *
                 return -1;
 
             rcfd->Dump_Dict->dump_rec_user_data[i_data] = value;
+        }
+        else if(strcmp(property, "probe_interval") == 0){
+
+            rcfd->Dump_Dict->probe_interval = value;
         }
         else{
 
@@ -1190,6 +1205,142 @@ int set_solver_dict_property_s(void *handle, const char *property, const char *v
 }
 
 /**
+ * @brief Add a new probe
+ * @param rcfd          pointer to previously created rCFD instance
+ * @param probe_type    which type of data to probe: cell data, vof data, user data, rec user data
+ * @param i_layer       specifies the cell layer to search for probe cell
+ * @param i_phase       specifies the phase for a phase-specific probe
+ * @param i_data        specifies the data index
+ * @param x             specifies the probe position
+ */
+void dump_dict_add_probe(rCFD_type *rcfd, int probe_type, int i_layer, int i_phase, int i_data, double *x)
+{
+#if RP_NODE
+    int probe_node = 0;
+    int i_probe = rcfd->Dump_Dict->probe_count;
+
+    // find closest local cell center
+    double dist_sq = 0.;
+    int i_cell = find_closest_cell_to_point(rcfd, i_layer, x, &dist_sq);
+
+    double *dist_sq_all = (double*)malloc(sizeof(double) * compute_node_count);
+
+    // find closest global cell center
+    PRF_GATHER_REAL(dist_sq_all, &dist_sq, 1, 0);
+
+    if(myid == 0){
+
+        int i_node;
+        double min_dist_sq = dist_sq;
+
+        for(i_node = 1; i_node < compute_node_count; ++i_node){
+
+            if(dist_sq_all[i_node] < min_dist_sq){
+
+                min_dist_sq = dist_sq_all[i_node];
+                probe_node = i_node;
+            }
+        }
+    }
+
+    free(dist_sq_all);
+
+    PRF_BCAST_INT(&probe_node, 1, 0);
+
+    if(probe_node != myid)
+        i_cell = -1; // nearest cell center not on this compute node
+
+    rcfd->Dump_Dict->probe_count++;
+
+    rcfd->Dump_Dict->probe_layer= (int*)realloc(rcfd->Dump_Dict->probe_layer,sizeof(int) * rcfd->Dump_Dict->probe_count);
+    rcfd->Dump_Dict->probe_cell = (int*)realloc(rcfd->Dump_Dict->probe_cell, sizeof(int) * rcfd->Dump_Dict->probe_count);
+    rcfd->Dump_Dict->probe_type = (int*)realloc(rcfd->Dump_Dict->probe_type, sizeof(int) * rcfd->Dump_Dict->probe_count);
+    rcfd->Dump_Dict->probe_phase= (int*)realloc(rcfd->Dump_Dict->probe_phase,sizeof(int) * rcfd->Dump_Dict->probe_count);
+    rcfd->Dump_Dict->probe_data = (int*)realloc(rcfd->Dump_Dict->probe_data, sizeof(int) * rcfd->Dump_Dict->probe_count);
+    rcfd->Dump_Dict->probe_value= (double*)realloc(rcfd->Dump_Dict->probe_value, sizeof(double) * rcfd->Dump_Dict->probe_count);
+    rcfd->Dump_Dict->probe_x    = realloc_r_2d(rcfd->Dump_Dict->probe_x, rcfd->Dump_Dict->probe_count, 3);
+
+    rcfd->Dump_Dict->probe_layer[i_probe]   = i_layer;
+    rcfd->Dump_Dict->probe_cell[i_probe]    = i_cell;
+    rcfd->Dump_Dict->probe_type[i_probe]    = probe_type;
+    rcfd->Dump_Dict->probe_phase[i_probe]   = i_phase;
+    rcfd->Dump_Dict->probe_data[i_probe]    = i_data;
+    rcfd->Dump_Dict->probe_value[i_probe]   = 0.0;
+    rcfd->Dump_Dict->probe_x[i_probe][0]    = x[0];
+    rcfd->Dump_Dict->probe_x[i_probe][1]    = x[1];
+    rcfd->Dump_Dict->probe_x[i_probe][2]    = x[2];
+#endif
+}
+
+/**
+ * @brief set integer property in dump dict
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the layer if the property is per-layer
+ * @param i_phase   specifies the phase if the property is per-phase
+ * @param i_data    specifies the data index if the property is per-data
+ * @param property  name of the property to be set
+ * @param value     3d array of double values to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int set_dump_dict_property_r_3d(void *handle, int i_layer, int i_phase, int i_data, const char *property, double *value)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(!(rcfd->dict_write_permission_mask & WRITE_DUMP_DICT))
+            return -1;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return -1;
+
+        if(strcmp(property, "probe_cell_data") == 0){
+
+            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+                return -1;
+
+            if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+                return -1;
+
+            dump_dict_add_probe(rcfd, PT_CELL, i_layer, i_phase, i_data, value);
+        }
+        else if(strcmp(property, "probe_vof") == 0){
+
+            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+                return -1;
+
+            dump_dict_add_probe(rcfd, PT_VOF, i_layer, i_phase, i_data, value);
+        }
+        else if(strcmp(property, "probe_user") == 0){
+
+            if(i_data < 0 || i_data >= _CELL_DICT(i_layer).number_of_user_vars)
+                return -1;
+
+            dump_dict_add_probe(rcfd, PT_USER, i_layer, i_phase, i_data, value);
+        }
+        else if(strcmp(property, "probe_rec_user") == 0){
+
+            if(i_data < 0 || i_data >= _CELL_DICT(i_layer).number_of_rec_user_vars)
+                return -1;
+
+            dump_dict_add_probe(rcfd, PT_REC_USER, i_layer, i_phase, i_data, value);
+        }
+        else{
+
+            return -1;
+        }
+
+        return 0;
+    }
+#endif
+
+    return -1;
+}
+
+/**
  * @brief set string property in file dict
  *
  * @param handle    pointer to previously created rCFD instance
@@ -1284,6 +1435,12 @@ int set_file_dict_property_s(void *handle, const char *property, const char *val
             free(rcfd->File_Dict->Dump_filename);
             rcfd->File_Dict->Dump_filename                  = (char*)malloc((strlen(value)+1)*sizeof(char));
             strcpy(rcfd->File_Dict->Dump_filename, value);
+        }
+        else if(strcmp(property, "Probe_filename") == 0){
+
+            free(rcfd->File_Dict->Probe_filename);
+            rcfd->File_Dict->Probe_filename                 = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->Probe_filename, value);
         }
         else {
 

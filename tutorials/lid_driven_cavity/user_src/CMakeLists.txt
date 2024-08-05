@@ -1,0 +1,43 @@
+CMAKE_MINIMUM_REQUIRED(VERSION 2.8)
+PROJECT(rCFDtransportSolver C)
+
+OPTION(USE_MPI "build with MPI support" ON)
+INCLUDE(CheckIncludeFile)
+
+FILE(GLOB SOURCES *.c)
+INCLUDE_DIRECTORIES(../../../src)
+
+ADD_DEFINITIONS(-DRCFD_STANDALONE)
+
+IF(MSVC)
+    ADD_DEFINITIONS(-D_CRT_SECURE_NO_WARNINGS)
+endif()
+
+SET(SOURCES main.c ../../../src/rCFD_library.h)
+ADD_EXECUTABLE(rcfd_transport_solver ${SOURCES})
+SET_TARGET_PROPERTIES(rcfd_transport_solver PROPERTIES OUTPUT_NAME rcfd_run)
+
+IF(NOT WIN32)
+    TARGET_LINK_LIBRARIES(rcfd_transport_solver rcfd_transport_lib)
+ENDIF()
+
+#=======================================
+
+IF(USE_MPI)
+  FIND_PACKAGE(MPI REQUIRED)
+
+  IF(MPI_FOUND)
+    ADD_DEFINITIONS(-DRCFD_LIB_MPI)
+    INCLUDE_DIRECTORIES(${MPI_INCLUDE_PATH})
+    TARGET_LINK_LIBRARIES(rcfd_transport_solver ${MPI_LIBRARIES})
+
+    IF(MPI_COMPILE_FLAGS)
+      SET_TARGET_PROPERTIES(rcfd_transport_solver PROPERTIES COMPILE_FLAGS "${MPI_COMPILE_FLAGS}")
+    ENDIF()
+
+    IF(MPI_LINK_FLAGS)
+      SET_TARGET_PROPERTIES(rcfd_transport_solver PROPERTIES LINK_FLAGS "${MPI_LINK_FLAGS}")
+    ENDIF()
+  ENDIF(MPI_FOUND)
+ENDIF(USE_MPI)
+

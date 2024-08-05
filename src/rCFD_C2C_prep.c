@@ -1082,7 +1082,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                         // valid vof cell
                         if(_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
 
-                            for(i_dim = 0; i_dim < 3; i_dim ++){
+                            for(i_dim = 0; i_dim < 3; i_dim++){
 
                                 _C(i_layer).cfd_displ[i_phase][i_cell][i_dim] = C_UDSI(i_fluent_cell, t_phase,
                                                                                 ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
@@ -1105,7 +1105,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                         // invalid vof cell
                         else{
 
-                            for(i_dim = 0; i_dim < 3; i_dim ++){
+                            for(i_dim = 0; i_dim < 3; i_dim++){
 
                                 _C(i_layer).cfd_displ[i_phase][i_cell][i_dim] = 0.0;
 
@@ -1150,7 +1150,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
                         C_CENTROID(x, i_fluent_cell, t);
 
-                        for(i_dim = 0; i_dim < 3; i_dim ++){
+                        for(i_dim = 0; i_dim < 3; i_dim++){
 
                             C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
                             C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
@@ -1293,6 +1293,9 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
         rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_inlet_bc: boundary condition set for wrong UDS");
         return;
     }
+
+    // map from phase-specific dim index to basic dim index (all phases get the same values)
+    i_off %= 3;
 
     begin_f_loop_int(i_face, t){
 
@@ -1459,7 +1462,7 @@ void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
 
             i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
-            for(i_dim = 0; i_dim < 3; i_dim ++){
+            for(i_dim = 0; i_dim < 3; i_dim++){
 
                 if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
 
@@ -1733,7 +1736,7 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
                         shifts_from_my_node_cal_coords[3 * i_shift_from_my_node + i_dim] = global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)];
                     }
 
-                    i_shift_from_my_node ++;
+                    i_shift_from_my_node++;
                 }
             }
         }
@@ -1768,7 +1771,7 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
                             list_of_double[(3 * i_shift_from_my_node + i_dim)] = global_inter_node_shift_cal_coords[(3 * i_shift + i_dim)];
                         }
 
-                        i_shift_from_my_node ++;
+                        i_shift_from_my_node++;
                     }
                 }
 
@@ -1938,7 +1941,7 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
 
                     rCFD_shiftcpy(&shift_to_my_node[i_shift_to_my_node], &global_inter_node_shift[i_shift]);
 
-                    i_shift_to_my_node ++;
+                    i_shift_to_my_node++;
                 }
             }
         }
@@ -1965,7 +1968,7 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
                         list_of_int[(4 * i_shift_new + 3)] = global_inter_node_shift[i_shift].node1;
                         list_of_w0[i_shift_new] = global_inter_node_shift[i_shift].w0;
 
-                        i_shift_new ++;
+                        i_shift_new++;
                     }
                 }
 

@@ -36,6 +36,23 @@
 
 
 /**
+ * @brief get rCFD library version as a string of the form "rCFD major.minor.patch"
+ *
+ * @param major get major version
+ * @param minor get minor version
+ * @param patch get patch level
+ * @return rCFD library version string
+ */
+const char* rcfd_version(int *major, int *minor, int *patch)
+{
+    if(major) *major = RCFD_VERSION_MAJOR;
+    if(minor) *minor = RCFD_VERSION_MINOR;
+    if(patch) *patch = RCFD_VERSION_PATCH;
+
+    return RCFD_VERSION_STRING;
+}
+
+/**
  * @brief create an instance of rCFD and return a pointer to it;
  *        pass in command-line args and MPI communicator to run on
  *
@@ -751,6 +768,10 @@ int rcfd_set_dict_property_r_3d(void *handle, const char *dict, int i_layer, int
         if(strcmp(dict, "Data_Dict") == 0){
 
             return set_data_dict_property_r_3d(handle, i_phase, i_data, property, value);
+        }
+        else if(strcmp(dict, "Dump_Dict") == 0){
+
+            return set_dump_dict_property_r_3d(handle, i_layer, i_phase, i_data, property, value);
         }
     }
 
@@ -1565,6 +1586,30 @@ double** rcfd_get_cell_rec_user(void *handle, int i_layer, int i_frame)
 }
 
 /**
+ * @brief get the value for a given probe (collective function, must be called from all processes)
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_probe   specifies the probe to query
+ * @return probe value or zero if handle or i_probe is invalid
+ */
+double rcfd_get_probe_value(void *handle, int i_probe)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_probe < 0 || i_probe >= rcfd->Dump_Dict->probe_count)
+            return 0.0;
+
+        return dump_get_probe_value(rcfd, i_probe);
+    }
+#endif // RP_NODE
+
+    return 0.0;
+}
+
+/**
  * @brief get distance between a cell center and given point coordinates
  *
  * @param handle    pointer to previously created rCFD instance
@@ -2185,4 +2230,48 @@ double rcfd_get_balance_mass_integral_target_global(void *handle, int i_phase, i
 
     return 0.0;
 }
+
+
+#if defined(RCFD_LIB_TEST_MODULES)
+/**
+ * @brief run basic tests for the given module
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param module    name of module to test
+ * @return 0 on success, else non-zero error code
+ * @retval -1 invalid handle or module name
+ */
+int rcfd_test_module(void *handle, const char *module)
+{
+    int success = 0;
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(strcmp(module, "all") == 0){
+            success |= test_memory(rcfd);
+            success |= test_parallel(rcfd);
+            success |= test_report(rcfd);
+        }
+        else if(strcmp(module, "memory") == 0){
+            success |= test_memory(rcfd);
+        }
+        else if(strcmp(module, "parallel") == 0){
+            success |= test_parallel(rcfd);
+        }
+        else if(strcmp(module, "report") == 0){
+            success |= test_report(rcfd);
+        }
+        else{
+            return -1;
+        }
+    }
+    else{
+        return -1;
+    }
+#endif // RP_NODE
+    return success;
+}
+#endif // RCFD_LIB_TEST_MODULES
 

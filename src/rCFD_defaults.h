@@ -17,9 +17,6 @@
     www.particulate-flow.at
 */
 
-    #define     GLOBAL_VERSION_YEAR     2023
-    #define     GLOBAL_VERSION_MONTH    02
-
 
     void default_Report(rCFD_type* rcfd)
     {
@@ -46,9 +43,6 @@
 
     void default_Solver_Dict(rCFD_type* rcfd)
     {
-        rcfd->Solver_Dict->version_year =     GLOBAL_VERSION_YEAR;
-        rcfd->Solver_Dict->version_month =    GLOBAL_VERSION_MONTH;
-
         rcfd->Solver_Dict->report_priority =  RP_WARNING;
 
         rcfd->Solver_Dict->profiling_on =         1;
@@ -149,6 +143,7 @@
         rcfd->File_Dict->Rec_Frames_filename            = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Topo_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Dump_filename                  = (char*)malloc(32*sizeof(char));
+        rcfd->File_Dict->Probe_filename                 = (char*)malloc(32*sizeof(char));
 
         strcpy(rcfd->File_Dict->tracer_start_position_filename, "./data/tmp/tracer_start_pos.inj");
         strcpy(rcfd->File_Dict->C2C_filename,                   "./data/c2c/c2c");
@@ -165,6 +160,7 @@
         strcpy(rcfd->File_Dict->Rec_Frames_filename,            "./post/rec_frames_monitor.out");
         strcpy(rcfd->File_Dict->Topo_filename,                  "./data/topo/topo");
         strcpy(rcfd->File_Dict->Dump_filename,                  "./post/dump");
+        strcpy(rcfd->File_Dict->Probe_filename,                 "./post/probes");
     }
 
     void default_Phase_Dict(rCFD_type* rcfd)
@@ -288,6 +284,8 @@
         rcfd->Rec_Dict->format = quarter_jumps_format;
 
         rcfd->Rec_Dict->monitor_rec_frames_on = 0;
+
+        rcfd->Rec_Dict->seed = -1;
 
         // rcfd->Rec_Dict->adapt_vof_stitching_on
         {
@@ -481,11 +479,13 @@
 #if RP_NODE
         int i_phase, i_data, i_user, i_layer = 0;
 
-        rcfd->Dump_Dict->dump_interval = -1;
+        rcfd->Dump_Dict->dump_interval = 0;
+
+        rcfd->Dump_Dict->overwrite_interval = 0;
 
         rcfd->Dump_Dict->multifile_output_on = 0;
 
-        rcfd->Dump_Dict->overwrite_on = 0;
+        rcfd->Dump_Dict->dump_file_type = FT_BINARY;
 
         rcfd->Dump_Dict->dump_vof = 0;
 
@@ -506,6 +506,16 @@
 
             rcfd->Dump_Dict->dump_rec_user_data[i_user] = 0;
         }
+
+        rcfd->Dump_Dict->probe_count = 0;
+        rcfd->Dump_Dict->probe_interval = 0;
+        rcfd->Dump_Dict->probe_layer = NULL;
+        rcfd->Dump_Dict->probe_cell = NULL;
+        rcfd->Dump_Dict->probe_type = NULL;
+        rcfd->Dump_Dict->probe_phase = NULL;
+        rcfd->Dump_Dict->probe_data = NULL;
+        rcfd->Dump_Dict->probe_value = NULL;
+        rcfd->Dump_Dict->probe_x = NULL;
 #endif
     }
 

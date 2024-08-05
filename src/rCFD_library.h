@@ -20,6 +20,8 @@
 extern "C" {
 #endif
 
+const char* rcfd_version(int *major, int *minor, int *patch);
+
 // main flow control methods
 #if defined(RCFD_LIB_MPI)
 void rcfd_open(int argc, char **argv, MPI_Comm comm, void **ptr);
@@ -93,6 +95,7 @@ double** rcfd_get_cell_vof          (void *handle, int i_layer, int i_frame); //
 double** rcfd_get_cell_calibration  (void *handle, int i_layer, int i_phase); // [i_cell][i_dim]
 double** rcfd_get_cell_user         (void *handle, int i_layer);              // [i_cell][i_user]
 double** rcfd_get_cell_rec_user     (void *handle, int i_layer, int i_frame); // [i_cell][i_rec_user]
+double   rcfd_get_probe_value       (void *handle, int i_probe);
 double   rcfd_cell2point_distance   (void *handle, int i_layer, int cell_id, double* point_x);
 // for preparation mode
 double* rcfd_get_cell_crossing_time (void *handle, int i_layer, int i_phase); // [i_cell]
@@ -132,6 +135,11 @@ double rcfd_get_balance_mass_integral(void *handle, int i_phase, int i_data);
 double rcfd_get_balance_mass_integral_target(void *handle, int i_phase, int i_data);
 double rcfd_get_balance_mass_integral_global(void *handle, int i_phase, int i_data);
 double rcfd_get_balance_mass_integral_target_global(void *handle, int i_phase, int i_data);
+
+
+#if defined(RCFD_LIB_TEST_MODULES)
+int rcfd_test_module(void *handle, const char *module);
+#endif
 
 #ifdef __cplusplus
 }

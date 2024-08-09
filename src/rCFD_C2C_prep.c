@@ -2058,7 +2058,6 @@ double get_interpolation_diffusivity(C2C_shift_type *new_shifts, int len_new_shi
             }
         }
     }
-    return n;
     if(n>1)
         return (n / (n-1.0) * diff) / (2.0 * timestep_size);
     return 0;
@@ -2483,8 +2482,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                           rcfd->Solver_Dict->global_time_step,
                                           cell_centers_parallel,
                                           1);
-
-                rcfd_calc_db_quality(rcfd, i_layer, i_phase);
 
                 free(cell_centers_parallel[0]);
                 free(cell_centers_parallel);

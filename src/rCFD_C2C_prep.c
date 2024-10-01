@@ -1295,7 +1295,7 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
     }
 
     // map from phase-specific dim index to basic dim index (all phases get the same values)
-    i_off %= 3;
+    i_off %= udsi_per_phase;
 
     begin_f_loop_int(i_face, t){
 
@@ -2805,7 +2805,8 @@ void rCFD_write_fields(rCFD_type* rcfd)
                             if(rcfd->Solver_Dict->local_diff_format == viscosity_based_format){
                                 _C_local_diff_tmp[i_cell] = C_MU_EFF(i_fluent_cell, t_phase) / C_R(i_fluent_cell, t_phase)
                                         - _C(i_layer).local_diff[0][i_phase][i_cell];   // (m2/s)
-                                if(_C_local_diff_tmp[i_cell] < 0.0) _C_local_diff_tmp[i_cell] = 0.0;
+                                if(_C_local_diff_tmp[i_cell] < 0.0)
+                                    _C_local_diff_tmp[i_cell] = 0.0;
 
                             }else if(rcfd->Solver_Dict->local_diff_format == field_based_format){
                                 C_UDMI(i_fluent_cell, t, 0) = get_diff_const(_C(i_layer).cfd_diff [i_phase][i_cell],
@@ -2813,10 +2814,8 @@ void rCFD_write_fields(rCFD_type* rcfd)
                                 C_UDMI(i_fluent_cell, t, 1) = _C(i_layer).local_diff[0][i_phase][i_cell];
 
                                 C_UDMI(i_fluent_cell, t, 2) = C_UDMI(i_fluent_cell, t, 0) - C_UDMI(i_fluent_cell, t, 1);   // (m2/s)
-                                if(C_UDMI(i_fluent_cell, t, 2) < 0.0) C_UDMI(i_fluent_cell, t, 2) = 0.0;
-
-
-                                _C_local_diff_tmp[i_cell] = C_R(i_fluent_cell, t_phase);
+                                if(C_UDMI(i_fluent_cell, t, 2) < 0.0)
+                                    C_UDMI(i_fluent_cell, t, 2) = 0.0;
                             }
 
                         }end_c_loop_all(i_fluent_cell, t)
@@ -3255,6 +3254,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
                 Message("\n...rCFD_write_Rec: wrote %s ...\n", file_name);
                 fclose(f_out);
+
             }
 #endif // RP_HOST
         }

@@ -359,7 +359,6 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
             report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields: invalid args", myid);
             return -1;
         }
-
         return shift_from_displacement_fields(handle, i_layer, i_phase);
     }
 #endif // RP_NODE

@@ -427,6 +427,7 @@ to modify the desired entry. Possible options are:
 | `"face_swap_max_per_loop"`             | real     | `0.125`       | maximum fraction of data to exchange during face swap operation        |
 | `"face_swap_min"`                      | real     | `0.015625`    | currently unused                                                       |
 | `"face_swap_max_loops"`                | integer  | `4`           | maximum number of loops for face swap operations                       |
+| `"local_diff_format"`                  | integer  | `0`           | sets method of calculating diffusion. `viscosity_based_format` or `field_based_format`, default: `viscosity_based_format` |
 | `"number_of_drift_loops"`              | integer  | `1`           | number of loops for applying data drifting                             |
 | `"balance_correction_update"`          | integer  | `1`           | every how many time steps balance corrections are applied              |
 | `"control_conc_sum_on"`                | integer  | `1`           | adjust concentration data such that their sum is one: `0` (off), `1` (on) |

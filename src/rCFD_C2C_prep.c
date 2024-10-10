@@ -1252,6 +1252,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
             }
         }end_f_loop_int(i_face, t)
     }else{
+
         // If the UDSI storage isn't allocated yet, or if it's then init the profile with standard values.
         begin_f_loop_int(i_face, t){
             F_CENTROID(x_f, i_face, t);
@@ -2475,7 +2476,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         }
                     }
                 }
-
                 // propagate information to get final displacement pattern (only intra-process)
                 rCFD_test_displacement(rcfd, i_phase, 1);
 
@@ -2506,7 +2506,6 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
             }
         }
     }
-
 #endif // RP_NODE
 }
 

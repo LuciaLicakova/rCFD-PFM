@@ -2824,15 +2824,6 @@ void rCFD_write_fields(rCFD_type* rcfd)
                                         - _C(i_layer).local_diff[0][i_phase][i_cell];   // (m2/s)
                                 if(_C_local_diff_tmp[i_cell] < 0.0)
                                     _C_local_diff_tmp[i_cell] = 0.0;
-
-                            }else if(rcfd->Solver_Dict->local_diff_format == field_based_format){
-                                C_UDMI(i_fluent_cell, t, 0) = get_diff_const(_C(i_layer).cfd_diff [i_phase][i_cell],
-                                                                             rcfd->Solver_Dict->global_time_step);    // (m2/s)
-                                C_UDMI(i_fluent_cell, t, 1) = _C(i_layer).local_diff[0][i_phase][i_cell];
-
-                                C_UDMI(i_fluent_cell, t, 2) = C_UDMI(i_fluent_cell, t, 0) - C_UDMI(i_fluent_cell, t, 1);   // (m2/s)
-                                if(C_UDMI(i_fluent_cell, t, 2) < 0.0)
-                                    C_UDMI(i_fluent_cell, t, 2) = 0.0;
                             }
 
                         }end_c_loop_all(i_fluent_cell, t)

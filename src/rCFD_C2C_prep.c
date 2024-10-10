@@ -1232,7 +1232,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
         return;
     }
     if (THREAD_STORAGE(F_C0_THREAD(i_face, t), SV_UDS_I(i_uds)) != NULL
-            && (((N_TIME + 1) % rcfd->Solver_Dict->time_steps_per_monitoring_interval) != 0)){
+            && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) != 0)){
 
         //calculate the boundary value for the fixed gradient BC and the neighboring cell center
         begin_f_loop_int(i_face, t){
@@ -2476,15 +2476,19 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                                                               shift_to_my_node_count,
                                                                               _C(i_layer).x);
 
-                set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
-                                          &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
-                                          shift_to_my_node_count,
-                                          rcfd->Solver_Dict->global_time_step,
-                                          cell_centers_parallel,
-                                          1);
+                // no need to set a diffusion field or free cell_centers_parallel if there are no parallel shifts
+                //(but the allocation process itself uses parallel communication, so it always needs to happen)
+                if(shift_to_my_node_count > 0){
+                    set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
+                                              &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
+                                              shift_to_my_node_count,
+                                              rcfd->Solver_Dict->global_time_step,
+                                              cell_centers_parallel,
+                                              1);
 
-                free(cell_centers_parallel[0]);
-                free(cell_centers_parallel);
+                    free(cell_centers_parallel[0]);
+                    free(cell_centers_parallel);
+                }
             }
         }
     }

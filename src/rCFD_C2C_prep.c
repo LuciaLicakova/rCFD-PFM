@@ -2082,8 +2082,10 @@ int **malloc_outbound_cell_ids_per_node(int *requests, C2C_shift_type *shifts, i
 
     // allocate space for storing cell_ids
     for(i_node = 0; i_node < compute_node_count; i_node++){
-        if(requests[i_node] == 0)
+        if(requests[i_node] == 0){
+            outbound_cell_ids[i_node] = NULL;
             continue;
+        }
         outbound_cell_ids[i_node] = (int*)malloc(requests[i_node] * sizeof(int));
 
         for(i_cell = 0; i_cell < requests[i_node]; i_cell++)
@@ -2111,8 +2113,10 @@ int **malloc_inbound_cell_ids_per_node(int *requests){
 
     // allocate space for storing cell_ids
     for(i_node = 0; i_node < compute_node_count; i_node++){
-        if(requests[i_node] == 0)
+        if(requests[i_node] == 0){
+            inbound_cell_ids[i_node] = NULL;
             continue;
+        }
         inbound_cell_ids[i_node] = (int*)malloc(requests[i_node] * sizeof(int));
     }
     return inbound_cell_ids;
@@ -2124,8 +2128,10 @@ double ***malloc_cell_centers(int *requests){
 
     // allocate space for storing cell_ids
     for(i_node = 0; i_node < compute_node_count; i_node++){
-        if(requests[i_node] == 0)
+        if(requests[i_node] == 0){
+            cell_centers_per_node[i_node] = NULL;
             continue;
+        }
         double *temp = (double*)malloc(3 * requests[i_node] * sizeof(double));
         cell_centers_per_node[i_node] = (double**)malloc(requests[i_node] * sizeof(double*));
 
@@ -2140,11 +2146,17 @@ double **malloc_cell_centers_parallel(C2C_shift_type *shifts, int len_shifts, do
     int i_node, i_shift, i_cell, i_dim;
 
     //setup the cell_centers to be returned to the caller
-    double **cell_centers = (double**)malloc(len_shifts * sizeof(double*));
+    double **cell_centers;
+    if(len_shifts > 0){
 
-    double *temp = (double*)malloc(3*len_shifts * sizeof(double));
-    for(i_shift = 0; i_shift < len_shifts; i_shift++)
-        cell_centers[i_shift] = &temp[i_shift * 3];
+        cell_centers = (double**)malloc(len_shifts * sizeof(double*));
+
+        double *temp = (double*)malloc(3*len_shifts * sizeof(double));
+        for(i_shift = 0; i_shift < len_shifts; i_shift++)
+            cell_centers[i_shift] = &temp[i_shift * 3];
+    }else{
+        cell_centers = NULL;
+    }
 
     // malloc and init requests_per_node
     int *inbound_requests_per_node = (int*)malloc(compute_node_count * sizeof(int));
@@ -2267,7 +2279,9 @@ void set_local_diffusion_field(double *local_diff, C2C_shift_type *shifts, int l
     C2C_shift_type *shifts_to_cell = (C2C_shift_type*)malloc(4 * sizeof(C2C_shift_type));
     double **cell_centers_to_cell = (double**)malloc(4 * sizeof(double*));
 
-    int *f_cell_ids = (int*)malloc(len_shifts * sizeof(int));
+    int *f_cell_ids;
+    if(len_shifts > 0)f_cell_ids = (int*)malloc(len_shifts * sizeof(int));
+    else f_cell_ids = NULL;
 
     //make a separate list of cell_ids in order to set them to -1 when they have already been used for the diffusion calculation
     for(i_shift = 0; i_shift < len_shifts; i_shift++){

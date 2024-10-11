@@ -359,6 +359,7 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
             report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields: invalid args", myid);
             return -1;
         }
+
         return shift_from_displacement_fields(handle, i_layer, i_phase);
     }
 #endif // RP_NODE
@@ -799,6 +800,7 @@ int rcfd_set_dict_property_s(void *handle, const char *dict, int i_layer, int i_
             return set_file_dict_property_s(handle, property, value);
         }
         else if(strcmp(dict, "Solver_Dict") == 0){
+
             return set_solver_dict_property_s(handle, property, value);
         }
 #if 0

@@ -812,7 +812,7 @@
             }
         }
 
-        if(_C(i_layer).cfd_displ != NULL || _C(i_layer).cfd_diff != NULL){
+        if(_C(i_layer).cfd_displ != NULL){
 
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
@@ -820,13 +820,21 @@
 
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
-                        if( _C(i_layer).cfd_displ != NULL)
-                            _C(i_layer).cfd_displ[i_phase][i_cell][i_dim] = 0.0;
+                        _C(i_layer).cfd_displ[i_phase][i_cell][i_dim] = 0.0;
+                    }
+                }
+            }
+        }
 
-                        if( _C(i_layer).cfd_diff  != NULL){
-                            _C(i_layer).cfd_diff [i_phase][i_cell][i_dim    ] = 0.0;
-                            _C(i_layer).cfd_diff [i_phase][i_cell][i_dim + 3] = 0.0;
-                        }
+        if(_C(i_layer).cfd_diff != NULL){
+
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                    for(i_dim = 0; i_dim < 6; i_dim++){
+
+                        _C(i_layer).cfd_diff[i_phase][i_cell][i_dim] = 0.0;
                     }
                 }
             }

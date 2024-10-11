@@ -1364,7 +1364,6 @@ void project_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *min_new_shifts,
                         double **cell_centers)
 {
     // average with nearest nnb cell, however, this doesn't prevent information lock ...
-    double dist_c0, sum_of_weights, min_dist_id, min_dist;
     int nbytes = 3 * 3 * sizeof(double);
 
     int i_neighbors[3]= {0,1,len_aligned_neigh_list}; // indices to iterate through all tuple-combinations of neighbors

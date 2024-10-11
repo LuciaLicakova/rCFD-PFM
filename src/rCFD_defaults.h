@@ -773,20 +773,18 @@
                         }
                     }
 
-                    //loop_frames
                     for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                         fscanf(f_local_diff, "%d \n", &i_tmp);
 
                         if(i_tmp != _CELL_DICT(i_layer).number_of_cells){
 
-                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of int cells in %s does not match _Cell.Dict (%d %d - %d)",
+                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of cells in %s does not match _Cell.Dict (%d %d - %d)",
                                          myid, local_diff_filename, i_tmp, _CELL_DICT(i_layer).number_of_cells, i_frame);
 
                             return;
                         }
 
-                        //loop_int_cells
                         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                             fscanf(f_local_diff, "%le \n", &_C(i_layer).local_diff[i_frame][i_phase][i_cell]);

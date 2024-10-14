@@ -1312,7 +1312,7 @@ int set_dump_dict_property_r_3d(void *handle, int i_layer, int i_phase, int i_da
 }
 
 /**
- * @brief set string property in file dict
+ * @brief set string property in solver dict
  *
  * @param handle    pointer to previously created rCFD instance
  * @param property  name of the property to be set

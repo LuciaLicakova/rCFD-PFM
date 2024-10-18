@@ -2031,25 +2031,34 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
 /**
  * @brief This function calculates the standard deviation from the cell-center positions
  *        of a number of shifts and returns the corresponding diffusivity of these shifts
- * @param new_shifts
- * @param len_new_shifts
- * @param timestep_size
- * @param cell_centers
- * @return
+ * @param new_shifts array of C2C shifts whose standard deviation of the origin points should be calculated
+ * @param len_new_shifts length of new_shifts array
+ * @param timestep_size used as a scaling parameter in the calculation of diffusivity
+ * @param cell_centers The list of all cell_centers that are used to calculate the standard deviation.
+ * @return the diffusivity of the given array of C2C shifts via their standard deviation
  */
 double get_interpolation_diffusivity(C2C_shift_type *new_shifts, int len_new_shifts, double timestep_size, double **cell_centers){
     int i, i_dim;
-    // want valid_shifts which is valid_new_shifts + 1
-    double n = valid_new_shifts(new_shifts, len_new_shifts) + 1;
-    double diff = 0.0;
+    double diff = 0.0, n = 0.0;
     double avg_displ[3] = {0.0};
 
+    // calc number of valid shifts and store in n
+    for(i = 0; i < len_new_shifts; i++){
+
+        if(new_shifts[i].w0 > 0.0){
+
+            n++;
+        }
+    }
+    //calc standard deviation of shift origins
     for(i_dim = 0; i_dim < 3; i_dim++){
+        // calc average of shift origins
         for(i = 0; i < len_new_shifts; i++){
             if(new_shifts[i].w0 > 0.0){
                 avg_displ[i_dim] += new_shifts[i].w0 * cell_centers[i][i_dim];
             }
         }
+        // calc average deviation from average of shift origins
         for(i = 0; i < len_new_shifts; i++){
             if(new_shifts[i].w0 > 0.0){
                 diff += new_shifts[i].w0 * (cell_centers[i][i_dim] - avg_displ[i_dim])
@@ -2057,6 +2066,7 @@ double get_interpolation_diffusivity(C2C_shift_type *new_shifts, int len_new_shi
             }
         }
     }
+    // return diffusivity
     if(n>1)
         return (n / (n-1.0) * diff) / (2.0 * timestep_size);
     return 0;
@@ -2125,7 +2135,7 @@ double ***malloc_cell_centers(int *requests){
     int i_node, i_cell;
     double ***cell_centers_per_node = (double***)malloc(compute_node_count * sizeof(double**));
 
-    // allocate space for storing cell_ids
+    // allocate space for storing cell_centers
     for(i_node = 0; i_node < compute_node_count; i_node++){
         if(requests[i_node] == 0){
             cell_centers_per_node[i_node] = NULL;

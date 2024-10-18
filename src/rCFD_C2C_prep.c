@@ -1275,12 +1275,11 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 /*************************************************************************************/
 {
 #if RP_NODE
-    int     i_face, i_layer, i_off, udsi_per_phase;
+    int     i_face, i_off, udsi_per_phase;
     double  x[3];
 
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
-    i_layer = rcfd->Solver->current_layer;
     i_off = i_uds - rcfd->Solver_Dict->uds_offset;
 
     if(rcfd->Solver_Dict->local_diff_format == field_based_format)
@@ -1392,7 +1391,7 @@ void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
     // loop C2Cs and set displacement field
     {
         int node0, node1, c0, c1;
-        double w0, data0;
+        double w0;
 
         for(i_tracer = 0; i_tracer < rcfd->Tracer->monitor_counter[i_phase]; i_tracer++){
 
@@ -1824,8 +1823,7 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
     // all nodes produce new shifts
     {
         //make list 2D for function parameter
-        int i, i_cell, i_ph;
-        int zero_shifts = 0, four_shifts = 0;
+        int i;
         double **shift_coords = (double**)malloc(shifts_from_my_node_count * sizeof(double*));
         for(i=0; i<shifts_from_my_node_count; i++){
             shift_coords[i] = &shifts_from_my_node_cal_coords[3*i];
@@ -2096,7 +2094,7 @@ int **malloc_outbound_cell_ids_per_node(int *requests, C2C_shift_type *shifts, i
     // get requested cell_ids for each node
     for(i_shift = 0; i_shift < len_shifts; i_shift++){
 
-        int first_free_slot = 0, is_duplicate = 0;
+        int first_free_slot = 0;
         while(outbound_cell_ids[shifts[i_shift].node0][first_free_slot] >= 0
               && outbound_cell_ids[shifts[i_shift].node0][first_free_slot] != shifts[i_shift].c0){
             first_free_slot++;
@@ -2299,7 +2297,7 @@ void set_local_diffusion_field(double *local_diff, C2C_shift_type *shifts, int l
 
         i_shift = i_shift_prim + 1;
 
-        shiftcpy(&shifts_to_cell[0], &shifts[i_shift_prim]);
+        shifts_to_cell[0] = shifts[i_shift_prim];
         if(is_parallel)
             cell_centers_to_cell[0] = cell_centers[i_shift_prim];
         else
@@ -2310,7 +2308,7 @@ void set_local_diffusion_field(double *local_diff, C2C_shift_type *shifts, int l
         while(i_shift < len_shifts && shifts_to_cell_found < 4){
             if(f_cell_ids[i_shift] == shifts[i_shift_prim].c1){
 
-                shiftcpy(&shifts_to_cell[shifts_to_cell_found], &shifts[i_shift]);
+                shifts_to_cell[shifts_to_cell_found] = shifts[i_shift];
                 if(is_parallel)
                     cell_centers_to_cell[shifts_to_cell_found] = cell_centers[i_shift];
                 else
@@ -2341,7 +2339,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
     */
 
 #if 1   // local vars
-    int     i_dim, i_phase, i_shift, i_cell;
+    int     i_dim, i_phase, i_shift;
     int     i_layer = rcfd->Solver->current_layer;
     int     i_per_node_shift;
     int     node0, node1, c1;

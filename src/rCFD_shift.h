@@ -1363,7 +1363,6 @@ void project_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *min_new_shifts,
                         int *aligned_neigh_list, int len_aligned_neigh_list,
                         double **cell_centers)
 {
-    // average with nearest nnb cell, however, this doesn't prevent information lock ...
     int nbytes = 3 * 3 * sizeof(double);
 
     int i_neighbors[3]= {0,1,len_aligned_neigh_list}; // indices to iterate through all tuple-combinations of neighbors
@@ -1460,6 +1459,7 @@ void project_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *min_new_shifts,
         // check if all weights pos and if projection distance is smaller - if it is:
         // reset min_new_shifts to better projection
         if(new_shifts[1].w0 <= 1.0 && new_shifts[1].w0 >= 0.0){
+
             new_shifts[0].w0 = 1.0 - new_shifts[1].w0;
 
             current_proj_dist = calc_projection_accuracy(vec_c0_cal, new_shifts, 2, cell_centers);
@@ -1470,7 +1470,6 @@ void project_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *min_new_shifts,
                 min_new_shifts[0] = new_shifts[0];
                 min_new_shifts[1] = new_shifts[1];
                 min_new_shifts[2] = new_shifts[2];
-                //return;
             }
         }
     }
@@ -1481,6 +1480,7 @@ void project_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *min_new_shifts,
     // if 2D and 1D interpolation failed, fall back to 0D interpolation
     // by using closest cell_center
     if(current_proj_dist < min_proj_dist || min_proj_dist < 0.0){
+
         min_new_shifts[0].w0 = 1.0;
         min_new_shifts[1].w0 = -1.0;
         min_new_shifts[2].w0 = -1.0;

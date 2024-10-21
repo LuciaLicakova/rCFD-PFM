@@ -2031,13 +2031,15 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
 /**
  * @brief This function calculates the standard deviation from the cell-center positions
  *        of a number of shifts and returns the corresponding diffusivity of these shifts
- * @param new_shifts array of C2C shifts whose standard deviation of the origin points should be calculated
- * @param len_new_shifts length of new_shifts array
- * @param timestep_size used as a scaling parameter in the calculation of diffusivity
- * @param cell_centers The list of all cell_centers that are used to calculate the standard deviation.
- * @return the diffusivity of the given array of C2C shifts via their standard deviation
+ *
+ * @param new_shifts        array of C2C shifts whose standard deviation of the origin points should be calculated
+ * @param len_new_shifts    length of new_shifts array
+ * @param timestep_size     used as a scaling parameter in the calculation of diffusivity
+ * @param cell_centers      list of all cell_centers that are used to calculate the standard deviation.
+ * @return the diffusivity of the given array of cell-to-cell shifts via their standard deviation
  */
-double get_interpolation_diffusivity(C2C_shift_type *new_shifts, int len_new_shifts, double timestep_size, double **cell_centers){
+double get_interpolation_diffusivity(C2C_shift_type *new_shifts, int len_new_shifts, double timestep_size, double **cell_centers)
+{
     int i, i_dim;
     double diff = 0.0, n = 0.0;
     double avg_displ[3] = {0.0};
@@ -2050,120 +2052,165 @@ double get_interpolation_diffusivity(C2C_shift_type *new_shifts, int len_new_shi
             n++;
         }
     }
+
     //calc standard deviation of shift origins
     for(i_dim = 0; i_dim < 3; i_dim++){
+
         // calc average of shift origins
         for(i = 0; i < len_new_shifts; i++){
+
             if(new_shifts[i].w0 > 0.0){
+
                 avg_displ[i_dim] += new_shifts[i].w0 * cell_centers[i][i_dim];
             }
         }
+
         // calc average deviation from average of shift origins
         for(i = 0; i < len_new_shifts; i++){
+
             if(new_shifts[i].w0 > 0.0){
+
                 diff += new_shifts[i].w0 * (cell_centers[i][i_dim] - avg_displ[i_dim])
                                          * (cell_centers[i][i_dim] - avg_displ[i_dim]);
             }
         }
     }
+
     // return diffusivity
-    if(n>1)
+    if(n > 1)
         return (n / (n-1.0) * diff) / (2.0 * timestep_size);
+
     return 0;
 }
 
-int **malloc_outbound_cell_ids_per_node(int *requests, C2C_shift_type *shifts, int len_shifts){
+int **malloc_outbound_cell_ids_per_node(int *requests, C2C_shift_type *shifts, int len_shifts)
+{
     int i_shift, j_shift, i_node, i_cell;
     int **outbound_cell_ids = (int**)malloc(compute_node_count * sizeof(int*));
 
     // get number of outbound requests for each node
     for(i_shift = 0; i_shift < len_shifts; i_shift++){
+
         if(shifts[i_shift].node0 == myid) continue;
 
         int is_duplicate = 0;
+
         for(j_shift = 0; j_shift < i_shift && !is_duplicate; j_shift++){
+
             if(shifts[i_shift].node0 == shifts[j_shift].node0 && shifts[i_shift].c0 == shifts[j_shift].c0)
+
                 is_duplicate = 1;
         }
-        if(!is_duplicate)
+
+        if(!is_duplicate){
+
             requests[shifts[i_shift].node0]++;
+        }
     }
 
     // allocate space for storing cell_ids
     for(i_node = 0; i_node < compute_node_count; i_node++){
+
         if(requests[i_node] == 0){
+
             outbound_cell_ids[i_node] = NULL;
             continue;
         }
+
         outbound_cell_ids[i_node] = (int*)malloc(requests[i_node] * sizeof(int));
 
-        for(i_cell = 0; i_cell < requests[i_node]; i_cell++)
+        for(i_cell = 0; i_cell < requests[i_node]; i_cell++){
+
             outbound_cell_ids[i_node][i_cell] = -1;
+        }
     }
 
     // get requested cell_ids for each node
     for(i_shift = 0; i_shift < len_shifts; i_shift++){
 
         int first_free_slot = 0;
+
         while(outbound_cell_ids[shifts[i_shift].node0][first_free_slot] >= 0
               && outbound_cell_ids[shifts[i_shift].node0][first_free_slot] != shifts[i_shift].c0){
+
             first_free_slot++;
         }
+
         if(outbound_cell_ids[shifts[i_shift].node0][first_free_slot] < 0){ // reduntant: && first_free_slot < requests[shifts[i_shift].node0]){
+
             outbound_cell_ids[shifts[i_shift].node0][first_free_slot] = shifts[i_shift].c0;
         }
     }
+
     return outbound_cell_ids;
 }
 
-int **malloc_inbound_cell_ids_per_node(int *requests){
+int **malloc_inbound_cell_ids_per_node(int *requests)
+{
     int i_node;
     int **inbound_cell_ids = (int**)malloc(compute_node_count * sizeof(int*));
 
     // allocate space for storing cell_ids
     for(i_node = 0; i_node < compute_node_count; i_node++){
+
         if(requests[i_node] == 0){
+
             inbound_cell_ids[i_node] = NULL;
             continue;
         }
+
         inbound_cell_ids[i_node] = (int*)malloc(requests[i_node] * sizeof(int));
     }
+
     return inbound_cell_ids;
 }
 
-double ***malloc_cell_centers(int *requests){
+double ***malloc_cell_centers(int *requests)
+{
     int i_node, i_cell;
     double ***cell_centers_per_node = (double***)malloc(compute_node_count * sizeof(double**));
 
     // allocate space for storing cell_centers
     for(i_node = 0; i_node < compute_node_count; i_node++){
+
         if(requests[i_node] == 0){
+
             cell_centers_per_node[i_node] = NULL;
             continue;
         }
+
         double *temp = (double*)malloc(3 * requests[i_node] * sizeof(double));
         cell_centers_per_node[i_node] = (double**)malloc(requests[i_node] * sizeof(double*));
 
-        for(i_cell = 0; i_cell < requests[i_node]; i_cell++)
+        for(i_cell = 0; i_cell < requests[i_node]; i_cell++){
+
             cell_centers_per_node[i_node][i_cell] = &temp[3 * i_cell];
+        }
     }
+
     return cell_centers_per_node;
 }
 
-double **malloc_cell_centers_parallel(C2C_shift_type *shifts, int len_shifts, double **local_cell_centers){
-
+double **malloc_cell_centers_parallel(C2C_shift_type *shifts, int len_shifts, double **local_cell_centers)
+{
     int i_node, i_shift, i_cell, i_dim;
 
     //setup the cell_centers to be returned to the caller
     double **cell_centers;
+
     if(len_shifts > 0){
 
         cell_centers = (double**)malloc(len_shifts * sizeof(double*));
 
         double *temp = (double*)malloc(3*len_shifts * sizeof(double));
-        for(i_shift = 0; i_shift < len_shifts; i_shift++)
+
+        for(i_shift = 0; i_shift < len_shifts; i_shift++){
+
             cell_centers[i_shift] = &temp[i_shift * 3];
-    }else{
+        }
+    }
+    else{
+
         cell_centers = NULL;
     }
 
@@ -2172,6 +2219,7 @@ double **malloc_cell_centers_parallel(C2C_shift_type *shifts, int len_shifts, do
     int *outbound_requests_per_node = (int*)malloc(compute_node_count * sizeof(int));
 
     for(i_node = 0; i_node < compute_node_count; i_node++){
+
         inbound_requests_per_node[i_node] = 0; //not necessary - overwritten by RECV
         outbound_requests_per_node[i_node] = 0;
     }
@@ -2182,14 +2230,18 @@ double **malloc_cell_centers_parallel(C2C_shift_type *shifts, int len_shifts, do
 
     // send amout of requests for cell_centers to each node
     for(i_node = 0; i_node < compute_node_count; i_node++){
-        if(i_node == myid) continue;
+
+        if(i_node == myid)
+            continue;
 
         PRF_ISEND_INT(i_node, &outbound_requests_per_node[i_node], 1, myid);
     }
 
     // receive amount of requests for cell_centers from each node
     for(i_node = 0; i_node < compute_node_count; i_node++){
-        if(i_node == myid) continue;
+
+        if(i_node == myid)
+            continue;
 
         PRF_IRECV_INT(i_node, &inbound_requests_per_node[i_node], 1, i_node);
     }
@@ -2202,15 +2254,19 @@ double **malloc_cell_centers_parallel(C2C_shift_type *shifts, int len_shifts, do
 
     // send outbound cell_ids
     for(i_node = 0; i_node < compute_node_count; i_node++){
+
         if(outbound_requests_per_node[i_node] == 0)
             continue;
+
         PRF_ISEND_INT(i_node, &outbound_cell_ids[i_node][0], outbound_requests_per_node[i_node], myid);
     }
 
     // receive inbound cell_ids
     for(i_node = 0; i_node < compute_node_count; i_node++){
+
         if(inbound_requests_per_node[i_node] == 0)
             continue;
+
         PRF_IRECV_INT(i_node, &inbound_cell_ids[i_node][0], inbound_requests_per_node[i_node], i_node);
     }
 
@@ -2218,8 +2274,11 @@ double **malloc_cell_centers_parallel(C2C_shift_type *shifts, int len_shifts, do
 
     // setup cell_centers for sending them by using the local list of cell centers
     for(i_node = 0; i_node < compute_node_count; i_node++){
+
         for(i_cell = 0; i_cell < inbound_requests_per_node[i_node]; i_cell++){
+
             for(i_dim = 0; i_dim < 3; i_dim++){
+
                 inbound_cell_centers[i_node][i_cell][i_dim] = local_cell_centers[inbound_cell_ids[i_node][i_cell]][i_dim];
             }
         }
@@ -2227,48 +2286,72 @@ double **malloc_cell_centers_parallel(C2C_shift_type *shifts, int len_shifts, do
 
     // send cell_centers to nodes
     for(i_node = 0; i_node < compute_node_count; i_node++){
+
         if(inbound_requests_per_node[i_node] == 0)
             continue;
+
         PRF_ISEND_REAL(i_node, &inbound_cell_centers[i_node][0][0], inbound_requests_per_node[i_node] * 3, myid);
     }
 
     // receive cell_centers from nodes
     for(i_node = 0; i_node < compute_node_count; i_node++){
+
         if(outbound_requests_per_node[i_node] == 0)
             continue;
+
         PRF_IRECV_REAL(i_node, &outbound_cell_centers[i_node][0][0], outbound_requests_per_node[i_node] * 3, i_node);
     }
 
     PRF_WAIT_ALL();
 
     // store the cell centers from multiple nodes in a single list, whose entries contain the cell center of the corresponding i_shift
-    for(i_node = 0; i_node < compute_node_count; i_node++)
-        for(i_cell = 0; i_cell < outbound_requests_per_node[i_node]; i_cell++)
-            for(i_shift = 0; i_shift < len_shifts; i_shift++)
-                if(shifts[i_shift].c0 == outbound_cell_ids[i_node][i_cell] && shifts[i_shift].node0 == i_node)
-                    for(i_dim = 0; i_dim < 3; i_dim++)
+    for(i_node = 0; i_node < compute_node_count; i_node++){
+
+        for(i_cell = 0; i_cell < outbound_requests_per_node[i_node]; i_cell++){
+
+            for(i_shift = 0; i_shift < len_shifts; i_shift++){
+
+                if(shifts[i_shift].c0 == outbound_cell_ids[i_node][i_cell] && shifts[i_shift].node0 == i_node){
+
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+
                         cell_centers[i_shift][i_dim] = outbound_cell_centers[i_node][i_cell][i_dim];
+                    }
+                }
+            }
+        }
+    }
 
     // store local cell centers in the new list as well
-    for(i_shift = 0; i_shift < len_shifts; i_shift++)
+    for(i_shift = 0; i_shift < len_shifts; i_shift++){
+
         if(shifts[i_shift].node0 == myid){
-            for(i_dim = 0; i_dim < 3; i_dim++)
+
+            for(i_dim = 0; i_dim < 3; i_dim++){
+
                 cell_centers[i_shift][i_dim] = local_cell_centers[shifts[i_shift].c0][i_dim];
+            }
         }
+    }
 
     //free everything that was allocated except cell_centers
     for(i_node = 0; i_node < compute_node_count; i_node++){
+
         if(outbound_requests_per_node[i_node] > 0){
+
             free(outbound_cell_ids[i_node]);
             free(outbound_cell_centers[i_node][0]);
             free(outbound_cell_centers[i_node]);
         }
+
         if(inbound_requests_per_node[i_node] > 0){
+
             free(inbound_cell_ids[i_node]);
             free(inbound_cell_centers[i_node][0]);
             free(inbound_cell_centers[i_node]);
         }
     }
+
     free(outbound_cell_ids);
     free(inbound_cell_ids);
     free(outbound_cell_centers);
@@ -2280,27 +2363,37 @@ double **malloc_cell_centers_parallel(C2C_shift_type *shifts, int len_shifts, do
     return cell_centers;
 }
 
-void set_local_diffusion_field(double *local_diff, C2C_shift_type *shifts, int len_shifts, double timestep_size, double **cell_centers, int is_parallel){
-
+void set_local_diffusion_field(double *local_diff, C2C_shift_type *shifts, int len_shifts, double timestep_size, double **cell_centers, int is_parallel)
+{
     int i_shift_prim, i_shift, shifts_to_cell_found;
-    int cells_found=0;
+    int cells_found = 0;
 
     C2C_shift_type *shifts_to_cell = (C2C_shift_type*)malloc(4 * sizeof(C2C_shift_type));
     double **cell_centers_to_cell = (double**)malloc(4 * sizeof(double*));
-
     int *f_cell_ids;
-    if(len_shifts > 0)f_cell_ids = (int*)malloc(len_shifts * sizeof(int));
-    else f_cell_ids = NULL;
 
-    //make a separate list of cell_ids in order to set them to -1 when they have already been used for the diffusion calculation
+    if(len_shifts > 0){
+
+        f_cell_ids = (int*)malloc(len_shifts * sizeof(int));
+    }
+    else{
+
+        f_cell_ids = NULL;
+    }
+
+    // make a separate list of cell_ids in order to set them to -1 when they have already been used for the diffusion calculation
     for(i_shift = 0; i_shift < len_shifts; i_shift++){
+
         f_cell_ids[i_shift] = shifts[i_shift].c1;
     }
 
-    //iterate the list via i_shift_prim, find interpolation shifts via i_shift with the same ID as i_shift_prim, put them in a list, set them to -1
+    // iterate the list via i_shift_prim, find interpolation shifts via i_shift with the same ID as i_shift_prim, put them in a list, set them to -1
     i_shift_prim = 0;
+
     while(i_shift_prim < len_shifts){
+
         if(f_cell_ids[i_shift_prim] == -1){
+
             i_shift_prim++;
             continue;
         }
@@ -2308,24 +2401,38 @@ void set_local_diffusion_field(double *local_diff, C2C_shift_type *shifts, int l
         i_shift = i_shift_prim + 1;
 
         shifts_to_cell[0] = shifts[i_shift_prim];
-        if(is_parallel)
+
+        if(is_parallel){
+
             cell_centers_to_cell[0] = cell_centers[i_shift_prim];
-        else
+        }
+        else{
+
             cell_centers_to_cell[0] = cell_centers[shifts[i_shift_prim].c0];
+        }
+
         shifts_to_cell_found = 1;
         f_cell_ids[i_shift_prim] = -1;
 
         while(i_shift < len_shifts && shifts_to_cell_found < 4){
+
             if(f_cell_ids[i_shift] == shifts[i_shift_prim].c1){
 
                 shifts_to_cell[shifts_to_cell_found] = shifts[i_shift];
-                if(is_parallel)
+
+                if(is_parallel){
+
                     cell_centers_to_cell[shifts_to_cell_found] = cell_centers[i_shift];
-                else
+                }
+                else{
+
                     cell_centers_to_cell[shifts_to_cell_found] = cell_centers[shifts[i_shift].c0];
+                }
+
                 shifts_to_cell_found++;
                 f_cell_ids[i_shift] = -1;
             }
+
             i_shift++;
         }
 
@@ -2484,6 +2591,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                         }
                     }
                 }
+
                 // propagate information to get final displacement pattern (only intra-process)
                 rCFD_test_displacement(rcfd, i_phase, 1);
 
@@ -2501,6 +2609,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                 // no need to set a diffusion field or free cell_centers_parallel if there are no parallel shifts
                 //(but the allocation process itself uses parallel communication, so it always needs to happen)
                 if(shift_to_my_node_count > 0){
+
                     set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
                                               &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
                                               shift_to_my_node_count,
@@ -2584,18 +2693,23 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
 /**
  * @brief Uses the first and second moment of the propagator of a field to calculate the cell-wise diffusion constant
  *        Uses the following approximation: diff_const = tr(diff_ij - displ_i * displ_j) / (2 * timestep_size)
- * @param diff 6D vector of the displacement (first moment of the propagator) and
- *        the second moment of the propagator (xx, yy and zz components) for the current cell
+ *
+ * @param diff  6D vector of the displacement (first moment of the propagator) and
+ *              the second moment of the propagator (xx, yy and zz components) for the current cell
  * @param timestep_size the time that passed for the first and second moment
  * @return the diffusion constant for the current cell
  */
-double get_diff_const(double *diff, double timestep_size){
+double get_diff_const(double *diff, double timestep_size)
+{
     double diff_const = 0.0;
     int i_dim;
-    //use the trace of diff to calculate the diff_const
+
+    // use the trace of diff to calculate the diff_const
     for(i_dim = 0; i_dim < 3; i_dim++){
+
         diff_const += diff[i_dim + 3] - diff[i_dim] * diff[i_dim];
     }
+
     return diff_const / (2 * timestep_size);
 }
 
@@ -2828,10 +2942,14 @@ void rCFD_write_fields(rCFD_type* rcfd)
                             i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
                             if(rcfd->Solver_Dict->local_diff_format == viscosity_based_format){
+
                                 _C_local_diff_tmp[i_cell] = C_MU_EFF(i_fluent_cell, t_phase) / C_R(i_fluent_cell, t_phase)
                                         - _C(i_layer).local_diff[0][i_phase][i_cell];   // (m2/s)
-                                if(_C_local_diff_tmp[i_cell] < 0.0)
+
+                                if(_C_local_diff_tmp[i_cell] < 0.0){
+
                                     _C_local_diff_tmp[i_cell] = 0.0;
+                                }
                             }
 
                         }end_c_loop_all(i_fluent_cell, t)
@@ -2842,13 +2960,15 @@ void rCFD_write_fields(rCFD_type* rcfd)
                 // write rCFD field
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                    if(rcfd->Solver_Dict->local_diff_format == viscosity_based_format)
-                        fprintf(f_out,"%e \n", _C_local_diff_tmp[i_cell]);
+                    if(rcfd->Solver_Dict->local_diff_format == viscosity_based_format){
 
+                        fprintf(f_out,"%e \n", _C_local_diff_tmp[i_cell]);
+                    }
                     else if(rcfd->Solver_Dict->local_diff_format == field_based_format){
-                        double temp = get_diff_const(_C(i_layer).cfd_diff [i_phase][i_cell],
-                                                     rcfd->Solver_Dict->global_time_step)
-                                       - _C(i_layer).local_diff[0][i_phase][i_cell];
+
+                        double temp = get_diff_const(_C(i_layer).cfd_diff [i_phase][i_cell], rcfd->Solver_Dict->global_time_step)
+                                        - _C(i_layer).local_diff[0][i_phase][i_cell];
+
                         if(temp < 0.0) temp = 0.0;
 
                         fprintf(f_out,"%e \n", temp);
@@ -3270,7 +3390,6 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
                 Message("\n...rCFD_write_Rec: wrote %s ...\n", file_name);
                 fclose(f_out);
-
             }
 #endif // RP_HOST
         }
@@ -3710,6 +3829,7 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 
             rCFD_generate_shifts_from_displacement(rcfd);
         }
+
         rCFD_calibrate_C2Cs(rcfd);
     }
 

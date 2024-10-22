@@ -1213,7 +1213,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
 /*************************************************************************************/
 {
 #if RP_NODE
-    int     i_face, i_off, udsi_per_phase;
+    int     i_face = 0, i_off, udsi_per_phase;
 
     // position-vectors for face- and cell-center
     double x_f[3], x_c[3];

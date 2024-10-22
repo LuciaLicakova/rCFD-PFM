@@ -2626,7 +2626,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                                                               _C(i_layer).x);
 
                 // no need to set a diffusion field or free cell_centers_parallel if there are no parallel shifts
-                //(but the allocation process itself uses parallel communication, so it always needs to happen)
+                //(but the allocation process above uses parallel communication, so it always needs to happen)
                 if(shift_to_my_node_count > 0){
 
                     set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],

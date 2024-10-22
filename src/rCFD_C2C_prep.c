@@ -1239,6 +1239,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
         rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_wall_bc: boundary condition set for wrong UDS");
         return;
     }
+    i_off %= udsi_per_phase;
 
     if (THREAD_STORAGE(F_C0_THREAD(i_face, t), SV_UDS_I(i_uds)) != NULL
             && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) != 0)){
@@ -1252,7 +1253,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
 
             val = C_UDSI(F_C0(i_face, t), F_C0_THREAD(i_face, t), i_uds);
 
-            switch(i_off % udsi_per_phase){
+            switch(i_off){
 
                 case 3: F_PROFILE(i_face, t, i_uds) = val + (x_f[0] - x_c[0]); break;  // x -> x0 + dx
                 case 4: F_PROFILE(i_face, t, i_uds) = val + (x_f[1] - x_c[1]); break;  // y -> y0 + dy
@@ -1270,7 +1271,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
 
             F_CENTROID(x_f, i_face, t);
 
-            switch(i_off % udsi_per_phase){
+            switch(i_off){
 
                 case 3: F_PROFILE(i_face, t, i_uds) = x_f[0]; break;  // x
                 case 4: F_PROFILE(i_face, t, i_uds) = x_f[1]; break;  // y
@@ -1316,12 +1317,12 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 
         F_CENTROID(x, i_face, t);
 
-        if(i_off % udsi_per_phase < 6){
+        if(i_off < 6){
 
             // Profiles depending on i_off = {0,1,2,3,4,5}: {x, y, z, x, y, z}
             F_PROFILE(i_face, t, i_uds) = x[i_off % 3];
         }
-        else if(i_off % udsi_per_phase < 9){
+        else if(i_off < 9){
 
             // Profiles depending on i_off = {6,7,8}: {x*x, y*y, z*z}
             F_PROFILE(i_face, t, i_uds) = x[i_off % 3] * x[i_off % 3];

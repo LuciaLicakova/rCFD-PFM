@@ -2639,7 +2639,7 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                               cell_centers_parallel,
                                               1);
                 }
-                if(cell_centers_parallel)
+                if(cell_centers_parallel){
 
                     free(cell_centers_parallel[0]);
                     free(cell_centers_parallel);

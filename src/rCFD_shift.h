@@ -1022,7 +1022,7 @@
  * @param inclued_c0    flag sets if c0 should also be considered to obtain the closest cell to x_cal
  * @return the cell id of the closest neighbor to x_cal
  */
-int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, int i_phase, int include_c0)
+int find_closest_neighbor(rCFD_type *rcfd, int c0, double *const x_cal, int i_layer, int i_phase, int include_c0)
 {
     double dist_sq, min_dist_sq;
     int i_nnb, c0_nnb, min_dist_id;
@@ -1072,7 +1072,7 @@ int find_closest_neighbor(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, i
  * @param i_phase   the current phase (necessary for vof_cutoff_limit)
  * @return the cell id of the closest cell to x_cal
  */
-int find_closest_cell(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, int i_phase)
+int find_closest_cell(rCFD_type *rcfd, int c0, double *const x_cal, int i_layer, int i_phase)
 {
     int min_dist_id;
     int c0_old = -1;
@@ -1112,10 +1112,10 @@ int find_closest_cell(rCFD_type *rcfd, int c0, double *x_cal, int i_layer, int i
  * @param i_phase               the current phase (necessary for vof_cutoff)
  * @return number of aligned neighbor cells or -1 if there were more than len_aligned_neigh_list
  */
-int find_aligned_neighbors(int c0, double *vec_c0_cal, double **cell_centers,
-                           int *next_neigh_cells, int len_next_neigh_cells,
+int find_aligned_neighbors(int c0, double *const vec_c0_cal, double *const*const cell_centers,
+                           int *const next_neigh_cells, int len_next_neigh_cells,
                            int *aligned_neigh_list, int len_aligned_neigh_list,
-                           double **cell_vofs, int vof_cutoff,
+                           double *const*const cell_vofs, int vof_cutoff,
                            int i_phase)
 {
     int n_align_neigh_cells = 0;
@@ -1177,7 +1177,7 @@ int find_aligned_neighbors(int c0, double *vec_c0_cal, double **cell_centers,
  * @param M             The shift matrix to be set up.
  * @param cell_centers The cell positions for the calculation of the C2C shift vectors.
  */
-void setup_shift_matrix_3d(C2C_shift_type *new_shifts, double **M, double **cell_centers)
+void setup_shift_matrix_3d(C2C_shift_type *const new_shifts, double **M, double *const*const cell_centers)
 {
     int i_dim;
 
@@ -1197,7 +1197,7 @@ void setup_shift_matrix_3d(C2C_shift_type *new_shifts, double **M, double **cell
  * @param M             The shift matrix to be set up.
  * @param cell_centers The cell positions for the calculation of the C2C shift vectors.
  */
-void setup_shift_matrix_2d(C2C_shift_type *new_shifts, double **M, double **cell_centers)
+void setup_shift_matrix_2d(C2C_shift_type *const new_shifts, double **M, double *const*const cell_centers)
 {
     int i_dim;
     double a[3], b[3], axb[3];
@@ -1251,9 +1251,9 @@ void advance_indices(int *indices, int len_list)
  * @param cell_centers           The cell positions for the calculation of the C2C shift vectors.
  * @return 1 if interpolation is successfull and 0 if it fails.
  */
-int interpolate_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *new_shifts,
-                           int *aligned_neigh_list, int len_aligned_neigh_list,
-                           double **cell_centers)
+int interpolate_vec_c0_cal(double *const vec_c0_cal, C2C_shift_type *new_shifts,
+                           int *const aligned_neigh_list, int len_aligned_neigh_list,
+                           double *const*const cell_centers)
 {
     // allocate and init M, M_inv
     int nbytes = 3 * 3 * sizeof(double);
@@ -1324,9 +1324,9 @@ int interpolate_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *new_shifts,
     return 0;
 }
 
-double calc_projection_accuracy(double *vec_c0_cal,
-                                    C2C_shift_type *new_shifts, int len_new_shifts,
-                                    double **cell_centers)
+double calc_projection_accuracy(double *const vec_c0_cal,
+                                    C2C_shift_type *const new_shifts, int len_new_shifts,
+                                    double *const*const cell_centers)
 {
     int i_dim, i_shift;
     double displ_pos[3] = {cell_centers[new_shifts[0].c0][0] + vec_c0_cal[0],
@@ -1359,9 +1359,9 @@ double calc_projection_accuracy(double *vec_c0_cal,
  * @param len_aligned_neigh_list The length of aligned_neigh_list.
  * @param cell_centers           The cell positions for the calculation of the C2C shift vectors.
  */
-void project_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *min_new_shifts,
-                        int *aligned_neigh_list, int len_aligned_neigh_list,
-                        double **cell_centers)
+void project_vec_c0_cal(double *const vec_c0_cal, C2C_shift_type *min_new_shifts,
+                        int *const aligned_neigh_list, int len_aligned_neigh_list,
+                        double *const*const cell_centers)
 {
     int nbytes = 3 * 3 * sizeof(double);
 

@@ -2460,6 +2460,9 @@ void set_local_diffusion_field(double *local_diff, C2C_shift_type *shifts, int l
         i_shift_prim++;
         cells_found++;
     }
+
+    free(shifts_to_cell);
+    free(cell_centers_to_cell);
 }
 
 /*************************************************************************************/

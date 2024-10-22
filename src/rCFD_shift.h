@@ -1332,18 +1332,18 @@ double calc_projection_accuracy(double *vec_c0_cal,
     double displ_pos[3] = {cell_centers[new_shifts[0].c0][0] + vec_c0_cal[0],
                            cell_centers[new_shifts[0].c0][1] + vec_c0_cal[1],
                            cell_centers[new_shifts[0].c0][2] + vec_c0_cal[2]};
-    double proj_dist[3] = {0.0, 0.0, 0.0};
+    double proj_pos[3] = {0.0, 0.0, 0.0};
     double weight;
 
     //assume the weights sum up to 1, otherwise we would have to divide by weight
     for(i_shift = 0; i_shift < len_new_shifts; i_shift++){
         for(i_dim = 0; i_dim < 3; i_dim++){
-            proj_dist[i_dim] += cell_centers[new_shifts[i_shift].c0][i_dim] * new_shifts[i_shift].w0;
+            proj_pos[i_dim] += cell_centers[new_shifts[i_shift].c0][i_dim] * new_shifts[i_shift].w0;
         }
     }
-    weight =  (displ_pos[0] - proj_dist[0])*(displ_pos[0] - proj_dist[0])
-            + (displ_pos[1] - proj_dist[1])*(displ_pos[1] - proj_dist[1])
-            + (displ_pos[2] - proj_dist[2])*(displ_pos[2] - proj_dist[2]);
+    weight =  (displ_pos[0] - proj_pos[0])*(displ_pos[0] - proj_pos[0])
+            + (displ_pos[1] - proj_pos[1])*(displ_pos[1] - proj_pos[1])
+            + (displ_pos[2] - proj_pos[2])*(displ_pos[2] - proj_pos[2]);
 
     return weight;
 }
@@ -1414,7 +1414,7 @@ void project_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *min_new_shifts,
 
             current_proj_dist = calc_projection_accuracy(vec_c0_cal, new_shifts, 3, cell_centers);
 
-            if(current_proj_dist < min_proj_dist * 0.999 || min_proj_dist < 0.0){
+            if(current_proj_dist < min_proj_dist || min_proj_dist < 0.0){
 
                 min_proj_dist = current_proj_dist;
                 min_new_shifts[0] = new_shifts[0];
@@ -1464,7 +1464,7 @@ void project_vec_c0_cal(double *vec_c0_cal, C2C_shift_type *min_new_shifts,
 
             current_proj_dist = calc_projection_accuracy(vec_c0_cal, new_shifts, 2, cell_centers);
 
-            if(current_proj_dist < min_proj_dist * 0.999 || min_proj_dist < 0.0){
+            if(current_proj_dist < min_proj_dist || min_proj_dist < 0.0){
 
                 min_proj_dist = current_proj_dist;
                 min_new_shifts[0] = new_shifts[0];

@@ -2057,7 +2057,7 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
  * @param cell_centers      list of all cell_centers that are used to calculate the standard deviation.
  * @return the diffusivity of the given array of cell-to-cell shifts via their standard deviation
  */
-double get_interpolation_diffusivity(C2C_shift_type *const new_shifts, int len_new_shifts, double timestep_size, double *const*const cell_centers)
+double get_interpolation_diffusivity(const C2C_shift_type *new_shifts, int len_new_shifts, double timestep_size, double **cell_centers)
 {
     int i, i_dim;
     double diff = 0.0, n = 0.0;
@@ -2102,7 +2102,7 @@ double get_interpolation_diffusivity(C2C_shift_type *const new_shifts, int len_n
     return 0;
 }
 
-int **malloc_outbound_cell_ids_per_node(int *requests, C2C_shift_type *const shifts, int len_shifts)
+int **malloc_outbound_cell_ids_per_node(int *requests, const C2C_shift_type *shifts, int len_shifts)
 {
     int i_shift, j_shift, i_node, i_cell;
     int **outbound_cell_ids = (int**)malloc(compute_node_count * sizeof(int*));
@@ -2164,7 +2164,7 @@ int **malloc_outbound_cell_ids_per_node(int *requests, C2C_shift_type *const shi
     return outbound_cell_ids;
 }
 
-int **malloc_inbound_cell_ids_per_node(int *const requests)
+int **malloc_inbound_cell_ids_per_node(const int *requests)
 {
     int i_node;
     int **inbound_cell_ids = (int**)malloc(compute_node_count * sizeof(int*));
@@ -2184,7 +2184,7 @@ int **malloc_inbound_cell_ids_per_node(int *const requests)
     return inbound_cell_ids;
 }
 
-double ***malloc_cell_centers(int *const requests)
+double ***malloc_cell_centers(const int *requests)
 {
     int i_node, i_cell;
     double ***cell_centers_per_node = (double***)malloc(compute_node_count * sizeof(double**));
@@ -2210,7 +2210,7 @@ double ***malloc_cell_centers(int *const requests)
     return cell_centers_per_node;
 }
 
-double **malloc_cell_centers_parallel(C2C_shift_type *const shifts, int len_shifts, double *const*const local_cell_centers)
+double **malloc_cell_centers_parallel(const C2C_shift_type *shifts, int len_shifts, double **local_cell_centers)
 {
     int i_node, i_shift, i_cell, i_dim;
 
@@ -2382,7 +2382,7 @@ double **malloc_cell_centers_parallel(C2C_shift_type *const shifts, int len_shif
     return cell_centers;
 }
 
-void set_local_diffusion_field(double *local_diff, C2C_shift_type *shifts, int len_shifts, double timestep_size, double *const*const cell_centers, int is_parallel)
+void set_local_diffusion_field(double *local_diff, const C2C_shift_type *shifts, int len_shifts, double timestep_size, double **cell_centers, int is_parallel)
 {
     int i_shift_prim, i_shift, shifts_to_cell_found;
     int cells_found = 0;
@@ -2723,7 +2723,7 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
  * @param timestep_size the time that passed for the first and second moment
  * @return the diffusion constant for the current cell
  */
-double get_diff_const(double *diff, double timestep_size)
+double get_diff_const(const double *diff, double timestep_size)
 {
     double diff_const = 0.0;
     int i_dim;

@@ -18,7 +18,7 @@
  * @param x         point coordinates
  * @return distance or -1 if no RP_NODE
  */
-double cell2point_distance_sq(rCFD_type *rcfd, const int i_layer, const int i_cell, double *x)
+double cell2point_distance_sq(rCFD_type *rcfd, int i_layer, int i_cell, const double *x)
 {
 #if RP_NODE
     const double *cell_center = _C(i_layer).x[i_cell];
@@ -40,7 +40,7 @@ double cell2point_distance_sq(rCFD_type *rcfd, const int i_layer, const int i_ce
  * @param dist_sq   receives the squared distance between \p x and the cell center
  * @return local index of the cell closest to \p x
  */
-int find_closest_cell_to_point(rCFD_type *rcfd, const int i_layer, double *x, double *dist_sq)
+int find_closest_cell_to_point(rCFD_type *rcfd, int i_layer, const double *x, double *dist_sq)
 {
 #if RP_NODE
     int     i_cell, closest_cell = -1;
@@ -76,7 +76,7 @@ int find_closest_cell_to_point(rCFD_type *rcfd, const int i_layer, double *x, do
  * @param x         point coordinates
  * @return distance or -1 if no RP_NODE
  */
-double cell2point_distance(rCFD_type *rcfd, const int i_layer, const int i_cell, double *x)
+double cell2point_distance(rCFD_type *rcfd, int i_layer, int i_cell, const double *x)
 {
 #if RP_NODE
     return sqrt(cell2point_distance_sq(rcfd, i_layer, i_cell, x));
@@ -94,7 +94,7 @@ double cell2point_distance(rCFD_type *rcfd, const int i_layer, const int i_cell,
  * @param c1        specifies the second cell index
  * @return distance between cell centers
  */
-double cell2cell_distance(rCFD_type *rcfd, const int i_layer, const int c0, const int c1)
+double cell2cell_distance(rCFD_type *rcfd, int i_layer, int c0, int c1)
 {
 #if RP_NODE
     int     i_dim;
@@ -121,7 +121,7 @@ double cell2cell_distance(rCFD_type *rcfd, const int i_layer, const int c0, cons
  * @param b_vec second vector
  * @return scalar projection of vector a on vector b or 0 if invalid args
  */
-double scalar_projection(double *a_vec, double *b_vec)
+double scalar_projection(const double *a_vec, const double *b_vec)
 {
     if((!a_vec) || (!b_vec)) return 0.0;
 
@@ -154,7 +154,7 @@ double scalar_projection(double *a_vec, double *b_vec)
  * @param a_vec vector
  * @return vector magnitude or 0 if invalid args
  */
-double vector_magnitude(double* a_vec)
+double vector_magnitude(const double *a_vec)
 {
     if(!a_vec) return 0.0;
 
@@ -177,7 +177,7 @@ double vector_magnitude(double* a_vec)
  * @param b_vec 2nd vector
  * @param axb resulting cross product
  */
-void vector_cross_product(double *a_vec, double *b_vec, double *axb)
+void vector_cross_product(const double *a_vec, const double *b_vec, double *axb)
 {
     if(!a_vec || !b_vec || !axb)
         return;
@@ -247,7 +247,7 @@ void swap_i(int *xp, int *yp)
  * @param ascending if 0: orders in descending order - else: orders in ascending order
  * @return int array containing sorted ids, must be freed by caller
  */
-int* selectionArgsort(double *arr, int n, const short ascending)
+int* selectionArgsort(const double *arr, int n, short ascending)
 {
     int i, j, max_idx;
     int *ids = (int*)malloc(n * sizeof(int));
@@ -281,7 +281,7 @@ int* selectionArgsort(double *arr, int n, const short ascending)
     return ids;
 }
 
-int array_contains_value(int *arr, int len, int value)
+int array_contains_value(const int *arr, int len, int value)
 {
     int i;
     for(i = 0; i < len; i++){

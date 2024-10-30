@@ -158,6 +158,13 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->face_swap_max_loops = value;
         }
+        else if(strcmp(property, "local_diff_format") == 0){
+
+            if(value < 0 || value >= number_of_local_diff_formats)
+                return -1;
+
+            rcfd->Solver_Dict->local_diff_format = value;
+        }
         else if(strcmp(property, "number_of_drift_loops") == 0){
 
             rcfd->Solver_Dict->number_of_drift_loops = value;
@@ -1300,6 +1307,43 @@ int set_dump_dict_property_r_3d(void *handle, int i_layer, int i_phase, int i_da
         return 0;
     }
 #endif
+
+    return -1;
+}
+
+/**
+ * @brief set string property in solver dict
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param property  name of the property to be set
+ * @param value     string value to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int set_solver_dict_property_s(void *handle, const char *property, const char *value)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(strcmp(property, "local_diff_format") == 0){
+
+            if(strcmp(value, "viscosity_based_format") == 0){
+
+                rcfd->Solver_Dict->local_diff_format = viscosity_based_format;
+            }
+            else if(strcmp(value, "field_based_format") == 0){
+
+                rcfd->Solver_Dict->local_diff_format = field_based_format;
+            }
+            else{
+
+                return -1;
+            }
+
+            return 0;
+        }
+    }
 
     return -1;
 }

@@ -101,7 +101,6 @@
                                 active_swap_face[i_face] = 0;
                             }
                         }
-
                         max_local_swap_exchange = PRF_GRSUM1(max_local_swap_exchange);
 
                         if(LOCAL_DEBUG_FLAG){
@@ -172,14 +171,7 @@
                                 }
 
                                 // calc. data_exchange
-                                {
-                                    if(_C(i_layer).data[i_phase][c0][i_data] > _C(i_layer).data[i_phase][c1][i_data]){
-
-                                        c = c0; c0 = c1; c1 = c;
-                                    }
-
-                                    data_exchange = (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) / 2.;
-                                }
+                                data_exchange = (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) / 2.;
 
                                 // update _C(i_layer).data_swap
                                 {
@@ -199,20 +191,16 @@
                                         active_swap_face[i_face] = 0;
                                     }
                                 }
-
                             }   // if active face
-
                         }
 
                         // update _C(i_layer).data
                         {
                             //loop_cells
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
 #ifdef RCFD_LIB_ISLANDS
                                 i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
 #endif
-
                                 if((_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase]) > 0.0){
 
                                     _C(i_layer).data[i_phase][i_cell][i_data] += _C(i_layer).data_swap[i_phase][i_cell][i_data] / (_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase]);
@@ -224,7 +212,6 @@
                         if(rcfd->Solver_Dict->parallel_diffusion_on && i_layer == 0){
 
                             parallel_communicate_data(rcfd, i_layer, i_phase, i_data, map_host_format);
-
                         }
 
                         swap_exchange_active = PRF_GISUM1(swap_exchange_active);
@@ -368,14 +355,11 @@
                             parallel_communicate_data(rcfd, i_layer, i_phase, i_data, map_host_format);
 
                         }
-
                     }
 
                     break;
                 }
-
             }
-
         }
     }
 

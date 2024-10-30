@@ -51,7 +51,8 @@
 
         _C(i_layer).drift_exchange              = NULL;
 
-        _C(i_layer).cal_displ                   = NULL;
+        _C(i_layer).cfd_displ                   = NULL;
+        _C(i_layer).cfd_diff                    = NULL;
 
         _C(i_layer).tmp                         = NULL;
 
@@ -144,11 +145,21 @@
 
         if((rcfd->Solver_Dict->mode == preparation_mode) && (rcfd->Solver_Dict->calibration_on)){
 
-            _C(i_layer).cal_displ = malloc_r_3d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells, 3);
+            _C(i_layer).cfd_displ = malloc_r_3d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells, 3);
+
+            if(rcfd->Solver_Dict->local_diff_format == field_based_format){
+
+                _C(i_layer).cfd_diff  = malloc_r_3d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells, 6);
+            }
+            else{
+
+                _C(i_layer).cfd_diff  = NULL;
+            }
         }
         else{
 
-            _C(i_layer).cal_displ = NULL;
+            _C(i_layer).cfd_displ = NULL;
+            _C(i_layer).cfd_diff  = NULL;
         }
 
         _C(i_layer).tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));

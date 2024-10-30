@@ -799,11 +799,11 @@ int rcfd_set_dict_property_s(void *handle, const char *dict, int i_layer, int i_
 
             return set_file_dict_property_s(handle, property, value);
         }
-#if 0
         else if(strcmp(dict, "Solver_Dict") == 0){
 
-            return -1;
+            return set_solver_dict_property_s(handle, property, value);
         }
+#if 0
         else if(strcmp(dict, "Phase_Dict") == 0){
 
             return -1;
@@ -1524,7 +1524,7 @@ double** rcfd_get_cell_calibration(void *handle, int i_layer, int i_phase)
         if(rcfd->Solver_Dict->mode != preparation_mode)
             return NULL;
 
-        return _C(i_layer).cal_displ[i_phase]; //[i_cell][i_dim]
+        return _C(i_layer).cfd_displ[i_phase]; //[i_cell][i_dim]
     }
 #endif // RP_NODE
 

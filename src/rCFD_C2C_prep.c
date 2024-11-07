@@ -1199,11 +1199,6 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 #endif // RP_NODE
 }
 
-DEFINE_DIFFUSIVITY(flow_diffusivity,c,t,i)
-{
-    return C_MU_EFF(c,t);
-}
-
 /*
  * Here we define the boundary condition as a fixed gradient by using the boundary
  * cell C0 for each boundary face.

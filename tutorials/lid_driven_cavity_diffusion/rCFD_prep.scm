@@ -159,12 +159,12 @@
         0 constant 1e-10
         1 constant 1e-10
         2 constant 1e-10
-        3 user-defined \"flow_diffusivity::libudf_rcfd_prep\"
-        4 user-defined \"flow_diffusivity::libudf_rcfd_prep\"
-        5 user-defined \"flow_diffusivity::libudf_rcfd_prep\"
-        6 user-defined \"flow_diffusivity::libudf_rcfd_prep\"
-        7 user-defined \"flow_diffusivity::libudf_rcfd_prep\"
-        8 user-defined \"flow_diffusivity::libudf_rcfd_prep\"
+        3 expression \"TurbulenceViscosity\"
+        4 expression \"TurbulenceViscosity\"
+        5 expression \"TurbulenceViscosity\"
+        6 expression \"TurbulenceViscosity\"
+        7 expression \"TurbulenceViscosity\"
+        8 expression \"TurbulenceViscosity\"
         -1
         no")
 

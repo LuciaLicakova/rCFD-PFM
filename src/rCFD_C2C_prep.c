@@ -2518,17 +2518,19 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
 
                         number_of_per_node_shifts = i_per_node_shift;
 
-                        // x 4 because of new calibration shifts
-                        per_node_shift = (C2C_shift_type*)malloc(4 * number_of_per_node_shifts * sizeof(C2C_shift_type));
+                        if(number_of_per_node_shifts > 0){
+                            // x 4 because of new calibration shifts
+                            per_node_shift = (C2C_shift_type*)malloc(4 * number_of_per_node_shifts * sizeof(C2C_shift_type));
 
-                        // x 3 because of 3-dim coords
-                        int i;
-                        double *temp = (double*)malloc(3 * number_of_per_node_shifts * sizeof(double));
-                        per_node_shift_cal_coord = (double**)malloc(number_of_per_node_shifts * sizeof(double*));
+                            // x 3 because of 3-dim coords
+                            int i;
+                            double *temp = (double*)malloc(3 * number_of_per_node_shifts * sizeof(double));
+                            per_node_shift_cal_coord = (double**)malloc(number_of_per_node_shifts * sizeof(double*));
 
-                        for(i = 0; i < number_of_per_node_shifts; ++i){
+                            for(i = 0; i < number_of_per_node_shifts; ++i){
 
-                            per_node_shift_cal_coord[i] = &temp[3*i];
+                                per_node_shift_cal_coord[i] = &temp[3*i];
+                            }
                         }
                     }
 

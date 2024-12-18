@@ -2601,13 +2601,15 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                     // free local vars
                     {
                         free(per_node_shift);
-                        free(per_node_shift_cal_coord[0]);
-                        free(per_node_shift_cal_coord);
+                        per_node_shift = NULL;
 
-                        if(rcfd->Calibration_Dict->calibration_parallel_on){
-
-                            free(shift_to_my_node);
+                        if(per_node_shift_cal_coord){
+                            free(per_node_shift_cal_coord[0]);
+                            free(per_node_shift_cal_coord);
+                            per_node_shift_cal_coord = NULL;
                         }
+                        free(shift_to_my_node);
+                        shift_to_my_node = NULL;
                     }
                 }
 
@@ -2636,10 +2638,12 @@ void rCFD_calibrate_C2Cs(rCFD_type *rcfd)
                                               cell_centers_parallel,
                                               1);
                 }
+
                 if(cell_centers_parallel){
 
                     free(cell_centers_parallel[0]);
                     free(cell_centers_parallel);
+                    cell_centers_parallel = NULL;
                 }
             }
         }

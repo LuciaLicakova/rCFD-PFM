@@ -1834,8 +1834,8 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
         free(list_of_w0);
     }
 
-    // all nodes produce new shifts
-    {
+    // all nodes produce new shifts (if they receive inter-node primary shifts)
+    if(shifts_from_my_node_count > 0){
         //make list 2D for function parameter
         int i;
         double **shift_coords = (double**)malloc(shifts_from_my_node_count * sizeof(double*));

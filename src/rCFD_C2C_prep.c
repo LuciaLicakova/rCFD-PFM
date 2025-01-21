@@ -1939,10 +1939,6 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
         global_inter_node_shift_count = index_in_global_list;
     }
 
-    //free before shift_to_my_node_count is changed
-    if(shift_to_my_node_count > 0)
-        free(shift_to_my_node_cal_coords);
-
     // node-0 sends new shifts to nodes
     if(myid == 0){
 
@@ -2045,19 +2041,17 @@ int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_
     }
 
     {
-        if(shifts_from_my_node_count > 0){
-            free(shifts_from_my_node);
-            free(shifts_from_my_node_cal_coords);
-        }
+
+        free(shift_to_my_node_cal_coords);
+        free(shifts_from_my_node);
+        free(shifts_from_my_node_cal_coords);
+
         if(myid == 0){
 
             free(node_to_global_shift_count);
             free(global_to_node_shift_count);
-
-            if(global_inter_node_shift_count > 0){
-                free(global_inter_node_shift);
-                free(global_inter_node_shift_cal_coords);
-            }
+            free(global_inter_node_shift);
+            free(global_inter_node_shift_cal_coords);
         }
     }
 

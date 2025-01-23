@@ -83,7 +83,7 @@ void dump_vtk_header(FILE *fout, int file_type, const char *dataset, double simu
         swap8((char*)&simulation_time);
         fwrite(&simulation_time, sizeof(double), 1, fout);
 
-        snprintf(buffer, 1024, "\nCYCLE 1 1 int\n");
+        snprintf(buffer, 256, "\nCYCLE 1 1 int\n");
         fwrite(buffer, sizeof(char), strlen(buffer), fout);
 
         swap4((char*)&simulation_cycle);

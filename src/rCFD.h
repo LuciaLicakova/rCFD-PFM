@@ -50,6 +50,18 @@
 #define PRF_CRECV_REAL(from, buffer, nelem, tag) \
     MPI_Recv(buffer, nelem, MPI_DOUBLE, from, tag, rcfd->Parallel->world, MPI_STATUS_IGNORE)
 
+#define PRF_ISEND_INT(to, buffer, nelem, tag, request) \
+    MPI_Isend(buffer, nelem, MPI_INT, to, tag, rcfd->Parallel->world, request)
+
+#define PRF_IRECV_INT(from, buffer, nelem, tag, request) \
+    MPI_Irecv(buffer, nelem, MPI_INT, from, tag, rcfd->Parallel->world, request)
+
+#define PRF_ISEND_REAL(to, buffer, nelem, tag, request) \
+    MPI_Isend(buffer, nelem, MPI_DOUBLE, to, tag, rcfd->Parallel->world, request)
+
+#define PRF_IRECV_REAL(from, buffer, nelem, tag, request) \
+    MPI_Irecv(buffer, nelem, MPI_DOUBLE, from, tag, rcfd->Parallel->world, request)
+
 #define PRF_GISUM(a,b,c) \
     MPI_Allreduce(MPI_IN_PLACE, a, b, MPI_INT, MPI_SUM, rcfd->Parallel->world);
 
@@ -58,6 +70,9 @@
 
 #define PRF_GSYNC() \
     MPI_Barrier(rcfd->Parallel->world)
+
+#define PRF_WAIT_ALL(count, array_of_requests) \
+    MPI_Waitall(count, array_of_requests, MPI_STATUSES_IGNORE)
 
 int prf_gisum1(void *handle, int a);
 int prf_gihigh1(void *handle, int a);

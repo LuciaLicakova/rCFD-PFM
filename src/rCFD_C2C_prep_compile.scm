@@ -30,6 +30,7 @@
         rCFD_memory.h
         rCFD_parallel.h
         rCFD_post.h
+        rCFD_prepare.h
         rCFD_report.h
         rCFD_run.h
         rCFD_shift.h
@@ -39,7 +40,7 @@
         rCFD_user.h
         rCFD_user_defaults.h
         rCFD_utilities.h
-        \"\" " tui_compilation_argument tui_compilation_argument_headers) )  
+        \"\" " tui_compilation_argument tui_compilation_argument_headers) )
 
 (set! fluent_has_compiled #t)
 (set! fluent_has_compiled_headers #t)

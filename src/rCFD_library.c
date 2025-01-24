@@ -28,6 +28,7 @@
 #include "rCFD_topo.h"
 #include "rCFD_run.h"
 #include "rCFD_shift.h"
+#include "rCFD_prepare.h"
 #include "rCFD_swap.h"
 #include "rCFD_balance.h"
 #include "rCFD_post.h"

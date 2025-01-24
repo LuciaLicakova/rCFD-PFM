@@ -266,6 +266,8 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 #endif // RP_NODE
 }
 
+#ifdef USE_TRACER_BASED_PREPARATION
+
 /*************************************************************************************/
 DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 /*************************************************************************************/
@@ -1019,6 +1021,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 
     return 0.0;
 }
+#endif // USE_TRACER_BASED_PREPARATION
 
 /*************************************************************************************/
 void rCFD_generate_calibration_fields(rCFD_type *rcfd)

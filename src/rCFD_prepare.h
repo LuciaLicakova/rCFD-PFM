@@ -5,8 +5,7 @@
 #include "rCFD_macros.h"
 
 /*************************************************************************************/
-void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
-/*************************************************************************************/
+void test_displacement(rCFD_type *rcfd, int i_phase, int post)
 {
 #if RP_NODE
     int i_dim, i_cell, i_tracer;
@@ -143,7 +142,7 @@ void rCFD_test_displacement(rCFD_type *rcfd, int i_phase, int post)
 /**
 
  */
-int rCFD_calibrate_parallel_C2Cs(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type **shift_to_me)
+int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type **shift_to_me)
 {
 #if RP_NODE
     int i_dim, i_node, i_shift;
@@ -1202,7 +1201,7 @@ int rcfd_interpolate_shifts(void *handle)
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                 // propagate information to get initial displacement pattern (only intra-process)
-                rCFD_test_displacement(rcfd, i_phase, 0);
+                test_displacement(rcfd, i_phase, 0);
 
                 // create new c2c shifts by calibration
                 {
@@ -1283,7 +1282,7 @@ int rcfd_interpolate_shifts(void *handle)
                     // consider inter-process shifts
                     if(rcfd->Calibration_Dict->calibration_parallel_on){
 
-                         shift_to_my_node_count = rCFD_calibrate_parallel_C2Cs(rcfd, i_layer, i_phase, &shift_to_my_node);
+                         shift_to_my_node_count = interpolate_parallel_shifts(rcfd, i_layer, i_phase, &shift_to_my_node);
                     }
 
                     // refill rcfd->Tracer->shifts[i_phase] with per_node_shift and shift_to_my_node
@@ -1321,7 +1320,7 @@ int rcfd_interpolate_shifts(void *handle)
                 }
 
                 // propagate information to get final displacement pattern (only intra-process)
-                rCFD_test_displacement(rcfd, i_phase, 1);
+                test_displacement(rcfd, i_phase, 1);
 
                 set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
                                           rcfd->Tracer->shifts[i_phase],

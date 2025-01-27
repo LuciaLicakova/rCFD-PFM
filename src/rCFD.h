@@ -22,6 +22,7 @@
 #define Message0 if (myid == 0) printf
 
 #define node_to_host_int_1(a)
+#define node_to_host_real_1(a)
 
 #if defined(RCFD_LIB_MPI)
 

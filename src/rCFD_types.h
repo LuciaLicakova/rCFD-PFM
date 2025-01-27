@@ -779,6 +779,7 @@
         RC_CALIBRATION,
         RC_WRITE_C2C,
         RC_WRITE_FIELDS,
+        RC_WRITE_RECURRENCE,
         RC_READ_DB,
         RC_RUN_UPDATE,
         RC_RUN_SHIFT,

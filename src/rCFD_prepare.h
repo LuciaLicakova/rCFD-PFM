@@ -476,7 +476,7 @@ int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_s
             shift_coords[i] = &shifts_from_my_node_cal_coords[3*i];
         }
 
-        int number_of_new_shifts = rcfd_calibrate_shifts(rcfd, i_layer, i_phase,
+        int number_of_new_shifts = shift_calibrate(rcfd, i_layer, i_phase,
             shifts_from_my_node, shift_coords, shifts_from_my_node_count);
 
         if(number_of_new_shifts > 0){
@@ -1289,7 +1289,7 @@ int rcfd_interpolate_shifts(void *handle)
 
                         // add new tracers by calibration
                         {
-                            int number_of_new_shifts = rcfd_calibrate_shifts(rcfd, i_layer, i_phase,
+                            int number_of_new_shifts = shift_calibrate(rcfd, i_layer, i_phase,
                                 per_node_shift, per_node_shift_cal_coord, number_of_per_node_shifts);
 
                             if(number_of_new_shifts > 0){

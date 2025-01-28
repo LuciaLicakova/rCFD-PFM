@@ -369,45 +369,6 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
 }
 
 /**
- * @brief create additional cell-to-cell shifts by interpolation
- *
- * @param handle            pointer to previously created rCFD instance
- * @param i_layer           specifies the layer
- * @param i_phase           specifies the phase
- * @param shifts            pointer to cell-to-cell shifts
- * @param displacements     pointer to 3 dimensional displacements corresponding to the cell-to-cell shifts
- * @param number_of_shifts  number of cell-to-cell shifts in \p shifts
- * @return number of added shifts or -1 in case of an error
- */
-int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, double **displacements, int number_of_shifts)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(rcfd->Solver_Dict->mode != preparation_mode){
-
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: calibration only possible in preparation mode", myid);
-            return -1;
-        }
-
-        if( !shifts || !displacements ||
-            (number_of_shifts < 1) ||
-            (number_of_shifts >= rcfd->Tracer->number_of_shifts[i_phase])){
-
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: invalid arguments (number_of_shifts %d)", myid, number_of_shifts);
-            return -1;
-        }
-
-        return shift_calibrate(rcfd, i_layer, i_phase, (C2C_shift_type*)shifts, displacements, number_of_shifts);
-    }
-#endif // RP_NODE
-
-    return 0;
-}
-
-/**
  * @brief write cell-to-cell shifts to files
  *
  * @param handle    pointer to previously created rCFD instance

@@ -9,7 +9,6 @@ and
 	https://drive.jku.at/filr/public-link/file-download/0cce88f081954f390181ae6174963ce1/67597/3906640529007459393/cube_125k.dat.h5
 	
 and put them into this folder.
-These Links are TEMPORARY and have to be changed!
 
 ## License
 

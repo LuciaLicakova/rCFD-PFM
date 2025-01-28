@@ -1215,6 +1215,12 @@ int rcfd_interpolate_shifts(void *handle)
     double  **per_node_shift_cal_coord = NULL;
     C2C_shift_type  *per_node_shift = NULL, *shift_to_my_node = NULL;
 
+    if(rcfd->Solver_Dict->mode != preparation_mode){
+
+        report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_interpolate_shifts: interpolation only possible in preparation mode", myid);
+        return -1;
+    }
+
     {
         // generate calibration C2C shifts for all phases
         {

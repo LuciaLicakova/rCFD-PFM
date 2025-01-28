@@ -1294,7 +1294,8 @@ int rcfd_interpolate_shifts(void *handle)
                         }
 
                         // add new tracers by calibration
-                        {
+                        if(number_of_per_node_shifts > 0){
+
                             int number_of_new_shifts = shift_calibrate(rcfd, i_layer, i_phase,
                                 per_node_shift, per_node_shift_cal_coord, number_of_per_node_shifts);
 

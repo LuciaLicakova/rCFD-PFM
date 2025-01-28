@@ -4,7 +4,15 @@
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
 
-/*************************************************************************************/
+/**
+ * @brief Check the error between the displacement calculated based on
+ *        cell-to-cell shifts and the displacement calculated via CFD.
+ *
+ * @param rcfd      pointer to rCFD instance
+ * @param i_phase   specifies the phase for which the displacement is tested
+ * @param post      flag to indicate whether function is called pre or post
+ *                  interpolation of cell-to-cell shifts
+ **/
 void test_displacement(rCFD_type *rcfd, int i_phase, int post)
 {
 #if RP_NODE
@@ -133,14 +141,20 @@ void test_displacement(rCFD_type *rcfd, int i_phase, int post)
         free(test_displ);
     }
 
-    rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_calibrate_C2Cs (layer %d phase %d):"
-                                                " %s calibration error (intra-process approx.): %e (m/m3)",
+    rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "test_displacement (layer %d phase %d):"
+                                                " %s interpolation error (intra-process approx.): %e (m/m3)",
                                                 i_layer, i_phase, post?"post":"pre", total_error);
 #endif // RP_NODE
 }
 
 /**
-
+ * @brief Interpolate cross-partition cell-to-cell shifts
+ *
+ * @param rcfd      pointer to rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_phase   specifies the phase
+ * @param shift_to_me   array to be filled with cell-to-cell shifts to this compute node
+ * @return the number of cell-to-cell shifts to this compute node
  */
 int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type **shift_to_me)
 {
@@ -179,7 +193,7 @@ int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_s
 
         // allocate lists of shift_to_my_node and shift_to_my_node_cal_coords
         if(shift_to_my_node_count > 0){
-            // list of shift_to_my_node should also host new shifts after calibration (hence 4 x shift_to_my_node_count)
+            // list of shift_to_my_node should also host new shifts after interpolation (hence 4 x shift_to_my_node_count)
             shift_to_my_node = (C2C_shift_type*)malloc((4 * shift_to_my_node_count) * sizeof(C2C_shift_type));
 
             // shift_to_my_node_cal_coords is only needed for uncalibrated shifts (3 x because of 3-dim coords)
@@ -218,6 +232,7 @@ int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_s
         PRF_CSEND_INT(node_zero, &shift_to_my_node_count, 1, myid);
 
         if(shift_to_my_node_count > 0){
+
             list_of_int = (int*)malloc(4 * shift_to_my_node_count * sizeof(int));
 
             list_of_w0 = (double*)malloc(shift_to_my_node_count * sizeof(double));
@@ -265,7 +280,8 @@ int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_s
 
         // allocate global lists
         if(global_inter_node_shift_count > 0){
-            // assume calibration adds three new c2c shifts per existing shift (hence 4 x)
+
+            // assume interpolation adds three new c2c shifts per existing shift (hence 4 x)
             global_inter_node_shift = (C2C_shift_type*)malloc((4 * global_inter_node_shift_count) * sizeof(C2C_shift_type));
             global_inter_node_shift_cal_coords = (double*)malloc((3 * global_inter_node_shift_count) * sizeof(double));
         }
@@ -321,7 +337,7 @@ int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_s
         }
     }
 
-    // node-0 sends calibration requests to sending nodes
+    // node-0 sends interpolation requests to sending nodes
     if(myid == 0){
 
         // get global_to_node_shift_count list and allocate node-0 lists of shifts_from_my_node and shifts_from_my_node_cal_coords
@@ -432,7 +448,7 @@ int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_s
         }
     }
 
-    // nodes receive calibration requests
+    // nodes receive interpolation requests
     if(myid > 0){
 
         PRF_CRECV_INT(node_zero, &shifts_from_my_node_count, 1, node_zero);
@@ -634,7 +650,7 @@ int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_s
         }
     }
 
-    // nodes receive calibration requests
+    // nodes receive interpolation requests
     if(myid > 0){
 
         PRF_CRECV_INT(node_zero, &shift_to_my_node_count, 1, node_zero);
@@ -1195,8 +1211,12 @@ void set_local_diffusion_field(double *local_diff, const C2C_shift_type *shifts,
 }
 
 /**
- * @brief
- * @param rcfd
+ * @brief Generate additional cell-to-cell shifts via interpolation for more
+ *        accurate shift patterns.
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
  */
 int rcfd_interpolate_shifts(void *handle)
 {
@@ -1222,14 +1242,14 @@ int rcfd_interpolate_shifts(void *handle)
     }
 
     {
-        // generate calibration C2C shifts for all phases
+        // generate interpolation C2C shifts for all phases
         {
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                 // propagate information to get initial displacement pattern (only intra-process)
                 test_displacement(rcfd, i_phase, 0);
 
-                // create new c2c shifts by calibration
+                // create new c2c shifts by interpolation
                 {
                     // initializations, allocation of per_node_shift(_cal_coords)
                     {
@@ -1251,7 +1271,7 @@ int rcfd_interpolate_shifts(void *handle)
                         number_of_per_node_shifts = i_per_node_shift;
 
                         if(number_of_per_node_shifts > 0){
-                            // x 4 because of new calibration shifts
+                            // x 4 because of new interpolation shifts
                             per_node_shift = (C2C_shift_type*)malloc(4 * number_of_per_node_shifts * sizeof(C2C_shift_type));
 
                             // x 3 because of 3-dim coords
@@ -1293,7 +1313,7 @@ int rcfd_interpolate_shifts(void *handle)
                             }
                         }
 
-                        // add new tracers by calibration
+                        // add new tracers by interpolation
                         if(number_of_per_node_shifts > 0){
 
                             int number_of_new_shifts = shift_calibrate(rcfd, i_layer, i_phase,
@@ -1387,6 +1407,9 @@ int rcfd_interpolate_shifts(void *handle)
 }
 
 /**
+ * @brief Write the recurrence matrix, recurrence path and recurrence path
+ *        differences to files.
+ *
  * @retval -1 Error
  * @retval 0 OK
  */

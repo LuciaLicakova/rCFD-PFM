@@ -301,12 +301,19 @@ void rcfd_run(void *handle)
  */
 void rcfd_close(void *handle)
 {
+    if(!handle)
+        return;
+
     rCFD_type *rcfd = (rCFD_type*)handle;
-    int mode = rcfd->Solver_Dict->mode;
 
-    free_all(rcfd);
+    if(rcfd->initialized){
 
-    post_free(rcfd, mode);
+        int mode =  rcfd->Solver_Dict->mode;
+
+        free_all(rcfd);
+
+        post_free(rcfd, mode);
+    }
 
 #if defined(RCFD_LIB_MPI)
     if(rcfd->Parallel->finalize){

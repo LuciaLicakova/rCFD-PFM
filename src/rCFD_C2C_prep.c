@@ -1156,39 +1156,40 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                         for(i_dim = 0; i_dim < 3; i_dim++){
 
                             C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
-                            C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
 
                             // previous time step
                             if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL){
 
                                 C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
-                                C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
                             }
 
                             // second previous time step
                             if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL){
 
                                 C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
-                                C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
                             }
 
                             if(rcfd->Solver_Dict->local_diff_format == field_based_format){
 
+                                C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
                                 C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6)) = x[i_dim] * x[i_dim];
 
                                 // previous time step
                                 if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL){
 
+                                    C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
                                     C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6)) = x[i_dim] * x[i_dim];
                                 }
 
                                 // second previous time step
                                 if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL){
 
+                                    C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
                                     C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6)) = x[i_dim] * x[i_dim];
                                 }
                             }
                         }
+
                     }end_c_loop(i_fluent_cell, t)
                 }
 
@@ -1198,6 +1199,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
     }
 #endif // RP_NODE
 }
+
 
 /*
  * Here we define the boundary condition as a fixed gradient by using the boundary

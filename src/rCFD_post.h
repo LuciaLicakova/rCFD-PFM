@@ -140,7 +140,8 @@
             }
         }
 
-        report_info0(rcfd, RC_RUN_UPDATE, "post_run_update_frame: global_run_counter %d", rcfd->Solver->global_run_counter);
+        report_info0(rcfd, RC_RUN_UPDATE, "post_run_update_frame: global_run_counter %d, i_frame %d, i_state %d",
+                     rcfd->Solver->global_run_counter, rcfd->Rec->global_frame, rcfd->Solver->current_state);
 
 #endif
     }
@@ -222,9 +223,6 @@
     {
 #if RP_NODE
         report_stop_timer(rcfd, UT_GLOBAL);
-
-        /* Transcript and Message */
-        report_print0(rcfd, "\n...post_free\n");
 
         report_summary(rcfd);
 

@@ -3108,6 +3108,8 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
     int     i_frame, i_frame2, i_island;
 
+    int     number_of_jumps;
+
     double  norm, diff;
 
     char    file_name[80];
@@ -3124,7 +3126,6 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
     FILE    *f_out = NULL;
 #endif // RP_HOST
-
 
     /* read Norms */
     {
@@ -3152,7 +3153,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
         if(f_in == NULL){
 
-            Message("\n... ERROR: rCFD_read_Norms: f_in == NULL ...\n");
+            rcfd_report0(rcfd, RC_WRITE_REC, RP_ERROR, "rCFD_write_Rec: could not open file %s", file_name);
         }
         else{
 
@@ -3170,6 +3171,9 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
         }
 #endif // RP_NODE
     }
+
+    number_of_jumps = 0;
+
     for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
         /* calc Rec_Matrix */
@@ -3379,7 +3383,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
                 if(f_out == NULL){
 
-                    Message("\n... ERROR: rCFD_write_Rec: f_out == NULL , Rec_Matrix Filename: %s ...\n", file_name);
+                    rcfd_report0(rcfd, RC_WRITE_REC, RP_ERROR, "rCFD_write_Rec: could not open file %s", file_name);
                     return;
                 }
 
@@ -3393,7 +3397,6 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     fprintf(f_out, "\n");
                 }
 
-                Message("\n...rCFD_write_Rec: wrote %s ...\n", file_name);
                 fclose(f_out);
             }
 
@@ -3405,7 +3408,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
                 if(f_out == NULL){
 
-                    Message("\n... ERROR: rCFD_write_Rec: f_out == NULL , Rec_Path Filename: %s ...\n", file_name);
+                    rcfd_report0(rcfd, RC_WRITE_REC, RP_ERROR, "rCFD_write_Rec: could not open file %s", file_name);
                     return;
                 }
 
@@ -3414,8 +3417,9 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     fprintf(f_out, "%d \n", Rec_jump[i_frame]);
                 }
 
-                Message("\n...rCFD_write_Rec: wrote %s ...\n", file_name);
                 fclose(f_out);
+
+                number_of_jumps ++;
             }
 
             /* Rec Path Diff */
@@ -3426,7 +3430,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 
                 if(f_out == NULL){
 
-                    Message("\n... ERROR: rCFD_write_Rec: f_out == NULL , Rec_Path Filename: %s ...\n", file_name);
+                    rcfd_report0(rcfd, RC_WRITE_REC, RP_ERROR, "rCFD_write_Rec: could not open file %s", file_name);
                     return;
                 }
 
@@ -3435,7 +3439,6 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     fprintf(f_out, "%e \n", Rec_jump_diff[i_frame]);
                 }
 
-                Message("\n...rCFD_write_Rec: wrote %s ...\n", file_name);
                 fclose(f_out);
             }
 #endif // RP_HOST
@@ -3456,7 +3459,8 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 #endif
 #endif // RP_NODE
     }
-    Message0("\n\n...rCFD_write_Rec");
+    
+    rcfd_report0(rcfd, RC_WRITE_REC, RP_INFO, "rCFD_write_Rec: wrote %d jump vector(s)", number_of_jumps);
 }
 
 /*************************************************************************************/

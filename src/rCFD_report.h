@@ -57,6 +57,7 @@ static const char* Report_Category_Names[] =
     "(calibration)",
     "(write_c2c)",
     "(write_fields)",
+    "(write_rec)",
     "(read_database)",
     "(run_update)",
     "(convection)",

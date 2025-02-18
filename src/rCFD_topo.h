@@ -371,8 +371,6 @@
         return face_area;
     }
 
-// TODO move to Topo_Dict
-#define TOPO_NEXT_NEIGH_CELL_SKIN_FACTOR      3.0
 
     double topo_get_neigh_cutoff_dist(rCFD_type *rcfd, const short i_layer, const int i_cell)
     {
@@ -387,7 +385,7 @@
             if(dist > max_dist) max_dist = dist;
         }
 
-        return max_dist * TOPO_NEXT_NEIGH_CELL_SKIN_FACTOR;
+        return max_dist * _CELL_DICT(i_layer).next_neigh_cell_skin_factor;
     }
 
 

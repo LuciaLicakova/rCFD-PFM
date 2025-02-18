@@ -1128,6 +1128,45 @@ int set_balance_dict_property_r(void *handle, int i_phase, int i_data, const cha
 }
 
 /**
+ * @brief set floating point property in cell dict
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the layer if the property is per-layer
+ * @param property  name of the property to be set
+ * @param value     floating point value to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int set_cell_dict_property_r(void *handle, int i_layer, const char *property, double value)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(!(rcfd->dict_write_permission_mask & WRITE_CELL_DICT))
+            return -1;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return -1;
+
+        if(strcmp(property, "next_neigh_cell_skin_factor") == 0){
+
+            _CELL_DICT(i_layer).next_neigh_cell_skin_factor = value;
+        }
+        else{
+
+            return -1;
+        }
+
+        return 0;
+    }
+#endif
+
+    return -1;
+}
+
+/**
  * @brief set 3d floating point property in data dict
  *
  * @param handle    pointer to previously created rCFD instance

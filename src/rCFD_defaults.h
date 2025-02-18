@@ -431,6 +431,8 @@
             _CELL_DICT(i_layer).number_of_user_vars = 0;
 
             _CELL_DICT(i_layer).number_of_rec_user_vars = 0;
+
+            _CELL_DICT(i_layer).next_neigh_cell_skin_factor = 2.0;
         }
 
         // Note: must be set by user via user_set_cell_dict(rcfd, i_layer)

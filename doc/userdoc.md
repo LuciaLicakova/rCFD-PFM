@@ -681,6 +681,7 @@ to modify the desired entry. Possible options are:
 |---------------------------|-----------|:-------------:|-------------------------------------------------------------------------------|
 | `"dump_interval"`         | integer   | `0`           | every how many time steps to write dump files (`<1` means off)                |
 | `"overwrite_interval"`    | integer   | `0`           | every how many time steps to start overwriting dump files: (`<1` means off)   |
+| `"dump_file_type"`        | integer   | `1`           | dump file type: `0` (ASCII), `1` (binary)                                     |
 | `"multifile_output_on"`   | integer   | `0`           | switch on/off per-partition dump files: `0` (off), `1` (on)                   |
 | `"dump_vof"`              | integer   | `0`           | switch on/off writing of vof information: `0` (off), `1` (on)                 |
 | `"dump_cell_data"`        | integer   | `0`           | switch on/off writing of each cell data of each phase: `0` (off), `1` (on)    |

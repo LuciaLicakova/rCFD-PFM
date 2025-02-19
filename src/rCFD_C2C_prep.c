@@ -3459,7 +3459,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 #endif
 #endif // RP_NODE
     }
-    
+
     rcfd_report0(rcfd, RC_WRITE_REC, RP_INFO, "rCFD_write_Rec: wrote %d jump vector(s)", number_of_jumps);
 }
 
@@ -3788,6 +3788,8 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
         }
 
         /* write cell type and local node IDs */
+        /* cf. Ansys Fluent User's Guide - Solution Mode - Reading and Manipulating Meshes - Face-Node Connectivity in Ansys Fluent */
+        /* and VTK File Formats - Simple Legacy Formats */
         {
             for(i_cell = 0; i_cell < number_of_cells; ++i_cell){
 

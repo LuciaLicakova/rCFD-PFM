@@ -501,7 +501,13 @@
 
         int         *type;              /**< VTK cell type */
         int         *number_of_nodes;   /**< number of cell nodes */
-        int         **nodes;            /**< indices into cell node array */
+        int         **nodes;            /**< indices into cell node array [i_cell][i_node] */
+        // polyhedra
+        int         number_of_polyhedra;        /**< number of all polyhedral cells */
+        int         *number_of_poly_faces;      /**< number of cell faces for polyhedral cells [i_polyhedron] */
+        int         **number_of_poly_face_nodes;/**< number of face nodes for polyhedral cells [i_polyhedron][i_face] */
+        int         number_of_poly_nodes;       /**< total number of all poly nodes (length of poly_nodes array) */
+        int         *poly_nodes;                /**< indices into face node array [i_node] */
 
     } Cell_type;
 

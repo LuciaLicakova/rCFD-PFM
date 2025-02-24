@@ -232,7 +232,9 @@
         if(number_of_nodes > 0){
 
             int i_cell;
+            int i_face;
             int i_node;
+            int i_polyhedron = 0;
             int number_of_cell_nodes;
 
             // read node positions
@@ -257,6 +259,8 @@
                     number_of_cell_nodes = 3;
                     break;
                 case CT_QUADRILATERAL:
+                    number_of_cell_nodes = 4;
+                    break;
                 case CT_TETRAHEDRON:
                     number_of_cell_nodes = 4;
                     break;
@@ -269,29 +273,74 @@
                 case CT_HEXAHEDRON:
                     number_of_cell_nodes = 8;
                     break;
+                case CT_POLYHEDRON:
+                    number_of_cell_nodes = 0;
+                    _C(i_layer).number_of_poly_faces = realloc(_C(i_layer).number_of_poly_faces, sizeof(int) * (i_polyhedron+1));
+                    _C(i_layer).number_of_poly_face_nodes = realloc_i_2d(_C(i_layer).number_of_poly_face_nodes, i_polyhedron+1, MAX_FACES_PER_POLY_CELL_RCFD);
+
+                    fscanf(f_topo, "%d ", &_C(i_layer).number_of_poly_faces[i_polyhedron]);
+
+                    for(i_face = 0; i_face < _C(i_layer).number_of_poly_faces[i_polyhedron]; ++i_face){
+
+                        fscanf(f_topo, "%d ", &_C(i_layer).number_of_poly_face_nodes[i_polyhedron][i_face]);
+                        number_of_cell_nodes += _C(i_layer).number_of_poly_face_nodes[i_polyhedron][i_face];
+                    }
+
+                    _C(i_layer).poly_nodes = realloc(_C(i_layer).poly_nodes, sizeof(int) * (_C(i_layer).number_of_poly_nodes+number_of_cell_nodes));
+                    break;
                 default:
                     report_error(rcfd, RC_INITIALIZE, "[%d] topo_read_nodes: unknown cell type '%d' for cell %d. "
                                                         "Cell node information will not be available for dump.",
-                                                        myid, _C(i_layer).type, i_cell);
+                                                        myid, _C(i_layer).type[i_cell], i_cell);
 
                     _NODE_DICT(i_layer).number_of_nodes = -1;
                     fclose(f_topo);
                     return -1;
                 }
 
-                _C(i_layer).number_of_nodes[i_cell] = number_of_cell_nodes;
 
-                if(i_cell < _CELL_DICT(i_layer).number_of_int_cells)
+                if(i_cell < _CELL_DICT(i_layer).number_of_int_cells){
+
                     _NODE_DICT(i_layer).number_of_int_node_references += number_of_cell_nodes;
-                else
+
+                    /* in case of polyhedra add number of faces and number of nodes per face to dump right amount of data in VTK */
+                    if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+
+                        _NODE_DICT(i_layer).number_of_int_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
+                    }
+                }
+                else{
+
                     _NODE_DICT(i_layer).number_of_ext_node_references += number_of_cell_nodes;
 
-                for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
+                    if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
 
-                    fscanf(f_topo, "%d ", &_C(i_layer).nodes[i_cell][i_node]);
+                        _NODE_DICT(i_layer).number_of_ext_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
+                    }
+                }
+
+                if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+
+                    for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
+
+                        fscanf(f_topo, "%d ", &_C(i_layer).poly_nodes[_C(i_layer).number_of_poly_nodes+i_node]);
+                    }
+
+                    _C(i_layer).number_of_poly_nodes += number_of_cell_nodes;
+                    ++i_polyhedron;
+                }
+                else{
+
+                    for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
+
+                        fscanf(f_topo, "%d ", &_C(i_layer).nodes[i_cell][i_node]);
+                    }
                 }
 
                 fscanf(f_topo, "\n");
+
+                _C(i_layer).number_of_nodes[i_cell] = number_of_cell_nodes;
+                _C(i_layer).number_of_polyhedra = i_polyhedron;
             }
         }
 #endif

@@ -445,7 +445,8 @@
         CT_TETRAHEDRON  = 10,
         CT_HEXAHEDRON   = 12,
         CT_WEDGE        = 13,
-        CT_PYRAMID      = 14
+        CT_PYRAMID      = 14,
+        CT_POLYHEDRON   = 42
     } CELL_TYPE;
 
     typedef struct Cell_struct

@@ -1252,6 +1252,9 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
 
             switch(i_off){
 
+                case 0: F_PROFILE(i_face, t, i_uds) = val + (x_f[0] - x_c[0]); break;  // x -> x0 + dx
+                case 1: F_PROFILE(i_face, t, i_uds) = val + (x_f[1] - x_c[1]); break;  // y -> y0 + dy
+                case 2: F_PROFILE(i_face, t, i_uds) = val + (x_f[2] - x_c[2]); break;  // z -> z0 + dz
                 case 3: F_PROFILE(i_face, t, i_uds) = val + (x_f[0] - x_c[0]); break;  // x -> x0 + dx
                 case 4: F_PROFILE(i_face, t, i_uds) = val + (x_f[1] - x_c[1]); break;  // y -> y0 + dy
                 case 5: F_PROFILE(i_face, t, i_uds) = val + (x_f[2] - x_c[2]); break;  // z -> z0 + dz
@@ -1270,6 +1273,9 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
 
             switch(i_off){
 
+                case 0: F_PROFILE(i_face, t, i_uds) = x_f[0]; break;  // x
+                case 1: F_PROFILE(i_face, t, i_uds) = x_f[1]; break;  // y
+                case 2: F_PROFILE(i_face, t, i_uds) = x_f[2]; break;  // z
                 case 3: F_PROFILE(i_face, t, i_uds) = x_f[0]; break;  // x
                 case 4: F_PROFILE(i_face, t, i_uds) = x_f[1]; break;  // y
                 case 5: F_PROFILE(i_face, t, i_uds) = x_f[2]; break;  // z

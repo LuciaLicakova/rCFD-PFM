@@ -60,7 +60,7 @@
         rcfd_set_dict_property_r(handle, "Calibration_Dict", -1, -1, -1, "calibration_pruning_weight", 0.05);
 #endif
     }
-    
+
     void user_set_rec_dict(void *handle)
     {
         rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay_format");
@@ -70,7 +70,7 @@
     {
 #if RP_NODE
         fluent_set_cell_dict(handle, i_layer);
-        
+
         rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_user_vars", 50);
 #endif
     }
@@ -91,8 +91,8 @@
         REGISTER_RCFD_UDF( user_set_phase_dict );
         REGISTER_RCFD_UDF( user_set_calibration_dict );
         REGISTER_RCFD_UDF( user_set_rec_dict );
-        
-        REGISTER_RCFD_UDF( user_set_cell_dict );        
+
+        REGISTER_RCFD_UDF( user_set_cell_dict );
         REGISTER_RCFD_UDF( user_set_face_dict );
     }
 

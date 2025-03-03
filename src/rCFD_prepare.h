@@ -141,7 +141,7 @@ void test_displacement(rCFD_type *rcfd, int i_phase, int post)
         free(test_displ);
     }
 
-    rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "test_displacement (layer %d phase %d):"
+    rcfd_report0(rcfd, RC_INTERPOLATION, RP_INFO, "test_displacement (layer %d phase %d):"
                                                 " %s interpolation error (intra-process approx.): %e (m/m3)",
                                                 i_layer, i_phase, post?"post":"pre", total_error);
 #endif // RP_NODE
@@ -355,7 +355,7 @@ int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_s
 
                 if((node0 < 0)||(node0 > node_last)){
 
-                    rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_calibrate_C2Cs [%d]: inter node shifts: node0 %d out of range", myid, node0);
+                    rcfd_report0(rcfd, RC_INTERPOLATION, RP_ERROR, "[%d] interpolate_parallel_shifts: inter node shifts: node0 %d out of range", myid, node0);
                 }
                 else{
 
@@ -1237,7 +1237,7 @@ int rcfd_interpolate_shifts(void *handle)
 
     if(rcfd->Solver_Dict->mode != preparation_mode){
 
-        report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_interpolate_shifts: interpolation only possible in preparation mode", myid);
+        report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_interpolate_shifts: interpolation only possible in preparation mode", myid);
         return -1;
     }
 

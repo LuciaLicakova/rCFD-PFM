@@ -349,7 +349,7 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields:"
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_shift_from_displacement_fields:"
                                                " generation of shifts only possible in preparation mode", myid);
             return -1;
         }
@@ -357,7 +357,7 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
         if((i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers) ||
            (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)){
 
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields: invalid args", myid);
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_shift_from_displacement_fields: invalid args", myid);
             return -1;
         }
 
@@ -387,7 +387,7 @@ int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_write: only possible in preparation mode", myid);
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_shift_write: only possible in preparation mode", myid);
             return -1;
         }
 
@@ -397,7 +397,7 @@ int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_
             (i_phase >= rcfd->Solver_Dict->number_of_phases) ||
             (i_layer >= rcfd->Solver_Dict->number_of_layers)){
 
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: invalid arguments", myid);
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_shift_write: invalid arguments", myid);
             return -1;
         }
 
@@ -1464,7 +1464,7 @@ double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
 }
 
 /**
- * @brief get (process-local) cell calibration data
+ * @brief get (process-local) cell displacement data
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the cell layer

@@ -33,8 +33,8 @@
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 15);  // 10, 15
 
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_frames", 75);
-        
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "calibration_on", 1);
+
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "interpolation_on", 1);
 
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "shifts_from_displacement_fields_on", 1);
 

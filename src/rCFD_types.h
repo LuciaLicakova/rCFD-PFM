@@ -47,7 +47,7 @@
         short   data_drifting_on;
         short   balance_correction_on;
         short   on_the_fly_post_on;
-        short   calibration_on;
+        short   interpolation_on;
         short   shifts_from_displacement_fields_on;
 
         /* sub-model params */
@@ -420,7 +420,7 @@
 
         int         current_layer;
 
-        int         cal_reset_counter;
+        int         displ_reset_counter;
 
         int         global_run_counter;
 
@@ -776,7 +776,7 @@
         RC_ANALYSE_CFD,
         RC_WRITE_TRACER_POS,
         RC_INIT_TRACERS,
-        RC_CALIBRATION,
+        RC_INTERPOLATION,
         RC_WRITE_C2C,
         RC_WRITE_FIELDS,
         RC_WRITE_RECURRENCE,

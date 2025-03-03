@@ -1024,7 +1024,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 #endif // USE_TRACER_BASED_PREPARATION
 
 /*************************************************************************************/
-void rCFD_generate_calibration_fields(rCFD_type *rcfd)
+void rCFD_generate_displacement_fields(rCFD_type *rcfd)
 /*************************************************************************************/
 {
 #if RP_NODE
@@ -1052,7 +1052,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
 
         // read cfd field and store in _C(i_layer).cfd_displ[i_phase][i_cell][i_dim]
         //                      and in _C(i_layer).cfd_diff [i_phase][i_cell][i_dim]
-        if((rcfd->Solver->cal_reset_counter > 0)){
+        if((rcfd->Solver->displ_reset_counter > 0)){
 
             // set _C.vof
             if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
@@ -1130,11 +1130,11 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                     }end_c_loop(i_fluent_cell, t)
                 }
 
-                rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_generate_calibration_fields: wrote calibration field for i_phase %d", i_phase);
+                rcfd_report0(rcfd, RC_INTERPOLATION, RP_INFO, "rCFD_generate_displacement_fields: wrote displacement field for i_phase %d", i_phase);
             }
         }
 
-        // reset calibration patterns
+        // reset displacement patterns
         {
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
@@ -1195,7 +1195,7 @@ void rCFD_generate_calibration_fields(rCFD_type *rcfd)
                     }end_c_loop(i_fluent_cell, t)
                 }
 
-                rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_generate_calibration_fields: reset_calibration_patterns for i_phase %d, reset_counter %d", i_phase, rcfd->Solver->cal_reset_counter);
+                rcfd_report0(rcfd, RC_INTERPOLATION, RP_INFO, "rCFD_generate_displacement_fields: reset displacement patterns for i_phase %d, reset_counter %d", i_phase, rcfd->Solver->displ_reset_counter);
             }
         }
     }
@@ -1234,7 +1234,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     // send error and abort udf if the boundary profile of the wrong UDS gets altered.
     if(i_off < 0 || i_off >= udsi_per_phase*rcfd->Solver_Dict->number_of_phases){
 
-        rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_wall_bc: boundary condition set for wrong UDS");
+        rcfd_report0(rcfd, RC_INTERPOLATION, RP_ERROR, "rCFD_wall_bc: boundary condition set for wrong UDS");
         return;
     }
     i_off %= udsi_per_phase;
@@ -1304,7 +1304,7 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
     // send error and abort udf if the boundary profile of the wrong UDS gets altered.
     if(i_off < 0 || i_off >= udsi_per_phase*rcfd->Solver_Dict->number_of_phases){
 
-        rcfd_report0(rcfd, RC_CALIBRATION, RP_ERROR, "rCFD_inlet_bc: boundary condition set for wrong UDS");
+        rcfd_report0(rcfd, RC_INTERPOLATION, RP_ERROR, "rCFD_inlet_bc: boundary condition set for wrong UDS");
         return;
     }
 
@@ -1343,7 +1343,7 @@ void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
     int     primary_shift_count;
 #endif
 
-    if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
+    if((rcfd->Solver->displ_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
         // set _C.vof
         if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
@@ -1363,7 +1363,8 @@ void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
                     primary_shift_count = PRF_GISUM1(primary_shift_count);
                 }
 
-                rcfd_report0(rcfd, RC_CALIBRATION, RP_INFO, "rCFD_generate_shifts_from_displacement (layer %d, phase %d): number of primary shifts: %d", i_layer, i_phase, primary_shift_count);
+                rcfd_report0(rcfd, RC_INTERPOLATION, RP_INFO, "rCFD_generate_shifts_from_displacement (layer %d, phase %d): number of primary shifts: %d",
+                             i_layer, i_phase, primary_shift_count);
             }
         }
     }
@@ -1390,7 +1391,7 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
     {
         write_C2C_now = 0;
 
-        // no calibration (old version of tracer based C2Cs)
+        // tracer based generation of cell-to-cell shifts (old version)
         if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
 
             int shifts_ready2write = PRF_GIHIGH1(rcfd->Tracer->ready2write);
@@ -1400,10 +1401,10 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
                 write_C2C_now = 1;
             }
         }
-        // displacement field based calibration
+        // displacement field based generation of cell-to-cell shifts
         else{
 
-            if((rcfd->Solver->cal_reset_counter > 1) &&
+            if((rcfd->Solver->displ_reset_counter > 1) &&
                ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0) &&
                (rcfd->Tracer->frame_counter < rcfd->Solver_Dict->number_of_frames)){
 
@@ -1498,7 +1499,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
     rcfd->Tracer->monitoring_started = PRF_GIHIGH1(rcfd->Tracer->monitoring_started);
 
     //if ((rcfd->Tracer->monitoring_started) && (NORMS_WRITE_INTERVAL) && (NORM_DATABASE_NOT_FULL)){
-    if((rcfd->Solver->cal_reset_counter > 0) && (((N_TIME + (int)floor(rcfd->Solver_Dict->time_steps_per_monitoring_interval/2.0)) % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
+    if((rcfd->Solver->displ_reset_counter > 0) && (((N_TIME + (int)floor(rcfd->Solver_Dict->time_steps_per_monitoring_interval/2.0)) % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
 
         /* 1. calc norms */
         {
@@ -2213,30 +2214,31 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 
     rCFD_write_fields(rcfd);
 
-    if(rcfd->Solver_Dict->calibration_on){
-
-        rCFD_generate_calibration_fields(rcfd);
-
-        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){
-
-            rCFD_generate_shifts_from_displacement(rcfd);
-        }
-
-        if((rcfd->Solver->cal_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
-
-            // init _C.vof
-            if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
-
-                fluent_set_vof(rcfd, rcfd->Solver->current_layer);
-            }
-
-            rcfd_interpolate_shifts(rcfd);
-        }
-    }
-
     if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0){
 
-        rcfd->Solver->cal_reset_counter++;
+        if(rcfd->Solver_Dict->interpolation_on){
+
+            rCFD_generate_displacement_fields(rcfd);
+
+            if(rcfd->Solver->displ_reset_counter > 1){
+
+                if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){
+
+                    rCFD_generate_shifts_from_displacement(rcfd);
+                }
+                // else tracer based shifts ...
+
+                // init _C.vof
+                if((rcfd_get_phase_count(myrcfd) > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
+
+                    fluent_set_vof(rcfd, rcfd_get_current_layer(myrcfd));
+                }
+
+                rcfd_interpolate_shifts(rcfd);
+            }
+        }
+
+        rcfd->Solver->displ_reset_counter++;
     }
 
     rCFD_write_C2Cs(rcfd);

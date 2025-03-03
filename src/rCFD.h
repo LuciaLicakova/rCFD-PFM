@@ -21,6 +21,7 @@
 #define Message  printf
 #define Message0 if (myid == 0) printf
 
+// compute node-0 to the host (host == node-0 here)
 #define node_to_host_int_1(a)
 #define node_to_host_real_1(a)
 
@@ -95,6 +96,7 @@ int64_t prf_gi64low1(void *handle, int64_t a);
 #define PRF_GI64HIGH1(a) prf_gi64high1(rcfd, a)
 #define PRF_GI64LOW1(a)  prf_gi64low1(rcfd, a)
 
+// host to all compute nodes (host == node-0 here)
 #define host_to_node_int_1(a) \
     MPI_Bcast(&a, 1, MPI_INT, node_zero, rcfd->Parallel->world)
 

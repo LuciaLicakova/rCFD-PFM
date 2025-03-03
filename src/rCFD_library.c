@@ -302,12 +302,19 @@ void rcfd_run(void *handle)
  */
 void rcfd_close(void *handle)
 {
+    if(!handle)
+        return;
+
     rCFD_type *rcfd = (rCFD_type*)handle;
-    int mode = rcfd->Solver_Dict->mode;
 
-    free_all(rcfd);
+    if(rcfd->initialized){
 
-    post_free(rcfd, mode);
+        int mode =  rcfd->Solver_Dict->mode;
+
+        free_all(rcfd);
+
+        post_free(rcfd, mode);
+    }
 
 #if defined(RCFD_LIB_MPI)
     if(rcfd->Parallel->finalize){
@@ -692,10 +699,12 @@ int rcfd_set_dict_property_r(void *handle, const char *dict, int i_layer, int i_
 
             return -1;
         }
+#endif
         else if(strcmp(dict, "Cell_Dict") == 0){
 
-            return -1;
+            return set_cell_dict_property_r(handle, i_layer, property, value);
         }
+#if 0
         else if(strcmp(dict, "Face_Dict") == 0){
 
             return -1;

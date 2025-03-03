@@ -12,6 +12,11 @@
     www.particulate-flow.at
 */
 
+    /**
+     * @brief Read the cell count from the (process-specific) topology file
+     * @param rcfd  pointer to rCFD instance
+     * @return the number of cells stored in the file
+     */
     int topo_read_cell_count(rCFD_type* rcfd)
     {
         int     number_of_cells = 0;
@@ -45,6 +50,11 @@
     }
 
 
+    /**
+     * @brief Read the face count from the (process-specific) topology file
+     * @param rcfd  pointer to rCFD instance
+     * @return the number of faces stored in the file
+     */
     int topo_read_face_count(rCFD_type* rcfd)
     {
         int     number_of_faces = 0;
@@ -78,6 +88,11 @@
     }
 
 
+    /**
+     * @brief Read the node count from the (process-specific) topology file
+     * @param rcfd  pointer to rCFD instance
+     * @return the number of nodes stored in the file
+     */
     int topo_read_node_count(rCFD_type* rcfd)
     {
         int     number_of_nodes = 0;
@@ -111,6 +126,15 @@
     }
 
 
+    /**
+     * @brief Read cell data from the given (process-specific) topology file
+     * @param rcfd              pointer to rCFD instance
+     * @param i_layer           specifies the layer of the topology data
+     * @param f_topo            pointer to open topology file with position indicator assumed to be at the start of the cell section
+     * @param number_of_cells   the number of cells to read
+     * @retval -1 Error
+     * @retval 0 OK
+     */
     int topo_read_cells(rCFD_type* rcfd, int i_layer, FILE *f_topo, int number_of_cells)
     {
 #if RP_NODE
@@ -148,6 +172,15 @@
     }
 
 
+    /**
+     * @brief Read face data from the given (process-specific) topology file
+     * @param rcfd              pointer to rCFD instance
+     * @param i_layer           specifies the layer of the topology data
+     * @param f_topo            pointer to open topology file with position indicator assumed to be at the start of the face section
+     * @param number_of_faces   the number of faces to read
+     * @retval -1 Error
+     * @retval 0 OK
+     */
     int topo_read_faces(rCFD_type* rcfd, int i_layer, FILE *f_topo, int number_of_faces)
     {
 #if RP_NODE
@@ -174,6 +207,15 @@
     }
 
 
+    /**
+     * @brief Read cell node data from the given (process-specific) topology file
+     * @param rcfd              pointer to rCFD instance
+     * @param i_layer           specifies the layer of the topology data
+     * @param f_topo            pointer to open topology file with position indicator assumed to be at the start of the node section
+     * @param number_of_nodes   the number of nodes to read
+     * @retval -1 Error
+     * @retval 0 OK
+     */
     int topo_read_nodes(rCFD_type* rcfd, int i_layer, FILE *f_topo, int number_of_nodes)
     {
 #if RP_NODE
@@ -257,6 +299,10 @@
     }
 
 
+    /**
+     * @brief Read cell, face and node data from (process-specific) topology files
+     * @param rcfd  pointer to rCFD instance
+     */
     void topo_read(rCFD_type* rcfd)
     {
 #if RP_NODE
@@ -325,8 +371,6 @@
         return face_area;
     }
 
-// TODO move to Topo_Dict
-#define TOPO_NEXT_NEIGH_CELL_SKIN_FACTOR      3.0
 
     double topo_get_neigh_cutoff_dist(rCFD_type *rcfd, const short i_layer, const int i_cell)
     {
@@ -341,7 +385,7 @@
             if(dist > max_dist) max_dist = dist;
         }
 
-        return max_dist * TOPO_NEXT_NEIGH_CELL_SKIN_FACTOR;
+        return max_dist * _CELL_DICT(i_layer).next_neigh_cell_skin_factor;
     }
 
 

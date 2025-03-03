@@ -1111,35 +1111,35 @@ void rCFD_generate_displacement_fields(rCFD_type *rcfd)
                         for(i_dim = 0; i_dim < 3; i_dim++){
 
                             C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
-                            C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
 
                             // previous time step
                             if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL){
 
                                 C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
-                                C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
                             }
 
                             // second previous time step
                             if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL){
 
                                 C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
-                                C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
                             }
 
                             if(rcfd->Solver_Dict->local_diff_format == field_based_format){
 
+                                C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
                                 C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6)) = x[i_dim] * x[i_dim];
 
                                 // previous time step
                                 if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL){
 
+                                    C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
                                     C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6)) = x[i_dim] * x[i_dim];
                                 }
 
                                 // second previous time step
                                 if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL){
 
+                                    C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
                                     C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6)) = x[i_dim] * x[i_dim];
                                 }
                             }
@@ -1206,6 +1206,9 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
 
             switch(i_off){
 
+                case 0: F_PROFILE(i_face, t, i_uds) = val + (x_f[0] - x_c[0]); break;  // x -> x0 + dx
+                case 1: F_PROFILE(i_face, t, i_uds) = val + (x_f[1] - x_c[1]); break;  // y -> y0 + dy
+                case 2: F_PROFILE(i_face, t, i_uds) = val + (x_f[2] - x_c[2]); break;  // z -> z0 + dz
                 case 3: F_PROFILE(i_face, t, i_uds) = val + (x_f[0] - x_c[0]); break;  // x -> x0 + dx
                 case 4: F_PROFILE(i_face, t, i_uds) = val + (x_f[1] - x_c[1]); break;  // y -> y0 + dy
                 case 5: F_PROFILE(i_face, t, i_uds) = val + (x_f[2] - x_c[2]); break;  // z -> z0 + dz
@@ -1224,6 +1227,9 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
 
             switch(i_off){
 
+                case 0: F_PROFILE(i_face, t, i_uds) = x_f[0]; break;  // x
+                case 1: F_PROFILE(i_face, t, i_uds) = x_f[1]; break;  // y
+                case 2: F_PROFILE(i_face, t, i_uds) = x_f[2]; break;  // z
                 case 3: F_PROFILE(i_face, t, i_uds) = x_f[0]; break;  // x
                 case 4: F_PROFILE(i_face, t, i_uds) = x_f[1]; break;  // y
                 case 5: F_PROFILE(i_face, t, i_uds) = x_f[2]; break;  // z
@@ -2077,6 +2083,8 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
         }
 
         /* write cell type and local node IDs */
+        /* cf. Ansys Fluent User's Guide - Solution Mode - Reading and Manipulating Meshes - Face-Node Connectivity in Ansys Fluent */
+        /* and VTK File Formats - Simple Legacy Formats */
         {
             for(i_cell = 0; i_cell < number_of_cells; ++i_cell){
 

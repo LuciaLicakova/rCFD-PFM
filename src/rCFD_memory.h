@@ -10,15 +10,50 @@
 
 #include <stdlib.h>
 
+#if defined(RCFD_SAFE_MALLOC)
+#define smalloc     s_malloc
+#define srealloc    s_realloc
+#else
+#define smalloc     malloc
+#define srealloc    realloc
+#endif
+
+// safe malloc
+void *s_malloc(int nbytes)
+{
+    if(nbytes <= 0){
+        return NULL;
+    }
+    return malloc(nbytes);
+}
+
+// safe realloc
+void *s_realloc(void *ptr, int nbytes)
+{
+    if(nbytes <= 0) {
+        free(ptr);
+        return NULL;
+    }
+
+    void *ptr1 = realloc(ptr, nbytes);
+
+    if(ptr1 == NULL){
+        free(ptr);
+    }
+
+    return ptr1;
+}
+
+
 // 2d int array
 int **malloc_i_2d(int n1, int n2)
 {
     int i, n = 0;
     int **array;
     int nbytes = (int)(sizeof(int) * n1 * n2);
-    int *data = (int*)malloc(nbytes);
+    int *data = (int*)smalloc(nbytes);
     nbytes = (int)(sizeof(int*) * n1);
-    array = (int**)malloc(nbytes);
+    array = (int**)smalloc(nbytes);
 
     for(i = 0; i < n1; ++i){
         array[i] = &data[n];
@@ -35,9 +70,9 @@ int **realloc_i_2d(int **array, int n1, int n2)
 
     int i, n = 0;
     int nbytes = (int)(sizeof(int) * n1 * n2);
-    int *data = (int*)realloc(array[0], nbytes);
+    int *data = (int*)srealloc(array[0], nbytes);
     nbytes = (int)(sizeof(int*) * n1);
-    array = (int**)realloc(array, nbytes);
+    array = (int**)srealloc(array, nbytes);
 
     for (i = 0; i < n1; ++i) {
       array[i] = &data[n];
@@ -59,9 +94,9 @@ double **malloc_r_2d(int n1, int n2)
     int i, n = 0;
     double **array;
     int nbytes = (int)(sizeof(double) * n1 * n2);
-    double *data = (double*)malloc(nbytes);
+    double *data = (double*)smalloc(nbytes);
     nbytes = (int)(sizeof(double*) * n1);
-    array = (double**)malloc(nbytes);
+    array = (double**)smalloc(nbytes);
 
     for(i = 0; i < n1; ++i){
         array[i] = &data[n];
@@ -78,9 +113,9 @@ double **realloc_r_2d(double **array, int n1, int n2)
 
     int i, n = 0;
     int nbytes = (int)(sizeof(double) * n1 * n2);
-    double *data = (double*)realloc(array[0], nbytes);
+    double *data = (double*)srealloc(array[0], nbytes);
     nbytes = (int)(sizeof(double*) * n1);
-    array = (double**)realloc(array, nbytes);
+    array = (double**)srealloc(array, nbytes);
 
     for (i = 0; i < n1; ++i) {
       array[i] = &data[n];
@@ -103,11 +138,11 @@ int ***malloc_i_3d(int n1, int n2, int n3)
     int **plane;
     int ***array;
     int nbytes = (int)(sizeof(int) * n1 * n2 * n3);
-    int *data = (int*)malloc(nbytes);
+    int *data = (int*)smalloc(nbytes);
     nbytes = (int)(sizeof(int*) * n1 * n2);
-    plane = (int**)malloc(nbytes);
+    plane = (int**)smalloc(nbytes);
     nbytes = (int)(sizeof(int**) * n1);
-    array = (int***)malloc(nbytes);
+    array = (int***)smalloc(nbytes);
 
     for(i = 0; i < n1; ++i){
         m = i * n2;
@@ -135,11 +170,11 @@ double ***malloc_r_3d(int n1, int n2, int n3)
     double **plane;
     double ***array;
     int nbytes = (int)(sizeof(double) * n1 * n2 * n3);
-    double *data = (double*)malloc(nbytes);
+    double *data = (double*)smalloc(nbytes);
     nbytes = (int)(sizeof(double*) * n1 * n2);
-    plane = (double**)malloc(nbytes);
+    plane = (double**)smalloc(nbytes);
     nbytes = (int)(sizeof(double**) * n1);
-    array = (double***)malloc(nbytes);
+    array = (double***)smalloc(nbytes);
 
     for(i = 0; i < n1; ++i){
         m = i * n2;
@@ -169,13 +204,13 @@ int ****malloc_i_4d(int n1, int n2, int n3, int n4)
     int ***plane;
     int ****array;
     int nbytes = (int)(sizeof(int) * n1 * n2 * n3 * n4);
-    int *data = (int*)malloc(nbytes);
+    int *data = (int*)smalloc(nbytes);
     nbytes = (int)(sizeof(int*)) * n1 * n2 * n3;
-    cube   = (int**)malloc(nbytes);
+    cube   = (int**)smalloc(nbytes);
     nbytes = (int)(sizeof(int**)) * n1 * n2;
-    plane  = (int***)malloc(nbytes);
+    plane  = (int***)smalloc(nbytes);
     nbytes = (int)(sizeof(int***)) * n1;
-    array  = (int****)malloc(nbytes);
+    array  = (int****)smalloc(nbytes);
 
     for(i = 0; i < n1; ++i){
         m1 = i * n2;

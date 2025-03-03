@@ -328,6 +328,8 @@
 
         int     number_of_rec_user_vars;
 
+        double  next_neigh_cell_skin_factor;
+
     } Cell_Dict_type;
 
     typedef struct Face_Dict_struct

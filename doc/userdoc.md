@@ -643,12 +643,13 @@ To modify [Cell_Dict](@ref Cell_Dict_type) options register the user-defined fun
 via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
 function to modify the desired entry. Possible options are:
 
-| Dictionary Entry              | Type      | Default Value | Note                                                      |
-|-------------------------------|-----------|:-------------:|-----------------------------------------------------------|
-| `"number_of_int_cells"`       | integer   | `0`           | number of cells hosted on partition                       |
-| `"number_of_ext_cells"`       | integer   | `0`           | number of boundary cells hosted by neighboring partitions |
-| `"number_of_user_vars"`       | integer   | `0`           | number of user-defined cell-variables                     |
-| `"number_of_rec_user_vars"`   | integer   | `0`           | number of recurrence-specific user-defined cell-variables |
+| Dictionary Entry                | Type      | Default Value | Note                                                      |
+|---------------------------------|-----------|:-------------:|-----------------------------------------------------------|
+| `"number_of_int_cells"`         | integer   | `0`           | number of cells hosted on partition                       |
+| `"number_of_ext_cells"`         | integer   | `0`           | number of boundary cells hosted by neighboring partitions |
+| `"number_of_user_vars"`         | integer   | `0`           | number of user-defined cell-variables                     |
+| `"number_of_rec_user_vars"`     | integer   | `0`           | number of recurrence-specific user-defined cell-variables |
+| `"next_neigh_cell_skin_factor"` | real      | `2.0`         | multiplication factor for neighbor cell cutoff distance   |
 
 
 ### Face_Dict {#face_dict}
@@ -680,6 +681,7 @@ to modify the desired entry. Possible options are:
 |---------------------------|-----------|:-------------:|-------------------------------------------------------------------------------|
 | `"dump_interval"`         | integer   | `0`           | every how many time steps to write dump files (`<1` means off)                |
 | `"overwrite_interval"`    | integer   | `0`           | every how many time steps to start overwriting dump files: (`<1` means off)   |
+| `"dump_file_type"`        | integer   | `1`           | dump file type: `0` (ASCII), `1` (binary)                                     |
 | `"multifile_output_on"`   | integer   | `0`           | switch on/off per-partition dump files: `0` (off), `1` (on)                   |
 | `"dump_vof"`              | integer   | `0`           | switch on/off writing of vof information: `0` (off), `1` (on)                 |
 | `"dump_cell_data"`        | integer   | `0`           | switch on/off writing of each cell data of each phase: `0` (off), `1` (on)    |

@@ -1425,6 +1425,7 @@ int rcfd_write_recurrence(void *handle)
 #endif // RP_NODE
 
     int     i_frame, i_frame2, i_island;
+    int     number_of_jumps;
     double  norm, diff;
     char    file_name[80];
     rCFD_type  *rcfd = (rCFD_type*)handle;
@@ -1484,6 +1485,8 @@ int rcfd_write_recurrence(void *handle)
     node_to_host_int_1(success);
     if(success < 0)
         return success;
+
+    number_of_jumps = 0;
 
     for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
@@ -1734,6 +1737,8 @@ int rcfd_write_recurrence(void *handle)
 
                 report_info0(rcfd, RC_WRITE_RECURRENCE, "rcfd_write_recurrence: wrote %d path entries to '%s'", i_frame, file_name);
                 fclose(f_out);
+
+                ++number_of_jumps;
             }
 
             /* Rec Path Diff */
@@ -1775,7 +1780,7 @@ fopen_error:
         free(Rec_jump_diff);
     }
 
-    report_print0(rcfd, "\n...rcfd_write_recurrence");
+    report_info0(rcfd, RC_WRITE_RECURRENCE, "rcfd_write_recurrence: wrote %d jump vector(s)", number_of_jumps);
 
     return success;
 }

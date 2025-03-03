@@ -4,6 +4,9 @@
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
 
+#ifndef DEBUG_INTERPOLATION
+#define DEBUG_INTERPOLATION 0
+#endif
 /**
  * @brief Check the error between the displacement calculated based on
  *        cell-to-cell shifts and the displacement calculated via CFD.
@@ -99,7 +102,7 @@ void test_displacement(rCFD_type *rcfd, int i_phase, int post)
         if(total_volume > 0.0) total_error /= total_volume;
     }
 
-#if 0 //DEBUG_CALIBRATION
+#if !defined(RCFD_STANDALONE) && DEBUG_INTERPOLATION
     // write debug information to UDMI
     {
         int i_fluent_cell, i_thread;
@@ -129,7 +132,7 @@ void test_displacement(rCFD_type *rcfd, int i_phase, int post)
 
         }end_c_loop(i_fluent_cell, t)}
     }
-#endif // DEBUG_CALIBRATION
+#endif // DEBUG_INTERPOLATION
 
     // free local vars
     {

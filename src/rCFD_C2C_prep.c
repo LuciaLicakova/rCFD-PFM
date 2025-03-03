@@ -53,11 +53,12 @@
 
 #if RP_NODE
 
-#define DEBUG_CALIBRATION 0
+#define DEBUG_INTERPOLATION 0
 
-#if DEBUG_CALIBRATION
 
-    // in case of DEBUG_CALIBRATION intermediate fields (displacement, errors) are written to UDMIs
+#if DEBUG_INTERPOLATION
+
+    // in case of DEBUG_INTERPOLATION intermediate fields (displacement, errors) are written to UDMIs
 
     enum{               // rCFD_user_vars
 
@@ -85,7 +86,7 @@
         number_of_rCFD_user_vars
     };
 
-#endif // DEBUG_CALIBRATION
+#endif // DEBUG_INTERPOLATION
 
     static int p_vars_used_by_case = 0;
 
@@ -1100,14 +1101,14 @@ void rCFD_generate_displacement_fields(rCFD_type *rcfd)
                                     _C(i_layer).cfd_diff [i_phase][i_cell][i_dim + 3] =
                                             C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6));
                                 }
-#if DEBUG_CALIBRATION
+#if DEBUG_INTERPOLATION
                                 C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = _C(i_layer).cfd_displ[i_phase][i_cell][i_dim];
 
                                 if(rcfd->Solver_Dict->local_diff_format == field_based_format){
 
                                     C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = _C(i_layer).cfd_diff[i_phase][i_cell][i_dim];
                                 }
-#endif // DEBUG_CALIBRATION
+#endif // DEBUG_INTERPOLATION
                             }
                         }
                         // invalid vof cell
@@ -1122,12 +1123,12 @@ void rCFD_generate_displacement_fields(rCFD_type *rcfd)
                                     _C(i_layer).cfd_diff [i_phase][i_cell][i_dim] = 0.0;
                                     _C(i_layer).cfd_diff [i_phase][i_cell][i_dim + 3] = 0.0;
                                 }
-#if DEBUG_CALIBRATION
+#if DEBUG_INTERPOLATION
 
                                 C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = 0.0;
 
                                 C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = 0.0;
-#endif // DEBUG_CALIBRATION
+#endif // DEBUG_INTERPOLATION
                             }
                         }
                     }end_c_loop(i_fluent_cell, t)

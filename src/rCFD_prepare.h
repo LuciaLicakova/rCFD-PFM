@@ -1440,7 +1440,7 @@ int rcfd_write_recurrence(void *handle)
     FILE    *f_in = NULL;
 #endif // RP_NODE
 
-    int     i_frame, i_frame2, i_island;
+    int     i_frame = 0, i_frame2 = 0, i_island;
     int     number_of_jumps;
     double  norm, diff;
     char    file_name[80];

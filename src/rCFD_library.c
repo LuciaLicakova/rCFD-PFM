@@ -903,6 +903,61 @@ int rcfd_get_phase_count(void *handle)
     return -1;
 }
 
+/**
+ * @brief get local diffusion format
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return diffusion format or -1 if handle is invalid
+ */
+int rcfd_get_local_diffusion_format(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Solver_Dict->local_diff_format;
+    }
+
+    return -1;
+}
+
+/**
+ * @brief get number of timesteps per monitoring interval
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return monitoring interval size or -1 if handle is invalid
+ */
+int rcfd_get_monitoring_interval(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Solver_Dict->time_steps_per_monitoring_interval;
+    }
+
+    return -1;
+}
+
+/**
+ * @brief check if vof is used in simulation
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @retval 1 in case of multiple phases or single-phase vof
+ * @retval 0 in case of single phase (vof is equal 1)
+ */
+int rcfd_uses_vof(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return (rcfd->Solver_Dict->number_of_phases > 1 || rcfd->Solver_Dict->single_phase_vof);
+    }
+
+    return 0;
+}
+
 // from Cell_Dict_type
 /**
  * @brief get number of (process-local) cells in specified layer
@@ -2201,6 +2256,69 @@ double rcfd_get_balance_mass_integral_target_global(void *handle, int i_phase, i
 #endif // RP_NODE
 
     return 0.0;
+}
+
+/**
+ * @brief get coarsening factor for norms, i.e. the reciprocal of the fraction
+ *          of cells used for the calculation of the recurrence norm
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return norm coarsening factor or -1 if handle is invalid
+ */
+int rcfd_get_norm_coarsening(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Norm_Dict->coarse_graining;
+    }
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief get the (process-local) number of norms per frame; less than or equal to the
+ *          (process-local) number of internal cells, depending on the norm coarsening
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return the number of norms per frame or -1 if handle is invalid
+ */
+int rcfd_get_norm_count(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Norms->number_of_norms;
+    }
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief get (process-local) norm array, the length of the array canbe obtained via
+ *          rcfd_get_norm_count()
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return pointer to norms or NULL if handle is invalid
+ */
+double *rcfd_get_norm(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Norms->norm;
+    }
+#endif
+
+    return NULL;
 }
 
 

@@ -57,6 +57,10 @@ double  rcfd_get_global_timestep(void *handle);
 double  rcfd_get_vof_cutoff_limit(void *handle);
 int     rcfd_get_frame_count    (void *handle);
 int     rcfd_get_phase_count    (void *handle);
+// for preparation mode
+int     rcfd_get_local_diffusion_format(void *handle);
+int     rcfd_get_monitoring_interval(void *handle);
+int     rcfd_uses_vof(void *handle);
 
 // from Cell_Dict_type
 int     rcfd_get_cell_count     (void *handle, int i_layer);
@@ -138,6 +142,11 @@ double rcfd_get_balance_mass_integral_target(void *handle, int i_phase, int i_da
 double rcfd_get_balance_mass_integral_global(void *handle, int i_phase, int i_data);
 double rcfd_get_balance_mass_integral_target_global(void *handle, int i_phase, int i_data);
 
+// direct access to Norm_Dict_type/Norm_type members
+// for preparation mode
+int rcfd_get_norm_coarsening(void *handle);
+int rcfd_get_norm_count(void *handle);
+double *rcfd_get_norm(void *handle);
 
 #if defined(RCFD_LIB_TEST_MODULES)
 int rcfd_test_module(void *handle, const char *module);

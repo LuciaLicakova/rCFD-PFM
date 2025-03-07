@@ -894,22 +894,9 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 
                 if(phase_count == 1){
 
-                    if(i==0){
-
-                        p->state.V[i] = p->user[p_time_ratio] * (C_U(c,t) + p->user[p_u_rwm]);
-                    }
-
-                    if(i==1){
-
-                        p->state.V[i] = p->user[p_time_ratio] * (C_V(c,t) + p->user[p_v_rwm]);
-                    }
-
-                    if(i==2){
-
-                        p->state.V[i] = p->user[p_time_ratio] * (C_W(c,t) + p->user[p_w_rwm]);
-                    }
-
-                    return 0.0;
+                    if(i==0)    p->state.V[i] = p->user[p_time_ratio] * (C_U(c,t) + p->user[p_u_rwm]);
+                    if(i==1)    p->state.V[i] = p->user[p_time_ratio] * (C_V(c,t) + p->user[p_v_rwm]);
+                    if(i==2)    p->state.V[i] = p->user[p_time_ratio] * (C_W(c,t) + p->user[p_w_rwm]);
                 }
                 else{
 
@@ -917,22 +904,9 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
                     int i_phase = (int)p->user[p_phase_id];
                     t_phase = THREAD_SUB_THREAD(t, i_phase);
 
-                    if(i==0){
-
-                        p->state.V[i] = p->user[p_time_ratio] * (C_U(c,t_phase) + p->user[p_u_rwm]);
-                    }
-
-                    if(i==1){
-
-                        p->state.V[i] = p->user[p_time_ratio] * (C_V(c,t_phase) + p->user[p_v_rwm]);
-                    }
-
-                    if(i==2){
-
-                        p->state.V[i] = p->user[p_time_ratio] * (C_W(c,t_phase) + p->user[p_w_rwm]);
-                    }
-
-                    return 0.0;
+                    if(i==0)    p->state.V[i] = p->user[p_time_ratio] * (C_U(c,t_phase) + p->user[p_u_rwm]);
+                    if(i==1)    p->state.V[i] = p->user[p_time_ratio] * (C_V(c,t_phase) + p->user[p_v_rwm]);
+                    if(i==2)    p->state.V[i] = p->user[p_time_ratio] * (C_W(c,t_phase) + p->user[p_w_rwm]);
                 }
 
                 break;

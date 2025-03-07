@@ -481,7 +481,7 @@
         double      ***data_shift;
         double      ***data_swap;
 
-        double      ***local_diff;      /* [i_frame][i_cell][i_phase] */
+        double      ***local_diff;      /* [i_frame][i_phase][i_cell] */
 
         double      *drift_exchange;    /* [i_cell] */
 

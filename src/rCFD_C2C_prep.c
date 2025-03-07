@@ -1276,47 +1276,6 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 #endif // RP_NODE
 }
 
-/*************************************************************************************/
-void rCFD_generate_shifts_from_displacement(rCFD_type *rcfd)
-/*************************************************************************************/
-{
-#if RP_NODE
-
-#if 1
-    int     i_phase;
-    int     i_layer = rcfd_get_current_layer(myrcfd);
-    int     phase_count = rcfd_get_phase_count(myrcfd);
-    int     primary_shift_count;
-#endif
-
-    if((rcfd->Solver->displ_reset_counter > 1) && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
-
-        // set _C.vof
-        if((phase_count > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
-
-            fluent_set_vof(rcfd, i_layer);
-        }
-
-        // generate primary shifts for all phases
-        {
-            for(i_phase = 0; i_phase < phase_count; i_phase++){
-
-                // generate primary shifts
-                {
-                    primary_shift_count = rcfd_shift_from_displacement_fields(rcfd, i_layer, i_phase);
-                    rcfd->Tracer->monitor_counter[i_phase] = primary_shift_count;
-                    primary_shift_count = PRF_GISUM1(primary_shift_count);
-                }
-
-                rcfd_report0(rcfd, RC_INTERPOLATION, RP_INFO, "rCFD_generate_shifts_from_displacement (layer %d, phase %d): number of primary shifts: %d",
-                             i_layer, i_phase, primary_shift_count);
-            }
-        }
-    }
-
-#endif // RP_NODE
-}
-
 //TODO
 /*************************************************************************************/
 DEFINE_EXECUTE_AT_END(rCFD_conserve_inter_node_fluxes_for_C2Cs)
@@ -2139,22 +2098,21 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
     if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0){
 
         if(rcfd->Solver_Dict->interpolation_on){
+        if(rcfd_uses_vof(myrcfd)){
+
+            fluent_set_vof(rcfd, rcfd_get_current_layer(myrcfd));
+        }
 
             rCFD_update_displacement_fields(rcfd);
 
             if(rcfd->Solver->displ_reset_counter > 1){
 
                 if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){
+                // generate primary shifts for all phases
+                rcfd_shifts_from_displacement_fields(myrcfd, rcfd_get_current_layer(myrcfd));
 
-                    rCFD_generate_shifts_from_displacement(rcfd);
                 }
                 // else tracer based shifts ...
-
-                // init _C.vof
-                if((rcfd_get_phase_count(myrcfd) > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
-
-                    fluent_set_vof(rcfd, rcfd_get_current_layer(myrcfd));
-                }
 
                 rcfd_interpolate_shifts(rcfd);
             }

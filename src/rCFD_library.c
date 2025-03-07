@@ -382,14 +382,14 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
 /**
  * @brief generate primary cell-to-cell shifts from continuous displacement fields,
  *        additional shifts may be generated after this function has succeeded by
- *        calling rcfd_calibrate_shifts()
+ *        calling rcfd_interpolate_shifts()
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the layer
- * @param i_phase   specifies the phase
- * @return number of generated shifts or -1 in case of an error
+ * @retval -1 Error
+ * @retval 0 OK
  */
-int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
+int rcfd_shifts_from_displacement_fields(void *handle, int i_layer)
 {
 #if RP_NODE
     if(handle){
@@ -398,19 +398,42 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_shift_from_displacement_fields:"
-                                               " generation of shifts only possible in preparation mode", myid);
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_shifts_from_displacement_fields:"
+                                                 " generation of shifts only possible in preparation mode", myid);
             return -1;
         }
 
-        if((i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers) ||
-           (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)){
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers){
 
-            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_shift_from_displacement_fields: invalid args", myid);
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_shifts_from_displacement_fields: invalid layer %d", myid, i_layer);
             return -1;
         }
 
-        return shift_from_displacement_fields(handle, i_layer, i_phase);
+        // generate primary shifts for all phases
+        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){
+
+            int i_phase;
+            int primary_shift_count;
+
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+                primary_shift_count = shift_from_displacement_fields(handle, i_layer, i_phase);
+                rcfd->Tracer->monitor_counter[i_phase] = primary_shift_count;
+                primary_shift_count = PRF_GISUM1(primary_shift_count);
+
+                report_info0(rcfd, RC_INTERPOLATION,
+                             "rcfd_shifts_from_displacement_fields (layer %d, phase %d): number of primary shifts: %d",
+                             i_layer, i_phase, primary_shift_count);
+            }
+        }
+        else{
+
+            if(myid == 0)
+                report_error(rcfd, RC_INTERPOLATION, "rcfd_shifts_from_displacement_fields: shifts_from_displacement_fields_on is turned off");
+            return -1;
+        }
+
+        return 0;
     }
 #endif // RP_NODE
 

@@ -1230,13 +1230,6 @@ int rcfd_interpolate_shifts(void *handle)
     */
 
     rCFD_type *rcfd = (rCFD_type*)handle;
-    int     i_dim, i_phase, i_shift;
-    int     i_layer = rcfd->Solver->current_layer;
-    int     i_per_node_shift;
-    int     node0, node1, c1;
-    int     number_of_shifts_wo_calibration, number_of_per_node_shifts, shift_to_my_node_count = 0;
-    double  **per_node_shift_cal_coord = NULL;
-    C2C_shift_type  *per_node_shift = NULL, *shift_to_my_node = NULL;
 
     if(rcfd->Solver_Dict->mode != preparation_mode){
 
@@ -1244,7 +1237,17 @@ int rcfd_interpolate_shifts(void *handle)
         return -1;
     }
 
-    {
+    // interpolation requires displacement fields
+    if(rcfd->Solver_Dict->shifts_from_displacement_fields_on && rcfd->Solver_Dict->interpolation_on){
+
+        int     i_dim, i_phase, i_shift;
+        int     i_layer = rcfd->Solver->current_layer;
+        int     i_per_node_shift;
+        int     node0, node1, c1;
+        int     number_of_shifts_wo_calibration, number_of_per_node_shifts, shift_to_my_node_count = 0;
+        double  **per_node_shift_cal_coord = NULL;
+        C2C_shift_type  *per_node_shift = NULL, *shift_to_my_node = NULL;
+
         // generate interpolation C2C shifts for all phases
         {
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
@@ -1372,37 +1375,51 @@ int rcfd_interpolate_shifts(void *handle)
                 // propagate information to get final displacement pattern (only intra-process)
                 test_displacement(rcfd, i_phase, 1);
 
-                set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
-                                          rcfd->Tracer->shifts[i_phase],
-                                          number_of_per_node_shifts,
-                                          rcfd->Solver_Dict->global_time_step,
-                                          _C(i_layer).x,
-                                          0);
+                if(rcfd->Solver_Dict->local_diff_on){
 
-                double **cell_centers_parallel = malloc_cell_centers_parallel(rcfd, &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
-                                                                              shift_to_my_node_count,
-                                                                              _C(i_layer).x);
-
-                // no need to set a diffusion field or free cell_centers_parallel if there are no parallel shifts
-                //(but the allocation process above uses parallel communication, so it always needs to happen)
-                if(shift_to_my_node_count > 0){
+                    // clear diffusion array
+                    memset(&_C(i_layer).local_diff[0][0][0], 0, sizeof(double) * 1 * rcfd->Solver_Dict->number_of_phases * _CELL_DICT(i_layer).number_of_cells);
 
                     set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
-                                              &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
-                                              shift_to_my_node_count,
+                                              rcfd->Tracer->shifts[i_phase],
+                                              number_of_per_node_shifts,
                                               rcfd->Solver_Dict->global_time_step,
-                                              cell_centers_parallel,
-                                              1);
-                }
+                                              _C(i_layer).x,
+                                              0);
 
-                if(cell_centers_parallel){
+                    double **cell_centers_parallel = malloc_cell_centers_parallel(rcfd,
+                                                                                  &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
+                                                                                  shift_to_my_node_count,
+                                                                                  _C(i_layer).x);
 
-                    free(cell_centers_parallel[0]);
-                    free(cell_centers_parallel);
-                    cell_centers_parallel = NULL;
+                    // no need to set a diffusion field or free cell_centers_parallel if there are no parallel shifts
+                    //(but the allocation process above uses parallel communication, so it always needs to happen)
+                    if(shift_to_my_node_count > 0){
+
+                        set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
+                                                  &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
+                                                  shift_to_my_node_count,
+                                                  rcfd->Solver_Dict->global_time_step,
+                                                  cell_centers_parallel,
+                                                  1);
+                    }
+
+                    if(cell_centers_parallel){
+
+                        free(cell_centers_parallel[0]);
+                        free(cell_centers_parallel);
+                        cell_centers_parallel = NULL;
+                    }
                 }
             }
         }
+    }
+    else{
+
+        if (myid == 0)
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_interpolate_shifts: interpolation %s",
+                         myid, (rcfd->Solver_Dict->interpolation_on) ? "requires displacement fields" : "is turned off");
+        return -1;
     }
 #endif // RP_NODE
 

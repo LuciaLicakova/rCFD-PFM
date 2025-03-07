@@ -1320,25 +1320,7 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
 
     if(write_C2C_now){
 
-        int i_state, i_frame, i_phase, i_layer;
-        int phase_count = rcfd_get_phase_count(myrcfd);
-        int stored_C2C_count;
-
-        i_state = rcfd_get_current_state(myrcfd);
-        i_layer = rcfd_get_current_layer(myrcfd);
-        i_frame = rcfd->Tracer->frame_counter;
-
-        for(i_phase = 0; i_phase < phase_count; i_phase++){
-
-            stored_C2C_count = rcfd_shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
-            stored_C2C_count = PRF_GISUM1(stored_C2C_count);
-
-            rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO,
-                         "rCFD_write_C2Cs: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
-                         stored_C2C_count, i_state, i_frame, i_phase, i_layer);
-        }
-
-        rcfd->Tracer->frame_counter++;
+        rcfd_shifts_write(myrcfd);
         rcfd->Tracer->ready2write = 0;
     }
     else{

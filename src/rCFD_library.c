@@ -379,36 +379,47 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
  * @brief write cell-to-cell shifts to files
  *
  * @param handle    pointer to previously created rCFD instance
- * @param i_state   specifies the state
- * @param i_frame   specifies the frame
- * @param i_phase   specifies the phase
- * @param i_layer   specifies the layer
- * @return number of shifts written or -1 in case of an error
+ * @retval -1 Error
+ * @retval 0 OK
  */
-int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_layer)
+int rcfd_shifts_write(void *handle)
 {
 #if RP_NODE
     if(handle){
 
         rCFD_type *rcfd = (rCFD_type*)handle;
+        int i_phase, i_state, i_frame, i_layer;
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_shift_write: only possible in preparation mode", myid);
+            report_error(rcfd, RC_WRITE_C2C, "[%d] rcfd_shifts_write: only possible in preparation mode", myid);
             return -1;
         }
 
-        if( (i_state < 0) || (i_frame < 0) || (i_phase < 0) || (i_layer < 0) ||
-            (i_state >= rcfd->Solver_Dict->number_of_states) ||
-            (i_frame >= rcfd->Solver_Dict->number_of_frames) ||
-            (i_phase >= rcfd->Solver_Dict->number_of_phases) ||
-            (i_layer >= rcfd->Solver_Dict->number_of_layers)){
+        i_frame = rcfd->Tracer->frame_counter;
 
-            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_shift_write: invalid arguments", myid);
+        if(i_frame >= rcfd->Solver_Dict->number_of_frames){
+
+            report_error(rcfd, RC_WRITE_C2C, "[%d] rcfd_shifts_write: reached max. number of frames", myid);
             return -1;
         }
 
-        return shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
+        i_state = rcfd->Solver->current_state;
+        i_layer = rcfd->Solver->current_layer;
+
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+            int stored_C2C_count = shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
+            stored_C2C_count = PRF_GISUM1(stored_C2C_count);
+
+            report_info0(rcfd, RC_WRITE_C2C,
+                         "rcfd_shifts_write: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
+                         stored_C2C_count, i_state, i_frame, i_phase, i_layer);
+        }
+
+        rcfd->Tracer->frame_counter++;
+
+        return 0;
     }
 #endif // RP_NODE
 

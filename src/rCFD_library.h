@@ -47,7 +47,7 @@ int rcfd_set_dict_property_s    (void *handle, const char *dict, int layer, int 
 // preparation methods
 int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase);
 int rcfd_interpolate_shifts(void *handle);
-int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_layer);
+int rcfd_shifts_write(void *handle);
 int rcfd_write_recurrence(void *handle);
 
 

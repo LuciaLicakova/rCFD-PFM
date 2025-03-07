@@ -15,36 +15,6 @@
 */
 
 
-/* Contents:
-
-    rCFD_init_all
-
-    rCFD_analyse_CFD
-
-    rCFD_write_Tracer_Positions
-
-
-
-    rcfd_init_tracers
-
-    rCFD_update_Tracers
-
-    rcfd_no_standard_drag
-
-    rCFD_guide_Tracers
-
-    rCFD_write_C2Cs
-
-
-    rCFD_write_Norms
-
-    rCFD_write_Rec
-
-    rCFD_write_Topo
-
-    rCFD_free_all
-*/
-
 
 // case-specific udf extensions
 #if 1

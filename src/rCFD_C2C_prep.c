@@ -2093,31 +2093,28 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 {
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
-
     if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0){
 
-        if(rcfd->Solver_Dict->interpolation_on){
         if(rcfd_uses_vof(myrcfd)){
 
             fluent_set_vof(rcfd, rcfd_get_current_layer(myrcfd));
         }
 
+        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){
+
             rCFD_update_displacement_fields(rcfd);
 
             if(rcfd->Solver->displ_reset_counter > 1){
 
-                if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){
                 // generate primary shifts for all phases
                 rcfd_shifts_from_displacement_fields(myrcfd, rcfd_get_current_layer(myrcfd));
 
-                }
-                // else tracer based shifts ...
-
                 rcfd_interpolate_shifts(rcfd);
             }
-        }
 
-        rcfd->Solver->displ_reset_counter++;
+            rcfd->Solver->displ_reset_counter++;
+        }
+        // else tracer based shifts ...
     }
 
     rCFD_write_C2Cs(rcfd);

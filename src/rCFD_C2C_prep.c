@@ -483,7 +483,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
                 p->user[p_phase_id] = (double)i_phase;
                 p->state.rho = rcfd_get_phase_density(myrcfd, i_phase);
 
-                if((phase_count > 1) || (rcfd->Solver_Dict->single_phase_vof)){
+                if(rcfd_uses_vof(myrcfd)){
 
                     c = P_CELL(p);
                     t = P_CELL_THREAD(p);
@@ -613,7 +613,6 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
 #if 1  /*local vars */
         int     i_thread, i_cell, i_phase, i_tracer, i_layer = 0;
-        int     phase_count = rcfd_get_phase_count(myrcfd);
         double  rand_real = 0., time_ratio, random_walk_velocity, v_mag = -1.0;
 
         Thread  *t_phase = NULL;
@@ -629,7 +628,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
         /* 2. Multiphase settings, Fluent to rCFD cell id */
         {
-            if((phase_count == 1) || (rcfd->Solver_Dict->single_phase_vof)){
+            if(rcfd_uses_vof(myrcfd)){
 
                 i_phase = 0;
                 t_phase = t;
@@ -935,6 +934,7 @@ void rCFD_generate_displacement_fields(rCFD_type *rcfd)
     int     i_dim, i_thread, i_fluent_cell, i_cell, i_phase, i_phase_fluent, udsi_per_phase;
     int     i_layer = rcfd_get_current_layer(myrcfd);
     int     phase_count = rcfd_get_phase_count(myrcfd);
+    int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
     double  x[3];
     double** cell_vof = rcfd_get_cell_vof(myrcfd, i_layer, 0);
 
@@ -942,7 +942,7 @@ void rCFD_generate_displacement_fields(rCFD_type *rcfd)
     Thread  *t = NULL, *t_phase = NULL;
 #endif
 
-    if(rcfd->Solver_Dict->local_diff_format == field_based_format)
+    if(local_diff_format == field_based_format)
         udsi_per_phase = 9;
     else
         udsi_per_phase = 3;
@@ -1108,6 +1108,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
 {
 #if RP_NODE
     int     i_face = 0, i_off, udsi_per_phase;
+    int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
     int     phase_count = rcfd_get_phase_count(myrcfd);
 
     // position-vectors for face- and cell-center
@@ -1119,7 +1120,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     // The UDS in Fluent for rCFD do not necessarily need to start at ID 0
     i_off = i_uds - rcfd->Solver_Dict->uds_offset;
 
-    if(rcfd->Solver_Dict->local_diff_format == field_based_format){
+    if(local_diff_format == field_based_format){
 
         udsi_per_phase = 9;
     }
@@ -1137,7 +1138,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     i_off %= udsi_per_phase;
 
     if (THREAD_STORAGE(F_C0_THREAD(i_face, t), SV_UDS_I(i_uds)) != NULL
-            && ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) != 0)){
+            && ((N_TIME % rcfd_get_monitoring_interval(myrcfd)) != 0)){
 
         //calculate the boundary value for the fixed gradient BC and the neighboring cell center
         begin_f_loop_int(i_face, t){
@@ -1193,6 +1194,7 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 {
 #if RP_NODE
     int     i_face, i_off, udsi_per_phase;
+    int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
     int     phase_count = rcfd_get_phase_count(myrcfd);
     double  x[3];
 
@@ -1200,7 +1202,7 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 
     i_off = i_uds - rcfd->Solver_Dict->uds_offset;
 
-    if(rcfd->Solver_Dict->local_diff_format == field_based_format)
+    if(local_diff_format == field_based_format)
         udsi_per_phase = 9;
     else
         udsi_per_phase = 3;
@@ -1308,7 +1310,7 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
         else{
 
             if((rcfd->Solver->displ_reset_counter > 1) &&
-               ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0) &&
+               ((N_TIME % rcfd_get_monitoring_interval(myrcfd)) == 0) &&
                (rcfd->Tracer->frame_counter < rcfd_get_frame_count(myrcfd))){
 
                 write_C2C_now = 1;

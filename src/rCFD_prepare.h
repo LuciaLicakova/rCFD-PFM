@@ -1801,5 +1801,237 @@ fopen_error:
     return success;
 }
 
+int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_diffusion)
+{
+#if RP_NODE
+    if(handle){
+
+        int i_cell, i_phase, i_layer = 0;
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Norm_Dict->format == standard){
+
+            if(norm){
+
+                memcpy(rcfd->Norms->norm, norm, sizeof(double) * rcfd->Norms->number_of_norms);
+            }
+        }
+        else{
+
+            rcfd->rCFD_UDF->_user_set_norm(handle);
+        }
+
+        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof)){
+
+            if(vof){
+
+                // must not assume that input array is contiguous memory so loop instead of memcpy
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; ++i_cell){
+
+                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; ++i_phase){
+
+                        _C(i_layer).vof[0][i_cell][i_phase] = vof[i_cell][i_phase];
+                    }
+                }
+            }
+        }
+
+        if(rcfd->Solver_Dict->local_diff_on){
+
+            if(local_diffusion){
+
+                // must not assume that input array is contiguous memory so loop instead of memcpy
+                for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; ++i_phase){
+
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; ++i_cell){
+
+                        _C(i_layer).local_diff[0][i_phase][i_cell] = local_diffusion[i_phase][i_cell];
+                    }
+                }
+            }
+        }
+
+        rcfd->rCFD_UDF->_user_set_rec_vars(rcfd, 0);
+
+        return 0;
+    }
+#endif
+
+    return -1;
+}
+
+void write_norm(rCFD_type *rcfd)
+{
+    int i_norm;
+    int i_state = rcfd->Solver->current_state;
+    int total_number_of_norms;
+    char file_name[80];
+    FILE *f_out = NULL;
+
+    sprintf(file_name,"%s_%d_%d", rcfd->File_Dict->Norm_filename, i_state, myid);
+
+    f_out = fopen(file_name, (rcfd->Norms->frame_counter == 0) ? "w" : "a");
+
+    if(f_out == NULL){
+
+        report_error(rcfd, RC_WRITE_FIELDS, "[%d] write_norm: f_out == NULL", myid);
+        return;
+    }
+
+    fprintf(f_out, "%d \n", rcfd->Norms->number_of_norms);
+
+    for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++){
+
+        fprintf(f_out,"%e \n", rcfd->Norms->norm[i_norm]);
+    }
+
+    fclose(f_out);
+
+    total_number_of_norms = PRF_GISUM1(rcfd->Norms->number_of_norms);
+
+    report_info0(rcfd, RC_WRITE_FIELDS, "write_norm: wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
+}
+
+void write_vof(rCFD_type *rcfd)
+{
+    if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof)){
+
+        int i_phase, i_cell;
+        int i_layer = 0;
+        int total_number_of_cells;
+        int i_state = rcfd->Solver->current_state;
+        char file_name[80];
+        FILE *f_out = NULL;
+
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+            sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->vof_filename, i_state, i_phase, myid);
+
+            f_out = fopen(file_name, (rcfd->Norms->frame_counter == 0) ? "w" : "a");
+
+            if(f_out == NULL){
+
+                report_error(rcfd, RC_WRITE_FIELDS, "[%d] write_vof: failed to open file %s", myid, file_name);
+                return;
+            }
+
+            fprintf(f_out,"%d \n", _CELL_DICT(i_layer).number_of_cells);
+
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                fprintf(f_out,"%e \n", _C(i_layer).vof[0][i_cell][i_phase]);
+            }
+
+            fclose(f_out);
+
+            total_number_of_cells = PRF_GISUM1(_CELL_DICT(i_layer).number_of_cells);
+
+            report_info0(rcfd, RC_WRITE_FIELDS,
+                         "wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
+                         rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
+        }
+    }
+}
+
+void write_local_diffusion(rCFD_type *rcfd)
+{
+    if(rcfd->Solver_Dict->local_diff_on){
+
+        int i_phase, i_cell;
+        int total_number_of_cells;
+        int i_layer = 0;
+        int i_state = rcfd->Solver->current_state;
+        char file_name[80];
+        FILE *f_out = NULL;
+
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+            sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->local_diff_filename, i_state, i_phase, myid);
+
+            f_out = fopen(file_name, (rcfd->Norms->frame_counter == 0) ? "w" : "a");
+
+            if(f_out == NULL){
+
+                report_error(rcfd, RC_WRITE_FIELDS, "[%d] write_local_diffusion: failed to open file %s", myid, file_name);
+                return;
+            }
+
+            fprintf(f_out, "%d \n", _CELL_DICT(i_layer).number_of_cells);
+
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                    fprintf(f_out, "%e \n", _C(i_layer).local_diff[0][i_phase][i_cell]);
+            }
+
+            fclose(f_out);
+
+            total_number_of_cells = PRF_GISUM1(_CELL_DICT(i_layer).number_of_cells);
+
+            report_info0(rcfd, RC_WRITE_FIELDS,
+                         "wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
+                         rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
+        }
+    }
+}
+
+void write_rec_user(rCFD_type *rcfd)
+{
+    int i_layer = 0;
+
+    if(_CELL_DICT(i_layer).number_of_rec_user_vars > 0){
+
+        int i_rec_user, i_cell;
+        int i_state = rcfd->Solver->current_state;
+        char file_name[80];
+        FILE *f_out = NULL;
+
+        sprintf(file_name, "%s_%d_%d", rcfd->File_Dict->rec_user_filename, i_state, myid);
+
+        f_out = fopen(file_name, (rcfd->Norms->frame_counter == 0) ? "w" : "a");
+
+        if(f_out == NULL){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] write_rec_user: failed to open file %s", myid, file_name);
+            return;
+        }
+
+        fprintf(f_out, "%d \n", _CELL_DICT(i_layer).number_of_int_cells);
+
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
+
+            for(i_rec_user = 0; i_rec_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_rec_user++){
+
+                 fprintf(f_out, "%e ", _C(i_layer).rec_user[0][i_cell][i_rec_user]);
+             }
+
+            fprintf(f_out, "\n");
+        }
+
+        fclose(f_out);
+
+        report_info0(rcfd, RC_WRITE_FIELDS, "write_rec_user: frame # %d written", rcfd->Norms->frame_counter);
+    }
+}
+
+int rcfd_write_fields(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        write_norm(rcfd);
+        write_vof(rcfd);
+        write_local_diffusion(rcfd);
+        write_rec_user(rcfd);
+        rcfd->Norms->frame_counter++;
+
+        return 0;
+    }
+#endif
+
+    return -1;
+}
+
 
 #endif // RCFD_PREPARE_H

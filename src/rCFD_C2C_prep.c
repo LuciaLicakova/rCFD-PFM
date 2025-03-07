@@ -1353,327 +1353,200 @@ double get_diff_const(const double *diff, double timestep_size)
     return diff_const / (2 * timestep_size);
 }
 
+double *rCFD_update_norm(rCFD_type* rcfd,)
+{
+    if(rcfd->Norm_Dict->format == standard){
+
+        int     i_norm = 0, i_layer = 0;
+        int     i_fluent_cell;
+        int     phase_count, norm_count;
+        int     norm_coarsening;
+        double  *norms;
+
+        Domain  *d = Get_Domain(1);
+        Thread  *t = NULL, *t_phase = NULL;
+
+        phase_count     = rcfd_get_phase_count(myrcfd);
+        norm_count      = rcfd_get_norm_count(myrcfd);
+        norm_coarsening = rcfd_get_norm_coarsening(myrcfd);
+
+        norms = malloc(sizeof(double) *  norm_count);
+
+        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell,t){
+
+            if((i_fluent_cell % norm_coarsening) == 0){
+
+                if(phase_count == 1){
+
+                    norms[i_norm] = sqrt(   C_U(i_fluent_cell,t) * C_U(i_fluent_cell,t) +
+                                            C_V(i_fluent_cell,t) * C_V(i_fluent_cell,t) +
+                                            C_W(i_fluent_cell,t) * C_W(i_fluent_cell,t) );
+                }
+                else{
+
+                    t_phase = THREAD_SUB_THREAD(t, 0);
+                    norms[i_norm] = C_VOF(i_fluent_cell, t_phase);
+                }
+
+                i_norm++;
+            }
+        }end_c_loop_int(i_fluent_cell,t)}}
+
+        return norms;
+    }
+
+    return NULL;
+}
+
+double **rCFD_update_vof(rCFD_type* rcfd)
+{
+    int i_layer = 0;
+
+    if(rcfd_uses_vof(myrcfd)){
+
+        // vof is set via direct access functions here
+        fluent_set_vof(rcfd, i_layer);
+    }
+
+    return NULL;
+}
+
+double **rCFD_update_local_diffusion(rCFD_type* rcfd)
+{
+    if(rcfd->Solver_Dict->local_diff_on){
+
+        int     i_phase, i_cell, i_fluent_cell, i_thread;
+        int     i_layer = 0;
+        int     cell_count  = rcfd_get_cell_count(myrcfd, i_layer)
+        int     phase_count = rcfd_get_phase_count(myrcfd);
+        int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
+        double  **diffusion = malloc(sizeof(double*) * phase_count);
+
+        Domain  *d = Get_Domain(1);
+        Thread  *t = NULL, *t_phase = NULL;
+
+        diffusion = malloc(sizeof(double*) * phase_count);
+
+        for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+            double *local_diff_phase = _C(i_layer).local_diff[0][i_phase]; // diffusion stemming from interpolation
+            diffusion[i_phase] = malloc(sizeof(double) * cell_count);
+
+            // transfer fluent C_MU_EFF to temporal _C_local_diff field (sub-grid momentum diffusion)
+            if(local_diff_format == viscosity_based_format){
+
+                thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
+
+                    t_phase = (phase_count > 1) ? THREAD_SUB_THREAD(t, i_phase) : t;
+                    i_thread =  Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+                    begin_c_loop_all(i_fluent_cell, t){
+
+                        i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+                        diffusion[i_phase][i_cell] = C_MU_EFF(i_fluent_cell, t_phase) / C_R(i_fluent_cell, t_phase)
+                                                    - local_diff_phase[i_cell];   // (m2/s)
+
+                        if(diffusion[i_phase][i_cell] < 0.0){
+
+                            diffusion[i_phase][i_cell] = 0.0;
+                        }
+                    }end_c_loop_all(i_fluent_cell, t)
+                }}
+            }
+            else{
+
+                double **cfd_diff_phase = _C(i_layer).cfd_diff[i_phase];
+
+                for(i_cell = 0; i_cell < cell_count; i_cell++){
+
+                    diffusion[i_phase][i_cell] = get_diff_const(cfd_diff_phase[i_cell], rcfd_get_global_timestep(myrcfd))
+                                                - local_diff_phase[i_cell];
+
+                    if(diffusion[i_phase][i_cell] < 0.0){
+
+                        diffusion[i_phase][i_cell] = 0.0;
+                    }
+                }
+            }
+        }
+
+        return diffusion;
+    }
+
+    return NULL;
+}
+
 /**
  * @brief Extends the rcfd database by one frame when the rCFD time-step is reached.
  * @param rcfd the current rcfd data struct
  */
-/*************************************************************************************/
 void rCFD_write_fields(rCFD_type* rcfd)
-/*************************************************************************************/
 {
 #if RP_NODE
 
-#if 1   /*local vars */
-    int     i_state, i_norm, i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_layer, i_rec_user;
-    int     total_number_of_norms, total_number_of_cells;
-    int     cell_count, cell_rec_user_count, phase_count;
-    double  *_C_vof_tmp = NULL, *_C_local_diff_tmp = NULL;
-    FILE    *f_out = NULL;
-    char    file_name[80];
+    // decide whether to write fields at this function call
+    int write_fields_now = ((N_TIME % rcfd_get_monitoring_interval(myrcfd)) == 0) &&
+                            (rcfd->Norms->frame_counter < rcfd_get_frame_count(myrcfd));
 
-    Domain  *d=Get_Domain(1);
-    Thread  *t = NULL, *t_phase = NULL;
-#endif
+    {
+        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
 
-    i_layer = 0;
-    phase_count         = rcfd_get_phase_count(myrcfd);
-    cell_count          = rcfd_get_cell_count(myrcfd, i_layer);
-    cell_rec_user_count = rcfd_get_cell_rec_user_count(myrcfd, i_layer);
+            int tracer_monitoring_started = PRF_GIHIGH1(rcfd->Tracer->monitoring_started);
+            write_fields_now = write_fields_now && tracer_monitoring_started;
+        }
+        else{
 
-    rcfd->Tracer->monitoring_started = PRF_GIHIGH1(rcfd->Tracer->monitoring_started);
+            write_fields_now = write_fields_now && (rcfd->Solver->displ_reset_counter > 1);
+        }
+    }
 
-    //if ((rcfd->Tracer->monitoring_started) && (NORMS_WRITE_INTERVAL) && (NORM_DATABASE_NOT_FULL)){
-    if((rcfd->Solver->displ_reset_counter > 0) && (((N_TIME + (int)floor(rcfd->Solver_Dict->time_steps_per_monitoring_interval/2.0)) % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)){
+    if(write_fields_now){
 
-        /* 1. calc norms */
+        int     i_layer = 0;
+        int     cell_count = rcfd_get_cell_count(myrcfd, i_layer);
+        int     phase_count = rcfd_get_phase_count(myrcfd);
+        double  *norms = NULL;
+        double  **vof = NULL;
+        double  **diffusion = NULL;
+
         {
-            i_norm = 0;
+            /* calculate norms */
+            norms = rCFD_update_norms(rcfd);
 
-            if(rcfd->Norm_Dict->format == standard){
+            /* set vof */
+            vof = rCFD_update_vof(rcfd);
 
-                thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell,t){
-
-                    if((i_fluent_cell % rcfd->Norm_Dict->coarse_graining) == 0){
-
-                        if(phase_count == 1){
-
-                            rcfd->Norms->norm[i_norm] = sqrt(   C_U(i_fluent_cell,t) * C_U(i_fluent_cell,t) +
-                                                                C_V(i_fluent_cell,t) * C_V(i_fluent_cell,t) +
-                                                                C_W(i_fluent_cell,t) * C_W(i_fluent_cell,t) );
-                        }
-                        else{
-
-                            t_phase = THREAD_SUB_THREAD(t, 0);
-
-                            rcfd->Norms->norm[i_norm] = C_VOF(i_fluent_cell, t_phase);
-                        }
-
-                        i_norm++;
-                    }
-                }end_c_loop_int(i_fluent_cell,t)}}
-            }
-            else{
-
-                rcfd->rCFD_UDF->_user_set_norm(myrcfd);
-            }
+            /* calculate local diffusion */
+            diffusion = rCFD_update_local_diffusion(rcfd);
         }
 
-        /* 2. write norms */
+        rcfd_set_fields(myrcfd, norms, vof, diffusion);
+
         {
-            i_state = rcfd_get_current_state(myrcfd);;
+            free(norms);
 
-            sprintf(file_name,"%s_%d_%d", rcfd->File_Dict->Norm_filename, i_state, myid);
-
-            if(rcfd->Norms->frame_counter == 0){
-
-                f_out = fopen(file_name, "w");
-            }
-            else{
-
-                f_out = fopen(file_name, "a");
+            if(vof){
+                for(i_cell = 0; i_cell < cell_count; ++i_cell){
+                    free(vof[i_cell]);
+                }
+                free(vof);
             }
 
-            if(f_out == NULL){
-
-                Message("\n... ERROR: rCFD_write_Norms: f_out == NULL ...\n");
-                return;
-            }
-
-            fprintf(f_out,"%d \n", rcfd->Norms->number_of_norms);
-
-            for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++){
-
-                fprintf(f_out,"%e \n", rcfd->Norms->norm[i_norm]);
-            }
-
-            fclose(f_out);
-
-            total_number_of_norms = PRF_GISUM1(rcfd->Norms->number_of_norms);
-
-            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_UNKNOWN, "\n...rCFD_write_fields");
-            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
-        }
-
-        /* 3. write vof Files */
-        if((phase_count > 1) || (rcfd->Solver_Dict->single_phase_vof)){
-
-            i_state = rcfd_get_current_state(myrcfd);
-
-            for(i_phase = 0; i_phase < phase_count; i_phase++){
-
-                // open file
-                {
-                    sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->vof_filename, i_state, i_phase, myid);
-
-                    if(rcfd->Norms->frame_counter == 0){
-
-                        f_out = fopen(file_name, "w");
-                    }
-                    else{
-
-                        f_out = fopen(file_name, "a");
-                    }
-
-                    if(f_out == NULL){
-
-                        Message("\n... ERROR: rCFD_write_Norms: vof: f_out == NULL ...\n");
-                        return;
-                    }
+            if(diffusion){
+                for(i_phase = 0; i_phase < phase_count; ++i_phase){
+                    free(diffusion[i_phase]);
                 }
-
-                fprintf(f_out,"%d \n", cell_count);
-
-                // transfer fluent vof to temporal rCFD_vof field
-                {
-                    _C_vof_tmp = (double*)malloc(cell_count * sizeof(double));
-
-                    i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
-
-                    thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
-
-                        t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
-                        i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-
-                        begin_c_loop_all(i_fluent_cell,t){
-
-                            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-                            _C_vof_tmp[i_cell] = C_VOF(i_fluent_cell, t_phase);
-
-                        }end_c_loop_all(i_fluent_cell,t)
-                    }}
-                }
-
-                // write rCFD field
-                for(i_cell = 0; i_cell < cell_count; i_cell++){
-
-                    fprintf(f_out,"%e \n", _C_vof_tmp[i_cell]);
-                }
-
-                // free temporal rCFD_vof field
-                {
-                    free(_C_vof_tmp);
-                }
-
-                fclose(f_out);
-
-                total_number_of_cells = PRF_GISUM1(cell_count);
-
-                rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
-                             rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
+                free(diffusion);
             }
         }
 
-        /* 4. write local_diff Files */
-        if(rcfd->Solver_Dict->local_diff_on){
 
-            i_state = rcfd_get_current_state(myrcfd);;
-
-            for(i_phase = 0; i_phase < phase_count; i_phase++){
-
-                // open file
-                {
-                    sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->local_diff_filename, i_state, i_phase, myid);
-
-                    if(rcfd->Norms->frame_counter == 0){
-
-                        f_out = fopen(file_name, "w");
-                    }
-                    else{
-
-                        f_out = fopen(file_name, "a");
-                    }
-
-                    if(f_out == NULL){
-
-                        Message("\n... ERROR: rCFD_write_Norms: vof: f_out == NULL ...\n");
-                        return;
-                    }
-                }
-
-                fprintf(f_out,"%d \n", cell_count);
-
-                // transfer fluent C_MU_EFF to temporal _C_local_diff field (sub-grid momentum diffusion)
-                {
-                    _C_local_diff_tmp = (double*)malloc(cell_count * sizeof(double));
-
-                    thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
-
-                        if(phase_count > 1){
-
-                            t_phase = THREAD_SUB_THREAD(t, i_phase);
-                        }
-                        else{
-
-                            t_phase = t;
-                        }
-
-                        i_thread =  Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-
-                        begin_c_loop_all(i_fluent_cell, t){
-
-                            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-                            if(rcfd->Solver_Dict->local_diff_format == viscosity_based_format){
-
-                                _C_local_diff_tmp[i_cell] = C_MU_EFF(i_fluent_cell, t_phase) / C_R(i_fluent_cell, t_phase)
-                                        - _C(i_layer).local_diff[0][i_phase][i_cell];   // (m2/s)
-
-                                if(_C_local_diff_tmp[i_cell] < 0.0){
-
-                                    _C_local_diff_tmp[i_cell] = 0.0;
-                                }
-                            }
-                        }end_c_loop_all(i_fluent_cell, t)
-                    }}
-                }
-
-                // write rCFD field
-                for(i_cell = 0; i_cell < cell_count; i_cell++){
-
-                    if(rcfd->Solver_Dict->local_diff_format == viscosity_based_format){
-
-                        fprintf(f_out,"%e \n", _C_local_diff_tmp[i_cell]);
-                    }
-                    else if(rcfd->Solver_Dict->local_diff_format == field_based_format){
-
-                        double temp = get_diff_const(_C(i_layer).cfd_diff [i_phase][i_cell], rcfd_get_global_timestep(myrcfd))
-                                        - _C(i_layer).local_diff[0][i_phase][i_cell];
-
-                        if(temp < 0.0) temp = 0.0;
-
-                        fprintf(f_out,"%e \n", temp);
-                    }
-                }
-
-                // free temporal rCFD_vof field
-                {
-                    free(_C_local_diff_tmp);
-                }
-
-                fclose(f_out);
-
-                total_number_of_cells = PRF_GISUM1(cell_count);
-
-                rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
-                             rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
-            }
-        }
-
-        /* 5. write rec_user Files */
-        if(cell_rec_user_count > 0){
-
-            rcfd->rCFD_UDF->_user_set_rec_vars(myrcfd, i_layer);
-
-            // open file
-            {
-                i_state = rcfd_get_current_state(myrcfd);
-
-                sprintf(file_name,"%s_%d_%d", rcfd->File_Dict->rec_user_filename, i_state, myid);
-
-                if(rcfd->Norms->frame_counter == 0){
-
-                    f_out = fopen(file_name, "w");
-                }
-                else{
-
-                    f_out = fopen(file_name, "a");
-                }
-
-                if(f_out == NULL){
-
-                    Message("\nERROR: rCFD_write_fields(%d): rec_user: f_out == NULL ...\n");
-                    return;
-                }
-            }
-
-            // write rec_user field (int cells)
-            {
-                int int_cell_count = rcfd_get_int_cell_count(myrcfd, i_layer);
-                double** cell_rec_user = rcfd_get_cell_rec_user(myrcfd, i_layer, 0);
-
-                fprintf(f_out,"%d \n", int_cell_count);
-
-                for(i_cell = 0; i_cell < int_cell_count; i_cell++){
-
-                    for(i_rec_user = 0; i_rec_user < cell_rec_user_count; i_rec_user++){
-
-                        fprintf(f_out,"%e ", cell_rec_user[i_cell][i_rec_user]);
-                    }
-
-                    fprintf(f_out,"\n");
-                }
-            }
-
-            fclose(f_out);
-
-            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... rec_user frame # %d written ...", rcfd->Norms->frame_counter);
-        }
-
-        rcfd->Norms->frame_counter++;
+        rcfd_write_fields(myrcfd);
     }
     else{
 
-        rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO, "rCFD_write_fields: no field frame written; already wrote %d frames", rcfd->Tracer->frame_counter);
+        rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_write_fields: no field frame written; already wrote %d frames", rcfd->Tracer->frame_counter);
     }
 #endif // RP_NODE
 }

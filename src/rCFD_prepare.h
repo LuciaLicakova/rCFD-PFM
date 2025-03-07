@@ -1494,10 +1494,11 @@ int rcfd_write_recurrence(void *handle)
 
             fclose(f_in);
         }
+
+        PRF_GILOW1(success);
 #endif // RP_NODE
     }
 
-    PRF_GILOW1(success);
     node_to_host_int_1(success);
     if(success < 0)
         return success;
@@ -1791,9 +1792,11 @@ fopen_error:
         free_r_2d(Norm_Database);
 #endif // RP_NODE
 
+#if RP_HOST
         free_r_2d(Rec_matrix);
         free(Rec_jump);
         free(Rec_jump_diff);
+#endif
     }
 
     report_info0(rcfd, RC_WRITE_RECURRENCE, "rcfd_write_recurrence: wrote %d jump vector(s)", number_of_jumps);
@@ -1862,6 +1865,7 @@ int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_dif
 
 void write_norm(rCFD_type *rcfd)
 {
+#if RP_NODE
     int i_norm;
     int i_state = rcfd->Solver->current_state;
     int total_number_of_norms;
@@ -1890,10 +1894,12 @@ void write_norm(rCFD_type *rcfd)
     total_number_of_norms = PRF_GISUM1(rcfd->Norms->number_of_norms);
 
     report_info0(rcfd, RC_WRITE_FIELDS, "write_norm: wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
+#endif
 }
 
 void write_vof(rCFD_type *rcfd)
 {
+#if RP_NODE
     if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof)){
 
         int i_phase, i_cell;
@@ -1931,10 +1937,12 @@ void write_vof(rCFD_type *rcfd)
                          rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
         }
     }
+#endif
 }
 
 void write_local_diffusion(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(rcfd->Solver_Dict->local_diff_on){
 
         int i_phase, i_cell;
@@ -1972,10 +1980,12 @@ void write_local_diffusion(rCFD_type *rcfd)
                          rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
         }
     }
+#endif
 }
 
 void write_rec_user(rCFD_type *rcfd)
 {
+#if RP_NODE
     int i_layer = 0;
 
     if(_CELL_DICT(i_layer).number_of_rec_user_vars > 0){
@@ -2011,6 +2021,7 @@ void write_rec_user(rCFD_type *rcfd)
 
         report_info0(rcfd, RC_WRITE_FIELDS, "write_rec_user: frame # %d written", rcfd->Norms->frame_counter);
     }
+#endif
 }
 
 int rcfd_write_fields(void *handle)

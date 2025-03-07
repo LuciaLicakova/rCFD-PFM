@@ -1355,6 +1355,7 @@ double get_diff_const(const double *diff, double timestep_size)
 
 double *rCFD_update_norms(rCFD_type* rcfd)
 {
+#if RP_NODE
     if(rcfd->Norm_Dict->format == standard){
 
         int     i_norm = 0;
@@ -1394,6 +1395,7 @@ double *rCFD_update_norms(rCFD_type* rcfd)
 
         return norms;
     }
+#endif
 
     return NULL;
 }
@@ -1413,6 +1415,7 @@ double **rCFD_update_vof(rCFD_type* rcfd)
 
 double **rCFD_update_local_diffusion(rCFD_type* rcfd)
 {
+#if RP_NODE
     if(rcfd->Solver_Dict->local_diff_on){
 
         int     i_phase, i_cell, i_fluent_cell, i_thread;
@@ -1473,6 +1476,7 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
 
         return diffusion;
     }
+#endif
 
     return NULL;
 }

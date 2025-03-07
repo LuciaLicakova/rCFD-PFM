@@ -338,6 +338,48 @@ void rcfd_close(void *handle)
 }
 
 /**
+ * @brief set displacement and diffusion fields
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the layer
+ * @param i_phase   specifies the phase
+ * @param cfd_displ (flattened) displacement field (x, y, z values for each cell)
+ * @param cfd_diff  (flattened) diffusion field (xx, yy, zz, xy, yz, zx values for each cell)
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double *cfd_displ, double *cfd_diff)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_set_displacement_fields:"
+                                                 " setting displacement fields only possible in preparation mode", myid);
+            return -1;
+        }
+
+        if((i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers) ||
+           (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)){
+
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_set_displacement_fields: invalid args", myid);
+            return -1;
+        }
+
+        memcpy(&_C(i_layer).cfd_displ[i_phase][0][0], cfd_displ, sizeof(double) * _CELL_DICT(i_layer).number_of_cells * 3);
+        if(cfd_diff){
+
+            memcpy(&_C(i_layer).cfd_diff[i_phase][0][0], cfd_diff, sizeof(double) * _CELL_DICT(i_layer).number_of_cells * 6);
+        }
+    }
+#endif // RP_NODE
+
+    return -1;
+}
+
+/**
  * @brief generate primary cell-to-cell shifts from continuous displacement fields,
  *        additional shifts may be generated after this function has succeeded by
  *        calling rcfd_calibrate_shifts()

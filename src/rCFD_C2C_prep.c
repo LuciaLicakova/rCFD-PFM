@@ -925,18 +925,128 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 #endif // USE_TRACER_BASED_PREPARATION
 
 /*************************************************************************************/
-void rCFD_generate_displacement_fields(rCFD_type *rcfd)
+void rCFD_set_displacement_fields(rCFD_type *rcfd)
+/*************************************************************************************/
+{
+#if RP_NODE
+    // read cfd field and store in _C(i_layer).cfd_displ[i_phase][i_cell][i_dim]
+    //                      and in _C(i_layer).cfd_diff [i_phase][i_cell][i_dim]
+    if((rcfd->Solver->displ_reset_counter > 0)){
+
+#if 1   // local vars
+        int     i_dim, i_thread, i_cell, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
+        int     uds_offset  = rcfd->Solver_Dict->uds_offset;
+        int     i_layer     = rcfd_get_current_layer(myrcfd);
+        int     cell_count  = rcfd_get_cell_count(myrcfd, i_layer);
+        int     phase_count = rcfd_get_phase_count(myrcfd);
+        int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
+        double  **cell_vof  = rcfd_get_cell_vof(myrcfd, i_layer, 0);
+        double  *cfd_displ = malloc(sizeof(double) * cell_count * 3);
+        double  *cfd_diff = NULL;
+
+        Domain  *d = Get_Domain(1);
+        Thread  *t = NULL, *t_phase = NULL;
+#endif
+
+        if(local_diff_format == field_based_format){
+
+            udsi_per_phase = 9;
+            cfd_diff = malloc(sizeof(double) * cell_count * 6);;
+        }
+        else{
+
+            udsi_per_phase = 3;
+        }
+
+        for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+            thread_loop_c(t,d){
+
+                // set Fluent phase pointer (t_phase)
+                {
+                    t_phase = t;    // default for single-phase
+
+                    if(rcfd_uses_vof(myrcfd)){
+
+                        i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
+                        t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
+                    }
+                }
+
+                begin_c_loop(i_fluent_cell, t){
+
+                    i_thread    = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+                    i_cell      = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+                    // valid vof cell
+                    if(cell_vof[i_cell][i_phase] > rcfd_get_vof_cutoff_limit(myrcfd)){
+
+                        for(i_dim = 0; i_dim < 3; i_dim++){
+
+                            cfd_displ[i_cell*3 + i_dim] = C_UDSI(i_fluent_cell, t_phase,
+                                                                       ((udsi_per_phase * i_phase) + i_dim + uds_offset));
+
+                            if(local_diff_format == field_based_format){
+
+                                cfd_diff[i_cell*6 + i_dim] =
+                                        C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3));
+                                cfd_diff[i_cell*6 + i_dim + 3] =
+                                        C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 6));
+                            }
+#if DEBUG_INTERPOLATION
+                            C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = _C(i_layer).cfd_displ[i_phase][i_cell][i_dim];
+
+                            if(local_diff_format == field_based_format){
+
+                                C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = _C(i_layer).cfd_diff[i_phase][i_cell][i_dim];
+                            }
+#endif // DEBUG_INTERPOLATION
+                        }
+                    }
+                    // invalid vof cell
+                    else{
+
+                        for(i_dim = 0; i_dim < 3; i_dim++){
+
+                            cfd_displ[i_cell*3 + i_dim] = 0.0;
+
+                            if(local_diff_format == field_based_format){
+
+                                cfd_diff[i_cell*6 + i_dim] = 0.0;
+                                cfd_diff[i_cell*6 + i_dim + 3] = 0.0;
+                            }
+#if DEBUG_INTERPOLATION
+                            C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = 0.0;
+                            C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = 0.0;
+#endif // DEBUG_INTERPOLATION
+                        }
+                    }
+                }end_c_loop(i_fluent_cell, t)
+            }
+
+            rcfd_set_displacement_fields(myrcfd, i_layer, i_phase, cfd_displ, cfd_diff);
+
+            rcfd_report0(myrcfd, RC_INTERPOLATION, RP_INFO, "rCFD_set_displacement_fields: set displacement field for i_phase %d", i_phase);
+        }
+
+        free(cfd_displ);
+        free(cfd_diff);
+    }
+#endif // RP_NODE
+}
+
+/*************************************************************************************/
+void rCFD_reset_displacement_fields(rCFD_type *rcfd)
 /*************************************************************************************/
 {
 #if RP_NODE
 
 #if 1   // local vars
-    int     i_dim, i_thread, i_fluent_cell, i_cell, i_phase, i_phase_fluent, udsi_per_phase;
-    int     i_layer = rcfd_get_current_layer(myrcfd);
+    int     i_dim, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
+    int     uds_offset = rcfd->Solver_Dict->uds_offset;
     int     phase_count = rcfd_get_phase_count(myrcfd);
     int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
     double  x[3];
-    double** cell_vof = rcfd_get_cell_vof(myrcfd, i_layer, 0);
 
     Domain  *d = Get_Domain(1);
     Thread  *t = NULL, *t_phase = NULL;
@@ -947,155 +1057,85 @@ void rCFD_generate_displacement_fields(rCFD_type *rcfd)
     else
         udsi_per_phase = 3;
 
-    if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0){
 
-        // read cfd field and store in _C(i_layer).cfd_displ[i_phase][i_cell][i_dim]
-        //                      and in _C(i_layer).cfd_diff [i_phase][i_cell][i_dim]
-        if((rcfd->Solver->displ_reset_counter > 0)){
+    // reset displacement patterns
+    for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-            // set _C.vof
-            if((phase_count > 1) || (rcfd->Solver_Dict->single_phase_vof == 1)){
+        thread_loop_c(t,d){
 
-                fluent_set_vof(rcfd, i_layer);
+            // set Fluent phase pointer (t_phase)
+            {
+                t_phase = t;
+
+                if(rcfd_uses_vof(myrcfd)){
+
+                    i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
+                    t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
+                }
             }
 
-            for(i_phase = 0; i_phase < phase_count; i_phase++){
+            begin_c_loop(i_fluent_cell, t){
 
-                thread_loop_c(t,d){
+                C_CENTROID(x, i_fluent_cell, t);
 
-                    // set Fluent phase pointer (t_phase)
-                    {
-                        t_phase = t;    // default for single-phase
+                for(i_dim = 0; i_dim < 3; i_dim++){
 
-                        if((phase_count > 1) || (rcfd->Solver_Dict->single_phase_vof)){
+                    // current time step
+                    C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset    )) = x[i_dim];
 
-                            i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
-                            t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
-                        }
+                    // previous time step
+                    if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL){
+
+                        C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset    )) = x[i_dim];
                     }
 
-                    begin_c_loop(i_fluent_cell, t){
+                    // second previous time step
+                    if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL){
 
-                        i_thread    = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-                        i_cell      = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-                        // valid vof cell
-                        if(cell_vof[i_cell][i_phase] > rcfd_get_vof_cutoff_limit(myrcfd)){
-
-                            for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                _C(i_layer).cfd_displ[i_phase][i_cell][i_dim] = C_UDSI(i_fluent_cell, t_phase,
-                                                                                ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset));
-
-                                if(rcfd->Solver_Dict->local_diff_format == field_based_format){
-
-                                    _C(i_layer).cfd_diff[i_phase][i_cell][i_dim] =
-                                            C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3));
-                                    _C(i_layer).cfd_diff[i_phase][i_cell][i_dim + 3] =
-                                            C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6));
-                                }
-#if DEBUG_INTERPOLATION
-                                C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = _C(i_layer).cfd_displ[i_phase][i_cell][i_dim];
-
-                                if(rcfd->Solver_Dict->local_diff_format == field_based_format){
-
-                                    C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = _C(i_layer).cfd_diff[i_phase][i_cell][i_dim];
-                                }
-#endif // DEBUG_INTERPOLATION
-                            }
-                        }
-                        // invalid vof cell
-                        else{
-
-                            for(i_dim = 0; i_dim < 3; i_dim++){
-
-                                _C(i_layer).cfd_displ[i_phase][i_cell][i_dim] = 0.0;
-
-                                if(rcfd->Solver_Dict->local_diff_format == field_based_format){
-
-                                    _C(i_layer).cfd_diff[i_phase][i_cell][i_dim] = 0.0;
-                                    _C(i_layer).cfd_diff[i_phase][i_cell][i_dim + 3] = 0.0;
-                                }
-#if DEBUG_INTERPOLATION
-
-                                C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = 0.0;
-
-                                C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = 0.0;
-#endif // DEBUG_INTERPOLATION
-                            }
-                        }
-                    }end_c_loop(i_fluent_cell, t)
-                }
-
-                rcfd_report0(rcfd, RC_INTERPOLATION, RP_INFO, "rCFD_generate_displacement_fields: wrote displacement field for i_phase %d", i_phase);
-            }
-        }
-
-        // reset displacement patterns
-        {
-            for(i_phase = 0; i_phase < phase_count; i_phase++){
-
-                thread_loop_c(t,d){
-
-                    // set Fluent phase pointer (t_phase)
-                    {
-                        t_phase = t;
-
-                        if((phase_count > 1) || (rcfd->Solver_Dict->single_phase_vof)){
-
-                            i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
-                            t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
-                        }
+                        C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset    )) = x[i_dim];
                     }
 
-                    begin_c_loop(i_fluent_cell, t){
+                    if(local_diff_format == field_based_format){
 
-                        C_CENTROID(x, i_fluent_cell, t);
+                        // current time step
+                        C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3)) = x[i_dim];
+                        C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 6)) = x[i_dim] * x[i_dim];
 
-                        for(i_dim = 0; i_dim < 3; i_dim++){
+                        // previous time step
+                        if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL){
 
-                            C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
-
-                            // previous time step
-                            if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL){
-
-                                C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
-                            }
-
-                            // second previous time step
-                            if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL){
-
-                                C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset    )) = x[i_dim];
-                            }
-
-                            if(rcfd->Solver_Dict->local_diff_format == field_based_format){
-
-                                C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
-                                C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6)) = x[i_dim] * x[i_dim];
-
-                                // previous time step
-                                if(THREAD_STORAGE(t_phase,SV_UDSI_M1(i_dim)) != NULL){
-
-                                    C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
-                                    C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6)) = x[i_dim] * x[i_dim];
-                                }
-
-                                // second previous time step
-                                if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL){
-
-                                    C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 3)) = x[i_dim];
-                                    C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + rcfd->Solver_Dict->uds_offset + 6)) = x[i_dim] * x[i_dim];
-                                }
-                            }
+                            C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3)) = x[i_dim];
+                            C_UDSI_M1(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 6)) = x[i_dim] * x[i_dim];
                         }
-                    }end_c_loop(i_fluent_cell, t)
-                }
 
-                rcfd_report0(rcfd, RC_INTERPOLATION, RP_INFO, "rCFD_generate_displacement_fields: reset displacement patterns for i_phase %d, reset_counter %d", i_phase, rcfd->Solver->displ_reset_counter);
-            }
+                        // second previous time step
+                        if(THREAD_STORAGE(t_phase,SV_UDSI_M2(i_dim)) != NULL){
+
+                            C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3)) = x[i_dim];
+                            C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 6)) = x[i_dim] * x[i_dim];
+                        }
+                    }
+                }
+            }end_c_loop(i_fluent_cell, t)
         }
+
+        rcfd_report0(myrcfd, RC_INTERPOLATION, RP_INFO,
+                     "rCFD_reset_displacement_fields: reset displacement patterns for i_phase %d, reset_counter %d",
+                     i_phase, rcfd->Solver->displ_reset_counter);
     }
+
 #endif // RP_NODE
+}
+
+/*************************************************************************************/
+void rCFD_update_displacement_fields(rCFD_type *rcfd)
+/*************************************************************************************/
+{
+#if RP_NODE
+    rCFD_set_displacement_fields(rcfd);
+
+    rCFD_reset_displacement_fields(rcfd);
+#endif
 }
 
 /*
@@ -2100,7 +2140,7 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 
         if(rcfd->Solver_Dict->interpolation_on){
 
-            rCFD_generate_displacement_fields(rcfd);
+            rCFD_update_displacement_fields(rcfd);
 
             if(rcfd->Solver->displ_reset_counter > 1){
 

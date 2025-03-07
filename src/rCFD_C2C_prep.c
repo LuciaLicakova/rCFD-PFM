@@ -1966,7 +1966,7 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 {
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
-    if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0){
+    if((N_TIME % rcfd_get_monitoring_interval(myrcfd)) == 0){
 
         if(rcfd_uses_vof(myrcfd)){
 

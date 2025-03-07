@@ -112,7 +112,6 @@ void test_displacement(rCFD_type *rcfd, int i_phase, int post)
         thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
 
             i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-
             i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
             for(i_dim = 0; i_dim < 3; i_dim++){

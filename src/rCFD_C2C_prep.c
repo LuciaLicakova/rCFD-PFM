@@ -1180,10 +1180,10 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     if (THREAD_STORAGE(F_C0_THREAD(i_face, t), SV_UDS_I(i_uds)) != NULL
             && ((N_TIME % rcfd_get_monitoring_interval(myrcfd)) != 0)){
 
-        //calculate the boundary value for the fixed gradient BC and the neighboring cell center
+        // calculate the boundary value for the fixed gradient BC and the neighboring cell center
         begin_f_loop_int(i_face, t){
 
-            //get centroid positions
+            // get centroid positions
             C_CENTROID(x_c, F_C0(i_face, t), F_C0_THREAD(i_face, t));
             F_CENTROID(x_f, i_face, t);
 

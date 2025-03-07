@@ -398,7 +398,7 @@
 
         int     probe_count;            /**< global number of data probes */
 
-        int     *probe_layer;            /**< array of probed cell layers */ // [i_probe]
+        int     *probe_layer;           /**< array of probed cell layers */ // [i_probe]
 
         int     *probe_cell;            /**< array of probed cells */ // [i_probe]
 

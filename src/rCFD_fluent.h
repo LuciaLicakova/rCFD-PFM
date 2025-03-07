@@ -618,8 +618,7 @@
 #if 1
         int     i_cell, i_fluent_cell, i_thread, i_phase, i_phase_fluent;
 
-        Domain  *d=Get_Domain(1);
-
+        Domain  *d = Get_Domain(1);
         Thread  *t = NULL, *t_phase = NULL;
 #endif
 

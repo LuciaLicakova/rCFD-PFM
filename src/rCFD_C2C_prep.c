@@ -2093,7 +2093,6 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 {
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
-    rCFD_write_fields(rcfd);
 
     if((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0){
 
@@ -2122,4 +2121,6 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
     }
 
     rCFD_write_C2Cs(rcfd);
+
+    rCFD_write_fields(rcfd);
 }

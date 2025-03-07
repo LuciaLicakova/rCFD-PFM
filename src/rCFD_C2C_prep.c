@@ -1353,11 +1353,11 @@ double get_diff_const(const double *diff, double timestep_size)
     return diff_const / (2 * timestep_size);
 }
 
-double *rCFD_update_norm(rCFD_type* rcfd,)
+double *rCFD_update_norms(rCFD_type* rcfd)
 {
     if(rcfd->Norm_Dict->format == standard){
 
-        int     i_norm = 0, i_layer = 0;
+        int     i_norm = 0;
         int     i_fluent_cell;
         int     phase_count, norm_count;
         int     norm_coarsening;
@@ -1417,7 +1417,7 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
 
         int     i_phase, i_cell, i_fluent_cell, i_thread;
         int     i_layer = 0;
-        int     cell_count  = rcfd_get_cell_count(myrcfd, i_layer)
+        int     cell_count  = rcfd_get_cell_count(myrcfd, i_layer);
         int     phase_count = rcfd_get_phase_count(myrcfd);
         int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
         double  **diffusion = malloc(sizeof(double*) * phase_count);
@@ -1503,7 +1503,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
 
     if(write_fields_now){
 
-        int     i_layer = 0;
+        int     i_cell, i_phase, i_layer = 0;
         int     cell_count = rcfd_get_cell_count(myrcfd, i_layer);
         int     phase_count = rcfd_get_phase_count(myrcfd);
         double  *norms = NULL;

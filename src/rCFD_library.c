@@ -441,7 +441,40 @@ int rcfd_shifts_from_displacement_fields(void *handle, int i_layer)
 }
 
 /**
- * @brief write cell-to-cell shifts to files
+ * @brief Generate additional cell-to-cell shifts via interpolation for more
+ *        accurate shift patterns; only available in preparation mode
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_interpolate_shifts(void *handle)
+{
+#if RP_NODE
+
+    /* known limitations:
+        ->  single layer
+    */
+
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_interpolate_shifts: interpolation only possible in preparation mode", myid);
+            return -1;
+        }
+
+        return prep_interpolate_shifts(rcfd);
+    }
+#endif
+
+    return 0;
+}
+
+/**
+ * @brief write cell-to-cell shifts to files; only available in preparation mode
  *
  * @param handle    pointer to previously created rCFD instance
  * @retval -1 Error
@@ -487,6 +520,88 @@ int rcfd_shifts_write(void *handle)
         return 0;
     }
 #endif // RP_NODE
+
+    return -1;
+}
+
+/**
+ * @brief write the recurrence matrix, recurrence path and recurrence path
+ *        differences to files; only available in preparation mode
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_write_recurrence(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_write_recurrence: only possible in preparation mode", myid);
+            return -1;
+        }
+
+        return prep_write_recurrence(rcfd);
+    }
+
+    return -1;
+}
+
+/**
+ * @brief set the norms, vof, local diffusion and user-defined recurrence fields for the current frame;
+ *          only available in preparation mode
+ * @param handle    pointer to previously created rCFD instance
+ * @param norm      array of cell norms; may be NULL if set directly or via user defined function (i.e. norms format is different from 'standard')
+ * @param vof       vof field for each phase ([i_cell][i_phase]); may be NULL in case of single-phase or if set directly
+ * @param local_diffusion local diffusion field ([i_phase][i_cell]); may be NULL if local diffusion is turned off or if set directly
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_diffusion)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_set_fields: only possible in preparation mode", myid);
+            return -1;
+        }
+
+        return prep_set_fields(rcfd, norm, vof, local_diffusion);
+    }
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief write a database entry for norms, vof, local diffusion and user-defined recurrence fields of the current frame;
+ *          only available in preparation mode
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_write_fields(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_write_fields: only possible in preparation mode", myid);
+            return -1;
+        }
+
+        return prep_write_fields(rcfd);
+    }
+#endif
 
     return -1;
 }

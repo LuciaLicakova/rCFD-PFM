@@ -1216,25 +1216,17 @@ void set_local_diffusion_field(double *local_diff, const C2C_shift_type *shifts,
  * @brief Generate additional cell-to-cell shifts via interpolation for more
  *        accurate shift patterns.
  *
- * @param handle    pointer to previously created rCFD instance
+ * @param rcfd  pointer to rCFD instance
  * @retval -1 Error
  * @retval 0 OK
  */
-int rcfd_interpolate_shifts(void *handle)
+int prep_interpolate_shifts(rCFD_type *rcfd)
 {
 #if RP_NODE
 
     /* known limitations:
         ->  single layer
     */
-
-    rCFD_type *rcfd = (rCFD_type*)handle;
-
-    if(rcfd->Solver_Dict->mode != preparation_mode){
-
-        report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_interpolate_shifts: interpolation only possible in preparation mode", myid);
-        return -1;
-    }
 
     // interpolation requires displacement fields
     if(rcfd->Solver_Dict->shifts_from_displacement_fields_on && rcfd->Solver_Dict->interpolation_on){
@@ -1416,7 +1408,7 @@ int rcfd_interpolate_shifts(void *handle)
     else{
 
         if (myid == 0)
-            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_interpolate_shifts: interpolation %s",
+            report_error(rcfd, RC_INTERPOLATION, "[%d] prep_interpolate_shifts: interpolation %s",
                          myid, (rcfd->Solver_Dict->interpolation_on) ? "requires displacement fields" : "is turned off");
         return -1;
     }
@@ -1426,13 +1418,14 @@ int rcfd_interpolate_shifts(void *handle)
 }
 
 /**
- * @brief Write the recurrence matrix, recurrence path and recurrence path
- *        differences to files.
+ * @brief write the recurrence matrix, recurrence path and recurrence path
+ *        differences to files
  *
+ * @param rcfd  pointer to rCFD instance
  * @retval -1 Error
  * @retval 0 OK
  */
-int rcfd_write_recurrence(void *handle)
+int prep_write_recurrence(rCFD_type *rcfd)
 {
 #if RP_NODE
     double  **Norm_Database;
@@ -1444,7 +1437,6 @@ int rcfd_write_recurrence(void *handle)
     int     number_of_jumps;
     double  norm, diff;
     char    file_name[80];
-    rCFD_type  *rcfd = (rCFD_type*)handle;
     int success = 0;
 
 #if RP_HOST
@@ -1477,7 +1469,7 @@ int rcfd_write_recurrence(void *handle)
 
         if(f_in == NULL){
 
-            report_error(rcfd, RC_WRITE_RECURRENCE, "[%d] rcfd_write_recurrence: failed to open: '%s'.", myid, file_name);
+            report_error(rcfd, RC_WRITE_RECURRENCE, "[%d] prep_write_recurrence: failed to open: '%s'.", myid, file_name);
             success = -1;
         }
         else{
@@ -1715,7 +1707,7 @@ int rcfd_write_recurrence(void *handle)
 
                 if(f_out == NULL){
 
-                    report_error(rcfd, RC_WRITE_RECURRENCE, "rcfd_write_recurrence: failed to open: '%s'.", file_name);
+                    report_error(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
                     success = -1;
                     goto fopen_error;
                 }
@@ -1730,7 +1722,7 @@ int rcfd_write_recurrence(void *handle)
                     fprintf(f_out, "\n");
                 }
 
-                report_info0(rcfd, RC_WRITE_RECURRENCE, "rcfd_write_recurrence: wrote %dx%d recurrence matrix to '%s'", i_frame, i_frame2, file_name);
+                report_info0(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: wrote %dx%d recurrence matrix to '%s'", i_frame, i_frame2, file_name);
                 fclose(f_out);
             }
 
@@ -1742,7 +1734,7 @@ int rcfd_write_recurrence(void *handle)
 
                 if(f_out == NULL){
 
-                    report_error(rcfd, RC_WRITE_RECURRENCE, "rcfd_write_recurrence: failed to open: '%s'.", file_name);
+                    report_error(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
                     success = -1;
                     goto fopen_error;
                 }
@@ -1752,7 +1744,7 @@ int rcfd_write_recurrence(void *handle)
                     fprintf(f_out, "%d \n", Rec_jump[i_frame]);
                 }
 
-                report_info0(rcfd, RC_WRITE_RECURRENCE, "rcfd_write_recurrence: wrote %d path entries to '%s'", i_frame, file_name);
+                report_info0(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: wrote %d path entries to '%s'", i_frame, file_name);
                 fclose(f_out);
 
                 ++number_of_jumps;
@@ -1766,7 +1758,7 @@ int rcfd_write_recurrence(void *handle)
 
                 if(f_out == NULL){
 
-                    report_error(rcfd, RC_WRITE_RECURRENCE, "rcfd_write_recurrence: failed to open: '%s'.", file_name);
+                    report_error(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
                     success = -1;
                     goto fopen_error;
                 }
@@ -1776,7 +1768,7 @@ int rcfd_write_recurrence(void *handle)
                     fprintf(f_out, "%e \n", Rec_jump_diff[i_frame]);
                 }
 
-                report_info0(rcfd, RC_WRITE_RECURRENCE, "rcfd_write_recurrence: wrote %d path diff entries to '%s'", i_frame, file_name);
+                report_info0(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: wrote %d path diff entries to '%s'", i_frame, file_name);
                 fclose(f_out);
             }
 #endif // RP_HOST
@@ -1799,71 +1791,81 @@ fopen_error:
 #endif
     }
 
-    report_info0(rcfd, RC_WRITE_RECURRENCE, "rcfd_write_recurrence: wrote %d jump vector(s)", number_of_jumps);
+    report_info0(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: wrote %d jump vector(s)", number_of_jumps);
 
     return success;
 }
 
-int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_diffusion)
+/**
+ * @brief set the norms, vof, local diffusion and user-defined recurrence fields for the current frame
+ * @param rcfd  pointer to rCFD instance
+ * @param norm  array of cell norms; may be NULL if set directly or via user defined function
+ * @param vof   vof field for each phase ([i_cell][i_phase]); may be NULL in case of single-phase or if set directly
+ * @param local_diffusion  local diffusion field ([i_phase][i_cell]); may be NULL if local diffusion is turned off or if set directly
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int prep_set_fields(rCFD_type *rcfd, double *norm, double **vof, double **local_diffusion)
 {
 #if RP_NODE
-    if(handle){
+    int i_cell, i_phase, i_layer = 0;
 
-        int i_cell, i_phase, i_layer = 0;
-        rCFD_type *rcfd = (rCFD_type*)handle;
+    if(rcfd->Norm_Dict->format == standard){
 
-        if(rcfd->Norm_Dict->format == standard){
+        if(norm){
 
-            if(norm){
-
-                memcpy(rcfd->Norms->norm, norm, sizeof(double) * rcfd->Norms->number_of_norms);
-            }
+            memcpy(rcfd->Norms->norm, norm, sizeof(double) * rcfd->Norms->number_of_norms);
         }
-        else{
+    }
+    else{
 
-            rcfd->rCFD_UDF->_user_set_norm(handle);
-        }
+        rcfd->rCFD_UDF->_user_set_norm(rcfd);
+    }
 
-        if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof)){
+    if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof)){
 
-            if(vof){
+        if(vof){
 
-                // must not assume that input array is contiguous memory so loop instead of memcpy
-                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; ++i_cell){
+            // must not assume that input array is contiguous memory so loop instead of memcpy
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; ++i_cell){
 
-                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; ++i_phase){
-
-                        _C(i_layer).vof[0][i_cell][i_phase] = vof[i_cell][i_phase];
-                    }
-                }
-            }
-        }
-
-        if(rcfd->Solver_Dict->local_diff_on){
-
-            if(local_diffusion){
-
-                // must not assume that input array is contiguous memory so loop instead of memcpy
                 for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; ++i_phase){
 
-                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; ++i_cell){
-
-                        _C(i_layer).local_diff[0][i_phase][i_cell] = local_diffusion[i_phase][i_cell];
-                    }
+                    _C(i_layer).vof[0][i_cell][i_phase] = vof[i_cell][i_phase];
                 }
             }
         }
-
-        rcfd->rCFD_UDF->_user_set_rec_vars(rcfd, 0);
-
-        return 0;
     }
-#endif
 
-    return -1;
+    if(rcfd->Solver_Dict->local_diff_on){
+
+        if(local_diffusion){
+
+            // must not assume that input array is contiguous memory so loop instead of memcpy
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; ++i_phase){
+
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; ++i_cell){
+
+                    _C(i_layer).local_diff[0][i_phase][i_cell] = local_diffusion[i_phase][i_cell];
+                }
+            }
+        }
+    }
+
+    rcfd->rCFD_UDF->_user_set_rec_vars(rcfd, 0);
+
+#endif // RP_NODE
+
+    return 0;
 }
 
-void write_norm(rCFD_type *rcfd)
+/**
+ * @brief write a database entry for the norms of the current frame
+ * @param rcfd  pointer to rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int prep_write_norm(rCFD_type *rcfd)
 {
 #if RP_NODE
     int i_norm;
@@ -1878,8 +1880,8 @@ void write_norm(rCFD_type *rcfd)
 
     if(f_out == NULL){
 
-        report_error(rcfd, RC_WRITE_FIELDS, "[%d] write_norm: f_out == NULL", myid);
-        return;
+        report_error(rcfd, RC_WRITE_FIELDS, "[%d] prep_write_norm: failed to open file %s", myid, file_name);
+        return -1;
     }
 
     fprintf(f_out, "%d \n", rcfd->Norms->number_of_norms);
@@ -1893,11 +1895,20 @@ void write_norm(rCFD_type *rcfd)
 
     total_number_of_norms = PRF_GISUM1(rcfd->Norms->number_of_norms);
 
-    report_info0(rcfd, RC_WRITE_FIELDS, "write_norm: wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
-#endif
+    report_info0(rcfd, RC_WRITE_FIELDS, "prep_write_norm: wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
+
+#endif // RP_NODE
+
+    return 0;
 }
 
-void write_vof(rCFD_type *rcfd)
+/**
+ * @brief write a database entry for the vof field(s) of the current frame
+ * @param rcfd  pointer to rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int prep_write_vof(rCFD_type *rcfd)
 {
 #if RP_NODE
     if((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof)){
@@ -1917,8 +1928,8 @@ void write_vof(rCFD_type *rcfd)
 
             if(f_out == NULL){
 
-                report_error(rcfd, RC_WRITE_FIELDS, "[%d] write_vof: failed to open file %s", myid, file_name);
-                return;
+                report_error(rcfd, RC_WRITE_FIELDS, "[%d] prep_write_vof: failed to open file %s", myid, file_name);
+                return -1;
             }
 
             fprintf(f_out,"%d \n", _CELL_DICT(i_layer).number_of_cells);
@@ -1933,14 +1944,22 @@ void write_vof(rCFD_type *rcfd)
             total_number_of_cells = PRF_GISUM1(_CELL_DICT(i_layer).number_of_cells);
 
             report_info0(rcfd, RC_WRITE_FIELDS,
-                         "wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
+                         "prep_write_vof: wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
                          rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
         }
     }
-#endif
+#endif // RP_NODE
+
+    return 0;
 }
 
-void write_local_diffusion(rCFD_type *rcfd)
+/**
+ * @brief write a database entry for the local diffusion field of the current frame
+ * @param rcfd  pointer to rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int prep_write_local_diffusion(rCFD_type *rcfd)
 {
 #if RP_NODE
     if(rcfd->Solver_Dict->local_diff_on){
@@ -1960,8 +1979,8 @@ void write_local_diffusion(rCFD_type *rcfd)
 
             if(f_out == NULL){
 
-                report_error(rcfd, RC_WRITE_FIELDS, "[%d] write_local_diffusion: failed to open file %s", myid, file_name);
-                return;
+                report_error(rcfd, RC_WRITE_FIELDS, "[%d] prep_write_local_diffusion: failed to open file %s", myid, file_name);
+                return -1;
             }
 
             fprintf(f_out, "%d \n", _CELL_DICT(i_layer).number_of_cells);
@@ -1976,14 +1995,22 @@ void write_local_diffusion(rCFD_type *rcfd)
             total_number_of_cells = PRF_GISUM1(_CELL_DICT(i_layer).number_of_cells);
 
             report_info0(rcfd, RC_WRITE_FIELDS,
-                         "wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
+                         "prep_write_local_diffusion: wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
                          rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
         }
     }
-#endif
+#endif // RP_NODE
+
+    return 0;
 }
 
-void write_rec_user(rCFD_type *rcfd)
+/**
+ * @brief write a database entry for the user-defined recurrence field(s) of the current frame
+ * @param rcfd  pointer to rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int prep_write_rec_user(rCFD_type *rcfd)
 {
 #if RP_NODE
     int i_layer = 0;
@@ -2001,8 +2028,8 @@ void write_rec_user(rCFD_type *rcfd)
 
         if(f_out == NULL){
 
-            report_error(rcfd, RC_WRITE_FIELDS, "[%d] write_rec_user: failed to open file %s", myid, file_name);
-            return;
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] prep_write_rec_user: failed to open file %s", myid, file_name);
+            return -1;
         }
 
         fprintf(f_out, "%d \n", _CELL_DICT(i_layer).number_of_int_cells);
@@ -2019,29 +2046,35 @@ void write_rec_user(rCFD_type *rcfd)
 
         fclose(f_out);
 
-        report_info0(rcfd, RC_WRITE_FIELDS, "write_rec_user: frame # %d written", rcfd->Norms->frame_counter);
+        report_info0(rcfd, RC_WRITE_FIELDS, "prep_write_rec_user: frame # %d written", rcfd->Norms->frame_counter);
     }
-#endif
+#endif // RP_NODE
+
+    return 0;
 }
 
-int rcfd_write_fields(void *handle)
+/**
+ * @brief write a database entry for norms, vof, local diffusion and user-defined recurrence fields of the current frame
+ * @param rcfd  pointer to rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int prep_write_fields(rCFD_type *rcfd)
 {
+    int success = 0;
+
 #if RP_NODE
-    if(handle){
 
-        rCFD_type *rcfd = (rCFD_type*)handle;
+    success |= prep_write_norm(rcfd);
+    success |= prep_write_vof(rcfd);
+    success |= prep_write_local_diffusion(rcfd);
+    success |= prep_write_rec_user(rcfd);
 
-        write_norm(rcfd);
-        write_vof(rcfd);
-        write_local_diffusion(rcfd);
-        write_rec_user(rcfd);
-        rcfd->Norms->frame_counter++;
+    rcfd->Norms->frame_counter++;
 
-        return 0;
-    }
-#endif
+#endif // RP_NODE
 
-    return -1;
+    return success;
 }
 
 

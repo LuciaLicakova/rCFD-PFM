@@ -2357,10 +2357,11 @@ int rcfd_get_norm_coarsening(void *handle)
 
 /**
  * @brief get the (process-local) number of norms per frame; less than or equal to the
- *          (process-local) number of internal cells, depending on the norm coarsening
+ *          (process-local) number of internal cells, depending on the norm coarsening;
+ *          only available in preparation mode
  *
  * @param handle    pointer to previously created rCFD instance
- * @return the number of norms per frame or -1 if handle is invalid
+ * @return the number of norms per frame or -1 if handle is invalid or not in preparation mode
  */
 int rcfd_get_norm_count(void *handle)
 {
@@ -2368,6 +2369,13 @@ int rcfd_get_norm_count(void *handle)
     if(handle){
 
         rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_norm_count:"
+                                                 " access to norms only possible in preparation mode", myid);
+            return -1;
+        }
 
         return rcfd->Norms->number_of_norms;
     }
@@ -2377,11 +2385,11 @@ int rcfd_get_norm_count(void *handle)
 }
 
 /**
- * @brief get (process-local) norm array, the length of the array canbe obtained via
- *          rcfd_get_norm_count()
+ * @brief get (process-local) norm array, the length of the array can be obtained via
+ *          rcfd_get_norm_count(); only available in preparation mode
  *
  * @param handle    pointer to previously created rCFD instance
- * @return pointer to norms or NULL if handle is invalid
+ * @return pointer to norms or NULL if handle is invalid or not in preparation mode
  */
 double *rcfd_get_norm(void *handle)
 {
@@ -2389,6 +2397,13 @@ double *rcfd_get_norm(void *handle)
     if(handle){
 
         rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_norm:"
+                                                 " access to norms only possible in preparation mode", myid);
+            return NULL;
+        }
 
         return rcfd->Norms->norm;
     }

@@ -1,3 +1,15 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_prepare.h
+ * @copyright   (C) 2025-
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ * @authors     Daniel Queteschiner
+ * @authors     Hannes Lumetzberger
+ *****************************************************************************/
+
 #ifndef RCFD_PREPARE_H
 #define RCFD_PREPARE_H
 
@@ -7,6 +19,7 @@
 #ifndef DEBUG_INTERPOLATION
 #define DEBUG_INTERPOLATION 0
 #endif
+
 /**
  * @brief Check the error between the displacement calculated based on
  *        cell-to-cell shifts and the displacement calculated via CFD.
@@ -16,7 +29,7 @@
  * @param post      flag to indicate whether function is called pre or post
  *                  interpolation of cell-to-cell shifts
  **/
-void test_displacement(rCFD_type *rcfd, int i_phase, int post)
+void prep_test_displacement(rCFD_type *rcfd, int i_phase, int post)
 {
 #if RP_NODE
     int i_dim, i_cell, i_tracer;
@@ -143,9 +156,9 @@ void test_displacement(rCFD_type *rcfd, int i_phase, int post)
         free(test_displ);
     }
 
-    rcfd_report0(rcfd, RC_INTERPOLATION, RP_INFO, "test_displacement (layer %d phase %d):"
-                                                " %s interpolation error (intra-process approx.): %e (m/m3)",
-                                                i_layer, i_phase, post?"post":"pre", total_error);
+    report_info0(rcfd, RC_INTERPOLATION, "prep_test_displacement (layer %d phase %d):"
+                                         " %s interpolation error (intra-process approx.): %e (m/m3)",
+                                         i_layer, i_phase, post?"post":"pre", total_error);
 #endif // RP_NODE
 }
 
@@ -158,7 +171,7 @@ void test_displacement(rCFD_type *rcfd, int i_phase, int post)
  * @param shift_to_me   array to be filled with cell-to-cell shifts to this compute node
  * @return the number of cell-to-cell shifts to this compute node
  */
-int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type **shift_to_me)
+int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type **shift_to_me)
 {
 #if RP_NODE
     int i_dim, i_node, i_shift;
@@ -357,7 +370,7 @@ int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_s
 
                 if((node0 < 0)||(node0 > node_last)){
 
-                    rcfd_report0(rcfd, RC_INTERPOLATION, RP_ERROR, "[%d] interpolate_parallel_shifts: inter node shifts: node0 %d out of range", myid, node0);
+                    report_error(rcfd, RC_INTERPOLATION, "[%d] prep_interpolate_parallel_shifts: inter node shifts: node0 %d out of range", myid, node0);
                 }
                 else{
 
@@ -711,7 +724,7 @@ int interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, C2C_s
  * @param cell_centers      list of all cell_centers that are used to calculate the standard deviation.
  * @return the diffusivity of the given array of cell-to-cell shifts via their standard deviation
  */
-double get_interpolation_diffusivity(const C2C_shift_type *new_shifts, int len_new_shifts, double timestep_size, double **cell_centers)
+double prep_get_interpolation_diffusivity(const C2C_shift_type *new_shifts, int len_new_shifts, double timestep_size, double **cell_centers)
 {
     int i, i_dim;
     double diff = 0.0, n = 0.0;
@@ -756,7 +769,16 @@ double get_interpolation_diffusivity(const C2C_shift_type *new_shifts, int len_n
     return 0;
 }
 
-int **malloc_outbound_cell_ids_per_node(rCFD_type *rcfd, int *requests, const C2C_shift_type *shifts, int len_shifts)
+/**
+ * @brief count cross-partition shift cells and allocate and set outbound cell ids for each compute node
+ *
+ * @param rcfd          pointer to rCFD instance
+ * @param requests      array obtaining number of outbound shift cells for each compute node ([i_node])
+ * @param shifts        array of cross-partition cell-to-cell shifts
+ * @param len_shifts    length of \p shifts array
+ * @return pointer to an allocated 2d array containing outbound cell ids ([i_node][i_request])
+ */
+int **prep_malloc_outbound_cell_ids_per_node(rCFD_type *rcfd, int *requests, const C2C_shift_type *shifts, int len_shifts)
 {
     int i_shift, j_shift, i_node, i_cell;
     int **outbound_cell_ids = (int**)malloc(compute_node_count * sizeof(int*));
@@ -818,7 +840,14 @@ int **malloc_outbound_cell_ids_per_node(rCFD_type *rcfd, int *requests, const C2
     return outbound_cell_ids;
 }
 
-int **malloc_inbound_cell_ids_per_node(rCFD_type *rcfd, const int *requests)
+/**
+ * @brief allocate space for storing inbound cell ids for each compute node according to \p requests array
+ *
+ * @param rcfd      pointer to rCFD instance
+ * @param requests  array containing number of inbound shift cells for each compute node ([i_node])
+ * @return pointer to an allocated 2d array to store inbound cell ids ([i_node][i_request])
+ */
+int **prep_malloc_inbound_cell_ids_per_node(rCFD_type *rcfd, const int *requests)
 {
     int i_node;
     int **inbound_cell_ids = (int**)malloc(compute_node_count * sizeof(int*));
@@ -838,7 +867,14 @@ int **malloc_inbound_cell_ids_per_node(rCFD_type *rcfd, const int *requests)
     return inbound_cell_ids;
 }
 
-double ***malloc_cell_centers(rCFD_type *rcfd, const int *requests)
+/**
+ * @brief allocate space for storing a number of cell centers for each compute node as requested
+ *
+ * @param rcfd      pointer to rCFD instance
+ * @param requests  array containing for each compute node the number of cell centers to allocate
+ * @return a pointer to an allocated 3d array [i_node][i_cell][i_dim] for storing the requested number of cell centers
+ */
+double ***prep_malloc_cell_centers(rCFD_type *rcfd, const int *requests)
 {
     int i_node, i_cell;
     double ***cell_centers_per_node = (double***)malloc(compute_node_count * sizeof(double**));
@@ -864,14 +900,23 @@ double ***malloc_cell_centers(rCFD_type *rcfd, const int *requests)
     return cell_centers_per_node;
 }
 
-double **malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type *shifts, int len_shifts, double **local_cell_centers)
+/**
+ * @brief allocate and set cell centers for cross-partition cell-to-cell shifts
+ *
+ * @param rcfd          pointer to rCFD instance
+ * @param shifts        array of cross-partition cell-to-cell shifts
+ * @param len_shifts    length of \p shifts array
+ * @param local_cell_centers array of local cell centers
+ * @return a pointer to an allocated 2d array [i_shift][i_dim] containing cell centers related to the given cell-to-cell shifts
+ */
+double **prep_malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type *shifts, int len_shifts, double **local_cell_centers)
 {
     int i_node, i_shift, i_cell, i_dim;
 #if defined(RCFD_STANDALONE)
     MPI_Request requests[2*compute_node_count];
 #endif
 
-    //setup the cell_centers to be returned to the caller
+    // set up the cell_centers to be returned to the caller
     double **cell_centers;
 
     if(len_shifts > 0){
@@ -900,9 +945,9 @@ double **malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type *shi
         outbound_requests_per_node[i_node] = 0;
     }
 
-    //calculate the amount of outbound requests as well as the requested cell id's for each node
-    int     **outbound_cell_ids     = malloc_outbound_cell_ids_per_node(rcfd, outbound_requests_per_node, shifts, len_shifts);
-    double ***outbound_cell_centers = malloc_cell_centers(rcfd, outbound_requests_per_node);
+    // calculate the amount of outbound requests as well as the requested cell IDs for each node
+    int     **outbound_cell_ids     = prep_malloc_outbound_cell_ids_per_node(rcfd, outbound_requests_per_node, shifts, len_shifts);
+    double ***outbound_cell_centers = prep_malloc_cell_centers(rcfd, outbound_requests_per_node);
 
     // send amout of requests for cell_centers to each node
     for(i_node = 0; i_node < compute_node_count; i_node++){
@@ -955,8 +1000,8 @@ double **malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type *shi
     );
 
     // malloc space for the inbound cell_ids
-    int     **inbound_cell_ids     = malloc_inbound_cell_ids_per_node(rcfd, inbound_requests_per_node);
-    double ***inbound_cell_centers = malloc_cell_centers(rcfd, inbound_requests_per_node);
+    int     **inbound_cell_ids     = prep_malloc_inbound_cell_ids_per_node(rcfd, inbound_requests_per_node);
+    double ***inbound_cell_centers = prep_malloc_cell_centers(rcfd, inbound_requests_per_node);
 
     // send outbound cell_ids
     for(i_node = 0; i_node < compute_node_count; i_node++){
@@ -1008,7 +1053,7 @@ double **malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type *shi
 #endif
     );
 
-    // setup cell_centers for sending them by using the local list of cell centers
+    // set up cell_centers for sending them by using the local list of cell centers
     for(i_node = 0; i_node < compute_node_count; i_node++){
 
         for(i_cell = 0; i_cell < inbound_requests_per_node[i_node]; i_cell++){
@@ -1100,7 +1145,7 @@ double **malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type *shi
         }
     }
 
-    //free everything that was allocated except cell_centers
+    // free everything that was allocated except cell_centers
     for(i_node = 0; i_node < compute_node_count; i_node++){
 
         if(outbound_requests_per_node[i_node] > 0){
@@ -1129,7 +1174,17 @@ double **malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type *shi
     return cell_centers;
 }
 
-void set_local_diffusion_field(double *local_diff, const C2C_shift_type *shifts, int len_shifts, double timestep_size, double **cell_centers, int is_parallel)
+/**
+ * @brief set local diffusion field to diffusion stemming from interpolation
+ *
+ * @param local_diff    local diffusion array to be set
+ * @param shifts        array of cell-to-cell shifts
+ * @param len_shifts    length of \p shifts array
+ * @param timestep_size global time step size
+ * @param cell_centers  array of local cell centers if \p is_parallel is false, else array of external cell centers on other compute nodes related to cell-to-cell shifts
+ * @param is_parallel   flag indicating if shifts are cross-partition
+ */
+void prep_set_local_diffusion_field(double *local_diff, const C2C_shift_type *shifts, int len_shifts, double timestep_size, double **cell_centers, int is_parallel)
 {
     int i_shift_prim, i_shift, shifts_to_cell_found;
     int cells_found = 0;
@@ -1202,7 +1257,7 @@ void set_local_diffusion_field(double *local_diff, const C2C_shift_type *shifts,
             i_shift++;
         }
 
-        local_diff[shifts[i_shift_prim].c1] = get_interpolation_diffusivity(shifts_to_cell, shifts_to_cell_found, timestep_size, cell_centers_to_cell);
+        local_diff[shifts[i_shift_prim].c1] = prep_get_interpolation_diffusivity(shifts_to_cell, shifts_to_cell_found, timestep_size, cell_centers_to_cell);
 
         i_shift_prim++;
         cells_found++;
@@ -1244,7 +1299,7 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                 // propagate information to get initial displacement pattern (only intra-process)
-                test_displacement(rcfd, i_phase, 0);
+                prep_test_displacement(rcfd, i_phase, 0);
 
                 // create new c2c shifts by interpolation
                 {
@@ -1326,7 +1381,7 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                     // consider inter-process shifts
                     if(rcfd->Calibration_Dict->calibration_parallel_on){
 
-                         shift_to_my_node_count = interpolate_parallel_shifts(rcfd, i_layer, i_phase, &shift_to_my_node);
+                         shift_to_my_node_count = prep_interpolate_parallel_shifts(rcfd, i_layer, i_phase, &shift_to_my_node);
                     }
 
                     // refill rcfd->Tracer->shifts[i_phase] with per_node_shift and shift_to_my_node
@@ -1364,30 +1419,30 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                 }
 
                 // propagate information to get final displacement pattern (only intra-process)
-                test_displacement(rcfd, i_phase, 1);
+                prep_test_displacement(rcfd, i_phase, 1);
 
                 if(rcfd->Solver_Dict->local_diff_on){
 
                     // clear diffusion array
                     memset(&_C(i_layer).local_diff[0][0][0], 0, sizeof(double) * 1 * rcfd->Solver_Dict->number_of_phases * _CELL_DICT(i_layer).number_of_cells);
 
-                    set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
+                    prep_set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
                                               rcfd->Tracer->shifts[i_phase],
                                               number_of_per_node_shifts,
                                               rcfd->Solver_Dict->global_time_step,
                                               _C(i_layer).x,
                                               0);
 
-                    double **cell_centers_parallel = malloc_cell_centers_parallel(rcfd,
+                    double **cell_centers_parallel = prep_malloc_cell_centers_parallel(rcfd,
                                                                                   &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
                                                                                   shift_to_my_node_count,
                                                                                   _C(i_layer).x);
 
                     // no need to set a diffusion field or free cell_centers_parallel if there are no parallel shifts
-                    //(but the allocation process above uses parallel communication, so it always needs to happen)
+                    // (but the allocation process above uses parallel communication, so it always needs to happen)
                     if(shift_to_my_node_count > 0){
 
-                        set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
+                        prep_set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
                                                   &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
                                                   shift_to_my_node_count,
                                                   rcfd->Solver_Dict->global_time_step,

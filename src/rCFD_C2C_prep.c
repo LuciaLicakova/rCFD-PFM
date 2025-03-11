@@ -924,9 +924,11 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 }
 #endif // USE_TRACER_BASED_PREPARATION
 
-/*************************************************************************************/
+/**
+ * @brief Set (i.e. transfer) the current CFD displacement fields to the rCFD data structure
+ * @param rcfd  pointer to previously created rCFD instance
+ */
 void rCFD_set_displacement_fields(rCFD_type *rcfd)
-/*************************************************************************************/
 {
 #if RP_NODE
     // read cfd field and store in _C(i_layer).cfd_displ[i_phase][i_cell][i_dim]
@@ -1035,9 +1037,11 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 #endif // RP_NODE
 }
 
-/*************************************************************************************/
+/**
+ * @brief Reset the CFD displacement fields to initial values
+ * @param rcfd  pointer to previously created rCFD instance
+ */
 void rCFD_reset_displacement_fields(rCFD_type *rcfd)
-/*************************************************************************************/
 {
 #if RP_NODE
 
@@ -1127,9 +1131,12 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
 #endif // RP_NODE
 }
 
-/*************************************************************************************/
+/**
+ * @brief Set (i.e. transfer) the CFD displacement fields to the rCFD data structure;
+ *          then reset the fields to initial values
+ * @param rcfd  pointer to previously created rCFD instance
+ */
 void rCFD_update_displacement_fields(rCFD_type *rcfd)
-/*************************************************************************************/
 {
 #if RP_NODE
     rCFD_set_displacement_fields(rcfd);
@@ -1138,10 +1145,10 @@ void rCFD_update_displacement_fields(rCFD_type *rcfd)
 #endif
 }
 
-/*
- * Here we define the boundary condition as a fixed gradient by using the boundary
- * cell C0 for each boundary face.
- * */
+/**
+ * @brief Define the boundary condition as a fixed gradient by using the boundary
+ *          cell C0 for each boundary face.
+ */
 /*************************************************************************************/
 DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
 /*************************************************************************************/
@@ -1283,9 +1290,11 @@ DEFINE_EXECUTE_AT_END(rCFD_conserve_inter_node_fluxes_for_C2Cs)
 {
 }
 
-/*************************************************************************************/
+/**
+ * @brief Write the cell-to-cell shifts of the current monitoring interval to the database
+ * @param rcfd  pointer to previously created rCFD instance
+ */
 void rCFD_write_C2Cs(rCFD_type *rcfd)
-/*************************************************************************************/
 {
 #if RP_NODE
 
@@ -1353,6 +1362,11 @@ double get_diff_const(const double *diff, double timestep_size)
     return diff_const / (2 * timestep_size);
 }
 
+/**
+ * @brief Calculate the recurrence norms for the current monitoring interval
+ * @param rcfd  pointer to previously created rCFD instance
+ * @return pointer to an allocated array containing the updated norm values
+ */
 double *rCFD_update_norms(rCFD_type* rcfd)
 {
 #if RP_NODE
@@ -1400,6 +1414,11 @@ double *rCFD_update_norms(rCFD_type* rcfd)
     return NULL;
 }
 
+/**
+ * @brief Update the rCFD VOF field by the current CFD VOF values
+ * @param rcfd  pointer to previously created rCFD instance
+ * @return NULL
+ */
 double **rCFD_update_vof(rCFD_type* rcfd)
 {
     int i_layer = 0;
@@ -1413,6 +1432,11 @@ double **rCFD_update_vof(rCFD_type* rcfd)
     return NULL;
 }
 
+/**
+ * @brief Calculate the local diffusion field for the current monitoring interval
+ * @param rcfd  pointer to previously created rCFD instance
+ * @return pointer to an allocated 2D array ([i_phase][i_cell]) containing the updated local diffusion values for each phase
+ */
 double **rCFD_update_local_diffusion(rCFD_type* rcfd)
 {
 #if RP_NODE
@@ -1432,7 +1456,8 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
 
         for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-            double *local_diff_phase = _C(i_layer).local_diff[0][i_phase]; // diffusion stemming from interpolation
+            // at this point local_diff contains the diffusion stemming from interpolation
+            double *local_diff_phase = _C(i_layer).local_diff[0][i_phase];
             diffusion[i_phase] = malloc(sizeof(double) * cell_count);
 
             // transfer fluent C_MU_EFF to temporal _C_local_diff field (sub-grid momentum diffusion)
@@ -1482,8 +1507,8 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
 }
 
 /**
- * @brief Extends the rcfd database by one frame when the rCFD time-step is reached.
- * @param rcfd the current rcfd data struct
+ * @brief Extend the rCFD database with updated field data by one frame for the current monitoring interval
+ * @param rcfd  pointer to previously created rCFD instance
  */
 void rCFD_write_fields(rCFD_type* rcfd)
 {
@@ -1545,7 +1570,6 @@ void rCFD_write_fields(rCFD_type* rcfd)
             }
         }
 
-
         rcfd_write_fields(myrcfd);
     }
     else{
@@ -1559,6 +1583,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
 DEFINE_ON_DEMAND(rCFD_write_Rec)
 /*************************************************************************************/
 {
+    // typically at the end of preparation
     rcfd_write_recurrence(myrcfd);
 }
 
@@ -1961,8 +1986,7 @@ DEFINE_ON_DEMAND(rCFD_free_all)
 }
 
 /**
- * Meta function, which is called from fluent via execute-at-end and which calls all other
- * functions depending on the rcfd->Solver_Dict flags.
+ * @brief calculate cell-to-cell shifts, update fields and write to database
  */
 /*************************************************************************************/
 DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)

@@ -1012,7 +1012,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
     // case-specific user input
     else{
 
-        case_specific_body_forces(p, i);
+        return case_specific_body_forces(p, i);
     }
 
 #endif // RP_NODE

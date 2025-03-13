@@ -953,7 +953,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
         if(local_diff_format == field_based_format){
 
             udsi_per_phase = 9;
-            cfd_diff = malloc(sizeof(double) * cell_count * 6);;
+            cfd_diff = malloc(sizeof(double) * cell_count * 6);
         }
         else{
 

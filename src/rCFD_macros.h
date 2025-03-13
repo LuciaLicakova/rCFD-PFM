@@ -62,16 +62,11 @@
     #define     TRACER_HAS_CROSSED_CELL_BORDER      ((int)p->user[p_c_old] != i_cell)
     #define     TRACER_FROM_SLOW_CELL               (p->user[p_time_ratio] > 1.0)
     #define     TRACER_NOT_STORED_YET               (p->user[p_invalid] < 1.0)
-    #define     TRACER_JUST_KILLED                  (p->user[p_invalid] > 0.0)
     #define     TRACER_INVALID                      (p->user[p_invalid] > 0.0)
-    #define     TRACER_STILL_ALIVE                  (p->user[p_invalid] < 1.0)
     #define     TRACER_LIFETIME_EXPIRED             ((CURRENT_TIME - p->user[p_start_time]) >= rcfd->Solver_Dict->global_time_step)
 
     /* rCFD_write_Norms */
 
-    #define     NORMS_WRITE_INTERVAL                ((N_TIME % rcfd->Solver_Dict->time_steps_per_monitoring_interval) == 0)
-    #define     NORM_DATABASE_FULL                  (rcfd->Norms->frame_counter >= rcfd->Solver_Dict->number_of_frames)
-    #define     NORM_DATABASE_NOT_FULL              !(NORM_DATABASE_FULL)
 
 #endif
 

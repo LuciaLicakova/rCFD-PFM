@@ -959,15 +959,11 @@ double **prep_malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type
             continue;
         }
 
-        PRF_ISEND_INT(
-                        i_node,
-                        &outbound_requests_per_node[i_node],
-                        1,
-                        myid
 #if defined(RCFD_STANDALONE)
-                        , &requests[i_node]
+        PRF_ISEND_INT(i_node, &outbound_requests_per_node[i_node], 1, myid, &requests[i_node]);
+#else
+        PRF_ISEND_INT(i_node, &outbound_requests_per_node[i_node], 1, myid);
 #endif
-                      );
     }
 
     // receive amount of requests for cell_centers from each node
@@ -980,24 +976,18 @@ double **prep_malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type
             continue;
         }
 
-        PRF_IRECV_INT(
-                        i_node,
-                        &inbound_requests_per_node[i_node],
-                        1,
-                        i_node
 #if defined(RCFD_STANDALONE)
-                        , &requests[compute_node_count+i_node]
+        PRF_IRECV_INT(i_node, &inbound_requests_per_node[i_node], 1, i_node, &requests[compute_node_count+i_node]);
+#else
+        PRF_IRECV_INT(i_node, &inbound_requests_per_node[i_node], 1, i_node);
 #endif
-                     );
     }
 
-    PRF_WAIT_ALL
-    (
 #if defined(RCFD_STANDALONE)
-        2*compute_node_count,
-        requests
+    PRF_WAIT_ALL(2*compute_node_count, requests);
+#else
+    PRF_WAIT_ALL();
 #endif
-    );
 
     // malloc space for the inbound cell_ids
     int     **inbound_cell_ids     = prep_malloc_inbound_cell_ids_per_node(rcfd, inbound_requests_per_node);
@@ -1013,15 +1003,11 @@ double **prep_malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type
             continue;
         }
 
-        PRF_ISEND_INT(
-                        i_node,
-                        &outbound_cell_ids[i_node][0],
-                        outbound_requests_per_node[i_node],
-                        myid
 #if defined(RCFD_STANDALONE)
-                        , &requests[i_node]
+        PRF_ISEND_INT(i_node, &outbound_cell_ids[i_node][0], outbound_requests_per_node[i_node], myid, &requests[i_node]);
+#else
+        PRF_ISEND_INT(i_node, &outbound_cell_ids[i_node][0], outbound_requests_per_node[i_node], myid);
 #endif
-                     );
     }
 
     // receive inbound cell_ids
@@ -1034,24 +1020,18 @@ double **prep_malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type
             continue;
         }
 
-        PRF_IRECV_INT(
-                        i_node,
-                        &inbound_cell_ids[i_node][0],
-                        inbound_requests_per_node[i_node],
-                        i_node
 #if defined(RCFD_STANDALONE)
-                        , &requests[compute_node_count+i_node]
+        PRF_IRECV_INT(i_node, &inbound_cell_ids[i_node][0], inbound_requests_per_node[i_node], i_node, &requests[compute_node_count+i_node]);
+#else
+        PRF_IRECV_INT(i_node, &inbound_cell_ids[i_node][0], inbound_requests_per_node[i_node], i_node);
 #endif
-                     );
     }
 
-    PRF_WAIT_ALL
-    (
 #if defined(RCFD_STANDALONE)
-        2*compute_node_count,
-        requests
+    PRF_WAIT_ALL(2*compute_node_count, requests);
+#else
+    PRF_WAIT_ALL();
 #endif
-    );
 
     // set up cell_centers for sending them by using the local list of cell centers
     for(i_node = 0; i_node < compute_node_count; i_node++){
@@ -1075,15 +1055,11 @@ double **prep_malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type
             continue;
         }
 
-        PRF_ISEND_REAL(
-                        i_node,
-                        &inbound_cell_centers[i_node][0][0],
-                        inbound_requests_per_node[i_node] * 3,
-                        myid
 #if defined(RCFD_STANDALONE)
-                        , &requests[i_node]
+        PRF_ISEND_REAL(i_node, &inbound_cell_centers[i_node][0][0], inbound_requests_per_node[i_node] * 3, myid, &requests[i_node]);
+#else
+        PRF_ISEND_REAL(i_node, &inbound_cell_centers[i_node][0][0], inbound_requests_per_node[i_node] * 3, myid);
 #endif
-                      );
     }
 
     // receive cell_centers from nodes
@@ -1096,24 +1072,18 @@ double **prep_malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type
             continue;
         }
 
-        PRF_IRECV_REAL(
-                        i_node,
-                        &outbound_cell_centers[i_node][0][0],
-                        outbound_requests_per_node[i_node] * 3,
-                        i_node
 #if defined(RCFD_STANDALONE)
-                        , &requests[compute_node_count+i_node]
+        PRF_IRECV_REAL(i_node, &outbound_cell_centers[i_node][0][0], outbound_requests_per_node[i_node] * 3, i_node, &requests[compute_node_count+i_node]);
+#else
+        PRF_IRECV_REAL(i_node, &outbound_cell_centers[i_node][0][0], outbound_requests_per_node[i_node] * 3, i_node);
 #endif
-                      );
     }
 
-    PRF_WAIT_ALL
-    (
 #if defined(RCFD_STANDALONE)
-        2*compute_node_count,
-        requests
+    PRF_WAIT_ALL(2*compute_node_count, requests);
+#else
+    PRF_WAIT_ALL();
 #endif
-    );
 
     // store the cell centers from multiple nodes in a single list, whose entries contain the cell center of the corresponding i_shift
     for(i_node = 0; i_node < compute_node_count; i_node++){

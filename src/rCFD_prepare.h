@@ -876,7 +876,7 @@ int **prep_malloc_inbound_cell_ids_per_node(rCFD_type *rcfd, const int *requests
  */
 double ***prep_malloc_cell_centers(rCFD_type *rcfd, const int *requests)
 {
-    int i_node, i_cell;
+    int i_node;
     double ***cell_centers_per_node = (double***)malloc(compute_node_count * sizeof(double**));
 
     // allocate space for storing cell_centers
@@ -888,13 +888,7 @@ double ***prep_malloc_cell_centers(rCFD_type *rcfd, const int *requests)
             continue;
         }
 
-        double *temp = (double*)malloc(3 * requests[i_node] * sizeof(double));
-        cell_centers_per_node[i_node] = (double**)malloc(requests[i_node] * sizeof(double*));
-
-        for(i_cell = 0; i_cell < requests[i_node]; i_cell++){
-
-            cell_centers_per_node[i_node][i_cell] = &temp[3 * i_cell];
-        }
+        cell_centers_per_node[i_node] = malloc_r_2d(requests[i_node], 3);
     }
 
     return cell_centers_per_node;
@@ -917,22 +911,11 @@ double **prep_malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type
 #endif
 
     // set up the cell_centers to be returned to the caller
-    double **cell_centers;
+    double **cell_centers = NULL;
 
     if(len_shifts > 0){
 
-        cell_centers = (double**)malloc(len_shifts * sizeof(double*));
-
-        double *temp = (double*)malloc(3*len_shifts * sizeof(double));
-
-        for(i_shift = 0; i_shift < len_shifts; i_shift++){
-
-            cell_centers[i_shift] = &temp[i_shift * 3];
-        }
-    }
-    else{
-
-        cell_centers = NULL;
+        cell_centers = malloc_r_2d(len_shifts, 3);
     }
 
     // malloc and init requests_per_node
@@ -1121,15 +1104,13 @@ double **prep_malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type
         if(outbound_requests_per_node[i_node] > 0){
 
             free(outbound_cell_ids[i_node]);
-            free(outbound_cell_centers[i_node][0]);
-            free(outbound_cell_centers[i_node]);
+            free_r_2d(outbound_cell_centers[i_node]);
         }
 
         if(inbound_requests_per_node[i_node] > 0){
 
             free(inbound_cell_ids[i_node]);
-            free(inbound_cell_centers[i_node][0]);
-            free(inbound_cell_centers[i_node]);
+            free_r_2d(inbound_cell_centers[i_node]);
         }
     }
 
@@ -1297,14 +1278,7 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                             per_node_shift = (C2C_shift_type*)malloc(4 * number_of_per_node_shifts * sizeof(C2C_shift_type));
 
                             // x 3 because of 3-dim coords
-                            int i;
-                            double *temp = (double*)malloc(3 * number_of_per_node_shifts * sizeof(double));
-                            per_node_shift_cal_coord = (double**)malloc(number_of_per_node_shifts * sizeof(double*));
-
-                            for(i = 0; i < number_of_per_node_shifts; ++i){
-
-                                per_node_shift_cal_coord[i] = &temp[3*i];
-                            }
+                            per_node_shift_cal_coord = malloc_r_2d(number_of_per_node_shifts, 3);
                         }
                     }
 
@@ -1378,11 +1352,9 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                         free(per_node_shift);
                         per_node_shift = NULL;
 
-                        if(per_node_shift_cal_coord){
-                            free(per_node_shift_cal_coord[0]);
-                            free(per_node_shift_cal_coord);
-                            per_node_shift_cal_coord = NULL;
-                        }
+                        free_r_2d(per_node_shift_cal_coord);
+                        per_node_shift_cal_coord = NULL;
+
                         free(shift_to_my_node);
                         shift_to_my_node = NULL;
                     }
@@ -1420,12 +1392,8 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                                                   1);
                     }
 
-                    if(cell_centers_parallel){
-
-                        free(cell_centers_parallel[0]);
-                        free(cell_centers_parallel);
-                        cell_centers_parallel = NULL;
-                    }
+                    free_r_2d(cell_centers_parallel);
+                    cell_centers_parallel = NULL;
                 }
             }
         }

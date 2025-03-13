@@ -1128,6 +1128,8 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
                      i_phase, rcfd->Solver->displ_reset_counter);
     }
 
+    rcfd->Solver->displ_reset_counter++;
+
 #endif // RP_NODE
 }
 
@@ -2012,8 +2014,6 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 
                 rcfd_interpolate_shifts(rcfd);
             }
-
-            rcfd->Solver->displ_reset_counter++;
         }
         // else tracer based shifts ...
     }

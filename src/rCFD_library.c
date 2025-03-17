@@ -2470,6 +2470,27 @@ int rcfd_get_norm_coarsening(void *handle)
     return -1;
 }
 
+int rcfd_get_norm_format(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_norm_format:"
+                                                 " access to norms only possible in preparation mode", myid);
+            return -1;
+        }
+
+        return rcfd->Norm_Dict->format;
+    }
+#endif
+
+    return -1;
+}
+
 /**
  * @brief get the (process-local) number of norms per frame; less than or equal to the
  *          (process-local) number of internal cells, depending on the norm coarsening;

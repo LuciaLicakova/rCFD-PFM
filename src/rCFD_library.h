@@ -148,6 +148,7 @@ double rcfd_get_balance_mass_integral_target_global(void *handle, int i_phase, i
 // direct access to Norm_Dict_type/Norm_type members
 // for preparation mode
 int rcfd_get_norm_coarsening(void *handle);
+int rcfd_get_norm_format(void *handle);
 int rcfd_get_norm_count(void *handle);
 double *rcfd_get_norm(void *handle);
 

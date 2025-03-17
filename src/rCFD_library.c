@@ -2463,6 +2463,13 @@ int rcfd_get_norm_coarsening(void *handle)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_norm_coarsening:"
+                                                 " access to norms only possible in preparation mode", myid);
+            return -1;
+        }
+
         return rcfd->Norm_Dict->coarse_graining;
     }
 #endif

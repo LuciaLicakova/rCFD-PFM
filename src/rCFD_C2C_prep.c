@@ -580,15 +580,15 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
         if(CURRENT_TIMESTEP > rcfd_get_global_timestep(myrcfd)){
 
-            rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
+            rcfd_report0(myrcfd, RC_INIT_TRACERS, RP_INFO, "CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
                           CURRENT_TIMESTEP, rcfd_get_global_timestep(myrcfd));
         }
 
-        rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "rcfd_init_tracers at timestep %ld", N_TIME);
+        rcfd_report0(myrcfd, RC_INIT_TRACERS, RP_INFO, "rcfd_init_tracers at timestep %ld", N_TIME);
 
         for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-            rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "i_phase = %d: initialized %d valid and %d invalid tracers",
+            rcfd_report0(myrcfd, RC_INIT_TRACERS, RP_INFO, "i_phase = %d: initialized %d valid and %d invalid tracers",
                          i_phase, number_of_valid_tracers[i_phase], number_of_invalid_tracers[i_phase]);
         }
     }
@@ -1181,7 +1181,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     // send error and abort udf if the boundary profile of the wrong UDS gets altered.
     if(i_off < 0 || i_off >= udsi_per_phase * phase_count){
 
-        rcfd_report0(rcfd, RC_INTERPOLATION, RP_ERROR, "rCFD_wall_bc: boundary condition set for wrong UDS");
+        rcfd_report0(myrcfd, RC_INTERPOLATION, RP_ERROR, "rCFD_wall_bc: boundary condition set for wrong UDS");
         return;
     }
     i_off %= udsi_per_phase;
@@ -1259,7 +1259,7 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
     // send error and abort udf if the boundary profile of the wrong UDS gets altered.
     if(i_off < 0 || i_off >= udsi_per_phase * phase_count){
 
-        rcfd_report0(rcfd, RC_INTERPOLATION, RP_ERROR, "rCFD_inlet_bc: boundary condition set for wrong UDS");
+        rcfd_report0(myrcfd, RC_INTERPOLATION, RP_ERROR, "rCFD_inlet_bc: boundary condition set for wrong UDS");
         return;
     }
 
@@ -1567,7 +1567,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
     }
     else{
 
-        rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_write_fields: no field frame written; already wrote %d frames", rcfd_get_fields_frame_counter(myrcfd));
+        rcfd_report0(myrcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_write_fields: no field frame written; already wrote %d frames", rcfd_get_fields_frame_counter(myrcfd));
     }
 #endif // RP_NODE
 }
@@ -2003,7 +2003,7 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
                 // generate primary shifts for all phases
                 rcfd_shifts_from_displacement_fields(myrcfd, rcfd_get_current_layer(myrcfd));
 
-                rcfd_interpolate_shifts(rcfd);
+                rcfd_interpolate_shifts(myrcfd);
             }
         }
         // else tracer based shifts ...

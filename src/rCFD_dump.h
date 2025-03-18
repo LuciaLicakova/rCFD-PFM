@@ -555,13 +555,6 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
         int **nodes = _C(i_layer).nodes;
         int *n_cells_all = NULL;
         int n_node_ref = PRF_GISUM1(_NODE_DICT(i_layer).number_of_int_node_references);
-        int n_polyhedra = PRF_GISUM1(_C(i_layer).number_of_polyhedra);
-        int n_polyhedra_faces = 0;
-        int i_polyhedron;
-
-        for(i_polyhedron = 0; i_polyhedron < _C(i_layer).number_of_polyhedra; ++i_polyhedron){
-            n_polyhedra_faces += _C(i_layer).number_of_poly_faces[i_polyhedron]; // TODO exclude external polyhedra
-        }
 
         // gather number of cells from all compute nodes
         {
@@ -585,11 +578,11 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
             if(fout){
 
                 if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
-                    fprintf(fout, "CELLS %d %d\n", n_cells, n_cells + n_node_ref + n_polyhedra + n_polyhedra_faces);
+                    fprintf(fout, "CELLS %d %d\n", n_cells, n_cells + n_node_ref);
                 }
                 else{
                     char buffer[64];
-                    snprintf(buffer, 64, "\nCELLS %d %d\n", n_cells, n_cells + n_node_ref + n_polyhedra + n_polyhedra_faces);
+                    snprintf(buffer, 64, "\nCELLS %d %d\n", n_cells, n_cells + n_node_ref);
                     fwrite(buffer, sizeof(char), strlen(buffer), fout);
                 }
 

@@ -52,6 +52,8 @@ int rcfd_shifts_write(void *handle);
 int rcfd_write_recurrence(void *handle);
 int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_diffusion);
 int rcfd_write_fields(void *handle);
+int rcfd_get_shifts_frame_counter(void *handle);
+int rcfd_get_fields_frame_counter(void *handle);
 
 
 // getter methods

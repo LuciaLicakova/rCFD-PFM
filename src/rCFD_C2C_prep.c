@@ -1372,7 +1372,7 @@ double get_diff_const(const double *diff, double timestep_size)
 double *rCFD_update_norms(rCFD_type* rcfd)
 {
 #if RP_NODE
-    if(rcfd->Norm_Dict->format == standard){
+    if(rcfd_get_norm_format(myrcfd) == standard){
 
         int     i_norm = 0;
         int     i_fluent_cell;

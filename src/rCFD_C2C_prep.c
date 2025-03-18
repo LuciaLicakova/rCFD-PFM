@@ -1300,31 +1300,20 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
 {
 #if RP_NODE
 
-    int write_C2C_now;
+    int write_C2C_now = (rcfd_get_shifts_frame_counter(myrcfd) < rcfd_get_frame_count(myrcfd));
 
     // decide whether to write C2C shifts at this function call
     {
-        write_C2C_now = 0;
-
         // tracer based generation of cell-to-cell shifts (old version)
         if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
 
             int shifts_ready2write = PRF_GIHIGH1(rcfd->Tracer->ready2write);
-
-            if((shifts_ready2write) && (rcfd->Tracer->frame_counter < rcfd_get_frame_count(myrcfd))){
-
-                write_C2C_now = 1;
-            }
+            write_C2C_now = write_C2C_now && shifts_ready2write;
         }
         // displacement field based generation of cell-to-cell shifts
         else{
 
-            if((rcfd->Solver->displ_reset_counter > 1) &&
-               ((N_TIME % rcfd_get_monitoring_interval(myrcfd)) == 0) &&
-               (rcfd->Tracer->frame_counter < rcfd_get_frame_count(myrcfd))){
-
-                write_C2C_now = 1;
-            }
+            write_C2C_now = write_C2C_now && (rcfd->Solver->displ_reset_counter > 1);
         }
     }
 
@@ -1335,7 +1324,9 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
     }
     else{
 
-       rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO, "rCFD_write_C2Cs: no Tracer frame written; already wrote %d frames", rcfd->Tracer->frame_counter);
+       rcfd_report0(myrcfd, RC_WRITE_C2C, RP_INFO,
+                    "rCFD_write_C2Cs: no Tracer frame written; already wrote %d frames",
+                    rcfd_get_shifts_frame_counter(myrcfd));
     }
 
 #endif // RP_NODE
@@ -1517,14 +1508,14 @@ void rCFD_write_fields(rCFD_type* rcfd)
 #if RP_NODE
 
     // decide whether to write fields at this function call
-    int write_fields_now = ((N_TIME % rcfd_get_monitoring_interval(myrcfd)) == 0) &&
-                            (rcfd->Norms->frame_counter < rcfd_get_frame_count(myrcfd));
+    int write_fields_now = (rcfd_get_fields_frame_counter(myrcfd) < rcfd_get_frame_count(myrcfd));
 
     {
         if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
 
-            int tracer_monitoring_started = PRF_GIHIGH1(rcfd->Tracer->monitoring_started);
-            write_fields_now = write_fields_now && tracer_monitoring_started;
+             // fields should be in sync with shifts
+            int fields_ready2write = PRF_GIHIGH1(rcfd->Tracer->ready2write);
+            write_C2C_now = write_C2C_now && fields_ready2write;
         }
         else{
 
@@ -1576,7 +1567,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
     }
     else{
 
-        rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_write_fields: no field frame written; already wrote %d frames", rcfd->Tracer->frame_counter);
+        rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_write_fields: no field frame written; already wrote %d frames", rcfd_get_fields_frame_counter(myrcfd));
     }
 #endif // RP_NODE
 }
@@ -2016,9 +2007,9 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
             }
         }
         // else tracer based shifts ...
+
+        rCFD_write_C2Cs(rcfd);
+
+        rCFD_write_fields(rcfd);
     }
-
-    rCFD_write_C2Cs(rcfd);
-
-    rCFD_write_fields(rcfd);
 }

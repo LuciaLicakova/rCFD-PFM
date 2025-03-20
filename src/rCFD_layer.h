@@ -143,11 +143,11 @@
             _C(i_layer).drift_exchange = NULL;
         }
 
-        if((rcfd->Solver_Dict->mode == preparation_mode) && (rcfd->Solver_Dict->interpolation_on)){
+        if((rcfd->Solver_Dict->mode == preparation_mode) && rcfd->Solver_Dict->shifts_from_displacement_fields_on){
 
             _C(i_layer).cfd_displ = malloc_r_3d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells, 3);
 
-            if(rcfd->Solver_Dict->local_diff_format == field_based_format){
+            if(rcfd->Solver_Dict->local_diff_on && (rcfd->Solver_Dict->local_diff_format == field_based_format)){
 
                 _C(i_layer).cfd_diff  = malloc_r_3d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells, 6);
             }

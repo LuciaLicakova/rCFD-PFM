@@ -368,8 +368,12 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
             return -1;
         }
 
-        memcpy(&_C(i_layer).cfd_displ[i_phase][0][0], cfd_displ, sizeof(double) * _CELL_DICT(i_layer).number_of_cells * 3);
-        if(cfd_diff){
+        if(cfd_displ && _C(i_layer).cfd_displ){
+
+            memcpy(&_C(i_layer).cfd_displ[i_phase][0][0], cfd_displ, sizeof(double) * _CELL_DICT(i_layer).number_of_cells * 3);
+        }
+
+        if(cfd_diff && _C(i_layer).cfd_diff){
 
             memcpy(&_C(i_layer).cfd_diff[i_phase][0][0], cfd_diff, sizeof(double) * _CELL_DICT(i_layer).number_of_cells * 6);
         }

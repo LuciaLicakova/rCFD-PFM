@@ -1448,7 +1448,7 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
         for(i_phase = 0; i_phase < phase_count; i_phase++){
 
             // at this point local_diff contains the diffusion stemming from interpolation
-            double *local_diff_phase = _C(i_layer).local_diff[0][i_phase];
+            double *local_diff_phase = rcfd_get_cell_local_diffusion(myrcfd, i_layer, i_phase);
             diffusion[i_phase] = malloc(sizeof(double) * cell_count);
 
             // transfer fluent C_MU_EFF to temporal _C_local_diff field (sub-grid momentum diffusion)
@@ -1475,7 +1475,7 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
             }
             else{
 
-                double **cfd_diff_phase = _C(i_layer).cfd_diff[i_phase];
+                double **cfd_diff_phase = rcfd_get_cell_cfd_diffusion(myrcfd, i_layer, i_phase);
 
                 for(i_cell = 0; i_cell < cell_count; i_cell++){
 

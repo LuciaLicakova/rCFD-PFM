@@ -1915,6 +1915,76 @@ double rcfd_cell2point_distance(void *handle, int i_layer, int i_cell, double* p
 }
 
 /**
+ * @brief get (process-local) cfd diffusion data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_phase   specifies the desired phase
+ * @return pointer to cfd diffusion data or NULL if handle or i_layer or i_phase is invalid
+ */
+double** rcfd_get_cell_cfd_diffusion(void *handle, int i_layer, int i_phase)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_cell_cfd_diffusion:"
+                                                 " access to cfd diffusion only possible in preparation mode", myid);
+            return NULL;
+        }
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return NULL;
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            return NULL;
+
+        return _C(i_layer).cfd_diff[i_phase]; // [i_cell][i_dim]
+    }
+#endif // RP_NODE
+
+    return NULL;
+}
+
+/**
+ * @brief get (process-local) local diffusion data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_phase   specifies the desired phase
+ * @return pointer to local diffusion data or NULL if handle or i_layer or i_phase is invalid
+ */
+double* rcfd_get_cell_local_diffusion(void *handle, int i_layer, int i_phase)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_cell_local_diffusion:"
+                                                 " access to local diffusion only possible in preparation mode", myid);
+            return NULL;
+        }
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return NULL;
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            return NULL;
+
+        return _C(i_layer).local_diff[0][i_phase]; // [i_cell]
+    }
+#endif // RP_NODE
+
+    return NULL;
+}
+
+/**
  * @brief get (process-local) cell crossing time array
  *
  * @param handle    pointer to previously created rCFD instance

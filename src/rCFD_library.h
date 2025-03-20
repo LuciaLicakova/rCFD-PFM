@@ -109,6 +109,8 @@ double** rcfd_get_cell_rec_user     (void *handle, int i_layer, int i_frame); //
 double   rcfd_get_probe_value       (void *handle, int i_probe);
 double   rcfd_cell2point_distance   (void *handle, int i_layer, int cell_id, double* point_x);
 // for preparation mode
+double** rcfd_get_cell_cfd_diffusion    (void *handle, int i_layer, int i_phase); // [i_cell][i_dim]
+double* rcfd_get_cell_local_diffusion   (void *handle, int i_layer, int i_phase); // [i_cell]
 double* rcfd_get_cell_crossing_time (void *handle, int i_layer, int i_phase); // [i_cell]
 double* rcfd_get_cell_ave_velocity  (void *handle, int i_layer, int i_phase); // [i_cell]
 

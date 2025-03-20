@@ -2297,7 +2297,7 @@
                 Message("Test PRF_GATHERV_INT from proc %d expected [%s]\n", myid, message);
                 for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
                     for(i_recv = 0; i_recv < count; ++i_recv){
-                        int index = displs[i_proc] + i_recv;;
+                        int index = displs[i_proc] + i_recv;
                         sprintf(&message[index*chars], "%2d ", rarray0_i[index]);
                     }
                 }
@@ -2421,7 +2421,7 @@
                 Message("Test PRF_GATHERV_REAL from proc %d expected [%s]\n", myid, message);
                 for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
                     for(i_recv = 0; i_recv < count; ++i_recv){
-                        int index = displs[i_proc] + i_recv;;
+                        int index = displs[i_proc] + i_recv;
                         sprintf(&message[index*chars], "%5.2f ", rarray0_r[index]);
                     }
                 }

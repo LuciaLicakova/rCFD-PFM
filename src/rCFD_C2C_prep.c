@@ -994,11 +994,11 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
                                         C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 6));
                             }
 #if DEBUG_INTERPOLATION
-                            C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = _C(i_layer).cfd_displ[i_phase][i_cell][i_dim];
+                            C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = cfd_displ[i_cell*3 + i_dim];
 
-                            if(local_diff_format == field_based_format){
+                            if(rcfd->Solver_Dict->local_diff_on && (local_diff_format == field_based_format)){
 
-                                C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = _C(i_layer).cfd_diff[i_phase][i_cell][i_dim];
+                                C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = cfd_diff[i_cell*6 + i_dim];
                             }
 #endif // DEBUG_INTERPOLATION
                         }

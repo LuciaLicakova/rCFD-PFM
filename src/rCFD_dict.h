@@ -110,10 +110,6 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->shifts_from_displacement_fields_on = value;
         }
-        else if(strcmp(property, "analyse_CFD_count") == 0){
-
-            rcfd->Solver_Dict->analyse_CFD_count = value;
-        }
         else if(strcmp(property, "max_number_of_cells_per_time_step") == 0){
 
             rcfd->Solver_Dict->max_number_of_cells_per_time_step = value;

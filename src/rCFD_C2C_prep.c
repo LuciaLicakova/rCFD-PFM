@@ -1999,7 +1999,7 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
             if(rcfd->Solver->displ_reset_counter > 1){
 
                 // generate primary shifts for all phases
-                rcfd_shifts_from_displacement_fields(myrcfd, rcfd_get_current_layer(myrcfd));
+                rcfd_create_shifts_from_displacement_fields(myrcfd, rcfd_get_current_layer(myrcfd));
 
                 rcfd_interpolate_shifts(myrcfd);
             }

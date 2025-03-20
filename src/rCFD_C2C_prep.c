@@ -481,7 +481,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
                 p->user[p_phase_id] = (double)i_phase;
                 p->state.rho = rcfd_get_phase_density(myrcfd, i_phase);
 
-                if(rcfd_uses_vof(myrcfd)){
+                if(rcfd_is_vof_on(myrcfd)){
 
                     c = P_CELL(p);
                     t = P_CELL_THREAD(p);
@@ -626,7 +626,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
         /* 2. Multiphase settings, Fluent to rCFD cell id */
         {
-            if(rcfd_uses_vof(myrcfd)){
+            if(rcfd_is_vof_on(myrcfd)){
 
                 i_phase = 0;
                 t_phase = t;
@@ -966,7 +966,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
                 {
                     t_phase = t;    // default for single-phase
 
-                    if(rcfd_uses_vof(myrcfd)){
+                    if(rcfd_is_vof_on(myrcfd)){
 
                         i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
                         t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
@@ -1069,7 +1069,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
             {
                 t_phase = t;
 
-                if(rcfd_uses_vof(myrcfd)){
+                if(rcfd_is_vof_on(myrcfd)){
 
                     i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
                     t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
@@ -1414,7 +1414,7 @@ double **rCFD_update_vof(rCFD_type* rcfd)
 {
     int i_layer = 0;
 
-    if(rcfd_uses_vof(myrcfd)){
+    if(rcfd_is_vof_on(myrcfd)){
 
         // vof is set via direct access functions here
         fluent_set_vof(rcfd, i_layer);
@@ -1987,7 +1987,7 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 
     if((N_TIME % rcfd_get_monitoring_interval(myrcfd)) == 0){
 
-        if(rcfd_uses_vof(myrcfd)){
+        if(rcfd_is_vof_on(myrcfd)){
 
             fluent_set_vof(rcfd, rcfd_get_current_layer(myrcfd));
         }

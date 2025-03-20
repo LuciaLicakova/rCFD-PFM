@@ -1193,7 +1193,7 @@ int rcfd_get_monitoring_interval(void *handle)
  * @retval 1 in case of multiple phases or single-phase vof
  * @retval 0 in case of single phase (vof is equal 1)
  */
-int rcfd_uses_vof(void *handle)
+int rcfd_is_vof_on(void *handle)
 {
     if(handle){
 

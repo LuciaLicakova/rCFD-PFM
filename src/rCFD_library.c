@@ -484,7 +484,7 @@ int rcfd_interpolate_shifts(void *handle)
  * @retval -1 Error
  * @retval 0 OK
  */
-int rcfd_shifts_write(void *handle)
+int rcfd_write_shifts(void *handle)
 {
 #if RP_NODE
     if(handle){
@@ -494,7 +494,7 @@ int rcfd_shifts_write(void *handle)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_C2C, "[%d] rcfd_shifts_write: only possible in preparation mode", myid);
+            report_error(rcfd, RC_WRITE_C2C, "[%d] rcfd_write_shifts: only possible in preparation mode", myid);
             return -1;
         }
 
@@ -502,7 +502,7 @@ int rcfd_shifts_write(void *handle)
 
         if(i_frame >= rcfd->Solver_Dict->number_of_frames){
 
-            report_error(rcfd, RC_WRITE_C2C, "[%d] rcfd_shifts_write: reached max. number of frames", myid);
+            report_error(rcfd, RC_WRITE_C2C, "[%d] rcfd_write_shifts: reached max. number of frames", myid);
             return -1;
         }
 
@@ -515,7 +515,7 @@ int rcfd_shifts_write(void *handle)
             stored_C2C_count = PRF_GISUM1(stored_C2C_count);
 
             report_info0(rcfd, RC_WRITE_C2C,
-                         "rcfd_shifts_write: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
+                         "rcfd_write_shifts: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
                          stored_C2C_count, i_state, i_frame, i_phase, i_layer);
         }
 

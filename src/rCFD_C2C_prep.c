@@ -1317,7 +1317,7 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
 
     if(write_C2C_now){
 
-        rcfd_shifts_write(myrcfd);
+        rcfd_write_shifts(myrcfd);
         rcfd->Tracer->ready2write = 0;
     }
     else{

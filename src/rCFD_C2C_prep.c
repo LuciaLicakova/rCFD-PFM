@@ -77,6 +77,7 @@
 DEFINE_ON_DEMAND(rCFD_init_all)
 /*************************************************************************************/
 {
+    g_start_n_time = N_TIME;
     fluent_init_topo();
 
     rcfd_open_no_mpi(0, NULL, &myrcfd);
@@ -432,6 +433,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
     Thread      *t = NULL, *t_phase = NULL;
     cell_t      c;
 
+    int         n_time = N_TIME - g_start_n_time;
     int         i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_fluent_thread;
     int         phase_count = rcfd_get_phase_count(myrcfd);
     int         *number_of_valid_tracers = NULL, *number_of_invalid_tracers = NULL;
@@ -510,7 +512,10 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
             {
                 rand_real = (double)rand()/(double)RAND_MAX;
 
-                if((NOT_TRACER_START_INTERVAL) || (TOO_EARLY_TO_START_TRACERS) || (TRACER_DATABASE_FULL) || (KILL_TRACER_BY_COARSE_GRAINING)){
+                if( ((n_time % rcfd_get_monitoring_interval(myrcfd)) != 0) ||                   // not tracer start interval
+                    (CURRENT_TIME < rcfd->Solver_Dict->start_time_for_monitoring) ||            // too early to start tracers
+                    (rcfd_get_shifts_frame_counter(myrcfd) >= rcfd_get_frame_count(myrcfd)) ||  // shifts database full
+                    (rand_real > (1./(double)rcfd->Tracer_Dict->coarse_graining))){             // kill tracer due to coarse graining
 
                     p->user[p_invalid] = 1.0;
                 }
@@ -1157,6 +1162,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     int     i_face = 0, i_off, udsi_per_phase;
     int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
     int     phase_count = rcfd_get_phase_count(myrcfd);
+    int     n_time = N_TIME - g_start_n_time;
 
     // position-vectors for face- and cell-center
     double x_f[3], x_c[3];
@@ -1185,7 +1191,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     i_off %= udsi_per_phase;
 
     if (THREAD_STORAGE(F_C0_THREAD(i_face, t), SV_UDS_I(i_uds)) != NULL
-            && ((N_TIME % rcfd_get_monitoring_interval(myrcfd)) != 0)){
+            && ((n_time % rcfd_get_monitoring_interval(myrcfd)) != 0)){
 
         // calculate the boundary value for the fixed gradient BC and the neighboring cell center
         begin_f_loop_int(i_face, t){
@@ -1983,9 +1989,10 @@ DEFINE_ON_DEMAND(rCFD_free_all)
 DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 /*************************************************************************************/
 {
+    int n_time = N_TIME - g_start_n_time;
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
-    if((N_TIME % rcfd_get_monitoring_interval(myrcfd)) == 0){
+    if((n_time % rcfd_get_monitoring_interval(myrcfd)) == 0){
 
         if(rcfd_is_vof_on(myrcfd)){
 

@@ -623,7 +623,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 #endif
 
         /* 1. Remove invalid tracers & exit */
-        if(TRACER_INVALID){
+        if(p->user[p_invalid] > 0.0){ // check invalid tracer flag
 
             MARK_TP(p, P_FL_REMOVED);
             return;
@@ -647,7 +647,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
         }
 
         /* 3. Initialize Tracers */
-        if(TRACER_JUST_STARTED){
+        if(p->user[p_just_started] > 0.0){ // check tracer just started flag
 
             rcfd->Tracer->monitoring_started = 1;
 

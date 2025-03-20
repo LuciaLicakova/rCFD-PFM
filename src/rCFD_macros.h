@@ -52,21 +52,13 @@
 
     /* rCFD_update_Tracers */
 
-    #define     TRACER_JUST_STARTED                 (p->user[p_just_started] > 0.0)
-    #define     NOT_TRACER_START_INTERVAL           (((N_TIME + (int)(rcfd->Solver_Dict->time_steps_per_monitoring_interval/2)) % rcfd->Solver_Dict->time_steps_per_monitoring_interval) != 0)
-    #define     TOO_EARLY_TO_START_TRACERS          (CURRENT_TIME < rcfd->Solver_Dict->start_time_for_monitoring)
     #define     TRACER_DATABASE_FULL                (rcfd->Tracer->frame_counter >= rcfd->Solver_Dict->number_of_frames)
     #define     TRACER_DATABASE_NOT_FULL            !(TRACER_DATABASE_FULL)
-    #define     KILL_TRACER_BY_COARSE_GRAINING      (rand_real > (1./(double)rcfd->Tracer_Dict->coarse_graining))
     #define     EXCESS_TRACER_CELL_CROSSING_TIME    (_C(i_layer).crossing_time[i_phase][i_cell] > (2. * rcfd->Solver_Dict->global_time_step))
     #define     TRACER_HAS_CROSSED_CELL_BORDER      ((int)p->user[p_c_old] != i_cell)
     #define     TRACER_FROM_SLOW_CELL               (p->user[p_time_ratio] > 1.0)
     #define     TRACER_NOT_STORED_YET               (p->user[p_invalid] < 1.0)
-    #define     TRACER_INVALID                      (p->user[p_invalid] > 0.0)
     #define     TRACER_LIFETIME_EXPIRED             ((CURRENT_TIME - p->user[p_start_time]) >= rcfd->Solver_Dict->global_time_step)
-
-    /* rCFD_write_Norms */
-
 
 #endif
 

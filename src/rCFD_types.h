@@ -52,8 +52,6 @@
 
         /* sub-model params */
 
-        int     analyse_CFD_count;
-
         short   uds_offset;
 
         short   max_number_of_cells_per_time_step;
@@ -421,6 +419,8 @@
         int         current_state, upcoming_state;
 
         int         current_layer;
+
+        int         analyse_CFD_counter;
 
         int         displ_reset_counter;
 

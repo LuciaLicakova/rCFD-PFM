@@ -52,8 +52,6 @@
 
         /* sub-model params */
 
-        short   uds_offset;
-
         short   max_number_of_cells_per_time_step;
 
         int     time_steps_per_monitoring_interval;

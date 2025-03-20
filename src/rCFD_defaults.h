@@ -69,8 +69,6 @@
         rcfd->Solver_Dict->interpolation_on =          0;
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
 
-        rcfd->Solver_Dict->uds_offset = 0;
-
         rcfd->Solver_Dict->max_number_of_cells_per_time_step = 10;
 
         rcfd->Solver_Dict->time_steps_per_monitoring_interval =   10;

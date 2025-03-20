@@ -940,7 +940,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 
 #if 1   // local vars
         int     i_dim, i_thread, i_cell, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
-        int     uds_offset  = rcfd->Solver_Dict->uds_offset;
+        int     uds_offset  = g_uds_offset;
         int     i_layer     = rcfd_get_current_layer(myrcfd);
         int     cell_count  = rcfd_get_cell_count(myrcfd, i_layer);
         int     phase_count = rcfd_get_phase_count(myrcfd);
@@ -1050,7 +1050,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
 
 #if 1   // local vars
     int     i_dim, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
-    int     uds_offset = rcfd->Solver_Dict->uds_offset;
+    int     uds_offset = g_uds_offset;
     int     phase_count = rcfd_get_phase_count(myrcfd);
     int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
     double  x[3];
@@ -1171,7 +1171,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
     // The UDS in Fluent for rCFD do not necessarily need to start at ID 0
-    i_off = i_uds - rcfd->Solver_Dict->uds_offset;
+    i_off = i_uds - g_uds_offset;
 
     if(local_diff_format == field_based_format){
 
@@ -1253,7 +1253,7 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
-    i_off = i_uds - rcfd->Solver_Dict->uds_offset;
+    i_off = i_uds - g_uds_offset;
 
     if(local_diff_format == field_based_format)
         udsi_per_phase = 9;

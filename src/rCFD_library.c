@@ -1775,36 +1775,6 @@ double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
 }
 
 /**
- * @brief get (process-local) cell displacement data
- *
- * @param handle    pointer to previously created rCFD instance
- * @param i_layer   specifies the cell layer
- * @return pointer to cell calibration data or NULL if handle or i_layer or i_frame is invalid
- */
-double** rcfd_get_cell_calibration(void *handle, int i_layer, int i_phase)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
-            return NULL;
-
-        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
-            return NULL;
-
-        if(rcfd->Solver_Dict->mode != preparation_mode)
-            return NULL;
-
-        return _C(i_layer).cfd_displ[i_phase]; //[i_cell][i_dim]
-    }
-#endif // RP_NODE
-
-    return NULL;
-}
-
-/**
  * @brief get (process-local) cell user data
  *
  * @param handle    pointer to previously created rCFD instance

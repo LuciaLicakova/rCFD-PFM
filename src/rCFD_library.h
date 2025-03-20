@@ -64,6 +64,8 @@ int     rcfd_get_frame_count    (void *handle);
 int     rcfd_get_phase_count    (void *handle);
 // for preparation mode
 int     rcfd_is_vof_on(void *handle);
+int     rcfd_is_shifts_from_displacement_fields_on(void *handle);
+int     rcfd_is_local_diffusion_on(void *handle);
 int     rcfd_get_local_diffusion_format(void *handle);
 int     rcfd_get_monitoring_interval(void *handle);
 

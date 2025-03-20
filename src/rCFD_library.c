@@ -1205,6 +1205,42 @@ int rcfd_is_vof_on(void *handle)
     return 0;
 }
 
+/**
+ * @brief check if cell-to-cell shifts are created based on displacement fields
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return on/off status of setting or 0 if handle is invalid
+ */
+int rcfd_is_shifts_from_displacement_fields_on(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Solver_Dict->shifts_from_displacement_fields_on;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief check if local diffusion is turned on
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return on/off status of setting or 0 if handle is invalid
+ */
+int rcfd_is_local_diffusion_on(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Solver_Dict->local_diff_on;
+    }
+
+    return 0;
+}
+
 // from Cell_Dict_type
 /**
  * @brief get number of (process-local) cells in specified layer

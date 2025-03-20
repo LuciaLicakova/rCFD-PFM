@@ -986,7 +986,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
                             cfd_displ[i_cell*3 + i_dim] = C_UDSI(i_fluent_cell, t_phase,
                                                                        ((udsi_per_phase * i_phase) + i_dim + uds_offset));
 
-                            if(rcfd->Solver_Dict->local_diff_on && (local_diff_format == field_based_format)){
+                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == field_based_format)){
 
                                 cfd_diff[i_cell*6 + i_dim] =
                                         C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3));
@@ -996,7 +996,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 #if DEBUG_INTERPOLATION
                             C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = cfd_displ[i_cell*3 + i_dim];
 
-                            if(rcfd->Solver_Dict->local_diff_on && (local_diff_format == field_based_format)){
+                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == field_based_format)){
 
                                 C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = cfd_diff[i_cell*6 + i_dim];
                             }
@@ -1010,7 +1010,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 
                             cfd_displ[i_cell*3 + i_dim] = 0.0;
 
-                            if(rcfd->Solver_Dict->local_diff_on && (local_diff_format == field_based_format)){
+                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == field_based_format)){
 
                                 cfd_diff[i_cell*6 + i_dim] = 0.0;
                                 cfd_diff[i_cell*6 + i_dim + 3] = 0.0;
@@ -1303,7 +1303,7 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
     // decide whether to write C2C shifts at this function call
     {
         // tracer based generation of cell-to-cell shifts (old version)
-        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
+        if(rcfd_is_shifts_from_displacement_fields_on(myrcfd) == 0){
 
             int shifts_ready2write = PRF_GIHIGH1(rcfd->Tracer->ready2write);
             write_C2C_now = write_C2C_now && shifts_ready2write;
@@ -1431,7 +1431,7 @@ double **rCFD_update_vof(rCFD_type* rcfd)
 double **rCFD_update_local_diffusion(rCFD_type* rcfd)
 {
 #if RP_NODE
-    if(rcfd->Solver_Dict->local_diff_on){
+    if(rcfd_is_local_diffusion_on(myrcfd)){
 
         int     i_phase, i_cell, i_fluent_cell, i_thread;
         int     i_layer = 0;
@@ -1509,7 +1509,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
     int write_fields_now = (rcfd_get_fields_frame_counter(myrcfd) < rcfd_get_frame_count(myrcfd));
 
     {
-        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
+        if(rcfd_is_shifts_from_displacement_fields_on(myrcfd) == 0){
 
              // fields should be in sync with shifts
             int fields_ready2write = PRF_GIHIGH1(rcfd->Tracer->ready2write);
@@ -1992,7 +1992,7 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
             fluent_set_vof(rcfd, rcfd_get_current_layer(myrcfd));
         }
 
-        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){
+        if(rcfd_is_shifts_from_displacement_fields_on(myrcfd){
 
             rCFD_update_displacement_fields(rcfd);
 

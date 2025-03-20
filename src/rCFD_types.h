@@ -20,9 +20,7 @@
     typedef struct Solver_Dict_struct
     {
         short   report_priority;
-
         short   profiling_on;
-
         short   multifile_output_on;            /**< flag indicating on/off status of multifile output */
 
         /* main characteristics */
@@ -483,7 +481,7 @@
 
         double      *drift_exchange;    /* [i_cell] */
 
-        double      ***cfd_displ;       /* [i_phase][i_cell][i_dim] */
+        double      ***cfd_displ;       /**< displacement vector field */ /* [i_phase][i_cell][i_dim] */
         double      ***cfd_diff;        /* [i_phase][i_cell][i_dim] ; i_dim == {xx, yy, zz, xy, yz, zx} */
 
         double      *tmp;               /* [i_cell] */
@@ -626,7 +624,7 @@
     {
         int     number_of_norms;
 
-        int     frame_counter;
+        int     frame_counter; // used for all fields!
 
         double  *norm;
 

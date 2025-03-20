@@ -612,7 +612,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 #if RP_NODE
 
     // rCFD tracers
-    if(strcmp(p->injection->name,"rcfd_tracer") == 0){
+    if(strcmp(p->injection->name, "rcfd_tracer") == 0){
 
 #if 1  /*local vars */
         int     i_thread, i_cell, i_phase, i_tracer, i_layer = 0;
@@ -1479,7 +1479,7 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
                     }end_c_loop_all(i_fluent_cell, t)
                 }}
             }
-            else{
+            else{ // field_based_format
 
                 double **cfd_diff_phase = rcfd_get_cell_cfd_diffusion(myrcfd, i_layer, i_phase);
 
@@ -1536,6 +1536,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
         double  **vof = NULL;
         double  **diffusion = NULL;
 
+        // update /set fields
         {
             /* calculate norms */
             norms = rCFD_update_norms(rcfd);
@@ -1547,8 +1548,11 @@ void rCFD_write_fields(rCFD_type* rcfd)
             diffusion = rCFD_update_local_diffusion(rcfd);
         }
 
+        // transfer fields to library (if not set directly),
+        // call user defined functions for setting fields
         rcfd_set_fields(myrcfd, norms, vof, diffusion);
 
+        // free memory
         {
             free(norms);
 
@@ -1567,6 +1571,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
             }
         }
 
+        // write fields to file
         rcfd_write_fields(myrcfd);
     }
     else{

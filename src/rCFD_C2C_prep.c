@@ -1519,7 +1519,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
 
              // fields should be in sync with shifts
             int fields_ready2write = PRF_GIHIGH1(rcfd->Tracer->ready2write);
-            write_C2C_now = write_C2C_now && fields_ready2write;
+            write_fields_now = write_fields_now && fields_ready2write;
         }
         else{
 

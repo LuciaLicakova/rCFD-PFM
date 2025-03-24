@@ -826,7 +826,7 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
     }
 
     // write vof data
-    if(rcfd->Dump_Dict->dump_vof){
+    if(rcfd->Dump_Dict->dump_vof && _C(i_layer).vof){
         for(i_phase = 0; i_phase < phase_count; ++i_phase){
             double **vof_data   = _C(i_layer).vof[i_frame];
 
@@ -863,33 +863,37 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
     for(i_phase = 0; i_phase < phase_count; ++i_phase){
 
         int phase_data_count= rcfd->Phase_Dict[i_phase].number_of_data;
-        double **cell_data  = _C(i_layer).data[i_phase];
 
-        for(i_data = 0; i_data < phase_data_count; ++i_data){
-            if(rcfd->Dump_Dict->dump_cell_data[i_phase][i_data]){
-                if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
-                    fprintf(fout, "SCALARS phase%d_data%d double 1\n", i_phase, i_data); // TODO: custom data label
-                    fprintf(fout, "LOOKUP_TABLE default\n");
-                    for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
-                        fprintf(fout, "%f\n", cell_data[i_cell][i_data]);
+        if(phase_data_count > 0 && _C(i_layer).data){
+
+            double **cell_data  = _C(i_layer).data[i_phase];
+
+            for(i_data = 0; i_data < phase_data_count; ++i_data){
+                if(rcfd->Dump_Dict->dump_cell_data[i_phase][i_data]){
+                    if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                        fprintf(fout, "SCALARS phase%d_data%d double 1\n", i_phase, i_data); // TODO: custom data label
+                        fprintf(fout, "LOOKUP_TABLE default\n");
+                        for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
+                            fprintf(fout, "%f\n", cell_data[i_cell][i_data]);
+                        }
                     }
-                }
-                else{
-                    char buffer[80];
-                    snprintf(buffer, 80, "SCALARS phase%d_data%d %s 1\n"
-                                         "LOOKUP_TABLE default\n", i_phase, i_data, DOUBLE_PRECISION?"double":"float");
-                    fwrite(buffer, sizeof(char), strlen(buffer), fout);
+                    else{
+                        char buffer[80];
+                        snprintf(buffer, 80, "SCALARS phase%d_data%d %s 1\n"
+                                             "LOOKUP_TABLE default\n", i_phase, i_data, DOUBLE_PRECISION?"double":"float");
+                        fwrite(buffer, sizeof(char), strlen(buffer), fout);
 
-                    for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
+                        for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
 #if DOUBLE_PRECISION
-                        double cdata = cell_data[i_cell][i_data];
-                        swap8((char*)&cdata);
-                        fwrite(&cdata, sizeof(double), 1, fout);
+                            double cdata = cell_data[i_cell][i_data];
+                            swap8((char*)&cdata);
+                            fwrite(&cdata, sizeof(double), 1, fout);
 #else
-                        float cdata = cell_data[i_cell][i_data];
-                        swap4((char*)&cdata);
-                        fwrite(&cdata, sizeof(float), 1, fout);
+                            float cdata = cell_data[i_cell][i_data];
+                            swap4((char*)&cdata);
+                            fwrite(&cdata, sizeof(float), 1, fout);
 #endif // DOUBLE_PRECISION
+                        }
                     }
                 }
             }
@@ -899,33 +903,37 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
     // write user data
     {
         int user_data_count = _CELL_DICT(i_layer).number_of_user_vars;
-        double **cell_user_data = _C(i_layer).user;
 
-        for(i_data = 0; i_data < user_data_count; ++i_data){
-            if(rcfd->Dump_Dict->dump_user_data[i_data]){
-                if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
-                    fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
-                    fprintf(fout, "LOOKUP_TABLE default\n");
-                    for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
-                        fprintf(fout, "%f\n", cell_user_data[i_cell][i_data]);
+        if(user_data_count > 0 && _C(i_layer).user){
+
+            double **cell_user_data = _C(i_layer).user;
+
+            for(i_data = 0; i_data < user_data_count; ++i_data){
+                if(rcfd->Dump_Dict->dump_user_data[i_data]){
+                    if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                        fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
+                        fprintf(fout, "LOOKUP_TABLE default\n");
+                        for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
+                            fprintf(fout, "%f\n", cell_user_data[i_cell][i_data]);
+                        }
                     }
-                }
-                else{
-                    char buffer[80];
-                    snprintf(buffer, 80, "SCALARS user_data%d %s 1\n"
-                                         "LOOKUP_TABLE default\n", i_data, DOUBLE_PRECISION?"double":"float");
-                    fwrite(buffer, sizeof(char), strlen(buffer), fout);
+                    else{
+                        char buffer[80];
+                        snprintf(buffer, 80, "SCALARS user_data%d %s 1\n"
+                                             "LOOKUP_TABLE default\n", i_data, DOUBLE_PRECISION?"double":"float");
+                        fwrite(buffer, sizeof(char), strlen(buffer), fout);
 
-                    for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
+                        for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
 #if DOUBLE_PRECISION
-                        double udata = cell_user_data[i_cell][i_data];
-                        swap8((char*)&udata);
-                        fwrite(&udata, sizeof(double), 1, fout);
+                            double udata = cell_user_data[i_cell][i_data];
+                            swap8((char*)&udata);
+                            fwrite(&udata, sizeof(double), 1, fout);
 #else
-                        float udata = cell_user_data[i_cell][i_data];
-                        swap4((char*)&udata);
-                        fwrite(&udata, sizeof(float), 1, fout);
+                            float udata = cell_user_data[i_cell][i_data];
+                            swap4((char*)&udata);
+                            fwrite(&udata, sizeof(float), 1, fout);
 #endif // DOUBLE_PRECISION
+                        }
                     }
                 }
             }
@@ -936,7 +944,7 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
     {
         int rec_user_data_count = _CELL_DICT(i_layer).number_of_rec_user_vars;
 
-        if(rec_user_data_count > 0){
+        if(rec_user_data_count > 0 && _C(i_layer).rec_user){
 
             int i_frame = rcfd->Rec->global_frame;
             double **cell_rec_user_data = _C(i_layer).rec_user[i_frame];
@@ -995,7 +1003,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
     int n_nodes = PRF_GISUM1(n_local_nodes);
     int *n_cells_all = NULL;
     int i_compute_node;
-    double **vof_data = _C(i_layer).vof[i_frame];
+    double **vof_data = _C(i_layer).vof ? _C(i_layer).vof[i_frame] : NULL;
     double ***vof_data_all = NULL;
 
     n_cells_all = (int*)malloc(sizeof(int) * compute_node_count);
@@ -1046,7 +1054,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
         }
     }
 
-    if(rcfd->Dump_Dict->dump_vof){
+    if(rcfd->Dump_Dict->dump_vof && vof_data){
         // gather vof data
         if(myid == 0){
             vof_data_all = (double***)malloc(compute_node_count * sizeof(double***));
@@ -1120,7 +1128,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
         // write cell data of current phase
         int phase_data_count = rcfd->Phase_Dict[i_phase].number_of_data;
 
-        if(phase_data_count > 0){
+        if(phase_data_count > 0 && _C(i_layer).data){
 
             double **cell_data = _C(i_layer).data[i_phase];
 
@@ -1195,7 +1203,8 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
     {
         int user_data_count = _CELL_DICT(i_layer).number_of_user_vars;
 
-        if(user_data_count > 0){
+        if(user_data_count > 0 && _C(i_layer).user){
+
             double **cell_user_data = _C(i_layer).user;
             double ***cell_user_data_all = NULL;
 
@@ -1272,7 +1281,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
     {
         int rec_user_data_count = _CELL_DICT(i_layer).number_of_rec_user_vars;
 
-        if(rec_user_data_count > 0){
+        if(rec_user_data_count > 0 && _C(i_layer).rec_user){
 
             int i_frame = rcfd->Rec->global_frame;
             double **cell_rec_user_data = _C(i_layer).rec_user[i_frame];

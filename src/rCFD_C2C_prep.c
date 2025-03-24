@@ -1168,8 +1168,6 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     double x_f[3], x_c[3];
     double val;
 
-    rCFD_type *rcfd = (rCFD_type*)myrcfd;
-
     // The UDS in Fluent for rCFD do not necessarily need to start at ID 0
     i_off = i_uds - g_uds_offset;
 
@@ -1250,8 +1248,6 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
     int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
     int     phase_count = rcfd_get_phase_count(myrcfd);
     double  x[3];
-
-    rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
     i_off = i_uds - g_uds_offset;
 

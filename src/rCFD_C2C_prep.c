@@ -2089,7 +2089,7 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
             fluent_set_vof(rcfd, rcfd_get_current_layer(myrcfd));
         }
 
-        if(rcfd_is_shifts_from_displacement_fields_on(myrcfd){
+        if(rcfd_is_shifts_from_displacement_fields_on(myrcfd)){
 
             rCFD_update_displacement_fields(rcfd);
 

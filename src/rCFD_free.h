@@ -345,6 +345,12 @@ void free_topo(rCFD_type *rcfd)
                 free(_C(i_layer).number_of_nodes);
 
                 free_i_2d(_C(i_layer).nodes);
+
+                free(_C(i_layer).number_of_poly_faces);
+
+                free_i_2d(_C(i_layer).number_of_poly_face_nodes);
+
+                free(_C(i_layer).poly_nodes);
             }
 
             free(rcfd->Topo->Cell);

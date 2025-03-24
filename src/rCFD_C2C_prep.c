@@ -1605,7 +1605,11 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
     int     *cell_host      = NULL;
     double  *cell_volume    = NULL;
     double  **cell_x        = NULL;
-    int     **cell_node_ids = NULL;
+    int     *cell_type      = NULL;         /* cell type for each cell */
+    int     *number_of_cell_faces = NULL;   /* number of faces for each cell */
+    int     **cell_node_ids = NULL;         /* number of nodes + list of node ids for each cell */
+    int     number_of_polyhedra = 0;
+    int     **number_of_poly_face_nodes = NULL; /* [i_polyhedron][i_face] */
 
     Domain  *d = Get_Domain(1);
     Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
@@ -1877,16 +1881,10 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 
         /* allocate cell node memory */
         {
-            // contains number of nodes followed by node IDs
-            int i, n = 0;
-            int *data = (int*)malloc(sizeof(int) * number_of_cells * (1 + MAX_NODES_PER_CELL_RCFD));
-            cell_node_ids = (int**)malloc(sizeof(int*) * number_of_cells);
 
-            for(i = 0; i < number_of_cells; ++i){
-
-                cell_node_ids[i] = &data[n];
-                n += (1 + MAX_NODES_PER_CELL_RCFD);
-            }
+            cell_type = malloc(sizeof(int) * number_of_cells);
+            cell_node_ids = malloc(sizeof(int*) * number_of_cells); /* contains number of nodes followed by node IDs */
+            number_of_cell_faces = malloc(sizeof(int) * number_of_cells);
         }
 
         /* collect cell node count and cell node IDs */
@@ -1899,15 +1897,56 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 
                     i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
-                    cell_node_ids[i_cell][0] = C_NNODES(i_fluent_cell, t);
+                    cell_type[i_cell] = C_TYPE(i_fluent_cell, t); /* cell shape type */
 
-                    c_node_loop(i_fluent_cell,t,i_node){
+                    number_of_cell_faces[i_cell] = C_NFACES(i_fluent_cell, t); /* cell face count */
 
-                        if(i_node == MAX_NODES_PER_CELL_RCFD) break;
+                    if(number_of_cell_faces[i_cell] > MAX_FACES_PER_POLY_CELL_RCFD){
 
-                        node = C_NODE(i_fluent_cell,t,i_node);
+                        Message("\n... WARNING: rCFD supports max. %d faces per polyhedron, %d were detected in mesh\n",
+                                myid, MAX_FACES_PER_POLY_CELL_RCFD, number_of_cell_faces[i_cell]);
+                    }
 
-                        cell_node_ids[i_cell][i_node+1] = N_UDMI(node, NODE_LOCAL_ID);
+                    if(cell_type[i_cell] == POLY_CELL){
+
+                        number_of_poly_face_nodes = realloc(number_of_poly_face_nodes, sizeof(int*) * (number_of_polyhedra + 1));
+                        number_of_poly_face_nodes[number_of_polyhedra] = malloc(sizeof(int) * number_of_cell_faces[i_cell]);
+                        /* Note that C_NNODES(i_fluent_cell, t) is different from the sum of all face nodes F_NNODES(i_fluent_face, tf) */
+                        cell_node_ids[i_cell] = (int*)malloc(sizeof(int) * 1);
+                        cell_node_ids[i_cell][0] = 0;
+
+                        c_face_loop(i_fluent_cell,t,i_face){
+
+                            int i_fluent_face = C_FACE(i_fluent_cell, t, i_face);
+                            Thread *tf = C_FACE_THREAD(i_fluent_cell, t, i_face);
+                            int number_of_face_nodes = F_NNODES(i_fluent_face, tf);
+
+                            number_of_poly_face_nodes[number_of_polyhedra][i_face] = number_of_face_nodes;
+                            cell_node_ids[i_cell] = realloc(cell_node_ids[i_cell], sizeof(int) * (1 + cell_node_ids[i_cell][0] + number_of_face_nodes));
+
+                            f_node_loop(i_fluent_face, tf, i_node){
+
+                                node = F_NODE(i_fluent_face, tf, i_node);
+                                cell_node_ids[i_cell][1+cell_node_ids[i_cell][0]+i_node] = N_UDMI(node, NODE_LOCAL_ID);
+                            }
+                            cell_node_ids[i_cell][0] += number_of_face_nodes;
+                        }
+
+                        ++number_of_polyhedra;
+                    }
+                    else
+                    {
+                        cell_node_ids[i_cell] = malloc(sizeof(int) * (1 + C_NNODES(i_fluent_cell, t)));
+                        cell_node_ids[i_cell][0] = C_NNODES(i_fluent_cell, t); /* cell node count */
+
+                        c_node_loop(i_fluent_cell,t,i_node){
+
+                            if(i_node == MAX_NODES_PER_CELL_RCFD) break;
+
+                            node = C_NODE(i_fluent_cell,t,i_node);
+
+                            cell_node_ids[i_cell][i_node+1] = N_UDMI(node, NODE_LOCAL_ID);
+                        }
                     }
                 }end_c_loop_all(i_fluent_cell,t)
             }}
@@ -1917,17 +1956,26 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
         /* cf. Ansys Fluent User's Guide - Solution Mode - Reading and Manipulating Meshes - Face-Node Connectivity in Ansys Fluent */
         /* and VTK File Formats - Simple Legacy Formats */
         {
+            number_of_polyhedra = 0;
+
             for(i_cell = 0; i_cell < number_of_cells; ++i_cell){
 
-                // detect cell type based on node count, convert node order to VTK convention
-                switch(cell_node_ids[i_cell][0]){
+                /* convert node order to VTK convention */
+                switch(cell_type[i_cell]){
 
-                case 3:
+                case TRI_CELL:
+                    if(cell_node_ids[i_cell][0] != 3){
+                        Message("\n... ERROR: rCFD_write_Topo: unexpected number of nodes for cell type %d", cell_type[i_cell]);
+                    }
                     // Fluent = VTK
                     fprintf(f_out, "%d %d %d %d \n", CT_TRIANGLE,
                             cell_node_ids[i_cell][1], cell_node_ids[i_cell][2], cell_node_ids[i_cell][3]);
                     break;
-                case 4:
+                case TET_CELL:
+                case QUAD_CELL:
+                    if(cell_node_ids[i_cell][0] != 4){
+                        Message("\n... ERROR: rCFD_write_Topo: unexpected number of nodes for cell type %d", cell_type[i_cell]);
+                    }
 #if RP_2D
                     // Fluent = VTK
                     fprintf(f_out, "%d %d %d %d %d \n", CT_QUADRILATERAL,
@@ -1938,27 +1986,51 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
                             cell_node_ids[i_cell][1], cell_node_ids[i_cell][3], cell_node_ids[i_cell][2], cell_node_ids[i_cell][4]);
 #endif // RP_2D
                     break;
-                case 5:
+                case PYRAMID_CELL:
+                    if(cell_node_ids[i_cell][0] != 5){
+                        Message("\n... ERROR: rCFD_write_Topo: unexpected number of nodes for cell type %d", cell_type[i_cell]);
+                    }
                     // Fluent =/= VTK
                     fprintf(f_out, "%d %d %d %d %d %d \n", CT_PYRAMID,
                             cell_node_ids[i_cell][1], cell_node_ids[i_cell][4], cell_node_ids[i_cell][3],
                             cell_node_ids[i_cell][2], cell_node_ids[i_cell][5]);
                     break;
-                case 6:
+                case WEDGE_CELL:
+                    if(cell_node_ids[i_cell][0] != 6){
+                        Message("\n... ERROR: rCFD_write_Topo: unexpected number of nodes for cell type %d", cell_type[i_cell]);
+                    }
                     // Fluent = VTK
                     fprintf(f_out, "%d %d %d %d %d %d %d \n", CT_WEDGE,
                             cell_node_ids[i_cell][1], cell_node_ids[i_cell][2], cell_node_ids[i_cell][3],
                             cell_node_ids[i_cell][4], cell_node_ids[i_cell][5], cell_node_ids[i_cell][6]);
                     break;
-                case 8:
+                case HEX_CELL:
+                    if(cell_node_ids[i_cell][0] != 8){
+                        Message("\n... ERROR: rCFD_write_Topo: unexpected number of nodes for cell type %d", cell_type[i_cell]);
+                    }
                     // Fluent =/= VTK
                     fprintf(f_out, "%d %d %d %d %d %d %d %d %d \n", CT_HEXAHEDRON,
                             cell_node_ids[i_cell][1], cell_node_ids[i_cell][4], cell_node_ids[i_cell][3], cell_node_ids[i_cell][2],
                             cell_node_ids[i_cell][5], cell_node_ids[i_cell][8], cell_node_ids[i_cell][7], cell_node_ids[i_cell][6]);
                     break;
+                case POLY_CELL:
+                    /* write cell type and face count */
+                    fprintf(f_out, "%d %d ", CT_POLYHEDRON, number_of_cell_faces[i_cell]);
+                    /* write the node count for each face */
+                    for(i_face = 0; i_face < number_of_cell_faces[i_cell]; ++i_face){
+                        fprintf(f_out, "%d ", number_of_poly_face_nodes[number_of_polyhedra][i_face]);
+                    }
+                    /* write all face nodes */
+                    for(i_node = 1; i_node <= cell_node_ids[i_cell][0]; ++i_node){
+                        fprintf(f_out, "%d ", cell_node_ids[i_cell][i_node]);
+                    }
+                    fprintf(f_out, "\n");
+                    ++number_of_polyhedra;
+                    break;
                 default:
+                    /* store any unsupported cell type as vertex */
+                    Message("\n... WARNING: rCFD_write_Topo: unsupported cell type %d", cell_type[i_cell]);
                     fprintf(f_out, "%d %d \n", CT_VERTEX, cell_node_ids[i_cell][1]);
-                    // ERROR CT_POLYHEDRON NOT SUPPORTED
                     break;
                 }
             }
@@ -1966,11 +2038,24 @@ DEFINE_ON_DEMAND(rCFD_write_Topo)
 
         /* free cell node memory */
         {
+            if(number_of_poly_face_nodes){
+
+                for(i_cell = 0; i_cell < number_of_polyhedra; ++i_cell){
+                    free(number_of_poly_face_nodes[i_cell]);
+                }
+                free(number_of_poly_face_nodes);
+            }
+
             if(cell_node_ids){
 
-                free(cell_node_ids[0]);
+                for(i_cell = 0; i_cell < number_of_cells; ++i_cell){
+                    free(cell_node_ids[i_cell]);
+                }
                 free(cell_node_ids);
             }
+
+            free(cell_type);
+            free(number_of_cell_faces);
         }
     }
 

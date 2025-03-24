@@ -1,9 +1,6 @@
 #ifndef RCFD_USER
 #define RCFD_USER
 
-#ifndef RCFD_STANDALONE
-#include "udf.h"
-#endif
 #include "rCFD_library.h"
 
 /* (C)  2021

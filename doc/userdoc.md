@@ -259,7 +259,10 @@ The content of these files is structured as follows:
 - for each node:
     - node position (x y z)
 - for each cell:
-    - cell type, cell nodes (type n0 n1 n2 ...)
+    - in case of polyhedral cell type:
+        - cell type, face count, face node counts, face nodes (type nfaces nface0nodes nface1nodes ... f0n0 f0n1 ... f1n0 f1n1 ...)
+    - any other cell type:
+        - cell type, cell nodes (type n0 n1 n2 ...)
 
 ##### VOF Files
 

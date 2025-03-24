@@ -213,19 +213,38 @@ void dump_vtk_topo_points(FILE *fout, int file_type, double **x, int n_points, i
  * @param n_cells           total number of cells
  * @param point_offset      offset to be added to the given node indices
  */
-void dump_vtk_topo_cells(FILE *fout, int file_type, int **nodes, int *nodes_per_cell, int n_cells, int point_offset)
+void dump_vtk_topo_cells(FILE *fout, int file_type, int **nodes, int *nodes_per_cell, int n_cells,
+                         int *type, int *number_of_poly_faces, int **number_of_poly_face_nodes, int *poly_nodes,
+                         int point_offset)
 {
-    int i_cell, i_node;
+    int i_cell, i_node, i_polyhedron = 0, i_poly_node = 0;
 
     if(file_type == FT_ASCII){
 
         for(i_cell = 0; i_cell < n_cells; ++i_cell){
 
             int n_nodes = nodes_per_cell[i_cell];
+            int cell_type = type[i_cell];
 
-            fprintf(fout, "%d ", n_nodes);
-            for(i_node = 0; i_node < n_nodes; ++i_node){
-                fprintf(fout, "%d ", nodes[i_cell][i_node] + point_offset);
+            if(cell_type == CT_POLYHEDRON){
+                int i_face;
+                int n_faces = number_of_poly_faces[i_polyhedron];
+
+                fprintf(fout, "%d %d ", 1 + n_faces + n_nodes, n_faces);
+                for(i_face = 0; i_face < n_faces; ++i_face){
+                    int n_face_nodes = number_of_poly_face_nodes[i_polyhedron][i_face];
+                    fprintf(fout, "%d ", n_face_nodes);
+                    for(i_node = 0; i_node < n_face_nodes; ++i_node, ++i_poly_node){
+                        fprintf(fout, "%d ", poly_nodes[i_poly_node] + point_offset);
+                    }
+                }
+                ++i_polyhedron;
+            }
+            else{
+                fprintf(fout, "%d ", n_nodes);
+                for(i_node = 0; i_node < n_nodes; ++i_node){
+                    fprintf(fout, "%d ", nodes[i_cell][i_node] + point_offset);
+                }
             }
             fprintf(fout, "\n");
         }
@@ -235,15 +254,51 @@ void dump_vtk_topo_cells(FILE *fout, int file_type, int **nodes, int *nodes_per_
         for(i_cell = 0; i_cell < n_cells; ++i_cell){
 
             int n_nodes = nodes_per_cell[i_cell];
-            int nodes_with_offset[MAX_NODES_PER_CELL_RCFD];
+            int cell_type = type[i_cell];
 
-            for(i_node = 0; i_node < n_nodes; ++i_node){
-                nodes_with_offset[i_node] = nodes[i_cell][i_node] + point_offset;
-                swap4((char*)&nodes_with_offset[i_node]);
+            if(cell_type == CT_POLYHEDRON){
+                int i_face;
+                int n_faces = number_of_poly_faces[i_polyhedron];
+                int list_size =  1 + n_faces + n_nodes;
+                int list_index = 0;
+                int *faces_and_nodes_with_offset = malloc(sizeof(int) * list_size);
+
+                faces_and_nodes_with_offset[list_index] = n_faces;
+                swap4((char*)&faces_and_nodes_with_offset[list_index]);
+                ++list_index;
+
+                for(i_face = 0; i_face < n_faces; ++i_face){
+                    int n_face_nodes = number_of_poly_face_nodes[i_polyhedron][i_face];
+                    faces_and_nodes_with_offset[list_index] = n_face_nodes;
+                    swap4((char*)&faces_and_nodes_with_offset[list_index]);
+                    ++list_index;
+
+                    for(i_node = 0; i_node < n_face_nodes; ++i_node, ++i_poly_node, ++list_index){
+                        faces_and_nodes_with_offset[list_index] = poly_nodes[i_poly_node] + point_offset;
+                        swap4((char*)&faces_and_nodes_with_offset[list_index]);
+                    }
+                }
+
+                swap4((char*)&list_size);
+                fwrite(&list_size, sizeof(int), 1, fout);
+                fwrite(faces_and_nodes_with_offset, sizeof(int), 1 + n_faces + n_nodes, fout);
+
+                free(faces_and_nodes_with_offset);
+
+                ++i_polyhedron;
             }
-            swap4((char*)&n_nodes);
-            fwrite(&n_nodes, sizeof(int), 1, fout);
-            fwrite(nodes_with_offset, sizeof(int), nodes_per_cell[i_cell], fout);
+            else{
+                int nodes_with_offset[MAX_NODES_PER_CELL_RCFD];
+
+                for(i_node = 0; i_node < n_nodes; ++i_node){
+                    nodes_with_offset[i_node] = nodes[i_cell][i_node] + point_offset;
+                    swap4((char*)&nodes_with_offset[i_node]);
+                }
+
+                swap4((char*)&n_nodes);
+                fwrite(&n_nodes, sizeof(int), 1, fout);
+                fwrite(nodes_with_offset, sizeof(int), nodes_per_cell[i_cell], fout);
+            }
         }
     }
 }
@@ -301,7 +356,8 @@ void dump_vtk_topo_multi(rCFD_type *rcfd, FILE *fout)
         if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
             fprintf(fout, "CELLS %d %d\n", n_local_cells, n_local_cells + n_node_ref);
 
-            dump_vtk_topo_cells(fout, rcfd->Dump_Dict->dump_file_type, _C(i_layer).nodes, _C(i_layer).number_of_nodes, n_local_cells, 0);
+            dump_vtk_topo_cells(fout, rcfd->Dump_Dict->dump_file_type, _C(i_layer).nodes, _C(i_layer).number_of_nodes, n_local_cells,
+                                type, _C(i_layer).number_of_poly_faces, _C(i_layer).number_of_poly_face_nodes, _C(i_layer).poly_nodes, 0);
 
             // write cell types
             fprintf(fout, "CELL_TYPES %d\n", n_local_cells);
@@ -314,8 +370,10 @@ void dump_vtk_topo_multi(rCFD_type *rcfd, FILE *fout)
             snprintf(buffer, 64, "\nCELLS %d %d\n", n_local_cells, n_local_cells + n_node_ref);
             fwrite(buffer, sizeof(char), strlen(buffer), fout);
 
-            dump_vtk_topo_cells(fout, rcfd->Dump_Dict->dump_file_type, _C(i_layer).nodes, _C(i_layer).number_of_nodes, n_local_cells, 0);
+            dump_vtk_topo_cells(fout, rcfd->Dump_Dict->dump_file_type, _C(i_layer).nodes, _C(i_layer).number_of_nodes, n_local_cells,
+                                type, _C(i_layer).number_of_poly_faces, _C(i_layer).number_of_poly_face_nodes, _C(i_layer).poly_nodes, 0);
 
+            // write cell types
             snprintf(buffer, 64, "\nCELL_TYPES %d\n", n_local_cells);
             fwrite(buffer, sizeof(char), strlen(buffer), fout);
 
@@ -486,7 +544,13 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
     // write cell definitions
     if(n_nodes > 0){
 
+        int number_of_polyhedra = _C(i_layer).number_of_polyhedra;
+        int *number_of_poly_faces = _C(i_layer).number_of_poly_faces;
+        int **number_of_poly_face_nodes = _C(i_layer).number_of_poly_face_nodes;
+        int number_of_poly_nodes = _C(i_layer).number_of_poly_nodes;
+        int *poly_nodes = _C(i_layer).poly_nodes;
         int *type = _C(i_layer).type;
+        int **type_all = NULL;
         int *number_of_nodes = _C(i_layer).number_of_nodes;
         int **nodes = _C(i_layer).nodes;
         int *n_cells_all = NULL;
@@ -500,6 +564,10 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
             n_cells_all[myid] = n_local_cells;
             for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node)
                 n_cells_all[i_compute_node] = PRF_GIHIGH1(n_cells_all[i_compute_node]);
+            if(myid == 0){
+                type_all = (int**)malloc(sizeof(int*) * compute_node_count);
+                type_all[0] = type;
+            }
         }
 
         if(myid == 0){
@@ -519,7 +587,8 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
                 }
 
                 // proc 0
-                dump_vtk_topo_cells(fout, rcfd->Dump_Dict->dump_file_type, nodes, number_of_nodes, n_cells_all[0], point_offset);
+                dump_vtk_topo_cells(fout, rcfd->Dump_Dict->dump_file_type, nodes, number_of_nodes, n_cells_all[0],
+                                    type, number_of_poly_faces, number_of_poly_face_nodes, poly_nodes, point_offset);
             }
 
             // procs > 0
@@ -531,17 +600,39 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
 
                     number_of_nodes = (int*)malloc(n_cells_all[i_compute_node] * sizeof(int));
                     nodes = malloc_i_2d(n_cells_all[i_compute_node], MAX_NODES_PER_CELL_RCFD);
+                    type_all[i_compute_node] = (int*)malloc(n_cells_all[i_compute_node] * sizeof(int));
 
-                    PRF_CRECV_INT(i_compute_node, number_of_nodes,  n_cells_all[i_compute_node], i_compute_node*3+0);
-                    PRF_CRECV_INT(i_compute_node, nodes[0],         n_cells_all[i_compute_node] * MAX_NODES_PER_CELL_RCFD, i_compute_node*3+1);
+                    PRF_CRECV_INT(i_compute_node, number_of_nodes,  n_cells_all[i_compute_node], i_compute_node*8+0);
+                    PRF_CRECV_INT(i_compute_node, nodes[0],         n_cells_all[i_compute_node] * MAX_NODES_PER_CELL_RCFD, i_compute_node*8+1);
+                    PRF_CRECV_INT(i_compute_node, type_all[i_compute_node], n_cells_all[i_compute_node], i_compute_node*8+2);
+
+                    number_of_poly_faces = NULL;
+                    number_of_poly_face_nodes= NULL;
+                    poly_nodes = NULL;
+                    PRF_CRECV_INT(i_compute_node, &number_of_polyhedra, 1, i_compute_node*8+3);
+                    if(number_of_polyhedra > 0){
+
+                        number_of_poly_faces = malloc(sizeof(int) * number_of_polyhedra);
+                        number_of_poly_face_nodes = malloc_i_2d(number_of_polyhedra, MAX_FACES_PER_POLY_CELL_RCFD);
+
+                        PRF_CRECV_INT(i_compute_node, number_of_poly_faces, number_of_polyhedra, i_compute_node*8+4);
+                        PRF_CRECV_INT(i_compute_node, number_of_poly_face_nodes[0], number_of_polyhedra * MAX_FACES_PER_POLY_CELL_RCFD, i_compute_node*8+5);
+                        PRF_CRECV_INT(i_compute_node, &number_of_poly_nodes, 1, i_compute_node*8+6);
+                        poly_nodes = malloc(sizeof(int) * number_of_poly_nodes);
+                        PRF_CRECV_INT(i_compute_node, poly_nodes, number_of_poly_nodes, i_compute_node*8+7);
+                    }
 
                     if(fout){
 
-                        dump_vtk_topo_cells(fout, rcfd->Dump_Dict->dump_file_type, nodes, number_of_nodes, n_cells_all[i_compute_node], point_offset);
+                        dump_vtk_topo_cells(fout, rcfd->Dump_Dict->dump_file_type, nodes, number_of_nodes, n_cells_all[i_compute_node],
+                                            type_all[i_compute_node], number_of_poly_faces, number_of_poly_face_nodes, poly_nodes, point_offset);
                     }
 
                     free(number_of_nodes);
                     free_i_2d(nodes);
+                    free(number_of_poly_faces);
+                    free_i_2d(number_of_poly_face_nodes);
+                    free(poly_nodes);
                 }
             }
 
@@ -576,8 +667,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
 
                 if(n_cells_all[i_compute_node] > 0){
 
-                    type = (int*)malloc(n_cells_all[i_compute_node] * sizeof(int));
-                    PRF_CRECV_INT(i_compute_node, type, n_cells_all[i_compute_node], i_compute_node*3+2);
+                    type = type_all[i_compute_node];
 
                     if(fout){
 
@@ -596,12 +686,20 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
                     free(type);
                 }
             }
+            free(type_all);
         }
         else{
             if(n_local_cells > 0){
-                PRF_CSEND_INT(node_zero, number_of_nodes,   n_local_cells, myid*3+0);
-                PRF_CSEND_INT(node_zero, nodes[0],          n_local_cells * MAX_NODES_PER_CELL_RCFD, myid*3+1);
-                PRF_CSEND_INT(node_zero, type,              n_local_cells, myid*3+2);
+                PRF_CSEND_INT(node_zero, number_of_nodes,   n_local_cells, myid*8+0);
+                PRF_CSEND_INT(node_zero, nodes[0],          n_local_cells * MAX_NODES_PER_CELL_RCFD, myid*8+1);
+                PRF_CSEND_INT(node_zero, type,              n_local_cells, myid*8+2);
+                PRF_CSEND_INT(node_zero, &number_of_polyhedra, 1, myid*8+3);
+                if(number_of_polyhedra > 0){
+                    PRF_CSEND_INT(node_zero, number_of_poly_faces, number_of_polyhedra, myid*8+4);
+                    PRF_CSEND_INT(node_zero, number_of_poly_face_nodes[0], number_of_polyhedra * MAX_FACES_PER_POLY_CELL_RCFD, myid*8+5);
+                    PRF_CSEND_INT(node_zero, &number_of_poly_nodes, 1, myid*8+6);
+                    PRF_CSEND_INT(node_zero, poly_nodes, number_of_poly_nodes, myid*8+7);
+                }
             }
         }
 
@@ -728,7 +826,7 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
     }
 
     // write vof data
-    if(rcfd->Dump_Dict->dump_vof){
+    if(rcfd->Dump_Dict->dump_vof && _C(i_layer).vof){
         for(i_phase = 0; i_phase < phase_count; ++i_phase){
             double **vof_data   = _C(i_layer).vof[i_frame];
 
@@ -765,33 +863,37 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
     for(i_phase = 0; i_phase < phase_count; ++i_phase){
 
         int phase_data_count= rcfd->Phase_Dict[i_phase].number_of_data;
-        double **cell_data  = _C(i_layer).data[i_phase];
 
-        for(i_data = 0; i_data < phase_data_count; ++i_data){
-            if(rcfd->Dump_Dict->dump_cell_data[i_phase][i_data]){
-                if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
-                    fprintf(fout, "SCALARS phase%d_data%d double 1\n", i_phase, i_data); // TODO: custom data label
-                    fprintf(fout, "LOOKUP_TABLE default\n");
-                    for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
-                        fprintf(fout, "%f\n", cell_data[i_cell][i_data]);
+        if(phase_data_count > 0 && _C(i_layer).data){
+
+            double **cell_data  = _C(i_layer).data[i_phase];
+
+            for(i_data = 0; i_data < phase_data_count; ++i_data){
+                if(rcfd->Dump_Dict->dump_cell_data[i_phase][i_data]){
+                    if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                        fprintf(fout, "SCALARS phase%d_data%d double 1\n", i_phase, i_data); // TODO: custom data label
+                        fprintf(fout, "LOOKUP_TABLE default\n");
+                        for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
+                            fprintf(fout, "%f\n", cell_data[i_cell][i_data]);
+                        }
                     }
-                }
-                else{
-                    char buffer[80];
-                    snprintf(buffer, 80, "SCALARS phase%d_data%d %s 1\n"
-                                         "LOOKUP_TABLE default\n", i_phase, i_data, DOUBLE_PRECISION?"double":"float");
-                    fwrite(buffer, sizeof(char), strlen(buffer), fout);
+                    else{
+                        char buffer[80];
+                        snprintf(buffer, 80, "SCALARS phase%d_data%d %s 1\n"
+                                             "LOOKUP_TABLE default\n", i_phase, i_data, DOUBLE_PRECISION?"double":"float");
+                        fwrite(buffer, sizeof(char), strlen(buffer), fout);
 
-                    for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
+                        for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
 #if DOUBLE_PRECISION
-                        double cdata = cell_data[i_cell][i_data];
-                        swap8((char*)&cdata);
-                        fwrite(&cdata, sizeof(double), 1, fout);
+                            double cdata = cell_data[i_cell][i_data];
+                            swap8((char*)&cdata);
+                            fwrite(&cdata, sizeof(double), 1, fout);
 #else
-                        float cdata = cell_data[i_cell][i_data];
-                        swap4((char*)&cdata);
-                        fwrite(&cdata, sizeof(float), 1, fout);
+                            float cdata = cell_data[i_cell][i_data];
+                            swap4((char*)&cdata);
+                            fwrite(&cdata, sizeof(float), 1, fout);
 #endif // DOUBLE_PRECISION
+                        }
                     }
                 }
             }
@@ -801,33 +903,37 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
     // write user data
     {
         int user_data_count = _CELL_DICT(i_layer).number_of_user_vars;
-        double **cell_user_data = _C(i_layer).user;
 
-        for(i_data = 0; i_data < user_data_count; ++i_data){
-            if(rcfd->Dump_Dict->dump_user_data[i_data]){
-                if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
-                    fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
-                    fprintf(fout, "LOOKUP_TABLE default\n");
-                    for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
-                        fprintf(fout, "%f\n", cell_user_data[i_cell][i_data]);
+        if(user_data_count > 0 && _C(i_layer).user){
+
+            double **cell_user_data = _C(i_layer).user;
+
+            for(i_data = 0; i_data < user_data_count; ++i_data){
+                if(rcfd->Dump_Dict->dump_user_data[i_data]){
+                    if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                        fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
+                        fprintf(fout, "LOOKUP_TABLE default\n");
+                        for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
+                            fprintf(fout, "%f\n", cell_user_data[i_cell][i_data]);
+                        }
                     }
-                }
-                else{
-                    char buffer[80];
-                    snprintf(buffer, 80, "SCALARS user_data%d %s 1\n"
-                                         "LOOKUP_TABLE default\n", i_data, DOUBLE_PRECISION?"double":"float");
-                    fwrite(buffer, sizeof(char), strlen(buffer), fout);
+                    else{
+                        char buffer[80];
+                        snprintf(buffer, 80, "SCALARS user_data%d %s 1\n"
+                                             "LOOKUP_TABLE default\n", i_data, DOUBLE_PRECISION?"double":"float");
+                        fwrite(buffer, sizeof(char), strlen(buffer), fout);
 
-                    for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
+                        for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
 #if DOUBLE_PRECISION
-                        double udata = cell_user_data[i_cell][i_data];
-                        swap8((char*)&udata);
-                        fwrite(&udata, sizeof(double), 1, fout);
+                            double udata = cell_user_data[i_cell][i_data];
+                            swap8((char*)&udata);
+                            fwrite(&udata, sizeof(double), 1, fout);
 #else
-                        float udata = cell_user_data[i_cell][i_data];
-                        swap4((char*)&udata);
-                        fwrite(&udata, sizeof(float), 1, fout);
+                            float udata = cell_user_data[i_cell][i_data];
+                            swap4((char*)&udata);
+                            fwrite(&udata, sizeof(float), 1, fout);
 #endif // DOUBLE_PRECISION
+                        }
                     }
                 }
             }
@@ -838,7 +944,7 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
     {
         int rec_user_data_count = _CELL_DICT(i_layer).number_of_rec_user_vars;
 
-        if(rec_user_data_count > 0){
+        if(rec_user_data_count > 0 && _C(i_layer).rec_user){
 
             int i_frame = rcfd->Rec->global_frame;
             double **cell_rec_user_data = _C(i_layer).rec_user[i_frame];
@@ -897,7 +1003,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
     int n_nodes = PRF_GISUM1(n_local_nodes);
     int *n_cells_all = NULL;
     int i_compute_node;
-    double **vof_data = _C(i_layer).vof[i_frame];
+    double **vof_data = _C(i_layer).vof ? _C(i_layer).vof[i_frame] : NULL;
     double ***vof_data_all = NULL;
 
     n_cells_all = (int*)malloc(sizeof(int) * compute_node_count);
@@ -948,7 +1054,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
         }
     }
 
-    if(rcfd->Dump_Dict->dump_vof){
+    if(rcfd->Dump_Dict->dump_vof && vof_data){
         // gather vof data
         if(myid == 0){
             vof_data_all = (double***)malloc(compute_node_count * sizeof(double***));
@@ -1022,7 +1128,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
         // write cell data of current phase
         int phase_data_count = rcfd->Phase_Dict[i_phase].number_of_data;
 
-        if(phase_data_count > 0){
+        if(phase_data_count > 0 && _C(i_layer).data){
 
             double **cell_data = _C(i_layer).data[i_phase];
 
@@ -1097,7 +1203,8 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
     {
         int user_data_count = _CELL_DICT(i_layer).number_of_user_vars;
 
-        if(user_data_count > 0){
+        if(user_data_count > 0 && _C(i_layer).user){
+
             double **cell_user_data = _C(i_layer).user;
             double ***cell_user_data_all = NULL;
 
@@ -1174,7 +1281,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
     {
         int rec_user_data_count = _CELL_DICT(i_layer).number_of_rec_user_vars;
 
-        if(rec_user_data_count > 0){
+        if(rec_user_data_count > 0 && _C(i_layer).rec_user){
 
             int i_frame = rcfd->Rec->global_frame;
             double **cell_rec_user_data = _C(i_layer).rec_user[i_frame];
@@ -1492,5 +1599,46 @@ void dump_data(rCFD_type *rcfd)
         dump_vtk(rcfd);
     }
 }
+
+
+
+/*****************************************************************************/
+
+#if defined(RCFD_LIB_TEST_MODULES)
+
+/**
+ * @brief test dumping current topology and data to VTK file in single-file
+ *          and multi-file mode
+ * @param rcfd  pointer to rCFD instance
+ * @return 0 on success, else non-zero error code
+ */
+int test_dump(rCFD_type* rcfd)
+{
+    int success = 0;
+#if RP_NODE
+    // store original configuration
+    int orig_dump_interval = rcfd->Dump_Dict->dump_interval;
+    int orig_dump_file_type = rcfd->Dump_Dict->dump_file_type;
+    int orig_multifile_output_on = rcfd->Dump_Dict->multifile_output_on;
+
+    rcfd->Dump_Dict->dump_interval = 1;
+    rcfd->Dump_Dict->dump_file_type = FT_ASCII;
+
+    rcfd->Dump_Dict->multifile_output_on = 0;
+    dump_vtk(rcfd);
+
+    rcfd->Dump_Dict->multifile_output_on = 1;
+    dump_vtk(rcfd);
+
+    // reset to original configuration
+    rcfd->Dump_Dict->dump_interval = orig_dump_interval;
+    rcfd->Dump_Dict->dump_file_type = orig_dump_file_type;
+    rcfd->Dump_Dict->multifile_output_on = orig_multifile_output_on;
+
+#endif // RP_NODE
+
+    return success;
+}
+#endif // RCFD_LIB_TEST_MODULES
 
 #endif // RCFD_DUMP_H

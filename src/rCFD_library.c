@@ -2273,6 +2273,12 @@ int rcfd_test_module(void *handle, const char *module)
         else if(strcmp(module, "report") == 0){
             success |= test_report(rcfd);
         }
+        else if(strcmp(module, "topo") == 0){
+            success |= test_topo(rcfd);
+        }
+        else if(strcmp(module, "dump") == 0){
+            success |= test_dump(rcfd);
+        }
         else{
             return -1;
         }

@@ -1600,4 +1600,45 @@ void dump_data(rCFD_type *rcfd)
     }
 }
 
+
+
+/*****************************************************************************/
+
+#if defined(RCFD_LIB_TEST_MODULES)
+
+/**
+ * @brief test dumping current topology and data to VTK file in single-file
+ *          and multi-file mode
+ * @param rcfd  pointer to rCFD instance
+ * @return 0 on success, else non-zero error code
+ */
+int test_dump(rCFD_type* rcfd)
+{
+    int success = 0;
+#if RP_NODE
+    // store original configuration
+    int orig_dump_interval = rcfd->Dump_Dict->dump_interval;
+    int orig_dump_file_type = rcfd->Dump_Dict->dump_file_type;
+    int orig_multifile_output_on = rcfd->Dump_Dict->multifile_output_on;
+
+    rcfd->Dump_Dict->dump_interval = 1;
+    rcfd->Dump_Dict->dump_file_type = FT_ASCII;
+
+    rcfd->Dump_Dict->multifile_output_on = 0;
+    dump_vtk(rcfd);
+
+    rcfd->Dump_Dict->multifile_output_on = 1;
+    dump_vtk(rcfd);
+
+    // reset to original configuration
+    rcfd->Dump_Dict->dump_interval = orig_dump_interval;
+    rcfd->Dump_Dict->dump_file_type = orig_dump_file_type;
+    rcfd->Dump_Dict->multifile_output_on = orig_multifile_output_on;
+
+#endif // RP_NODE
+
+    return success;
+}
+#endif // RCFD_LIB_TEST_MODULES
+
 #endif // RCFD_DUMP_H

@@ -661,4 +661,155 @@
     }
 #endif
 
+    /*****************************************************************************/
+
+#if defined(RCFD_LIB_TEST_MODULES)
+
+    // forward declarations of required functions
+    void init_topo_dict(rCFD_type *rcfd);
+    void init_topo(rCFD_type *rcfd);
+    void free_topo_dict(rCFD_type *rcfd);
+    void free_topo(rCFD_type *rcfd);
+
+    /**
+     * @brief free current topology (if any), write a topo files consisting of a
+     *           4x4 cells grid on each process and re-initalize the topology with
+     *           this created file; at the end restore original topology
+     * @param rcfd  pointer to rCFD instance
+     * @return 0 on success, else non-zero error code
+     */
+    int test_topo(rCFD_type *rcfd)
+    {
+        int success = 0;
+
+#if RP_NODE
+
+#define MY_GRID_SPACING         0.01
+#define MY_CELL_HEIGHT          0.05
+#define MY_CELL_AREA            MY_GRID_SPACING*MY_CELL_HEIGHT
+#define MY_CELL_VOLUME          MY_CELL_AREA*MY_GRID_SPACING
+#define MY_INT_CELL_COUNT       16
+#define MY_INT_FACE_COUNT       24
+#define MY_INT_FACE_COUNT_HALF  12
+#define MY_NODE_COUNT           50
+#define MY_NODE_COUNT_HALF      25
+#define MY_NODE_COUNT_HALF_SQRT 5
+
+        char    filename[80];
+        char    *orig_topo_filename = rcfd->File_Dict->Topo_filename;
+        FILE    *f_topo = NULL;
+
+        rcfd->File_Dict->Topo_filename = (char*)malloc(32*sizeof(char));
+        strcpy(rcfd->File_Dict->Topo_filename, "./data/topo/topo_test");
+        snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+        f_topo = fopen(filename, "wt");
+
+        if(!f_topo){
+
+            free(rcfd->File_Dict->Topo_filename);
+            rcfd->File_Dict->Topo_filename = orig_topo_filename;
+            return 1;
+        }
+
+        // write topo files (only internal cells and internal faces)
+        {
+            int i_cell, i_face, i_node, i_node_depth;
+            double node_z = 0.0;
+
+            fprintf(f_topo, "%d %d %d ", MY_INT_CELL_COUNT, MY_INT_FACE_COUNT, MY_NODE_COUNT);
+
+            // internal cells
+            for(i_cell = 0; i_cell < MY_INT_CELL_COUNT; ++i_cell){
+
+                fprintf(f_topo, "%e %e %e %e %d \n",
+                                (i_cell%4)*MY_GRID_SPACING+4*MY_GRID_SPACING*myid,
+                                (i_cell/4)*MY_GRID_SPACING,
+                                0.0, MY_CELL_VOLUME, myid);
+            }
+
+            // internal faces with normal in x-direction
+            for(i_face = 0; i_face < MY_INT_FACE_COUNT_HALF; ++i_face){
+
+                fprintf(f_topo, "%d %d %e %e %e \n",
+                        i_face+i_face/3,   // 0 1 2  4 5 6  8  9 10  12 13 14
+                        i_face+i_face/3+1, // 1 2 3  5 6 7  9 10 11  13 14 15
+                         MY_CELL_AREA, 0.0, 0.0);
+            }
+            // internal faces with normal in y-direction
+            for(; i_face < MY_INT_FACE_COUNT; ++i_face){
+
+                fprintf(f_topo, "%d %d %e %e %e \n",
+                        i_face-MY_INT_FACE_COUNT_HALF,
+                        i_face-MY_INT_FACE_COUNT_HALF + 4,
+                        0.0, MY_CELL_AREA, 0.0);
+            }
+
+            // cell node positions
+            for(i_node_depth = 0; i_node_depth < 2; ++i_node_depth) {
+
+                for(i_node = 0; i_node < MY_NODE_COUNT_HALF; ++i_node){
+
+                    fprintf(f_topo, "%e %e %e \n",
+                            -0.5*MY_GRID_SPACING + (i_node%MY_NODE_COUNT_HALF_SQRT)*MY_GRID_SPACING + 4*MY_GRID_SPACING*myid,
+                            -0.5*MY_GRID_SPACING + (i_node/MY_NODE_COUNT_HALF_SQRT)*MY_GRID_SPACING,
+                            node_z);
+                }
+
+                node_z += MY_CELL_HEIGHT;
+            }
+
+            // cell node indices
+            for(i_cell = 0; i_cell < MY_INT_CELL_COUNT; ++i_cell){
+
+                fprintf(f_topo, "%d %d %d %d %d %d %d %d %d \n",
+                        CT_HEXAHEDRON,
+                        i_cell + (i_cell/4),
+                        i_cell + (i_cell/4) + 1,
+                        i_cell + (i_cell/4) + MY_NODE_COUNT_HALF_SQRT + 1,
+                        i_cell + (i_cell/4) + MY_NODE_COUNT_HALF_SQRT,
+                        i_cell + (i_cell/4) + MY_NODE_COUNT_HALF,
+                        i_cell + (i_cell/4) + MY_NODE_COUNT_HALF + 1,
+                        i_cell + (i_cell/4) + MY_NODE_COUNT_HALF + MY_NODE_COUNT_HALF_SQRT + 1,
+                        i_cell + (i_cell/4) + MY_NODE_COUNT_HALF + MY_NODE_COUNT_HALF_SQRT);
+            }
+
+            fclose(f_topo);
+        }
+
+        // free any existing topo
+        free_topo(rcfd);
+        free_topo_dict(rcfd);
+
+        // initialize test topo
+        init_topo_dict(rcfd);
+        init_topo(rcfd);
+
+        // free test topo
+        free_topo(rcfd);
+        free_topo_dict(rcfd);
+
+        // reset to original topo
+        free(rcfd->File_Dict->Topo_filename);
+        rcfd->File_Dict->Topo_filename = orig_topo_filename;
+
+        init_topo_dict(rcfd);
+        init_topo(rcfd);
+
+#undef MY_GRID_SPACING
+#undef MY_CELL_HEIGHT
+#undef MY_CELL_AREA
+#undef MY_CELL_VOLUME
+#undef MY_INT_CELL_COUNT
+#undef MY_INT_FACE_COUNT
+#undef MY_INT_FACE_COUNT_HALF
+#undef MY_NODE_COUNT
+#undef MY_NODE_COUNT_HALF
+#undef MY_NODE_COUNT_HALF_SQRT
+
+#endif // RP_NODE
+
+        return success;
+    }
+#endif // RCFD_LIB_TEST_MODULES
+
 #endif

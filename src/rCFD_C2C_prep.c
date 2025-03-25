@@ -2100,8 +2100,8 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
         }
         // else tracer based shifts ...
 
-        rCFD_write_C2Cs(rcfd);
-
         rCFD_write_fields(rcfd);
+
+        rCFD_write_C2Cs(rcfd);
     }
 }

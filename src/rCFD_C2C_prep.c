@@ -615,7 +615,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
     if(strcmp(p->injection->name, "rcfd_tracer") == 0){
 
 #if 1  /*local vars */
-        int     i_thread, i_cell, i_phase, i_tracer, i_layer = 0;
+        int     i_thread, i_cell, i_phase, i_phase_fluent, i_tracer, i_layer = 0;
         double  rand_real = 0., time_ratio, random_walk_velocity, v_mag = -1.0;
 
         Thread  *t_phase = NULL;
@@ -631,7 +631,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
         /* 2. Multiphase settings, Fluent to rCFD cell id */
         {
-            if(rcfd_is_vof_on(myrcfd)){
+            if(!rcfd_is_vof_on(myrcfd)){
 
                 i_phase = 0;
                 t_phase = t;
@@ -639,7 +639,8 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
             else{
 
                 i_phase = (int)p->user[p_phase_id];
-                t_phase = THREAD_SUB_THREAD(t, i_phase);
+                i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
+                t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
             }
 
             i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];

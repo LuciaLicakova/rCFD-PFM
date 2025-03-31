@@ -1,16 +1,20 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_topo.h
+ * @copyright   (C) 2023-
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ * @authors     Daniel Queteschiner
+ *****************************************************************************/
+
 #ifndef RCFD_TOPO
 #define RCFD_TOPO
 
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
 #include "rCFD_utilities.h"
-
-/* (C)  2023
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
     /**
      * @brief Read the cell count from the (process-specific) topology file
@@ -401,6 +405,13 @@
 
 #if RP_NODE
 
+    /**
+     * @brief Get the area of the given face.
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     * @param i_face    specifies the face to query
+     * @return the face area
+     */
     double topo_face_area(rCFD_type* rcfd, const int i_layer, const int i_face)
     {
         int     i_dim;
@@ -421,6 +432,13 @@
     }
 
 
+    /**
+     * @brief Get the neighbor cutoff distance for the given cell.
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     * @param i_cell    specifies the cell to query
+     * @return the cutoff distance
+     */
     double topo_get_neigh_cutoff_dist(rCFD_type *rcfd, const short i_layer, const int i_cell)
     {
         double max_dist = 0.0;
@@ -438,6 +456,11 @@
     }
 
 
+    /**
+     * @brief Initialize the neighbor cell lists.
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     */
     void topo_init_neigh_cells(rCFD_type *rcfd, const short i_layer)
     {
 #if 1   // local vars
@@ -615,6 +638,11 @@
         }
     }
 
+    /**
+     * @brief Initialize the global and process-local bounding boxes
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     */
     void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)
     {
 #if 1   // local vars

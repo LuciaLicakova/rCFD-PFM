@@ -377,6 +377,8 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
 
             memcpy(&_C(i_layer).cfd_diff[i_phase][0][0], cfd_diff, sizeof(double) * _CELL_DICT(i_layer).number_of_cells * 6);
         }
+
+        return 0;
     }
 #endif // RP_NODE
 
@@ -474,7 +476,7 @@ int rcfd_interpolate_shifts(void *handle)
     }
 #endif
 
-    return 0;
+    return -1;
 }
 
 /**

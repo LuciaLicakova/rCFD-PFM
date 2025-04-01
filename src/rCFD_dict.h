@@ -710,6 +710,45 @@ int set_face_dict_property_i(void *handle, int i_layer, const char *property, in
 }
 
 /**
+ * @brief set integer property in node dict
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the layer if the property is per-layer
+ * @param property  name of the property to be set
+ * @param value     integer value to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int set_node_dict_property_i(void *handle, int i_layer, const char *property, int value)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(!(rcfd->dict_write_permission_mask & WRITE_NODE_DICT))
+            return -1;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return -1;
+
+        if(strcmp(property, "number_of_nodes") == 0){
+
+            _NODE_DICT(i_layer).number_of_nodes = value;
+        }
+        else{
+
+            return -1;
+        }
+
+        return 0;
+    }
+#endif
+
+    return -1;
+}
+
+/**
  * @brief set integer property in dump dict
  *
  * @param handle    pointer to previously created rCFD instance

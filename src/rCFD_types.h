@@ -704,6 +704,8 @@
 
         void (*_user_set_face_dict)(void *, const short i_layer);
 
+        void (*_user_set_node_dict)(void *, const short i_layer);
+
         void (*_user_pre_proc)(void *); // preparation only
 
         void (*_user_init_cells)(void *, const short i_layer); // no default function
@@ -711,6 +713,8 @@
         void (*_user_init_faces)(void *, const short i_layer); // no default function
 
         void (*_user_init_cell_hosts)(void *, const short i_layer); // no default function
+
+        void (*_user_init_nodes)(void *, const short i_layer);
 
         void (*_user_init_data)(void *, const short i_layer); // run only
 

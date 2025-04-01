@@ -233,7 +233,7 @@
             _C(i_layer).nodes           = NULL;
         }
 
-        /* memory for polyhedron nodes gets allocated upon topo read if needed */
+        /* memory for polyhedron nodes gets allocated upon topo set/read if needed */
         _C(i_layer).number_of_poly_faces        = NULL;
         _C(i_layer).number_of_poly_face_nodes   = NULL;
         _C(i_layer).number_of_poly_nodes        = 0;

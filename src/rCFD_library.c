@@ -2717,6 +2717,11 @@ int rcfd_get_norm_coarsening(void *handle)
     return -1;
 }
 
+/**
+ * @brief get the norm format
+ * @param handle    pointer to previously created rCFD instance
+ * @return the norm format or -1 if handle is invalid or not in preparation mode
+ */
 int rcfd_get_norm_format(void *handle)
 {
 #if RP_NODE

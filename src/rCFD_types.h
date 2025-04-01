@@ -503,7 +503,7 @@
         int         *number_of_poly_faces;      /**< number of cell faces for polyhedral cells [i_polyhedron] */
         int         **number_of_poly_face_nodes;/**< number of face nodes for polyhedral cells [i_polyhedron][i_face] */
         int         number_of_poly_nodes;       /**< total number of all poly nodes (length of poly_nodes array) */
-        int         *poly_nodes;                /**< indices into face node array [i_node] */
+        int         *poly_nodes;                /**< indices into face node array, consecutive for all polyhedral cells [i_node] */
 
     } Cell_type;
 

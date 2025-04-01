@@ -120,6 +120,9 @@ int*     rcfd_get_face_c0   (void *handle, int i_layer); // [i_face]
 int*     rcfd_get_face_c1   (void *handle, int i_layer); // [i_face]
 double** rcfd_get_face_area (void *handle, int i_layer); // [i_face][i_dim]
 
+// direct access to Node_type arrays
+double** rcfd_get_node      (void *handle, int i_layer); // [i_node][i_dim]
+
 // direct access to Phase_Dict_type arrays
 double* rcfd_get_phase_user (void *handle, int i_phase);
 

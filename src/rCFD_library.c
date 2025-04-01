@@ -2139,6 +2139,31 @@ double** rcfd_get_face_area(void *handle, int i_layer)
     return NULL;
 }
 
+// direct access to Node_type arrays
+/**
+ * @brief get (process-local) node position array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return pointer to node positions or NULL if handle or i_layer is invalid
+ */
+double** rcfd_get_node(void *handle, int i_layer)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return NULL;
+
+        return _N(i_layer).x; //[i_node][i_dim]
+    }
+#endif // RP_NODE
+
+    return NULL;
+}
+
 // direct access to Rec_type arrays
 /**
  * @brief get (process-local) global frame

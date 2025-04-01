@@ -1676,6 +1676,42 @@ void rcfd_map_layer(void *handle, int from, int to)
 
 
 // access methods
+
+// indirect access to Cell_type arrays
+/**
+ * @brief set cell shape type and nodes of the given cell; cell shapes must be set in consecutive ascending order of cell indices;
+ *          cell shapes must not be reset;
+ * @param handle            pointer to previously created rCFD instance
+ * @param i_layer           specifies the cell layer
+ * @param i_cell            specifies the cell to define
+ * @param cell_type         specifies cell shape type (one of CELL_TYPE as in VTK)
+ * @param cell_node_ids     array containing the number of cell nodes followed by the node indices
+ * @param poly_face_nodes   in case of polyhedral cells, array containing the number of polyfaces followed by the the node count of each face
+ *                          otherwise might be NULL
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_set_cell_shape(void *handle, int i_layer, int i_cell, int cell_type, const int *cell_node_ids, const int *poly_face_nodes)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return -1;
+
+        if(i_cell < 0 || i_cell >= _CELL_DICT(i_layer).number_of_cells)
+            return -1;
+
+
+        return topo_set_cell_nodes(rcfd, i_layer, i_cell, cell_type, cell_node_ids, poly_face_nodes);
+    }
+#endif // RP_NODE
+
+    return -1;
+}
+
 // direct access to MPI_Cell_type arrays
 /**
  * @brief get (process-local) cell host array

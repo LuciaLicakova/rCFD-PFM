@@ -212,6 +212,132 @@
 
 
     /**
+     * @brief set cell shape type and nodes of the given cell; cell shapes must be set in consecutive ascending order of cell indices;
+     *          cell shapes must not be reset;
+     * @param rcfd              pointer to rCFD instance
+     * @param i_layer           specifies the layer of the topology data
+     * @param i_cell            specifies the cell to define
+     * @param cell_type         specifies cell shape type (one of CELL_TYPE as in VTK)
+     * @param cell_node_ids     array containing the number of cell nodes followed by the node indices
+     * @param poly_face_nodes   in case of polyhedral cells, array containing the number of polyfaces followed by the the node count of each face,
+     *                          otherwise might be NULL
+     * @retval -1 Error
+     * @retval 0 OK
+     */
+    int topo_set_cell_nodes(rCFD_type *rcfd, int i_layer, int i_cell, int cell_type, const int *cell_node_ids, const int *poly_face_nodes)
+    {
+#if RP_NODE
+        int i_face, i_node;
+        int i_polyhedron = _C(i_layer).number_of_polyhedra;
+        int number_of_cell_nodes;
+
+        // check for valid input
+        if(!cell_node_ids)
+            return -1;
+
+        // check if cell shape memory is allocated (i.e. if dictionary was set up correctly)
+        if(!_C(i_layer).type || !_C(i_layer).nodes)
+            return -1;
+
+        // check if this cell was already set
+        if(_C(i_layer).number_of_nodes[i_cell] != 0)
+            return -1;
+
+        number_of_cell_nodes = cell_node_ids[0];
+
+        switch(cell_type){
+
+        case CT_VERTEX:
+            if(number_of_cell_nodes != 1) return -1;
+            break;
+        case CT_TRIANGLE:
+            if(number_of_cell_nodes != 3) return -1;
+            break;
+        case CT_QUADRILATERAL:
+        case CT_TETRAHEDRON:
+            if(number_of_cell_nodes != 4) return -1;
+            break;
+        case CT_PYRAMID:
+            if(number_of_cell_nodes != 5) return -1;
+            break;
+        case CT_WEDGE:
+            if(number_of_cell_nodes != 6) return -1;
+            break;
+        case CT_HEXAHEDRON:
+            if(number_of_cell_nodes != 8) return -1;
+            break;
+        case CT_POLYHEDRON:
+            if(!poly_face_nodes) return -1;
+
+            _C(i_layer).number_of_poly_faces = realloc(_C(i_layer).number_of_poly_faces, sizeof(int) * (i_polyhedron+1));
+            _C(i_layer).number_of_poly_face_nodes = realloc_i_2d(_C(i_layer).number_of_poly_face_nodes, i_polyhedron+1, MAX_FACES_PER_POLY_CELL_RCFD);
+
+            _C(i_layer).number_of_poly_faces[i_polyhedron] = poly_face_nodes[0];
+
+            for(i_face = 0; i_face < _C(i_layer).number_of_poly_faces[i_polyhedron]; ++i_face){
+
+                _C(i_layer).number_of_poly_face_nodes[i_polyhedron][i_face] = poly_face_nodes[1 + i_face];
+            }
+
+            _C(i_layer).poly_nodes = realloc(_C(i_layer).poly_nodes, sizeof(int) * (_C(i_layer).number_of_poly_nodes+number_of_cell_nodes));
+            break;
+        default:
+            report_error(rcfd, RC_INITIALIZE, "[%d] topo_set_cell_nodes: unknown cell type '%d' for cell %d. "
+                                                "Cell node information will not be available for dump.",
+                                                myid, _C(i_layer).type[i_cell], i_cell);
+
+            _NODE_DICT(i_layer).number_of_nodes = -1;
+            return -1;
+        }
+
+        _C(i_layer).type[i_cell] = cell_type;
+
+        if(i_cell < _CELL_DICT(i_layer).number_of_int_cells){
+
+            _NODE_DICT(i_layer).number_of_int_node_references += number_of_cell_nodes;
+
+            /* in case of polyhedra add number of faces and number of nodes per face to dump right amount of data in VTK */
+            if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+
+                _NODE_DICT(i_layer).number_of_int_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
+            }
+        }
+        else{
+
+            _NODE_DICT(i_layer).number_of_ext_node_references += number_of_cell_nodes;
+
+            if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+
+                _NODE_DICT(i_layer).number_of_ext_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
+            }
+        }
+
+        if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+
+            for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
+
+                _C(i_layer).poly_nodes[_C(i_layer).number_of_poly_nodes+i_node] = cell_node_ids[1 + i_node];
+            }
+
+            _C(i_layer).number_of_poly_nodes += number_of_cell_nodes;
+            ++i_polyhedron;
+        }
+        else{
+
+            for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
+
+                _C(i_layer).nodes[i_cell][i_node] = cell_node_ids[1 + i_node];
+            }
+        }
+
+        _C(i_layer).number_of_nodes[i_cell] = number_of_cell_nodes;
+        _C(i_layer).number_of_polyhedra = i_polyhedron;
+
+#endif // RP_NODE
+        return 0;
+    }
+
+    /**
      * @brief Read cell node data from the given (process-specific) topology file
      * @param rcfd              pointer to rCFD instance
      * @param i_layer           specifies the layer of the topology data

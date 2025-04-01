@@ -96,6 +96,8 @@ double  rcfd_get_timestep       (void *handle, int i_layer);
 void    rcfd_map_layer          (void *handle, int from, int to);
 
 // access methods
+// indirect access to Cell_type arrays
+int      rcfd_set_cell_shape(void *handle, int i_layer, int i_cell, int cell_type, const int *cell_node_ids, const int *poly_face_nodes);
 // direct access to Cell_type arrays
 int*     rcfd_get_cell_host         (void *handle, int i_layer); // [i_cell]
 double** rcfd_get_cell_center       (void *handle, int i_layer); // [i_cell][i_dim]

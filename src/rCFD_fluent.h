@@ -592,7 +592,7 @@
     }
 
     /**
-     * @brief Convert Ansys Fluent cell type and order of node indices to VTK definition
+     * @brief Convert ANSYS Fluent cell type and order of node indices to VTK definition
      * @param fluent_cell_type  Ansys Fluent cell type
      * @param cell_node_ids     Ansys Fluent cell node ids to be reordered to VTK definition
      * @return corresponding VTK cell type or vertex type if unsupported
@@ -643,9 +643,11 @@
     }
 
     /**
-     * @brief fluent_init_nodes
-     * @param handle
-     * @param i_layer
+     * @brief extract the cell type and cell nodes from the ANSYS Fluent mesh
+     *        to initialize the corresponding rCFD cell/node data structures.
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
      */
     void fluent_init_nodes(void *handle, const short i_layer)
     {

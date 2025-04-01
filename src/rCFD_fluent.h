@@ -360,6 +360,16 @@
 #endif // RP_NODE
     }
 
+    void fluent_set_node_dict(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        if(i_layer == 0){
+
+            rcfd_set_dict_property_i(handle, "Node_Dict", i_layer, -1, -1, "number_of_nodes", Fluent_Topo->number_of_nodes);
+        }
+#endif // RP_NODE
+    }
+
     /**
      * @brief extract cell centers and cell volumes from the ANSYS Fluent mesh
      *        to initialize the corresponding rCFD cell data structures. Note
@@ -579,6 +589,190 @@
 
             }}
         }
+    }
+
+    /**
+     * @brief Convert Ansys Fluent cell type and order of node indices to VTK definition
+     * @param fluent_cell_type  Ansys Fluent cell type
+     * @param cell_node_ids     Ansys Fluent cell node ids to be reordered to VTK definition
+     * @return corresponding VTK cell type or vertex type if unsupported
+     */
+    int fluent_to_vtk_cell_type(int fluent_cell_type, int *cell_node_ids)
+    {
+        int tmp_node_id;
+        switch(fluent_cell_type){
+
+        case TRI_CELL:
+            // Fluent = VTK
+            return CT_TRIANGLE;
+#if RP_2D
+        case QUAD_CELL:
+            // Fluent = VTK
+            return CT_QUADRILATERAL;
+#endif
+        case TET_CELL:
+            // Fluent =/= VTK
+            tmp_node_id = cell_node_ids[2];
+            cell_node_ids[2] = cell_node_ids[3];
+            cell_node_ids[3] = tmp_node_id;
+            return CT_TETRAHEDRON;
+        case PYRAMID_CELL:
+            // Fluent =/= VTK
+            tmp_node_id = cell_node_ids[2];
+            cell_node_ids[2] = cell_node_ids[4];
+            cell_node_ids[4] = tmp_node_id;
+            return CT_PYRAMID;
+        case WEDGE_CELL:
+            // Fluent = VTK
+            return CT_WEDGE;
+        case HEX_CELL:
+            tmp_node_id = cell_node_ids[2];
+            cell_node_ids[2] = cell_node_ids[4];
+            cell_node_ids[4] = tmp_node_id;
+            tmp_node_id = cell_node_ids[6];
+            cell_node_ids[6] = cell_node_ids[8];
+            cell_node_ids[8] = tmp_node_id;
+            return CT_HEXAHEDRON;
+        case POLY_CELL:
+            return CT_POLYHEDRON;
+        default:
+            // store any unsupported cell type as vertex
+            Message("\n... WARNING: fluent_to_vtk_cell_type: unsupported cell type %d", cell_type[i_cell]);
+            return CT_VERTEX;
+        }
+    }
+
+    /**
+     * @brief fluent_init_nodes
+     * @param handle
+     * @param i_layer
+     */
+    void fluent_init_nodes(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        if(i_layer == 0){
+
+            int i_node,i_fluent_cell;
+            int node_local_id = 0;
+            double  **node_x  = rcfd_get_node(handle, i_layer);
+            Node    *node;
+            Domain  *d = Get_Domain(1);
+            Thread  *t = NULL;
+
+            {
+                // init node properties for all nodes
+                thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
+
+                    begin_c_loop_all(i_fluent_cell, t){
+
+                        c_node_loop(i_fluent_cell,t,i_node){
+
+                            node = C_NODE(i_fluent_cell,t,i_node);
+
+                            N_UDMI(node, NODE_VSITED)   =  0.0; // not yet visited
+                            N_UDMI(node, NODE_LOCAL_ID) = -1.0; // not yet set
+                        }
+                    }end_c_loop_all(i_fluent_cell,t)
+                }}
+
+                // set node positions and local node IDs
+                thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
+
+                    i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+                    begin_c_loop_all(i_fluent_cell, t){
+
+                        c_node_loop(i_fluent_cell,t,i_node){
+
+                            node = C_NODE(i_fluent_cell,t,i_node);
+
+                            if(N_UDMI(node, NODE_VSITED) == 0.0){
+
+                                node_x[node_local_id][0] = NODE_X(node);
+                                node_x[node_local_id][1] = NODE_Y(node);
+                                node_x[node_local_id][2] = NODE_Z(node);
+
+                                N_UDMI(node, NODE_VSITED)   = 1.0;
+                                N_UDMI(node, NODE_LOCAL_ID) = node_local_id;
+                                node_local_id++;
+                            }
+                        }
+                    }end_c_loop_all(i_fluent_cell,t)
+                }}
+            }
+        }
+
+        // set cell types and node indices
+        {
+            int cell_type;
+            int number_of_cell_faces;
+            int *poly_face_nodes = NULL; // contains number of poly faces followed by number of face nodes
+            int *cell_node_ids = NULL; // contains number of nodes followed by node IDs
+
+            begin_c_loop_all(i_fluent_cell, t){
+
+                i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+                cell_type = C_TYPE(i_fluent_cell, t);
+
+                number_of_cell_faces = C_NFACES(i_fluent_cell, t); // cell face count
+
+                if(number_of_cell_faces > MAX_FACES_PER_POLY_CELL_RCFD){
+
+                    Message("\n... WARNING: rCFD supports max. %d faces per polyhedron, %d were detected in mesh\n",
+                            myid, MAX_FACES_PER_POLY_CELL_RCFD, number_of_cell_faces);
+                }
+
+                if(cell_type == POLY_CELL){
+
+                    poly_face_nodes = malloc(sizeof(int) * (1 + number_of_cell_faces));
+                    poly_face_nodes[0] = number_of_cell_faces;
+                    // Note that C_NNODES(i_fluent_cell, t) is different from the sum of all face nodes F_NNODES(i_fluent_face, tf)
+                    cell_node_ids = (int*)malloc(sizeof(int) * 1);
+                    cell_node_ids[0] = 0;
+
+                    c_face_loop(i_fluent_cell,t,i_face){
+
+                        int i_fluent_face = C_FACE(i_fluent_cell, t, i_face);
+                        Thread *tf = C_FACE_THREAD(i_fluent_cell, t, i_face);
+                        int number_of_face_nodes = F_NNODES(i_fluent_face, tf);
+
+                        poly_face_nodes[i_face+1] = number_of_face_nodes;
+                        cell_node_ids = realloc(cell_node_ids, sizeof(int) * (1 + cell_node_ids[0] + number_of_face_nodes));
+
+                        f_node_loop(i_fluent_face, tf, i_node){
+
+                            node = F_NODE(i_fluent_face, tf, i_node);
+                            cell_node_ids[1+cell_node_ids[0]+i_node] = N_UDMI(node, NODE_LOCAL_ID);
+                        }
+                        cell_node_ids[0] += number_of_face_nodes;
+                    }
+                }
+                else
+                {
+                    cell_node_ids = realloc(cell_node_ids, sizeof(int) * (1 + C_NNODES(i_fluent_cell, t)));
+                    cell_node_ids[0] = C_NNODES(i_fluent_cell, t); // cell node count
+
+                    c_node_loop(i_fluent_cell,t,i_node){
+
+                        if(i_node == MAX_NODES_PER_CELL_RCFD) break;
+
+                        node = C_NODE(i_fluent_cell,t,i_node);
+
+                        cell_node_ids[i_node+1] = N_UDMI(node, NODE_LOCAL_ID);
+                    }
+                }
+
+                cell_type = fluent_to_vtk_cell_type(cell_type, cell_node_ids);
+
+                rcfd_set_cell_shape(handle, i_layer, i_cell, cell_type, cell_node_ids, poly_face_nodes);
+            }
+
+            free(poly_face_nodes);
+            free(cell_node_ids);
+        }
+
+#endif // RP_NODE
     }
 
     /**

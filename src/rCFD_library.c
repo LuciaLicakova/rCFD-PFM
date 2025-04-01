@@ -554,6 +554,33 @@ int rcfd_write_recurrence(void *handle)
 }
 
 /**
+ * @brief Write cell, face and node data to (process-specific) topology files
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_write_topo(void *handle)
+{
+#if RP_NODE
+
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(!rcfd->initialized){
+
+            report_error(rcfd, RC_WRITE_TOPOLOGY, "[%d] rcfd_write_topo: rcfd is not initialized", myid);
+            return -1;
+        }
+
+        return topo_write(rcfd);
+    }
+#endif
+
+    return -1;
+}
+
+/**
  * @brief set the norms, vof, local diffusion and user-defined recurrence fields for the current frame;
  *          only available in preparation mode
  * @param handle    pointer to previously created rCFD instance

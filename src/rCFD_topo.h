@@ -529,6 +529,207 @@
     }
 
 
+    /**
+     * @brief Write cell data to the given (process-specific) topology file
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     * @param f_topo    pointer to open topology file with position indicator assumed to be at the start of the cell section
+     * @retval -1 Error
+     * @retval 0 OK
+     */
+    int topo_write_cells(rCFD_type* rcfd, int i_layer, FILE *f_topo)
+    {
+#if RP_NODE
+        int i_cell;
+
+        if(_CELL_DICT(i_layer).number_of_cells <= 0){
+
+            report_info(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_cells: no cells to write",
+                                                    myid, _CELL_DICT(i_layer).number_of_cells);
+
+            fclose(f_topo);
+            return -1;
+        }
+
+        // write internal cells
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+            fprintf(f_topo, "%e %e %e %e %d \n",
+                    _C(i_layer).x[i_cell][0], _C(i_layer).x[i_cell][1], _C(i_layer).x[i_cell][2],
+                    _C(i_layer).volume[i_cell], myid);
+        }
+        // write external cells, actual host value is meaningless as long as it is different from myid
+        for(; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+            fprintf(f_topo, "%e %e %e %e %d \n",
+                    _C(i_layer).x[i_cell][0], _C(i_layer).x[i_cell][1], _C(i_layer).x[i_cell][2],
+                    _C(i_layer).volume[i_cell], -1);
+        }
+#endif
+        return 0;
+    }
+
+    /**
+     * @brief Write face data to the given (process-specific) topology file
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     * @param f_topo    pointer to open topology file with position indicator assumed to be at the start of the face section
+     * @retval -1 Error
+     * @retval 0 OK
+     */
+    int topo_write_faces(rCFD_type* rcfd, int i_layer, FILE *f_topo)
+    {
+#if RP_NODE
+        int i_face;
+
+        if(_FACE_DICT(i_layer).number_of_faces <= 0){
+
+            report_info(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_faces: no faces to write",
+                                                    myid, _FACE_DICT(i_layer).number_of_faces);
+
+            fclose(f_topo);
+            return -1;
+        }
+
+        for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
+
+            fprintf(f_topo, "%d %d %e %e %e \n",
+                   _F(i_layer).c0[i_face], _F(i_layer).c1[i_face],
+                   _F(i_layer).area[i_face][0], _F(i_layer).area[i_face][1], _F(i_layer).area[i_face][2]);
+        }
+#endif
+        return 0;
+    }
+
+    /**
+     * @brief Write cell node data to the given (process-specific) topology file
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     * @param f_topo    pointer to open topology file with position indicator assumed to be at the start of the node section
+     * @retval -1 Error
+     * @retval 0 OK
+     */
+    int topo_write_nodes(rCFD_type* rcfd, int i_layer, FILE *f_topo)
+    {
+#if RP_NODE
+        if(_NODE_DICT(i_layer).number_of_nodes <= 0){
+
+            report_error(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_nodes: no cell nodes to write. ", myid);
+
+            fclose(f_topo);
+            return -1;
+        }
+
+        {
+            int i_cell, i_face, i_node;
+            int i_polyhedron = 0, i_poly_node = 0;
+            int cell_type;
+            int number_of_cell_nodes;
+
+            // write node positions
+            for(i_node = 0; i_node < _NODE_DICT(i_layer).number_of_nodes; ++i_node){
+
+                fprintf(f_topo, "%e %e %e \n",
+                        _N(i_layer).x[i_node][0], _N(i_layer).x[i_node][1], _N(i_layer).x[i_node][2]);
+            }
+
+            // write cell type and node IDs
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                cell_type = _C(i_layer).type[i_cell];
+                number_of_cell_nodes = _C(i_layer).number_of_nodes[i_cell];
+
+                // write the cell type
+                fprintf(f_topo, "%d ", cell_type);
+
+                if(cell_type == CT_POLYHEDRON){
+
+                    int n_faces = _C(i_layer).number_of_poly_faces[i_polyhedron];
+
+                    // write face count
+                    fprintf(f_topo, "%d ", n_faces);
+
+                    // write the node count for each face
+                    for(i_face = 0; i_face < n_faces; ++i_face){
+
+                        fprintf(f_topo, "%d ", _C(i_layer).number_of_poly_face_nodes[i_polyhedron][i_face]);
+                    }
+
+                    // write the nodes of all cell faces
+                    for(i_node = 0; i_node < number_of_cell_nodes; ++i_node, ++i_poly_node){
+
+                        fprintf(f_topo, "%d ", _C(i_layer).poly_nodes[i_poly_node]);
+                    }
+
+                    ++i_polyhedron;
+                }
+                else{
+
+                    for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
+
+                        fprintf(f_topo, "%d ", _C(i_layer).nodes[i_cell][i_node]);
+                    }
+                }
+
+                fprintf(f_topo, "\n");
+            }
+        }
+#endif
+        return 0;
+    }
+
+    /**
+     * @brief Write cell, face and node data to (process-specific) topology files
+     * @param rcfd  pointer to rCFD instance
+     */
+    int topo_write(rCFD_type* rcfd)
+    {
+#if RP_NODE
+        FILE    *f_topo = NULL;
+        int     i_layer = 0;
+        int     write_cell_nodes = 1;
+        int     number_of_cells, number_of_faces, number_of_nodes;
+        char    file_name[80];
+
+        // topo path
+        {
+            snprintf(file_name, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+            f_topo = fopen(file_name, "w");
+
+            if(f_topo == NULL){
+
+                report_error(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write: failed to open file %s", myid, file_name);
+                return -1;
+            }
+        }
+
+        number_of_cells = _CELL_DICT(i_layer).number_of_cells;
+        number_of_faces = _FACE_DICT(i_layer).number_of_faces;
+        number_of_nodes = _NODE_DICT(i_layer).number_of_nodes;
+
+        fprintf(f_topo, "%d %d %d \n", number_of_cells, number_of_faces, write_cell_nodes ? number_of_nodes : 0);
+
+        if(topo_write_cells(rcfd, i_layer, f_topo) != 0)
+            return -1;
+
+        if(topo_write_faces(rcfd, i_layer, f_topo) != 0)
+            return -1;
+
+        // append node and cell type (for dump during run) of all cells
+        if(write_cell_nodes){
+
+            if(topo_write_nodes(rcfd, i_layer, f_topo) != 0)
+                return -1;
+        }
+
+        fclose(f_topo);
+
+        return 0;
+#endif // RP_NODE
+    }
+
+
 #if RP_NODE
 
     /**

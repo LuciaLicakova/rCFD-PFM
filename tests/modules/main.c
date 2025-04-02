@@ -77,6 +77,21 @@ int main(int argc, char *argv[])
         fflush(stdout);
     }
 
+    if(myid == 0) printf("\n");
+    MPI_Barrier(MPI_COMM_WORLD);
+    pass_test = rcfd_test_module(myrcfd, "topo"); fflush(stdout);
+    MPI_Barrier(MPI_COMM_WORLD);
+
+    {
+        if(pass_test != 0){
+            printf("[%d] rCFD failed test 'topo' failed with code %d\n", myid, pass_test);
+        }
+        else{
+            printf("[%d] rCFD passed test 'topo'\n", myid);
+        }
+        fflush(stdout);
+    }
+
     rcfd_close(myrcfd);
 
     MPI_Finalize();

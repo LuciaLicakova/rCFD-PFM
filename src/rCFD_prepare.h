@@ -1702,7 +1702,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                     report_error(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
                     success = -1;
-                    goto fopen_error;
+                    break;
                 }
 
                 for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
@@ -1729,7 +1729,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                     report_error(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
                     success = -1;
-                    goto fopen_error;
+                    break;
                 }
 
                 for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
@@ -1753,7 +1753,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                     report_error(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
                     success = -1;
-                    goto fopen_error;
+                    break;
                 }
 
                 for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
@@ -1768,7 +1768,6 @@ int prep_write_recurrence(rCFD_type *rcfd)
         }
     }
 
-fopen_error:
     host_to_node_int_1(success);
 
     /* free local vars */

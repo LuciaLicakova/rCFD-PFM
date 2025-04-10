@@ -66,11 +66,8 @@
         rcfd->Solver_Dict->data_drifting_on =          0;
         rcfd->Solver_Dict->balance_correction_on =     1;
         rcfd->Solver_Dict->on_the_fly_post_on =        1;
-        rcfd->Solver_Dict->calibration_on =            0;
+        rcfd->Solver_Dict->interpolation_on =          0;
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
-
-        rcfd->Solver_Dict->analyse_CFD_count = 0;
-        rcfd->Solver_Dict->uds_offset = 0;
 
         rcfd->Solver_Dict->max_number_of_cells_per_time_step = 10;
 
@@ -531,7 +528,9 @@
 
         rcfd->Solver->current_layer = 0;
 
-        rcfd->Solver->cal_reset_counter = 0;
+        rcfd->Solver->analyse_CFD_counter = 0;
+
+        rcfd->Solver->displ_reset_counter = 0;
 
         rcfd->Solver->global_run_counter = 0;
 

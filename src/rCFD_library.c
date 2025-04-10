@@ -28,6 +28,7 @@
 #include "rCFD_topo.h"
 #include "rCFD_run.h"
 #include "rCFD_shift.h"
+#include "rCFD_prepare.h"
 #include "rCFD_swap.h"
 #include "rCFD_balance.h"
 #include "rCFD_post.h"
@@ -337,16 +338,17 @@ void rcfd_close(void *handle)
 }
 
 /**
- * @brief generate primary cell-to-cell shifts from continuous displacement fields,
- *        additional shifts may be generated after this function has succeeded by
- *        calling rcfd_calibrate_shifts()
+ * @brief set displacement and diffusion fields
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   specifies the layer
  * @param i_phase   specifies the phase
- * @return number of generated shifts or -1 in case of an error
+ * @param cfd_displ (flattened) displacement field (x, y, z values for each cell)
+ * @param cfd_diff  (flattened) diffusion field (xx, yy, zz, xy, yz, zx values for each cell)
+ * @retval -1 Error
+ * @retval 0 OK
  */
-int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
+int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double *cfd_displ, double *cfd_diff)
 {
 #if RP_NODE
     if(handle){
@@ -354,20 +356,29 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
         rCFD_type *rcfd = (rCFD_type*)handle;
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
-
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields:"
-                                               " generation of shifts only possible in preparation mode", myid);
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_set_displacement_fields:"
+                                                 " setting displacement fields only possible in preparation mode", myid);
             return -1;
         }
 
         if((i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers) ||
            (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)){
 
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_from_displacement_fields: invalid args", myid);
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_set_displacement_fields: invalid args", myid);
             return -1;
         }
 
-        return shift_from_displacement_fields(handle, i_layer, i_phase);
+        if(cfd_displ && _C(i_layer).cfd_displ){
+
+            memcpy(&_C(i_layer).cfd_displ[i_phase][0][0], cfd_displ, sizeof(double) * _CELL_DICT(i_layer).number_of_cells * 3);
+        }
+
+        if(cfd_diff && _C(i_layer).cfd_diff){
+
+            memcpy(&_C(i_layer).cfd_diff[i_phase][0][0], cfd_diff, sizeof(double) * _CELL_DICT(i_layer).number_of_cells * 6);
+        }
+
+        return 0;
     }
 #endif // RP_NODE
 
@@ -375,17 +386,16 @@ int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase)
 }
 
 /**
- * @brief create additional cell-to-cell shifts by interpolation
+ * @brief generate primary cell-to-cell shifts from continuous displacement fields,
+ *        additional shifts may be generated after this function has succeeded by
+ *        calling rcfd_interpolate_shifts()
  *
- * @param handle            pointer to previously created rCFD instance
- * @param i_layer           specifies the layer
- * @param i_phase           specifies the phase
- * @param shifts            pointer to cell-to-cell shifts
- * @param displacements     pointer to 3 dimensional displacements corresponding to the cell-to-cell shifts
- * @param number_of_shifts  number of cell-to-cell shifts in \p shifts
- * @return number of added shifts or -1 in case of an error
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the layer
+ * @retval -1 Error
+ * @retval 0 OK
  */
-int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, double **displacements, int number_of_shifts)
+int rcfd_create_shifts_from_displacement_fields(void *handle, int i_layer)
 {
 #if RP_NODE
     if(handle){
@@ -394,36 +404,168 @@ int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, 
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: calibration only possible in preparation mode", myid);
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_create_shifts_from_displacement_fields:"
+                                                 " generation of shifts only possible in preparation mode", myid);
             return -1;
         }
 
-        if( !shifts || !displacements ||
-            (number_of_shifts < 1) ||
-            (number_of_shifts >= rcfd->Tracer->number_of_shifts[i_phase])){
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers){
 
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: invalid arguments (number_of_shifts %d)", myid, number_of_shifts);
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_create_shifts_from_displacement_fields: invalid layer %d", myid, i_layer);
             return -1;
         }
 
-        return shift_calibrate(rcfd, i_layer, i_phase, (C2C_shift_type*)shifts, displacements, number_of_shifts);
+        // generate primary shifts for all phases
+        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){
+
+            int i_phase;
+            int primary_shift_count;
+
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+                primary_shift_count = shift_from_displacement_fields(handle, i_layer, i_phase);
+                rcfd->Tracer->monitor_counter[i_phase] = primary_shift_count;
+                primary_shift_count = PRF_GISUM1(primary_shift_count);
+
+                report_info0(rcfd, RC_INTERPOLATION,
+                             "rcfd_create_shifts_from_displacement_fields (layer %d, phase %d): number of primary shifts: %d",
+                             i_layer, i_phase, primary_shift_count);
+            }
+        }
+        else{
+
+            if(myid == 0)
+                report_error(rcfd, RC_INTERPOLATION, "rcfd_create_shifts_from_displacement_fields: shifts_from_displacement_fields_on is turned off");
+            return -1;
+        }
+
+        return 0;
     }
 #endif // RP_NODE
 
-    return 0;
+    return -1;
 }
 
 /**
- * @brief write cell-to-cell shifts to files
+ * @brief Generate additional cell-to-cell shifts via interpolation for more
+ *        accurate shift patterns; only available in preparation mode
  *
  * @param handle    pointer to previously created rCFD instance
- * @param i_state   specifies the state
- * @param i_frame   specifies the frame
- * @param i_phase   specifies the phase
- * @param i_layer   specifies the layer
- * @return number of shifts written or -1 in case of an error
+ * @retval -1 Error
+ * @retval 0 OK
  */
-int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_layer)
+int rcfd_interpolate_shifts(void *handle)
+{
+#if RP_NODE
+
+    /* known limitations:
+        ->  single layer
+    */
+
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_interpolate_shifts: interpolation only possible in preparation mode", myid);
+            return -1;
+        }
+
+        return prep_interpolate_shifts(rcfd);
+    }
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief write cell-to-cell shifts to files; only available in preparation mode
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_write_shifts(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+        int i_phase, i_state, i_frame, i_layer;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_C2C, "[%d] rcfd_write_shifts: only possible in preparation mode", myid);
+            return -1;
+        }
+
+        i_frame = rcfd->Tracer->frame_counter;
+
+        if(i_frame >= rcfd->Solver_Dict->number_of_frames){
+
+            report_error(rcfd, RC_WRITE_C2C, "[%d] rcfd_write_shifts: reached max. number of frames", myid);
+            return -1;
+        }
+
+        i_state = rcfd->Solver->current_state;
+        i_layer = rcfd->Solver->current_layer;
+
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+            int stored_C2C_count = shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
+            stored_C2C_count = PRF_GISUM1(stored_C2C_count);
+
+            report_info0(rcfd, RC_WRITE_C2C,
+                         "rcfd_write_shifts: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
+                         stored_C2C_count, i_state, i_frame, i_phase, i_layer);
+        }
+
+        rcfd->Tracer->frame_counter++;
+
+        return 0;
+    }
+#endif // RP_NODE
+
+    return -1;
+}
+
+/**
+ * @brief write the recurrence matrix, recurrence path and recurrence path
+ *        differences to files; only available in preparation mode
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_write_recurrence(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_write_recurrence: only possible in preparation mode", myid);
+            return -1;
+        }
+
+        return prep_write_recurrence(rcfd);
+    }
+
+    return -1;
+}
+
+/**
+ * @brief set the norms, vof, local diffusion and user-defined recurrence fields for the current frame;
+ *          only available in preparation mode
+ * @param handle    pointer to previously created rCFD instance
+ * @param norm      array of cell norms; may be NULL if set directly or via user defined function (i.e. norms format is different from 'standard')
+ * @param vof       vof field for each phase ([i_cell][i_phase]); may be NULL in case of single-phase or if set directly
+ * @param local_diffusion local diffusion field ([i_phase][i_cell]); may be NULL if local diffusion is turned off or if set directly
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_diffusion)
 {
 #if RP_NODE
     if(handle){
@@ -432,23 +574,92 @@ int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_shift_write: only possible in preparation mode", myid);
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_set_fields: only possible in preparation mode", myid);
             return -1;
         }
 
-        if( (i_state < 0) || (i_frame < 0) || (i_phase < 0) || (i_layer < 0) ||
-            (i_state >= rcfd->Solver_Dict->number_of_states) ||
-            (i_frame >= rcfd->Solver_Dict->number_of_frames) ||
-            (i_phase >= rcfd->Solver_Dict->number_of_phases) ||
-            (i_layer >= rcfd->Solver_Dict->number_of_layers)){
-
-            report_error(rcfd, RC_CALIBRATION, "[%d] rcfd_calibrate_shifts: invalid arguments", myid);
-            return -1;
-        }
-
-        return shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
+        return prep_set_fields(rcfd, norm, vof, local_diffusion);
     }
-#endif // RP_NODE
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief write a database entry for norms, vof, local diffusion and user-defined recurrence fields of the current frame;
+ *          only available in preparation mode
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_write_fields(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_write_fields: only possible in preparation mode", myid);
+            return -1;
+        }
+
+        return prep_write_fields(rcfd);
+    }
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief get number of cell-to-cell shift frames (i.e. database entries) already written
+
+ * @param handle    pointer to previously created rCFD instance
+ * @return number of already written cell-to-cell shift frames or -1 if handle is invalid or not in preparation mode
+ */
+int rcfd_get_shifts_frame_counter(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_C2C, "[%d] rcfd_get_shifts_frame_counter: only available in preparation mode", myid);
+            return -1;
+        }
+
+        return rcfd->Tracer->frame_counter;
+    }
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief get number of field frames (i.e. database entries) already written
+
+ * @param handle    pointer to previously created rCFD instance
+ * @return number of already written field frames or -1 if handle is invalid or not in preparation mode
+ */
+int rcfd_get_fields_frame_counter(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_fields_frame_counter: only available in preparation mode", myid);
+            return -1;
+        }
+
+        return rcfd->Norms->frame_counter;
+    }
+#endif
 
     return -1;
 }
@@ -939,6 +1150,97 @@ int rcfd_get_phase_count(void *handle)
     }
 
     return -1;
+}
+
+/**
+ * @brief get local diffusion format
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return diffusion format or -1 if handle is invalid
+ */
+int rcfd_get_local_diffusion_format(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Solver_Dict->local_diff_format;
+    }
+
+    return -1;
+}
+
+/**
+ * @brief get number of timesteps per monitoring interval
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return monitoring interval size or -1 if handle is invalid
+ */
+int rcfd_get_monitoring_interval(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Solver_Dict->time_steps_per_monitoring_interval;
+    }
+
+    return -1;
+}
+
+/**
+ * @brief check if vof is used in simulation
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @retval 1 in case of multiple phases or single-phase vof
+ * @retval 0 in case of single phase (vof is equal 1)
+ */
+int rcfd_is_vof_on(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return (rcfd->Solver_Dict->number_of_phases > 1 || rcfd->Solver_Dict->single_phase_vof);
+    }
+
+    return 0;
+}
+
+/**
+ * @brief check if cell-to-cell shifts are created based on displacement fields
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return on/off status of setting or 0 if handle is invalid
+ */
+int rcfd_is_shifts_from_displacement_fields_on(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Solver_Dict->shifts_from_displacement_fields_on;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief check if local diffusion is turned on
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return on/off status of setting or 0 if handle is invalid
+ */
+int rcfd_is_local_diffusion_on(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Solver_Dict->local_diff_on;
+    }
+
+    return 0;
 }
 
 // from Cell_Dict_type
@@ -1511,36 +1813,6 @@ double** rcfd_get_cell_vof(void *handle, int i_layer, int i_frame)
 }
 
 /**
- * @brief get (process-local) cell calibration data
- *
- * @param handle    pointer to previously created rCFD instance
- * @param i_layer   specifies the cell layer
- * @return pointer to cell calibration data or NULL if handle or i_layer or i_frame is invalid
- */
-double** rcfd_get_cell_calibration(void *handle, int i_layer, int i_phase)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
-            return NULL;
-
-        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
-            return NULL;
-
-        if(rcfd->Solver_Dict->mode != preparation_mode)
-            return NULL;
-
-        return _C(i_layer).cfd_displ[i_phase]; //[i_cell][i_dim]
-    }
-#endif // RP_NODE
-
-    return NULL;
-}
-
-/**
  * @brief get (process-local) cell user data
  *
  * @param handle    pointer to previously created rCFD instance
@@ -1648,6 +1920,76 @@ double rcfd_cell2point_distance(void *handle, int i_layer, int i_cell, double* p
 #endif // RP_NODE
 
     return -1.0;
+}
+
+/**
+ * @brief get (process-local) cfd diffusion data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_phase   specifies the desired phase
+ * @return pointer to cfd diffusion data or NULL if handle or i_layer or i_phase is invalid
+ */
+double** rcfd_get_cell_cfd_diffusion(void *handle, int i_layer, int i_phase)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_cell_cfd_diffusion:"
+                                                 " access to cfd diffusion only possible in preparation mode", myid);
+            return NULL;
+        }
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return NULL;
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            return NULL;
+
+        return _C(i_layer).cfd_diff[i_phase]; // [i_cell][i_dim]
+    }
+#endif // RP_NODE
+
+    return NULL;
+}
+
+/**
+ * @brief get (process-local) local diffusion data
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_phase   specifies the desired phase
+ * @return pointer to local diffusion data or NULL if handle or i_layer or i_phase is invalid
+ */
+double* rcfd_get_cell_local_diffusion(void *handle, int i_layer, int i_phase)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_cell_local_diffusion:"
+                                                 " access to local diffusion only possible in preparation mode", myid);
+            return NULL;
+        }
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return NULL;
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            return NULL;
+
+        return _C(i_layer).local_diff[0][i_phase]; // [i_cell]
+    }
+#endif // RP_NODE
+
+    return NULL;
 }
 
 /**
@@ -2239,6 +2581,112 @@ double rcfd_get_balance_mass_integral_target_global(void *handle, int i_phase, i
 #endif // RP_NODE
 
     return 0.0;
+}
+
+/**
+ * @brief get coarsening factor for norms, i.e. the reciprocal of the fraction
+ *          of cells used for the calculation of the recurrence norm
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return norm coarsening factor or -1 if handle is invalid
+ */
+int rcfd_get_norm_coarsening(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_norm_coarsening:"
+                                                 " access to norms only possible in preparation mode", myid);
+            return -1;
+        }
+
+        return rcfd->Norm_Dict->coarse_graining;
+    }
+#endif
+
+    return -1;
+}
+
+int rcfd_get_norm_format(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_norm_format:"
+                                                 " access to norms only possible in preparation mode", myid);
+            return -1;
+        }
+
+        return rcfd->Norm_Dict->format;
+    }
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief get the (process-local) number of norms per frame; less than or equal to the
+ *          (process-local) number of internal cells, depending on the norm coarsening;
+ *          only available in preparation mode
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return the number of norms per frame or -1 if handle is invalid or not in preparation mode
+ */
+int rcfd_get_norm_count(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_norm_count:"
+                                                 " access to norms only possible in preparation mode", myid);
+            return -1;
+        }
+
+        return rcfd->Norms->number_of_norms;
+    }
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief get (process-local) norm array, the length of the array can be obtained via
+ *          rcfd_get_norm_count(); only available in preparation mode
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return pointer to norms or NULL if handle is invalid or not in preparation mode
+ */
+double *rcfd_get_norm(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != preparation_mode){
+
+            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_norm:"
+                                                 " access to norms only possible in preparation mode", myid);
+            return NULL;
+        }
+
+        return rcfd->Norms->norm;
+    }
+#endif
+
+    return NULL;
 }
 
 

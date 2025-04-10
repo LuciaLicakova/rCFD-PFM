@@ -102,17 +102,13 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->balance_correction_on = value;
         }
-        else if(strcmp(property, "calibration_on") == 0){
+        else if(strcmp(property, "interpolation_on") == 0){
 
-            rcfd->Solver_Dict->calibration_on = value;
+            rcfd->Solver_Dict->interpolation_on = value;
         }
         else if(strcmp(property, "shifts_from_displacement_fields_on") == 0){
 
             rcfd->Solver_Dict->shifts_from_displacement_fields_on = value;
-        }
-        else if(strcmp(property, "analyse_CFD_count") == 0){
-
-            rcfd->Solver_Dict->analyse_CFD_count = value;
         }
         else if(strcmp(property, "max_number_of_cells_per_time_step") == 0){
 
@@ -176,10 +172,6 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         else if(strcmp(property, "control_conc_sum_on") == 0){
 
             rcfd->Solver_Dict->control_conc_sum_on = value;
-        }
-        else if(strcmp(property, "uds_offset") == 0){
-
-            rcfd->Solver_Dict->uds_offset = value;
         }
         else{
             return -1;

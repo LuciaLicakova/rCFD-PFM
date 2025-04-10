@@ -207,7 +207,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
                               C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
                               C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
 
-                number_of_monitoring_steps = rcfd->Solver_Dict->analyse_CFD_count;
+                number_of_monitoring_steps = rcfd->Solver->analyse_CFD_counter;
 
                 _C.average_velocity[i_phase][i_cell] = ((double)number_of_monitoring_steps * _C.average_velocity[i_phase][i_cell] + v_mag) /
 
@@ -255,7 +255,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 
             Message0("\n...rCFD_analyse_CFD: cell_crossing_time for phase %d (based on %d time-steps): [%e, %e] ... \n",
 
-                i_phase, (rcfd->Solver_Dict->analyse_CFD_count + 1), dt_cross_min[i_phase], dt_cross_max[i_phase]);
+                i_phase, (rcfd->Solver->analyse_CFD_counter + 1), dt_cross_min[i_phase], dt_cross_max[i_phase]);
         }
 
         time_steps_per_monitoring_interval = (int)(dt_cross_min_global * (double)rcfd->Solver_Dict->max_number_of_cells_per_time_step / CURRENT_TIMESTEP);
@@ -269,7 +269,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 
         Message0("\n...rCFD_analyse_CFD: Recommend %d time_steps_per_monitoring_interval (based on %d time-steps) ... \n",
 
-            time_steps_per_monitoring_interval, (rcfd->Solver_Dict->analyse_CFD_count + 1));
+            time_steps_per_monitoring_interval, (rcfd->Solver->analyse_CFD_counter + 1));
     }
 
     /* 4. free local vars */
@@ -278,7 +278,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
         free(dt_cross_min);
     }
 
-    rcfd->Solver_Dict->analyse_CFD_count++;
+    rcfd->Solver->analyse_CFD_counter++;
 
     rcfd->rCFD_UDF->_user_pre_proc(myrcfd);
 
@@ -1824,7 +1824,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
         }
 
         /* 4. write local_diff Files */
-        if(rcfd->Solver_Dict->local_diff_on){
+        if(rcfd_is_local_diffusion_on(myrcfd)){
 
             i_state = rcfd->Solver->current_state;
 

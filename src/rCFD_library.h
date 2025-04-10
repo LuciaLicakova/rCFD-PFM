@@ -44,9 +44,16 @@ int rcfd_set_dict_property_r    (void *handle, const char *dict, int layer, int 
 int rcfd_set_dict_property_r_3d (void *handle, const char *dict, int layer, int phase, int data, const char *key, double *value);
 int rcfd_set_dict_property_s    (void *handle, const char *dict, int layer, int phase, int data, const char *key, const char *value);
 
-int rcfd_shift_from_displacement_fields(void *handle, int i_layer, int i_phase);
-int rcfd_calibrate_shifts(void *handle, int i_layer, int i_phase, void *shifts, double **displacements, int number_of_shifts);
-int rcfd_shift_write(void *handle, int i_state, int i_frame, int i_phase, int i_layer);
+// preparation methods
+int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double *cfd_displ, double *cfd_diff);
+int rcfd_create_shifts_from_displacement_fields(void *handle, int i_layer);
+int rcfd_interpolate_shifts(void *handle);
+int rcfd_write_shifts(void *handle);
+int rcfd_write_recurrence(void *handle);
+int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_diffusion);
+int rcfd_write_fields(void *handle);
+int rcfd_get_shifts_frame_counter(void *handle);
+int rcfd_get_fields_frame_counter(void *handle);
 
 
 // getter methods
@@ -55,6 +62,12 @@ double  rcfd_get_global_timestep(void *handle);
 double  rcfd_get_vof_cutoff_limit(void *handle);
 int     rcfd_get_frame_count    (void *handle);
 int     rcfd_get_phase_count    (void *handle);
+// for preparation mode
+int     rcfd_is_vof_on(void *handle);
+int     rcfd_is_shifts_from_displacement_fields_on(void *handle);
+int     rcfd_is_local_diffusion_on(void *handle);
+int     rcfd_get_local_diffusion_format(void *handle);
+int     rcfd_get_monitoring_interval(void *handle);
 
 // from Cell_Dict_type
 int     rcfd_get_cell_count     (void *handle, int i_layer);
@@ -92,12 +105,13 @@ short*   rcfd_get_cell_island_id    (void *handle, int i_layer); // [i_cell]
 #endif
 double** rcfd_get_cell_data         (void *handle, int i_layer, int i_phase); // [i_cell][i_data]
 double** rcfd_get_cell_vof          (void *handle, int i_layer, int i_frame); // [i_cell][i_phase]
-double** rcfd_get_cell_calibration  (void *handle, int i_layer, int i_phase); // [i_cell][i_dim]
 double** rcfd_get_cell_user         (void *handle, int i_layer);              // [i_cell][i_user]
 double** rcfd_get_cell_rec_user     (void *handle, int i_layer, int i_frame); // [i_cell][i_rec_user]
 double   rcfd_get_probe_value       (void *handle, int i_probe);
 double   rcfd_cell2point_distance   (void *handle, int i_layer, int cell_id, double* point_x);
 // for preparation mode
+double** rcfd_get_cell_cfd_diffusion    (void *handle, int i_layer, int i_phase); // [i_cell][i_dim]
+double* rcfd_get_cell_local_diffusion   (void *handle, int i_layer, int i_phase); // [i_cell]
 double* rcfd_get_cell_crossing_time (void *handle, int i_layer, int i_phase); // [i_cell]
 double* rcfd_get_cell_ave_velocity  (void *handle, int i_layer, int i_phase); // [i_cell]
 
@@ -136,6 +150,12 @@ double rcfd_get_balance_mass_integral_target(void *handle, int i_phase, int i_da
 double rcfd_get_balance_mass_integral_global(void *handle, int i_phase, int i_data);
 double rcfd_get_balance_mass_integral_target_global(void *handle, int i_phase, int i_data);
 
+// direct access to Norm_Dict_type/Norm_type members
+// for preparation mode
+int rcfd_get_norm_coarsening(void *handle);
+int rcfd_get_norm_format(void *handle);
+int rcfd_get_norm_count(void *handle);
+double *rcfd_get_norm(void *handle);
 
 #if defined(RCFD_LIB_TEST_MODULES)
 int rcfd_test_module(void *handle, const char *module);

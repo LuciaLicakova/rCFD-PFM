@@ -436,8 +436,6 @@ to modify the desired entry. Possible options are:
 | `"number_of_drift_loops"`              | integer  | `1`           | number of loops for applying data drifting                             |
 | `"balance_correction_update"`          | integer  | `1`           | every how many time steps balance corrections are applied              |
 | `"control_conc_sum_on"`                | integer  | `1`           | adjust concentration data such that their sum is one: `0` (off), `1` (on) |
-| **Fluent-Specific Parameters**         ||||
-| `"uds_offset"`                         | integer  | `0`           | when rCFD prep is used with fluent, it will use fluent UDS to calculate the displacement. This offset will tell rCFD at what UDS ID the rCFD UDS start and it will ignore any UDS before that. |
 
 
 ### Phase_Dict {#phase_dict}

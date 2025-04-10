@@ -37,8 +37,8 @@
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 15);  // 10, 15
 
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_frames", 75);
-        
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "calibration_on", 1);
+
+        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "interpolation_on", 1);
 
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "shifts_from_displacement_fields_on", 1);
     }
@@ -54,9 +54,9 @@
     {
 #if RP_NODE
         rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "guide_by_value_format");
-        
+
         rcfd_set_dict_property_i(handle, "Tracer_Dict", -1, -1, -1, "splitting_on", 0); // default 1
-        
+
         rcfd_set_dict_property_i(handle, "Tracer_Dict", -1, -1, -1, "reverse_direction_on", 1);  // default 0
 #endif
     }
@@ -71,7 +71,7 @@
         rcfd_set_dict_property_r(handle, "Calibration_Dict", -1, -1, -1, "calibration_pruning_weight", 0.05);
 #endif
     }
-    
+
     void user_set_rec_dict(void *handle)
     {
         rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay_format");
@@ -81,7 +81,7 @@
     {
 #if RP_NODE
         fluent_set_cell_dict(handle, i_layer);
-        
+
         rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_user_vars", 50);
 #endif
     }
@@ -121,8 +121,8 @@
         REGISTER_RCFD_UDF( user_set_tracer_dict );
         REGISTER_RCFD_UDF( user_set_calibration_dict );
         REGISTER_RCFD_UDF( user_set_rec_dict );
-        
-        REGISTER_RCFD_UDF( user_set_cell_dict );        
+
+        REGISTER_RCFD_UDF( user_set_cell_dict );
         REGISTER_RCFD_UDF( user_set_face_dict );
     }
 

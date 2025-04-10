@@ -637,7 +637,7 @@
             return CT_POLYHEDRON;
         default:
             // store any unsupported cell type as vertex
-            Message("\n... WARNING: fluent_to_vtk_cell_type: unsupported cell type %d", cell_type[i_cell]);
+            Message("\n... WARNING: fluent_to_vtk_cell_type: unsupported cell type %d", fluent_cell_type);
             return CT_VERTEX;
         }
     }

@@ -725,8 +725,9 @@
 
         fclose(f_topo);
 
-        return 0;
 #endif // RP_NODE
+
+        return 0;
     }
 
 

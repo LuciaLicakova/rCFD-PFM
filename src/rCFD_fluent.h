@@ -661,6 +661,12 @@
             Domain  *d = Get_Domain(1);
             Thread  *t = NULL;
 
+            if(!node_x){
+
+                Message("\n... WARNING: [%d] rCFD has not allocated memory for cell nodes\n", myid);
+                return;
+            }
+
             // init node properties for all nodes
             thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
 
@@ -722,7 +728,7 @@
 
                     if(number_of_cell_faces > MAX_FACES_PER_POLY_CELL_RCFD){
 
-                        Message("\n... WARNING: rCFD supports max. %d faces per polyhedron, %d were detected in mesh\n",
+                        Message("\n... WARNING: [%d] rCFD supports max. %d faces per polyhedron, %d were detected in mesh\n",
                                 myid, MAX_FACES_PER_POLY_CELL_RCFD, number_of_cell_faces);
                     }
 

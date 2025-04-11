@@ -126,8 +126,13 @@ void test_poly_topo_init_nodes(void *handle, const short i_layer)
         double  **node_x  = rcfd_get_node(handle, i_layer);
         double hexcenter[2] = {0.0};
         double hexcorners[MY_HEX_NODE_COUNT][2];
-
+        
         MPI_Comm_rank(MPI_COMM_WORLD, &myid);
+
+        if(!node_x){
+            printf("[%d] rCFD has not allocated memory for cell nodes\n", myid);
+            return;
+        }
 
         for(i_node = 0; i_node < MY_HEX_NODE_COUNT; ++i_node){
             pointy_hexagon_corner(hexcenter, MY_POLY_SIZE, i_node, &hexcorners[i_node][0]);

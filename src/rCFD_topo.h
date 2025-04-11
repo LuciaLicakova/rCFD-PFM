@@ -551,7 +551,7 @@
         }
 
         // write internal cells
-        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
             fprintf(f_topo, "%e %e %e %e %d \n",
                     _C(i_layer).x[i_cell][0], _C(i_layer).x[i_cell][1], _C(i_layer).x[i_cell][2],

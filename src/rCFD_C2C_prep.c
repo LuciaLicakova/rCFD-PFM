@@ -82,6 +82,7 @@ DEFINE_ON_DEMAND(rCFD_init_all)
 
     rcfd_open_no_mpi(0, NULL, &myrcfd);
 
+    rcfd_register_user_function(myrcfd, "user_set_node_dict",   (void(*)(void))fluent_set_node_dict);
     rcfd_register_user_function(myrcfd, "user_init_cells",      (void(*)(void))fluent_init_cells);
     rcfd_register_user_function(myrcfd, "user_init_faces",      (void(*)(void))fluent_init_faces);
     rcfd_register_user_function(myrcfd, "user_init_cell_hosts", (void(*)(void))fluent_init_cell_hosts);

@@ -544,8 +544,7 @@
 
         if(_CELL_DICT(i_layer).number_of_cells <= 0){
 
-            report_info(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_cells: no cells to write",
-                                                    myid, _CELL_DICT(i_layer).number_of_cells);
+            report_info(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_cells: no cells to write", myid);
 
             fclose(f_topo);
             return -1;
@@ -584,8 +583,7 @@
 
         if(_FACE_DICT(i_layer).number_of_faces <= 0){
 
-            report_info(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_faces: no faces to write",
-                                                    myid, _FACE_DICT(i_layer).number_of_faces);
+            report_info(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_faces: no faces to write", myid);
 
             fclose(f_topo);
             return -1;

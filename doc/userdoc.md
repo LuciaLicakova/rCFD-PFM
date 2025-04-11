@@ -666,6 +666,18 @@ function to modify the desired entry. Possible options are:
 | `"number_of_ext_faces"`   | integer   | `0`           | number of faces between internal and external cells   |
 
 
+### Node_Dict {#node_dict}
+
+To modify [Node_Dict](@ref Node_Dict_type) options register the user-defined function
+`"user_set_node_dict"` (cf. [Registering User-Defined Functions](#register_user_defined_functions))
+via the `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
+function to modify the desired entry. Possible options are:
+
+| Dictionary Entry    | Type    | Default Value | Note                        |
+|---------------------|---------|:-------------:|-----------------------------|
+| `"number_of_nodes"` | integer | `0`           | number of unique cell nodes |
+
+
 ### Dump_Dict {#dump_dict}
 
 To modify [Dump_Dict](@ref Dump_Dict_type) options register the user-defined function

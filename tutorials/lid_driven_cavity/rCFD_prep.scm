@@ -17,7 +17,7 @@
 
 (define simulation_timestep_width   0.1)
 
-(define monitoring_timesteps_per_episode     10)
+(define monitoring_timesteps_per_episode     15)
 
 (define number_of_monitoring_episodes        77) ;; 75 frames + 2 buffer
 

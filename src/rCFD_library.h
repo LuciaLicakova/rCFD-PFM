@@ -96,6 +96,9 @@ double  rcfd_get_time           (void *handle);
 double  rcfd_get_timestep       (void *handle, int i_layer);
 void    rcfd_map_layer          (void *handle, int from, int to);
 
+#define RCFD_MAX_NODES_PER_CELL         8
+#define RCFD_MAX_FACES_PER_POLY_CELL    256
+
 // access methods
 // indirect access to Cell_type arrays
 int      rcfd_set_cell_shape(void *handle, int i_layer, int i_cell, int cell_type, const int *cell_node_ids, const int *poly_face_nodes);

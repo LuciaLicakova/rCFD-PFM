@@ -22,8 +22,6 @@
 
     #define     CLOCKTIME                       clock
     #define     REPORT_BUFFER_SIZE              1024
-    #define     MAX_NODES_PER_CELL_RCFD         8
-    #define     MAX_FACES_PER_POLY_CELL_RCFD    256
 
 #endif
 

@@ -1621,6 +1621,10 @@ int test_dump(rCFD_type* rcfd)
     int orig_dump_file_type = rcfd->Dump_Dict->dump_file_type;
     int orig_multifile_output_on = rcfd->Dump_Dict->multifile_output_on;
 
+    PRF_GSYNC();
+
+    Message0("\nStarting rCFD test 'dump'\n");
+
     rcfd->Dump_Dict->dump_interval = 1;
     rcfd->Dump_Dict->dump_file_type = FT_ASCII;
 

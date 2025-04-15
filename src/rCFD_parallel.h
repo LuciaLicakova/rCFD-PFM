@@ -2223,6 +2223,8 @@
 
         PRF_GSYNC();
 
+        Message0("\nStarting rCFD test 'parallel'\n");
+
         {
             int ret_val;
             int i_proc;

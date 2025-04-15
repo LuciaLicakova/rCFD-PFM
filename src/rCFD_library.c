@@ -556,6 +556,33 @@ int rcfd_write_recurrence(void *handle)
 }
 
 /**
+ * @brief Write cell, face and node data to (process-specific) topology files
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_write_topo(void *handle)
+{
+#if RP_NODE
+
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(!rcfd->initialized){
+
+            report_error(rcfd, RC_WRITE_TOPOLOGY, "[%d] rcfd_write_topo: rcfd is not initialized", myid);
+            return -1;
+        }
+
+        return topo_write(rcfd);
+    }
+#endif
+
+    return -1;
+}
+
+/**
  * @brief set the norms, vof, local diffusion and user-defined recurrence fields for the current frame;
  *          only available in preparation mode
  * @param handle    pointer to previously created rCFD instance
@@ -725,6 +752,10 @@ int rcfd_register_user_function(void *handle, const char *udf, void (*callback)(
 
         rcfd->rCFD_UDF->_user_set_face_dict     = (void(*)(void*,const short))callback;
     }
+    else if(strcmp(udf, "user_set_node_dict") == 0){
+
+        rcfd->rCFD_UDF->_user_set_node_dict     = (void(*)(void*,const short))callback;
+    }
     else if(strcmp(udf, "user_set_dump_dict") == 0){
 
         rcfd->rCFD_UDF->_user_set_dump_dict     = (void(*)(void*))callback;
@@ -744,6 +775,10 @@ int rcfd_register_user_function(void *handle, const char *udf, void (*callback)(
     else if(strcmp(udf, "user_init_cell_hosts") == 0){
 
         rcfd->rCFD_UDF->_user_init_cell_hosts   = (void(*)(void*,const short))callback;
+    }
+    else if(strcmp(udf, "user_init_nodes") == 0){
+
+        rcfd->rCFD_UDF->_user_init_nodes        = (void(*)(void*,const short))callback;
     }
     else if(strcmp(udf, "user_init_data") == 0){
 
@@ -879,6 +914,10 @@ int rcfd_set_dict_property_i(void *handle, const char *dict, int i_layer, int i_
 
             return set_face_dict_property_i(handle, i_layer, property, value);
         }
+        else if(strcmp(dict, "Node_Dict") == 0){
+
+            return set_node_dict_property_i(handle, i_layer, property, value);
+        }
         else if(strcmp(dict, "Dump_Dict") == 0){
 
             return set_dump_dict_property_i(handle, i_phase, i_data, property, value);
@@ -955,6 +994,10 @@ int rcfd_set_dict_property_r(void *handle, const char *dict, int i_layer, int i_
         }
 #if 0
         else if(strcmp(dict, "Face_Dict") == 0){
+
+            return -1;
+        }
+        else if(strcmp(dict, "Node_Dict") == 0){
 
             return -1;
         }
@@ -1065,6 +1108,10 @@ int rcfd_set_dict_property_s(void *handle, const char *dict, int i_layer, int i_
             return -1;
         }
         else if(strcmp(dict, "Face_Dict") == 0){
+
+            return -1;
+        }
+        else if(strcmp(dict, "Node_Dict") == 0){
 
             return -1;
         }
@@ -1658,6 +1705,42 @@ void rcfd_map_layer(void *handle, int from, int to)
 
 
 // access methods
+
+// indirect access to Cell_type arrays
+/**
+ * @brief set cell shape type and nodes of the given cell; cell shapes must be set in consecutive ascending order of cell indices;
+ *          cell shapes must not be reset;
+ * @param handle            pointer to previously created rCFD instance
+ * @param i_layer           specifies the cell layer
+ * @param i_cell            specifies the cell to define
+ * @param cell_type         specifies cell shape type (one of CELL_TYPE as in VTK)
+ * @param cell_node_ids     array containing the number of cell nodes followed by the node indices
+ * @param poly_face_nodes   in case of polyhedral cells, array containing the number of polyfaces followed by the the node count of each face
+ *                          otherwise might be NULL
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_set_cell_shape(void *handle, int i_layer, int i_cell, int cell_type, const int *cell_node_ids, const int *poly_face_nodes)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return -1;
+
+        if(i_cell < 0 || i_cell >= _CELL_DICT(i_layer).number_of_cells)
+            return -1;
+
+
+        return topo_set_cell_nodes(rcfd, i_layer, i_cell, cell_type, cell_node_ids, poly_face_nodes);
+    }
+#endif // RP_NODE
+
+    return -1;
+}
+
 // direct access to MPI_Cell_type arrays
 /**
  * @brief get (process-local) cell host array
@@ -2115,6 +2198,31 @@ double** rcfd_get_face_area(void *handle, int i_layer)
             return NULL;
 
         return _F(i_layer).area; //[i_face][i_dim]
+    }
+#endif // RP_NODE
+
+    return NULL;
+}
+
+// direct access to Node_type arrays
+/**
+ * @brief get (process-local) node position array
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @return pointer to node positions or NULL if handle or i_layer is invalid
+ */
+double** rcfd_get_node(void *handle, int i_layer)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            return NULL;
+
+        return _N(i_layer).x; //[i_node][i_dim]
     }
 #endif // RP_NODE
 
@@ -2611,6 +2719,11 @@ int rcfd_get_norm_coarsening(void *handle)
     return -1;
 }
 
+/**
+ * @brief get the norm format
+ * @param handle    pointer to previously created rCFD instance
+ * @return the norm format or -1 if handle is invalid or not in preparation mode
+ */
 int rcfd_get_norm_format(void *handle)
 {
 #if RP_NODE

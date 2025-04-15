@@ -52,6 +52,7 @@ int rcfd_write_shifts(void *handle);
 int rcfd_write_recurrence(void *handle);
 int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_diffusion);
 int rcfd_write_fields(void *handle);
+int rcfd_write_topo(void *handle);
 int rcfd_get_shifts_frame_counter(void *handle);
 int rcfd_get_fields_frame_counter(void *handle);
 
@@ -96,6 +97,8 @@ double  rcfd_get_timestep       (void *handle, int i_layer);
 void    rcfd_map_layer          (void *handle, int from, int to);
 
 // access methods
+// indirect access to Cell_type arrays
+int      rcfd_set_cell_shape(void *handle, int i_layer, int i_cell, int cell_type, const int *cell_node_ids, const int *poly_face_nodes);
 // direct access to Cell_type arrays
 int*     rcfd_get_cell_host         (void *handle, int i_layer); // [i_cell]
 double** rcfd_get_cell_center       (void *handle, int i_layer); // [i_cell][i_dim]
@@ -119,6 +122,9 @@ double* rcfd_get_cell_ave_velocity  (void *handle, int i_layer, int i_phase); //
 int*     rcfd_get_face_c0   (void *handle, int i_layer); // [i_face]
 int*     rcfd_get_face_c1   (void *handle, int i_layer); // [i_face]
 double** rcfd_get_face_area (void *handle, int i_layer); // [i_face][i_dim]
+
+// direct access to Node_type arrays
+double** rcfd_get_node      (void *handle, int i_layer); // [i_node][i_dim]
 
 // direct access to Phase_Dict_type arrays
 double* rcfd_get_phase_user (void *handle, int i_phase);

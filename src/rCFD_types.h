@@ -503,7 +503,7 @@
         int         *number_of_poly_faces;      /**< number of cell faces for polyhedral cells [i_polyhedron] */
         int         **number_of_poly_face_nodes;/**< number of face nodes for polyhedral cells [i_polyhedron][i_face] */
         int         number_of_poly_nodes;       /**< total number of all poly nodes (length of poly_nodes array) */
-        int         *poly_nodes;                /**< indices into face node array [i_node] */
+        int         *poly_nodes;                /**< indices into face node array, consecutive for all polyhedral cells [i_node] */
 
     } Cell_type;
 
@@ -704,6 +704,8 @@
 
         void (*_user_set_face_dict)(void *, const short i_layer);
 
+        void (*_user_set_node_dict)(void *, const short i_layer);
+
         void (*_user_pre_proc)(void *); // preparation only
 
         void (*_user_init_cells)(void *, const short i_layer); // no default function
@@ -711,6 +713,8 @@
         void (*_user_init_faces)(void *, const short i_layer); // no default function
 
         void (*_user_init_cell_hosts)(void *, const short i_layer); // no default function
+
+        void (*_user_init_nodes)(void *, const short i_layer);
 
         void (*_user_init_data)(void *, const short i_layer); // run only
 
@@ -785,6 +789,7 @@
         RC_WRITE_C2C,
         RC_WRITE_FIELDS,
         RC_WRITE_RECURRENCE,
+        RC_WRITE_TOPOLOGY,
         RC_READ_DB,
         RC_RUN_UPDATE,
         RC_RUN_SHIFT,

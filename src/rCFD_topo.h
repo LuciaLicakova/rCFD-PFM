@@ -1,16 +1,20 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_topo.h
+ * @copyright   (C) 2023-
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ * @authors     Daniel Queteschiner
+ *****************************************************************************/
+
 #ifndef RCFD_TOPO
 #define RCFD_TOPO
 
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
 #include "rCFD_utilities.h"
-
-/* (C)  2023
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
     /**
      * @brief Read the cell count from the (process-specific) topology file
@@ -208,6 +212,132 @@
 
 
     /**
+     * @brief set cell shape type and nodes of the given cell; cell shapes must be set in consecutive ascending order of cell indices;
+     *          cell shapes must not be reset;
+     * @param rcfd              pointer to rCFD instance
+     * @param i_layer           specifies the layer of the topology data
+     * @param i_cell            specifies the cell to define
+     * @param cell_type         specifies cell shape type (one of CELL_TYPE as in VTK)
+     * @param cell_node_ids     array containing the number of cell nodes followed by the node indices
+     * @param poly_face_nodes   in case of polyhedral cells, array containing the number of polyfaces followed by the the node count of each face,
+     *                          otherwise might be NULL
+     * @retval -1 Error
+     * @retval 0 OK
+     */
+    int topo_set_cell_nodes(rCFD_type *rcfd, int i_layer, int i_cell, int cell_type, const int *cell_node_ids, const int *poly_face_nodes)
+    {
+#if RP_NODE
+        int i_face, i_node;
+        int i_polyhedron = _C(i_layer).number_of_polyhedra;
+        int number_of_cell_nodes;
+
+        // check for valid input
+        if(!cell_node_ids)
+            return -1;
+
+        // check if cell shape memory is allocated (i.e. if dictionary was set up correctly)
+        if(!_C(i_layer).type || !_C(i_layer).nodes)
+            return -1;
+
+        // check if this cell was already set
+        if(_C(i_layer).number_of_nodes[i_cell] != 0)
+            return -1;
+
+        number_of_cell_nodes = cell_node_ids[0];
+
+        switch(cell_type){
+
+        case CT_VERTEX:
+            if(number_of_cell_nodes != 1) return -1;
+            break;
+        case CT_TRIANGLE:
+            if(number_of_cell_nodes != 3) return -1;
+            break;
+        case CT_QUADRILATERAL:
+        case CT_TETRAHEDRON:
+            if(number_of_cell_nodes != 4) return -1;
+            break;
+        case CT_PYRAMID:
+            if(number_of_cell_nodes != 5) return -1;
+            break;
+        case CT_WEDGE:
+            if(number_of_cell_nodes != 6) return -1;
+            break;
+        case CT_HEXAHEDRON:
+            if(number_of_cell_nodes != 8) return -1;
+            break;
+        case CT_POLYHEDRON:
+            if(!poly_face_nodes) return -1;
+
+            _C(i_layer).number_of_poly_faces = realloc(_C(i_layer).number_of_poly_faces, sizeof(int) * (i_polyhedron+1));
+            _C(i_layer).number_of_poly_face_nodes = realloc_i_2d(_C(i_layer).number_of_poly_face_nodes, i_polyhedron+1, MAX_FACES_PER_POLY_CELL_RCFD);
+
+            _C(i_layer).number_of_poly_faces[i_polyhedron] = poly_face_nodes[0];
+
+            for(i_face = 0; i_face < _C(i_layer).number_of_poly_faces[i_polyhedron]; ++i_face){
+
+                _C(i_layer).number_of_poly_face_nodes[i_polyhedron][i_face] = poly_face_nodes[1 + i_face];
+            }
+
+            _C(i_layer).poly_nodes = realloc(_C(i_layer).poly_nodes, sizeof(int) * (_C(i_layer).number_of_poly_nodes+number_of_cell_nodes));
+            break;
+        default:
+            report_error(rcfd, RC_INITIALIZE, "[%d] topo_set_cell_nodes: unknown cell type '%d' for cell %d. "
+                                                "Cell node information will not be available for dump.",
+                                                myid, _C(i_layer).type[i_cell], i_cell);
+
+            _NODE_DICT(i_layer).number_of_nodes = -1;
+            return -1;
+        }
+
+        _C(i_layer).type[i_cell] = cell_type;
+
+        if(i_cell < _CELL_DICT(i_layer).number_of_int_cells){
+
+            _NODE_DICT(i_layer).number_of_int_node_references += number_of_cell_nodes;
+
+            /* in case of polyhedra add number of faces and number of nodes per face to dump right amount of data in VTK */
+            if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+
+                _NODE_DICT(i_layer).number_of_int_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
+            }
+        }
+        else{
+
+            _NODE_DICT(i_layer).number_of_ext_node_references += number_of_cell_nodes;
+
+            if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+
+                _NODE_DICT(i_layer).number_of_ext_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
+            }
+        }
+
+        if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+
+            for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
+
+                _C(i_layer).poly_nodes[_C(i_layer).number_of_poly_nodes+i_node] = cell_node_ids[1 + i_node];
+            }
+
+            _C(i_layer).number_of_poly_nodes += number_of_cell_nodes;
+            ++i_polyhedron;
+        }
+        else{
+
+            for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
+
+                _C(i_layer).nodes[i_cell][i_node] = cell_node_ids[1 + i_node];
+            }
+        }
+
+        _C(i_layer).number_of_nodes[i_cell] = number_of_cell_nodes;
+        _C(i_layer).number_of_polyhedra = i_polyhedron;
+
+#endif // RP_NODE
+        return 0;
+    }
+
+    /**
      * @brief Read cell node data from the given (process-specific) topology file
      * @param rcfd              pointer to rCFD instance
      * @param i_layer           specifies the layer of the topology data
@@ -399,8 +529,215 @@
     }
 
 
+    /**
+     * @brief Write cell data to the given (process-specific) topology file
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     * @param f_topo    pointer to open topology file with position indicator assumed to be at the start of the cell section
+     * @retval -1 Error
+     * @retval 0 OK
+     */
+    int topo_write_cells(rCFD_type* rcfd, int i_layer, FILE *f_topo)
+    {
+#if RP_NODE
+        int i_cell;
+
+        if(_CELL_DICT(i_layer).number_of_cells <= 0){
+
+            report_info(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_cells: no cells to write", myid);
+
+            fclose(f_topo);
+            return -1;
+        }
+
+        // write internal cells
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
+
+            fprintf(f_topo, "%e %e %e %e %d \n",
+                    _C(i_layer).x[i_cell][0], _C(i_layer).x[i_cell][1], _C(i_layer).x[i_cell][2],
+                    _C(i_layer).volume[i_cell], myid);
+        }
+        // write external cells
+        for(; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+            fprintf(f_topo, "%e %e %e %e %d \n",
+                    _C(i_layer).x[i_cell][0], _C(i_layer).x[i_cell][1], _C(i_layer).x[i_cell][2],
+                    _C(i_layer).volume[i_cell], _MPI_Cell.host_of_cell[i_cell]);
+        }
+#endif
+        return 0;
+    }
+
+    /**
+     * @brief Write face data to the given (process-specific) topology file
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     * @param f_topo    pointer to open topology file with position indicator assumed to be at the start of the face section
+     * @retval -1 Error
+     * @retval 0 OK
+     */
+    int topo_write_faces(rCFD_type* rcfd, int i_layer, FILE *f_topo)
+    {
+#if RP_NODE
+        int i_face;
+
+        if(_FACE_DICT(i_layer).number_of_faces <= 0){
+
+            report_info(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_faces: no faces to write", myid);
+
+            fclose(f_topo);
+            return -1;
+        }
+
+        for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
+
+            fprintf(f_topo, "%d %d %e %e %e \n",
+                   _F(i_layer).c0[i_face], _F(i_layer).c1[i_face],
+                   _F(i_layer).area[i_face][0], _F(i_layer).area[i_face][1], _F(i_layer).area[i_face][2]);
+        }
+#endif
+        return 0;
+    }
+
+    /**
+     * @brief Write cell node data to the given (process-specific) topology file
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     * @param f_topo    pointer to open topology file with position indicator assumed to be at the start of the node section
+     * @retval -1 Error
+     * @retval 0 OK
+     */
+    int topo_write_nodes(rCFD_type* rcfd, int i_layer, FILE *f_topo)
+    {
+#if RP_NODE
+        if(_NODE_DICT(i_layer).number_of_nodes <= 0){
+
+            report_error(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_nodes: no cell nodes to write. ", myid);
+
+            fclose(f_topo);
+            return -1;
+        }
+
+        {
+            int i_cell, i_face, i_node;
+            int i_polyhedron = 0, i_poly_node = 0;
+            int cell_type;
+            int number_of_cell_nodes;
+
+            // write node positions
+            for(i_node = 0; i_node < _NODE_DICT(i_layer).number_of_nodes; ++i_node){
+
+                fprintf(f_topo, "%e %e %e \n",
+                        _N(i_layer).x[i_node][0], _N(i_layer).x[i_node][1], _N(i_layer).x[i_node][2]);
+            }
+
+            // write cell type and node IDs
+            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                cell_type = _C(i_layer).type[i_cell];
+                number_of_cell_nodes = _C(i_layer).number_of_nodes[i_cell];
+
+                // write the cell type
+                fprintf(f_topo, "%d ", cell_type);
+
+                if(cell_type == CT_POLYHEDRON){
+
+                    int n_faces = _C(i_layer).number_of_poly_faces[i_polyhedron];
+
+                    // write face count
+                    fprintf(f_topo, "%d ", n_faces);
+
+                    // write the node count for each face
+                    for(i_face = 0; i_face < n_faces; ++i_face){
+
+                        fprintf(f_topo, "%d ", _C(i_layer).number_of_poly_face_nodes[i_polyhedron][i_face]);
+                    }
+
+                    // write the nodes of all cell faces
+                    for(i_node = 0; i_node < number_of_cell_nodes; ++i_node, ++i_poly_node){
+
+                        fprintf(f_topo, "%d ", _C(i_layer).poly_nodes[i_poly_node]);
+                    }
+
+                    ++i_polyhedron;
+                }
+                else{
+
+                    for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
+
+                        fprintf(f_topo, "%d ", _C(i_layer).nodes[i_cell][i_node]);
+                    }
+                }
+
+                fprintf(f_topo, "\n");
+            }
+        }
+#endif
+        return 0;
+    }
+
+    /**
+     * @brief Write cell, face and node data to (process-specific) topology files
+     * @param rcfd  pointer to rCFD instance
+     */
+    int topo_write(rCFD_type* rcfd)
+    {
+#if RP_NODE
+        FILE    *f_topo = NULL;
+        int     i_layer = 0;
+        int     write_cell_nodes = 1;
+        int     number_of_cells, number_of_faces, number_of_nodes;
+        char    file_name[80];
+
+        // topo path
+        {
+            snprintf(file_name, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+            f_topo = fopen(file_name, "w");
+
+            if(f_topo == NULL){
+
+                report_error(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write: failed to open file %s", myid, file_name);
+                return -1;
+            }
+        }
+
+        number_of_cells = _CELL_DICT(i_layer).number_of_cells;
+        number_of_faces = _FACE_DICT(i_layer).number_of_faces;
+        number_of_nodes = _NODE_DICT(i_layer).number_of_nodes;
+
+        fprintf(f_topo, "%d %d %d \n", number_of_cells, number_of_faces, write_cell_nodes ? number_of_nodes : 0);
+
+        if(topo_write_cells(rcfd, i_layer, f_topo) != 0)
+            return -1;
+
+        if(topo_write_faces(rcfd, i_layer, f_topo) != 0)
+            return -1;
+
+        // append node and cell type (for dump during run) of all cells
+        if(write_cell_nodes){
+
+            if(topo_write_nodes(rcfd, i_layer, f_topo) != 0)
+                return -1;
+        }
+
+        fclose(f_topo);
+
+#endif // RP_NODE
+
+        return 0;
+    }
+
+
 #if RP_NODE
 
+    /**
+     * @brief Get the area of the given face.
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     * @param i_face    specifies the face to query
+     * @return the face area
+     */
     double topo_face_area(rCFD_type* rcfd, const int i_layer, const int i_face)
     {
         int     i_dim;
@@ -421,6 +758,13 @@
     }
 
 
+    /**
+     * @brief Get the neighbor cutoff distance for the given cell.
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     * @param i_cell    specifies the cell to query
+     * @return the cutoff distance
+     */
     double topo_get_neigh_cutoff_dist(rCFD_type *rcfd, const short i_layer, const int i_cell)
     {
         double max_dist = 0.0;
@@ -438,6 +782,11 @@
     }
 
 
+    /**
+     * @brief Initialize the neighbor cell lists.
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     */
     void topo_init_neigh_cells(rCFD_type *rcfd, const short i_layer)
     {
 #if 1   // local vars
@@ -615,6 +964,11 @@
         }
     }
 
+    /**
+     * @brief Initialize the global and process-local bounding boxes
+     * @param rcfd      pointer to rCFD instance
+     * @param i_layer   specifies the layer of the topology data
+     */
     void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)
     {
 #if 1   // local vars
@@ -671,19 +1025,6 @@
     void free_topo_dict(rCFD_type *rcfd);
     void free_topo(rCFD_type *rcfd);
 
-    /**
-     * @brief free current topology (if any), write a topo files consisting of a
-     *           4x4 cells grid on each process and re-initalize the topology with
-     *           this created file; at the end restore original topology
-     * @param rcfd  pointer to rCFD instance
-     * @return 0 on success, else non-zero error code
-     */
-    int test_topo(rCFD_type *rcfd)
-    {
-        int success = 0;
-
-#if RP_NODE
-
 #define MY_GRID_SPACING         0.01
 #define MY_CELL_HEIGHT          0.05
 #define MY_CELL_AREA            MY_GRID_SPACING*MY_CELL_HEIGHT
@@ -695,28 +1036,180 @@
 #define MY_NODE_COUNT_HALF      25
 #define MY_NODE_COUNT_HALF_SQRT 5
 
+    int rcfd_get_rank(void *handle){
+#if RP_NODE
+        if(handle){
+            rCFD_type *rcfd = (rCFD_type*)handle;
+            return myid;
+        }
+#endif
+        return 0;
+    }
+
+    void test_topo_set_cell_dict(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        if(i_layer == 0){
+            rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_int_cells", MY_INT_CELL_COUNT);
+            rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_ext_cells", 0);
+        }
+#endif
+    }
+    void test_topo_set_face_dict(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        if(i_layer == 0){
+            rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_int_faces", MY_INT_FACE_COUNT);
+            rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_ext_faces", 0);
+        }
+#endif
+    }
+    void test_topo_set_node_dict(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        if(i_layer == 0){
+            rcfd_set_dict_property_i(handle, "Node_Dict", i_layer, -1, -1, "number_of_nodes", MY_NODE_COUNT);
+        }
+#endif
+    }
+    void test_topo_init_cells(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        if(i_layer == 0){
+            int     myrank = rcfd_get_rank(handle);
+            int     i_cell;
+            double  **cell_x    = rcfd_get_cell_center(handle, i_layer);
+            double  *cell_volume= rcfd_get_cell_volume(handle, i_layer);
+
+            for(i_cell = 0; i_cell < MY_INT_CELL_COUNT; ++i_cell){
+                cell_x[i_cell][0]   = (i_cell%4)*MY_GRID_SPACING+4*MY_GRID_SPACING*myrank;
+                cell_x[i_cell][1]   = (i_cell/4)*MY_GRID_SPACING;
+                cell_x[i_cell][2]   = 0.0;
+                cell_volume[i_cell] = MY_CELL_VOLUME;
+            }
+        }
+#endif
+    }
+    void test_topo_init_faces(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        if(i_layer == 0){
+            int i_face;
+            int     *face_c0    = rcfd_get_face_c0  (handle, i_layer); // [i_face]
+            int     *face_c1    = rcfd_get_face_c1  (handle, i_layer); // [i_face]
+            double  **face_area = rcfd_get_face_area(handle, i_layer); // [i_face][i_dim]
+
+            // internal faces with normal in x-direction
+            for(i_face = 0; i_face < MY_INT_FACE_COUNT_HALF; ++i_face){
+                face_c0[i_face] = i_face+i_face/3;
+                face_c1[i_face] = i_face+i_face/3+1;
+                face_area[i_face][0] = MY_CELL_AREA;
+                face_area[i_face][1] = 0.0;
+                face_area[i_face][2] = 0.0;
+            }
+            // internal faces with normal in y-direction
+            for(; i_face < MY_INT_FACE_COUNT; ++i_face){
+                face_c0[i_face] = i_face-MY_INT_FACE_COUNT_HALF;
+                face_c1[i_face] = i_face-MY_INT_FACE_COUNT_HALF + 4;
+                face_area[i_face][0] = 0.0;
+                face_area[i_face][1] = MY_CELL_AREA;
+                face_area[i_face][2] = 0.0;
+            }
+        }
+#endif
+    }
+    void test_topo_init_cell_hosts(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        if(i_layer == 0){
+            int     myrank = rcfd_get_rank(handle);
+            int     i_cell;
+            int     *cell_host = rcfd_get_cell_host(handle, i_layer);
+
+            for(i_cell = 0; i_cell < MY_INT_CELL_COUNT; ++i_cell){
+                cell_host[i_cell] = myrank;
+            }
+        }
+#endif
+    }
+    void test_topo_init_nodes(void *handle, const short i_layer)
+    {
+#if RP_NODE
+        if(i_layer == 0){
+            int     myrank = rcfd_get_rank(handle);
+            int     i_cell, i_node, i_node_depth;
+            int cell_node_ids[9] = {0};
+            double  node_z = 0.0;
+            double  **node_x  = rcfd_get_node(handle, i_layer);
+
+            for(i_node_depth = 0; i_node_depth < 2; ++i_node_depth) {
+                for(i_node = 0; i_node < MY_NODE_COUNT_HALF; ++i_node){
+                    node_x[i_node + i_node_depth*MY_NODE_COUNT_HALF][0] = -0.5*MY_GRID_SPACING + (i_node%MY_NODE_COUNT_HALF_SQRT)*MY_GRID_SPACING + 4*MY_GRID_SPACING*myrank;
+                    node_x[i_node + i_node_depth*MY_NODE_COUNT_HALF][1] = -0.5*MY_GRID_SPACING + (i_node/MY_NODE_COUNT_HALF_SQRT)*MY_GRID_SPACING;
+                    node_x[i_node + i_node_depth*MY_NODE_COUNT_HALF][2] = node_z;
+                }
+                node_z += MY_CELL_HEIGHT;
+            }
+
+            cell_node_ids[0] = 8;
+
+            for(i_cell = 0; i_cell < MY_INT_CELL_COUNT; ++i_cell){
+                cell_node_ids[1] = i_cell + (i_cell/4);
+                cell_node_ids[2] = i_cell + (i_cell/4) + 1;
+                cell_node_ids[3] = i_cell + (i_cell/4) + MY_NODE_COUNT_HALF_SQRT + 1;
+                cell_node_ids[4] = i_cell + (i_cell/4) + MY_NODE_COUNT_HALF_SQRT;
+                cell_node_ids[5] = i_cell + (i_cell/4) + MY_NODE_COUNT_HALF;
+                cell_node_ids[6] = i_cell + (i_cell/4) + MY_NODE_COUNT_HALF + 1;
+                cell_node_ids[7] = i_cell + (i_cell/4) + MY_NODE_COUNT_HALF + MY_NODE_COUNT_HALF_SQRT + 1;
+                cell_node_ids[8] = i_cell + (i_cell/4) + MY_NODE_COUNT_HALF + MY_NODE_COUNT_HALF_SQRT;
+                rcfd_set_cell_shape(handle, i_layer, i_cell, CT_HEXAHEDRON, cell_node_ids, NULL);
+            }
+        }
+#endif
+    }
+
+    /**
+     * @brief free current topology (if any), write a topo files consisting of a
+     *           4x4 cells grid on each process and re-initalize the topology with
+     *           this created file; free previous topology, initialize it via user
+     *           functions and write to an other topology file; at the end restore
+     *           original topology
+     * @param rcfd  pointer to rCFD instance
+     * @return 0 on success, else non-zero error code
+     */
+    int test_topo(rCFD_type *rcfd)
+    {
+        int success = 0;
+
+#if RP_NODE
         char    filename[80];
         char    *orig_topo_filename = rcfd->File_Dict->Topo_filename;
         FILE    *f_topo = NULL;
 
+        PRF_GSYNC();
+
+        Message0("\nStarting rCFD test 'topo'\n");
+
+        Message0("Test loading topology from file\n");
+
         rcfd->File_Dict->Topo_filename = (char*)malloc(32*sizeof(char));
-        strcpy(rcfd->File_Dict->Topo_filename, "./data/topo/topo_test");
+        strcpy(rcfd->File_Dict->Topo_filename, "./data/topo/topo_test_file");
         snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
         f_topo = fopen(filename, "wt");
+
 
         if(!f_topo){
 
             free(rcfd->File_Dict->Topo_filename);
             rcfd->File_Dict->Topo_filename = orig_topo_filename;
-            return 1;
+            success |= 1;
         }
+        else{ // write topo files (only internal cells and internal faces)
 
-        // write topo files (only internal cells and internal faces)
-        {
             int i_cell, i_face, i_node, i_node_depth;
             double node_z = 0.0;
 
-            fprintf(f_topo, "%d %d %d ", MY_INT_CELL_COUNT, MY_INT_FACE_COUNT, MY_NODE_COUNT);
+            fprintf(f_topo, "%d %d %d \n", MY_INT_CELL_COUNT, MY_INT_FACE_COUNT, MY_NODE_COUNT);
 
             // internal cells
             for(i_cell = 0; i_cell < MY_INT_CELL_COUNT; ++i_cell){
@@ -788,12 +1281,79 @@
         free_topo(rcfd);
         free_topo_dict(rcfd);
 
+        Message0("Test creating and writing topology via user functions\n");
+
+        // test setting topo via functions
+        strcpy(rcfd->File_Dict->Topo_filename, "./data/topo/topo_test_func");
+        snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+        // remove any old test file such that we do not read from it upon init
+        if(myid == 0)
+            remove(filename);
+        PRF_GSYNC();
+
+        // store old function pointers
+        void (*orig_user_set_cell_dict)(void *, const short i_layer)    = rcfd->rCFD_UDF->_user_set_cell_dict;
+        void (*orig_user_set_face_dict)(void *, const short i_layer)    = rcfd->rCFD_UDF->_user_set_face_dict;
+        void (*orig_user_set_node_dict)(void *, const short i_layer)    = rcfd->rCFD_UDF->_user_set_node_dict;
+        void (*orig_user_init_cells)(void *, const short i_layer)       = rcfd->rCFD_UDF->_user_init_cells;
+        void (*orig_user_init_faces)(void *, const short i_layer)       = rcfd->rCFD_UDF->_user_init_faces;
+        void (*orig_user_init_cell_hosts)(void *, const short i_layer)  = rcfd->rCFD_UDF->_user_init_cell_hosts;
+        void (*orig_user_init_nodes)(void *, const short i_layer)       = rcfd->rCFD_UDF->_user_init_nodes;
+
+        // register test functions
+        int retval = 0;
+        retval |= rcfd_register_user_function(rcfd, "user_set_cell_dict",   (void(*)(void))test_topo_set_cell_dict);
+        retval |= rcfd_register_user_function(rcfd, "user_set_face_dict",   (void(*)(void))test_topo_set_face_dict);
+        retval |= rcfd_register_user_function(rcfd, "user_set_node_dict",   (void(*)(void))test_topo_set_node_dict);
+        retval |= rcfd_register_user_function(rcfd, "user_init_cells",      (void(*)(void))test_topo_init_cells);
+        retval |= rcfd_register_user_function(rcfd, "user_init_faces",      (void(*)(void))test_topo_init_faces);
+        retval |= rcfd_register_user_function(rcfd, "user_init_cell_hosts", (void(*)(void))test_topo_init_cell_hosts);
+        retval |= rcfd_register_user_function(rcfd, "user_init_nodes",      (void(*)(void))test_topo_init_nodes);
+
+        if(retval != 0)
+            success |= 2;
+
+        // initialize test topo
+        init_topo_dict(rcfd);
+        init_topo(rcfd);
+
+        // write test topo to file
+         retval = topo_write(rcfd);
+
+         if(retval != 0)
+             success |= 4;
+
+        // free test topo
+        free_topo(rcfd);
+        free_topo_dict(rcfd);
+
+        retval = 0;
+        // reset udfs
+        retval |= rcfd_register_user_function(rcfd, "user_set_cell_dict",   (void(*)(void))orig_user_set_cell_dict);
+        retval |= rcfd_register_user_function(rcfd, "user_set_face_dict",   (void(*)(void))orig_user_set_face_dict);
+        retval |= rcfd_register_user_function(rcfd, "user_set_node_dict",   (void(*)(void))orig_user_set_node_dict);
+        retval |= rcfd_register_user_function(rcfd, "user_init_cells",      (void(*)(void))orig_user_init_cells);
+        retval |= rcfd_register_user_function(rcfd, "user_init_faces",      (void(*)(void))orig_user_init_faces);
+        retval |= rcfd_register_user_function(rcfd, "user_init_cell_hosts", (void(*)(void))orig_user_init_cell_hosts);
+        retval |= rcfd_register_user_function(rcfd, "user_init_nodes",      (void(*)(void))orig_user_init_nodes);
+
+        if(retval != 0)
+            success |= 8;
+
         // reset to original topo
         free(rcfd->File_Dict->Topo_filename);
         rcfd->File_Dict->Topo_filename = orig_topo_filename;
 
+        Message0("Reload original topology\n");
+
         init_topo_dict(rcfd);
         init_topo(rcfd);
+
+#endif // RP_NODE
+
+        return success;
+    }
 
 #undef MY_GRID_SPACING
 #undef MY_CELL_HEIGHT
@@ -806,10 +1366,6 @@
 #undef MY_NODE_COUNT_HALF
 #undef MY_NODE_COUNT_HALF_SQRT
 
-#endif // RP_NODE
-
-        return success;
-    }
 #endif // RCFD_LIB_TEST_MODULES
 
 #endif

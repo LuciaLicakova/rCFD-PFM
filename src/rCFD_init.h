@@ -411,6 +411,13 @@ void init_topo_dict(rCFD_type *rcfd)
 
     if(rcfd->Solver_Dict->mode == run_mode) _NODE_DICT(i_layer).number_of_nodes = topo_read_node_count(rcfd);
 
+    rcfd->dict_write_permission_mask = WRITE_NODE_DICT;
+    for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+
+        rcfd->rCFD_UDF->_user_set_node_dict(rcfd, i_layer);
+    }
+    rcfd->dict_write_permission_mask = 0;
+
 #endif
 }
 
@@ -539,7 +546,7 @@ void init_topo(rCFD_type *rcfd)
 
     /* allocate nodes for L0 */
     {
-        if(_NODE_DICT(i_layer).number_of_nodes > 0 && rcfd->Solver_Dict->mode == run_mode)
+        if(_NODE_DICT(i_layer).number_of_nodes > 0)
             _N(i_layer).x = malloc_r_2d(_NODE_DICT(i_layer).number_of_nodes, 3);
         else
             _N(i_layer).x = NULL;
@@ -563,6 +570,11 @@ void init_topo(rCFD_type *rcfd)
         rcfd->rCFD_UDF->_user_init_faces(rcfd, i_layer);
 
         default_Face_L0(rcfd);
+    }
+
+    /* set node default values for L0 */
+    {
+        rcfd->rCFD_UDF->_user_init_nodes(rcfd, i_layer);
     }
 
     /* 6. set nb cells and bounding box coords for L0 */

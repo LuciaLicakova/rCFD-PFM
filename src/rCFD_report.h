@@ -58,6 +58,7 @@ static const char* Report_Category_Names[] =
     "(write_c2c)",
     "(write_fields)",
     "(write_recurrence)",
+    "(write_topology)",
     "(read_database)",
     "(run_update)",
     "(convection)",

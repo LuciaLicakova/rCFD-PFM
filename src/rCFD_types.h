@@ -2,6 +2,7 @@
 #define RCFD_TYPES
 
 #include "rCFD.h"
+#include <time.h>
 
 /* (C)  2021
     Stefan Pirker

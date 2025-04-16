@@ -459,9 +459,9 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
         loop(p, I->p_init){
 
-            p->user[p_just_started] =   1.0;
-            p->user[p_start_time] =     CURRENT_TIME - CURRENT_TIMESTEP;
-            p->user[p_invalid] =        0.0;
+            PP_USER_REAL(p, p_just_started) = 1.0;
+            PP_USER_REAL(p, p_start_time)   = CURRENT_TIME - CURRENT_TIMESTEP;
+            PP_USER_REAL(p, p_invalid)      = 0.0;
 
             t = P_CELL_THREAD(p);
             i_fluent_thread = THREAD_ID(t);
@@ -475,15 +475,15 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
             i_thread = Fluent_Topo->global_cell_thread_id[i_fluent_thread];
             i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
 
-            p->user[p_c0] = (double)i_cell;
-            p->user[p_node0] = (double)myid;
+            PP_USER_REAL(p, p_c0) = (double)i_cell;
+            PP_USER_REAL(p, p_node0) = (double)myid;
 
             /* set phase_id, phase_vof, in case vof==0 set tracer invalid */
             {
                 i_phase = (number_of_initialized_particles % phase_count);
 
-                p->user[p_phase_id] = (double)i_phase;
-                p->state.rho = rcfd_get_phase_density(myrcfd, i_phase);
+                PP_USER_REAL(p, p_phase_id) = (double)i_phase;
+                PP_RHO(p) = rcfd_get_phase_density(myrcfd, i_phase);
 
                 if(rcfd_is_vof_on(myrcfd)){
 
@@ -495,17 +495,17 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                     if(C_VOF(c, t_phase) > rcfd_get_vof_cutoff_limit(myrcfd)){
 
-                        p->user[p_phase_fraction] = C_VOF(c, t_phase);
+                        PP_USER_REAL(p, p_phase_fraction) = C_VOF(c, t_phase);
                     }
                     else{
 
-                        p->user[p_phase_fraction] = 0.0;
-                        p->user[p_invalid] = 1.0;
+                        PP_USER_REAL(p, p_phase_fraction) = 0.0;
+                        PP_USER_REAL(p, p_invalid) = 1.0;
                     }
                 }
                 else{
 
-                    p->user[p_phase_fraction] = 1.0;
+                    PP_USER_REAL(p, p_phase_fraction) = 1.0;
                 }
             }
 
@@ -519,13 +519,13 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
                     (rcfd_get_shifts_frame_counter(myrcfd) >= rcfd_get_frame_count(myrcfd)) ||  // shifts database full
                     (rand_real > (1./(double)rcfd->Tracer_Dict->coarse_graining))){             // kill tracer due to coarse graining
 
-                    p->user[p_invalid] = 1.0;
+                    PP_USER_REAL(p, p_invalid) = 1.0;
                 }
             }
 
             /* count valid and invalid tracers */
             {
-                if(p->user[p_invalid] > 0.0){
+                if(PP_USER_REAL(p, p_invalid) > 0.0){
 
                     number_of_invalid_tracers[i_phase]++;
                 }
@@ -541,7 +541,6 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
     /* 2. upon first call, allocate Tracer.shifts */
     {
-
         int number_of_cells_in_partition;
 
         if(rcfd->Tracer->allocated == 0){

@@ -272,7 +272,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
         number_of_start_position_coords = 3. * number_of_start_positions;
         start_position_coords = (double*)malloc( number_of_start_position_coords * sizeof(double));
 
-        if(rcfd->Solver_Dict->report_priority == RP_NOTSET){
+        if(rcfd->Solver_Dict->report_priority == RCFD_REPORT_NOTSET){
 
             Message("\nmyid %d number_of_start_positions %d", myid, number_of_start_positions);
         }
@@ -585,15 +585,18 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
         if(CURRENT_TIMESTEP > rcfd_get_global_timestep(myrcfd)){
 
-            rcfd_report0(myrcfd, RC_INIT_TRACERS, RP_INFO, "CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
+            rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                         "rCFD_init_tracers: CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
                           CURRENT_TIMESTEP, rcfd_get_global_timestep(myrcfd));
         }
 
-        rcfd_report0(myrcfd, RC_INIT_TRACERS, RP_INFO, "rcfd_init_tracers at timestep %ld", N_TIME);
+        rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                     "rCFD_init_tracers at timestep %ld", N_TIME);
 
         for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-            rcfd_report0(myrcfd, RC_INIT_TRACERS, RP_INFO, "i_phase = %d: initialized %d valid and %d invalid tracers",
+            rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                         "rCFD_init_tracers: i_phase = %d: initialized %d valid and %d invalid tracers",
                          i_phase, number_of_valid_tracers[i_phase], number_of_invalid_tracers[i_phase]);
         }
     }
@@ -1034,7 +1037,8 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 
             rcfd_set_displacement_fields(myrcfd, i_layer, i_phase, cfd_displ, cfd_diff);
 
-            rcfd_report0(myrcfd, RC_INTERPOLATION, RP_INFO, "rCFD_set_displacement_fields: set displacement field for i_phase %d", i_phase);
+            rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                         "rCFD_set_displacement_fields: set displacement field for i_phase %d", i_phase);
         }
 
         free(cfd_displ);
@@ -1129,7 +1133,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
             }end_c_loop(i_fluent_cell, t)
         }
 
-        rcfd_report0(myrcfd, RC_INTERPOLATION, RP_INFO,
+        rcfd_report0(myrcfd, RCFD_REPORT_INFO,
                      "rCFD_reset_displacement_fields: reset displacement patterns for i_phase %d, reset_counter %d",
                      i_phase, rcfd->Solver->displ_reset_counter);
     }
@@ -1186,7 +1190,8 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     // send error and abort udf if the boundary profile of the wrong UDS gets altered.
     if(i_off < 0 || i_off >= udsi_per_phase * phase_count){
 
-        rcfd_report0(myrcfd, RC_INTERPOLATION, RP_ERROR, "rCFD_wall_bc: boundary condition set for wrong UDS");
+        rcfd_report0(myrcfd, RCFD_REPORT_ERROR,
+                     "rCFD_wall_bc: boundary condition set for wrong UDS");
         return;
     }
     i_off %= udsi_per_phase;
@@ -1262,7 +1267,8 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
     // send error and abort udf if the boundary profile of the wrong UDS gets altered.
     if(i_off < 0 || i_off >= udsi_per_phase * phase_count){
 
-        rcfd_report0(myrcfd, RC_INTERPOLATION, RP_ERROR, "rCFD_inlet_bc: boundary condition set for wrong UDS");
+        rcfd_report0(myrcfd, RCFD_REPORT_ERROR,
+                     "rCFD_inlet_bc: boundary condition set for wrong UDS");
         return;
     }
 
@@ -1327,7 +1333,7 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
     }
     else{
 
-       rcfd_report0(myrcfd, RC_WRITE_C2C, RP_INFO,
+       rcfd_report0(myrcfd, RCFD_REPORT_INFO,
                     "rCFD_write_C2Cs: no Tracer frame written; already wrote %d frames",
                     rcfd_get_shifts_frame_counter(myrcfd));
     }
@@ -1575,7 +1581,9 @@ void rCFD_write_fields(rCFD_type* rcfd)
     }
     else{
 
-        rcfd_report0(myrcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_write_fields: no field frame written; already wrote %d frames", rcfd_get_fields_frame_counter(myrcfd));
+        rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                     "rCFD_write_fields: no field frame written; already wrote %d frames",
+                     rcfd_get_fields_frame_counter(myrcfd));
     }
 #endif // RP_NODE
 }

@@ -356,15 +356,17 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
-            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_set_displacement_fields:"
-                                                 " setting displacement fields only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "[%d] rcfd_set_displacement_fields:"
+                         " setting displacement fields only possible in preparation mode", myid);
             return -1;
         }
 
         if((i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers) ||
            (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)){
 
-            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_set_displacement_fields: invalid args", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "[%d] rcfd_set_displacement_fields: invalid args", myid);
             return -1;
         }
 
@@ -404,14 +406,16 @@ int rcfd_create_shifts_from_displacement_fields(void *handle, int i_layer)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_create_shifts_from_displacement_fields:"
-                                                 " generation of shifts only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "[%d] rcfd_create_shifts_from_displacement_fields:"
+                         " generation of shifts only possible in preparation mode", myid);
             return -1;
         }
 
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers){
 
-            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_create_shifts_from_displacement_fields: invalid layer %d", myid, i_layer);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "[%d] rcfd_create_shifts_from_displacement_fields: invalid layer %d", myid, i_layer);
             return -1;
         }
 
@@ -427,7 +431,7 @@ int rcfd_create_shifts_from_displacement_fields(void *handle, int i_layer)
                 rcfd->Tracer->monitor_counter[i_phase] = primary_shift_count;
                 primary_shift_count = PRF_GISUM1(primary_shift_count);
 
-                report_info0(rcfd, RC_INTERPOLATION,
+                report_info0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                              "rcfd_create_shifts_from_displacement_fields (layer %d, phase %d): number of primary shifts: %d",
                              i_layer, i_phase, primary_shift_count);
             }
@@ -435,7 +439,8 @@ int rcfd_create_shifts_from_displacement_fields(void *handle, int i_layer)
         else{
 
             if(myid == 0)
-                report_error(rcfd, RC_INTERPOLATION, "rcfd_create_shifts_from_displacement_fields: shifts_from_displacement_fields_on is turned off");
+                report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                             "rcfd_create_shifts_from_displacement_fields: shifts_from_displacement_fields_on is turned off");
             return -1;
         }
 
@@ -468,7 +473,8 @@ int rcfd_interpolate_shifts(void *handle)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_INTERPOLATION, "[%d] rcfd_interpolate_shifts: interpolation only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "[%d] rcfd_interpolate_shifts: interpolation only possible in preparation mode", myid);
             return -1;
         }
 
@@ -496,7 +502,8 @@ int rcfd_write_shifts(void *handle)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_C2C, "[%d] rcfd_write_shifts: only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
+                         "[%d] rcfd_write_shifts: only possible in preparation mode", myid);
             return -1;
         }
 
@@ -504,7 +511,8 @@ int rcfd_write_shifts(void *handle)
 
         if(i_frame >= rcfd->Solver_Dict->number_of_frames){
 
-            report_error(rcfd, RC_WRITE_C2C, "[%d] rcfd_write_shifts: reached max. number of frames", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
+                         "[%d] rcfd_write_shifts: reached max. number of frames", myid);
             return -1;
         }
 
@@ -516,7 +524,7 @@ int rcfd_write_shifts(void *handle)
             int stored_C2C_count = shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
             stored_C2C_count = PRF_GISUM1(stored_C2C_count);
 
-            report_info0(rcfd, RC_WRITE_C2C,
+            report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
                          "rcfd_write_shifts: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
                          stored_C2C_count, i_state, i_frame, i_phase, i_layer);
         }
@@ -545,7 +553,8 @@ int rcfd_write_recurrence(void *handle)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_write_recurrence: only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                         "[%d] rcfd_write_recurrence: only possible in preparation mode", myid);
             return -1;
         }
 
@@ -571,7 +580,8 @@ int rcfd_write_topo(void *handle)
 
         if(!rcfd->initialized){
 
-            report_error(rcfd, RC_WRITE_TOPOLOGY, "[%d] rcfd_write_topo: rcfd is not initialized", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_TOPOLOGY,
+                         "[%d] rcfd_write_topo: rcfd is not initialized", myid);
             return -1;
         }
 
@@ -601,7 +611,8 @@ int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_dif
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_set_fields: only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                         "[%d] rcfd_set_fields: only possible in preparation mode", myid);
             return -1;
         }
 
@@ -628,7 +639,8 @@ int rcfd_write_fields(void *handle)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_write_fields: only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                         "[%d] rcfd_write_fields: only possible in preparation mode", myid);
             return -1;
         }
 
@@ -654,7 +666,8 @@ int rcfd_get_shifts_frame_counter(void *handle)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_C2C, "[%d] rcfd_get_shifts_frame_counter: only available in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
+                         "[%d] rcfd_get_shifts_frame_counter: only available in preparation mode", myid);
             return -1;
         }
 
@@ -680,7 +693,8 @@ int rcfd_get_fields_frame_counter(void *handle)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_fields_frame_counter: only available in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                         "[%d] rcfd_get_fields_frame_counter: only available in preparation mode", myid);
             return -1;
         }
 
@@ -824,20 +838,18 @@ int rcfd_register_user_function(void *handle, const char *udf, void (*callback)(
  * @brief Write a message to the node0 report output stream, depending on the message priority
  *
  * @param handle    pointer to previously created rCFD instance
- * @param category  code section category, indicating message origin
  * @param priority  message priority determining visibility in output
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
  */
-void rcfd_report0(void* handle, int category, int priority, const char *format, ...)
+void rcfd_report0(void* handle, int priority, const char *format, ...)
 {
     if(handle){
 
         rCFD_type *rcfd = (rCFD_type*)handle;
-        if(category < 0 || category >= RC_MAX) category = RC_UNKNOWN;
-        if(priority < 0 || priority >= RP_MAX) priority = RP_UNKNOWN;
-        rcfd->Report->number_of_reports[category][priority]++;
+        if(priority < 0 || priority >= RCFD_REPORT_MAX) priority = RCFD_REPORT_UNKNOWN;
+        rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_USER][priority]++;
         if (rcfd->Report->priority > priority) return;
         va_list args;
         va_start(args, format);
@@ -2022,8 +2034,9 @@ double** rcfd_get_cell_cfd_diffusion(void *handle, int i_layer, int i_phase)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_cell_cfd_diffusion:"
-                                                 " access to cfd diffusion only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                         "[%d] rcfd_get_cell_cfd_diffusion:"
+                         " access to cfd diffusion only possible in preparation mode", myid);
             return NULL;
         }
 
@@ -2057,8 +2070,9 @@ double* rcfd_get_cell_local_diffusion(void *handle, int i_layer, int i_phase)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_cell_local_diffusion:"
-                                                 " access to local diffusion only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                         "[%d] rcfd_get_cell_local_diffusion:"
+                         " access to local diffusion only possible in preparation mode", myid);
             return NULL;
         }
 
@@ -2707,8 +2721,9 @@ int rcfd_get_norm_coarsening(void *handle)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_norm_coarsening:"
-                                                 " access to norms only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                         "[%d] rcfd_get_norm_coarsening:"
+                         " access to norms only possible in preparation mode", myid);
             return -1;
         }
 
@@ -2733,8 +2748,9 @@ int rcfd_get_norm_format(void *handle)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_norm_format:"
-                                                 " access to norms only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                         "[%d] rcfd_get_norm_format:"
+                         " access to norms only possible in preparation mode", myid);
             return -1;
         }
 
@@ -2762,8 +2778,9 @@ int rcfd_get_norm_count(void *handle)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_norm_count:"
-                                                 " access to norms only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                         "[%d] rcfd_get_norm_count:"
+                         " access to norms only possible in preparation mode", myid);
             return -1;
         }
 
@@ -2790,8 +2807,9 @@ double *rcfd_get_norm(void *handle)
 
         if(rcfd->Solver_Dict->mode != preparation_mode){
 
-            report_error(rcfd, RC_WRITE_FIELDS, "[%d] rcfd_get_norm:"
-                                                 " access to norms only possible in preparation mode", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                         "[%d] rcfd_get_norm:"
+                         " access to norms only possible in preparation mode", myid);
             return NULL;
         }
 

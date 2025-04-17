@@ -140,7 +140,8 @@
             }
         }
 
-        report_info0(rcfd, RC_RUN_UPDATE, "post_run_update_frame: global_run_counter %d, i_frame %d, i_state %d",
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN_UPDATE,
+                     "post_run_update_frame: global_run_counter %d, i_frame %d, i_state %d",
                      rcfd->Solver->global_run_counter, rcfd->Rec->global_frame, rcfd->Solver->current_state);
 
 #endif
@@ -152,7 +153,9 @@
 
         report_stop_timer(rcfd, UT_RUN_SHIFT);
 
-        report_info0(rcfd, RC_RUN_SHIFT, "post_run_shift: global_run_counter %d, i_phase %d", rcfd->Solver->global_run_counter, i_phase);
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN_SHIFT,
+                     "post_run_shift: global_run_counter %d, i_phase %d",
+                     rcfd->Solver->global_run_counter, i_phase);
 #endif
     }
 
@@ -162,7 +165,9 @@
 
         report_stop_timer(rcfd, UT_RUN_SWAP);
 
-        report_info0(rcfd, RC_RUN_SWAP, "post_run_swap: global_run_counter %d, i_phase %d", rcfd->Solver->global_run_counter, i_phase);
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN_SWAP,
+                     "post_run_swap: global_run_counter %d, i_phase %d",
+                     rcfd->Solver->global_run_counter, i_phase);
 #endif
     }
 
@@ -215,7 +220,9 @@
             }
         }
 
-        report_info0(rcfd, RC_RUN_BALANCE,"post_run_balance: global_run_counter %d, i_phase %d", rcfd->Solver->global_run_counter, i_phase);
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN_BALANCE,
+                     "post_run_balance: global_run_counter %d, i_phase %d",
+                     rcfd->Solver->global_run_counter, i_phase);
 #endif
     }
 

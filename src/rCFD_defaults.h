@@ -26,15 +26,15 @@
         rcfd->Report->fflush_on         = 1;
         rcfd->Report->file_is_open      = 0;
         rcfd->Report->file0_is_open     = 0;
-        rcfd->Report->priority          = RP_NOTSET;
+        rcfd->Report->priority          = RCFD_REPORT_NOTSET;
         rcfd->Report->report_file       = NULL;
 #if !defined(RCFD_LIB_MPI)
         rcfd->Report->report_file0      = NULL;
 #endif
         rcfd->Report->time_unit         = TU_SEC;
         rcfd->Report->ticks_2_time_unit = 1.0/CLOCKS_PER_SEC;
-        rcfd->Report->number_of_reports = malloc_i_2d(RC_MAX, RP_MAX);
-        memset(rcfd->Report->number_of_reports[0], 0, RC_MAX * RP_MAX * sizeof(int));
+        rcfd->Report->number_of_reports = malloc_i_2d(RCFD_REPORT_CATEGORY_MAX, RCFD_REPORT_MAX);
+        memset(rcfd->Report->number_of_reports[0], 0, RCFD_REPORT_CATEGORY_MAX * RCFD_REPORT_MAX * sizeof(int));
         memset(rcfd->Report->timers, 0, UT_MAX * sizeof(Timer_type*));
     }
 
@@ -43,7 +43,7 @@
 
     void default_Solver_Dict(rCFD_type* rcfd)
     {
-        rcfd->Solver_Dict->report_priority =  RP_WARNING;
+        rcfd->Solver_Dict->report_priority =  RCFD_REPORT_WARNING;
 
         rcfd->Solver_Dict->profiling_on =         1;
         rcfd->Solver_Dict->multifile_output_on =  0;
@@ -121,7 +121,8 @@
 
             if(directory_error_indicator != 0){
 
-                report_warning0(rcfd, RC_INITIALIZE, "default_File_Dict: could not create all sub-directories (maybe because they already exist)");
+                report_warning0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                "default_File_Dict: could not create all sub-directories (maybe because they already exist)");
             }
         }
 
@@ -684,7 +685,8 @@
 
                                 if(i_tmp != _CELL_DICT(i_layer).number_of_cells){
 
-                                    report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell: _C(i_layer).vof: i_tmp != _CELL_DICT(i_layer).number_of_cells ...", myid);
+                                    report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                                 "[%d] default_Cell: _C(i_layer).vof: i_tmp != _CELL_DICT(i_layer).number_of_cells ...", myid);
                                     return;
                                 }
 
@@ -695,7 +697,9 @@
 
                                     if((_C(i_layer).vof[i_frame][i_cell][i_phase] < 0.0) || (_C(i_layer).vof[i_frame][i_cell][i_phase] > 1.0)){
 
-                                        report_error(rcfd, RC_INITIALIZE, "[%d] i_frame %d i_cell %d i_phase %d vof %e", myid, i_frame, i_cell, i_phase, _C(i_layer).vof[i_frame][i_cell][i_phase]);
+                                        report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                                     "[%d] i_frame %d i_cell %d i_phase %d vof %e",
+                                                     myid, i_frame, i_cell, i_phase, _C(i_layer).vof[i_frame][i_cell][i_phase]);
                                         return;
                                     }
                                 }
@@ -709,7 +713,8 @@
 
                     if(!vof_file_exists){
 
-                        report_warning0(rcfd, RC_INITIALIZE, " default_Cell_L0: at least one vof file doesn't exist");
+                        report_warning0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                        "default_Cell_L0: at least one vof file doesn't exist");
                     }
                 }
             }
@@ -768,7 +773,9 @@
 
                         if(!f_local_diff){
 
-                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: could not open %s", myid, local_diff_filename);
+                            report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                         "[%d] default_Cell_L0: could not open %s",
+                                         myid, local_diff_filename);
 
                             return;
                         }
@@ -780,7 +787,8 @@
 
                         if(i_tmp != _CELL_DICT(i_layer).number_of_cells){
 
-                            report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: number of cells in %s does not match _Cell.Dict (%d %d - %d)",
+                            report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                         "[%d] default_Cell_L0: number of cells in %s does not match _Cell.Dict (%d %d - %d)",
                                          myid, local_diff_filename, i_tmp, _CELL_DICT(i_layer).number_of_cells, i_frame);
 
                             return;
@@ -792,8 +800,8 @@
 
                             if(_C(i_layer).local_diff[i_frame][i_phase][i_cell] < 0.0){
 
-                                report_error(rcfd, RC_INITIALIZE, "[%d] default_Cell_L0: _C(i_layer).local_diff < 0.0", myid);
-
+                                report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                             "[%d] default_Cell_L0: _C(i_layer).local_diff < 0.0", myid);
                                 return;
                             }
                         }
@@ -1095,7 +1103,8 @@
         host_to_node_int_1(number_of_jump_files);
 
         /* Message & Transcript */
-        report_print0(rcfd, "\n...default_Rec: Read %d jump files from %s", number_of_jump_files, rcfd->File_Dict->Jump_filename);
+        report_print0(rcfd, "\n...default_Rec: Read %d jump files from %s",
+                      number_of_jump_files, rcfd->File_Dict->Jump_filename);
     }
 
 #endif

@@ -105,7 +105,9 @@
 
                         if(LOCAL_DEBUG_FLAG){
 
-                            report_debug0(rcfd, RC_RUN_SWAP, "swap_data: max_local_swap_exchange = %e\n", max_local_swap_exchange);
+                            report_debug0(rcfd, RCFD_REPORT_CATEGORY_RUN_SWAP,
+                                          "swap_data: max_local_swap_exchange = %e\n",
+                                          max_local_swap_exchange);
                         }
                     }
 
@@ -219,9 +221,9 @@
                         // local debug
                         if(LOCAL_DEBUG_FLAG){
 
-                            report_debug0(rcfd, RC_RUN_SWAP, "data_swap: i_while = %d, swap_exchange_active = %d",
-
-                                i_while, swap_exchange_active);
+                            report_debug0(rcfd, RCFD_REPORT_CATEGORY_RUN_SWAP,
+                                          "data_swap: i_while = %d, swap_exchange_active = %d",
+                                          i_while, swap_exchange_active);
                         }
 
                     }   // while loop

@@ -286,7 +286,7 @@
 
         }
 
-        rcfd_report0(handle, 0, 2, "user_access_data_after_swap");
+        rcfd_report0(handle, RCFD_REPORT_INFO, "user_access_data_after_swap");
 #endif
     }
 
@@ -500,7 +500,7 @@
             }end_c_loop_int(i_fluent_cell, t)}}
         }
 
-        rcfd_report0(handle, 0, 2, "user_post");
+        rcfd_report0(handle, RCFD_REPORT_INFO, "user_post");
 #endif
     }
 

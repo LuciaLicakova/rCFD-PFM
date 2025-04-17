@@ -34,7 +34,23 @@ void rcfd_read_db(void *handle);
 void rcfd_run(void *handle);
 void rcfd_close(void *handle);
 
-void rcfd_report0(void* handle, int category, int priority, const char *format, ...);
+/**
+ * Log priorities for reporting module in increasing order of severity
+ */
+typedef enum {
+    RCFD_REPORT_NOTSET = 0, /**< most detailed information */
+    RCFD_REPORT_DEBUG,      /**< for detailed information on the flow through the system */
+    RCFD_REPORT_INFO,       /**< important runtime events (startup, shutdown, ...) */
+    RCFD_REPORT_WARNING,    /**< use of deprecated functions, poor use of functions, 'almost' errors,
+                             *   other runtime situations that are undesirable or unexpected,
+                             *   but not necessarily 'wrong' */
+    RCFD_REPORT_ERROR,      /**< runtime errors or unexpected conditions from which the program may recover */
+    RCFD_REPORT_FATAL,      /**< severe errors that cause premature program termination */
+    RCFD_REPORT_UNKNOWN,    /**< messages of unknown severity */
+    RCFD_REPORT_MAX
+} rcfdReport_Priority;
+
+void rcfd_report0(void* handle, int priority, const char *format, ...);
 
 // setter methods
 // for _Dict_type

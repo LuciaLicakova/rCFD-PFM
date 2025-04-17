@@ -1431,7 +1431,7 @@ void dump_vtk(rCFD_type *rcfd)
 
                 if(rcfd->Dump_Dict->overwrite_interval > 0){
                     if(dump_rename_tmp_to_vtk(current_filename) != 0){
-                        report_error(rcfd, RC_POSTPROCESS, "failed to rename temporary file %s", current_filename);
+                        report_error(rcfd, RCFD_REPORT_CATEGORY_POSTPROCESS, "failed to rename temporary file %s", current_filename);
                     }
                 }
             }
@@ -1467,7 +1467,7 @@ void dump_vtk(rCFD_type *rcfd)
 
                 if(rcfd->Dump_Dict->overwrite_interval > 0){
                     if(dump_rename_tmp_to_vtk(current_filename) != 0){
-                        report_error(rcfd, RC_POSTPROCESS, "failed to rename temporary file %s", current_filename);
+                        report_error(rcfd, RCFD_REPORT_CATEGORY_POSTPROCESS, "failed to rename temporary file %s", current_filename);
                     }
                 }
             }

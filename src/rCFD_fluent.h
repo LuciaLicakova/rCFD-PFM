@@ -831,7 +831,8 @@
 
         if(rcfd->Solver_Dict->mode == run_mode){
 
-            rcfd_report0(myrcfd, RC_WRITE_FIELDS, RP_WARNING, "fluent_set_vof: only sets first frame's vof (not designed for run mode)");
+            rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
+                         "fluent_set_vof: only sets first frame's vof (not designed for run mode)");
             return;
         }
 

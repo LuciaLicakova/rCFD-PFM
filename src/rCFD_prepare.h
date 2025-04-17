@@ -156,9 +156,10 @@ void prep_test_displacement(rCFD_type *rcfd, int i_phase, int post)
         free(test_displ);
     }
 
-    report_info0(rcfd, RC_INTERPOLATION, "prep_test_displacement (layer %d phase %d):"
-                                         " %s interpolation error (intra-process approx.): %e (m/m3)",
-                                         i_layer, i_phase, post?"post":"pre", total_error);
+    report_info0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                 "prep_test_displacement (layer %d phase %d):"
+                 " %s interpolation error (intra-process approx.): %e (m/m3)",
+                 i_layer, i_phase, post?"post":"pre", total_error);
 #endif // RP_NODE
 }
 
@@ -208,6 +209,7 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
 
         // allocate lists of shift_to_my_node and shift_to_my_node_cal_coords
         if(shift_to_my_node_count > 0){
+
             // list of shift_to_my_node should also host new shifts after interpolation (hence 4 x shift_to_my_node_count)
             shift_to_my_node = (C2C_shift_type*)malloc((4 * shift_to_my_node_count) * sizeof(C2C_shift_type));
 
@@ -370,7 +372,9 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
 
                 if((node0 < 0)||(node0 > node_last)){
 
-                    report_error(rcfd, RC_INTERPOLATION, "[%d] prep_interpolate_parallel_shifts: inter node shifts: node0 %d out of range", myid, node0);
+                    report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                                 "[%d] prep_interpolate_parallel_shifts: inter node shifts: node0 %d out of range",
+                                 myid, node0);
                 }
                 else{
 
@@ -1401,8 +1405,9 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
     else{
 
         if (myid == 0)
-            report_error(rcfd, RC_INTERPOLATION, "[%d] prep_interpolate_shifts: interpolation %s",
-                         myid, (rcfd->Solver_Dict->interpolation_on) ? "requires displacement fields" : "is turned off");
+            report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "prep_interpolate_shifts: interpolation %s",
+                         (rcfd->Solver_Dict->interpolation_on) ? "requires displacement fields" : "is turned off");
         return -1;
     }
 #endif // RP_NODE
@@ -1462,7 +1467,9 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
         if(f_in == NULL){
 
-            report_error(rcfd, RC_WRITE_RECURRENCE, "[%d] prep_write_recurrence: failed to open: '%s'.", myid, file_name);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
+                         "[%d] prep_write_recurrence: failed to open: '%s'.",
+                         myid, file_name);
             success = -1;
         }
         else{
@@ -1700,7 +1707,8 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                 if(f_out == NULL){
 
-                    report_error(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
+                    report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
+                                 "prep_write_recurrence: failed to open: '%s'.", file_name);
                     success = -1;
                     break;
                 }
@@ -1715,7 +1723,9 @@ int prep_write_recurrence(rCFD_type *rcfd)
                     fprintf(f_out, "\n");
                 }
 
-                report_info0(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: wrote %dx%d recurrence matrix to '%s'", i_frame, i_frame2, file_name);
+                report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
+                             "prep_write_recurrence: wrote %dx%d recurrence matrix to '%s'",
+                             i_frame, i_frame2, file_name);
                 fclose(f_out);
             }
 
@@ -1727,7 +1737,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                 if(f_out == NULL){
 
-                    report_error(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
+                    report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
                     success = -1;
                     break;
                 }
@@ -1737,7 +1747,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
                     fprintf(f_out, "%d \n", Rec_jump[i_frame]);
                 }
 
-                report_info0(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: wrote %d path entries to '%s'", i_frame, file_name);
+                report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, "prep_write_recurrence: wrote %d path entries to '%s'", i_frame, file_name);
                 fclose(f_out);
 
                 ++number_of_jumps;
@@ -1751,7 +1761,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                 if(f_out == NULL){
 
-                    report_error(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
+                    report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
                     success = -1;
                     break;
                 }
@@ -1761,7 +1771,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
                     fprintf(f_out, "%e \n", Rec_jump_diff[i_frame]);
                 }
 
-                report_info0(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: wrote %d path diff entries to '%s'", i_frame, file_name);
+                report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, "prep_write_recurrence: wrote %d path diff entries to '%s'", i_frame, file_name);
                 fclose(f_out);
             }
 #endif // RP_HOST
@@ -1783,7 +1793,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 #endif
     }
 
-    report_info0(rcfd, RC_WRITE_RECURRENCE, "prep_write_recurrence: wrote %d jump vector(s)", number_of_jumps);
+    report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, "prep_write_recurrence: wrote %d jump vector(s)", number_of_jumps);
 
     return success;
 }
@@ -1872,7 +1882,7 @@ int prep_write_norm(rCFD_type *rcfd)
 
     if(f_out == NULL){
 
-        report_error(rcfd, RC_WRITE_FIELDS, "[%d] prep_write_norm: failed to open file %s", myid, file_name);
+        report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS, "[%d] prep_write_norm: failed to open file %s", myid, file_name);
         return -1;
     }
 
@@ -1887,7 +1897,7 @@ int prep_write_norm(rCFD_type *rcfd)
 
     total_number_of_norms = PRF_GISUM1(rcfd->Norms->number_of_norms);
 
-    report_info0(rcfd, RC_WRITE_FIELDS, "prep_write_norm: wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
+    report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS, "prep_write_norm: wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
 
 #endif // RP_NODE
 
@@ -1920,7 +1930,8 @@ int prep_write_vof(rCFD_type *rcfd)
 
             if(f_out == NULL){
 
-                report_error(rcfd, RC_WRITE_FIELDS, "[%d] prep_write_vof: failed to open file %s", myid, file_name);
+                report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                             "[%d] prep_write_vof: failed to open file %s", myid, file_name);
                 return -1;
             }
 
@@ -1935,7 +1946,7 @@ int prep_write_vof(rCFD_type *rcfd)
 
             total_number_of_cells = PRF_GISUM1(_CELL_DICT(i_layer).number_of_cells);
 
-            report_info0(rcfd, RC_WRITE_FIELDS,
+            report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "prep_write_vof: wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
                          rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
         }
@@ -1971,7 +1982,8 @@ int prep_write_local_diffusion(rCFD_type *rcfd)
 
             if(f_out == NULL){
 
-                report_error(rcfd, RC_WRITE_FIELDS, "[%d] prep_write_local_diffusion: failed to open file %s", myid, file_name);
+                report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                             "[%d] prep_write_local_diffusion: failed to open file %s", myid, file_name);
                 return -1;
             }
 
@@ -1986,7 +1998,7 @@ int prep_write_local_diffusion(rCFD_type *rcfd)
 
             total_number_of_cells = PRF_GISUM1(_CELL_DICT(i_layer).number_of_cells);
 
-            report_info0(rcfd, RC_WRITE_FIELDS,
+            report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "prep_write_local_diffusion: wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
                          rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
         }
@@ -2020,7 +2032,8 @@ int prep_write_rec_user(rCFD_type *rcfd)
 
         if(f_out == NULL){
 
-            report_error(rcfd, RC_WRITE_FIELDS, "[%d] prep_write_rec_user: failed to open file %s", myid, file_name);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                         "[%d] prep_write_rec_user: failed to open file %s", myid, file_name);
             return -1;
         }
 
@@ -2038,7 +2051,8 @@ int prep_write_rec_user(rCFD_type *rcfd)
 
         fclose(f_out);
 
-        report_info0(rcfd, RC_WRITE_FIELDS, "prep_write_rec_user: frame # %d written", rcfd->Norms->frame_counter);
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+                     "prep_write_rec_user: frame # %d written", rcfd->Norms->frame_counter);
     }
 #endif // RP_NODE
 

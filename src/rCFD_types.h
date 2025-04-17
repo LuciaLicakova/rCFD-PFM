@@ -778,44 +778,25 @@
     /**
      * Code section categories for reporting module
      */
-    typedef enum
-    {
-        RC_NOTSET = 0,
-        RC_INITIALIZE,
-        RC_ANALYSE_CFD,
-        RC_WRITE_TRACER_POS,
-        RC_INIT_TRACERS,
-        RC_INTERPOLATION,
-        RC_WRITE_C2C,
-        RC_WRITE_FIELDS,
-        RC_WRITE_RECURRENCE,
-        RC_WRITE_TOPOLOGY,
-        RC_READ_DB,
-        RC_RUN_UPDATE,
-        RC_RUN_SHIFT,
-        RC_RUN_SWAP,
-        RC_RUN_BALANCE,
-        RC_POSTPROCESS,
-        RC_UNKNOWN,
-        RC_MAX
-    } REPORT_CATEGORY;
-
-    /**
-     * Log priorities for reporting module in increasing order of severity
-     */
-    typedef enum
-    {
-        RP_NOTSET = 0,  /**< most detailed information */
-        RP_DEBUG,       /**< for detailed information on the flow through the system */
-        RP_INFO,        /**< important runtime events (startup, shutdown, ...) */
-        RP_WARNING,     /**< use of deprecated functions, poor use of functions, 'almost' errors,
-                         *   other runtime situations that are undesirable or unexpected,
-                         *   but not necessarily 'wrong' */
-        RP_ERROR,       /**< runtime errors or unexpected conditions from which the program may recover */
-        RP_FATAL,       /**< severe errors that cause premature program termination */
-        RP_UNKNOWN,     /**< messages of unknown severity */
-        RP_MAX
-    } REPORT_PRIORITY;
+    typedef enum {
+        RCFD_REPORT_CATEGORY_NOTSET = 0,
+        RCFD_REPORT_CATEGORY_INITIALIZE,
+        RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+        RCFD_REPORT_CATEGORY_WRITE_SHIFT,
+        RCFD_REPORT_CATEGORY_WRITE_FIELDS,
+        RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
+        RCFD_REPORT_CATEGORY_WRITE_TOPOLOGY,
+        RCFD_REPORT_CATEGORY_READ_TOPOLOGY,
+        RCFD_REPORT_CATEGORY_READ_DB,
+        RCFD_REPORT_CATEGORY_RUN_UPDATE,
+        RCFD_REPORT_CATEGORY_RUN_SHIFT,
+        RCFD_REPORT_CATEGORY_RUN_SWAP,
+        RCFD_REPORT_CATEGORY_RUN_BALANCE,
+        RCFD_REPORT_CATEGORY_POSTPROCESS,
+        RCFD_REPORT_CATEGORY_USER,
+        RCFD_REPORT_CATEGORY_UNKNOWN,
+        RCFD_REPORT_CATEGORY_MAX
+    } rcfdReport_Category;
 
 
     typedef struct Report_struct

@@ -152,7 +152,7 @@
             }
         }
 
-        rcfd_report0(handle, 0, 2, "\nuser_init_data");
+        rcfd_report0(handle, RCFD_REPORT_INFO, "\nuser_init_data");
 #endif
     }
 
@@ -183,7 +183,7 @@
 
             if((cell_data == NULL) || (cell_user == NULL)){
 
-                rcfd_report0(handle, 0, 4, "user_post: failed to access rcfd vars");
+                rcfd_report0(handle, RCFD_REPORT_ERROR, "user_post: failed to access rcfd vars");
 
                 return;
             }
@@ -215,7 +215,7 @@
         }
 #endif
 
-        rcfd_report0(handle, 0, 2, "user_post finished");
+        rcfd_report0(handle, RCFD_REPORT_INFO, "user_post finished");
 
 #endif
     }

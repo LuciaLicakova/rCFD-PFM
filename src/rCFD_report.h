@@ -51,20 +51,19 @@ static const char* Report_Category_Names[] =
 {
     "(generic)",
     "(initialize)",
-    "(analyse_cfd)",
-    "(write_tracer_pos)",
-    "(init_tracers)",
-    "(interpolation)",
-    "(write_c2c)",
+    "(create_shift)",
+    "(write_shift)",
     "(write_fields)",
     "(write_recurrence)",
     "(write_topology)",
+    "(read_topology)",
     "(read_database)",
     "(run_update)",
     "(convection)",
     "(diffusion)",
     "(balance)",
     "(postprocess)",
+    "(user)",
     "(unknown)"
 };
 #endif
@@ -301,8 +300,8 @@ int report_is_open0(rCFD_type* rcfd)
 void report_reset_number_of_reports(rCFD_type* rcfd)
 {
     int i, j;
-    for (i = 0; i < RC_MAX; ++i)
-        for (j = 0; j < RP_MAX; ++j)
+    for (i = 0; i < RCFD_REPORT_CATEGORY_MAX; ++i)
+        for (j = 0; j < RCFD_REPORT_MAX; ++j)
             rcfd->Report->number_of_reports[i][j] = 0;
 }
 
@@ -369,12 +368,12 @@ const char* vform(const char *format, va_list args)
 
 /**
  * @brief Get a human-readable message priority string for the given priority
- * @param priority  message priority (cf. @ref REPORT_PRIORITY)
+ * @param priority  message priority (cf. @ref rcfdReport_Priority)
  * @return a human-readable message priority string ('[unknown]' if priority is not recognized)
  */
 const char* report_get_priority_name(int priority)
 {
-    return Report_Priority_Names[(priority > RP_UNKNOWN || priority < 0) ? RP_UNKNOWN : priority];
+    return Report_Priority_Names[(priority > RCFD_REPORT_UNKNOWN || priority < 0) ? RCFD_REPORT_UNKNOWN : priority];
 }
 
 /**
@@ -422,7 +421,7 @@ int report_unlock_file(FILE *file)
 /**
  * @brief Write a single message line to the node0 report output stream
  * @param rcfd      pointer to rCFD instance
- * @param priority  message priority (cf. @ref REPORT_PRIORITY)
+ * @param priority  message priority (cf. @ref rcfdReport_Priority)
  * @param message   string that contains the text to be written
  */
 void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
@@ -444,7 +443,7 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
 
         if (lock_success != -1){
             fprintf(rcfd->Report->report_file0, "%s%s\n", report_get_priority_name(priority), message);
-            if (rcfd->Report->fflush_on || priority == RP_DEBUG || lock_required) fflush(rcfd->Report->report_file0);
+            if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG || lock_required) fflush(rcfd->Report->report_file0);
 
             if (lock_required)
                 report_unlock_file(rcfd->Report->report_file0);
@@ -454,7 +453,7 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
 
     if (rcfd->Report->console_output_on){
         Message0("%s%s\n", report_get_priority_name(priority), message);
-        if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(stdout);
+        if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG) fflush(stdout);
     }
 #endif
 }
@@ -465,7 +464,7 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
  * If per-process files have not been opened, the messages are rerouted to
  * the node0 output stream.
  * @param rcfd      pointer to rCFD instance
- * @param priority  message priority (cf. @ref REPORT_PRIORITY)
+ * @param priority  message priority (cf. @ref rcfdReport_Priority)
  * @param message   string that contains the text to be written
  */
 void report_write_line(rCFD_type* rcfd, int priority, const char *message)
@@ -475,7 +474,7 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
 
         if (rcfd->Report->file_is_open){
             fprintf(rcfd->Report->report_file, "%s%s\n", report_get_priority_name(priority), message);
-            if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(rcfd->Report->report_file);
+            if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG) fflush(rcfd->Report->report_file);
         }
         else if (rcfd->Report->file0_is_open){
 
@@ -493,7 +492,7 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
             }
             else{
                 Message("[%d] failed to lock report file for writing\n", myid);
-                if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(stdout);
+                if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG) fflush(stdout);
             }
 #endif
         }
@@ -501,7 +500,7 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
 
     if (rcfd->Report->console_output_on){
         Message("%s%s\n", report_get_priority_name(priority), message);
-        if (rcfd->Report->fflush_on || priority == RP_DEBUG) fflush(stdout);
+        if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG) fflush(stdout);
     }
 #endif
 }
@@ -511,8 +510,8 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
 /**
  * @brief Write a message to the report output stream, depending on the message priority
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref REPORT_CATEGORY)
- * @param priority  message priority determining visibility in output (cf. @ref REPORT_PRIORITY)
+ * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
+ * @param priority  message priority determining visibility in output (cf. @ref rcfdReport_Priority)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -539,10 +538,10 @@ void report_log(rCFD_type* rcfd, int category, int priority, const char *format,
 void report_print0(rCFD_type* rcfd, const char *format, ...)
 {
     if (myid != 0) return;
-    rcfd->Report->number_of_reports[RC_NOTSET][RP_NOTSET]++;
+    rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_NOTSET][RCFD_REPORT_NOTSET]++;
     va_list args;
     va_start(args, format);
-    report_write_line0(rcfd, RP_NOTSET, vform(format, args));
+    report_write_line0(rcfd, RCFD_REPORT_NOTSET, vform(format, args));
     va_end(args);
 }
 
@@ -555,17 +554,17 @@ void report_print0(rCFD_type* rcfd, const char *format, ...)
  */
 void report_print(rCFD_type* rcfd, const char *format, ...)
 {
-    rcfd->Report->number_of_reports[RC_NOTSET][RP_NOTSET]++;
+    rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_NOTSET][RCFD_REPORT_NOTSET]++;
     va_list args;
     va_start(args, format);
-    report_write_line(rcfd, RP_NOTSET, vform(format, args));
+    report_write_line(rcfd, RCFD_REPORT_NOTSET, vform(format, args));
     va_end(args);
 }
 
 /**
- * @brief Write a message to the node0 report output stream, if priority is less or equal to @ref RP_DEBUG
+ * @brief Write a message to the node0 report output stream, if priority is less or equal to @ref RCFD_REPORT_DEBUG
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref REPORT_CATEGORY)
+ * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -573,36 +572,36 @@ void report_print(rCFD_type* rcfd, const char *format, ...)
 void report_debug0(rCFD_type* rcfd, int category, const char *format, ...)
 {
     if (myid != 0) return;
-    rcfd->Report->number_of_reports[category][RP_DEBUG]++;
-    if (rcfd->Report->priority > RP_DEBUG) return;
+    rcfd->Report->number_of_reports[category][RCFD_REPORT_DEBUG]++;
+    if (rcfd->Report->priority > RCFD_REPORT_DEBUG) return;
     va_list args;
     va_start(args, format);
-    report_write_line0(rcfd, RP_DEBUG, vform(format, args));
+    report_write_line0(rcfd, RCFD_REPORT_DEBUG, vform(format, args));
     va_end(args);
 }
 
 /**
- * @brief Write a message to the report output stream, if priority is less or equal to @ref RP_DEBUG
+ * @brief Write a message to the report output stream, if priority is less or equal to @ref RCFD_REPORT_DEBUG
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref REPORT_CATEGORY)
+ * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
  */
 void report_debug(rCFD_type* rcfd, int category, const char *format, ...)
 {
-    rcfd->Report->number_of_reports[category][RP_DEBUG]++;
-    if (rcfd->Report->priority > RP_DEBUG) return;
+    rcfd->Report->number_of_reports[category][RCFD_REPORT_DEBUG]++;
+    if (rcfd->Report->priority > RCFD_REPORT_DEBUG) return;
     va_list args;
     va_start(args, format);
-    report_write_line(rcfd, RP_DEBUG, vform(format, args));
+    report_write_line(rcfd, RCFD_REPORT_DEBUG, vform(format, args));
     va_end(args);
 }
 
 /**
- * @brief Write a message to the node0 report output stream, if priority is less or equal to @ref RP_INFO
+ * @brief Write a message to the node0 report output stream, if priority is less or equal to @ref RCFD_REPORT_INFO
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref REPORT_CATEGORY)
+ * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -610,36 +609,36 @@ void report_debug(rCFD_type* rcfd, int category, const char *format, ...)
 void report_info0(rCFD_type* rcfd, int category, const char* format, ...)
 {
     if (myid != 0) return;
-    rcfd->Report->number_of_reports[category][RP_INFO]++;
-    if (rcfd->Report->priority > RP_INFO) return;
+    rcfd->Report->number_of_reports[category][RCFD_REPORT_INFO]++;
+    if (rcfd->Report->priority > RCFD_REPORT_INFO) return;
     va_list args;
     va_start(args, format);
-    report_write_line0(rcfd, RP_INFO, vform(format, args));
+    report_write_line0(rcfd, RCFD_REPORT_INFO, vform(format, args));
     va_end(args);
 }
 
 /**
- * @brief Write a message to the report output stream, if priority is less or equal to @ref RP_INFO
+ * @brief Write a message to the report output stream, if priority is less or equal to @ref RCFD_REPORT_INFO
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref REPORT_CATEGORY)
+ * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
  */
 void report_info(rCFD_type* rcfd, int category, const char* format, ...)
 {
-    rcfd->Report->number_of_reports[category][RP_INFO]++;
-    if (rcfd->Report->priority > RP_INFO) return;
+    rcfd->Report->number_of_reports[category][RCFD_REPORT_INFO]++;
+    if (rcfd->Report->priority > RCFD_REPORT_INFO) return;
     va_list args;
     va_start(args, format);
-    report_write_line(rcfd, RP_INFO, vform(format, args));
+    report_write_line(rcfd, RCFD_REPORT_INFO, vform(format, args));
     va_end(args);
 }
 
 /**
- * @brief Write a message to the node0 report output stream, if priority is less or equal to @ref RP_WARNING
+ * @brief Write a message to the node0 report output stream, if priority is less or equal to @ref RCFD_REPORT_WARNING
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref REPORT_CATEGORY)
+ * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -647,65 +646,65 @@ void report_info(rCFD_type* rcfd, int category, const char* format, ...)
 void report_warning0(rCFD_type* rcfd, int category, const char* format,...)
 {
     if (myid != 0) return;
-    rcfd->Report->number_of_reports[category][RP_WARNING]++;
-    if (rcfd->Report->priority > RP_WARNING) return;
+    rcfd->Report->number_of_reports[category][RCFD_REPORT_WARNING]++;
+    if (rcfd->Report->priority > RCFD_REPORT_WARNING) return;
     va_list args;
     va_start(args, format);
-    report_write_line0(rcfd, RP_WARNING, vform(format, args));
+    report_write_line0(rcfd, RCFD_REPORT_WARNING, vform(format, args));
     va_end(args);
 }
 
 /**
- * @brief Write a message to the report output stream, if priority is less or equal to @ref RP_WARNING
+ * @brief Write a message to the report output stream, if priority is less or equal to @ref RCFD_REPORT_WARNING
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref REPORT_CATEGORY)
+ * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
  */
 void report_warning(rCFD_type* rcfd, int category, const char* format,...)
 {
-    rcfd->Report->number_of_reports[category][RP_WARNING]++;
-    if (rcfd->Report->priority > RP_WARNING) return;
+    rcfd->Report->number_of_reports[category][RCFD_REPORT_WARNING]++;
+    if (rcfd->Report->priority > RCFD_REPORT_WARNING) return;
     va_list args;
     va_start(args, format);
-    report_write_line(rcfd, RP_WARNING, vform(format, args));
+    report_write_line(rcfd, RCFD_REPORT_WARNING, vform(format, args));
     va_end(args);
 }
 
 /**
- * @brief Write a message to the report output stream, if priority is less or equal to @ref RP_ERROR
+ * @brief Write a message to the report output stream, if priority is less or equal to @ref RCFD_REPORT_ERROR
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref REPORT_CATEGORY)
+ * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
  */
 void report_error(rCFD_type* rcfd, int category, const char* format,...)
 {
-    rcfd->Report->number_of_reports[category][RP_ERROR]++;
-    if (rcfd->Report->priority > RP_ERROR) return;
+    rcfd->Report->number_of_reports[category][RCFD_REPORT_ERROR]++;
+    if (rcfd->Report->priority > RCFD_REPORT_ERROR) return;
     va_list args;
     va_start(args, format);
-    report_write_line(rcfd, RP_ERROR, vform(format, args));
+    report_write_line(rcfd, RCFD_REPORT_ERROR, vform(format, args));
     va_end(args);
 }
 
 /**
- * @brief Write a message to the report output stream, if priority is less or equal to @ref RP_FATAL
+ * @brief Write a message to the report output stream, if priority is less or equal to @ref RCFD_REPORT_FATAL
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref REPORT_CATEGORY)
+ * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
  */
 void report_fatal(rCFD_type* rcfd, int category, const char* format,...)
 {
-    rcfd->Report->number_of_reports[category][RP_FATAL]++;
-    if (rcfd->Report->priority > RP_FATAL) return;
+    rcfd->Report->number_of_reports[category][RCFD_REPORT_FATAL]++;
+    if (rcfd->Report->priority > RCFD_REPORT_FATAL) return;
     va_list args;
     va_start(args, format);
-    report_write_line(rcfd, RP_FATAL, vform(format, args));
+    report_write_line(rcfd, RCFD_REPORT_FATAL, vform(format, args));
     va_end(args);
 }
 
@@ -738,24 +737,24 @@ void report_summary(rCFD_type* rcfd)
 {
 #if RP_NODE
     int i,j;
-    int **number_of_reports_work = malloc_i_2d(RC_MAX,RP_MAX);
+    int **number_of_reports_work = malloc_i_2d(RCFD_REPORT_CATEGORY_MAX, RCFD_REPORT_MAX);
 
-    PRF_GISUM(&rcfd->Report->number_of_reports[0][0], RC_MAX*RP_MAX, &number_of_reports_work[0][0]);
+    PRF_GISUM(&rcfd->Report->number_of_reports[0][0], RCFD_REPORT_CATEGORY_MAX*RCFD_REPORT_MAX, &number_of_reports_work[0][0]);
 
     free_i_2d(number_of_reports_work);
 
     report_print0(rcfd, "=== rCFD report summary ===");
     report_print0(rcfd, "category \\ priority | %-9s| %-9s| %-9s| %-9s| %-9s| %-9s| [generic]",
-                        Report_Priority_Names[RP_UNKNOWN], Report_Priority_Names[RP_FATAL],
-                        Report_Priority_Names[RP_ERROR],   Report_Priority_Names[RP_WARNING],
-                        Report_Priority_Names[RP_INFO],    Report_Priority_Names[RP_DEBUG]);
+                        Report_Priority_Names[RCFD_REPORT_UNKNOWN], Report_Priority_Names[RCFD_REPORT_FATAL],
+                        Report_Priority_Names[RCFD_REPORT_ERROR],   Report_Priority_Names[RCFD_REPORT_WARNING],
+                        Report_Priority_Names[RCFD_REPORT_INFO],    Report_Priority_Names[RCFD_REPORT_DEBUG]);
     report_print0(rcfd, "--------------------+-----------+-----------+-----------+-----------+-----------+-----------+-----------");
-    for (i = 0; i < RC_MAX; ++i){
+    for (i = 0; i < RCFD_REPORT_CATEGORY_MAX; ++i){
         report_print0(rcfd, "%-19s | %9d | %9d | %9d | %9d | %9d | %9d | %9d", Report_Category_Names[i],
-                            rcfd->Report->number_of_reports[i][RP_UNKNOWN], rcfd->Report->number_of_reports[i][RP_FATAL],
-                            rcfd->Report->number_of_reports[i][RP_ERROR],   rcfd->Report->number_of_reports[i][RP_WARNING],
-                            rcfd->Report->number_of_reports[i][RP_INFO],    rcfd->Report->number_of_reports[i][RP_DEBUG],
-                            rcfd->Report->number_of_reports[i][RP_NOTSET]);
+                            rcfd->Report->number_of_reports[i][RCFD_REPORT_UNKNOWN], rcfd->Report->number_of_reports[i][RCFD_REPORT_FATAL],
+                            rcfd->Report->number_of_reports[i][RCFD_REPORT_ERROR],   rcfd->Report->number_of_reports[i][RCFD_REPORT_WARNING],
+                            rcfd->Report->number_of_reports[i][RCFD_REPORT_INFO],    rcfd->Report->number_of_reports[i][RCFD_REPORT_DEBUG],
+                            rcfd->Report->number_of_reports[i][RCFD_REPORT_NOTSET]);
     }
 
     if (!rcfd->Report->timing_on) return;

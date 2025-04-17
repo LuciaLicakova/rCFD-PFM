@@ -31,11 +31,11 @@
 #if !defined(RCFD_LIB_MPI)
         rcfd->Report->report_file0      = NULL;
 #endif
-        rcfd->Report->time_unit         = TU_SEC;
+        rcfd->Report->time_unit         = RCFD_TIMER_SEC;
         rcfd->Report->ticks_2_time_unit = 1.0/CLOCKS_PER_SEC;
         rcfd->Report->number_of_reports = malloc_i_2d(RCFD_REPORT_CATEGORY_MAX, RCFD_REPORT_MAX);
         memset(rcfd->Report->number_of_reports[0], 0, RCFD_REPORT_CATEGORY_MAX * RCFD_REPORT_MAX * sizeof(int));
-        memset(rcfd->Report->timers, 0, UT_MAX * sizeof(Timer_type*));
+        memset(rcfd->Report->timers, 0, RCFD_TIMER_MAX * sizeof(Timer_type*));
     }
 
 
@@ -48,7 +48,7 @@
         rcfd->Solver_Dict->profiling_on =         1;
         rcfd->Solver_Dict->multifile_output_on =  0;
 
-        rcfd->Solver_Dict->mode = run_mode;
+        rcfd->Solver_Dict->mode = RCFD_MODE_RUN;
 
         rcfd->Solver_Dict->number_of_frames =     1;
         rcfd->Solver_Dict->number_of_states =     1;
@@ -92,7 +92,7 @@
         rcfd->Solver_Dict->face_swap_max_per_loop =   (1./8.);
         rcfd->Solver_Dict->face_swap_min =            (1./64.);
         rcfd->Solver_Dict->face_swap_max_loops =      4;
-        rcfd->Solver_Dict->local_diff_format =        viscosity_based_format;
+        rcfd->Solver_Dict->local_diff_format =        RCFD_LOCAL_DIFF_VISCOSITY_BASED;
 
         rcfd->Solver_Dict->number_of_drift_loops =    1;
 
@@ -204,7 +204,7 @@
     {
 #if RP_NODE
 
-        rcfd->Tracer_Dict->format = guide_by_force_format;
+        rcfd->Tracer_Dict->format = RCFD_TRACER_FORCE_GUIDED;
 
         rcfd->Tracer_Dict->number_of_Tracers_per_cell = 1;
 
@@ -229,7 +229,7 @@
             rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] = 0.1;
         }
 
-        rcfd->Tracer_Dict->C2C_format = c0_n0_c1_n1_w0;
+        rcfd->Tracer_Dict->C2C_format = RCFD_SHIFT_C0_N0_C1_N1_W0;
 
         rcfd->Tracer_Dict->reverse_direction_on = 0;
 
@@ -245,7 +245,7 @@
     void default_Calibration_Dict(rCFD_type* rcfd)
     {
 #if RP_NODE
-        rcfd->Calibration_Dict->format = nearest_aligned_neigh_cells_format;
+        rcfd->Calibration_Dict->format = RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS;
 
         rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells = 100;
 
@@ -268,7 +268,7 @@
     void default_Norm_Dict(rCFD_type* rcfd)
     {
 #if RP_NODE
-        rcfd->Norm_Dict->format = standard;
+        rcfd->Norm_Dict->format = RCFD_NORM_DEFAULT;
 
         rcfd->Norm_Dict->coarse_graining = 1;
 
@@ -279,7 +279,7 @@
     void default_Rec_Dict(rCFD_type* rcfd)
     {
 
-        rcfd->Rec_Dict->format = quarter_jumps_format;
+        rcfd->Rec_Dict->format = RCFD_REC_QUARTER_JUMPS;
 
         rcfd->Rec_Dict->monitor_rec_frames_on = 0;
 
@@ -338,7 +338,7 @@
             //loop_data
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                rcfd->Data_Dict[i_phase][i_data].type = generic_data;
+                rcfd->Data_Dict[i_phase][i_data].type = RCFD_DATA_GENERIC;
 
                 rcfd->Data_Dict[i_phase][i_data].face_swap_diffusion = 1./8.;
 
@@ -386,7 +386,7 @@
             //loop_data
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                rcfd->Balance_Dict[i_phase][i_data].type = global_balancing;
+                rcfd->Balance_Dict[i_phase][i_data].type = RCFD_BALANCE_GLOBAL;
 
                 rcfd->Balance_Dict[i_phase][i_data].max_correction_loops = 10;
 
@@ -485,7 +485,7 @@
 
         rcfd->Dump_Dict->multifile_output_on = 0;
 
-        rcfd->Dump_Dict->dump_file_type = FT_BINARY;
+        rcfd->Dump_Dict->dump_file_type = RCFD_FILE_BINARY;
 
         rcfd->Dump_Dict->dump_vof = 0;
 
@@ -607,7 +607,7 @@
 
         if(_C(i_layer).vof != NULL){
 
-            if(rcfd->Solver_Dict->mode == preparation_mode){
+            if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
                 i_frame = 0;
                 i_phase = 0;
@@ -738,7 +738,7 @@
 
         if(rcfd->Solver_Dict->local_diff_on){
 
-            if(rcfd->Solver_Dict->mode == preparation_mode){
+            if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
                 //loop_phases
                 for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
@@ -868,7 +868,7 @@
 
         if(_C(i_layer).rec_user != NULL){
 
-            if(rcfd->Solver_Dict->mode == preparation_mode){
+            if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
                 //loop_cells
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){

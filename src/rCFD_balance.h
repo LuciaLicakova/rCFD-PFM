@@ -44,7 +44,7 @@
 
                 switch (rcfd->Data_Dict[i_phase][i_data].type){
 
-                    case temperature_data:
+                    case RCFD_DATA_TEMPERATURE:
                     {
                         rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data] *
 
@@ -53,7 +53,7 @@
                         break;
                     }
 
-                    case concentration_data:
+                    case RCFD_DATA_CONCENTRATION:
                     {
                         rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data] *
 
@@ -62,7 +62,7 @@
                         break;
                     }
 
-                    case generic_data:
+                    case RCFD_DATA_GENERIC:
                     {
                         rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data];
 
@@ -145,7 +145,7 @@
         //loop_data
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-            if(rcfd->Balance_Dict[i_phase][i_data].type == per_node_balancing){
+            if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_LOCAL){
 
                 for(i_node = 0; i_node < compute_node_count; i_node++){
 
@@ -240,7 +240,7 @@
 
                 switch (rcfd->Data_Dict[i_phase][i_data].type){
 
-                    case generic_data:
+                    case RCFD_DATA_GENERIC:
                     {
 
                         i_while = 0;
@@ -266,7 +266,7 @@
                                 available_exchange += 0.5 * fabs(_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) * rcfd->Solver_Dict->face_swap_max_per_loop;
                             }
 
-                            if(rcfd->Balance_Dict[i_phase][i_data].type == global_balancing){
+                            if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_GLOBAL){
 
                                 available_exchange = PRF_GRSUM1(available_exchange);
                             }
@@ -347,7 +347,7 @@
                         break;
                     }
 
-                    case concentration_data:
+                    case RCFD_DATA_CONCENTRATION:
                     {
                         i_while = 0;
 
@@ -399,7 +399,7 @@
                                 }
                             }
 
-                            if(rcfd->Balance_Dict[i_phase][i_data].type == global_balancing){
+                            if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_GLOBAL){
 
                                 available_exchange = PRF_GRSUM1(available_exchange);
 
@@ -518,7 +518,7 @@
                         break;
                     }
 
-                    case temperature_data:
+                    case RCFD_DATA_TEMPERATURE:
                     {
 
                         i_while = 0;
@@ -572,7 +572,7 @@
                                 }
                             }
 
-                            if(rcfd->Balance_Dict[i_phase][i_data].type == global_balancing){
+                            if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_GLOBAL){
 
                                 available_exchange = PRF_GRSUM1(available_exchange);
 
@@ -728,7 +728,7 @@
                     //loop_data
                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                        if(rcfd->Data_Dict[i_phase][i_data].type == concentration_data){
+                        if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_CONCENTRATION){
 
                             if(_C(i_layer).data[i_phase][i_cell][i_data] < 0.0){
 
@@ -747,7 +747,7 @@
                     //loop_data
                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                        if(rcfd->Data_Dict[i_phase][i_data].type == concentration_data){
+                        if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_CONCENTRATION){
 
                             if(sum_of_conc > 0.0){
 

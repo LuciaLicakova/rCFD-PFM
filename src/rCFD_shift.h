@@ -77,7 +77,7 @@
                                 fscanf(fi,"%d \n",&tmp_C2Cs.number_of_shifts);
 
                                 /* in future, we might read this from file */
-                                tmp_C2Cs.format = c0_n0_c1_n1_w0;
+                                tmp_C2Cs.format = RCFD_SHIFT_C0_N0_C1_N1_W0;
 
                                 /* allocate tmp_C2Cs.shifts */
                                 {
@@ -107,7 +107,7 @@
 
                                     if((i_shift % rcfd->Solver_Dict->C2C_loading_reduction) == 0){
 
-                                        if(tmp_C2Cs.format == c0_n0_c1_n1_w0){
+                                        if(tmp_C2Cs.format == RCFD_SHIFT_C0_N0_C1_N1_W0){
 
                                             fscanf(fi,"%d %d %d %d %le\n", &c0, &node0, &c1, &node1, &w0);
                                         }
@@ -135,7 +135,7 @@
                                     }
                                     else{
 
-                                        if(tmp_C2Cs.format == c0_n0_c1_n1_w0){
+                                        if(tmp_C2Cs.format == RCFD_SHIFT_C0_N0_C1_N1_W0){
 
                                             fscanf(fi,"%d %d %d %d %le\n", &i_tmp, &i_tmp, &i_tmp, &i_tmp, &tmp);
                                         }
@@ -1669,7 +1669,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
     switch(rcfd->Calibration_Dict->format){
 
-        case nearest_aligned_neigh_cells_format:
+        case RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS:
         {
             // init global counters, allocate aligned_neigh_list
             i_shift_new = 0;

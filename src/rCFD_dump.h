@@ -68,10 +68,10 @@ void dump_vtk_header(FILE *fout, int file_type, const char *dataset, double simu
                             "FIELD FieldData 2\n"
                             "TIME 1 1 double\n",
                             ctime(&current_time),
-                            (file_type == FT_ASCII)?"ASCII":"BINARY",
+                            (file_type == RCFD_FILE_ASCII)?"ASCII":"BINARY",
                             dataset);
 
-    if(file_type == FT_ASCII){
+    if(file_type == RCFD_FILE_ASCII){
         fprintf(fout, "%s", buffer);
         fprintf(fout, "%f\n", simulation_time);
         fprintf(fout, "CYCLE 1 1 int\n");
@@ -158,7 +158,7 @@ void dump_vtk_topo_points(FILE *fout, int file_type, double **x, int n_points, i
 {
     int i, i_point = 0;
 
-    if(file_type == FT_ASCII){
+    if(file_type == RCFD_FILE_ASCII){
         int i_triple;
 
         // fill up last line from prev process if necessary
@@ -219,14 +219,14 @@ void dump_vtk_topo_cells(FILE *fout, int file_type, int **nodes, int *nodes_per_
 {
     int i_cell, i_node, i_polyhedron = 0, i_poly_node = 0;
 
-    if(file_type == FT_ASCII){
+    if(file_type == RCFD_FILE_ASCII){
 
         for(i_cell = 0; i_cell < n_cells; ++i_cell){
 
             int n_nodes = nodes_per_cell[i_cell];
             int cell_type = type[i_cell];
 
-            if(cell_type == CT_POLYHEDRON){
+            if(cell_type == RCFD_CELL_POLYHEDRON){
                 int i_face;
                 int n_faces = number_of_poly_faces[i_polyhedron];
 
@@ -256,7 +256,7 @@ void dump_vtk_topo_cells(FILE *fout, int file_type, int **nodes, int *nodes_per_
             int n_nodes = nodes_per_cell[i_cell];
             int cell_type = type[i_cell];
 
-            if(cell_type == CT_POLYHEDRON){
+            if(cell_type == RCFD_CELL_POLYHEDRON){
                 int i_face;
                 int n_faces = number_of_poly_faces[i_polyhedron];
                 int list_size =  1 + n_faces + n_nodes;
@@ -328,7 +328,7 @@ void dump_vtk_topo_multi(rCFD_type *rcfd, FILE *fout)
     }
 
     // write points
-    if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+    if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
         fprintf(fout, "POINTS %d float\n", n_local_points);
 
         dump_vtk_topo_points(fout, rcfd->Dump_Dict->dump_file_type, x, n_local_points, 0);
@@ -353,7 +353,7 @@ void dump_vtk_topo_multi(rCFD_type *rcfd, FILE *fout)
         int n_node_ref = _NODE_DICT(i_layer).number_of_int_node_references;
 
         // write cell node IDs
-        if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+        if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
             fprintf(fout, "CELLS %d %d\n", n_local_cells, n_local_cells + n_node_ref);
 
             dump_vtk_topo_cells(fout, rcfd->Dump_Dict->dump_file_type, _C(i_layer).nodes, _C(i_layer).number_of_nodes, n_local_cells,
@@ -385,7 +385,7 @@ void dump_vtk_topo_multi(rCFD_type *rcfd, FILE *fout)
         }
     }
     else{ // no cell node info
-        if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+        if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
 #ifdef UNSTRUCTURED_GRID_VTK
             fprintf(fout, "CELLS %d %d\n", n_local_cells, 2*n_local_cells);
 #else
@@ -400,7 +400,7 @@ void dump_vtk_topo_multi(rCFD_type *rcfd, FILE *fout)
             // write cell types
             fprintf(fout, "CELL_TYPES %d\n", n_local_cells);
             for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
-                fprintf(fout, "%d\n", CT_VERTEX);
+                fprintf(fout, "%d\n", RCFD_CELL_VERTEX);
             }
 #endif
         }
@@ -427,7 +427,7 @@ void dump_vtk_topo_multi(rCFD_type *rcfd, FILE *fout)
             snprintf(buffer, 64, "CELL_TYPES %d\n", n_local_cells);
             fwrite(buffer, sizeof(char), strlen(buffer), fout);
             {
-                int type = CT_VERTEX;
+                int type = RCFD_CELL_VERTEX;
                 swap4((char*)&type);
                 for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
                     fwrite(&type, sizeof(int), 1, fout);
@@ -487,7 +487,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
 
         if(fout){
 
-            if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+            if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                 fprintf(fout, "POINTS %d float\n", n_points);
             }
             else{
@@ -526,7 +526,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
 
         if(fout){
 
-            if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+            if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                 fprintf(fout, "\n");
             }
             else{
@@ -577,7 +577,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
             // write cell node IDs
             if(fout){
 
-                if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                     fprintf(fout, "CELLS %d %d\n", n_cells, n_cells + n_node_ref);
                 }
                 else{
@@ -639,7 +639,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
             // write cell types
             if(fout){
 
-                if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                     fprintf(fout, "CELL_TYPES %d\n", n_cells);
                 }else{
                     char buffer[64];
@@ -648,7 +648,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
                 }
 
                 // proc 0
-                if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                     for(i_cell = 0; i_cell < n_cells_all[0]; ++i_cell){
                         fprintf(fout, "%d\n", type[i_cell]);
                     }
@@ -671,7 +671,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
 
                     if(fout){
 
-                        if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                        if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                             for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
                                 fprintf(fout, "%d\n", type[i_cell]);
                             }
@@ -709,7 +709,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
         if(myid == 0 && fout){
 
 #ifdef UNSTRUCTURED_GRID_VTK
-            if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+            if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                 fprintf(fout, "CELLS %d %d\n", n_cells, 2*n_cells);
             }else{
                 char buffer[64];
@@ -717,7 +717,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
                 fwrite(buffer, sizeof(char), strlen(buffer), fout);
             }
 #else
-            if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+            if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                 fprintf(fout, "VERTICES %d %d\n", n_cells, 2*n_cells);
             }
             else{
@@ -727,7 +727,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
             }
 #endif
 
-            if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+            if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                 for(i_cell = 0; i_cell < n_cells; ++i_cell){
                     fprintf(fout, "1 %d\n", i_cell); // number of point IDs, point ID
                 }
@@ -744,17 +744,17 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
 
 #ifdef UNSTRUCTURED_GRID_VTK
             // write cell types
-            if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+            if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                 fprintf(fout, "CELL_TYPES %d\n", n_cells);
                 for(i_cell = 0; i_cell < n_cells; ++i_cell){
-                    fprintf(fout, "%d\n", CT_VERTEX);
+                    fprintf(fout, "%d\n", RCFD_CELL_VERTEX);
                 }
             }else{
                 char buffer[64];
                 snprintf(buffer, 64, "CELL_TYPES %d\n", n_cells);
                 fwrite(buffer, sizeof(char), strlen(buffer), fout);
                 {
-                    int type = CT_VERTEX;
+                    int type = RCFD_CELL_VERTEX;
                     swap4((char*)&type);
                     for(i_cell = 0; i_cell < n_cells; ++i_cell){
                         fwrite(&type, sizeof(int), 1, fout);
@@ -787,7 +787,7 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
     int n_local_cells = _CELL_DICT(i_layer).number_of_int_cells;
     int n_local_nodes = _NODE_DICT(i_layer).number_of_nodes;
 
-    if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+    if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
         if(n_local_nodes > 0){
             fprintf(fout, "CELL_DATA %d\n", n_local_cells);
         }
@@ -830,7 +830,7 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
         for(i_phase = 0; i_phase < phase_count; ++i_phase){
             double **vof_data   = _C(i_layer).vof[i_frame];
 
-            if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+            if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                 fprintf(fout, "SCALARS vof_phase%d double 1\n", i_phase); // TODO: custom data label
                 fprintf(fout, "LOOKUP_TABLE default\n");
 
@@ -870,7 +870,7 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
 
             for(i_data = 0; i_data < phase_data_count; ++i_data){
                 if(rcfd->Dump_Dict->dump_cell_data[i_phase][i_data]){
-                    if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                    if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                         fprintf(fout, "SCALARS phase%d_data%d double 1\n", i_phase, i_data); // TODO: custom data label
                         fprintf(fout, "LOOKUP_TABLE default\n");
                         for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
@@ -910,7 +910,7 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
 
             for(i_data = 0; i_data < user_data_count; ++i_data){
                 if(rcfd->Dump_Dict->dump_user_data[i_data]){
-                    if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                    if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                         fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
                         fprintf(fout, "LOOKUP_TABLE default\n");
                         for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
@@ -951,7 +951,7 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
 
             for(i_data = 0; i_data < rec_user_data_count; ++i_data){
                 if(rcfd->Dump_Dict->dump_rec_user_data[i_data]){
-                    if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                    if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                         fprintf(fout, "SCALARS rec_user_data%d double 1\n", i_data); // TODO: custom data label
                         fprintf(fout, "LOOKUP_TABLE default\n");
                         for(i_cell = 0; i_cell < n_local_cells; ++i_cell){
@@ -1015,7 +1015,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
 
     if(myid == 0 && fout){
 
-        if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+        if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
             if(n_nodes > 0){
                 fprintf(fout, "CELL_DATA %d\n", n_cells);
             }
@@ -1079,7 +1079,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
         // write vof data
         if(myid == 0 && fout){
             for(i_phase = 0; i_phase < phase_count; ++i_phase){
-                if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                     fprintf(fout, "SCALARS vof_phase%d double 1\n", i_phase); // TODO: custom data label
                     fprintf(fout, "LOOKUP_TABLE default\n");
                 }
@@ -1091,7 +1091,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                 }
 
                 for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
-                    if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                    if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                         for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
                             fprintf(fout, "%f\n", vof_data_all[i_compute_node][i_cell][i_phase]);
                         }
@@ -1152,7 +1152,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                 if(fout){
                     for(i_data = 0; i_data < phase_data_count; ++i_data){
                         if(rcfd->Dump_Dict->dump_cell_data[i_phase][i_data]){
-                            if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                            if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                                 fprintf(fout, "SCALARS phase%d_data%d double 1\n", i_phase, i_data); // TODO: custom data label
                                 fprintf(fout, "LOOKUP_TABLE default\n");
                             }else{
@@ -1162,7 +1162,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                                 fwrite(buffer, sizeof(char), strlen(buffer), fout);
                             }
                             for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
-                                if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                                if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                                     for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
                                         fprintf(fout, "%f\n", cell_data_all[i_compute_node][i_cell][i_data]);
                                     }
@@ -1229,7 +1229,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                 if(fout){
                     for(i_data = 0; i_data < user_data_count; ++i_data){
                         if(rcfd->Dump_Dict->dump_user_data[i_data]){
-                            if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                            if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                                 fprintf(fout, "SCALARS user_data%d double 1\n", i_data); // TODO: custom data label
                                 fprintf(fout, "LOOKUP_TABLE default\n");
                             }else{
@@ -1240,7 +1240,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                             }
 
                             for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
-                                if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                                if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                                     for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
                                         fprintf(fout, "%f\n", cell_user_data[i_cell][i_data]);
                                     }
@@ -1308,7 +1308,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                 if(fout){
                     for(i_data = 0; i_data < rec_user_data_count; ++i_data){
                         if(rcfd->Dump_Dict->dump_rec_user_data[i_data]){
-                            if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                            if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                                 fprintf(fout, "SCALARS rec_user_data%d double 1\n", i_data); // TODO: custom data label
                                 fprintf(fout, "LOOKUP_TABLE default\n");
                             }else{
@@ -1319,7 +1319,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                             }
 
                             for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
-                                if(rcfd->Dump_Dict->dump_file_type == FT_ASCII){
+                                if(rcfd->Dump_Dict->dump_file_type == RCFD_FILE_ASCII){
                                     for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
                                         fprintf(fout, "%f\n", cell_rec_user_data[i_cell][i_data]);
                                     }
@@ -1499,13 +1499,13 @@ double dump_get_probe_value_local(rCFD_type *rcfd, int i_probe)
         int i_phase = rcfd->Dump_Dict->probe_phase[i_probe];
 
         switch(rcfd->Dump_Dict->probe_type[i_probe]){
-        case PT_CELL:
+        case RCFD_PROBE_CELL:
             return _C(i_layer).data[i_phase][i_cell][i_data];
-        case PT_VOF:
+        case RCFD_PROBE_VOF:
             return _C(i_layer).vof[i_frame][i_cell][i_phase];
-        case PT_USER:
+        case RCFD_PROBE_USER:
             return _C(i_layer).user[i_cell][i_data];
-        case PT_REC_USER:
+        case RCFD_PROBE_REC_USER:
             return _C(i_layer).rec_user[i_frame][i_cell][i_data];
         default:
             return 0.0;
@@ -1626,7 +1626,7 @@ int test_dump(rCFD_type* rcfd)
     Message0("\nStarting rCFD test 'dump'\n");
 
     rcfd->Dump_Dict->dump_interval = 1;
-    rcfd->Dump_Dict->dump_file_type = FT_ASCII;
+    rcfd->Dump_Dict->dump_file_type = RCFD_FILE_ASCII;
 
     rcfd->Dump_Dict->multifile_output_on = 0;
     dump_vtk(rcfd);

@@ -1,21 +1,20 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_types.h
+ * @copyright   (C) 2021
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ * @authors     Daniel Queteschiner
+ *****************************************************************************/
+
 #ifndef RCFD_TYPES
 #define RCFD_TYPES
 
 #include "rCFD.h"
 
-/* (C)  2021
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
-
     /* A. Global Dicts */
-
-    enum{ /* solver modes */
-        preparation_mode,
-        run_mode
-    };
 
     typedef struct Solver_Dict_struct
     {
@@ -152,18 +151,6 @@
 
     } Phase_Dict_type;
 
-    enum{ /* tracer guiding format */
-        guide_by_force_format,
-        guide_by_value_format,
-        number_of_tracer_formats
-    };
-
-    enum{ /* local diff format */
-        viscosity_based_format,
-        field_based_format,
-        number_of_local_diff_formats
-    };
-
     typedef struct Tracer_Dict_struct
     {
         short   format;
@@ -197,10 +184,13 @@
 
     } Tracer_Dict_type;
 
-    enum{
-        nearest_aligned_neigh_cells_format,
-        number_of_calibration_formats
-    };
+    /**
+     * Cell-to-cell shift interpolation formats
+     */
+    typedef enum {
+        RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS,
+        RCFD_INTERP_MAX
+    } rcfdInterpolation_Format;
 
     typedef struct Calibration_Dict_struct
     {
@@ -221,11 +211,6 @@
 
     } Calibration_Dict_type;
 
-    enum{ /* norm_types */
-        standard,
-        number_of_norm_type_names
-    };
-
     typedef struct Norm_Dict_struct
     {
         short   format;
@@ -235,13 +220,6 @@
         short   larger_than_mean_norm_only;
 
     } Norm_Dict_type;
-
-    enum{ /* rec format */
-        quarter_jumps_format,
-        off_diagonal_band_format,
-        replay_format,
-        number_of_rec_formats
-    };
 
     typedef struct Rec_Dict_struct
     {
@@ -260,14 +238,6 @@
         int     seed;
 
     } Rec_Dict_type;
-
-    enum{ /* data_types */
-        generic_data,
-        concentration_data,
-        binary_data,
-        temperature_data,
-        number_of_data_type_names
-    };
 
     typedef struct Data_Dict_struct
     {
@@ -289,12 +259,6 @@
 
     } Data_Dict_type;
 
-    enum{ /* balancing_types */
-        no_balancing,
-        global_balancing,
-        per_node_balancing,
-        number_of_balancing_modes
-    };
 
     typedef struct Balance_Dict_struct
     {
@@ -308,7 +272,7 @@
 
         int         write_balance_to_file_interval;
 
-    }Balance_Dict_type;
+    } Balance_Dict_type;
 
     typedef struct Cell_Dict_struct
     {
@@ -356,19 +320,16 @@
 
     } Topo_Dict_type;
 
+    /**
+     * Probe types
+     */
     typedef enum {
-        FT_ASCII = 0,
-        FT_BINARY,
-        FT_MAX
-    } FILE_TYPE;
-
-    typedef enum {
-        PT_CELL = 0,
-        PT_VOF,
-        PT_USER,
-        PT_REC_USER,
-        PT_MAX
-    } PROBE_TYPE;
+        RCFD_PROBE_CELL = 0,
+        RCFD_PROBE_VOF,
+        RCFD_PROBE_USER,
+        RCFD_PROBE_REC_USER,
+        RCFD_PROBE_MAX
+    } rcfdProbe_Type;
 
     typedef struct Dump_Dict_struct
     {
@@ -432,18 +393,7 @@
 
         double      *timestep_width;
 
-    }Solver_type;
-
-    typedef enum { // VTK
-        CT_VERTEX       = 1,
-        CT_TRIANGLE     = 5,
-        CT_QUADRILATERAL= 9,
-        CT_TETRAHEDRON  = 10,
-        CT_HEXAHEDRON   = 12,
-        CT_WEDGE        = 13,
-        CT_PYRAMID      = 14,
-        CT_POLYHEDRON   = 42
-    } CELL_TYPE;
+    } Solver_type;
 
     typedef struct Cell_struct
     {
@@ -533,12 +483,13 @@
 
     } Topo_type;
 
-    enum{   /* C2C shift formats */
-
-        c0_n0_c1_n1_w0,
-
-        number_of_C2C_formats
-    };
+    /**
+     * Cell-to-cell shift formats
+     */
+    typedef enum {
+        RCFD_SHIFT_C0_N0_C1_N1_W0,
+        RCFD_SHIFT_MAX
+    } rcfdShift_Format;
 
     typedef struct C2C_shift_struct
     {
@@ -569,7 +520,7 @@
         int                 **number_of_shifts_from_node_zero;
         int                 ***in2out;                              /* [i_layer][i_node][i_node] */
 
-     } C2C_type;
+    } C2C_type;
 
     typedef struct tmp_C2C_struct
     {
@@ -608,7 +559,7 @@
 
         double      mass_error, mass_error_global;
 
-    }Balance_type;
+    } Balance_type;
 
     typedef struct Tracer_struct
     {
@@ -749,31 +700,29 @@
     /**
      * Time units usable in reporting module
      */
-    typedef enum
-    {
-        TU_NANOSEC = 0,
-        TU_MICROSEC,
-        TU_MILLISEC,
-        TU_SEC
-    } TIME_UNITS;
+    typedef enum {
+        RCFD_TIMER_NANOSEC = 0,
+        RCFD_TIMER_MICROSEC,
+        RCFD_TIMER_MILLISEC,
+        RCFD_TIMER_SEC
+    } rcfdTimer_TimeUnit;
 
     /**
      * Code units timeable in reporting module
      */
-    typedef enum
-    {
-        UT_GLOBAL = 0,
-        UT_INIT,
-        UT_READ_DB,
-        UT_READ_C2C,
-        UT_RUN,
-        UT_RUN_UPDATE,
-        UT_RUN_SHIFT,
-        UT_RUN_SWAP,
-        UT_RUN_BALANCE,
-        UT_USER,
-        UT_MAX
-    } UNIT_TIMER;
+    typedef enum {
+        RCFD_TIMER_GLOBAL = 0,
+        RCFD_TIMER_INIT,
+        RCFD_TIMER_READ_DB,
+        RCFD_TIMER_READ_SHIFT,
+        RCFD_TIMER_RUN,
+        RCFD_TIMER_RUN_UPDATE,
+        RCFD_TIMER_RUN_SHIFT,
+        RCFD_TIMER_RUN_SWAP,
+        RCFD_TIMER_RUN_BALANCE,
+        RCFD_TIMER_USER,
+        RCFD_TIMER_MAX
+    } rcfdTimer_CodeUnit;
 
     /**
      * Code section categories for reporting module
@@ -807,7 +756,7 @@
         short       timing_on;              /**< flag indicating on/off status of timing */
         short       fflush_on;              /**< flag indicating on/off status of stream flush */
         short       priority;               /**< report priority determining visibility of messages in output stream */
-        short       time_unit;              /**< unit of measured time, one of @ref TIME_UNITS */
+        short       time_unit;              /**< unit of measured time, one of @ref rcfdTimer_TimeUnits */
         /* private members / internal usage only */
         short       file_is_open;           /**< flag indicating if per-process output file is open */
         short       file0_is_open;          /**< flag indicating if node0 output file is open */
@@ -819,7 +768,7 @@
 #else
         FILE        *report_file0;          /**< pointer to node0 output FILE object */
 #endif
-        Timer_type  *timers[UT_MAX];        /**< array of timers for all timeable code units */
+        Timer_type  *timers[RCFD_TIMER_MAX];/**< array of timers for all timeable code units */
     } Report_type;
 
 

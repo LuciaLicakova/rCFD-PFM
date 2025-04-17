@@ -90,7 +90,7 @@ DEFINE_ON_DEMAND(rCFD_init_all)
 
     user_register_functions(myrcfd);
 
-    rcfd_init(myrcfd, 0);
+    rcfd_init(myrcfd, RCFD_MODE_PREPARATION);
 
     Message0("\n\n...rCFD_init_all_for_prep\n");
 }
@@ -872,7 +872,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 
         switch (rcfd->Tracer_Dict->format){
 
-            case guide_by_force_format:
+            case RCFD_TRACER_FORCE_GUIDED:
             {
                 Thread* t = P_CELL_THREAD(p);
                 cell_t  c = P_CELL(p);
@@ -895,7 +895,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 
                 break;
             }
-            case guide_by_value_format:
+            case RCFD_TRACER_VELOCITY_GUIDED:
             {
                 Thread* t = P_CELL_THREAD(p);
                 cell_t  c = P_CELL(p);
@@ -959,7 +959,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
         Thread  *t = NULL, *t_phase = NULL;
 #endif
 
-        if(local_diff_format == field_based_format){
+        if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
 
             udsi_per_phase = 9;
             cfd_diff = malloc(sizeof(double) * cell_count * 6);
@@ -997,7 +997,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
                             cfd_displ[i_cell*3 + i_dim] = C_UDSI(i_fluent_cell, t_phase,
                                                                        ((udsi_per_phase * i_phase) + i_dim + uds_offset));
 
-                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == field_based_format)){
+                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
                                 cfd_diff[i_cell*6 + i_dim] =
                                         C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3));
@@ -1021,7 +1021,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 
                             cfd_displ[i_cell*3 + i_dim] = 0.0;
 
-                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == field_based_format)){
+                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
                                 cfd_diff[i_cell*6 + i_dim] = 0.0;
                                 cfd_diff[i_cell*6 + i_dim + 3] = 0.0;
@@ -1066,7 +1066,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
     Thread  *t = NULL, *t_phase = NULL;
 #endif
 
-    if(local_diff_format == field_based_format)
+    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)
         udsi_per_phase = 9;
     else
         udsi_per_phase = 3;
@@ -1109,7 +1109,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
                         C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset    )) = x[i_dim];
                     }
 
-                    if(local_diff_format == field_based_format){
+                    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
 
                         // current time step
                         C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3)) = x[i_dim];
@@ -1178,7 +1178,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     // The UDS in Fluent for rCFD do not necessarily need to start at ID 0
     i_off = i_uds - g_uds_offset;
 
-    if(local_diff_format == field_based_format){
+    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
 
         udsi_per_phase = 9;
     }
@@ -1259,7 +1259,7 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 
     i_off = i_uds - g_uds_offset;
 
-    if(local_diff_format == field_based_format)
+    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)
         udsi_per_phase = 9;
     else
         udsi_per_phase = 3;
@@ -1463,7 +1463,7 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
             diffusion[i_phase] = malloc(sizeof(double) * cell_count);
 
             // transfer fluent C_MU_EFF to temporal _C_local_diff field (sub-grid momentum diffusion)
-            if(local_diff_format == viscosity_based_format){
+            if(local_diff_format == RCFD_LOCAL_DIFF_VISCOSITY_BASED){
 
                 thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 

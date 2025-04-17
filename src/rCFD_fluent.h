@@ -829,7 +829,7 @@
         Thread  *t = NULL, *t_phase = NULL;
 #endif
 
-        if(rcfd->Solver_Dict->mode == run_mode){
+        if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
 
             rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
                          "fluent_set_vof: only sets first frame's vof (not designed for run mode)");

@@ -1571,7 +1571,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 #if RP_HOST
             switch (rcfd->Rec_Dict->format){
 
-                case quarter_jumps_format:
+                case RCFD_REC_QUARTER_JUMPS:
                 {
                     int N1_4=(int)floor((double)rcfd->Solver_Dict->number_of_frames/4.);
                     int N2_4=(int)floor((double)rcfd->Solver_Dict->number_of_frames/2.);
@@ -1634,7 +1634,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                     break;
                 }
-                case off_diagonal_band_format:
+                case RCFD_REC_OFF_DIAGONAL_BAND:
                 {
                     int j_frame, j_frame_min = 0;
 
@@ -1672,7 +1672,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                     break;
                 }
-                case replay_format:
+                case RCFD_REC_REPLAY:
                 {
                     for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
@@ -1812,7 +1812,7 @@ int prep_set_fields(rCFD_type *rcfd, double *norm, double **vof, double **local_
 #if RP_NODE
     int i_cell, i_phase, i_layer = 0;
 
-    if(rcfd->Norm_Dict->format == standard){
+    if(rcfd->Norm_Dict->format == RCFD_NORM_DEFAULT){
 
         if(norm){
 

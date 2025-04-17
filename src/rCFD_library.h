@@ -23,6 +23,15 @@ extern "C" {
 const char* rcfd_version(int *major, int *minor, int *patch);
 
 // main flow control methods
+
+/**
+ * Library modes
+ */
+typedef enum {
+    RCFD_MODE_PREPARATION,
+    RCFD_MODE_RUN
+} rcfdLibrary_Mode;
+
 #if defined(RCFD_LIB_MPI)
 void rcfd_open(int argc, char **argv, MPI_Comm comm, void **ptr);
 #endif
@@ -53,8 +62,92 @@ typedef enum {
 void rcfd_report0(void* handle, int priority, const char *format, ...);
 
 // setter methods
+
+/**
+ * Cell shape types, cf. VTK
+ */
+typedef enum {
+    RCFD_CELL_VERTEX        = 1,
+    RCFD_CELL_TRIANGLE      = 5,
+    RCFD_CELL_QUADRILATERAL = 9,
+    RCFD_CELL_TETRAHEDRON   = 10,
+    RCFD_CELL_HEXAHEDRON    = 12,
+    RCFD_CELL_WEDGE         = 13,
+    RCFD_CELL_PYRAMID       = 14,
+    RCFD_CELL_POLYHEDRON    = 42
+} rcfdCell_Type;
+
+int rcfd_set_cell_shape(void *handle, int i_layer, int i_cell, int cell_type, const int *cell_node_ids, const int *poly_face_nodes);
+
+/**
+ * Tracer guiding formats for tracer-based cell-to-cell shift generation
+ */
+typedef enum {
+    RCFD_TRACER_FORCE_GUIDED,
+    RCFD_TRACER_VELOCITY_GUIDED,
+    RCFD_TRACER_MAX
+} rcfdTracer_Format;
+
+/**
+ * Local diffusion formats
+ */
+typedef enum {
+    RCFD_LOCAL_DIFF_VISCOSITY_BASED,
+    RCFD_LOCAL_DIFF_FIELD_BASED,
+    RCFD_LOCAL_DIFF_MAX
+} rcfdLocalDiffusion_Format;
+
+/**
+ * Recurrence norm types
+ */
+typedef enum {
+    RCFD_NORM_DEFAULT,
+    RCFD_NORM_USER,
+    RCFD_NORM_MAX
+} rcfdNorm_Type;
+
+/**
+ * Recurrence path formats
+ */
+typedef enum {
+    RCFD_REC_QUARTER_JUMPS,
+    RCFD_REC_OFF_DIAGONAL_BAND,
+    RCFD_REC_REPLAY,
+    RCFD_REC_MAX
+} rcfdRec_Format;
+
+/**
+ * Transported data types
+ */
+typedef enum {
+    RCFD_DATA_GENERIC,
+    RCFD_DATA_CONCENTRATION,
+    RCFD_DATA_BINARY,
+    RCFD_DATA_TEMPERATURE,
+    RCFD_DATA_MAX
+} rcfdData_Format;
+
+/**
+ * Balancing modes for mass conservation
+ */
+typedef enum {
+    RCFD_BALANCE_OFF,
+    RCFD_BALANCE_GLOBAL,
+    RCFD_BALANCE_LOCAL,
+    RCFD_BALANCE_MAX
+} rcfdBalance_Mode;
+
+/**
+ * Dump file types
+ */
+typedef enum {
+    RCFD_FILE_ASCII = 0,
+    RCFD_FILE_BINARY,
+    RCFD_FILE_MAX
+} rcfdFile_Type;
+
 // for _Dict_type
-// layer,phase, data = -1 if not applicable
+// layer, phase, data parameters are ignored if not applicable
 int rcfd_set_dict_property_i    (void *handle, const char *dict, int layer, int phase, int data, const char *key, int value);
 int rcfd_set_dict_property_r    (void *handle, const char *dict, int layer, int phase, int data, const char *key, double value);
 int rcfd_set_dict_property_r_3d (void *handle, const char *dict, int layer, int phase, int data, const char *key, double *value);
@@ -113,8 +206,7 @@ double  rcfd_get_timestep       (void *handle, int i_layer);
 void    rcfd_map_layer          (void *handle, int from, int to);
 
 // access methods
-// indirect access to Cell_type arrays
-int      rcfd_set_cell_shape(void *handle, int i_layer, int i_cell, int cell_type, const int *cell_node_ids, const int *poly_face_nodes);
+
 // direct access to Cell_type arrays
 int*     rcfd_get_cell_host         (void *handle, int i_layer); // [i_cell]
 double** rcfd_get_cell_center       (void *handle, int i_layer); // [i_cell][i_dim]

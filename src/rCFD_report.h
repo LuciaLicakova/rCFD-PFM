@@ -37,7 +37,7 @@ static const char* Timer_Names[] =
     "(global)",
     "(init)",
     "(read_db)",
-    "(read_c2c)",
+    "(read_shift)",
     "(run)",
     "(run_upd.)",
     "(run_shift)",
@@ -144,27 +144,27 @@ void report_toggle_timing(rCFD_type* rcfd, int on)
 /**
  * @brief Set the time unit used by the report module
  * @param rcfd  pointer to rCFD instance
- * @param unit  time unit, one of @ref TIME_UNITS
+ * @param unit  time unit, one of @ref rcfdTimer_TimeUnit
  */
 void report_set_time_unit(rCFD_type* rcfd, int unit)
 {
     switch (unit){
-    case TU_NANOSEC:
+    case RCFD_TIMER_NANOSEC:
         rcfd->Report->ticks_2_time_unit = 1e9;
-        rcfd->Report->time_unit = TU_NANOSEC;
+        rcfd->Report->time_unit = RCFD_TIMER_NANOSEC;
         break;
-    case TU_MICROSEC:
+    case RCFD_TIMER_MICROSEC:
         rcfd->Report->ticks_2_time_unit = 1e6;
-        rcfd->Report->time_unit = TU_MICROSEC;
+        rcfd->Report->time_unit = RCFD_TIMER_MICROSEC;
         break;
-    case TU_MILLISEC:
+    case RCFD_TIMER_MILLISEC:
         rcfd->Report->ticks_2_time_unit = 1e3;
-        rcfd->Report->time_unit = TU_MILLISEC;
+        rcfd->Report->time_unit = RCFD_TIMER_MILLISEC;
         break;
-    case TU_SEC:
+    case RCFD_TIMER_SEC:
     default:
         rcfd->Report->ticks_2_time_unit = 1.0;
-        rcfd->Report->time_unit = TU_SEC;
+        rcfd->Report->time_unit = RCFD_TIMER_SEC;
         break;
     }
     rcfd->Report->ticks_2_time_unit /= CLOCKS_PER_SEC;
@@ -312,7 +312,7 @@ void report_reset_number_of_reports(rCFD_type* rcfd)
  * @param rcfd  pointer to rCFD instance
  * @param unit  timer ID for the desired unit of code
  */
-void report_start_timer(rCFD_type* rcfd, UNIT_TIMER unit)
+void report_start_timer(rCFD_type* rcfd, rcfdTimer_CodeUnit unit)
 {
     if (!rcfd->Report->timing_on)
         return;
@@ -326,7 +326,7 @@ void report_start_timer(rCFD_type* rcfd, UNIT_TIMER unit)
  * @param rcfd  pointer to rCFD instance
  * @param unit  timer ID for the desired unit of code
  */
-void report_stop_timer(rCFD_type* rcfd, UNIT_TIMER unit)
+void report_stop_timer(rCFD_type* rcfd, rcfdTimer_CodeUnit unit)
 {
     if (!rcfd->Report->timing_on)
         return;
@@ -342,7 +342,7 @@ void report_stop_timer(rCFD_type* rcfd, UNIT_TIMER unit)
  * @return the total time measured by the given timer or -1 if timing is off or
  *         the unit timer has not been started
  */
-double report_get_timer_total(rCFD_type* rcfd, UNIT_TIMER unit)
+double report_get_timer_total(rCFD_type* rcfd, rcfdTimer_CodeUnit unit)
 {
     if (!rcfd->Report->timing_on)
         return -1.0;
@@ -715,7 +715,7 @@ void report_fatal(rCFD_type* rcfd, int category, const char* format,...)
  * @param rcfd  pointer to rCFD instance
  * @param unit  timer ID for the desired unit of code
  */
-void report_timing(rCFD_type* rcfd, UNIT_TIMER unit)
+void report_timing(rCFD_type* rcfd, rcfdTimer_CodeUnit unit)
 {
     if (!rcfd->Report->timing_on)
         return;
@@ -759,13 +759,13 @@ void report_summary(rCFD_type* rcfd)
 
     if (!rcfd->Report->timing_on) return;
 
-    int64_t total_ticks[UT_MAX];
-    int64_t total_ticks_min[UT_MAX];
-    int64_t total_ticks_max[UT_MAX];
-    int64_t total_ticks_ave[UT_MAX];
-    int64_t *total_ticks_all[UT_MAX] = {0};
+    int64_t total_ticks[RCFD_TIMER_MAX];
+    int64_t total_ticks_min[RCFD_TIMER_MAX];
+    int64_t total_ticks_max[RCFD_TIMER_MAX];
+    int64_t total_ticks_ave[RCFD_TIMER_MAX];
+    int64_t *total_ticks_all[RCFD_TIMER_MAX] = {0};
 
-    for (i = 0; i < UT_MAX; ++i){
+    for (i = 0; i < RCFD_TIMER_MAX; ++i){
         total_ticks[i] = rcfd->Report->timers[i] ? unit_timer_get_total(rcfd->Report->timers[i]) : 0;
         total_ticks_min[i] = 0;
         total_ticks_max[i] = 0;
@@ -794,13 +794,13 @@ void report_summary(rCFD_type* rcfd)
     report_print0(rcfd, "=== rCFD timing summary ===");
 
     buffer_offset = snprintf(buffer, REPORT_BUFFER_SIZE, "node \\ timer ");
-    for (j = 0; j < UT_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
+    for (j = 0; j < RCFD_TIMER_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
         buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "| %-11s ", Timer_Names[j]);
     }
     report_print0(rcfd, buffer);
 
     buffer_offset = snprintf(buffer, REPORT_BUFFER_SIZE, "-------------");
-    for (j = 0; j < UT_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
+    for (j = 0; j < RCFD_TIMER_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
         buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "+-------------");
     }
     report_print0(rcfd, buffer);
@@ -808,7 +808,7 @@ void report_summary(rCFD_type* rcfd)
     // for each compute node write timings of all timing-units
     for ( i = 0; i < compute_node_count; ++i){
         buffer_offset = snprintf(buffer, REPORT_BUFFER_SIZE, "node %3d     ", i);
-        for (j = 0; j < UT_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
+        for (j = 0; j < RCFD_TIMER_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
             if (rcfd->Report->timers[j])
                 buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|  %.3e  ", total_ticks_all[j][i]*rcfd->Report->ticks_2_time_unit);
             else
@@ -819,7 +819,7 @@ void report_summary(rCFD_type* rcfd)
 
     // write min timing for all timing units
     buffer_offset = snprintf(buffer, REPORT_BUFFER_SIZE, "node min     ");
-    for (j = 0; j < UT_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
+    for (j = 0; j < RCFD_TIMER_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
         if (rcfd->Report->timers[j])
             buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|  %.3e  ", total_ticks_min[j]*rcfd->Report->ticks_2_time_unit);
         else
@@ -829,7 +829,7 @@ void report_summary(rCFD_type* rcfd)
 
     // write max timing for all timing units
     buffer_offset = snprintf(buffer, REPORT_BUFFER_SIZE, "node max     ");
-    for (j = 0; j < UT_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
+    for (j = 0; j < RCFD_TIMER_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
         if (rcfd->Report->timers[j])
             buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|  %.3e  ", total_ticks_max[j]*rcfd->Report->ticks_2_time_unit);
         else
@@ -839,7 +839,7 @@ void report_summary(rCFD_type* rcfd)
 
     // write ave timing for all timing units
     buffer_offset = snprintf(buffer, REPORT_BUFFER_SIZE, "node ave     ");
-    for (j = 0; j < UT_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
+    for (j = 0; j < RCFD_TIMER_MAX && buffer_offset < REPORT_BUFFER_SIZE; ++j){
         if (rcfd->Report->timers[j])
             buffer_offset += snprintf(buffer+buffer_offset, REPORT_BUFFER_SIZE-buffer_offset, "|  %.3e  ", total_ticks_ave[j]/compute_node_count*rcfd->Report->ticks_2_time_unit);
         else
@@ -847,7 +847,7 @@ void report_summary(rCFD_type* rcfd)
     }
     report_print0(rcfd, buffer);
 
-    for (i = 0; i < UT_MAX; ++i){
+    for (i = 0; i < RCFD_TIMER_MAX; ++i){
         free(total_ticks_all[i]);
     }
 #endif
@@ -871,10 +871,10 @@ int test_report(rCFD_type* rcfd)
 
     Message0("\nStarting rCFD test 'report'\n");
 
-    report_set_time_unit(rcfd, TU_SEC);
+    report_set_time_unit(rcfd, RCFD_TIMER_SEC);
     report_reset_number_of_reports(rcfd);
-    //report_set_time_unit(cfd, TU_MILLISEC);
-    //report_set_time_unit(cfd, TU_MICROSEC);
+    //report_set_time_unit(cfd, RCFD_TIMER_MILLISEC);
+    //report_set_time_unit(cfd, RCFD_TIMER_MICROSEC);
 
     ret_val = report_set_file(rcfd, nodefilename, "w");
     if(ret_val == 0){
@@ -907,8 +907,8 @@ int test_report(rCFD_type* rcfd)
 
     // test timing
     PRF_GSYNC();
-    report_start_timer(rcfd, UT_GLOBAL);
-    report_start_timer(rcfd, UT_RUN);
+    report_start_timer(rcfd, RCFD_TIMER_GLOBAL);
+    report_start_timer(rcfd, RCFD_TIMER_RUN);
 
     do{
         value = 0;
@@ -921,10 +921,10 @@ int test_report(rCFD_type* rcfd)
             value_prev_prev = value_prev;
             value_prev = value;
         }
-    }while(unit_timer_get_frame(rcfd->Report->timers[UT_RUN]) < 100000*(myid+1));
+    }while(unit_timer_get_frame(rcfd->Report->timers[RCFD_TIMER_RUN]) < 100000*(myid+1));
 
-    report_stop_timer(rcfd, UT_RUN);
-    report_timing(rcfd, UT_RUN);
+    report_stop_timer(rcfd, RCFD_TIMER_RUN);
+    report_timing(rcfd, RCFD_TIMER_RUN);
 
     Message("[%d] 1st loop: iterations %ld\n", myid, niterations);
 
@@ -933,7 +933,7 @@ int test_report(rCFD_type* rcfd)
     value_prev_prev = 0;
     niterations = 0;
 
-    report_start_timer(rcfd, UT_RUN);
+    report_start_timer(rcfd, RCFD_TIMER_RUN);
 
     do{
         value = 0;
@@ -946,13 +946,13 @@ int test_report(rCFD_type* rcfd)
             value_prev_prev = value_prev;
             value_prev = value;
         }
-    }while(unit_timer_get_frame(rcfd->Report->timers[UT_RUN]) < 100000*(myid+1));
+    }while(unit_timer_get_frame(rcfd->Report->timers[RCFD_TIMER_RUN]) < 100000*(myid+1));
 
-    report_stop_timer(rcfd, UT_RUN);
-    report_timing(rcfd, UT_RUN);
+    report_stop_timer(rcfd, RCFD_TIMER_RUN);
+    report_timing(rcfd, RCFD_TIMER_RUN);
 
-    report_stop_timer(rcfd, UT_GLOBAL);
-    report_timing(rcfd, UT_GLOBAL);
+    report_stop_timer(rcfd, RCFD_TIMER_GLOBAL);
+    report_timing(rcfd, RCFD_TIMER_GLOBAL);
 
     PRF_GSYNC();
 

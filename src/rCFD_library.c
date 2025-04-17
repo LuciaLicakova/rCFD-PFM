@@ -116,15 +116,15 @@ void rcfd_init(void *handle, int mode)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    report_start_timer(rcfd, UT_GLOBAL);
+    report_start_timer(rcfd, RCFD_TIMER_GLOBAL);
 
     switch(mode){
 
-    case preparation_mode:
+    case RCFD_MODE_PREPARATION:
         init_all(rcfd, mode);
         break;
-    case run_mode:
-        report_start_timer(rcfd, UT_INIT);
+    case RCFD_MODE_RUN:
+        report_start_timer(rcfd, RCFD_TIMER_INIT);
         init_all(rcfd, mode);
         post_init_all(rcfd);
         break;
@@ -153,9 +153,9 @@ void rcfd_read_db(void *handle)
 {
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    report_start_timer(rcfd, UT_READ_DB);
+    report_start_timer(rcfd, RCFD_TIMER_READ_DB);
 
-    report_start_timer(rcfd, UT_READ_C2C);
+    report_start_timer(rcfd, RCFD_TIMER_READ_SHIFT);
     shift_read(rcfd);
     post_read_shift(rcfd);
 
@@ -175,7 +175,7 @@ void rcfd_run(void *handle)
 
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    report_start_timer(rcfd, UT_RUN);
+    report_start_timer(rcfd, RCFD_TIMER_RUN);
 
     //loop_runs
     for(i_run = 0; i_run < rcfd->Solver_Dict->number_of_runs; i_run++){
@@ -188,7 +188,7 @@ void rcfd_run(void *handle)
 
             run_update_layer(rcfd);
 
-            report_start_timer(rcfd, UT_RUN_UPDATE);
+            report_start_timer(rcfd, RCFD_TIMER_RUN_UPDATE);
             run_update_frame(rcfd);
             post_run_update_frame(rcfd);
 
@@ -197,9 +197,9 @@ void rcfd_run(void *handle)
 
         /* User access before phase loop */
         {
-            report_start_timer(rcfd, UT_USER);
+            report_start_timer(rcfd, RCFD_TIMER_USER);
             rcfd->rCFD_UDF->_user_access_data_before_phase_loop(handle);
-            report_stop_timer(rcfd, UT_USER);
+            report_stop_timer(rcfd, RCFD_TIMER_USER);
         }
 
         //loop_phases
@@ -213,9 +213,9 @@ void rcfd_run(void *handle)
             /* User access before shift */
             {
 
-                report_start_timer(rcfd, UT_USER);
+                report_start_timer(rcfd, RCFD_TIMER_USER);
                 rcfd->rCFD_UDF->_user_access_data_before_shift(handle, i_phase);
-                report_stop_timer(rcfd, UT_USER);
+                report_stop_timer(rcfd, RCFD_TIMER_USER);
             }
 
             /* Cell shifts */
@@ -223,7 +223,7 @@ void rcfd_run(void *handle)
 
                 if(rcfd->Solver_Dict->data_convection_on){
 
-                    report_start_timer(rcfd, UT_RUN_SHIFT);
+                    report_start_timer(rcfd, RCFD_TIMER_RUN_SHIFT);
 
                     shift_data(rcfd, i_phase);
 
@@ -235,7 +235,7 @@ void rcfd_run(void *handle)
 
             /* Face swaps */
             {
-                report_start_timer(rcfd, UT_RUN_SWAP);
+                report_start_timer(rcfd, RCFD_TIMER_RUN_SWAP);
 
                 if(rcfd->Solver_Dict->face_swap_diffusion_on && rcfd->Solver->current_layer == 0){
 
@@ -257,14 +257,14 @@ void rcfd_run(void *handle)
 
             /* User access after swap */
             {
-                report_start_timer(rcfd, UT_USER);
+                report_start_timer(rcfd, RCFD_TIMER_USER);
                 rcfd->rCFD_UDF->_user_access_data_after_swap(handle, i_phase);
-                report_stop_timer(rcfd, UT_USER);
+                report_stop_timer(rcfd, RCFD_TIMER_USER);
             }
 
             /* Balance correction */
             {
-                report_start_timer(rcfd, UT_RUN_BALANCE);
+                report_start_timer(rcfd, RCFD_TIMER_RUN_BALANCE);
 
                 balance_update(rcfd, i_phase);
 
@@ -279,9 +279,9 @@ void rcfd_run(void *handle)
 
         /* User access after phase loop */
         {
-            report_start_timer(rcfd, UT_USER);
+            report_start_timer(rcfd, RCFD_TIMER_USER);
             rcfd->rCFD_UDF->_user_post(handle);
-            report_stop_timer(rcfd, UT_USER);
+            report_stop_timer(rcfd, RCFD_TIMER_USER);
         }
 
         dump_data(rcfd);
@@ -355,7 +355,7 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
             report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                          "[%d] rcfd_set_displacement_fields:"
                          " setting displacement fields only possible in preparation mode", myid);
@@ -404,7 +404,7 @@ int rcfd_create_shifts_from_displacement_fields(void *handle, int i_layer)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                          "[%d] rcfd_create_shifts_from_displacement_fields:"
@@ -471,7 +471,7 @@ int rcfd_interpolate_shifts(void *handle)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                          "[%d] rcfd_interpolate_shifts: interpolation only possible in preparation mode", myid);
@@ -500,7 +500,7 @@ int rcfd_write_shifts(void *handle)
         rCFD_type *rcfd = (rCFD_type*)handle;
         int i_phase, i_state, i_frame, i_layer;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
                          "[%d] rcfd_write_shifts: only possible in preparation mode", myid);
@@ -551,7 +551,7 @@ int rcfd_write_recurrence(void *handle)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "[%d] rcfd_write_recurrence: only possible in preparation mode", myid);
@@ -609,7 +609,7 @@ int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_dif
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "[%d] rcfd_set_fields: only possible in preparation mode", myid);
@@ -637,7 +637,7 @@ int rcfd_write_fields(void *handle)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "[%d] rcfd_write_fields: only possible in preparation mode", myid);
@@ -664,7 +664,7 @@ int rcfd_get_shifts_frame_counter(void *handle)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
                          "[%d] rcfd_get_shifts_frame_counter: only available in preparation mode", myid);
@@ -691,7 +691,7 @@ int rcfd_get_fields_frame_counter(void *handle)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "[%d] rcfd_get_fields_frame_counter: only available in preparation mode", myid);
@@ -1952,7 +1952,7 @@ double** rcfd_get_cell_rec_user(void *handle, int i_layer, int i_frame)
         if(i_frame < 0 || i_frame >= rcfd->Solver_Dict->number_of_frames)
             return NULL;
 
-        if((rcfd->Solver_Dict->mode == preparation_mode) && (i_frame != 0))
+        if((rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION) && (i_frame != 0))
             return NULL;
 
         return _C(i_layer).rec_user[i_frame]; //[i_cell][i_rec_user] (number_of_rec_user_vars)
@@ -2032,7 +2032,7 @@ double** rcfd_get_cell_cfd_diffusion(void *handle, int i_layer, int i_phase)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "[%d] rcfd_get_cell_cfd_diffusion:"
@@ -2068,7 +2068,7 @@ double* rcfd_get_cell_local_diffusion(void *handle, int i_layer, int i_phase)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "[%d] rcfd_get_cell_local_diffusion:"
@@ -2719,7 +2719,7 @@ int rcfd_get_norm_coarsening(void *handle)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "[%d] rcfd_get_norm_coarsening:"
@@ -2746,7 +2746,7 @@ int rcfd_get_norm_format(void *handle)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "[%d] rcfd_get_norm_format:"
@@ -2776,7 +2776,7 @@ int rcfd_get_norm_count(void *handle)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "[%d] rcfd_get_norm_count:"
@@ -2805,7 +2805,7 @@ double *rcfd_get_norm(void *handle)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != preparation_mode){
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "[%d] rcfd_get_norm:"

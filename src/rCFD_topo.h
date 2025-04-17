@@ -248,26 +248,26 @@
 
         switch(cell_type){
 
-        case CT_VERTEX:
+        case RCFD_CELL_VERTEX:
             if(number_of_cell_nodes != 1) return -1;
             break;
-        case CT_TRIANGLE:
+        case RCFD_CELL_TRIANGLE:
             if(number_of_cell_nodes != 3) return -1;
             break;
-        case CT_QUADRILATERAL:
-        case CT_TETRAHEDRON:
+        case RCFD_CELL_QUADRILATERAL:
+        case RCFD_CELL_TETRAHEDRON:
             if(number_of_cell_nodes != 4) return -1;
             break;
-        case CT_PYRAMID:
+        case RCFD_CELL_PYRAMID:
             if(number_of_cell_nodes != 5) return -1;
             break;
-        case CT_WEDGE:
+        case RCFD_CELL_WEDGE:
             if(number_of_cell_nodes != 6) return -1;
             break;
-        case CT_HEXAHEDRON:
+        case RCFD_CELL_HEXAHEDRON:
             if(number_of_cell_nodes != 8) return -1;
             break;
-        case CT_POLYHEDRON:
+        case RCFD_CELL_POLYHEDRON:
             if(!poly_face_nodes) return -1;
 
             _C(i_layer).number_of_poly_faces = realloc(_C(i_layer).number_of_poly_faces, sizeof(int) * (i_polyhedron+1));
@@ -299,7 +299,7 @@
             _NODE_DICT(i_layer).number_of_int_node_references += number_of_cell_nodes;
 
             /* in case of polyhedra add number of faces and number of nodes per face to dump right amount of data in VTK */
-            if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+            if(_C(i_layer).type[i_cell] == RCFD_CELL_POLYHEDRON){
 
                 _NODE_DICT(i_layer).number_of_int_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
             }
@@ -308,13 +308,13 @@
 
             _NODE_DICT(i_layer).number_of_ext_node_references += number_of_cell_nodes;
 
-            if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+            if(_C(i_layer).type[i_cell] == RCFD_CELL_POLYHEDRON){
 
                 _NODE_DICT(i_layer).number_of_ext_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
             }
         }
 
-        if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+        if(_C(i_layer).type[i_cell] == RCFD_CELL_POLYHEDRON){
 
             for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
 
@@ -385,28 +385,26 @@
 
                 switch(_C(i_layer).type[i_cell]){
 
-                case CT_VERTEX:
+                case RCFD_CELL_VERTEX:
                     number_of_cell_nodes = 1;
                     break;
-                case CT_TRIANGLE:
+                case RCFD_CELL_TRIANGLE:
                     number_of_cell_nodes = 3;
                     break;
-                case CT_QUADRILATERAL:
+                case RCFD_CELL_QUADRILATERAL:
+                case RCFD_CELL_TETRAHEDRON:
                     number_of_cell_nodes = 4;
                     break;
-                case CT_TETRAHEDRON:
-                    number_of_cell_nodes = 4;
-                    break;
-                case CT_PYRAMID:
+                case RCFD_CELL_PYRAMID:
                     number_of_cell_nodes = 5;
                     break;
-                case CT_WEDGE:
+                case RCFD_CELL_WEDGE:
                     number_of_cell_nodes = 6;
                     break;
-                case CT_HEXAHEDRON:
+                case RCFD_CELL_HEXAHEDRON:
                     number_of_cell_nodes = 8;
                     break;
-                case CT_POLYHEDRON:
+                case RCFD_CELL_POLYHEDRON:
                     number_of_cell_nodes = 0;
                     _C(i_layer).number_of_poly_faces = realloc(_C(i_layer).number_of_poly_faces, sizeof(int) * (i_polyhedron+1));
                     _C(i_layer).number_of_poly_face_nodes = realloc_i_2d(_C(i_layer).number_of_poly_face_nodes, i_polyhedron+1, MAX_FACES_PER_POLY_CELL_RCFD);
@@ -438,7 +436,7 @@
                     _NODE_DICT(i_layer).number_of_int_node_references += number_of_cell_nodes;
 
                     /* in case of polyhedra add number of faces and number of nodes per face to dump right amount of data in VTK */
-                    if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+                    if(_C(i_layer).type[i_cell] == RCFD_CELL_POLYHEDRON){
 
                         _NODE_DICT(i_layer).number_of_int_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
                     }
@@ -447,13 +445,13 @@
 
                     _NODE_DICT(i_layer).number_of_ext_node_references += number_of_cell_nodes;
 
-                    if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+                    if(_C(i_layer).type[i_cell] == RCFD_CELL_POLYHEDRON){
 
                         _NODE_DICT(i_layer).number_of_ext_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
                     }
                 }
 
-                if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+                if(_C(i_layer).type[i_cell] == RCFD_CELL_POLYHEDRON){
 
                     for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
 
@@ -644,7 +642,7 @@
                 // write the cell type
                 fprintf(f_topo, "%d ", cell_type);
 
-                if(cell_type == CT_POLYHEDRON){
+                if(cell_type == RCFD_CELL_POLYHEDRON){
 
                     int n_faces = _C(i_layer).number_of_poly_faces[i_polyhedron];
 
@@ -873,7 +871,7 @@
         }
 
         // loop neighbor cells and get next neighbor cells
-        if(rcfd->Solver_Dict->mode == preparation_mode){
+        if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
             // allocate temporary neighbor lists (no need to init them)
             int     i_nnb, neigh_cell;

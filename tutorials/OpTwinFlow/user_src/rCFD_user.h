@@ -5,6 +5,10 @@
 #include <string.h>
 #include "rCFD_library.h"
 
+#if defined(_WIN32) || defined(_WIN64)
+#define strtok_r strtok_s
+#endif
+
 /* (C)  2023
     Stefan Pirker
     Particulate Flow Modelling

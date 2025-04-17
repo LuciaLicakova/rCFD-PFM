@@ -2,7 +2,13 @@
 #define RCFD_DEFAULTS
 
 #include "rCFD.h"
+#if defined(_WIN32) || defined(_WIN64)
+#include <direct.h>
+#define CREATE_DIR(path, mode) _mkdir(path)
+#else
 #include <sys/stat.h>
+#define CREATE_DIR(path, mode) mkdir(path, mode)
+#endif
 #include "rCFD_macros.h"
 #include "rCFD_types.h"
 
@@ -106,18 +112,18 @@
         /* Node-0 generates folder structure */
         if(myid == 0){
 
-            short directory_error_indicator = 0;
+            int directory_error_indicator = 0;
 
-            directory_error_indicator += mkdir("./data",0777);
-            directory_error_indicator += mkdir("./data/tmp",0777);
-            directory_error_indicator += mkdir("./data/vof",0777);
-            directory_error_indicator += mkdir("./data/topo",0777);
-            directory_error_indicator += mkdir("./data/local_diff",0777);
-            directory_error_indicator += mkdir("./data/c2c",0777);
-            directory_error_indicator += mkdir("./data/cal",0777);
-            directory_error_indicator += mkdir("./data/rec",0777);
-            directory_error_indicator += mkdir("./data/user",0777);
-            directory_error_indicator += mkdir("./post",0777);
+            directory_error_indicator += CREATE_DIR("./data",0777);
+            directory_error_indicator += CREATE_DIR("./data/tmp",0777);
+            directory_error_indicator += CREATE_DIR("./data/vof",0777);
+            directory_error_indicator += CREATE_DIR("./data/topo",0777);
+            directory_error_indicator += CREATE_DIR("./data/local_diff",0777);
+            directory_error_indicator += CREATE_DIR("./data/c2c",0777);
+            directory_error_indicator += CREATE_DIR("./data/cal",0777);
+            directory_error_indicator += CREATE_DIR("./data/rec",0777);
+            directory_error_indicator += CREATE_DIR("./data/user",0777);
+            directory_error_indicator += CREATE_DIR("./post",0777);
 
             if(directory_error_indicator != 0){
 

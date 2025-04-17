@@ -271,7 +271,7 @@
             if(!poly_face_nodes) return -1;
 
             _C(i_layer).number_of_poly_faces = realloc(_C(i_layer).number_of_poly_faces, sizeof(int) * (i_polyhedron+1));
-            _C(i_layer).number_of_poly_face_nodes = realloc_i_2d(_C(i_layer).number_of_poly_face_nodes, i_polyhedron+1, MAX_FACES_PER_POLY_CELL_RCFD);
+            _C(i_layer).number_of_poly_face_nodes = realloc_i_2d(_C(i_layer).number_of_poly_face_nodes, i_polyhedron+1, RCFD_MAX_FACES_PER_POLY_CELL);
 
             _C(i_layer).number_of_poly_faces[i_polyhedron] = poly_face_nodes[0];
 
@@ -407,7 +407,7 @@
                 case RCFD_CELL_POLYHEDRON:
                     number_of_cell_nodes = 0;
                     _C(i_layer).number_of_poly_faces = realloc(_C(i_layer).number_of_poly_faces, sizeof(int) * (i_polyhedron+1));
-                    _C(i_layer).number_of_poly_face_nodes = realloc_i_2d(_C(i_layer).number_of_poly_face_nodes, i_polyhedron+1, MAX_FACES_PER_POLY_CELL_RCFD);
+                    _C(i_layer).number_of_poly_face_nodes = realloc_i_2d(_C(i_layer).number_of_poly_face_nodes, i_polyhedron+1, RCFD_MAX_FACES_PER_POLY_CELL);
 
                     fscanf(f_topo, "%d ", &_C(i_layer).number_of_poly_faces[i_polyhedron]);
 

@@ -224,7 +224,7 @@
 
             _C(i_layer).type            = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
             _C(i_layer).number_of_nodes = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
-            _C(i_layer).nodes           = malloc_i_2d(_CELL_DICT(i_layer).number_of_cells, MAX_NODES_PER_CELL_RCFD);
+            _C(i_layer).nodes           = malloc_i_2d(_CELL_DICT(i_layer).number_of_cells, RCFD_MAX_NODES_PER_CELL);
             memset(_C(i_layer).number_of_nodes, 0, _CELL_DICT(i_layer).number_of_cells * sizeof(int));
         }
         else{

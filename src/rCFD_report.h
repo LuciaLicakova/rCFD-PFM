@@ -18,7 +18,11 @@
 #include <stdio.h>
 #include <stdarg.h>
 #if !defined(RCFD_LIB_MPI)
+#if defined(_WIN32) || defined(_WIN64)
+#include <Windows.h>
+#else
 #include <fcntl.h>
+#endif
 #endif
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
@@ -384,6 +388,17 @@ const char* report_get_priority_name(int priority)
 int report_lock_file(FILE *file)
 {
 #if !defined(RCFD_LIB_MPI)
+#if defined(_WIN32) || defined(_WIN64)
+    // TODO: Test
+    /*
+    int fd = _fileno(file);
+    OVERLAPPED overlapped = {0};
+
+    // wait for exclusive lock
+    if(!LockFileEx(fd, LOCKFILE_EXCLUSIVE_LOCK, 0, MAXDWORD, MAXDWORD, &overlapped))
+        return -1;
+    */
+#else
     int fd = fileno(file);      // file descriptor
     struct flock file_lock;
 
@@ -394,6 +409,7 @@ int report_lock_file(FILE *file)
 
     return fcntl(fd, F_SETLKW, &file_lock); // wait for lock
 #endif
+#endif // RCFD_LIB_MPI
     return 0;
 }
 
@@ -405,6 +421,17 @@ int report_lock_file(FILE *file)
 int report_unlock_file(FILE *file)
 {
 #if !defined(RCFD_LIB_MPI)
+#if defined(_WIN32) || defined(_WIN64)
+    // TODO: Test
+    /*
+    int fd = _fileno(file);
+    OVERLAPPED overlapped = {0};
+
+    // wait for unlock
+    if(!UnlockFileEx(fd, 0, MAXDWORD, MAXDWORD, &overlapped))
+        return -1;
+    */
+#else
     int fd = fileno(file);      // file descriptor
     struct flock file_lock;
 
@@ -415,6 +442,7 @@ int report_unlock_file(FILE *file)
 
     return fcntl(fd, F_SETLKW, &file_lock); // wait for unlock
 #endif
+#endif // RCFD_LIB_MPI
     return 0;
 }
 

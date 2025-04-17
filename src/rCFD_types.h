@@ -13,6 +13,7 @@
 #define RCFD_TYPES
 
 #include "rCFD.h"
+#include <time.h>
 
     /* A. Global Dicts */
 

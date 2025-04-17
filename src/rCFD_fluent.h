@@ -726,10 +726,10 @@
 
                     number_of_cell_faces = C_NFACES(i_fluent_cell, t); // cell face count
 
-                    if(number_of_cell_faces > MAX_FACES_PER_POLY_CELL_RCFD){
+                    if(number_of_cell_faces > RCFD_MAX_FACES_PER_POLY_CELL){
 
                         Message("\n... WARNING: [%d] rCFD supports max. %d faces per polyhedron, %d were detected in mesh\n",
-                                myid, MAX_FACES_PER_POLY_CELL_RCFD, number_of_cell_faces);
+                                myid, RCFD_MAX_FACES_PER_POLY_CELL, number_of_cell_faces);
                     }
 
                     if(cell_type == POLY_CELL){
@@ -764,7 +764,7 @@
 
                         c_node_loop(i_fluent_cell,t,i_node){
 
-                            if(i_node == MAX_NODES_PER_CELL_RCFD) break;
+                            if(i_node == RCFD_MAX_NODES_PER_CELL) break;
 
                             node = C_NODE(i_fluent_cell,t,i_node);
 

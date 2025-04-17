@@ -288,7 +288,7 @@ void dump_vtk_topo_cells(FILE *fout, int file_type, int **nodes, int *nodes_per_
                 ++i_polyhedron;
             }
             else{
-                int nodes_with_offset[MAX_NODES_PER_CELL_RCFD];
+                int nodes_with_offset[RCFD_MAX_NODES_PER_CELL];
 
                 for(i_node = 0; i_node < n_nodes; ++i_node){
                     nodes_with_offset[i_node] = nodes[i_cell][i_node] + point_offset;
@@ -599,11 +599,11 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
                 if(n_cells_all[i_compute_node] > 0){
 
                     number_of_nodes = (int*)malloc(n_cells_all[i_compute_node] * sizeof(int));
-                    nodes = malloc_i_2d(n_cells_all[i_compute_node], MAX_NODES_PER_CELL_RCFD);
+                    nodes = malloc_i_2d(n_cells_all[i_compute_node], RCFD_MAX_NODES_PER_CELL);
                     type_all[i_compute_node] = (int*)malloc(n_cells_all[i_compute_node] * sizeof(int));
 
                     PRF_CRECV_INT(i_compute_node, number_of_nodes,  n_cells_all[i_compute_node], i_compute_node*8+0);
-                    PRF_CRECV_INT(i_compute_node, nodes[0],         n_cells_all[i_compute_node] * MAX_NODES_PER_CELL_RCFD, i_compute_node*8+1);
+                    PRF_CRECV_INT(i_compute_node, nodes[0],         n_cells_all[i_compute_node] * RCFD_MAX_NODES_PER_CELL, i_compute_node*8+1);
                     PRF_CRECV_INT(i_compute_node, type_all[i_compute_node], n_cells_all[i_compute_node], i_compute_node*8+2);
 
                     number_of_poly_faces = NULL;
@@ -613,10 +613,10 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
                     if(number_of_polyhedra > 0){
 
                         number_of_poly_faces = malloc(sizeof(int) * number_of_polyhedra);
-                        number_of_poly_face_nodes = malloc_i_2d(number_of_polyhedra, MAX_FACES_PER_POLY_CELL_RCFD);
+                        number_of_poly_face_nodes = malloc_i_2d(number_of_polyhedra, RCFD_MAX_FACES_PER_POLY_CELL);
 
                         PRF_CRECV_INT(i_compute_node, number_of_poly_faces, number_of_polyhedra, i_compute_node*8+4);
-                        PRF_CRECV_INT(i_compute_node, number_of_poly_face_nodes[0], number_of_polyhedra * MAX_FACES_PER_POLY_CELL_RCFD, i_compute_node*8+5);
+                        PRF_CRECV_INT(i_compute_node, number_of_poly_face_nodes[0], number_of_polyhedra * RCFD_MAX_FACES_PER_POLY_CELL, i_compute_node*8+5);
                         PRF_CRECV_INT(i_compute_node, &number_of_poly_nodes, 1, i_compute_node*8+6);
                         poly_nodes = malloc(sizeof(int) * number_of_poly_nodes);
                         PRF_CRECV_INT(i_compute_node, poly_nodes, number_of_poly_nodes, i_compute_node*8+7);
@@ -691,12 +691,12 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
         else{
             if(n_local_cells > 0){
                 PRF_CSEND_INT(node_zero, number_of_nodes,   n_local_cells, myid*8+0);
-                PRF_CSEND_INT(node_zero, nodes[0],          n_local_cells * MAX_NODES_PER_CELL_RCFD, myid*8+1);
+                PRF_CSEND_INT(node_zero, nodes[0],          n_local_cells * RCFD_MAX_NODES_PER_CELL, myid*8+1);
                 PRF_CSEND_INT(node_zero, type,              n_local_cells, myid*8+2);
                 PRF_CSEND_INT(node_zero, &number_of_polyhedra, 1, myid*8+3);
                 if(number_of_polyhedra > 0){
                     PRF_CSEND_INT(node_zero, number_of_poly_faces, number_of_polyhedra, myid*8+4);
-                    PRF_CSEND_INT(node_zero, number_of_poly_face_nodes[0], number_of_polyhedra * MAX_FACES_PER_POLY_CELL_RCFD, myid*8+5);
+                    PRF_CSEND_INT(node_zero, number_of_poly_face_nodes[0], number_of_polyhedra * RCFD_MAX_FACES_PER_POLY_CELL, myid*8+5);
                     PRF_CSEND_INT(node_zero, &number_of_poly_nodes, 1, myid*8+6);
                     PRF_CSEND_INT(node_zero, poly_nodes, number_of_poly_nodes, myid*8+7);
                 }

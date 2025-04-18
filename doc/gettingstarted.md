@@ -236,6 +236,7 @@ which is located in the sub-folder **user_src** of our working directory (cf. [S
         rCFD_balance.h
         rCFD_defaults.h
         rCFD_dict.h
+        rCFD_dump.h
         rCFD_fluent.h
         rCFD_free.h
         rCFD_globals.h
@@ -246,6 +247,7 @@ which is located in the sub-folder **user_src** of our working directory (cf. [S
         rCFD_memory.h
         rCFD_parallel.h
         rCFD_post.h
+        rCFD_prepare.h
         rCFD_report.h
         rCFD_run.h
         rCFD_shift.h
@@ -254,6 +256,7 @@ which is located in the sub-folder **user_src** of our working directory (cf. [S
         rCFD_types.h
         rCFD_user.h
         rCFD_user_defaults.h
+        rCFD_utilities.h
         \"\" "
     )
 )
@@ -487,13 +490,13 @@ while for the calculation of the recurrence statistics also the host process is 
 
 void user_set_tracer_dict(void *handle) {
 #if RP_NODE
-    rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "guide_by_value_format");
+    rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "velocity_guided");
 #endif
 }
 
 void user_set_rec_dict(void *handle) {
 
-    rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "off_diagonal_band_format");
+    rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "off_diagonal_band");
     rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "off_diagonal_band_width", 20);
 }
 
@@ -512,10 +515,9 @@ void user_set_phase_dict(void *handle) {
 #endif
 }
 
-void user_set_data_dict(void *handle)
-{
+void user_set_data_dict(void *handle) {
 #if RP_NODE
-    rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_new_steel, "type", "concentration_data");
+    rcfd_set_dict_property_s(handle, "Data_Dict", -1, steel, c_new_steel, "type", "concentration");
 #endif
 }
 
@@ -566,7 +568,7 @@ void user_init_data(void *handle, const short i_layer) {
         }
     }
 
-    rcfd_report0(handle, 0, 2, "user_init_data");
+    rcfd_report0(handle, RCFD_REPORT_INFO, "user_init_data");
 }
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -723,7 +725,7 @@ if(myid == 0){
 
     if(!f_out){
 
-        rcfd_report0(handle, 0, 4, "user_post: Could not open %s", _monitor_file_name);
+        rcfd_report0(handle, RCFD_REPORT_ERROR, "user_post: Could not open %s", _monitor_file_name);
         return;
     }
 

@@ -90,14 +90,14 @@
 #if RP_NODE
         double drift_velocity[3];
 
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, air, c_drift_0p0, "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, air, c_drift_0p0, "type", "concentration");
 
 
         drift_velocity[0] = 0.0;
         drift_velocity[1] = 0.0;
         drift_velocity[2] = -0.015;
 
-        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, air, c_drift_0p001, "type", "concentration_data");
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, air, c_drift_0p001, "type", "concentration");
 
         rcfd_set_dict_property_i   (handle, "Data_Dict", -1, air, c_drift_0p001, "drifting_data", 1);
 
@@ -108,7 +108,7 @@
         drift_velocity[1] = 0.0;
         drift_velocity[2] = -0.03;
 
-        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, air, c_drift_0p002, "type", "concentration_data");
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, air, c_drift_0p002, "type", "concentration");
 
         rcfd_set_dict_property_i   (handle, "Data_Dict", -1, air, c_drift_0p002, "drifting_data", 1);
 

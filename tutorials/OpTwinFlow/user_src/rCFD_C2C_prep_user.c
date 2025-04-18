@@ -922,7 +922,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 
         switch (rcfd->Tracer_Dict->format){
 
-            case guide_by_force_format:
+            case RCFD_TRACER_FORCE_GUIDED:
             {
                 Thread* t = P_CELL_THREAD(p);
                 cell_t  c = P_CELL(p);
@@ -953,7 +953,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
                 break;
             }
 
-            case guide_by_value_format:
+            case RCFD_TRACER_VELOCITY_GUIDED:
             {
                 Thread* t = P_CELL_THREAD(p);
 
@@ -2105,7 +2105,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 #if RP_HOST
             switch (rcfd->Rec_Dict->format){
 
-                case quarter_jumps_format:
+                case RCFD_REC_QUARTER_JUMPS:
                 {
 
                     int N1_4=(int)floor((double)rcfd->Solver_Dict->number_of_frames/4.);
@@ -2178,7 +2178,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     break;
                 }
 
-                case off_diagonal_band_format:
+                case RCFD_REC_OFF_DIAGONAL_BAND:
                 {
                     int j_frame, j_frame_min = 0;
 
@@ -2220,7 +2220,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     break;
                 }
 
-                case replay_format:
+                case RCFD_REC_REPLAY:
                 {
                     loop_frames{
 

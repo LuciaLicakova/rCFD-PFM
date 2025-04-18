@@ -404,7 +404,11 @@ int set_norm_dict_property_i(void *handle, const char *property, int value)
         if(!(rcfd->dict_write_permission_mask & WRITE_NORM_DICT))
             return -1;
 
-        if(strcmp(property, "coarse_graining") == 0){
+        if(strcmp(property, "format") == 0){
+
+            rcfd->Norm_Dict->format = value;
+        }
+        else if(strcmp(property, "coarse_graining") == 0){
 
             rcfd->Norm_Dict->coarse_graining = value;
         }
@@ -1398,11 +1402,11 @@ int set_solver_dict_property_s(void *handle, const char *property, const char *v
 
         if(strcmp(property, "local_diff_format") == 0){
 
-            if(strcmp(value, "viscosity_based_format") == 0){
+            if(strcmp(value, "viscosity_based") == 0){
 
                 rcfd->Solver_Dict->local_diff_format = RCFD_LOCAL_DIFF_VISCOSITY_BASED;
             }
-            else if(strcmp(value, "field_based_format") == 0){
+            else if(strcmp(value, "field_based") == 0){
 
                 rcfd->Solver_Dict->local_diff_format = RCFD_LOCAL_DIFF_FIELD_BASED;
             }
@@ -1552,11 +1556,11 @@ int set_tracer_dict_property_s(void *handle, const char *property, const char *v
 
         if(strcmp(property, "format") == 0){
 
-            if(strcmp(value, "guide_by_force_format") == 0){
+            if(strcmp(value, "force_guided") == 0){
 
                 rcfd->Tracer_Dict->format = RCFD_TRACER_FORCE_GUIDED;
             }
-            else if(strcmp(value, "guide_by_value_format") == 0){
+            else if(strcmp(value, "velocity_guided") == 0){
 
                 rcfd->Tracer_Dict->format = RCFD_TRACER_VELOCITY_GUIDED;
             }
@@ -1594,7 +1598,7 @@ int set_calibration_dict_property_s(void *handle, const char *property, const ch
 
         if(strcmp(property, "format") == 0){
 
-            if(strcmp(value, "nearest_aligned_neigh_cells_format") == 0){
+            if(strcmp(value, "nearest_aligned_neighbor_cells") == 0){
 
                 rcfd->Calibration_Dict->format = RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS;
             }
@@ -1629,15 +1633,15 @@ int set_rec_dict_property_s(void *handle, const char *property, const char *valu
 
         if(strcmp(property, "format") == 0){
 
-            if(strcmp(value, "quarter_jumps_format") == 0){
+            if(strcmp(value, "quarter_jumps") == 0){
 
                 rcfd->Rec_Dict->format = RCFD_REC_QUARTER_JUMPS;
             }
-            else if(strcmp(value, "off_diagonal_band_format") == 0){
+            else if(strcmp(value, "off_diagonal_band") == 0){
 
                 rcfd->Rec_Dict->format = RCFD_REC_OFF_DIAGONAL_BAND;
             }
-            else if(strcmp(value, "replay_format") == 0){
+            else if(strcmp(value, "replay") == 0){
 
                 rcfd->Rec_Dict->format = RCFD_REC_REPLAY;
             }
@@ -1683,19 +1687,19 @@ int set_data_dict_property_s(void *handle, int i_phase, int i_data, const char *
 
         if(strcmp(property, "type") == 0){
 
-            if(strcmp(value, "generic_data") == 0){
+            if(strcmp(value, "generic") == 0){
 
                 rcfd->Data_Dict[i_phase][i_data].type = RCFD_DATA_GENERIC;
             }
-            else if(strcmp(value, "concentration_data") == 0){
+            else if(strcmp(value, "concentration") == 0){
 
                 rcfd->Data_Dict[i_phase][i_data].type = RCFD_DATA_CONCENTRATION;
             }
-            else if(strcmp(value, "binary_data") == 0){
+            else if(strcmp(value, "binary") == 0){
 
                 rcfd->Data_Dict[i_phase][i_data].type = RCFD_DATA_BINARY;
             }
-            else if(strcmp(value, "temperature_data") == 0){
+            else if(strcmp(value, "temperature") == 0){
 
                 rcfd->Data_Dict[i_phase][i_data].type = RCFD_DATA_TEMPERATURE;
             }
@@ -1742,15 +1746,15 @@ int set_balance_dict_property_s(void *handle, int i_phase, int i_data, const cha
 
         if(strcmp(property, "type") == 0){
 
-            if(strcmp(value, "no_balancing") == 0){
+            if(strcmp(value, "off") == 0){
 
                 rcfd->Balance_Dict[i_phase][i_data].type = RCFD_BALANCE_OFF;
             }
-            else if(strcmp(value, "global_balancing") == 0){
+            else if(strcmp(value, "global") == 0){
 
                 rcfd->Balance_Dict[i_phase][i_data].type = RCFD_BALANCE_GLOBAL;
             }
-            else if(strcmp(value, "per_node_balancing") == 0){
+            else if(strcmp(value, "local") == 0){
 
                 rcfd->Balance_Dict[i_phase][i_data].type = RCFD_BALANCE_LOCAL;
             }

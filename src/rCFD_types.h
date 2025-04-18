@@ -757,7 +757,7 @@
         short       timing_on;              /**< flag indicating on/off status of timing */
         short       fflush_on;              /**< flag indicating on/off status of stream flush */
         short       priority;               /**< report priority determining visibility of messages in output stream */
-        short       time_unit;              /**< unit of measured time, one of @ref rcfdTimer_TimeUnits */
+        short       time_unit;              /**< unit of measured time, one of @ref rcfdTimer_TimeUnit */
         /* private members / internal usage only */
         short       file_is_open;           /**< flag indicating if per-process output file is open */
         short       file0_is_open;          /**< flag indicating if node0 output file is open */

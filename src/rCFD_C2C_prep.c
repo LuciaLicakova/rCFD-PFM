@@ -1006,7 +1006,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 #if DEBUG_INTERPOLATION
                             C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = cfd_displ[i_cell*3 + i_dim];
 
-                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == field_based_format)){
+                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
                                 C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = cfd_diff[i_cell*6 + i_dim];
                             }
@@ -1483,7 +1483,7 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
                     }end_c_loop_all(i_fluent_cell, t)
                 }}
             }
-            else{ // field_based_format
+            else{ // RCFD_LOCAL_DIFF_FIELD_BASED
 
                 double **cfd_diff_phase = rcfd_get_cell_cfd_diffusion(myrcfd, i_layer, i_phase);
 

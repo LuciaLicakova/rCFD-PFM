@@ -155,7 +155,7 @@
 
     void user_set_rec_dict(void *handle)
     {
-        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "quarter_jumps_format");
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "quarter_jumps");
     }
 
     void user_set_cell_dict(void *handle, const short i_layer)
@@ -177,7 +177,7 @@
 #if RP_NODE
         double drift_velocity[3] = {0};
 
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, ph_solid, c_r1, "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, ph_solid, c_r1, "type", "concentration");
 
         rcfd_set_dict_property_r(handle, "Data_Dict", -1, ph_solid, c_r1, "d1_diam", _diam_1);
 
@@ -187,7 +187,7 @@
         rcfd_set_dict_property_r_3d(handle, "Data_Dict", -1, ph_solid, c_r1, "drift_velocity", drift_velocity);
 
 
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, ph_solid, c_r2, "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, ph_solid, c_r2, "type", "concentration");
 
         rcfd_set_dict_property_r(handle, "Data_Dict", -1, ph_solid, c_r2, "d1_diam", _diam_2);
 

@@ -1655,7 +1655,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 {
 #if RP_NODE
     /* known limitations
-        if format == nearest_aligned_neigh_cells_format:
+        if format == RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS:
             in some cases three c0-nb cells are not enough to reach cal_x (we might need to use more nb cells)
     */
 #define LOCAL_DEBUG 1

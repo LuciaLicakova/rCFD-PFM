@@ -345,7 +345,7 @@
     void user_set_tracer_dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "guide_by_value_format");
+        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "velocity_guided");
 
         rcfd_set_dict_property_i(handle, "Tracer_Dict", -1, -1, -1, "conservative_cross_partition_shifts_on", 0);
 #endif
@@ -353,7 +353,7 @@
 
     void user_set_rec_dict(void *handle)
     {
-        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "quarter_jumps_format");
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "quarter_jumps");
     }
 
     void user_set_data_dict(void *handle)
@@ -363,7 +363,7 @@
 
         for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
-            rcfd_set_dict_property_s(handle, "Data_Dict", -1, STEEL, i_spec, "type", "concentration_data");
+            rcfd_set_dict_property_s(handle, "Data_Dict", -1, STEEL, i_spec, "type", "concentration");
 
             rcfd_set_dict_property_r(handle, "Data_Dict", -1, STEEL, i_spec, "face_swap_diffusion", 0.01);
         }

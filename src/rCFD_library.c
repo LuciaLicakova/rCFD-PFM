@@ -1,4 +1,5 @@
 /******************************************************************************
+ * @internal
  * @file        rCFD_library.c
  * @copyright   (C) 2021-23
  *              Particulate Flow Modelling,

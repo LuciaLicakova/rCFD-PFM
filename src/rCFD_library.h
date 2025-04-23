@@ -1,12 +1,14 @@
+/******************************************************************************
+ * @file        rCFD_library.h
+ * @copyright   (C) 2023
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Daniel Queteschiner
+ *****************************************************************************/
+
 #ifndef RCFD_LIBRARY
 #define RCFD_LIBRARY
-
-/* (C) 2023
-    Daniel Queteschiner
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 /*
    C-style library interface to rCFD
@@ -28,8 +30,8 @@ const char* rcfd_version(int *major, int *minor, int *patch);
  * Library modes
  */
 typedef enum {
-    RCFD_MODE_PREPARATION,
-    RCFD_MODE_RUN
+    RCFD_MODE_PREPARATION,  /**< mode for preparing database */
+    RCFD_MODE_RUN           /**< mode for running rCFD simulation */
 } rcfdLibrary_Mode;
 
 #if defined(RCFD_LIB_MPI)
@@ -86,8 +88,8 @@ int rcfd_set_cell_shape(void *handle, int i_layer, int i_cell, int cell_type, co
  * Tracer guiding formats for tracer-based cell-to-cell shift generation
  */
 typedef enum {
-    RCFD_TRACER_FORCE_GUIDED,
-    RCFD_TRACER_VELOCITY_GUIDED,
+    RCFD_TRACER_FORCE_GUIDED,       /**< use drag force to advance tracer particle in time */
+    RCFD_TRACER_VELOCITY_GUIDED,    /**< use fluid velocity to advance tracer particle in time */
     RCFD_TRACER_MAX
 } rcfdTracer_Format;
 
@@ -95,8 +97,8 @@ typedef enum {
  * Local diffusion formats
  */
 typedef enum {
-    RCFD_LOCAL_DIFF_VISCOSITY_BASED,
-    RCFD_LOCAL_DIFF_FIELD_BASED,
+    RCFD_LOCAL_DIFF_VISCOSITY_BASED,    /**< local diffusion based on viscosity */
+    RCFD_LOCAL_DIFF_FIELD_BASED,        /**< local diffusion based on field */
     RCFD_LOCAL_DIFF_MAX
 } rcfdLocalDiffusion_Format;
 
@@ -104,18 +106,18 @@ typedef enum {
  * Recurrence norm types
  */
 typedef enum {
-    RCFD_NORM_DEFAULT,
-    RCFD_NORM_USER,
+    RCFD_NORM_DEFAULT,  /**< velocity-based norm in single-phase flows, vof-based norm in multi-phase flows */
+    RCFD_NORM_USER,     /**< invoke user function to calculate custom norm */
     RCFD_NORM_MAX
 } rcfdNorm_Type;
 
 /**
- * Recurrence path formats
+ * Recurrence path formats for navigating through the database
  */
 typedef enum {
-    RCFD_REC_QUARTER_JUMPS,
-    RCFD_REC_OFF_DIAGONAL_BAND,
-    RCFD_REC_REPLAY,
+    RCFD_REC_QUARTER_JUMPS,     /**< jump to the next quarter of frames of the recurrence matrix to search for the next sequence start */
+    RCFD_REC_OFF_DIAGONAL_BAND, /**< use an off-diagonal band of the recurrence matrix to search for the next sequence start */
+    RCFD_REC_REPLAY,            /**< replay the frames in the same order as recorded */
     RCFD_REC_MAX
 } rcfdRec_Format;
 
@@ -123,10 +125,10 @@ typedef enum {
  * Transported data types
  */
 typedef enum {
-    RCFD_DATA_GENERIC,
-    RCFD_DATA_CONCENTRATION,
-    RCFD_DATA_BINARY,
-    RCFD_DATA_TEMPERATURE,
+    RCFD_DATA_GENERIC,          /**< generic data */
+    RCFD_DATA_CONCENTRATION,    /**< concentration data */
+    RCFD_DATA_BINARY,           /**< binary data */
+    RCFD_DATA_TEMPERATURE,      /**< temperature data */
     RCFD_DATA_MAX
 } rcfdData_Format;
 
@@ -134,9 +136,9 @@ typedef enum {
  * Balancing modes for mass conservation
  */
 typedef enum {
-    RCFD_BALANCE_OFF,
-    RCFD_BALANCE_GLOBAL,
-    RCFD_BALANCE_LOCAL,
+    RCFD_BALANCE_OFF,       /**< no balancing */
+    RCFD_BALANCE_GLOBAL,    /**< global balancing */
+    RCFD_BALANCE_LOCAL,     /**< process-local (i.e. per-node) balancing */
     RCFD_BALANCE_MAX
 } rcfdBalance_Mode;
 
@@ -144,8 +146,8 @@ typedef enum {
  * Dump file types
  */
 typedef enum {
-    RCFD_FILE_ASCII = 0,
-    RCFD_FILE_BINARY,
+    RCFD_FILE_ASCII,    /**< ascii file type */
+    RCFD_FILE_BINARY,   /**< binary file type */
     RCFD_FILE_MAX
 } rcfdFile_Type;
 

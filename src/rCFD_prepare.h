@@ -1480,7 +1480,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
             fclose(f_in);
         }
 
-        PRF_GILOW1(success);
+        success = PRF_GILOW1(success);
 #endif // RP_NODE
     }
 

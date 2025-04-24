@@ -180,7 +180,7 @@
      */
     int prf_create_gatherv0_int(void *handle, int *sarray, int scount, int **rarray0)
     {
-#if defined(RCFD_STANDALONE)
+#if defined(RCFD_STANDALONE) && defined(RCFD_LIB_MPI)
         rCFD_type *rcfd = (rCFD_type*)handle;
 #else
         (void)(handle);
@@ -233,7 +233,7 @@
      */
     int prf_create_gatherv0_real(void *handle, double *sarray, int scount, double **rarray0)
     {
-#if defined(RCFD_STANDALONE)
+#if defined(RCFD_STANDALONE) && defined(RCFD_LIB_MPI)
         rCFD_type *rcfd = (rCFD_type*)handle;
 #else
         (void)(handle);

@@ -126,8 +126,10 @@ int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **r
 
 #else // RCFD_SERIAL
 
-#define MPI_Comm int
+#define MPI_Comm            int
 #define MPI_COMM_WORLD      0
+#define MPI_Request         int
+#define MPI_REQUEST_NULL    0
 #define MPI_Comm_rank(world, rankptr)   if(rankptr) *(rankptr) = myid
 #define MPI_Comm_size(world, sizeptr)   if(sizeptr) *(sizeptr) = compute_node_count
 
@@ -142,7 +144,12 @@ int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **r
 #define PRF_CRECV_INT(from, buffer, nelem, tag)
 #define PRF_CSEND_REAL(to, buffer, nelem, tag)
 #define PRF_CRECV_REAL(from, buffer, nelem, tag)
+#define PRF_ISEND_INT(to, buffer, nelem, tag, request)
+#define PRF_IRECV_INT(from, buffer, nelem, tag, request)
+#define PRF_ISEND_REAL(to, buffer, nelem, tag, request)
+#define PRF_IRECV_REAL(from, buffer, nelem, tag, request)
 #define PRF_GSYNC()
+#define PRF_WAIT_ALL(count, array_of_requests)
 
 #define PRF_GISUM1(a)    (a)
 #define PRF_GIHIGH1(a)   (a)

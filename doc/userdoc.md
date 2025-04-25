@@ -393,7 +393,7 @@ to modify the desired entry. Possible options are:
 | Dictionary Entry                       | Type     | Default Value       | Note                                                                   |
 |----------------------------------------|----------|:-------------------:|------------------------------------------------------------------------|
 | **Reporting & Timing**                 ||||
-| `"report_priority"`                    | integer  | `RCFD_REPORT_WARNING` | [report priority](@ref rcfdReport_Priority) of log output (lowest to highest): `RCFD_REPORT_NOTSET`, `RCFD_REPORT_DEBUG`, `RCFD_REPORT_INFO`, `RCFD_REPORT_WARNING`, `RCFD_REPORT_ERROR`, `RCFD_REPORT_FATAL`, `RCFD_REPORT_UNKNOWN`; only messages with equal or higher priority get logged |
+| `"report_priority"`                    | integer  | `RCFD_REPORT_WARNING` | [report priority](@ref rcfd_report_priority) of log output (lowest to highest): `RCFD_REPORT_NOTSET`, `RCFD_REPORT_DEBUG`, `RCFD_REPORT_INFO`, `RCFD_REPORT_WARNING`, `RCFD_REPORT_ERROR`, `RCFD_REPORT_FATAL`, `RCFD_REPORT_UNKNOWN`; only messages with equal or higher priority get logged |
 | `"profiling_on"`                       | integer  | `1`                 | switch on/off timing: `0` (off), `1` (on)                              |
 | `"multifile_output_on"`                | integer  | `0`                 | switch on/off per-partition report files: `0` (off), `1` (on)          |
 | **Main Characteristics**               ||||
@@ -486,7 +486,7 @@ to modify the desired entry. Possible options are:
 
 | Dictionary Entry                           | Type     | Default Value              | Note                                                              |
 |--------------------------------------------|----------|:--------------------------:|-------------------------------------------------------------------|
-| `"format"`                                 | integer  | `RCFD_TRACER_FORCE_GUIDED` | [tracer guiding format](@ref rcfdTracer_Format) for tracer-based cell-to-cell shift generation: `RCFD_TRACER_FORCE_GUIDED`, `RCFD_TRACER_VELOCITY_GUIDED` |
+| `"format"`                                 | integer  | `RCFD_TRACER_FORCE_GUIDED` | [tracer guiding format](@ref rcfd_tracer_format) for tracer-based cell-to-cell shift generation: `RCFD_TRACER_FORCE_GUIDED`, `RCFD_TRACER_VELOCITY_GUIDED` |
 | `"format"`                                 | string   | `"force_guided"`           | alternative way to set the format; possible values: `"force_guided"` or `"velocity_guided"` |
 | `"number_of_Tracers_per_cell"`             | integer  | `1`                        | number of initial tracer positions per cell                       |
 | `"region_of_interest_exists"`              | integer  | `0`                        | switch on/off region of interest: `0` off, `1` on                 |
@@ -547,7 +547,7 @@ function to modify the desired entry. Possible options are:
 
 | Dictionary Entry               | Type     | Default Value       | Note                                                                      |
 |--------------------------------|----------|:-------------------:|---------------------------------------------------------------------------|
-| `"format"`                     | integer  | `RCFD_NORM_DEFAULT` | [recurrence norm type](@ref rcfdNorm_Type): `RCFD_NORM_DEFAULT`, `RCFD_NORM_USER` |
+| `"format"`                     | integer  | `RCFD_NORM_DEFAULT` | [recurrence norm format](@ref rcfd_norm_format): `RCFD_NORM_DEFAULT`, `RCFD_NORM_USER` |
 | `"coarse_graining"`            | integer  | `1`                 | consider every n-th cell only for the calculation of the recurrence norm  |
 | `"larger_than_mean_norm_only"` | integer  | `0`                 | for the similarity of two frames consider all cell values (`0`) or only cell values, the difference of which between two frames is larger than the mean cell value (`1`) |
 
@@ -568,7 +568,7 @@ to modify the desired entry. Possible options are:
 
 | Dictionary Entry              | Type      | Default Value             | Note                                                                      |
 |-------------------------------|-----------|:-------------------------:|---------------------------------------------------------------------------|
-| `"format"`                    | integer   | `RCFD_REC_QUARTER_JUMPS`  | [recurrence path format](@ref rcfdRec_Format): `RCFD_REC_QUARTER_JUMPS`, `RCFD_REC_OFF_DIAGONAL_BAND`, `RCFD_REC_REPLAY` |
+| `"format"`                    | integer   | `RCFD_REC_QUARTER_JUMPS`  | [recurrence path format](@ref rcfd_rec_format): `RCFD_REC_QUARTER_JUMPS`, `RCFD_REC_OFF_DIAGONAL_BAND`, `RCFD_REC_REPLAY` |
 | `"format"`                    | string    | `"quarter_jumps"`         | `"quarter_jumps"`, `"off_diagonal_band"`, `"replay"`                      |
 | `"monitor_rec_frames_on"`     | integer   | `0`                       | switch on/off logging the sequence of frames: `0` off, `1` on             |
 | `"adapt_vof_stitching_on"`    | integer   | `0` or `1`                | on/off switch; `1` in case of multiple phases or `single_phase_vof` is set in Phase_Dict |
@@ -599,7 +599,7 @@ Possible options are:
 
 | Dictionary Entry          | Type      | Default Value       | Note                                                                  |
 |---------------------------|-----------|:-------------------:|-----------------------------------------------------------------------|
-| `"type"`                  | integer   | `RCFD_DATA_GENERIC` | [type of transported data](@ref rcfdData_Format): `RCFD_DATA_GENERIC`, `RCFD_DATA_CONCENTRATION`, `RCFD_DATA_BINARY`, `RCFD_DATA_TEMPERATURE` |
+| `"type"`                  | integer   | `RCFD_DATA_GENERIC` | [type of transported data](@ref rcfd_data_type): `RCFD_DATA_GENERIC`, `RCFD_DATA_CONCENTRATION`, `RCFD_DATA_BINARY`, `RCFD_DATA_TEMPERATURE` |
 | `"type"`                  | string    | `"generic"`         | alternative way to set the type; possible values: `"generic"`, `"concentration"`, `"binary"`, `"temperature"` |
 | `"face_swap_diffusion"`   | real      | `0.125`             | amount of data exchange between cells during a face swap operation    |
 | `"binarization_art_diff"` | real      | `0.125`             | amount of artificial diffusion for binary data transport              |
@@ -626,7 +626,7 @@ to modify the desired entry. Possible options are:
 
 | Dictionary Entry                      | Type      | Default Value         | Note                                                  |
 |---------------------------------------|-----------|:---------------------:|-------------------------------------------------------|
-| `"type"`                              | integer   | `RCFD_BALANCE_GLOBAL` | [balancing type](@ref rcfdBalance_Mode): `RCFD_BALANCE_OFF`, `RCFD_BALANCE_GLOBAL`, `RCFD_BALANCE_LOCAL` |
+| `"type"`                              | integer   | `RCFD_BALANCE_GLOBAL` | [balancing type](@ref rcfd_balance_mode): `RCFD_BALANCE_OFF`, `RCFD_BALANCE_GLOBAL`, `RCFD_BALANCE_LOCAL` |
 | `"type"`                              | string    | `"global"`            | alternative way to set the type; possible values: `"off"`, `"global"`, `"local"` |
 | `"max_correction_loops"`              | integer   | `10`                  | maximum number of iterations for balance correction   |
 | `"accuracy_level"`                    | real      | `0.01`                | accepted deviation from target value                  |
@@ -695,7 +695,7 @@ to modify the desired entry. Possible options are:
 |---------------------------|-----------|:------------------:|------------------------------------------------------------------------------|
 | `"dump_interval"`         | integer   | `0`                | every how many time steps to write dump files (`<1` means off)               |
 | `"overwrite_interval"`    | integer   | `0`                | every how many time steps to start overwriting dump files: (`<1` means off)  |
-| `"dump_file_type"`        | integer   | `RCFD_FILE_BINARY` | [dump file type](@ref rcfdFile_Type): `RCFD_FILE_ASCII`, `RCFD_FILE_BINARY`  |
+| `"dump_file_type"`        | integer   | `RCFD_FILE_BINARY` | [dump file type](@ref rcfd_file_type): `RCFD_FILE_ASCII`, `RCFD_FILE_BINARY` |
 | `"multifile_output_on"`   | integer   | `0`                | switch on/off per-partition dump files: `0` (off), `1` (on)                  |
 | `"dump_vof"`              | integer   | `0`                | switch on/off writing of vof information: `0` (off), `1` (on)                |
 | `"dump_cell_data"`        | integer   | `0`                | switch on/off writing of each cell data of each phase: `0` (off), `1` (on)   |

@@ -148,7 +148,7 @@ void report_toggle_timing(rCFD_type* rcfd, int on)
 /**
  * @brief Set the time unit used by the report module
  * @param rcfd  pointer to rCFD instance
- * @param unit  time unit, one of @ref rcfdTimer_TimeUnit
+ * @param unit  time unit, one of @ref rcfd_timer_time_unit
  */
 void report_set_time_unit(rCFD_type* rcfd, int unit)
 {
@@ -316,7 +316,7 @@ void report_reset_number_of_reports(rCFD_type* rcfd)
  * @param rcfd  pointer to rCFD instance
  * @param unit  timer ID for the desired unit of code
  */
-void report_start_timer(rCFD_type* rcfd, rcfdTimer_CodeUnit unit)
+void report_start_timer(rCFD_type* rcfd, rcfd_timer_code_unit unit)
 {
     if (!rcfd->Report->timing_on)
         return;
@@ -330,7 +330,7 @@ void report_start_timer(rCFD_type* rcfd, rcfdTimer_CodeUnit unit)
  * @param rcfd  pointer to rCFD instance
  * @param unit  timer ID for the desired unit of code
  */
-void report_stop_timer(rCFD_type* rcfd, rcfdTimer_CodeUnit unit)
+void report_stop_timer(rCFD_type* rcfd, rcfd_timer_code_unit unit)
 {
     if (!rcfd->Report->timing_on)
         return;
@@ -346,7 +346,7 @@ void report_stop_timer(rCFD_type* rcfd, rcfdTimer_CodeUnit unit)
  * @return the total time measured by the given timer or -1 if timing is off or
  *         the unit timer has not been started
  */
-double report_get_timer_total(rCFD_type* rcfd, rcfdTimer_CodeUnit unit)
+double report_get_timer_total(rCFD_type* rcfd, rcfd_timer_code_unit unit)
 {
     if (!rcfd->Report->timing_on)
         return -1.0;
@@ -372,7 +372,7 @@ const char* vform(const char *format, va_list args)
 
 /**
  * @brief Get a human-readable message priority string for the given priority
- * @param priority  message priority (cf. @ref rcfdReport_Priority)
+ * @param priority  message priority (cf. @ref rcfd_report_priority)
  * @return a human-readable message priority string ('[unknown]' if priority is not recognized)
  */
 const char* report_get_priority_name(int priority)
@@ -449,7 +449,7 @@ int report_unlock_file(FILE *file)
 /**
  * @brief Write a single message line to the node0 report output stream
  * @param rcfd      pointer to rCFD instance
- * @param priority  message priority (cf. @ref rcfdReport_Priority)
+ * @param priority  message priority (cf. @ref rcfd_report_priority)
  * @param message   string that contains the text to be written
  */
 void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
@@ -492,7 +492,7 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
  * If per-process files have not been opened, the messages are rerouted to
  * the node0 output stream.
  * @param rcfd      pointer to rCFD instance
- * @param priority  message priority (cf. @ref rcfdReport_Priority)
+ * @param priority  message priority (cf. @ref rcfd_report_priority)
  * @param message   string that contains the text to be written
  */
 void report_write_line(rCFD_type* rcfd, int priority, const char *message)
@@ -538,8 +538,8 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
 /**
  * @brief Write a message to the report output stream, depending on the message priority
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
- * @param priority  message priority determining visibility in output (cf. @ref rcfdReport_Priority)
+ * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
+ * @param priority  message priority determining visibility in output (cf. @ref rcfd_report_priority)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -592,7 +592,7 @@ void report_print(rCFD_type* rcfd, const char *format, ...)
 /**
  * @brief Write a message to the node0 report output stream, if priority is less or equal to @ref RCFD_REPORT_DEBUG
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
+ * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -611,7 +611,7 @@ void report_debug0(rCFD_type* rcfd, int category, const char *format, ...)
 /**
  * @brief Write a message to the report output stream, if priority is less or equal to @ref RCFD_REPORT_DEBUG
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
+ * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -629,7 +629,7 @@ void report_debug(rCFD_type* rcfd, int category, const char *format, ...)
 /**
  * @brief Write a message to the node0 report output stream, if priority is less or equal to @ref RCFD_REPORT_INFO
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
+ * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -648,7 +648,7 @@ void report_info0(rCFD_type* rcfd, int category, const char* format, ...)
 /**
  * @brief Write a message to the report output stream, if priority is less or equal to @ref RCFD_REPORT_INFO
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
+ * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -666,7 +666,7 @@ void report_info(rCFD_type* rcfd, int category, const char* format, ...)
 /**
  * @brief Write a message to the node0 report output stream, if priority is less or equal to @ref RCFD_REPORT_WARNING
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
+ * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -685,7 +685,7 @@ void report_warning0(rCFD_type* rcfd, int category, const char* format,...)
 /**
  * @brief Write a message to the report output stream, if priority is less or equal to @ref RCFD_REPORT_WARNING
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
+ * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -703,7 +703,7 @@ void report_warning(rCFD_type* rcfd, int category, const char* format,...)
 /**
  * @brief Write a message to the report output stream, if priority is less or equal to @ref RCFD_REPORT_ERROR
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
+ * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -721,7 +721,7 @@ void report_error(rCFD_type* rcfd, int category, const char* format,...)
 /**
  * @brief Write a message to the report output stream, if priority is less or equal to @ref RCFD_REPORT_FATAL
  * @param rcfd      pointer to rCFD instance
- * @param category  code section category, indicating message origin (cf. @ref rcfdReport_Category)
+ * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
  * @param format    string that contains the text to be written; it may contain
  *                  format specifiers that are replaced by the values specified
  *                  in subsequent additional arguments and formatted as requested
@@ -743,7 +743,7 @@ void report_fatal(rCFD_type* rcfd, int category, const char* format,...)
  * @param rcfd  pointer to rCFD instance
  * @param unit  timer ID for the desired unit of code
  */
-void report_timing(rCFD_type* rcfd, rcfdTimer_CodeUnit unit)
+void report_timing(rCFD_type* rcfd, rcfd_timer_code_unit unit)
 {
     if (!rcfd->Report->timing_on)
         return;

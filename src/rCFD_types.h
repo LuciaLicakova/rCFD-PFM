@@ -191,7 +191,7 @@
     typedef enum {
         RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS,
         RCFD_INTERP_MAX
-    } rcfdInterpolation_Format;
+    } rcfd_interpolation_format;
 
     typedef struct Calibration_Dict_struct
     {
@@ -330,7 +330,7 @@
         RCFD_PROBE_USER,
         RCFD_PROBE_REC_USER,
         RCFD_PROBE_MAX
-    } rcfdProbe_Type;
+    } rcfd_probe_type;
 
     typedef struct Dump_Dict_struct
     {
@@ -490,7 +490,7 @@
     typedef enum {
         RCFD_SHIFT_C0_N0_C1_N1_W0,
         RCFD_SHIFT_MAX
-    } rcfdShift_Format;
+    } rcfd_shift_format;
 
     typedef struct C2C_shift_struct
     {
@@ -706,7 +706,7 @@
         RCFD_TIMER_MICROSEC,
         RCFD_TIMER_MILLISEC,
         RCFD_TIMER_SEC
-    } rcfdTimer_TimeUnit;
+    } rcfd_timer_time_unit;
 
     /**
      * Code units timeable in reporting module
@@ -723,7 +723,7 @@
         RCFD_TIMER_RUN_BALANCE,
         RCFD_TIMER_USER,
         RCFD_TIMER_MAX
-    } rcfdTimer_CodeUnit;
+    } rcfd_timer_code_unit;
 
     /**
      * Code section categories for reporting module
@@ -746,7 +746,7 @@
         RCFD_REPORT_CATEGORY_USER,
         RCFD_REPORT_CATEGORY_UNKNOWN,
         RCFD_REPORT_CATEGORY_MAX
-    } rcfdReport_Category;
+    } rcfd_report_category;
 
 
     typedef struct Report_struct
@@ -757,7 +757,7 @@
         short       timing_on;              /**< flag indicating on/off status of timing */
         short       fflush_on;              /**< flag indicating on/off status of stream flush */
         short       priority;               /**< report priority determining visibility of messages in output stream */
-        short       time_unit;              /**< unit of measured time, one of @ref rcfdTimer_TimeUnit */
+        short       time_unit;              /**< unit of measured time, one of @ref rcfd_timer_time_unit */
         /* private members / internal usage only */
         short       file_is_open;           /**< flag indicating if per-process output file is open */
         short       file0_is_open;          /**< flag indicating if node0 output file is open */

@@ -99,7 +99,7 @@
         _C(i_layer).weight_after_shift =  (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
         _C(i_layer).weight_after_swap =   (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
 
-        if(rcfd->Solver_Dict->mode == preparation_mode){
+        if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
             number_of_vof_frames = 1;
         }
@@ -149,11 +149,11 @@
             _C(i_layer).drift_exchange = NULL;
         }
 
-        if((rcfd->Solver_Dict->mode == preparation_mode) && rcfd->Solver_Dict->shifts_from_displacement_fields_on){
+        if((rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION) && rcfd->Solver_Dict->shifts_from_displacement_fields_on){
 
             _C(i_layer).cfd_displ = malloc_r_3d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells, 3);
 
-            if(rcfd->Solver_Dict->local_diff_on && (rcfd->Solver_Dict->local_diff_format == field_based_format)){
+            if(rcfd->Solver_Dict->local_diff_on && (rcfd->Solver_Dict->local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
                 _C(i_layer).cfd_diff  = malloc_r_3d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells, 6);
             }
@@ -181,7 +181,7 @@
 
         if(_CELL_DICT(i_layer).number_of_rec_user_vars > 0){
 
-            if(rcfd->Solver_Dict->mode == preparation_mode){
+            if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
                 _C(i_layer).rec_user = malloc_r_3d(1, _CELL_DICT(i_layer).number_of_cells, _CELL_DICT(i_layer).number_of_rec_user_vars);
             }
@@ -250,8 +250,8 @@
 
         if((i_layer + 1) >= rcfd->Solver_Dict->number_of_layers){
 
-            report_warning(rcfd, RC_NOTSET, "[%d] Tried to map to non-existing parent of layer %d", myid, i_layer);
-
+            report_warning(rcfd, RCFD_REPORT_CATEGORY_NOTSET,
+                           "[%d] Tried to map to non-existing parent of layer %d", myid, i_layer);
             return;
         }
 
@@ -336,8 +336,8 @@
 
         if(i_layer < 1){
 
-            report_warning(rcfd, RC_NOTSET, "[%d] Tried to map to non-existing children of layer %d", myid, i_layer);
-
+            report_warning(rcfd, RCFD_REPORT_CATEGORY_NOTSET,
+                           "[%d] Tried to map to non-existing children of layer %d", myid, i_layer);
             return;
         }
 
@@ -398,15 +398,15 @@
 
         if((to_layer >= rcfd->Solver_Dict->number_of_layers) || (to_layer < 0)){
 
-            report_warning(rcfd, RC_NOTSET, "[%d] Tried to map to non-existing layer %d", myid, to_layer);
-
+            report_warning(rcfd, RCFD_REPORT_CATEGORY_NOTSET,
+                           "[%d] Tried to map to non-existing layer %d", myid, to_layer);
             return;
         }
 
         if((from_layer >= rcfd->Solver_Dict->number_of_layers) || (from_layer < 0)){
 
-            report_warning(rcfd, RC_NOTSET, "[%d] Unreasonable mapping layer %d", myid, from_layer);
-
+            report_warning(rcfd, RCFD_REPORT_CATEGORY_NOTSET,
+                           "[%d] Unreasonable mapping layer %d", myid, from_layer);
             return;
         }
 
@@ -439,7 +439,7 @@
 
     void layer_read(rCFD_type* rcfd)
     {
-        report_warning0(rcfd, RC_READ_DB, "layer_read: Not implemented yet!");
+        report_warning0(rcfd, RCFD_REPORT_CATEGORY_READ_DB, "layer_read: Not implemented yet!");
     }
 
     void layer_map_data_to_new_vof(rCFD_type* rcfd)
@@ -511,7 +511,9 @@
 
                         if(LOCAL_DEBUG_ON){
 
-                            report_debug0(rcfd, RC_NOTSET, "sequence stitching data before/after initial vof patch: %e/%e\n", data_before_stitching, data_after_stitching);
+                            report_debug0(rcfd, RCFD_REPORT_CATEGORY_NOTSET,
+                                          "sequence stitching data before/after initial vof patch: %e/%e\n",
+                                          data_before_stitching, data_after_stitching);
                         }
                     }
 

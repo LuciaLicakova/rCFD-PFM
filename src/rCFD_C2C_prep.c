@@ -90,7 +90,7 @@ DEFINE_ON_DEMAND(rCFD_init_all)
 
     user_register_functions(myrcfd);
 
-    rcfd_init(myrcfd, 0);
+    rcfd_init(myrcfd, RCFD_MODE_PREPARATION);
 
     Message0("\n\n...rCFD_init_all_for_prep\n");
 }
@@ -272,7 +272,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
         number_of_start_position_coords = 3. * number_of_start_positions;
         start_position_coords = (double*)malloc( number_of_start_position_coords * sizeof(double));
 
-        if(rcfd->Solver_Dict->report_priority == RP_NOTSET){
+        if(rcfd->Solver_Dict->report_priority == RCFD_REPORT_NOTSET){
 
             Message("\nmyid %d number_of_start_positions %d", myid, number_of_start_positions);
         }
@@ -584,15 +584,18 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
         if(CURRENT_TIMESTEP > rcfd_get_global_timestep(myrcfd)){
 
-            rcfd_report0(myrcfd, RC_INIT_TRACERS, RP_INFO, "CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
+            rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                         "rCFD_init_tracers: CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
                           CURRENT_TIMESTEP, rcfd_get_global_timestep(myrcfd));
         }
 
-        rcfd_report0(myrcfd, RC_INIT_TRACERS, RP_INFO, "rcfd_init_tracers at timestep %ld", N_TIME);
+        rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                     "rCFD_init_tracers at timestep %ld", N_TIME);
 
         for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-            rcfd_report0(myrcfd, RC_INIT_TRACERS, RP_INFO, "i_phase = %d: initialized %d valid and %d invalid tracers",
+            rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                         "rCFD_init_tracers: i_phase = %d: initialized %d valid and %d invalid tracers",
                          i_phase, number_of_valid_tracers[i_phase], number_of_invalid_tracers[i_phase]);
         }
     }
@@ -868,7 +871,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 
         switch (rcfd->Tracer_Dict->format){
 
-            case guide_by_force_format:
+            case RCFD_TRACER_FORCE_GUIDED:
             {
                 Thread* t = P_CELL_THREAD(p);
                 cell_t  c = P_CELL(p);
@@ -891,7 +894,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 
                 break;
             }
-            case guide_by_value_format:
+            case RCFD_TRACER_VELOCITY_GUIDED:
             {
                 Thread* t = P_CELL_THREAD(p);
                 cell_t  c = P_CELL(p);
@@ -955,7 +958,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
         Thread  *t = NULL, *t_phase = NULL;
 #endif
 
-        if(local_diff_format == field_based_format){
+        if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
 
             udsi_per_phase = 9;
             cfd_diff = malloc(sizeof(double) * cell_count * 6);
@@ -993,7 +996,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
                             cfd_displ[i_cell*3 + i_dim] = C_UDSI(i_fluent_cell, t_phase,
                                                                        ((udsi_per_phase * i_phase) + i_dim + uds_offset));
 
-                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == field_based_format)){
+                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
                                 cfd_diff[i_cell*6 + i_dim] =
                                         C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3));
@@ -1003,7 +1006,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 #if DEBUG_INTERPOLATION
                             C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = cfd_displ[i_cell*3 + i_dim];
 
-                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == field_based_format)){
+                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
                                 C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = cfd_diff[i_cell*6 + i_dim];
                             }
@@ -1017,7 +1020,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 
                             cfd_displ[i_cell*3 + i_dim] = 0.0;
 
-                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == field_based_format)){
+                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
                                 cfd_diff[i_cell*6 + i_dim] = 0.0;
                                 cfd_diff[i_cell*6 + i_dim + 3] = 0.0;
@@ -1033,7 +1036,8 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 
             rcfd_set_displacement_fields(myrcfd, i_layer, i_phase, cfd_displ, cfd_diff);
 
-            rcfd_report0(myrcfd, RC_INTERPOLATION, RP_INFO, "rCFD_set_displacement_fields: set displacement field for i_phase %d", i_phase);
+            rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                         "rCFD_set_displacement_fields: set displacement field for i_phase %d", i_phase);
         }
 
         free(cfd_displ);
@@ -1061,7 +1065,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
     Thread  *t = NULL, *t_phase = NULL;
 #endif
 
-    if(local_diff_format == field_based_format)
+    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)
         udsi_per_phase = 9;
     else
         udsi_per_phase = 3;
@@ -1104,7 +1108,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
                         C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset    )) = x[i_dim];
                     }
 
-                    if(local_diff_format == field_based_format){
+                    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
 
                         // current time step
                         C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3)) = x[i_dim];
@@ -1128,7 +1132,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
             }end_c_loop(i_fluent_cell, t)
         }
 
-        rcfd_report0(myrcfd, RC_INTERPOLATION, RP_INFO,
+        rcfd_report0(myrcfd, RCFD_REPORT_INFO,
                      "rCFD_reset_displacement_fields: reset displacement patterns for i_phase %d, reset_counter %d",
                      i_phase, rcfd->Solver->displ_reset_counter);
     }
@@ -1173,7 +1177,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     // The UDS in Fluent for rCFD do not necessarily need to start at ID 0
     i_off = i_uds - g_uds_offset;
 
-    if(local_diff_format == field_based_format){
+    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
 
         udsi_per_phase = 9;
     }
@@ -1185,7 +1189,8 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     // send error and abort udf if the boundary profile of the wrong UDS gets altered.
     if(i_off < 0 || i_off >= udsi_per_phase * phase_count){
 
-        rcfd_report0(myrcfd, RC_INTERPOLATION, RP_ERROR, "rCFD_wall_bc: boundary condition set for wrong UDS");
+        rcfd_report0(myrcfd, RCFD_REPORT_ERROR,
+                     "rCFD_wall_bc: boundary condition set for wrong UDS");
         return;
     }
     i_off %= udsi_per_phase;
@@ -1253,7 +1258,7 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 
     i_off = i_uds - g_uds_offset;
 
-    if(local_diff_format == field_based_format)
+    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)
         udsi_per_phase = 9;
     else
         udsi_per_phase = 3;
@@ -1261,7 +1266,8 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
     // send error and abort udf if the boundary profile of the wrong UDS gets altered.
     if(i_off < 0 || i_off >= udsi_per_phase * phase_count){
 
-        rcfd_report0(myrcfd, RC_INTERPOLATION, RP_ERROR, "rCFD_inlet_bc: boundary condition set for wrong UDS");
+        rcfd_report0(myrcfd, RCFD_REPORT_ERROR,
+                     "rCFD_inlet_bc: boundary condition set for wrong UDS");
         return;
     }
 
@@ -1326,7 +1332,7 @@ void rCFD_write_C2Cs(rCFD_type *rcfd)
     }
     else{
 
-       rcfd_report0(myrcfd, RC_WRITE_C2C, RP_INFO,
+       rcfd_report0(myrcfd, RCFD_REPORT_INFO,
                     "rCFD_write_C2Cs: no Tracer frame written; already wrote %d frames",
                     rcfd_get_shifts_frame_counter(myrcfd));
     }
@@ -1365,7 +1371,7 @@ double get_diff_const(const double *diff, double timestep_size)
 double *rCFD_update_norms(rCFD_type* rcfd)
 {
 #if RP_NODE
-    if(rcfd_get_norm_format(myrcfd) == standard){
+    if(rcfd_get_norm_format(myrcfd) == RCFD_NORM_DEFAULT){
 
         int     i_norm = 0;
         int     i_fluent_cell;
@@ -1456,7 +1462,7 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
             diffusion[i_phase] = malloc(sizeof(double) * cell_count);
 
             // transfer fluent C_MU_EFF to temporal _C_local_diff field (sub-grid momentum diffusion)
-            if(local_diff_format == viscosity_based_format){
+            if(local_diff_format == RCFD_LOCAL_DIFF_VISCOSITY_BASED){
 
                 thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
@@ -1477,7 +1483,7 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
                     }end_c_loop_all(i_fluent_cell, t)
                 }}
             }
-            else{ // field_based_format
+            else{ // RCFD_LOCAL_DIFF_FIELD_BASED
 
                 double **cfd_diff_phase = rcfd_get_cell_cfd_diffusion(myrcfd, i_layer, i_phase);
 
@@ -1574,7 +1580,9 @@ void rCFD_write_fields(rCFD_type* rcfd)
     }
     else{
 
-        rcfd_report0(myrcfd, RC_WRITE_FIELDS, RP_INFO, "rCFD_write_fields: no field frame written; already wrote %d frames", rcfd_get_fields_frame_counter(myrcfd));
+        rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                     "rCFD_write_fields: no field frame written; already wrote %d frames",
+                     rcfd_get_fields_frame_counter(myrcfd));
     }
 #endif // RP_NODE
 }

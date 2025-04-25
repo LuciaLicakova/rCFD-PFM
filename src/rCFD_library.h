@@ -1,12 +1,14 @@
+/******************************************************************************
+ * @file        rCFD_library.h
+ * @copyright   (C) 2023
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Daniel Queteschiner
+ *****************************************************************************/
+
 #ifndef RCFD_LIBRARY
 #define RCFD_LIBRARY
-
-/* (C) 2023
-    Daniel Queteschiner
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 /*
    C-style library interface to rCFD
@@ -23,6 +25,15 @@ extern "C" {
 const char* rcfd_version(int *major, int *minor, int *patch);
 
 // main flow control methods
+
+/**
+ * Library modes
+ */
+typedef enum {
+    RCFD_MODE_PREPARATION,  /**< mode for preparing database */
+    RCFD_MODE_RUN           /**< mode for running rCFD simulation */
+} rcfd_library_mode;
+
 #if defined(RCFD_LIB_MPI)
 void rcfd_open(int argc, char **argv, MPI_Comm comm, void **ptr);
 #endif
@@ -34,11 +45,114 @@ void rcfd_read_db(void *handle);
 void rcfd_run(void *handle);
 void rcfd_close(void *handle);
 
-void rcfd_report0(void* handle, int category, int priority, const char *format, ...);
+/**
+ * Log priorities for reporting module in increasing order of severity
+ */
+typedef enum {
+    RCFD_REPORT_NOTSET = 0, /**< most detailed information */
+    RCFD_REPORT_DEBUG,      /**< for detailed information on the flow through the system */
+    RCFD_REPORT_INFO,       /**< important runtime events (startup, shutdown, ...) */
+    RCFD_REPORT_WARNING,    /**< use of deprecated functions, poor use of functions, 'almost' errors,
+                             *   other runtime situations that are undesirable or unexpected,
+                             *   but not necessarily 'wrong' */
+    RCFD_REPORT_ERROR,      /**< runtime errors or unexpected conditions from which the program may recover */
+    RCFD_REPORT_FATAL,      /**< severe errors that cause premature program termination */
+    RCFD_REPORT_UNKNOWN,    /**< messages of unknown severity */
+    RCFD_REPORT_MAX
+} rcfd_report_priority;
+
+void rcfd_report0(void* handle, int priority, const char *format, ...);
 
 // setter methods
+
+/**
+ * Cell shape types, cf. VTK
+ */
+typedef enum {
+    RCFD_CELL_VERTEX        = 1,
+    RCFD_CELL_TRIANGLE      = 5,
+    RCFD_CELL_QUADRILATERAL = 9,
+    RCFD_CELL_TETRAHEDRON   = 10,
+    RCFD_CELL_HEXAHEDRON    = 12,
+    RCFD_CELL_WEDGE         = 13,
+    RCFD_CELL_PYRAMID       = 14,
+    RCFD_CELL_POLYHEDRON    = 42
+} rcfd_cell_type;
+
+#define RCFD_MAX_NODES_PER_CELL         8
+#define RCFD_MAX_FACES_PER_POLY_CELL    256
+
+int rcfd_set_cell_shape(void *handle, int i_layer, int i_cell, int cell_type, const int *cell_node_ids, const int *poly_face_nodes);
+
+/**
+ * Tracer guiding formats for tracer-based cell-to-cell shift generation
+ */
+typedef enum {
+    RCFD_TRACER_FORCE_GUIDED,       /**< use drag force to advance tracer particle in time */
+    RCFD_TRACER_VELOCITY_GUIDED,    /**< use fluid velocity to advance tracer particle in time */
+    RCFD_TRACER_MAX
+} rcfd_tracer_format;
+
+/**
+ * Local diffusion formats
+ */
+typedef enum {
+    RCFD_LOCAL_DIFF_VISCOSITY_BASED,    /**< local diffusion based on viscosity */
+    RCFD_LOCAL_DIFF_FIELD_BASED,        /**< local diffusion based on field */
+    RCFD_LOCAL_DIFF_MAX
+} rcfd_local_diffusion_format;
+
+/**
+ * Recurrence norm format
+ */
+typedef enum {
+    RCFD_NORM_DEFAULT,  /**< velocity-based norm in single-phase flows, vof-based norm in multi-phase flows */
+    RCFD_NORM_USER,     /**< invoke user function to calculate custom norm */
+    RCFD_NORM_MAX
+} rcfd_norm_format;
+
+/**
+ * Recurrence path formats for navigating through the database
+ */
+typedef enum {
+    RCFD_REC_QUARTER_JUMPS,     /**< jump to the next quarter of frames of the recurrence matrix to search for the next sequence start */
+    RCFD_REC_OFF_DIAGONAL_BAND, /**< use an off-diagonal band of the recurrence matrix to search for the next sequence start */
+    RCFD_REC_REPLAY,            /**< replay the frames in the same order as recorded */
+    RCFD_REC_MAX
+} rcfd_rec_format;
+
+/**
+ * Transported data types
+ */
+typedef enum {
+    RCFD_DATA_GENERIC,          /**< generic data */
+    RCFD_DATA_CONCENTRATION,    /**< concentration data */
+    RCFD_DATA_BINARY,           /**< binary data */
+    RCFD_DATA_TEMPERATURE,      /**< temperature data */
+    RCFD_DATA_MAX
+} rcfd_data_type;
+
+/**
+ * Balancing modes for mass conservation
+ */
+typedef enum {
+    RCFD_BALANCE_OFF,       /**< no balancing */
+    RCFD_BALANCE_GLOBAL,    /**< global balancing */
+    RCFD_BALANCE_LOCAL,     /**< process-local (i.e. per-node) balancing */
+    RCFD_BALANCE_MAX
+} rcfd_balance_mode;
+
+/**
+ * Dump file types
+ */
+typedef enum {
+    RCFD_FILE_ASCII,    /**< ascii file type */
+    RCFD_FILE_BINARY,   /**< binary file type */
+    RCFD_FILE_MAX
+} rcfd_file_type;
+
 // for _Dict_type
-// layer,phase, data = -1 if not applicable
+// layer, phase, data parameters are ignored if not applicable
 int rcfd_set_dict_property_i    (void *handle, const char *dict, int layer, int phase, int data, const char *key, int value);
 int rcfd_set_dict_property_r    (void *handle, const char *dict, int layer, int phase, int data, const char *key, double value);
 int rcfd_set_dict_property_r_3d (void *handle, const char *dict, int layer, int phase, int data, const char *key, double *value);
@@ -96,12 +210,8 @@ double  rcfd_get_time           (void *handle);
 double  rcfd_get_timestep       (void *handle, int i_layer);
 void    rcfd_map_layer          (void *handle, int from, int to);
 
-#define RCFD_MAX_NODES_PER_CELL         8
-#define RCFD_MAX_FACES_PER_POLY_CELL    256
-
 // access methods
-// indirect access to Cell_type arrays
-int      rcfd_set_cell_shape(void *handle, int i_layer, int i_cell, int cell_type, const int *cell_node_ids, const int *poly_face_nodes);
+
 // direct access to Cell_type arrays
 int*     rcfd_get_cell_host         (void *handle, int i_layer); // [i_cell]
 double** rcfd_get_cell_center       (void *handle, int i_layer); // [i_cell][i_dim]

@@ -315,12 +315,10 @@
 
             if(f_topo == NULL){
 
-                report_info(rcfd, RC_INITIALIZE, "[%d] parallel_read_hosts: failed to open '%s'. "
-
-                                                    "Expecting topology to be set via user functions",
-
-                                                    myid, filename);
-
+                report_info(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                            "[%d] parallel_read_hosts: failed to open '%s'. "
+                            "Expecting topology to be set via user functions",
+                            myid, filename);
                 return;
             }
         }
@@ -338,11 +336,10 @@
 
             if(_CELL_DICT(i_layer).number_of_cells > 0 && _CELL_DICT(i_layer).number_of_cells != number_of_cells){
 
-                report_info(rcfd, RC_INITIALIZE, "[%d] parallel_read_hosts: mismatch of cell count in Cell_Dict (%d) and Topo file (%d)."
-
-                                                    "Expecting topology to be set via user functions",
-
-                                                    myid, _CELL_DICT(i_layer).number_of_cells, number_of_cells);
+                report_info(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                            "[%d] parallel_read_hosts: mismatch of cell count in Cell_Dict (%d) and Topo file (%d)."
+                            "Expecting topology to be set via user functions",
+                            myid, _CELL_DICT(i_layer).number_of_cells, number_of_cells);
 
                 fclose(f_topo);
 
@@ -987,7 +984,9 @@
 
                         if((_MPI_Cell.hosting_cell_index[i_host] < 0)||(_MPI_Cell.hosting_cell_index[i_host] > _CELL_DICT(i_layer).number_of_int_cells)){
 
-                            report_debug(rcfd, RC_INITIALIZE, "[%d] _MPI_Cell.hosting_cell_index[%d] = %d", myid, i_host, _MPI_Cell.hosting_cell_index[i_host]);
+                            report_debug(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                         "[%d] _MPI_Cell.hosting_cell_index[%d] = %d",
+                                         myid, i_host, _MPI_Cell.hosting_cell_index[i_host]);
                         }
                     }
                 }
@@ -999,13 +998,17 @@
 
             if(myid == 0){
 
-                report_debug0(rcfd, RC_INITIALIZE, "total_number_of_ext_cells = %d", _MPI_Cell.total_number_of_ext_cells);
+                report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                              "total_number_of_ext_cells = %d",
+                              _MPI_Cell.total_number_of_ext_cells);
 
                 for(i_node = 0; i_node < compute_node_count; i_node++){
 
-                    report_debug0(rcfd, RC_INITIALIZE, "number_of_ext/host_cells_per_node[%d] = %d / %d",
-
-                        i_node, _MPI_Cell.number_of_ext_cells_per_node[i_node], _MPI_Cell.number_of_host_cells_per_node[i_node]);
+                    report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                  "number_of_ext/host_cells_per_node[%d] = %d / %d",
+                                  i_node,
+                                  _MPI_Cell.number_of_ext_cells_per_node[i_node],
+                                  _MPI_Cell.number_of_host_cells_per_node[i_node]);
                 }
             }
         }
@@ -1598,7 +1601,7 @@
 
                     if(debug_this_code){
 
-                        report_debug(rcfd, RC_INITIALIZE, "[%d] E.1", myid);
+                        report_debug(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE, "[%d] E.1", myid);
                     }
                 }
 
@@ -1748,7 +1751,9 @@
 
                             if((debug_this_code)&&(i_frame == 0)){
 
-                                report_debug(rcfd, RC_INITIALIZE, "[%d] E.2: i_layer %d, number_of_shifts %d/%d w0==0 %d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer, i_tmp);
+                                report_debug(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                             "[%d] E.2: i_layer %d, number_of_shifts %d/%d w0==0 %d",
+                                             myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer, i_tmp);
 
                             }
                         }
@@ -1772,7 +1777,7 @@
 
                     if(debug_this_code){
 
-                        report_debug(rcfd, RC_INITIALIZE, "[%d] E.3", myid);
+                        report_debug(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE, "[%d] E.3", myid);
                     }
                 }
 
@@ -1866,18 +1871,18 @@
 
                             list_of_double[i_list] = _C(i_layer).data[i_phase][c0][i_data];
 
-                            if(rcfd->Balance_Dict[i_phase][i_data].type == per_node_balancing){
+                            if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_LOCAL){
 
                                 w0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out[i_layer][i_shift].w0;
                                 n1 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out[i_layer][i_shift].node1;
 
                                 if((n1<0) ||(n1>node_last)){
 
-                                    report_error(rcfd, RC_RUN_SHIFT, "[%d] invalid node1", myid);
+                                    report_error(rcfd, RCFD_REPORT_CATEGORY_RUN_SHIFT, "[%d] invalid node1", myid);
                                 }
                                 if((w0 < 0) || (w0 > 1e5)){
 
-                                    report_error(rcfd, RC_RUN_SHIFT, "[%d] invalid w0", myid);
+                                    report_error(rcfd, RCFD_REPORT_CATEGORY_RUN_SHIFT, "[%d] invalid w0", myid);
                                 }
 
                                 rcfd->Balance[i_phase][i_data].node2node_flux[myid][n1] += w0;
@@ -1908,7 +1913,7 @@
 
                         rcfd->Parallel->C2Cs_MPI->shifts_in[MPI_index].data[i_data] = _C(i_layer).data[i_phase][c0][i_data];
 
-                        if(rcfd->Balance_Dict[i_phase][i_data].type == per_node_balancing){
+                        if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_LOCAL){
 
                             w0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out[i_layer][i_shift].w0;
                             n1 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out[i_layer][i_shift].node1;
@@ -1918,7 +1923,7 @@
 
                             if((n1<0) ||(n1>node_last)){
 
-                                report_error(rcfd, RC_RUN_SHIFT, "[%d] invalid node1", myid);
+                                report_error(rcfd, RCFD_REPORT_CATEGORY_RUN_SHIFT, "[%d] invalid node1", myid);
                             }
                         }
 
@@ -2022,7 +2027,7 @@
                                 (w0 + _C(i_layer).weight_after_shift[c1]);
 
 
-                            if(rcfd->Balance_Dict[i_phase][i_data].type == per_node_balancing){
+                            if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_LOCAL){
 
                                 n0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].node0;
 
@@ -2072,7 +2077,7 @@
 
                                     (w0 + _C(i_layer).weight_after_shift[c1]);
 
-                                if(rcfd->Balance_Dict[i_phase][i_data].type == per_node_balancing){
+                                if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_LOCAL){
 
                                     n0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].node0;
 
@@ -2103,9 +2108,10 @@
         //loop_data
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-            if(rcfd->Balance_Dict[i_phase][i_data].type == per_node_balancing){
+            if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_LOCAL){
 
-                report_warning0(rcfd, RC_RUN_BALANCE, "parallel_monitor_data_fluxes: Not implemented yet");
+                report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN_BALANCE,
+                                "parallel_monitor_data_fluxes: Not implemented yet");
             }
         }
 #endif

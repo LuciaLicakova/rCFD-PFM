@@ -26,7 +26,7 @@ DEFINE_ON_DEMAND(rCFD_init_all)
 
     user_register_functions(myrcfd); // defined in rCFD_user.h
 
-    rcfd_init(myrcfd, 1);
+    rcfd_init(myrcfd, RCFD_MODE_RUN);
 }
 
 /*************************************************************************************/

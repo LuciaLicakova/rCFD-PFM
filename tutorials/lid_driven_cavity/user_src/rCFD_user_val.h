@@ -64,13 +64,13 @@
 
     void user_set_rec_dict(void *handle)
     {
-        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay_format");
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay");
     }
 
     void user_set_data_dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, water, c_val, "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, water, c_val, "type", "concentration");
 
         rcfd_set_dict_property_r(handle, "Data_Dict", -1, water, c_val, "face_swap_diffusion", -0.02);
 #endif
@@ -154,7 +154,7 @@
             }
         }
 
-        rcfd_report0(handle, 0, 2, "\nuser_init_data");
+        rcfd_report0(handle, RCFD_REPORT_INFO, "\nuser_init_data");
 #endif
     }
 
@@ -193,7 +193,7 @@
 
             if((cell_data == NULL) || (cell_user == NULL)){
 
-                rcfd_report0(handle, 0, 4, "user_post: failed to access rcfd vars");
+                rcfd_report0(handle, RCFD_REPORT_ERROR, "user_post: failed to access rcfd vars");
 
                 return;
             }
@@ -225,7 +225,7 @@
         }
 #endif
 
-        rcfd_report0(handle, 0, 2, "user_post finished");
+        rcfd_report0(handle, RCFD_REPORT_INFO, "user_post finished");
 
 #endif
     }

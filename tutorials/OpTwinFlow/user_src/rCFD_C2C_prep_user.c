@@ -630,15 +630,15 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
         if(CURRENT_TIMESTEP > rcfd->Solver_Dict->global_time_step){
 
-            rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
+            rcfd_report0(rcfd, RCFD_REPORT_INFO, "CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
                           CURRENT_TIMESTEP, rcfd->Solver_Dict->global_time_step);
         }
 
-        rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "rcfd_init_tracers at timestep %ld", N_TIME);
+        rcfd_report0(rcfd, RCFD_REPORT_INFO, "rcfd_init_tracers at timestep %ld", N_TIME);
 
         loop_phases{
 
-            rcfd_report0(rcfd, RC_INIT_TRACERS, RP_INFO, "i_phase = %d: initialized %d valid and %d invalid tracers",
+            rcfd_report0(rcfd, RCFD_REPORT_INFO, "i_phase = %d: initialized %d valid and %d invalid tracers",
                          i_phase, number_of_valid_tracers[i_phase], number_of_invalid_tracers[i_phase]);
         }
     }
@@ -922,7 +922,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 
         switch (rcfd->Tracer_Dict->format){
 
-            case guide_by_force_format:
+            case RCFD_TRACER_FORCE_GUIDED:
             {
                 Thread* t = P_CELL_THREAD(p);
                 cell_t  c = P_CELL(p);
@@ -953,7 +953,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
                 break;
             }
 
-            case guide_by_value_format:
+            case RCFD_TRACER_VELOCITY_GUIDED:
             {
                 Thread* t = P_CELL_THREAD(p);
 
@@ -1611,18 +1611,18 @@ DEFINE_EXECUTE_AT_END(rCFD_write_C2Cs)
 
                 if(i_phase == 0){
 
-                    rcfd_report0(rcfd, RC_WRITE_C2C, RP_UNKNOWN, "\n...rCFD_write_C2Cs");
+                    rcfd_report0(rcfd, RCFD_REPORT_UNKNOWN, "\n...rCFD_write_C2Cs");
                 }
 
-                rcfd_report0(rcfd, RC_WRITE_C2C, RP_INFO, "wrote C2C frame # %d for phase %d with %d shifts",
+                rcfd_report0(rcfd, RCFD_REPORT_INFO, "wrote C2C frame # %d for phase %d with %d shifts",
                              rcfd->Tracer->frame_counter, i_phase, total_number_of_stored_C2Cs);
 
                 if(number_of_unhit_cells > 0){
 
-                    rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "%d unhit cells after filling the holes",
+                    rcfd_report0(rcfd, RCFD_REPORT_WARNING, "%d unhit cells after filling the holes",
                                     number_of_unhit_cells);
 
-                    rcfd_report0(rcfd, RC_WRITE_C2C, RP_WARNING, "consider increasing Solver_Dict.max_fill_loops (current value = %d)",
+                    rcfd_report0(rcfd, RCFD_REPORT_WARNING, "consider increasing Solver_Dict.max_fill_loops (current value = %d)",
                                     rcfd->Solver_Dict->max_fill_loops);
                 }
             }
@@ -1744,9 +1744,9 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
             total_number_of_norms = PRF_GISUM1(rcfd->Norms->number_of_norms);
 
-            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_UNKNOWN, "\n...rCFD_write_fields");
+            rcfd_report0(rcfd, RCFD_REPORT_UNKNOWN, "\n...rCFD_write_fields");
 
-            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
+            rcfd_report0(rcfd, RCFD_REPORT_INFO, "wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
         }
 
         /* 3. write vof Files */
@@ -1818,7 +1818,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                 total_number_of_cells = PRF_GISUM1(_Cell_Dict.number_of_cells);
 
-                rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
+                rcfd_report0(rcfd, RCFD_REPORT_INFO, "wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
                              rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
             }
         }
@@ -1898,7 +1898,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
                 total_number_of_cells = PRF_GISUM1(_Cell_Dict.number_of_cells);
 
-                rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
+                rcfd_report0(rcfd, RCFD_REPORT_INFO, "wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
                              rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
             }
         }
@@ -1949,7 +1949,7 @@ DEFINE_EXECUTE_AT_END(rCFD_write_fields)
 
             fclose(f_out);
 
-            rcfd_report0(rcfd, RC_WRITE_FIELDS, RP_INFO, "\n... rec_user frame # %d written ...", rcfd->Norms->frame_counter);
+            rcfd_report0(rcfd, RCFD_REPORT_INFO, "\n... rec_user frame # %d written ...", rcfd->Norms->frame_counter);
         }
 
         rcfd->Norms->frame_counter++;
@@ -2105,7 +2105,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
 #if RP_HOST
             switch (rcfd->Rec_Dict->format){
 
-                case quarter_jumps_format:
+                case RCFD_REC_QUARTER_JUMPS:
                 {
 
                     int N1_4=(int)floor((double)rcfd->Solver_Dict->number_of_frames/4.);
@@ -2178,7 +2178,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     break;
                 }
 
-                case off_diagonal_band_format:
+                case RCFD_REC_OFF_DIAGONAL_BAND:
                 {
                     int j_frame, j_frame_min = 0;
 
@@ -2220,7 +2220,7 @@ DEFINE_ON_DEMAND(rCFD_write_Rec)
                     break;
                 }
 
-                case replay_format:
+                case RCFD_REC_REPLAY:
                 {
                     loop_frames{
 

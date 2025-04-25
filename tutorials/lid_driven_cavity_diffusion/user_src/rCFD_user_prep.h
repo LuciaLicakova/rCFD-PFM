@@ -39,7 +39,7 @@
 
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "local_diff_on", 1);
 
-        rcfd_set_dict_property_s(handle, "Solver_Dict", -1, -1, -1, "local_diff_format", "field_based_format");
+        rcfd_set_dict_property_s(handle, "Solver_Dict", -1, -1, -1, "local_diff_format", "field_based");
     }
 
     void user_set_phase_dict(void *handle)
@@ -62,7 +62,7 @@
 
     void user_set_rec_dict(void *handle)
     {
-        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay_format");
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay");
     }
 
     void user_set_cell_dict(void *handle, const short i_layer)

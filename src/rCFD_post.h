@@ -16,7 +16,7 @@
     {
 #if RP_NODE
 
-        report_stop_timer(rcfd, UT_INIT);
+        report_stop_timer(rcfd, RCFD_TIMER_INIT);
 
         report_print0(rcfd, "\n...post_init_all");
 
@@ -27,7 +27,7 @@
     {
 #if RP_NODE
 
-        report_stop_timer(rcfd, UT_READ_DB);
+        report_stop_timer(rcfd, RCFD_TIMER_READ_DB);
 
 #endif
     }
@@ -36,7 +36,7 @@
     {
 #if RP_NODE
 
-        report_stop_timer(rcfd, UT_READ_C2C);
+        report_stop_timer(rcfd, RCFD_TIMER_READ_SHIFT);
 
         // Message & transcript
         report_print0(rcfd, "\n...post_shift_read");
@@ -46,7 +46,7 @@
             report_print0(rcfd, "   --> Read %d C2Cs from %s in %.3e %s",
                           rcfd->Solver->total_number_of_C2Cs_read,
                           rcfd->File_Dict->C2C_filename,
-                          report_get_timer_total(rcfd, UT_READ_C2C),
+                          report_get_timer_total(rcfd, RCFD_TIMER_READ_SHIFT),
                           report_get_time_unit_name(rcfd));
         }
         else{
@@ -63,14 +63,14 @@
     {
 #if RP_NODE
 
-        report_stop_timer(rcfd, UT_RUN);
+        report_stop_timer(rcfd, RCFD_TIMER_RUN);
 
         // Message & transcript
         report_print0(rcfd, "\n...post_run");
 
         if(rcfd->Solver_Dict->profiling_on){
 
-            double global_time_all = PRF_GRHIGH1(report_get_timer_total(rcfd, UT_GLOBAL));
+            double global_time_all = PRF_GRHIGH1(report_get_timer_total(rcfd, RCFD_TIMER_GLOBAL));
             report_print0(rcfd, "   --> global run counter %d (of %d), global time %e and global compute time %.3e %s",
                           rcfd->Solver->global_run_counter,
                           rcfd->Solver_Dict->number_of_runs,
@@ -103,7 +103,7 @@
 
 #endif
 
-        report_stop_timer(rcfd, UT_RUN_UPDATE);
+        report_stop_timer(rcfd, RCFD_TIMER_RUN_UPDATE);
 
         /* write file */
         if((rcfd->Rec_Dict->monitor_rec_frames_on) && (myid == 0)){
@@ -140,7 +140,8 @@
             }
         }
 
-        report_info0(rcfd, RC_RUN_UPDATE, "post_run_update_frame: global_run_counter %d, i_frame %d, i_state %d",
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN_UPDATE,
+                     "post_run_update_frame: global_run_counter %d, i_frame %d, i_state %d",
                      rcfd->Solver->global_run_counter, rcfd->Rec->global_frame, rcfd->Solver->current_state);
 
 #endif
@@ -150,9 +151,11 @@
     {
 #if RP_NODE
 
-        report_stop_timer(rcfd, UT_RUN_SHIFT);
+        report_stop_timer(rcfd, RCFD_TIMER_RUN_SHIFT);
 
-        report_info0(rcfd, RC_RUN_SHIFT, "post_run_shift: global_run_counter %d, i_phase %d", rcfd->Solver->global_run_counter, i_phase);
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN_SHIFT,
+                     "post_run_shift: global_run_counter %d, i_phase %d",
+                     rcfd->Solver->global_run_counter, i_phase);
 #endif
     }
 
@@ -160,9 +163,11 @@
     {
 #if RP_NODE
 
-        report_stop_timer(rcfd, UT_RUN_SWAP);
+        report_stop_timer(rcfd, RCFD_TIMER_RUN_SWAP);
 
-        report_info0(rcfd, RC_RUN_SWAP, "post_run_swap: global_run_counter %d, i_phase %d", rcfd->Solver->global_run_counter, i_phase);
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN_SWAP,
+                     "post_run_swap: global_run_counter %d, i_phase %d",
+                     rcfd->Solver->global_run_counter, i_phase);
 #endif
     }
 
@@ -170,7 +175,7 @@
     {
 #if RP_NODE
 
-        report_stop_timer(rcfd, UT_RUN_BALANCE);
+        report_stop_timer(rcfd, RCFD_TIMER_RUN_BALANCE);
 
 #if 1   // local vars
 
@@ -215,14 +220,16 @@
             }
         }
 
-        report_info0(rcfd, RC_RUN_BALANCE,"post_run_balance: global_run_counter %d, i_phase %d", rcfd->Solver->global_run_counter, i_phase);
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN_BALANCE,
+                     "post_run_balance: global_run_counter %d, i_phase %d",
+                     rcfd->Solver->global_run_counter, i_phase);
 #endif
     }
 
     void post_free(rCFD_type* rcfd, int mode)
     {
 #if RP_NODE
-        report_stop_timer(rcfd, UT_GLOBAL);
+        report_stop_timer(rcfd, RCFD_TIMER_GLOBAL);
 
         report_summary(rcfd);
 
@@ -232,7 +239,7 @@
             char    *c_time_string = ctime(&current_time);
 
             report_print0(rcfd, "\n...rCFD_%s finished at %s",
-                          (mode == run_mode) ? "run" : "prep",
+                          (mode == RCFD_MODE_RUN) ? "run" : "prep",
                           c_time_string);
         }
 #endif

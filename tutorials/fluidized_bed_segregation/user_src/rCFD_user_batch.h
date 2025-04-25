@@ -114,13 +114,13 @@
     {
 #if RP_NODE
 
-        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "guide_by_value_format");
+        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "velocity_guided");
 #endif
     }
 
     void user_set_rec_dict(void *handle)
     {
-        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay_format");
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay");
     }
 
     void user_set_cell_dict(void *handle, const short i_layer)
@@ -146,7 +146,7 @@
         drift_velocity[1] = 0.0032;
         drift_velocity[2] = 0.0;
 
-        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, ph_solid, c_drift_y_pos, "type", "concentration_data");
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, ph_solid, c_drift_y_pos, "type", "concentration");
 
         rcfd_set_dict_property_i   (handle, "Data_Dict", -1, ph_solid, c_drift_y_pos, "drifting_data", 1);
 
@@ -157,14 +157,14 @@
         drift_velocity[1] = -0.02;
         drift_velocity[2] = 0.0;
 
-        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, ph_solid, c_drift_y_neg, "type", "concentration_data");
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, ph_solid, c_drift_y_neg, "type", "concentration");
 
         rcfd_set_dict_property_i   (handle, "Data_Dict", -1, ph_solid, c_drift_y_neg, "drifting_data", 1);
 
         rcfd_set_dict_property_r_3d(handle, "Data_Dict", -1, ph_solid, c_drift_y_neg, "drift_velocity", drift_velocity);
 
 
-        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, ph_solid, c_drift_0, "type", "concentration_data");
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, ph_solid, c_drift_0, "type", "concentration");
 
         rcfd_set_dict_property_i   (handle, "Data_Dict", -1, ph_solid, c_drift_0, "drifting_data", 0);
 #endif
@@ -243,7 +243,7 @@
     void user_access_data_before_shift(void *handle, const short i_phase)
     {
 #if RP_NODE
-        rcfd_report0(handle, 0, 2, "User before Shift: i_phase %d", i_phase);
+        rcfd_report0(handle, RCFD_REPORT_INFO, "User before Shift: i_phase %d", i_phase);
 #endif
     }
 

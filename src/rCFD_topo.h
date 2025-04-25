@@ -37,10 +37,10 @@
 
         if(f_topo == NULL){
 
-            report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_cell_count: failed to open: '%s'. "
-                                                "Expecting topology to be set via user functions.",
-                                                myid, filename);
-
+            report_info(rcfd, RCFD_REPORT_CATEGORY_READ_TOPOLOGY,
+                        "[%d] topo_read_cell_count: failed to open: '%s'. "
+                        "Expecting topology to be set via user functions.",
+                        myid, filename);
             return 0;
         }
 
@@ -75,10 +75,10 @@
 
         if(f_topo == NULL){
 
-            report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_face_count: failed to open: '%s'. "
-                                                "Expecting topology to be set via user functions.",
-                                                myid, filename);
-
+            report_info(rcfd, RCFD_REPORT_CATEGORY_READ_TOPOLOGY,
+                        "[%d] topo_read_face_count: failed to open: '%s'. "
+                        "Expecting topology to be set via user functions.",
+                        myid, filename);
             return 0;
         }
 
@@ -113,10 +113,10 @@
 
         if(f_topo == NULL){
 
-            report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_node_count: failed to open: '%s'. "
-                                                "No node information will be available in data dump.",
-                                                myid, filename);
-
+            report_info(rcfd, RCFD_REPORT_CATEGORY_READ_TOPOLOGY,
+                        "[%d] topo_read_node_count: failed to open: '%s'. "
+                        "No node information will be available in data dump.",
+                        myid, filename);
             return 0;
         }
 
@@ -148,9 +148,10 @@
 
         if(_CELL_DICT(i_layer).number_of_cells > 0 && _CELL_DICT(i_layer).number_of_cells != number_of_cells){
 
-            report_info(rcfd, RC_INITIALIZE, "[%d] topo_read_cells: mismatch of cell count in Cell_Dict (%d) and Topo file (%d)."
-                                                "Expecting topology to be set via user functions",
-                                                myid, _CELL_DICT(i_layer).number_of_cells, number_of_cells);
+            report_info(rcfd, RCFD_REPORT_CATEGORY_READ_TOPOLOGY,
+                        "[%d] topo_read_cells: mismatch of cell count in Cell_Dict (%d) and Topo file (%d)."
+                        "Expecting topology to be set via user functions",
+                        myid, _CELL_DICT(i_layer).number_of_cells, number_of_cells);
 
             fclose(f_topo);
             return -1;
@@ -247,26 +248,26 @@
 
         switch(cell_type){
 
-        case CT_VERTEX:
+        case RCFD_CELL_VERTEX:
             if(number_of_cell_nodes != 1) return -1;
             break;
-        case CT_TRIANGLE:
+        case RCFD_CELL_TRIANGLE:
             if(number_of_cell_nodes != 3) return -1;
             break;
-        case CT_QUADRILATERAL:
-        case CT_TETRAHEDRON:
+        case RCFD_CELL_QUADRILATERAL:
+        case RCFD_CELL_TETRAHEDRON:
             if(number_of_cell_nodes != 4) return -1;
             break;
-        case CT_PYRAMID:
+        case RCFD_CELL_PYRAMID:
             if(number_of_cell_nodes != 5) return -1;
             break;
-        case CT_WEDGE:
+        case RCFD_CELL_WEDGE:
             if(number_of_cell_nodes != 6) return -1;
             break;
-        case CT_HEXAHEDRON:
+        case RCFD_CELL_HEXAHEDRON:
             if(number_of_cell_nodes != 8) return -1;
             break;
-        case CT_POLYHEDRON:
+        case RCFD_CELL_POLYHEDRON:
             if(!poly_face_nodes) return -1;
 
             _C(i_layer).number_of_poly_faces = realloc(_C(i_layer).number_of_poly_faces, sizeof(int) * (i_polyhedron+1));
@@ -282,9 +283,10 @@
             _C(i_layer).poly_nodes = realloc(_C(i_layer).poly_nodes, sizeof(int) * (_C(i_layer).number_of_poly_nodes+number_of_cell_nodes));
             break;
         default:
-            report_error(rcfd, RC_INITIALIZE, "[%d] topo_set_cell_nodes: unknown cell type '%d' for cell %d. "
-                                                "Cell node information will not be available for dump.",
-                                                myid, _C(i_layer).type[i_cell], i_cell);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                         "[%d] topo_set_cell_nodes: unknown cell type '%d' for cell %d. "
+                         "Cell node information will not be available for dump.",
+                         myid, _C(i_layer).type[i_cell], i_cell);
 
             _NODE_DICT(i_layer).number_of_nodes = -1;
             return -1;
@@ -297,7 +299,7 @@
             _NODE_DICT(i_layer).number_of_int_node_references += number_of_cell_nodes;
 
             /* in case of polyhedra add number of faces and number of nodes per face to dump right amount of data in VTK */
-            if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+            if(_C(i_layer).type[i_cell] == RCFD_CELL_POLYHEDRON){
 
                 _NODE_DICT(i_layer).number_of_int_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
             }
@@ -306,13 +308,13 @@
 
             _NODE_DICT(i_layer).number_of_ext_node_references += number_of_cell_nodes;
 
-            if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+            if(_C(i_layer).type[i_cell] == RCFD_CELL_POLYHEDRON){
 
                 _NODE_DICT(i_layer).number_of_ext_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
             }
         }
 
-        if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+        if(_C(i_layer).type[i_cell] == RCFD_CELL_POLYHEDRON){
 
             for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
 
@@ -350,9 +352,10 @@
     {
 #if RP_NODE
         if(_NODE_DICT(i_layer).number_of_nodes != number_of_nodes){
-            report_error(rcfd, RC_INITIALIZE, "[%d] topo_read_nodes: inconsistent cell node count. "
-                                                "Cell node information will not be available for dump.",
-                                                myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_READ_TOPOLOGY,
+                         "[%d] topo_read_nodes: inconsistent cell node count. "
+                         "Cell node information will not be available for dump.",
+                         myid);
 
             _NODE_DICT(i_layer).number_of_nodes = -1;
             fclose(f_topo);
@@ -382,28 +385,26 @@
 
                 switch(_C(i_layer).type[i_cell]){
 
-                case CT_VERTEX:
+                case RCFD_CELL_VERTEX:
                     number_of_cell_nodes = 1;
                     break;
-                case CT_TRIANGLE:
+                case RCFD_CELL_TRIANGLE:
                     number_of_cell_nodes = 3;
                     break;
-                case CT_QUADRILATERAL:
+                case RCFD_CELL_QUADRILATERAL:
+                case RCFD_CELL_TETRAHEDRON:
                     number_of_cell_nodes = 4;
                     break;
-                case CT_TETRAHEDRON:
-                    number_of_cell_nodes = 4;
-                    break;
-                case CT_PYRAMID:
+                case RCFD_CELL_PYRAMID:
                     number_of_cell_nodes = 5;
                     break;
-                case CT_WEDGE:
+                case RCFD_CELL_WEDGE:
                     number_of_cell_nodes = 6;
                     break;
-                case CT_HEXAHEDRON:
+                case RCFD_CELL_HEXAHEDRON:
                     number_of_cell_nodes = 8;
                     break;
-                case CT_POLYHEDRON:
+                case RCFD_CELL_POLYHEDRON:
                     number_of_cell_nodes = 0;
                     _C(i_layer).number_of_poly_faces = realloc(_C(i_layer).number_of_poly_faces, sizeof(int) * (i_polyhedron+1));
                     _C(i_layer).number_of_poly_face_nodes = realloc_i_2d(_C(i_layer).number_of_poly_face_nodes, i_polyhedron+1, RCFD_MAX_FACES_PER_POLY_CELL);
@@ -419,9 +420,10 @@
                     _C(i_layer).poly_nodes = realloc(_C(i_layer).poly_nodes, sizeof(int) * (_C(i_layer).number_of_poly_nodes+number_of_cell_nodes));
                     break;
                 default:
-                    report_error(rcfd, RC_INITIALIZE, "[%d] topo_read_nodes: unknown cell type '%d' for cell %d. "
-                                                        "Cell node information will not be available for dump.",
-                                                        myid, _C(i_layer).type[i_cell], i_cell);
+                    report_error(rcfd, RCFD_REPORT_CATEGORY_READ_TOPOLOGY,
+                                 "[%d] topo_read_nodes: unknown cell type '%d' for cell %d. "
+                                 "Cell node information will not be available for dump.",
+                                 myid, _C(i_layer).type[i_cell], i_cell);
 
                     _NODE_DICT(i_layer).number_of_nodes = -1;
                     fclose(f_topo);
@@ -434,7 +436,7 @@
                     _NODE_DICT(i_layer).number_of_int_node_references += number_of_cell_nodes;
 
                     /* in case of polyhedra add number of faces and number of nodes per face to dump right amount of data in VTK */
-                    if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+                    if(_C(i_layer).type[i_cell] == RCFD_CELL_POLYHEDRON){
 
                         _NODE_DICT(i_layer).number_of_int_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
                     }
@@ -443,13 +445,13 @@
 
                     _NODE_DICT(i_layer).number_of_ext_node_references += number_of_cell_nodes;
 
-                    if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+                    if(_C(i_layer).type[i_cell] == RCFD_CELL_POLYHEDRON){
 
                         _NODE_DICT(i_layer).number_of_ext_node_references += 1 + _C(i_layer).number_of_poly_faces[i_polyhedron];
                     }
                 }
 
-                if(_C(i_layer).type[i_cell] == CT_POLYHEDRON){
+                if(_C(i_layer).type[i_cell] == RCFD_CELL_POLYHEDRON){
 
                     for(i_node = 0; i_node < number_of_cell_nodes; ++i_node){
 
@@ -501,10 +503,10 @@
 
             if(f_topo == NULL){
 
-                report_info(rcfd, RC_INITIALIZE, "[%d] topo_read: failed to open '%s'. "
-                                                    "Expecting topology to be set via user functions",
-                                                    myid, filename);
-
+                report_info(rcfd, RCFD_REPORT_CATEGORY_READ_TOPOLOGY,
+                            "[%d] topo_read: failed to open '%s'. "
+                            "Expecting topology to be set via user functions",
+                            myid, filename);
                 return;
             }
         }
@@ -544,7 +546,7 @@
 
         if(_CELL_DICT(i_layer).number_of_cells <= 0){
 
-            report_info(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_cells: no cells to write", myid);
+            report_info(rcfd, RCFD_REPORT_CATEGORY_WRITE_TOPOLOGY, "[%d] topo_write_cells: no cells to write", myid);
 
             fclose(f_topo);
             return -1;
@@ -583,7 +585,7 @@
 
         if(_FACE_DICT(i_layer).number_of_faces <= 0){
 
-            report_info(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_faces: no faces to write", myid);
+            report_info(rcfd, RCFD_REPORT_CATEGORY_WRITE_TOPOLOGY, "[%d] topo_write_faces: no faces to write", myid);
 
             fclose(f_topo);
             return -1;
@@ -612,7 +614,7 @@
 #if RP_NODE
         if(_NODE_DICT(i_layer).number_of_nodes <= 0){
 
-            report_error(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write_nodes: no cell nodes to write. ", myid);
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_TOPOLOGY, "[%d] topo_write_nodes: no cell nodes to write. ", myid);
 
             fclose(f_topo);
             return -1;
@@ -640,7 +642,7 @@
                 // write the cell type
                 fprintf(f_topo, "%d ", cell_type);
 
-                if(cell_type == CT_POLYHEDRON){
+                if(cell_type == RCFD_CELL_POLYHEDRON){
 
                     int n_faces = _C(i_layer).number_of_poly_faces[i_polyhedron];
 
@@ -697,7 +699,9 @@
 
             if(f_topo == NULL){
 
-                report_error(rcfd, RC_WRITE_TOPOLOGY, "[%d] topo_write: failed to open file %s", myid, file_name);
+                report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_TOPOLOGY,
+                             "[%d] topo_write: failed to open file %s",
+                             myid, file_name);
                 return -1;
             }
         }
@@ -840,8 +844,8 @@
 
                     if(i_nb == _C(i_layer).number_of_neigh_cells[c0]){
 
-                        report_error(rcfd, RC_INITIALIZE, "[%d] topo_init_neigh_cells: i_nb exceeds number_of_neigh_cells", myid);
-
+                        report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                     "[%d] topo_init_neigh_cells: i_nb exceeds number_of_neigh_cells", myid);
                         return;
                     }
 
@@ -856,8 +860,8 @@
 
                     if(i_nb == _C(i_layer).number_of_neigh_cells[c1]){
 
-                        report_error(rcfd, RC_INITIALIZE, "[%d] topo_init_neigh_cells: i_nb exceeds number_of_neigh_cells", myid);
-
+                        report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                     "[%d] topo_init_neigh_cells: i_nb exceeds number_of_neigh_cells", myid);
                         return;
                     }
 
@@ -867,7 +871,7 @@
         }
 
         // loop neighbor cells and get next neighbor cells
-        if(rcfd->Solver_Dict->mode == preparation_mode){
+        if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
             // allocate temporary neighbor lists (no need to init them)
             int     i_nnb, neigh_cell;
@@ -912,7 +916,7 @@
 
                             if(found_neighbors_count >= max_neighbors){
 
-                                report_warning(rcfd, RC_INITIALIZE,
+                                report_warning(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                                                 "[%d] topo_init_neigh_cells: number_of_neigh_cells[i_cell]"
                                                 " >= rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2 (%d)",
                                                 myid, max_neighbors);

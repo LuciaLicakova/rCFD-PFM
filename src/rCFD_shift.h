@@ -77,7 +77,7 @@
                                 fscanf(fi,"%d \n",&tmp_C2Cs.number_of_shifts);
 
                                 /* in future, we might read this from file */
-                                tmp_C2Cs.format = c0_n0_c1_n1_w0;
+                                tmp_C2Cs.format = RCFD_SHIFT_C0_N0_C1_N1_W0;
 
                                 /* allocate tmp_C2Cs.shifts */
                                 {
@@ -107,7 +107,7 @@
 
                                     if((i_shift % rcfd->Solver_Dict->C2C_loading_reduction) == 0){
 
-                                        if(tmp_C2Cs.format == c0_n0_c1_n1_w0){
+                                        if(tmp_C2Cs.format == RCFD_SHIFT_C0_N0_C1_N1_W0){
 
                                             fscanf(fi,"%d %d %d %d %le\n", &c0, &node0, &c1, &node1, &w0);
                                         }
@@ -135,7 +135,7 @@
                                     }
                                     else{
 
-                                        if(tmp_C2Cs.format == c0_n0_c1_n1_w0){
+                                        if(tmp_C2Cs.format == RCFD_SHIFT_C0_N0_C1_N1_W0){
 
                                             fscanf(fi,"%d %d %d %d %le\n", &i_tmp, &i_tmp, &i_tmp, &i_tmp, &tmp);
                                         }
@@ -351,7 +351,9 @@
 
                                     if((debug_this_code)&&(i_frame == 0)){
 
-                                        report_debug(rcfd, RC_READ_DB, "[%d] D.2: i_layer %d, number_of_shifts %d/%d", myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer);
+                                        report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                                     "[%d] D.2: i_layer %d, number_of_shifts %d/%d",
+                                                     myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer);
                                     }
                                 }
 
@@ -571,7 +573,9 @@
         }
         else{
 
-            report_warning(rcfd, RC_INTERPOLATION, "[%d] shift_add_to_list: shift_count %d out of range", myid, shift_count);
+            report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                           "[%d] shift_add_to_list: shift_count %d out of range",
+                           myid, shift_count);
         }
 #endif
     }
@@ -993,8 +997,9 @@
 
         if(LOCAL_DEBUG){
 
-            report_debug(rcfd, RC_INTERPOLATION, "[%d] shift_from_displacement_fields: 1st_cell %d next_neigh_cell %d all_cell %d no_cell %d node_cell %d",
-                myid, cal_1st_cell_count, cal_next_neigh_cell_count, cal_all_cell_count, uncal_cell_count, cal_node_cell_count);
+            report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "[%d] shift_from_displacement_fields: 1st_cell %d next_neigh_cell %d all_cell %d no_cell %d node_cell %d",
+                         myid, cal_1st_cell_count, cal_next_neigh_cell_count, cal_all_cell_count, uncal_cell_count, cal_node_cell_count);
         }
 
         return rcfd->Tracer->monitor_counter[i_phase];
@@ -1650,7 +1655,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 {
 #if RP_NODE
     /* known limitations
-        if format == nearest_aligned_neigh_cells_format:
+        if format == RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS:
             in some cases three c0-nb cells are not enough to reach cal_x (we might need to use more nb cells)
     */
 #define LOCAL_DEBUG 1
@@ -1664,7 +1669,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
     switch(rcfd->Calibration_Dict->format){
 
-        case nearest_aligned_neigh_cells_format:
+        case RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS:
         {
             // init global counters, allocate aligned_neigh_list
             i_shift_new = 0;
@@ -1728,8 +1733,9 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                 // if there were more aligned neighbor cells than what fit inside the list, send a warning...
                 if(n_align_neigh_cells == -1){
 
-                    report_warning(rcfd, RC_INTERPOLATION, "[%d] shift_calibrate: new_shifts[0].c0 = %d has more than %d aligned neighbours",
-                        myid, new_shifts[0].c0, rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells);
+                    report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                                   "[%d] shift_calibrate: new_shifts[0].c0 = %d has more than %d aligned neighbours",
+                                   myid, new_shifts[0].c0, rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells);
 
                     n_align_neigh_cells = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells;
                 }
@@ -1772,7 +1778,8 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                 if(added_shifts < 0){
 
                     i_shift_new = 3 * number_of_shifts; // set to max number of new shifts
-                    report_warning(rcfd, RC_INTERPOLATION, "[%d] shift_calibrate: failed to add new shifts (list is full)", myid);
+                    report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                                   "[%d] shift_calibrate: failed to add new shifts (list is full)", myid);
                 }
                 else{
 
@@ -1786,10 +1793,11 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
             if(LOCAL_DEBUG){
 
-                report_debug(rcfd, RC_INTERPOLATION, "[%d] shift_calibrate: total new shifts %d "
-                                                   "( = unaligned %d + aligned_w/o_sucess %d + 3 * aligned_success %d - pruning_count %d)",
-                                                    myid, i_shift_new,
-                                                    unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count);
+                report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                             "[%d] shift_calibrate: total new shifts %d "
+                             "( = unaligned %d + aligned_w/o_sucess %d + 3 * aligned_success %d - pruning_count %d)",
+                             myid, i_shift_new,
+                             unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count);
             }
 
             return i_shift_new;
@@ -1834,8 +1842,7 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
             if(f_out == NULL){
 
-                rcfd_report0(rcfd, RC_WRITE_C2C, RP_ERROR, "shift_write: f_out == NULL");
-
+                report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT, "[%d] shift_write: f_out == NULL", myid);
                 return -1;
             }
         }

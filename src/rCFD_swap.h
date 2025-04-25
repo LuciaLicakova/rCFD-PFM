@@ -49,7 +49,7 @@
 
             switch (rcfd->Data_Dict[i_phase][i_data].type){
 
-                case concentration_data:
+                case RCFD_DATA_CONCENTRATION:
                 {
 
                     // init swap_exchange_active, calc swap exchange per face[i_face], set active_swap_face[i_face]
@@ -105,7 +105,9 @@
 
                         if(LOCAL_DEBUG_FLAG){
 
-                            report_debug0(rcfd, RC_RUN_SWAP, "swap_data: max_local_swap_exchange = %e\n", max_local_swap_exchange);
+                            report_debug0(rcfd, RCFD_REPORT_CATEGORY_RUN_SWAP,
+                                          "swap_data: max_local_swap_exchange = %e\n",
+                                          max_local_swap_exchange);
                         }
                     }
 
@@ -219,9 +221,9 @@
                         // local debug
                         if(LOCAL_DEBUG_FLAG){
 
-                            report_debug0(rcfd, RC_RUN_SWAP, "data_swap: i_while = %d, swap_exchange_active = %d",
-
-                                i_while, swap_exchange_active);
+                            report_debug0(rcfd, RCFD_REPORT_CATEGORY_RUN_SWAP,
+                                          "data_swap: i_while = %d, swap_exchange_active = %d",
+                                          i_while, swap_exchange_active);
                         }
 
                     }   // while loop
@@ -249,8 +251,8 @@
 
             switch (rcfd->Data_Dict[i_phase][i_data].type){
 
-                case concentration_data:
-                case temperature_data:
+                case RCFD_DATA_CONCENTRATION:
+                case RCFD_DATA_TEMPERATURE:
                 {
 
                     // define global number_of_diff_loops, swap_per_loop
@@ -430,7 +432,7 @@
                     //loop_data
                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                        if(rcfd->Data_Dict[i_phase][i_data].type == concentration_data){
+                        if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_CONCENTRATION){
 
                             local_conc = (_C(i_layer).data[i_phase][c0][i_data] + _C(i_layer).data[i_phase][c1][i_data]) / 2.0;
 
@@ -485,7 +487,7 @@
 
                     switch (rcfd->Data_Dict[i_phase][i_data].type){
 
-                        case generic_data:
+                        case RCFD_DATA_GENERIC:
                         {
 
                             /* set _C(i_layer).drift_exchange */
@@ -561,7 +563,7 @@
                             break;
                         }
 
-                        case concentration_data:
+                        case RCFD_DATA_CONCENTRATION:
                         {
                             /* set _C(i_layer).drift_exchange */
                             //loop_faces
@@ -709,7 +711,7 @@
                             break;
                         }
 
-                        case temperature_data:
+                        case RCFD_DATA_TEMPERATURE:
                         {
 
                             /* to do: replace local_drift_exchange by drift_exchange */
@@ -757,7 +759,7 @@
         //loop_data
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-            if(rcfd->Data_Dict[i_phase][i_data].type == binary_data){
+            if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_BINARY){
 
                 /* Init data_swap */
                 //loop_cells

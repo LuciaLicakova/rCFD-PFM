@@ -198,7 +198,7 @@
                     for(i_node = 1; i_node < compute_node_count; i_node++)
                         PRF_CSEND_INT(i_node, &g_number_of_probe_values, 1, myid);
 
-                    rcfd_report0(handle, 0, 2, "\n_load_vacuum_pressure: Could not open file");
+                    rcfd_report0(handle, RCFD_REPORT_INFO, "\n_load_vacuum_pressure: Could not open file");
 
                     return;
                 }
@@ -277,7 +277,7 @@
 
             g_probe_values_loaded = 1;
 
-            rcfd_report0(handle, 0, 2, "load_vacuum_pressure: %d time-stamps", g_number_of_probe_values);
+            rcfd_report0(handle, RCFD_REPORT_INFO, "load_vacuum_pressure: %d time-stamps", g_number_of_probe_values);
         }
 
 #endif
@@ -345,7 +345,7 @@
     void user_set_tracer_dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "guide_by_value_format");
+        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "velocity_guided");
 
         rcfd_set_dict_property_i(handle, "Tracer_Dict", -1, -1, -1, "conservative_cross_partition_shifts_on", 0);
 #endif
@@ -353,7 +353,7 @@
 
     void user_set_rec_dict(void *handle)
     {
-        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "quarter_jumps_format");
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "quarter_jumps");
     }
 
     void user_set_data_dict(void *handle)
@@ -363,7 +363,7 @@
 
         for(i_spec = 0; i_spec < STEEL_SPECIES_COUNT; i_spec++){
 
-            rcfd_set_dict_property_s(handle, "Data_Dict", -1, STEEL, i_spec, "type", "concentration_data");
+            rcfd_set_dict_property_s(handle, "Data_Dict", -1, STEEL, i_spec, "type", "concentration");
 
             rcfd_set_dict_property_r(handle, "Data_Dict", -1, STEEL, i_spec, "face_swap_diffusion", 0.01);
         }
@@ -497,7 +497,7 @@
 
             if(steel_data == NULL){
 
-                rcfd_report0(handle, 0, 4, "\nuser_post: access data failed");
+                rcfd_report0(handle, RCFD_REPORT_ERROR, "\nuser_post: access data failed");
 
                 return;
             }
@@ -515,7 +515,7 @@
             steel_data[i_cell][c_Al2O3] = AL2O3_INIT;
         }
 
-        rcfd_report0(handle, 0, 2, "\nuser_init_data");
+        rcfd_report0(handle, RCFD_REPORT_INFO, "\nuser_init_data");
 
         load_vacuum_pressure(handle);
 #endif
@@ -596,13 +596,13 @@
 
                 (dm == NULL) || (acc_dm == NULL) || (offgas == NULL)){
 
-                rcfd_report0(handle, 0, 4, "\nuser_access_data_before_shift: var NULL pointer exists");
+                rcfd_report0(handle, RCFD_REPORT_ERROR, "\nuser_access_data_before_shift: var NULL pointer exists");
 
                 return;
             }
             if(i_phase != STEEL){
 
-                rcfd_report0(handle, 0, 4, "\nuser_access_data_before_shift: i_phase != steel");
+                rcfd_report0(handle, RCFD_REPORT_ERROR, "\nuser_access_data_before_shift: i_phase != steel");
 
                 return;
             }
@@ -871,7 +871,7 @@
             free(acc_dm); free(dm);
         }
 
-        rcfd_report0(handle, 0, 2, "\nuser_access_data_before_shift");
+        rcfd_report0(handle, RCFD_REPORT_INFO, "\nuser_access_data_before_shift");
 
 #endif
     }
@@ -927,7 +927,7 @@
 
                 if((rec_user == NULL) || (steel_data == NULL) || (vof == NULL) || (offgas == NULL)){
 
-                    rcfd_report0(handle, 0, 4, "\nuser_post: var NULL pointer exists");
+                    rcfd_report0(handle, RCFD_REPORT_ERROR, "\nuser_post: var NULL pointer exists");
 
                     return;
                 }
@@ -983,7 +983,7 @@
 
                     if(f_out == NULL){
 
-                        rcfd_report0(handle, 0, 4, "\nuser_post: could not open file");
+                        rcfd_report0(handle, RCFD_REPORT_ERROR, "\nuser_post: could not open file");
 
                         return;
                     }
@@ -1059,7 +1059,7 @@
 
                     if(f_out == NULL){
 
-                        rcfd_report0(handle, 0, 4, "\nuser_post: could not open file");
+                        rcfd_report0(handle, RCFD_REPORT_ERROR, "\nuser_post: could not open file");
 
                         return;
                     }
@@ -1095,7 +1095,7 @@
 
                     if(f_out == NULL){
 
-                        rcfd_report0(handle, 0, 4, "\nuser_post: could not open file");
+                        rcfd_report0(handle, RCFD_REPORT_ERROR, "\nuser_post: could not open file");
 
                         return;
                     }
@@ -1162,7 +1162,7 @@
 
                     if(f_out == NULL){
 
-                        rcfd_report0(handle, 0, 4, "\nuser_post: could not open file");
+                        rcfd_report0(handle, RCFD_REPORT_ERROR, "\nuser_post: could not open file");
 
                         return;
                     }
@@ -1217,7 +1217,7 @@
 
                     if(f_out == NULL){
 
-                        rcfd_report0(handle, 0, 4, "\nuser_post: could not open file");
+                        rcfd_report0(handle, RCFD_REPORT_ERROR, "\nuser_post: could not open file");
 
                         return;
                     }
@@ -1237,7 +1237,7 @@
 
         }
 
-        rcfd_report0(handle, 0, 2, "\nuser_post");
+        rcfd_report0(handle, RCFD_REPORT_INFO, "\nuser_post");
 #endif
     }
 

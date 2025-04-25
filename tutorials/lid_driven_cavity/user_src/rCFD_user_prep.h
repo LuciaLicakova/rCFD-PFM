@@ -53,7 +53,7 @@
     void user_set_tracer_dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "guide_by_value_format");
+        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "velocity_guided");
 
         rcfd_set_dict_property_i(handle, "Tracer_Dict", -1, -1, -1, "splitting_on", 0); // default 1
 
@@ -74,7 +74,7 @@
 
     void user_set_rec_dict(void *handle)
     {
-        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay_format");
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay");
     }
 
     void user_set_cell_dict(void *handle, const short i_layer)

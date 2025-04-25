@@ -105,7 +105,7 @@
     void user_set_tracer_dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "guide_by_value_format");
+        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "velocity_guided");
 
         rcfd_set_dict_property_i(handle, "Tracer_Dict", -1, -1, -1, "avoid_information_lock_cells_on", 1);
 #endif
@@ -119,7 +119,7 @@
 
         rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "number_of_adapt_vof_loops", 10);
 
-        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "off_diagonal_band_format");
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "off_diagonal_band");
 
         rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "off_diagonal_band_width", 30);
     }
@@ -147,17 +147,17 @@
     void user_set_data_dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, gas, c_gas_A, "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, gas, c_gas_A, "type", "concentration");
 
         rcfd_set_dict_property_r(handle, "Data_Dict", -1, gas, c_gas_A, "face_swap_diffusion", -1./8);
 
 
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, gas, c_gas_B, "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, gas, c_gas_B, "type", "concentration");
 
         rcfd_set_dict_property_r(handle, "Data_Dict", -1, gas, c_gas_B, "face_swap_diffusion", -1./8);
 
 
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, solid, c_drift_0, "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, solid, c_drift_0, "type", "concentration");
 #endif
     }
 
@@ -483,7 +483,7 @@
                 }
             }
 
-            rcfd_report0(handle, 0, 2, "User before Shift: i_phase %d, i_layer %d", i_phase, i_layer);
+            rcfd_report0(handle, RCFD_REPORT_INFO, "User before Shift: i_phase %d, i_layer %d", i_phase, i_layer);
         }
 #endif
     }

@@ -390,52 +390,52 @@ functions, i.e.:
 
 to modify the desired entry. Possible options are:
 
-| Dictionary Entry                       | Type     | Default Value | Note                                                                   |
-|----------------------------------------|----------|:-------------:|------------------------------------------------------------------------|
+| Dictionary Entry                       | Type     | Default Value       | Note                                                                   |
+|----------------------------------------|----------|:-------------------:|------------------------------------------------------------------------|
 | **Reporting & Timing**                 ||||
-| `"report_priority"`                    | integer  | `3`           | report priority of log output: `0` (not set), `1` (debug), `2` (info), `3` (warning), `4` (error), `5` (fatal), `6` (unknown); only messages with equal or higher priority get logged |
-| `"profiling_on"`                       | integer  | `1`           | switch on/off timing: `0` (off), `1` (on)                              |
-| `"multifile_output_on"`                | integer  | `0`           | switch on/off per-partition report files: `0` (off), `1` (on)          |
+| `"report_priority"`                    | integer  | `RCFD_REPORT_WARNING` | [report priority](@ref rcfd_report_priority) of log output (lowest to highest): `RCFD_REPORT_NOTSET`, `RCFD_REPORT_DEBUG`, `RCFD_REPORT_INFO`, `RCFD_REPORT_WARNING`, `RCFD_REPORT_ERROR`, `RCFD_REPORT_FATAL`, `RCFD_REPORT_UNKNOWN`; only messages with equal or higher priority get logged |
+| `"profiling_on"`                       | integer  | `1`                 | switch on/off timing: `0` (off), `1` (on)                              |
+| `"multifile_output_on"`                | integer  | `0`                 | switch on/off per-partition report files: `0` (off), `1` (on)          |
 | **Main Characteristics**               ||||
-| `"number_of_frames"`                   | integer  | `1`           | must be > 0                                                            |
-| `"number_of_states"`                   | integer  | `1`           | must be > 0                                                            |
-| `"number_of_phases"`                   | integer  | `1`           | must be > 0                                                            |
-| `"number_of_islands"`                  | integer  | `1`           | must be > 0                                                            |
-| `"number_of_layers"`                   | integer  | `1`           | must be > 0                                                            |
-| `"number_of_runs"`                     | integer  | `1`           | number of time steps to execute in one call to `rcfd_run()`            |
+| `"number_of_frames"`                   | integer  | `1`                 | must be > 0                                                            |
+| `"number_of_states"`                   | integer  | `1`                 | must be > 0                                                            |
+| `"number_of_phases"`                   | integer  | `1`                 | must be > 0                                                            |
+| `"number_of_islands"`                  | integer  | `1`                 | must be > 0                                                            |
+| `"number_of_layers"`                   | integer  | `1`                 | must be > 0                                                            |
+| `"number_of_runs"`                     | integer  | `1`                 | number of time steps to execute in one call to `rcfd_run()`            |
 | **Sub-Model Flags**                    ||||
-| `"recurrence_process_on"`              | integer  | `1`           | switch on/off frame sequences: `0` (off, stay at frame 0), `1` (on)    |
-| `"data_convection_on"`                 | integer  | `1`           | switch on/off cell shift operation: `0` (off), `1` (on)                |
-| `"face_swap_diffusion_on"`             | integer  | `1`           | switch on/off face swap operation: `0` (off), `1` (on)                 |
-| `"local_diff_on"`                      | integer  | `0`           | switch between global/local diffusion: `0` (global), `1` (local)       |
-| `"parallel_diffusion_on"`              | integer  | `1`           | switch on/off diffusion across process boundaries: `0` (off), `1` (on) |
-| `"data_binarization_on"`               | integer  | `0`           | switch on/off binarization of binary data after diffusion operation: `0` (off), `1` (on) |
-| `"data_drifting_on"`                   | integer  | `0`           | switch on/off drifting of generic and concentration data after diffusion operation: `0` (off), `1` (on) |
-| `"balance_correction_on"`              | integer  | `1`           | currently unused                                                       |
-| `"calibration_on"`                     | integer  | `0`           | switch on/off calibration: `0` (off), `1` (on)                         |
-| `"shifts_from_displacement_fields_on"` | integer  | `0`           | switch on/off cell-to-cell shift generation via displacement fields: `0` (off), `1` (on) |
+| `"recurrence_process_on"`              | integer  | `1`                 | switch on/off frame sequences: `0` (off, stay at frame 0), `1` (on)    |
+| `"data_convection_on"`                 | integer  | `1`                 | switch on/off cell shift operation: `0` (off), `1` (on)                |
+| `"face_swap_diffusion_on"`             | integer  | `1`                 | switch on/off face swap operation: `0` (off), `1` (on)                 |
+| `"local_diff_on"`                      | integer  | `0`                 | switch between global/local diffusion: `0` (global), `1` (local)       |
+| `"parallel_diffusion_on"`              | integer  | `1`                 | switch on/off diffusion across process boundaries: `0` (off), `1` (on) |
+| `"data_binarization_on"`               | integer  | `0`                 | switch on/off binarization of binary data after diffusion operation: `0` (off), `1` (on) |
+| `"data_drifting_on"`                   | integer  | `0`                 | switch on/off drifting of generic and concentration data after diffusion operation: `0` (off), `1` (on) |
+| `"balance_correction_on"`              | integer  | `1`                 | currently unused                                                       |
+| `"calibration_on"`                     | integer  | `0`                 | switch on/off calibration: `0` (off), `1` (on)                         |
+| `"shifts_from_displacement_fields_on"` | integer  | `0`                 | switch on/off cell-to-cell shift generation via displacement fields: `0` (off), `1` (on) |
 | **Sub-Model Parameters**               ||||
-| `"max_number_of_cells_per_time_step"`  | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
-| `"time_steps_per_monitoring_interval"` | integer  | `10`          | only used in (ANSYS Fluent) preparation mode                           |
-| `"start_time_for_monitoring"`          | real     | `0.0`         | only used in (ANSYS Fluent) preparation mode                           |
-| `"single_phase_vof"`                   | integer  | `0`           | switch to perform rCFD preparation for a single phase of a VOF simulation: `0` (off), `1` (on); only used in (ANSYS Fluent) preparation mode |
-| `"single_phase_vof_id"`                | integer  | `0`           | ID of VOF in a VOF simulation to use in (ANSYS Fluent) preparation mode       |
-| `"vof_cutoff_limit"`                   | real     | `1e-4`        | volume fractions below the cutoff limit are ignored                    |
-| `"min_number_of_cells_per_layer"`      | integer  | `100`         | used for consistency check of coarser cell layers                      |
-| `"max_number_of_faces_per_cell"`       | integer  | `100`         | used for consistency check of coarser cell layers                      |
-| `"max_number_of_children"`             | integer  | `100`         | used for consistency check of coarser cell layers                      |
-| `"number_redist_loops_per_layer"`      | integer  | `5`           | maximum number of iterations for optimizing inter-layer cell mapping   |
-| `"C2C_loading_reduction"`              | integer  | `1`           | only load every nth frame of cell-to-cell shift patterns, must be > 0  |
-| `"global_time_step"`                   | real     | `1.0`         | rCFD time step size in seconds                                         |
-| `"max_fill_loops"`                     | integer  | `10`          | maximum number of loops to fill holes in imperfect cell-to-cell shift patterns via diffusion |
-| `"face_swap_max_per_loop"`             | real     | `0.125`       | maximum fraction of data to exchange during face swap operation        |
-| `"face_swap_min"`                      | real     | `0.015625`    | currently unused                                                       |
-| `"face_swap_max_loops"`                | integer  | `4`           | maximum number of loops for face swap operations                       |
-| `"local_diff_format"`                  | integer  | `0`           | method for calculating diffusion: `0` (viscosity based) or `1` (field based) |
-| `"local_diff_format"`                  | string   | `"viscosity_based_format"` | alternative way to set the method for calculating diffusion: `viscosity_based_format` or `field_based_format` |
-| `"number_of_drift_loops"`              | integer  | `1`           | number of loops for applying data drifting                             |
-| `"balance_correction_update"`          | integer  | `1`           | every how many time steps balance corrections are applied              |
-| `"control_conc_sum_on"`                | integer  | `1`           | adjust concentration data such that their sum is one: `0` (off), `1` (on) |
+| `"max_number_of_cells_per_time_step"`  | integer  | `10`                | only used in (ANSYS Fluent) preparation mode                           |
+| `"time_steps_per_monitoring_interval"` | integer  | `10`                | only used in (ANSYS Fluent) preparation mode                           |
+| `"start_time_for_monitoring"`          | real     | `0.0`               | only used in (ANSYS Fluent) preparation mode                           |
+| `"single_phase_vof"`                   | integer  | `0`                 | switch to perform rCFD preparation for a single phase of a VOF simulation: `0` (off), `1` (on); only used in (ANSYS Fluent) preparation mode |
+| `"single_phase_vof_id"`                | integer  | `0`                 | ID of VOF in a VOF simulation to use in (ANSYS Fluent) preparation mode       |
+| `"vof_cutoff_limit"`                   | real     | `1e-4`              | volume fractions below the cutoff limit are ignored                    |
+| `"min_number_of_cells_per_layer"`      | integer  | `100`               | used for consistency check of coarser cell layers                      |
+| `"max_number_of_faces_per_cell"`       | integer  | `100`               | used for consistency check of coarser cell layers                      |
+| `"max_number_of_children"`             | integer  | `100`               | used for consistency check of coarser cell layers                      |
+| `"number_redist_loops_per_layer"`      | integer  | `5`                 | maximum number of iterations for optimizing inter-layer cell mapping   |
+| `"C2C_loading_reduction"`              | integer  | `1`                 | only load every nth frame of cell-to-cell shift patterns, must be > 0  |
+| `"global_time_step"`                   | real     | `1.0`               | rCFD time step size in seconds                                         |
+| `"max_fill_loops"`                     | integer  | `10`                | maximum number of loops to fill holes in imperfect cell-to-cell shift patterns via diffusion |
+| `"face_swap_max_per_loop"`             | real     | `0.125`             | maximum fraction of data to exchange during face swap operation        |
+| `"face_swap_min"`                      | real     | `0.015625`          | currently unused                                                       |
+| `"face_swap_max_loops"`                | integer  | `4`                 | maximum number of loops for face swap operations                       |
+| `"local_diff_format"`                  | integer  | `RCFD_LOCAL_DIFF_VISCOSITY_BASED` | method for calculating diffusion: `RCFD_LOCAL_DIFF_VISCOSITY_BASED` or `RCFD_LOCAL_DIFF_FIELD_BASED` |
+| `"local_diff_format"`                  | string   | `"viscosity_based"` | alternative way to set the method for calculating diffusion: `viscosity_based` or `field_based` |
+| `"number_of_drift_loops"`              | integer  | `1`                 | number of loops for applying data drifting                             |
+| `"balance_correction_update"`          | integer  | `1`                 | every how many time steps balance corrections are applied              |
+| `"control_conc_sum_on"`                | integer  | `1`                 | adjust concentration data such that their sum is one: `0` (off), `1` (on) |
 
 
 ### Phase_Dict {#phase_dict}
@@ -484,33 +484,33 @@ functions, i.e.:
 
 to modify the desired entry. Possible options are:
 
-| Dictionary Entry                           | Type     | Default Value             | Note                                                              |
-|--------------------------------------------|----------|:-------------------------:|-------------------------------------------------------------------|
-| `"format"`                                 | integer  | `0`                       | `0` (guide by drag force) or `1` (guide by cell velocity value)   |
-| `"format"`                                 | string   | `"guide_by_force_format"` | alternative way to set the format; possible values: `"guide_by_force_format"` or `"guide_by_value_format"` |
-| `"number_of_Tracers_per_cell"`             | integer  | `1`                       | number of initial tracer positions per cell                       |
-| `"region_of_interest_exists"`              | integer  | `0`                       | switch on/off region of interest: `0` off, `1` on                 |
-| `"ROI_x_min"`                              | real     | `0.0`                     | minimum x-coordinate of region of interest                        |
-| `"ROI_x_max"`                              | real     | `0.0`                     | maximum x-coordinate of region of interest                        |
-| `"ROI_y_min"`                              | real     | `0.0`                     | minimum y-coordinate of region of interest                        |
-| `"ROI_y_max"`                              | real     | `0.0`                     | maximum y-coordinate of region of interest                        |
-| `"ROI_z_min"`                              | real     | `0.0`                     | minimum z-coordinate of region of interest                        |
-| `"ROI_z_max"`                              | real     | `0.0`                     | maximum z-coordinate of region of interest                        |
-| `"coarse_graining"`                        | integer  | `1`                       | consider every n-th tracer only                                   |
-| `"random_walk"`                            | integer  | `0`                       | switch on/off (phase-specific!) random component of tracer propagation: `0` (off), `1` (on) |
-| `"random_walk_velocity_ratio"`             | real     | `0.1`                     | fraction of tracer velocity to be used for random walk velocity   |
-| `"C2C_format"`                             | integer  | `0`                       | currently only 1 format is supported: `c0 node0 c1 node1 weight0` |
-| `"reverse_direction_on"`                   | integer  | `1`                       | switch on/off reversing of tracer direction: `0` off (forward), `1` on (backward) |
-| `"splitting_on"`                           | integer  | `0`                       | switch on/off splitting of tracers in slow transport cells: `0` off, `1` on |
-| `"avoid_information_lock_cells_on"`        | integer  | `0`                       | switch on/off cell-to-cell shifts with c0 = c1: `0` off, `1` on   |
-| `"conservative_cross_partition_shifts_on"` | integer  | `0`                       | switch on/off mass conservation across partitions: `0` off, `1` on |
+| Dictionary Entry                           | Type     | Default Value              | Note                                                              |
+|--------------------------------------------|----------|:--------------------------:|-------------------------------------------------------------------|
+| `"format"`                                 | integer  | `RCFD_TRACER_FORCE_GUIDED` | [tracer guiding format](@ref rcfd_tracer_format) for tracer-based cell-to-cell shift generation: `RCFD_TRACER_FORCE_GUIDED`, `RCFD_TRACER_VELOCITY_GUIDED` |
+| `"format"`                                 | string   | `"force_guided"`           | alternative way to set the format; possible values: `"force_guided"` or `"velocity_guided"` |
+| `"number_of_Tracers_per_cell"`             | integer  | `1`                        | number of initial tracer positions per cell                       |
+| `"region_of_interest_exists"`              | integer  | `0`                        | switch on/off region of interest: `0` off, `1` on                 |
+| `"ROI_x_min"`                              | real     | `0.0`                      | minimum x-coordinate of region of interest                        |
+| `"ROI_x_max"`                              | real     | `0.0`                      | maximum x-coordinate of region of interest                        |
+| `"ROI_y_min"`                              | real     | `0.0`                      | minimum y-coordinate of region of interest                        |
+| `"ROI_y_max"`                              | real     | `0.0`                      | maximum y-coordinate of region of interest                        |
+| `"ROI_z_min"`                              | real     | `0.0`                      | minimum z-coordinate of region of interest                        |
+| `"ROI_z_max"`                              | real     | `0.0`                      | maximum z-coordinate of region of interest                        |
+| `"coarse_graining"`                        | integer  | `1`                        | consider every n-th tracer only                                   |
+| `"random_walk"`                            | integer  | `0`                        | switch on/off (phase-specific!) random component of tracer propagation: `0` (off), `1` (on) |
+| `"random_walk_velocity_ratio"`             | real     | `0.1`                      | fraction of tracer velocity to be used for random walk velocity   |
+| `"C2C_format"`                             | integer  | `0`                        | currently only 1 format is supported: `c0 node0 c1 node1 weight0` |
+| `"reverse_direction_on"`                   | integer  | `1`                        | switch on/off reversing of tracer direction: `0` off (forward), `1` on (backward) |
+| `"splitting_on"`                           | integer  | `0`                        | switch on/off splitting of tracers in slow transport cells: `0` off, `1` on |
+| `"avoid_information_lock_cells_on"`        | integer  | `0`                        | switch on/off cell-to-cell shifts with c0 = c1: `0` off, `1` on   |
+| `"conservative_cross_partition_shifts_on"` | integer  | `0`                        | switch on/off mass conservation across partitions: `0` off, `1` on |
 
 
 ### Calibration_Dict {#calibration_dict}
 
 Calibration is used to enhance cell-to-cell shift patterns in the (ANSYS Fluent) preparation mode.
 The [Calibration_Dict](@ref Calibration_Dict_type) allows to adjust certain aspects of the creation
-of additional tracers.
+of additional cell-to-cell shifts.
 To modify these options register the user-defined function `"user_set_calibration_dict"`
 (cf. [Registering User-Defined Functions](#register_user_defined_functions)) via the
 `rcfd_register_user_function()` function.
@@ -522,18 +522,18 @@ functions, i.e.:
 
 to modify the desired entry. Possible options are:
 
-| Dictionary Entry                        | Type     | Default Value                            | Note                                                   |
-|-----------------------------------------|----------|:----------------------------------------:|--------------------------------------------------------|
-| `"format"`                              | integer  | `0`                                      | `0` (nearest aligned neighbor cells)                   |
-| `"format"`                              | string   | `"nearest_aligned_neigh_cells_format"`   | alternative way to set the format; possible values: `"nearest_aligned_neigh_cells_format"` |
-| `"max_number_of_aligned_neigh_cells"`   | integer  | `500`                                    | maximum number of neighbor cells to consider           |
-| `"calibration_parallel_on"`             | integer  | `1`                                      | switch on/off shifts across process boundaries: `0` off, `1` on. If switched off, all cell to cell shifts between cells of different nodes will be ignored.|
-| `"small"`                               | real     | `1e-6`                                   | distances below this value are considered equal 0      |
-| `"great"`                               | real     | `1e10`                                   | value greater than any nearest neighbor cell distance  |
-| `"calibration_pruning_on"`              | integer  | `1`                                      | switch on/off pruning of negligible cell to cell shifts: `0` off, `1` on. If turned on all shifts with a weight below a certain pruning weight will be deleted.|
-| `"calibration_min_shifts_after_pruning"`| integer  | `2`                                      | minimal number of cell to cell shifts to each destination cell after pruning.|
-| `"calibration_pruning_weight"`          | real     | `0.05`                                   | maximal weight of pruned shifts (weights of shifts to a specific cell sum up to `1.0`)|
-| `"multiply_shift_weights_with_vof_on"`  | integer  | `1`                                      | switch on/off wether to adapt shift weights with the vof of the originating cell: `0` off, `1` on|
+| Dictionary Entry                        | Type     | Default Value                      | Note                                                   |
+|-----------------------------------------|----------|:----------------------------------:|--------------------------------------------------------|
+| `"format"`                              | integer  | `0`                                | `0` (interpolate nearest aligned neighbor cells)       |
+| `"format"`                              | string   | `"nearest_aligned_neighbor_cells"` | alternative way to set the format; possible values: `"nearest_aligned_neighbor_cells"` |
+| `"max_number_of_aligned_neigh_cells"`   | integer  | `500`                              | maximum number of neighbor cells to consider           |
+| `"calibration_parallel_on"`             | integer  | `1`                                | switch on/off shifts across process boundaries: `0` off, `1` on. If switched off, all cell to cell shifts between cells of different nodes will be ignored.|
+| `"small"`                               | real     | `1e-6`                             | distances below this value are considered equal 0      |
+| `"great"`                               | real     | `1e10`                             | value greater than any nearest neighbor cell distance  |
+| `"calibration_pruning_on"`              | integer  | `1`                                | switch on/off pruning of negligible cell to cell shifts: `0` off, `1` on. If turned on all shifts with a weight below a certain pruning weight will be deleted.|
+| `"calibration_min_shifts_after_pruning"`| integer  | `2`                                | minimal number of cell to cell shifts to each destination cell after pruning.|
+| `"calibration_pruning_weight"`          | real     | `0.05`                             | maximal weight of pruned shifts (weights of shifts to a specific cell sum up to `1.0`)|
+| `"multiply_shift_weights_with_vof_on"`  | integer  | `1`                                | switch on/off wether to adapt shift weights with the vof of the originating cell: `0` off, `1` on|
 
 
 ### Norm_Dict {#norm_dict}
@@ -545,10 +545,11 @@ To modify Norm_Dict options register the user-defined function `"user_set_norm_d
 `rcfd_register_user_function()` function and use the `rcfd_set_dict_property_i()`
 function to modify the desired entry. Possible options are:
 
-| Dictionary Entry               | Type     | Default Value | Note                                                                      |
-|--------------------------------|----------|:-------------:|---------------------------------------------------------------------------|
-| `"coarse_graining"`            | integer  | `1`           | consider every n-th cell only for the calculation of the recurrence norm  |
-| `"larger_than_mean_norm_only"` | integer  | `0`           | for the similarity of two frames consider all cell values (`0`) or only cell values, the difference of which between two frames is larger than the mean cell value (`1`) |
+| Dictionary Entry               | Type     | Default Value       | Note                                                                      |
+|--------------------------------|----------|:-------------------:|---------------------------------------------------------------------------|
+| `"format"`                     | integer  | `RCFD_NORM_DEFAULT` | [recurrence norm format](@ref rcfd_norm_format): `RCFD_NORM_DEFAULT`, `RCFD_NORM_USER` |
+| `"coarse_graining"`            | integer  | `1`                 | consider every n-th cell only for the calculation of the recurrence norm  |
+| `"larger_than_mean_norm_only"` | integer  | `0`                 | for the similarity of two frames consider all cell values (`0`) or only cell values, the difference of which between two frames is larger than the mean cell value (`1`) |
 
 
 ### Rec_Dict {#rec_dict}
@@ -567,8 +568,8 @@ to modify the desired entry. Possible options are:
 
 | Dictionary Entry              | Type      | Default Value             | Note                                                                      |
 |-------------------------------|-----------|:-------------------------:|---------------------------------------------------------------------------|
-| `"format"`                    | integer   | `0`                       | `0` (quarter jumps), `1` (off diagonal band), `2` (replay)                |
-| `"format"`                    | string    | `"quarter_jumps_format"`  | `"quarter_jumps_format"`, `"off_diagonal_band_format"`, `"replay_format"` |
+| `"format"`                    | integer   | `RCFD_REC_QUARTER_JUMPS`  | [recurrence path format](@ref rcfd_rec_format): `RCFD_REC_QUARTER_JUMPS`, `RCFD_REC_OFF_DIAGONAL_BAND`, `RCFD_REC_REPLAY` |
+| `"format"`                    | string    | `"quarter_jumps"`         | `"quarter_jumps"`, `"off_diagonal_band"`, `"replay"`                      |
 | `"monitor_rec_frames_on"`     | integer   | `0`                       | switch on/off logging the sequence of frames: `0` off, `1` on             |
 | `"adapt_vof_stitching_on"`    | integer   | `0` or `1`                | on/off switch; `1` in case of multiple phases or `single_phase_vof` is set in Phase_Dict |
 | `"number_of_adapt_vof_loops"` | integer   | `1`                       | if `adapt_vof_stitching_on` is on, defines the maximum number of iterations when adapting data to a new vof field |
@@ -596,18 +597,18 @@ Note that data is phase-specific and thus the `i_phase` parameter must be specif
 Furthermore, since a phase can host multiple data the `i_data` index must be given.
 Possible options are:
 
-| Dictionary Entry          | Type      | Default Value     | Note                                                                  |
-|---------------------------|-----------|:-----------------:|-----------------------------------------------------------------------|
-| `"type"`                  | integer   | `0`               | `0` (generic), `1` (concentration), `2` (binary), `3` (temperature)   |
-| `"type"`                  | string    | `"generic_data"`  | alternative way to set the type; possible values: `"generic_data"`, `"concentration_data"`, `"binary_data"`, `"temperature_data"` |
-| `"face_swap_diffusion"`   | real      | `0.125`           | amount of data exchange between cells during a face swap operation    |
-| `"binarization_art_diff"` | real      | `0.125`           | amount of artificial diffusion for binary data transport              |
-| `"drifting_data"`         | integer   | `0`               | switch on/off applying drift velocity: `0` off, `1` on                |
-| `"drift_velocity"`        | vector    | `[0.0, 0.0, 0.0]` | additional velocity applied to transport of data                      |
-| `"d1_diam"`               | real      | `1.0`             | diameter used for calculating local Sauter mean diameter              |
-| `"d2_diam"`               | real      | `1.0`             | squared diameter                                                      |
-| `"d3_diam"`               | real      | `1.0`             | cubed diameter                                                        |
-| `"number_of_user_vars"`   | integer   | `0`               | number of user-defined variables related to a single datum of a specific phase |
+| Dictionary Entry          | Type      | Default Value       | Note                                                                  |
+|---------------------------|-----------|:-------------------:|-----------------------------------------------------------------------|
+| `"type"`                  | integer   | `RCFD_DATA_GENERIC` | [type of transported data](@ref rcfd_data_type): `RCFD_DATA_GENERIC`, `RCFD_DATA_CONCENTRATION`, `RCFD_DATA_BINARY`, `RCFD_DATA_TEMPERATURE` |
+| `"type"`                  | string    | `"generic"`         | alternative way to set the type; possible values: `"generic"`, `"concentration"`, `"binary"`, `"temperature"` |
+| `"face_swap_diffusion"`   | real      | `0.125`             | amount of data exchange between cells during a face swap operation    |
+| `"binarization_art_diff"` | real      | `0.125`             | amount of artificial diffusion for binary data transport              |
+| `"drifting_data"`         | integer   | `0`                 | switch on/off applying drift velocity: `0` off, `1` on                |
+| `"drift_velocity"`        | vector    | `[0.0, 0.0, 0.0]`   | additional velocity applied to transport of data                      |
+| `"d1_diam"`               | real      | `1.0`               | diameter used for calculating local Sauter mean diameter              |
+| `"d2_diam"`               | real      | `1.0`               | squared diameter                                                      |
+| `"d3_diam"`               | real      | `1.0`               | cubed diameter                                                        |
+| `"number_of_user_vars"`   | integer   | `0`                 | number of user-defined variables related to a single datum of a specific phase |
 
 
 ### Balance_Dict {#balance_dict}
@@ -625,8 +626,8 @@ to modify the desired entry. Possible options are:
 
 | Dictionary Entry                      | Type      | Default Value         | Note                                                  |
 |---------------------------------------|-----------|:---------------------:|-------------------------------------------------------|
-| `"type"`                              | integer   | `1`                   | `0` (off), `1` (global), `2` (per node)               |
-| `"type"`                              | string    | `"global_balancing"`  | alternative way to set the type; possible values: `"no_balancing"`, `"global_balancing"`, `"per_node_balancing"` |
+| `"type"`                              | integer   | `RCFD_BALANCE_GLOBAL` | [balancing type](@ref rcfd_balance_mode): `RCFD_BALANCE_OFF`, `RCFD_BALANCE_GLOBAL`, `RCFD_BALANCE_LOCAL` |
+| `"type"`                              | string    | `"global"`            | alternative way to set the type; possible values: `"off"`, `"global"`, `"local"` |
 | `"max_correction_loops"`              | integer   | `10`                  | maximum number of iterations for balance correction   |
 | `"accuracy_level"`                    | real      | `0.01`                | accepted deviation from target value                  |
 | `"write_balance_to_file"`             | integer   | `1`                   | switch on/off writing balance file: `0` off, `1` on   |
@@ -690,21 +691,21 @@ functions, i.e.:
 
 to modify the desired entry. Possible options are:
 
-| Dictionary Entry          | Type      | Default Value | Note                                                                          |
-|---------------------------|-----------|:-------------:|-------------------------------------------------------------------------------|
-| `"dump_interval"`         | integer   | `0`           | every how many time steps to write dump files (`<1` means off)                |
-| `"overwrite_interval"`    | integer   | `0`           | every how many time steps to start overwriting dump files: (`<1` means off)   |
-| `"dump_file_type"`        | integer   | `1`           | dump file type: `0` (ASCII), `1` (binary)                                     |
-| `"multifile_output_on"`   | integer   | `0`           | switch on/off per-partition dump files: `0` (off), `1` (on)                   |
-| `"dump_vof"`              | integer   | `0`           | switch on/off writing of vof information: `0` (off), `1` (on)                 |
-| `"dump_cell_data"`        | integer   | `0`           | switch on/off writing of each cell data of each phase: `0` (off), `1` (on)    |
-| `"dump_user_data"`        | integer   | `0`           | switch on/off writing of each user cell data: `0` (off), `1` (on)             |
-| `"dump_rec_user_data"`    | integer   | `0`           | switch on/off writing of each recurrence user cell data: `0` (off), `1` (on)  |
-| `"probe_interval"`        | integer   | `0`           | every how many time steps to write data to the probe file (`<1` means off)    |
-| `"probe_cell_data"`       | vector    |  none         | add a probe location for phase-specific cell data                             |
-| `"probe_vof"`             | vector    |  none         | add a probe location for phase-specific vof                                   |
-| `"probe_user"`            | vector    |  none         | add a probe location for user-defined data                                    |
-| `"probe_rec_user"`        | vector    |  none         | add a probe location for recurrence-specific user-defined data                |
+| Dictionary Entry          | Type      | Default Value      | Note                                                                         |
+|---------------------------|-----------|:------------------:|------------------------------------------------------------------------------|
+| `"dump_interval"`         | integer   | `0`                | every how many time steps to write dump files (`<1` means off)               |
+| `"overwrite_interval"`    | integer   | `0`                | every how many time steps to start overwriting dump files: (`<1` means off)  |
+| `"dump_file_type"`        | integer   | `RCFD_FILE_BINARY` | [dump file type](@ref rcfd_file_type): `RCFD_FILE_ASCII`, `RCFD_FILE_BINARY` |
+| `"multifile_output_on"`   | integer   | `0`                | switch on/off per-partition dump files: `0` (off), `1` (on)                  |
+| `"dump_vof"`              | integer   | `0`                | switch on/off writing of vof information: `0` (off), `1` (on)                |
+| `"dump_cell_data"`        | integer   | `0`                | switch on/off writing of each cell data of each phase: `0` (off), `1` (on)   |
+| `"dump_user_data"`        | integer   | `0`                | switch on/off writing of each user cell data: `0` (off), `1` (on)            |
+| `"dump_rec_user_data"`    | integer   | `0`                | switch on/off writing of each recurrence user cell data: `0` (off), `1` (on) |
+| `"probe_interval"`        | integer   | `0`                | every how many time steps to write data to the probe file (`<1` means off)   |
+| `"probe_cell_data"`       | vector    |  none              | add a probe location for phase-specific cell data                            |
+| `"probe_vof"`             | vector    |  none              | add a probe location for phase-specific vof                                  |
+| `"probe_user"`            | vector    |  none              | add a probe location for user-defined data                                   |
+| `"probe_rec_user"`        | vector    |  none              | add a probe location for recurrence-specific user-defined data               |
 
 
 ## Example of Program Structure
@@ -797,7 +798,7 @@ to modify the desired entry. Possible options are:
         rcfd_register_user_function(myrcfd, "user_init_faces",      (void(*)(void))my_init_faces);
         rcfd_register_user_function(myrcfd, "user_init_cell_hosts", (void(*)(void))my_init_cell_hosts);
 
-        rcfd_init(myrcfd, 1);
+        rcfd_init(myrcfd, RCFD_MODE_RUN);
 
         rcfd_read_db(myrcfd);
 

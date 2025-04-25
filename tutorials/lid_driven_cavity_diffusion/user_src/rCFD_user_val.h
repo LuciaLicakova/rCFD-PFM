@@ -54,7 +54,7 @@
 
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "local_diff_on", 1);
 
-        rcfd_set_dict_property_s(handle, "Solver_Dict", -1, -1, -1, "local_diff_format", "field_based_format");
+        rcfd_set_dict_property_s(handle, "Solver_Dict", -1, -1, -1, "local_diff_format", "field_based");
 
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "face_swap_max_loops", 500);
     }
@@ -70,13 +70,13 @@
 
     void user_set_rec_dict(void *handle)
     {
-        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay_format");
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "replay");
     }
 
     void user_set_data_dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_s(handle, "Data_Dict", -1, water, c_val, "type", "concentration_data");
+        rcfd_set_dict_property_s(handle, "Data_Dict", -1, water, c_val, "type", "concentration");
 #endif
     }
 
@@ -152,7 +152,7 @@
             }
         }
 
-        rcfd_report0(handle, 0, 2, "\nuser_init_data");
+        rcfd_report0(handle, RCFD_REPORT_INFO, "\nuser_init_data");
 #endif
     }
 
@@ -183,7 +183,7 @@
 
             if((cell_data == NULL) || (cell_user == NULL)){
 
-                rcfd_report0(handle, 0, 4, "user_post: failed to access rcfd vars");
+                rcfd_report0(handle, RCFD_REPORT_ERROR, "user_post: failed to access rcfd vars");
 
                 return;
             }
@@ -215,7 +215,7 @@
         }
 #endif
 
-        rcfd_report0(handle, 0, 2, "user_post finished");
+        rcfd_report0(handle, RCFD_REPORT_INFO, "user_post finished");
 
 #endif
     }

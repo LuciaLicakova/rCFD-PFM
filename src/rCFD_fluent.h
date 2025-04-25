@@ -604,27 +604,27 @@
 
         case TRI_CELL:
             // Fluent = VTK
-            return CT_TRIANGLE;
+            return RCFD_CELL_TRIANGLE;
 #if RP_2D
         case QUAD_CELL:
             // Fluent = VTK
-            return CT_QUADRILATERAL;
+            return RCFD_CELL_QUADRILATERAL;
 #endif
         case TET_CELL:
             // Fluent =/= VTK
             tmp_node_id = cell_node_ids[2];
             cell_node_ids[2] = cell_node_ids[3];
             cell_node_ids[3] = tmp_node_id;
-            return CT_TETRAHEDRON;
+            return RCFD_CELL_TETRAHEDRON;
         case PYRAMID_CELL:
             // Fluent =/= VTK
             tmp_node_id = cell_node_ids[2];
             cell_node_ids[2] = cell_node_ids[4];
             cell_node_ids[4] = tmp_node_id;
-            return CT_PYRAMID;
+            return RCFD_CELL_PYRAMID;
         case WEDGE_CELL:
             // Fluent = VTK
-            return CT_WEDGE;
+            return RCFD_CELL_WEDGE;
         case HEX_CELL:
             tmp_node_id = cell_node_ids[2];
             cell_node_ids[2] = cell_node_ids[4];
@@ -632,13 +632,13 @@
             tmp_node_id = cell_node_ids[6];
             cell_node_ids[6] = cell_node_ids[8];
             cell_node_ids[8] = tmp_node_id;
-            return CT_HEXAHEDRON;
+            return RCFD_CELL_HEXAHEDRON;
         case POLY_CELL:
-            return CT_POLYHEDRON;
+            return RCFD_CELL_POLYHEDRON;
         default:
             // store any unsupported cell type as vertex
             Message("\n... WARNING: fluent_to_vtk_cell_type: unsupported cell type %d", fluent_cell_type);
-            return CT_VERTEX;
+            return RCFD_CELL_VERTEX;
         }
     }
 
@@ -829,9 +829,10 @@
         Thread  *t = NULL, *t_phase = NULL;
 #endif
 
-        if(rcfd->Solver_Dict->mode == run_mode){
+        if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
 
-            rcfd_report0(myrcfd, RC_WRITE_FIELDS, RP_WARNING, "fluent_set_vof: only sets first frame's vof (not designed for run mode)");
+            rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
+                         "fluent_set_vof: only sets first frame's vof (not designed for run mode)");
             return;
         }
 

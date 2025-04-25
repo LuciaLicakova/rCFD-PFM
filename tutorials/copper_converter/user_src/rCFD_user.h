@@ -105,7 +105,7 @@
     void user_set_tracer_dict(void *handle)
     {
 #if RP_NODE
-        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "guide_by_value_format");
+        rcfd_set_dict_property_s(handle, "Tracer_Dict", -1, -1, -1, "format", "velocity_guided");
 
         rcfd_set_dict_property_i(handle, "Tracer_Dict", -1, -1, -1, "avoid_information_lock_cells_on", 1);
 #endif
@@ -117,7 +117,7 @@
 
         rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "number_of_adapt_vof_loops", 10);
 
-        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "off_diagonal_band_format");
+        rcfd_set_dict_property_s(handle, "Rec_Dict", -1, -1, -1, "format", "off_diagonal_band");
 
         rcfd_set_dict_property_i(handle, "Rec_Dict", -1, -1, -1, "off_diagonal_band_width", 20);
     }
@@ -153,7 +153,7 @@
 
             for(i_data = 0; i_data < phase_data_count; ++i_data){
 
-                rcfd_set_dict_property_s(handle, "Data_Dict", -1, i_phase, i_data, "type", "concentration_data");
+                rcfd_set_dict_property_s(handle, "Data_Dict", -1, i_phase, i_data, "type", "concentration");
             }
         }
 #endif

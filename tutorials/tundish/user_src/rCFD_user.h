@@ -91,14 +91,14 @@
 #if RP_NODE
         double drift_velocity[3];
 
-        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, steel, c_drift_0p0, "type", "concentration_data");
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, steel, c_drift_0p0, "type", "concentration");
 
 
         drift_velocity[0] = 0.0;
         drift_velocity[1] = 0.0;
         drift_velocity[2] = 0.001;
 
-        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, steel, c_drift_0p001, "type", "concentration_data");
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, steel, c_drift_0p001, "type", "concentration");
 
         rcfd_set_dict_property_i   (handle, "Data_Dict", -1, steel, c_drift_0p001, "drifting_data", 1);
 
@@ -109,20 +109,20 @@
         drift_velocity[1] = 0.0;
         drift_velocity[2] = 0.002;
 
-        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, steel, c_drift_0p002, "type", "concentration_data");
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, steel, c_drift_0p002, "type", "concentration");
 
         rcfd_set_dict_property_i   (handle, "Data_Dict", -1, steel, c_drift_0p002, "drifting_data", 1);
 
         rcfd_set_dict_property_r_3d(handle, "Data_Dict", -1, steel, c_drift_0p002, "drift_velocity", drift_velocity);
 
 
-        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, steel, c_steel_grade_A, "type", "concentration_data");
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, steel, c_steel_grade_A, "type", "concentration");
 
 
-        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, steel, c_steel_grade_B, "type", "concentration_data");
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, steel, c_steel_grade_B, "type", "concentration");
 
 
-        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, steel, c_steel_temp, "type", "temperature_data");
+        rcfd_set_dict_property_s   (handle, "Data_Dict", -1, steel, c_steel_temp, "type", "temperature");
 #endif
     }
 

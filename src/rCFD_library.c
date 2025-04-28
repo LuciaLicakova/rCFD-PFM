@@ -846,7 +846,12 @@ void rcfd_report0(void* handle, int priority, const char *format, ...)
     if(handle){
 
         rCFD_type *rcfd = (rCFD_type*)handle;
-        if(priority < 0 || priority >= RCFD_REPORT_MAX) priority = RCFD_REPORT_UNKNOWN;
+
+        if(priority < 0 || priority >= RCFD_REPORT_MAX){
+
+            priority = RCFD_REPORT_UNKNOWN;
+        }
+
         rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_USER][priority]++;
         if (rcfd->Report->priority > priority) return;
         va_list args;

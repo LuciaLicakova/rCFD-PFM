@@ -463,10 +463,14 @@
 
         i_frame = rcfd->Rec->global_frame;
 
-        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on)   // waterproof C2C patterns
+        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){   // waterproof C2C patterns
+
             number_of_unhit_cells = 0;
-        else
+        }
+        else{
+
             number_of_unhit_cells = 1;
+        }
 
         number_of_fill_loops = 0;
 
@@ -1756,12 +1760,16 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                     unaligned_count++;
                 }
 
-                if(!success_interpolation) // 2D or 1D projection - whichever gives the smallest projection error
+                if(!success_interpolation){ // 2D or 1D projection - whichever gives the smallest projection error
+
                     project_vec_c0_cal(vec_c0_cal, new_shifts, aligned_neigh_list, n_align_neigh_cells, _C(i_layer).x);
+                }
 
                 // adapt the weights of all valid shifts with their vof's
-                if((rcfd->Solver_Dict->number_of_phases > 1) && (rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on))
+                if((rcfd->Solver_Dict->number_of_phases > 1) && (rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on)){
+
                     shift_multiply_weights_with_vof(new_shifts, len_new_shifts, _C(i_layer).vof[0], i_phase);
+                }
 
                 // prune and add shifts
                 int added_shifts = prune_add_shifts(&shifts[i_shift],

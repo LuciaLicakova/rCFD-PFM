@@ -605,8 +605,11 @@ void free_report(rCFD_type *rcfd)
             rcfd->Report->file0_is_open = 0;
         }
         free_i_2d(rcfd->Report->number_of_reports);
-        for(i = 0; i < RCFD_TIMER_MAX; ++i)
+
+        for(i = 0; i < RCFD_TIMER_MAX; ++i){
+
             unit_timer_destroy(rcfd->Report->timers[i]);
+        }
 
         free(rcfd->Report);
         rcfd->Report = NULL;

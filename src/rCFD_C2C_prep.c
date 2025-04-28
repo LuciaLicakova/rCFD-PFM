@@ -1065,11 +1065,14 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
     Thread  *t = NULL, *t_phase = NULL;
 #endif
 
-    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)
-        udsi_per_phase = 9;
-    else
-        udsi_per_phase = 3;
+    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
 
+        udsi_per_phase = 9;
+    }
+    else{
+
+        udsi_per_phase = 3;
+    }
 
     // reset displacement patterns
     for(i_phase = 0; i_phase < phase_count; i_phase++){
@@ -1258,10 +1261,14 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 
     i_off = i_uds - g_uds_offset;
 
-    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)
+    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
+
         udsi_per_phase = 9;
-    else
+    }
+    else{
+
         udsi_per_phase = 3;
+    }
 
     // send error and abort udf if the boundary profile of the wrong UDS gets altered.
     if(i_off < 0 || i_off >= udsi_per_phase * phase_count){

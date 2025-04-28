@@ -473,11 +473,18 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
     // gather number of points from all compute nodes
     {
         n_points_all = (int*)malloc(sizeof(int) * compute_node_count);
-        for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node)
+
+        for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
+
             n_points_all[i_compute_node] = 0;
+        }
+
         n_points_all[myid] = n_local_points;
-        for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node)
+
+        for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
+
             n_points_all[i_compute_node] = PRF_GIHIGH1(n_points_all[i_compute_node]);
+        }
     }
 
     // write points
@@ -559,11 +566,19 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
         // gather number of cells from all compute nodes
         {
             n_cells_all = (int*)malloc(sizeof(int) * compute_node_count);
-            for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node)
+
+            for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
+
                 n_cells_all[i_compute_node] = 0;
+            }
+
             n_cells_all[myid] = n_local_cells;
-            for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node)
+
+            for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
+
                 n_cells_all[i_compute_node] = PRF_GIHIGH1(n_cells_all[i_compute_node]);
+            }
+
             if(myid == 0){
                 type_all = (int**)malloc(sizeof(int*) * compute_node_count);
                 type_all[0] = type;
@@ -1007,11 +1022,18 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
     double ***vof_data_all = NULL;
 
     n_cells_all = (int*)malloc(sizeof(int) * compute_node_count);
-    for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node)
+
+    for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
+
         n_cells_all[i_compute_node] = 0;
+    }
+
     n_cells_all[myid] = n_local_cells;
-    for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node)
+
+    for(i_compute_node = 0; i_compute_node < compute_node_count; ++i_compute_node){
+
         n_cells_all[i_compute_node] = PRF_GIHIGH1(n_cells_all[i_compute_node]);
+    }
 
     if(myid == 0 && fout){
 

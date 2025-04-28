@@ -796,9 +796,10 @@ int **prep_malloc_outbound_cell_ids_per_node(rCFD_type *rcfd, int *requests, con
 
         for(j_shift = 0; j_shift < i_shift && !is_duplicate; j_shift++){
 
-            if(shifts[i_shift].node0 == shifts[j_shift].node0 && shifts[i_shift].c0 == shifts[j_shift].c0)
+            if(shifts[i_shift].node0 == shifts[j_shift].node0 && shifts[i_shift].c0 == shifts[j_shift].c0){
 
                 is_duplicate = 1;
+            }
         }
 
         if(!is_duplicate){
@@ -1404,10 +1405,13 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
     }
     else{
 
-        if (myid == 0)
+        if (myid == 0){
+
             report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                          "prep_interpolate_shifts: interpolation %s",
                          (rcfd->Solver_Dict->interpolation_on) ? "requires displacement fields" : "is turned off");
+        }
+
         return -1;
     }
 #endif // RP_NODE

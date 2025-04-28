@@ -141,13 +141,6 @@
     void balance_update_cross_partition_fluxes(rCFD_type* rcfd, const int i_layer, const int i_phase)
     {
 #if RP_NODE
-
-#if 1   // local vars
-
-        //int     i_data;
-
-#endif
-
 #endif
     }
 
@@ -481,8 +474,6 @@
 
                             i_while++;
                         }
-
-                        // i_while = PRF_GIHIGH1(i_while);
 
                         if( (i_while == rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)
                             && (fabs(  rcfd->Balance[i_phase][i_data].mass_integral_target_global

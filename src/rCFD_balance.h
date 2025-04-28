@@ -23,7 +23,6 @@
 #endif
 
         // init. Balance.mass_integral
-        //loop_data
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             rcfd->Balance[i_phase][i_data].mass_integral = 0.0;
@@ -32,14 +31,12 @@
         i_frame = rcfd->Rec->global_frame;
 
         // accumulate Balance.mass_integral
-        //loop_int_cells
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
 #ifdef RCFD_LIB_ISLANDS
             i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
 #endif
 
-            //loop_data
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 switch (rcfd->Data_Dict[i_phase][i_data].type){
@@ -75,7 +72,6 @@
         }
 
         // calc. Balance.mass_integral_global
-        //loop_data
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             rcfd->Balance[i_phase][i_data].mass_integral_global = PRF_GRSUM1(rcfd->Balance[i_phase][i_data].mass_integral);
@@ -96,7 +92,6 @@
 #endif
 
         // reset Balance.mass_source
-        //loop_data
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             rcfd->Balance[i_phase][i_data].mass_source = 0.0;
@@ -118,7 +113,6 @@
 #endif
 
         // add sources to Balance.mass_integral_target
-        //loop_data
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             rcfd->Balance[i_phase][i_data].mass_integral_target += rcfd->Balance[i_phase][i_data].mass_source;
@@ -142,7 +136,6 @@
 #endif
 
         // init Balance.node2node_flux
-        //loop_data
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_LOCAL){
@@ -185,7 +178,6 @@
 #endif
 
         // calc. Balance.mass_error
-        //loop_data
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             rcfd->Balance[i_phase][i_data].mass_error =
@@ -235,7 +227,6 @@
 
         if((rcfd->Solver->global_run_counter % rcfd->Solver_Dict->balance_correction_update) == 0){
 
-            //loop_data
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 switch (rcfd->Data_Dict[i_phase][i_data].type){
@@ -249,7 +240,6 @@
 
                         while ((balance_error_exists) && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
 
-                            //loop_int_cells
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                 _C(i_layer).data_swap[i_phase][i_cell][i_data] = 0.0;
@@ -257,7 +247,6 @@
 
                             available_exchange = 0.0;
 
-                            //loop_int_faces
                             for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++){
 
                                 c0 = _F(i_layer).c0[i_face];
@@ -286,7 +275,6 @@
                                 exchange_ratio = 1.0;
                             }
 
-                            //loop_int_faces
                             for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++){
 
                                 c0 = _F(i_layer).c0[i_face];
@@ -317,7 +305,6 @@
 
                             rcfd->Balance[i_phase][i_data].mass_integral = 0.0;
 
-                            //loop_int_cells
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                 _C(i_layer).data[i_phase][i_cell][i_data] += _C(i_layer).data_swap[i_phase][i_cell][i_data];
@@ -359,7 +346,6 @@
                         while ((balance_error_exists) && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
 
                             // init. _C(i_layer).data_swap
-                            //loop_int_cells
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                 _C(i_layer).data_swap[i_phase][i_cell][i_data] = 0.0;
@@ -367,7 +353,6 @@
 
                             available_exchange = 0.0;
 
-                            //loop_int_faces
                             for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++){
 
                                 c0 = _F(i_layer).c0[i_face];
@@ -425,7 +410,6 @@
                                 exchange_ratio = 0.0;
                             }
 
-                            //loop_int_faces
                             for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++){
 
                                 c0 = _F(i_layer).c0[i_face];
@@ -471,7 +455,6 @@
 
                             i_frame = rcfd->Rec->global_frame;
 
-                            //loop_int_cells
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
 #ifdef RCFD_LIB_ISLANDS
@@ -530,7 +513,6 @@
 
                         while ((balance_error_exists) && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
 
-                            //loop_int_cells
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                 _C(i_layer).data_swap[i_phase][i_cell][i_data] = 0.0;
@@ -538,7 +520,6 @@
 
                             available_exchange = 0.0;
 
-                            //loop_int_faces
                             for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++){
 
                                 c0 = _F(i_layer).c0[i_face];
@@ -598,7 +579,6 @@
                                 exchange_ratio = 0.0;
                             }
 
-                            //loop_int_faces
                             for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++){
 
                                 c0 = _F(i_layer).c0[i_face];
@@ -648,7 +628,6 @@
 
                             i_frame = rcfd->Rec->global_frame;
 
-                            //loop_int_cells
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
 #ifdef RCFD_LIB_ISLANDS
@@ -719,13 +698,11 @@
 
             if(rcfd->Phase_Dict[i_phase].number_of_concentration_data > 1){
 
-                //loop_cells
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     sum_of_conc = 0.0;
 
                     // crop conc values to [0..1], calc sum_of_conc
-                    //loop_data
                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                         if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_CONCENTRATION){
@@ -744,7 +721,6 @@
                     }
 
                     // adapt conc values
-                    //loop_data
                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                         if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_CONCENTRATION){

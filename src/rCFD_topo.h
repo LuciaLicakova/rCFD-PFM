@@ -750,7 +750,6 @@
 
         face_area = 0.0;
 
-        //loop_dim
         for(i_dim = 0; i_dim < 3; i_dim++){
 
             face_area += _F(i_layer).area[i_face][i_dim] * _F(i_layer).area[i_face][i_dim];

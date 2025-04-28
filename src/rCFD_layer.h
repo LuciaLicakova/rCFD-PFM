@@ -122,7 +122,6 @@
         _C(i_layer).data_shift = (double***)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(double**));
         _C(i_layer).data_swap =  (double***)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(double**));
 
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             _C(i_layer).data[i_phase]        = malloc_r_2d(_CELL_DICT(i_layer).number_of_cells, rcfd->Phase_Dict[i_phase].number_of_data);
@@ -260,13 +259,10 @@
         int upper_cell;
 
         /* initialize upper-layer data */
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            //loop_cells_of_upper_layer
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer + 1).number_of_cells; i_cell++){
 
-                //loop_data
                 for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                     _C(i_layer + 1).data[i_phase][i_cell][i_data] = 0.0;
@@ -275,15 +271,12 @@
         }
 
         /* accumulate upper-layer data */
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            //loop_cells
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                 upper_cell = _C(i_layer).parent_cell[i_cell];
 
-                //loop_data
                 for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                     _C(i_layer + 1).data[i_phase][upper_cell][i_data] += _C(i_layer).data[i_phase][i_cell][i_data];
@@ -292,13 +285,10 @@
         }
 
         /* average upper-layer data */
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            //loop_cells_of_upper_layer
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer + 1).number_of_cells; i_cell++){
 
-                //loop_data
                 for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                     _C(i_layer + 1).data[i_phase][i_cell][i_data] /= (double) _C(i_layer + 1).number_of_children[i_cell];
@@ -312,13 +302,11 @@
 
             i_phase = 0;
 
-            //loop_cells_of_upper_layer
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer + 1).number_of_cells; i_cell++){
 
                 _C(i_layer + 1).data[i_phase][i_cell][i_data] = 0.0;
             }
 
-            //loop_cells
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                 upper_cell = _C(i_layer).parent_cell[i_cell];
@@ -345,16 +333,12 @@
 
         int lower_cell;
 
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            //loop_cells
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                //loop_data
                 for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                    //loop_children
                     for(i_child = 0; i_child < _C(i_layer).number_of_children[i_cell]; i_child++){
 
                         lower_cell = _C(i_layer).child_index[i_cell][i_child];
@@ -371,16 +355,13 @@
 
             i_phase = 0;
 
-            //loop_cells_of_lower_layer
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer - 1).number_of_cells; i_cell++){
 
                 _C(i_layer - 1).data[i_phase][i_cell][i_data] = 0.0;
             }
 
-            //loop_cells
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                //loop_children
                 for(i_child = 0; i_child < _C(i_layer).number_of_children[i_cell]; i_child++){
 
                     lower_cell = _C(i_layer).child_index[i_cell][i_child];
@@ -470,7 +451,6 @@
 
             i_layer = rcfd->Solver->current_layer;
 
-            //loop_phases
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                 i_frame = rcfd->Rec->global_frame;
@@ -478,13 +458,11 @@
                 i_frame_prev = rcfd->Rec->prev_global_frame;
 
                 /* calc. _C(i_layer).vof_changed */
-                //loop_cells
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){     // all cells, because of subsequent face loop
 
                     _C(i_layer).vof_changed[i_phase][i_cell] = _C(i_layer).vof[i_frame][i_cell][i_phase] - _C(i_layer).vof[i_frame_prev][i_cell][i_phase];
                 }
 
-                //loop_data
                 for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                     /* sum up data before/after stitching */
@@ -493,7 +471,6 @@
 
                         data_after_stitching = 0.0;
 
-                        //loop_int_cells
                         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                             data_before_stitching += _C(i_layer).data[i_phase][i_cell][i_data] *
@@ -524,7 +501,6 @@
                         {
                             available_data_change = 0.0;
 
-                            //loop_int_cells
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                 if(_C(i_layer).vof_changed[i_phase][i_cell] > 0.0){
@@ -549,7 +525,6 @@
                                     relax_adaption = 1.0;
                                 }
 
-                                //loop_int_cells
                                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                     if(_C(i_layer).vof_changed[i_phase][i_cell] > 0.0){
@@ -564,7 +539,6 @@
                         {
                             data_after_stitching = 0.0;
 
-                            //loop_int_cells
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                 data_after_stitching += _C(i_layer).data[i_phase][i_cell][i_data] *
@@ -597,7 +571,6 @@
 
                             /* calc. min/max of neighbors */
                             {
-                                //loop_cells
                                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                                     data_min_of_neighbors[i_cell] = 1.0e10;
@@ -605,7 +578,6 @@
                                     data_max_of_neighbors[i_cell] = -1.0e10;
                                 }
 
-                                //loop_faces
                                 for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                                     c0 = _F(i_layer).c0[i_face];
@@ -663,7 +635,6 @@
                             {
                                 available_data_change = 0.0;
 
-                                //loop_int_cells
                                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                     if(_C(i_layer).vof_changed[i_phase][i_cell] > 0.0){
@@ -691,7 +662,6 @@
                                         relax_adaption = 1.0;
                                     }
 
-                                    //loop_int_cells
                                     for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                         if(_C(i_layer).vof_changed[i_phase][i_cell] > 0.0){
@@ -710,7 +680,6 @@
                             {
                                 data_after_stitching = 0.0;
 
-                                //loop_int_cells
                                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                     data_after_stitching += _C(i_layer).data[i_phase][i_cell][i_data] *

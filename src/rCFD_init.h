@@ -1032,7 +1032,6 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
 
                     i_tmp = 0;
 
-                    //loop_cells
                     for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                         if(_C(i_layer).marked[i_cell] == neighbor_of_cluster){
@@ -1054,7 +1053,6 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
                 /* initialize multi-layer vars */
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer + 1).number_of_cells; i_cell++){
 
-                    //loop_dim
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
                         _C(i_layer + 1).x[i_cell][i_dim] = 0.0;
@@ -1090,7 +1088,6 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
                 max_number_of_children = 0;
                 min_number_of_children = 9999;
 
-                //loop_cells
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     if((_C(i_layer).marked[i_cell] == center_of_cluster) || (_C(i_layer).marked[i_cell] == member_of_cluster)){
@@ -1376,7 +1373,6 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
 
                         FILE *f_out = fopen("tmp", "w");
 
-                        //loop_cells_of_upper_layer
                         for(i_cell = 0; i_cell < _CELL_DICT(i_layer + 1).number_of_cells; i_cell++){
 
                             fprintf(f_out, "%d :", _C(i_layer + 1).number_of_children[i_cell]);

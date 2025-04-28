@@ -354,6 +354,7 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
         if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
+
             report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                          "[%d] rcfd_set_displacement_fields:"
                          " setting displacement fields only possible in preparation mode", myid);
@@ -853,7 +854,10 @@ void rcfd_report0(void* handle, int priority, const char *format, ...)
         }
 
         rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_USER][priority]++;
-        if (rcfd->Report->priority > priority) return;
+
+        if(rcfd->Report->priority > priority)
+            return;
+
         va_list args;
         va_start(args, format);
         report_write_line0(rcfd, priority, vform(format, args));
@@ -1551,7 +1555,8 @@ int rcfd_get_phase_user_count(void *handle, int i_phase)
 
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    if((i_phase < 0) || (i_phase >= rcfd->Solver_Dict->number_of_phases)) return -1;
+    if((i_phase < 0) || (i_phase >= rcfd->Solver_Dict->number_of_phases))
+        return -1;
 
     return rcfd->Phase_Dict[i_phase].number_of_user_vars;
 
@@ -1576,7 +1581,8 @@ double* rcfd_get_phase_user(void *handle, int i_phase)
 
     rCFD_type *rcfd = (rCFD_type*)handle;
 
-    if((i_phase < 0) || (i_phase >= rcfd->Solver_Dict->number_of_phases)) return NULL;
+    if((i_phase < 0) || (i_phase >= rcfd->Solver_Dict->number_of_phases))
+        return NULL;
 
     return rcfd->Phase_Dict[i_phase].user;
 
@@ -2011,7 +2017,8 @@ double rcfd_cell2point_distance(void *handle, int i_layer, int i_cell, double* p
         if(i_cell < 0 || i_cell >= _CELL_DICT(i_layer).number_of_cells)
             return -1.0;
 
-        if(!point_x) return -1;
+        if(!point_x)
+            return -1.0;
 
         return cell2point_distance(rcfd, i_layer, i_cell, point_x);
     }
@@ -2372,6 +2379,7 @@ void rcfd_set_balance_mass_source_all(void *handle, int i_phase, double ms)
             int i_data;
 
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+
                 rcfd->Balance[i_phase][i_data].mass_source = ms;
             }
         }
@@ -2400,6 +2408,7 @@ void rcfd_set_balance_mass_source_each(void *handle, int i_phase, double *ms)
             int i_data;
 
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+
                 rcfd->Balance[i_phase][i_data].mass_source = ms[i_data];
             }
         }
@@ -2455,6 +2464,7 @@ void rcfd_modify_balance_mass_source_all(void *handle, int i_phase, double dms)
             int i_data;
 
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+
                 rcfd->Balance[i_phase][i_data].mass_source += dms;
             }
         }
@@ -2483,6 +2493,7 @@ void rcfd_modify_balance_mass_source_each(void *handle, int i_phase, double *dms
             int i_data;
 
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+
                 rcfd->Balance[i_phase][i_data].mass_source += dms[i_data];
             }
         }
@@ -2842,30 +2853,38 @@ int rcfd_test_module(void *handle, const char *module)
         rCFD_type *rcfd = (rCFD_type*)handle;
 
         if(strcmp(module, "all") == 0){
+
             success |= test_memory(rcfd);
             success |= test_parallel(rcfd);
             success |= test_report(rcfd);
         }
         else if(strcmp(module, "memory") == 0){
+
             success |= test_memory(rcfd);
         }
         else if(strcmp(module, "parallel") == 0){
+
             success |= test_parallel(rcfd);
         }
         else if(strcmp(module, "report") == 0){
+
             success |= test_report(rcfd);
         }
         else if(strcmp(module, "topo") == 0){
+
             success |= test_topo(rcfd);
         }
         else if(strcmp(module, "dump") == 0){
+
             success |= test_dump(rcfd);
         }
         else{
+
             return -1;
         }
     }
     else{
+
         return -1;
     }
 #endif // RP_NODE

@@ -38,27 +38,19 @@
     void run_update_frame(rCFD_type* rcfd)
     {
 #if 1   // local vars
-
         int     i_state, i_state2, i_layer, i_rec;
-
         int     i_rec_max;
-
 #ifdef RCFD_LIB_ISLANDS
         int     i_island
 #endif
-
 #if RP_HOST
-
         double  rand_real;
 #endif // RP_HOST
-
 #endif
 
-        i_state = rcfd->Solver->current_state;
-
-        i_state2 = rcfd->Solver->upcoming_state;
-
-        i_layer = rcfd->Solver->current_layer;
+        i_state     = rcfd->Solver->current_state;
+        i_state2    = rcfd->Solver->upcoming_state;
+        i_layer     = rcfd->Solver->current_layer;
 
         rcfd->Rec->jumped_at_last_frame = 0;
 

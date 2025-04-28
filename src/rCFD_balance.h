@@ -17,9 +17,7 @@
 #if RP_NODE
 
 #if 1   // local vars
-
         int     i_data, i_cell, i_frame;
-
 #endif
 
         // init. Balance.mass_integral
@@ -50,7 +48,6 @@
                                                                         * rcfd->Phase_Dict[i_phase].heat_capacity;
                         break;
                     }
-
                     case RCFD_DATA_CONCENTRATION:
                     {
                         rcfd->Balance[i_phase][i_data].mass_integral +=   _C(i_layer).data[i_phase][i_cell][i_data]
@@ -59,15 +56,13 @@
                                                                         * rcfd->Phase_Dict[i_phase].density;
                         break;
                     }
-
                     case RCFD_DATA_GENERIC:
                     {
                         rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data];
-
                         break;
                     }
-
-                    default: break;
+                    default:
+                        break;
                 }
             }
         }
@@ -85,18 +80,14 @@
     {
 #if RP_NODE
 
-
 #if 1   // local vars
-
         int     i_data;
-
 #endif
 
         // reset Balance.mass_source
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             rcfd->Balance[i_phase][i_data].mass_source = 0.0;
-
             rcfd->Balance[i_phase][i_data].mass_source_global = 0.0;
         }
 
@@ -108,21 +99,16 @@
 #if RP_NODE
 
 #if 1   // local vars
-
         int     i_data;
-
 #endif
 
         // add sources to Balance.mass_integral_target
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             rcfd->Balance[i_phase][i_data].mass_integral_target += rcfd->Balance[i_phase][i_data].mass_source;
-
             rcfd->Balance[i_phase][i_data].mass_source_global = PRF_GRSUM1(rcfd->Balance[i_phase][i_data].mass_source);
-
             rcfd->Balance[i_phase][i_data].mass_integral_target_global += rcfd->Balance[i_phase][i_data].mass_source_global;
         }
-
 #endif
     }
 
@@ -131,9 +117,7 @@
 #if RP_NODE
 
 #if 1   // local vars
-
         int     i_data, i_node, i_node2;
-
 #endif
 
         // init Balance.node2node_flux
@@ -151,7 +135,6 @@
                 }
             }
         }
-
 #endif
     }
 
@@ -173,9 +156,7 @@
 #if RP_NODE
 
 #if 1   // local vars
-
         int     i_data;
-
 #endif
 
         // calc. Balance.mass_error
@@ -185,7 +166,6 @@
                                                         - rcfd->Balance[i_phase][i_data].mass_integral;
             rcfd->Balance[i_phase][i_data].mass_error_global = PRF_GRSUM1(rcfd->Balance[i_phase][i_data].mass_error);
         }
-
 #endif
     }
 
@@ -197,11 +177,8 @@
         i_layer = rcfd->Solver->current_layer;
 
         balance_update_mass(rcfd, i_layer, i_phase);
-
         balance_update_source(rcfd, i_layer, i_phase);
-
         balance_update_cross_partition_fluxes(rcfd, i_layer, i_phase);
-
         balance_update_error(rcfd, i_layer, i_phase);
 #endif
     }
@@ -213,13 +190,9 @@
     // TODO: Avoid code duplications for different data types!!
 
 #if 1   // local vars
-
-    int     i_layer, i_data, i_while, i_frame, i_cell, i_face;
-
-    int     balance_error_exists, c0, c1, c, i_frame_c0, i_frame_c1;
-
-    double  available_exchange, vol_flip, exchange_ratio;
-
+        int     i_layer, i_data, i_while, i_frame, i_cell, i_face;
+        int     balance_error_exists, c0, c1, c, i_frame_c0, i_frame_c1;
+        double  available_exchange, vol_flip, exchange_ratio;
 #endif
 
         i_layer = rcfd->Solver->current_layer;
@@ -232,7 +205,6 @@
 
                     case RCFD_DATA_GENERIC:
                     {
-
                         i_while = 0;
 
                         balance_error_exists = 1;
@@ -269,6 +241,7 @@
                                     exchange_ratio = fabs(rcfd->Balance[i_phase][i_data].mass_error_global) / available_exchange;
                                 }
                                 else{
+
                                     exchange_ratio = 0.0;
                                 }
                             }
@@ -312,7 +285,6 @@
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                                 _C(i_layer).data[i_phase][i_cell][i_data] += _C(i_layer).data_swap[i_phase][i_cell][i_data];
-
                                 rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data];
                             }
 
@@ -339,7 +311,6 @@
 
                         break;
                     }
-
                     case RCFD_DATA_CONCENTRATION:
                     {
                         i_while = 0;
@@ -382,6 +353,7 @@
                                         vol_flip = _C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase];
                                     }
                                     else{
+
                                         vol_flip = _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase];
                                     }
 
@@ -404,6 +376,7 @@
                                                         / available_exchange;
                                     }
                                     else{
+
                                         exchange_ratio = 0.0;
                                     }
                                 }
@@ -523,10 +496,8 @@
 
                         break;
                     }
-
                     case RCFD_DATA_TEMPERATURE:
                     {
-
                         i_while = 0;
 
                         balance_error_exists = 1;
@@ -589,6 +560,7 @@
                                                         / available_exchange;
                                     }
                                     else{
+
                                         exchange_ratio = 0.0;
                                     }
                                 }
@@ -625,6 +597,7 @@
                                         vol_flip = _C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase];
                                     }
                                     else{
+
                                         vol_flip = _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase];
                                     }
 
@@ -691,12 +664,10 @@
                             }
 
                             rcfd->Balance[i_phase][i_data].mass_integral_global = PRF_GRSUM1(rcfd->Balance[i_phase][i_data].mass_integral);
-
                             rcfd->Balance[i_phase][i_data].mass_error_global =    rcfd->Balance[i_phase][i_data].mass_integral_target_global
                                                                                 - rcfd->Balance[i_phase][i_data].mass_integral_global;
 
                             if(fabs(rcfd->Balance[i_phase][i_data].mass_error_global) <
-
                                 (rcfd->Balance_Dict[i_phase][i_data].accuracy_level * rcfd->Balance[i_phase][i_data].mass_integral_target_global)){
 
                                 balance_error_exists = 0;
@@ -717,7 +688,6 @@
                 }
             }
         }
-
 #endif
     }
 
@@ -726,11 +696,8 @@
 #if RP_NODE
 
 #if 1   // local vars
-
         int     i_layer, i_data, i_cell;
-
         double  sum_of_conc;
-
 #endif
 
         i_layer = rcfd->Solver->current_layer;
@@ -772,12 +739,9 @@
                             }
                         }
                     }
-
                 }
             }
-
         }
-
 #endif
     }
 

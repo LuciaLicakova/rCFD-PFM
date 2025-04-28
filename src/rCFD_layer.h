@@ -115,6 +115,7 @@
             _C(i_layer).vof_changed = malloc_r_2d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells);
         }
         else{
+
             _C(i_layer).vof_changed = NULL;
         }
 
@@ -132,7 +133,6 @@
         if(rcfd->Solver_Dict->local_diff_on){
 
             _C(i_layer).local_diff = malloc_r_3d(rcfd->Solver_Dict->number_of_frames, rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells);
-
         }
         else{
 
@@ -299,7 +299,6 @@
         if(debug_this_code){
 
             i_data = 0;
-
             i_phase = 0;
 
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer + 1).number_of_cells; i_cell++){
@@ -352,7 +351,6 @@
         if(debug_this_code){
 
             i_data = 0;
-
             i_phase = 0;
 
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer - 1).number_of_cells; i_cell++){
@@ -431,20 +429,14 @@
 
 #ifdef RCFD_LIB_ISLANDS
             Message0("\nWARNING: layer_map_data_to_new_vof: not yet implemented for rec islands");
-
             return;
 #endif
 
 #if 1   // local vars
-
         int     i_layer, i_phase, i_cell, i_frame, i_frame_prev, i_data, i_adapt, i_face;
-
         int     c0, c1;
-
         double  data_before_stitching, data_after_stitching, available_data_change, relax_adaption;
-
         double  *data_min_of_neighbors = NULL, *data_max_of_neighbors = NULL;
-
 #endif
 
         if((rcfd->Solver->global_run_counter > 0) && ((rcfd->Rec->frame_in_sequence == 0) || (rcfd->Rec->jumped_at_last_frame))){
@@ -454,7 +446,6 @@
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                 i_frame = rcfd->Rec->global_frame;
-
                 i_frame_prev = rcfd->Rec->prev_global_frame;
 
                 /* calc. _C(i_layer).vof_changed */
@@ -468,7 +459,6 @@
                     /* sum up data before/after stitching */
                     {
                         data_before_stitching = 0.0;
-
                         data_after_stitching = 0.0;
 
                         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
@@ -485,7 +475,6 @@
                         }
 
                         data_before_stitching = PRF_GRSUM1(data_before_stitching);
-
                         data_after_stitching = PRF_GRSUM1(data_after_stitching);
 
                         if(LOCAL_DEBUG_ON){
@@ -557,15 +546,12 @@
                             data_after_stitching = PRF_GRSUM1(data_after_stitching);
                         }
                     }
-
                     /* if data loss, increase data in vof_gaining cells by neighboring data values */
                     else if(data_after_stitching < (1.0 - rcfd->Balance_Dict[i_phase][i_data].accuracy_level) * data_before_stitching){
 
                         /* allocate  min/max of neighbors */
                         {
-
                             data_min_of_neighbors = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
-
                             data_max_of_neighbors = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
                         }
 
@@ -580,14 +566,12 @@
                                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                                     data_min_of_neighbors[i_cell] = 1.0e10;
-
                                     data_max_of_neighbors[i_cell] = -1.0e10;
                                 }
 
                                 for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
                                     c0 = _F(i_layer).c0[i_face];
-
                                     c1 = _F(i_layer).c1[i_face];
 
                                     if(_C(i_layer).data[i_phase][c1][i_data] > _C(i_layer).data[i_phase][c0][i_data]){
@@ -682,7 +666,6 @@
                                             }
                                         }
                                     }
-
                                 }
                             }
 
@@ -706,9 +689,7 @@
 
                         /* free local vars */
                         {
-
                             free(data_min_of_neighbors);
-
                             free(data_max_of_neighbors);
                         }
                     }

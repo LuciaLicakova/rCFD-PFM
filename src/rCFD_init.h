@@ -777,16 +777,13 @@ void init_data(rCFD_type *rcfd)
 
                         case RCFD_DATA_GENERIC:
                             rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data];
-
                             break;
-
                         case RCFD_DATA_CONCENTRATION:
                             rcfd->Balance[i_phase][i_data].mass_integral +=   _C(i_layer).data[i_phase][i_cell][i_data]
                                                                             * rcfd->Phase_Dict[i_phase].density
                                                                             * _C(i_layer).volume[i_cell]
                                                                             * _C(i_layer).vof[i_frame][i_cell][i_phase];
                             break;
-
                         case RCFD_DATA_TEMPERATURE:
                             rcfd->Balance[i_phase][i_data].mass_integral +=   _C(i_layer).data[i_phase][i_cell][i_data]
                                                                             * rcfd->Phase_Dict[i_phase].heat_capacity
@@ -794,8 +791,8 @@ void init_data(rCFD_type *rcfd)
                                                                             * _C(i_layer).volume[i_cell]
                                                                             * _C(i_layer).vof[i_frame][i_cell][i_phase];
                             break;
-
-                        default: break;
+                        default:
+                            break;
                     }
                 }
             }
@@ -827,27 +824,16 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
 #if 1   /* local vars */
 
         short   debug_this_code = 0;
-
         int     i_layer, i_cell, i_face, i_cell_face, i_face2, i_cell_face2, i_child, i_dim, i_tmp, i_tmp2, i_parent_face, i_redist, i_phase, i_frame;
-
         int     cell_index_in_upper_layer, number_of_cells_in_upper_layer, upper_cell, c0, c1, c1_c0, c1_c1;
-
         int     min_dist_parent_cell, max_number_of_faces_per_cell, max_number_of_children, min_number_of_children;
-
         int     number_of_unassigned_parents, number_of_unassigned_children, number_of_negative_child_indices;
-
         double  dist, min_dist, x_cluster[3];
-
         int     **tmp_faces_of_cell = NULL;     /* [i_cell (i_layer)][i_cell_face] */
-
         int     parent_face_count, upper_c0, upper_c1;
-
         int     *tmp_parent_face_index = NULL;  /* [i_face] */
-
         int     **tmp_parent_cell_cell_index = NULL;    /* [i_cell ((i_layer + 1))][i_cell_face] */
-
         int     **tmp_parent_cell_face_index = NULL;
-
         short   *tmp_cluster_already_visited = NULL;
 
         enum{
@@ -1653,7 +1639,6 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
                                     i_cell_face2 = 0;
 
                                     while((tmp_parent_cell_cell_index[upper_c1][i_cell_face2] >= 0) &&
-
                                         (i_cell_face < rcfd->Solver_Dict->max_number_of_faces_per_cell)){
 
                                         i_cell_face2++;
@@ -1662,7 +1647,6 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
                                     if(i_cell_face2 < rcfd->Solver_Dict->max_number_of_faces_per_cell){
 
                                         tmp_parent_cell_cell_index[upper_c1][i_cell_face2] = upper_c0;
-
                                         tmp_parent_cell_face_index[upper_c1][i_cell_face2] = parent_face_count;
                                     }
                                 }
@@ -1730,7 +1714,6 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
 
             /* 10 consistency checks */
             {
-
                 if(_CELL_DICT(i_layer + 1).number_of_cells < rcfd->Solver_Dict->min_number_of_cells_per_layer){
 
                     report_warning(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,

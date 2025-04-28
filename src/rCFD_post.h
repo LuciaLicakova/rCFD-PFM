@@ -179,7 +179,6 @@
 #if 1   // local vars
 
         int     i_data;
-
         FILE    *f_balance = NULL;
 
 #endif

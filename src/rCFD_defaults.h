@@ -229,7 +229,6 @@
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             rcfd->Tracer_Dict->random_walk[i_phase] = 0;
-
             rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] = 0.1;
         }
 
@@ -737,7 +736,6 @@
                     }
                 }
             }
-
             else{   // run mode
 
                 int     i_state;
@@ -889,7 +887,6 @@
                     if(f_in == NULL){
 
                         Message("\nERROR: default_Cell_L0 (%d): _C(i_layer).rec_user: f_in == NULL, file_name %s", myid, file_name);
-
                         return;
                     }
                 }
@@ -903,7 +900,6 @@
                         if(i_tmp != _CELL_DICT(i_layer).number_of_int_cells){
 
                             Message("\nERROR default_Cell_L0 (%d): _C(i_layer).rec_user: i_tmp != _CELL_DICT(i_layer).number_of_int_cells", myid);
-
                             return;
                         }
 
@@ -918,12 +914,9 @@
                         }
                     }
                 }
-
             }
         }
-
 #endif
-
     }
 
     void default_Face_L0(rCFD_type* rcfd)
@@ -954,7 +947,6 @@
                 }
             }
         }
-
 #endif
     }
 

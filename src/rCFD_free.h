@@ -19,9 +19,7 @@ void free_user(rCFD_type *rcfd);
 void free_rcfd(rCFD_type *rcfd)
 {
     free_report(rcfd);
-
     free_parallel(rcfd);
-
     free_user(rcfd);
 
     free(rcfd);
@@ -45,9 +43,7 @@ void free_shift(rCFD_type *rcfd)
                         for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                             free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts);
-
                             free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in);
-
                             free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_out);
 
                             if(rcfd->C2Cs[i_state][i_phase][i_frame].shifts != NULL){
@@ -81,7 +77,6 @@ void free_shift(rCFD_type *rcfd)
                             }
 
                             free_i_2d(rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets);
-
                             free_i_2d(rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in);
 
                             if(myid == 0){
@@ -589,11 +584,14 @@ void free_report(rCFD_type *rcfd)
     if(rcfd->Report != NULL){
 
         int i;
+
         if(rcfd->Report->file_is_open) {
+
             fclose(rcfd->Report->report_file);
             rcfd->Report->report_file = NULL;
             rcfd->Report->file_is_open = 0;
         }
+
         if(rcfd->Report->file0_is_open) {
 
 #if defined(RCFD_LIB_MPI)
@@ -604,6 +602,7 @@ void free_report(rCFD_type *rcfd)
 #endif
             rcfd->Report->file0_is_open = 0;
         }
+
         free_i_2d(rcfd->Report->number_of_reports);
 
         for(i = 0; i < RCFD_TIMER_MAX; ++i){

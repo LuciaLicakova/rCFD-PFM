@@ -203,7 +203,6 @@
 
                                 /* B.4.3. fill C2Cs.shifts/shifts_in by tmp_C2Cs*/
                                 {
-
                                     for(i_shift = 0; i_shift < tmp_C2Cs.number_of_shifts; i_shift++){
 
                                         c1 = tmp_C2Cs.shifts[i_shift].c1;
@@ -299,7 +298,6 @@
                                 /* D.1 fill shifts of (i_layer + 1) */
                                 {
                                     /* TODO remove doublets */
-
                                     number_of_shifts = rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts[i_layer];
                                     number_of_shifts_in_upper_layer = 0;
 
@@ -434,6 +432,7 @@
 
         if(i_layer > 0)
             return; // TODO: implement for layer>0
+
         for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
 #ifdef RCFD_LIB_ISLANDS
@@ -709,7 +708,6 @@
                             if(dist_sq < min_dist_sq){
 
                                 min_dist_sq = dist_sq;
-
                                 c0_min_dist = i_cell2;
                             }
                         }
@@ -1218,7 +1216,9 @@ void setup_shift_matrix_2d(const C2C_shift_type *new_shifts, double **M, double 
 {
     int i_dim;
     double a[3], b[3], axb[3];
+
     for(i_dim = 0; i_dim < 3; i_dim++){
+
         a[i_dim] = cell_centers[new_shifts[1].c0][i_dim] - cell_centers[new_shifts[0].c0][i_dim];
         b[i_dim] = cell_centers[new_shifts[2].c0][i_dim] - cell_centers[new_shifts[0].c0][i_dim];
     }
@@ -1354,10 +1354,13 @@ double calc_projection_accuracy(const double *vec_c0_cal,
 
     //assume the weights sum up to 1, otherwise we would have to divide by weight
     for(i_shift = 0; i_shift < len_new_shifts; i_shift++){
+
         for(i_dim = 0; i_dim < 3; i_dim++){
+
             proj_pos[i_dim] += cell_centers[new_shifts[i_shift].c0][i_dim] * new_shifts[i_shift].w0;
         }
     }
+
     weight =  (displ_pos[0] - proj_pos[0])*(displ_pos[0] - proj_pos[0])
             + (displ_pos[1] - proj_pos[1])*(displ_pos[1] - proj_pos[1])
             + (displ_pos[2] - proj_pos[2])*(displ_pos[2] - proj_pos[2]);
@@ -1833,14 +1836,12 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 #define LOCAL_DEBUG 0
 
 #if 1   /* local vars */
-
         int     i_shift;
         int     total_number_of_stored_C2Cs;
         int     c0, c1, node0, node1;
         double  w0;
         FILE    *f_out = NULL;
         char    file_name[80];
-
 #endif
 
         /* open f_out */

@@ -1849,11 +1849,11 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
             if(rcfd->Tracer->frame_counter == 0){
 
-                f_out = fopen(file_name,"w");
+                f_out = fopen(file_name, "w");
             }
             else{
 
-                f_out = fopen(file_name,"a");
+                f_out = fopen(file_name, "a");
             }
 
             if(f_out == NULL){

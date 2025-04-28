@@ -398,7 +398,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
                 PRF_CRECV_INT(i_node, &number_of_start_position_coords, 1, i_node);
 
-                start_position_coords=(double*)malloc(number_of_start_position_coords * sizeof(double));
+                start_position_coords = (double*)malloc(number_of_start_position_coords * sizeof(double));
 
                 PRF_CRECV_REAL(i_node, start_position_coords, number_of_start_position_coords, i_node);
 
@@ -857,7 +857,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 #if RP_NODE
 
     // rCFD tracers
-    if(strcmp(p->injection->name,"rcfd_tracer") == 0){
+    if(strcmp(p->injection->name, "rcfd_tracer") == 0){
 
         int phase_count = rcfd_get_phase_count(myrcfd);
         rCFD_type *rcfd = (rCFD_type*)myrcfd;
@@ -1393,7 +1393,7 @@ double *rCFD_update_norms(rCFD_type* rcfd)
         norm_count      = rcfd_get_norm_count(myrcfd);
         norm_coarsening = rcfd_get_norm_coarsening(myrcfd);
 
-        norms = malloc(sizeof(double) *  norm_count);
+        norms = malloc(sizeof(double) * norm_count);
 
         thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell,t){
 

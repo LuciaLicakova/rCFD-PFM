@@ -228,7 +228,7 @@
 
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                switch (rcfd->Data_Dict[i_phase][i_data].type){
+                switch(rcfd->Data_Dict[i_phase][i_data].type){
 
                     case RCFD_DATA_GENERIC:
                     {
@@ -237,7 +237,7 @@
 
                         balance_error_exists = 1;
 
-                        while ((balance_error_exists) && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
+                        while((balance_error_exists) && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
 
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
@@ -349,7 +349,7 @@
                         i_frame_c0 = rcfd->Rec->global_frame;
                         i_frame_c1 = rcfd->Rec->global_frame;
 
-                        while ((balance_error_exists) && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
+                        while((balance_error_exists) && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
 
                             // init. _C(i_layer).data_swap
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
@@ -534,7 +534,7 @@
                         i_frame_c0 = rcfd->Rec->global_frame;
                         i_frame_c1 = rcfd->Rec->global_frame;
 
-                        while ((balance_error_exists) && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
+                        while((balance_error_exists) && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
 
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 

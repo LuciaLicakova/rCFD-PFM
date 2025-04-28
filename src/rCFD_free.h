@@ -209,7 +209,7 @@ void free_tracer(rCFD_type *rcfd)
 
         if(rcfd->Tracer->shifts != NULL){
 
-            int     i_phase;
+            int i_phase;
 
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 

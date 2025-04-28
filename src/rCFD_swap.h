@@ -426,8 +426,7 @@
 
                             local_conc = (_C(i_layer).data[i_phase][c0][i_data] + _C(i_layer).data[i_phase][c1][i_data]) / 2.0;
 
-                            d32_local_nom += local_conc * rcfd->Data_Dict[i_phase][i_data].d3_diam;
-
+                            d32_local_nom   += local_conc * rcfd->Data_Dict[i_phase][i_data].d3_diam;
                             d32_local_denom += local_conc * rcfd->Data_Dict[i_phase][i_data].d2_diam;
 
                         }

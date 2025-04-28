@@ -218,13 +218,12 @@
 
     void run_init_loop_phases(rCFD_type* rcfd, const int i_phase)
     {
-    #if RP_NODE
+#if RP_NODE
 
-    #if 1   // local vars
-
+#if 1   // local vars
         int     i_layer, i_cell, i_data;
 
-    #endif
+#endif
 
         i_layer = rcfd->Solver->current_layer;
 

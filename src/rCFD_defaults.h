@@ -1047,13 +1047,13 @@
 
                     sprintf(filename,"%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state2, i_island);
 
-                    fi=fopen(filename,"r");
+                    fi = fopen(filename, "r");
 
-                    if(fi!=NULL){
+                    if(fi != NULL){
 
                         for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                            fscanf(fi,"%d \n", &rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame]);
+                            fscanf(fi, "%d \n", &rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame]);
                         }
 
                         fclose(fi);

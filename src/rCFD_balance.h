@@ -165,9 +165,7 @@
     void balance_update(rCFD_type* rcfd, const int i_phase)
     {
 #if RP_NODE
-        int i_layer;
-
-        i_layer = rcfd->Solver->current_layer;
+        int i_layer = rcfd->Solver->current_layer;
 
         balance_update_mass(rcfd, i_layer, i_phase);
         balance_update_source(rcfd, i_layer, i_phase);

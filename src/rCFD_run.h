@@ -23,9 +23,7 @@
 
     void run_update_layer(rCFD_type* rcfd)
     {
-        int     prev_layer;
-
-        prev_layer = rcfd->Solver->current_layer;
+        int prev_layer = rcfd->Solver->current_layer;
 
         rcfd->Solver->current_layer = rcfd->rCFD_UDF->_user_set_layer(rcfd, rcfd->Solver->current_layer);
 

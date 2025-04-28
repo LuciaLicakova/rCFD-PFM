@@ -1156,7 +1156,7 @@ void rCFD_update_displacement_fields(rCFD_type *rcfd)
     rCFD_set_displacement_fields(rcfd);
 
     rCFD_reset_displacement_fields(rcfd);
-#endif
+#endif // RP_NODE
 }
 
 /**

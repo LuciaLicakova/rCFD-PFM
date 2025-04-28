@@ -606,8 +606,6 @@
                                     if(drift_volume > _C(i_layer).volume[c0]){
 
                                         drift_volume = _C(i_layer).volume[c0];
-
-                                        //Solver.warning[code_swap_drift]++;
                                     }
 
                                     local_drift_exchange =    _C(i_layer).data[i_phase][c0][i_data]

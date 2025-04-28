@@ -360,6 +360,14 @@
 #endif // RP_NODE
     }
 
+    /**
+     * @brief set the number of cell nodes extracted from from the ANSYS Fluent
+     *        mesh in the rCFD Node_Dict. Note that this overwrites the
+     *        parameter that may have been read from rCFD topo files
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_set_node_dict(void *handle, const short i_layer)
     {
 #if RP_NODE

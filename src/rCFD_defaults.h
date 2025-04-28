@@ -469,8 +469,6 @@
 
             _NODE_DICT(i_layer).number_of_ext_node_references = 0;
         }
-
-        // Note: can only be set by from topo file
     }
 
     void default_Dump_Dict(rCFD_type* rcfd)

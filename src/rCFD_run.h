@@ -213,7 +213,7 @@
 
             balance_init_source(rcfd, i_layer, i_phase);
         }
-#endif
+#endif // RP_NODE
     }
 
     void run_init_loop_phases(rCFD_type* rcfd, const int i_phase)
@@ -245,7 +245,7 @@
             balance_init_cross_partition_fluxes(rcfd, i_layer, i_phase);
         }
 
-    #endif
+#endif // RP_NODE
     }
 
 #endif

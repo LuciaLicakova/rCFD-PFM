@@ -43,19 +43,20 @@
 
                     case RCFD_DATA_TEMPERATURE:
                     {
-                        rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data] *
-
-                            _C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase] * rcfd->Phase_Dict[i_phase].density * rcfd->Phase_Dict[i_phase].heat_capacity;
-
+                        rcfd->Balance[i_phase][i_data].mass_integral +=   _C(i_layer).data[i_phase][i_cell][i_data]
+                                                                        * _C(i_layer).volume[i_cell]
+                                                                        * _C(i_layer).vof[i_frame][i_cell][i_phase]
+                                                                        * rcfd->Phase_Dict[i_phase].density
+                                                                        * rcfd->Phase_Dict[i_phase].heat_capacity;
                         break;
                     }
 
                     case RCFD_DATA_CONCENTRATION:
                     {
-                        rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data] *
-
-                            _C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase] * rcfd->Phase_Dict[i_phase].density;
-
+                        rcfd->Balance[i_phase][i_data].mass_integral +=   _C(i_layer).data[i_phase][i_cell][i_data]
+                                                                        * _C(i_layer).volume[i_cell]
+                                                                        * _C(i_layer).vof[i_frame][i_cell][i_phase]
+                                                                        * rcfd->Phase_Dict[i_phase].density;
                         break;
                     }
 
@@ -180,10 +181,8 @@
         // calc. Balance.mass_error
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-            rcfd->Balance[i_phase][i_data].mass_error =
-
-                rcfd->Balance[i_phase][i_data].mass_integral_target - rcfd->Balance[i_phase][i_data].mass_integral;
-
+            rcfd->Balance[i_phase][i_data].mass_error =   rcfd->Balance[i_phase][i_data].mass_integral_target
+                                                        - rcfd->Balance[i_phase][i_data].mass_integral;
             rcfd->Balance[i_phase][i_data].mass_error_global = PRF_GRSUM1(rcfd->Balance[i_phase][i_data].mass_error);
         }
 
@@ -252,7 +251,10 @@
                                 c0 = _F(i_layer).c0[i_face];
                                 c1 = _F(i_layer).c1[i_face];
 
-                                available_exchange += 0.5 * fabs(_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) * rcfd->Solver_Dict->face_swap_max_per_loop;
+                                available_exchange +=   0.5
+                                                      * fabs(  _C(i_layer).data[i_phase][c1][i_data]
+                                                             - _C(i_layer).data[i_phase][c0][i_data])
+                                                      * rcfd->Solver_Dict->face_swap_max_per_loop;
                             }
 
                             if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_GLOBAL){
@@ -289,16 +291,18 @@
 
                                     if(rcfd->Balance[i_phase][i_data].mass_error_global > 0.0){
 
-                                        _C(i_layer).data_swap[i_phase][c0][i_data] += 0.5 * exchange_ratio *
-
-                                            (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) * rcfd->Solver_Dict->face_swap_max_per_loop;
+                                        _C(i_layer).data_swap[i_phase][c0][i_data] += 0.5
+                                                                                    * exchange_ratio
+                                                                                    * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
+                                                                                    * rcfd->Solver_Dict->face_swap_max_per_loop;
                                     }
 
                                     if(rcfd->Balance[i_phase][i_data].mass_error_global < 0.0){
 
-                                        _C(i_layer).data_swap[i_phase][c1][i_data] -= 0.5 * exchange_ratio *
-
-                                            (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) * rcfd->Solver_Dict->face_swap_max_per_loop;
+                                        _C(i_layer).data_swap[i_phase][c1][i_data] -= 0.5
+                                                                                    * exchange_ratio
+                                                                                    * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
+                                                                                    * rcfd->Solver_Dict->face_swap_max_per_loop;
                                     }
                                 }
                             }
@@ -313,10 +317,12 @@
                             }
 
                             rcfd->Balance[i_phase][i_data].mass_integral_global = PRF_GRSUM1(rcfd->Balance[i_phase][i_data].mass_integral);
+                            rcfd->Balance[i_phase][i_data].mass_error_global =    rcfd->Balance[i_phase][i_data].mass_integral_target_global
+                                                                                - rcfd->Balance[i_phase][i_data].mass_integral_global;
 
-                            rcfd->Balance[i_phase][i_data].mass_error_global = rcfd->Balance[i_phase][i_data].mass_integral_target_global - rcfd->Balance[i_phase][i_data].mass_integral_global;
-
-                            if(fabs(rcfd->Balance[i_phase][i_data].mass_error_global) < fabs(rcfd->Balance_Dict[i_phase][i_data].accuracy_level * rcfd->Balance[i_phase][i_data].mass_integral_target_global)){
+                            if(  fabs(rcfd->Balance[i_phase][i_data].mass_error_global)
+                               < fabs(  rcfd->Balance_Dict[i_phase][i_data].accuracy_level
+                                      * rcfd->Balance[i_phase][i_data].mass_integral_target_global)){
 
                                 balance_error_exists = 0;
                             }
@@ -370,7 +376,8 @@
                                     i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
 #endif
 
-                                    if((_C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase]) < (_C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase])){
+                                    if(   (_C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase])
+                                        < (_C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase])){
 
                                         vol_flip = _C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase];
                                     }
@@ -378,9 +385,10 @@
                                         vol_flip = _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase];
                                     }
 
-                                    available_exchange += 0.5 * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) *
-
-                                        vol_flip * rcfd->Phase_Dict[i_phase].density * rcfd->Solver_Dict->face_swap_max_per_loop;
+                                    available_exchange += 0.5
+                                                        * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
+                                                        * vol_flip * rcfd->Phase_Dict[i_phase].density
+                                                        * rcfd->Solver_Dict->face_swap_max_per_loop;
                                 }
                             }
 
@@ -392,9 +400,8 @@
 
                                     if(available_exchange > 0.0){
 
-                                        exchange_ratio = fabs(rcfd->Balance[i_phase][i_data].mass_error_global) /
-
-                                            available_exchange;
+                                        exchange_ratio = fabs(rcfd->Balance[i_phase][i_data].mass_error_global)
+                                                        / available_exchange;
                                     }
                                     else{
                                         exchange_ratio = 0.0;
@@ -437,16 +444,20 @@
 
                                     if(rcfd->Balance[i_phase][i_data].mass_error_global > 0.0){
 
-                                        _C(i_layer).data_swap[i_phase][c0][i_data] += exchange_ratio * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) *
-
-                                            vol_flip * rcfd->Phase_Dict[i_phase].density * rcfd->Solver_Dict->face_swap_max_per_loop;
+                                        _C(i_layer).data_swap[i_phase][c0][i_data] += exchange_ratio
+                                                                                    * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
+                                                                                    * vol_flip
+                                                                                    * rcfd->Phase_Dict[i_phase].density
+                                                                                    * rcfd->Solver_Dict->face_swap_max_per_loop;
                                     }
 
                                     if(rcfd->Balance[i_phase][i_data].mass_error_global < 0.0){
 
-                                        _C(i_layer).data_swap[i_phase][c1][i_data] -= exchange_ratio * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) *
-
-                                            vol_flip * rcfd->Phase_Dict[i_phase].density * rcfd->Solver_Dict->face_swap_max_per_loop;
+                                        _C(i_layer).data_swap[i_phase][c1][i_data] -= exchange_ratio
+                                                                                    * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
+                                                                                    * vol_flip
+                                                                                    * rcfd->Phase_Dict[i_phase].density
+                                                                                    * rcfd->Solver_Dict->face_swap_max_per_loop;
                                     }
                                 }
                             }
@@ -463,23 +474,34 @@
 
                                 if((_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase] * rcfd->Phase_Dict[i_phase].density) > 0.0){
 
-                                    _C(i_layer).data[i_phase][i_cell][i_data] = (_C(i_layer).data[i_phase][i_cell][i_data] * _C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase] * rcfd->Phase_Dict[i_phase].density + _C(i_layer).data_swap[i_phase][i_cell][i_data]) /
-
-                                        (_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase] * rcfd->Phase_Dict[i_phase].density);
+                                    _C(i_layer).data[i_phase][i_cell][i_data] = (
+                                                                                    _C(i_layer).data[i_phase][i_cell][i_data]
+                                                                                  * _C(i_layer).volume[i_cell]
+                                                                                  * _C(i_layer).vof[i_frame][i_cell][i_phase]
+                                                                                  * rcfd->Phase_Dict[i_phase].density
+                                                                                  + _C(i_layer).data_swap[i_phase][i_cell][i_data]
+                                                                                )
+                                                                                /
+                                                                                (
+                                                                                    _C(i_layer).volume[i_cell]
+                                                                                  * _C(i_layer).vof[i_frame][i_cell][i_phase]
+                                                                                  * rcfd->Phase_Dict[i_phase].density
+                                                                                );
                                 }
 
-                                rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data] *
-
-                                    _C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase] * rcfd->Phase_Dict[i_phase].density;
+                                rcfd->Balance[i_phase][i_data].mass_integral +=   _C(i_layer).data[i_phase][i_cell][i_data]
+                                                                                * _C(i_layer).volume[i_cell]
+                                                                                * _C(i_layer).vof[i_frame][i_cell][i_phase]
+                                                                                * rcfd->Phase_Dict[i_phase].density;
                             }
 
                             rcfd->Balance[i_phase][i_data].mass_integral_global = PRF_GRSUM1(rcfd->Balance[i_phase][i_data].mass_integral);
+                            rcfd->Balance[i_phase][i_data].mass_error_global =    rcfd->Balance[i_phase][i_data].mass_integral_target_global
+                                                                                - rcfd->Balance[i_phase][i_data].mass_integral_global;
 
-                            rcfd->Balance[i_phase][i_data].mass_error_global = rcfd->Balance[i_phase][i_data].mass_integral_target_global - rcfd->Balance[i_phase][i_data].mass_integral_global;
-
-                            if(fabs(rcfd->Balance[i_phase][i_data].mass_error_global) <
-
-                                (rcfd->Balance_Dict[i_phase][i_data].accuracy_level * rcfd->Balance[i_phase][i_data].mass_integral_target_global)){
+                            if(fabs(rcfd->Balance[i_phase][i_data].mass_error_global)
+                                < (  rcfd->Balance_Dict[i_phase][i_data].accuracy_level
+                                   * rcfd->Balance[i_phase][i_data].mass_integral_target_global)){
 
                                 balance_error_exists = 0;
                             }
@@ -489,8 +511,9 @@
 
                         // i_while = PRF_GIHIGH1(i_while);
 
-                        if( (i_while == rcfd->Balance_Dict[i_phase][i_data].max_correction_loops) &&
-                            (fabs(rcfd->Balance[i_phase][i_data].mass_integral_target_global - rcfd->Balance[i_phase][i_data].mass_integral_global)
+                        if( (i_while == rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)
+                            && (fabs(  rcfd->Balance[i_phase][i_data].mass_integral_target_global
+                                     - rcfd->Balance[i_phase][i_data].mass_integral_global)
                                 < rcfd->Balance_Dict[i_phase][i_data].accuracy_level)){
 
                             report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN_BALANCE,
@@ -545,11 +568,12 @@
                                         vol_flip = _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase];
                                     }
 
-                                    available_exchange += 0.5 * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) *
-
-                                        vol_flip * rcfd->Phase_Dict[i_phase].density * rcfd->Phase_Dict[i_phase].heat_capacity *
-
-                                        rcfd->Solver_Dict->face_swap_max_per_loop;
+                                    available_exchange += 0.5
+                                                        * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
+                                                        * vol_flip
+                                                        * rcfd->Phase_Dict[i_phase].density
+                                                        * rcfd->Phase_Dict[i_phase].heat_capacity
+                                                        * rcfd->Solver_Dict->face_swap_max_per_loop;
                                 }
                             }
 
@@ -561,9 +585,8 @@
 
                                     if(available_exchange > 0.0){
 
-                                        exchange_ratio = fabs(rcfd->Balance[i_phase][i_data].mass_error_global) /
-
-                                            available_exchange;
+                                        exchange_ratio = fabs(rcfd->Balance[i_phase][i_data].mass_error_global)
+                                                        / available_exchange;
                                     }
                                     else{
                                         exchange_ratio = 0.0;
@@ -596,7 +619,8 @@
                                     i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
 #endif
 
-                                    if((_C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase]) < (_C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase])){
+                                    if(   (_C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase])
+                                        < (_C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase])){
 
                                         vol_flip = _C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase];
                                     }
@@ -606,20 +630,22 @@
 
                                     if(rcfd->Balance[i_phase][i_data].mass_error_global > 0.0){
 
-                                        _C(i_layer).data_swap[i_phase][c0][i_data] += exchange_ratio * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) *
-
-                                            vol_flip * rcfd->Phase_Dict[i_phase].density * rcfd->Phase_Dict[i_phase].heat_capacity *
-
-                                            rcfd->Solver_Dict->face_swap_max_per_loop;
+                                        _C(i_layer).data_swap[i_phase][c0][i_data] += exchange_ratio
+                                                                                    * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
+                                                                                    * vol_flip
+                                                                                    * rcfd->Phase_Dict[i_phase].density
+                                                                                    * rcfd->Phase_Dict[i_phase].heat_capacity
+                                                                                    * rcfd->Solver_Dict->face_swap_max_per_loop;
                                     }
 
                                     if(rcfd->Balance[i_phase][i_data].mass_error_global < 0.0){
 
-                                        _C(i_layer).data_swap[i_phase][c1][i_data] -= exchange_ratio * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data]) *
-
-                                            vol_flip * rcfd->Phase_Dict[i_phase].density * rcfd->Phase_Dict[i_phase].heat_capacity *
-
-                                            rcfd->Solver_Dict->face_swap_max_per_loop;
+                                        _C(i_layer).data_swap[i_phase][c1][i_data] -= exchange_ratio
+                                                                                    * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
+                                                                                    * vol_flip
+                                                                                    * rcfd->Phase_Dict[i_phase].density
+                                                                                    * rcfd->Phase_Dict[i_phase].heat_capacity
+                                                                                    * rcfd->Solver_Dict->face_swap_max_per_loop;
                                     }
                                 }
                             }
@@ -634,25 +660,40 @@
                                 i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
 #endif
 
-                                if((_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase] * rcfd->Phase_Dict[i_phase].density * rcfd->Phase_Dict[i_phase].heat_capacity) > 0.0){
+                                if((_C(i_layer).volume[i_cell]
+                                        * _C(i_layer).vof[i_frame][i_cell][i_phase]
+                                        * rcfd->Phase_Dict[i_phase].density
+                                        * rcfd->Phase_Dict[i_phase].heat_capacity)
+                                    > 0.0){
 
-                                    _C(i_layer).data[i_phase][i_cell][i_data] = (_C(i_layer).data[i_phase][i_cell][i_data] * _C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase] *
-
-                                        rcfd->Phase_Dict[i_phase].density * rcfd->Phase_Dict[i_phase].heat_capacity + _C(i_layer).data_swap[i_phase][i_cell][i_data]) /
-
-                                        (_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase] * rcfd->Phase_Dict[i_phase].density * rcfd->Phase_Dict[i_phase].heat_capacity);
+                                    _C(i_layer).data[i_phase][i_cell][i_data] = (
+                                                                                    _C(i_layer).data[i_phase][i_cell][i_data]
+                                                                                  * _C(i_layer).volume[i_cell]
+                                                                                  * _C(i_layer).vof[i_frame][i_cell][i_phase]
+                                                                                  * rcfd->Phase_Dict[i_phase].density
+                                                                                  * rcfd->Phase_Dict[i_phase].heat_capacity
+                                                                                  + _C(i_layer).data_swap[i_phase][i_cell][i_data]
+                                                                                )
+                                                                                /
+                                                                                (
+                                                                                    _C(i_layer).volume[i_cell]
+                                                                                  * _C(i_layer).vof[i_frame][i_cell][i_phase]
+                                                                                  * rcfd->Phase_Dict[i_phase].density
+                                                                                  * rcfd->Phase_Dict[i_phase].heat_capacity
+                                                                                );
                                 }
 
-                                rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data] *
-
-                                    _C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase] * rcfd->Phase_Dict[i_phase].density * rcfd->Phase_Dict[i_phase].heat_capacity;
+                                rcfd->Balance[i_phase][i_data].mass_integral +=   _C(i_layer).data[i_phase][i_cell][i_data]
+                                                                                * _C(i_layer).volume[i_cell]
+                                                                                * _C(i_layer).vof[i_frame][i_cell][i_phase]
+                                                                                * rcfd->Phase_Dict[i_phase].density
+                                                                                * rcfd->Phase_Dict[i_phase].heat_capacity;
                             }
 
                             rcfd->Balance[i_phase][i_data].mass_integral_global = PRF_GRSUM1(rcfd->Balance[i_phase][i_data].mass_integral);
 
-                            rcfd->Balance[i_phase][i_data].mass_error_global = rcfd->Balance[i_phase][i_data].mass_integral_target_global -
-
-                                rcfd->Balance[i_phase][i_data].mass_integral_global;
+                            rcfd->Balance[i_phase][i_data].mass_error_global =    rcfd->Balance[i_phase][i_data].mass_integral_target_global
+                                                                                - rcfd->Balance[i_phase][i_data].mass_integral_global;
 
                             if(fabs(rcfd->Balance[i_phase][i_data].mass_error_global) <
 

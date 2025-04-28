@@ -909,9 +909,9 @@
 
                         // if neighbor is valid and new, add it to the list of neighbor_ids,
                         // if neighbor_ids is full - report error and return
-                        if( (neigh_cell != i_cell) &&
-                            !array_contains_value(neighbor_ids, found_neighbors_count, neigh_cell) &&       // new next neighbor cell
-                            (cell2cell_distance(rcfd, i_layer, i_cell, neigh_cell) < neigh_cutoff_dist)){   // within cutoff distance
+                        if( (neigh_cell != i_cell)
+                            && !array_contains_value(neighbor_ids, found_neighbors_count, neigh_cell)           // new next neighbor cell
+                            && (cell2cell_distance(rcfd, i_layer, i_cell, neigh_cell) < neigh_cutoff_dist)){    // within cutoff distance
 
                             if(found_neighbors_count >= max_neighbors){
 

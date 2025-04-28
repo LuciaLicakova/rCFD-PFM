@@ -208,9 +208,12 @@
                     // write balance and close file
                     if(f_balance){
 
-                        fprintf(f_balance, "%d, %d, %d, %e, %e\n", rcfd->Solver->global_run_counter, i_phase, i_data,
-
-                            rcfd->Balance[i_phase][i_data].mass_integral_global, rcfd->Balance[i_phase][i_data].mass_integral_target_global);
+                        fprintf(f_balance, "%d, %d, %d, %e, %e\n",
+                                rcfd->Solver->global_run_counter,
+                                i_phase,
+                                i_data,
+                                rcfd->Balance[i_phase][i_data].mass_integral_global,
+                                rcfd->Balance[i_phase][i_data].mass_integral_target_global);
 
                         fclose(f_balance);
                     }

@@ -360,8 +360,8 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
             return -1;
         }
 
-        if((i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers) ||
-           (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)){
+        if(    (i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            || (i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                          "[%d] rcfd_set_displacement_fields: invalid args", myid);

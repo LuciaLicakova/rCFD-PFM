@@ -1198,8 +1198,8 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     }
     i_off %= udsi_per_phase;
 
-    if (THREAD_STORAGE(F_C0_THREAD(i_face, t), SV_UDS_I(i_uds)) != NULL
-            && ((n_time % rcfd_get_monitoring_interval(myrcfd)) != 0)){
+    if(THREAD_STORAGE(F_C0_THREAD(i_face, t), SV_UDS_I(i_uds)) != NULL
+        && ((n_time % rcfd_get_monitoring_interval(myrcfd)) != 0)){
 
         // calculate the boundary value for the fixed gradient BC and the neighboring cell center
         begin_f_loop_int(i_face, t){
@@ -1401,9 +1401,9 @@ double *rCFD_update_norms(rCFD_type* rcfd)
 
                 if(phase_count == 1){
 
-                    norms[i_norm] = sqrt(   C_U(i_fluent_cell,t) * C_U(i_fluent_cell,t) +
-                                            C_V(i_fluent_cell,t) * C_V(i_fluent_cell,t) +
-                                            C_W(i_fluent_cell,t) * C_W(i_fluent_cell,t) );
+                    norms[i_norm] = sqrt(   C_U(i_fluent_cell,t) * C_U(i_fluent_cell,t)
+                                          + C_V(i_fluent_cell,t) * C_V(i_fluent_cell,t)
+                                          + C_W(i_fluent_cell,t) * C_W(i_fluent_cell,t) );
                 }
                 else{
 

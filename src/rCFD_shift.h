@@ -496,9 +496,17 @@
                     // fill c0 with c1 data
                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                        _C(i_layer).data_swap[i_phase][c0][i_data] =
-                            (_C(i_layer).weight_after_shift[c1] * _C(i_layer).data_shift[i_phase][c1][i_data] + _C(i_layer).weight_after_swap[c0] * _C(i_layer).data_swap[i_phase][c0][i_data]) /
-                            (_C(i_layer).weight_after_shift[c1] + _C(i_layer).weight_after_swap[c0]);
+                        _C(i_layer).data_swap[i_phase][c0][i_data] =  (
+                                                                          _C(i_layer).weight_after_shift[c1]
+                                                                        * _C(i_layer).data_shift[i_phase][c1][i_data]
+                                                                        + _C(i_layer).weight_after_swap[c0]
+                                                                        * _C(i_layer).data_swap[i_phase][c0][i_data]
+                                                                      )
+                                                                      /
+                                                                      (
+                                                                          _C(i_layer).weight_after_shift[c1]
+                                                                        + _C(i_layer).weight_after_swap[c0]
+                                                                      );
                     }
 
                     _C(i_layer).weight_after_swap[c0] += _C(i_layer).weight_after_shift[c1];

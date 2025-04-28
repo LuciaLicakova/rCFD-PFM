@@ -511,8 +511,12 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
             shift_coords[i] = &shifts_from_my_node_cal_coords[3*i];
         }
 
-        int number_of_new_shifts = shift_calibrate(rcfd, i_layer, i_phase,
-            shifts_from_my_node, shift_coords, shifts_from_my_node_count);
+        int number_of_new_shifts = shift_calibrate(rcfd,
+                                                   i_layer,
+                                                   i_phase,
+                                                   shifts_from_my_node,
+                                                   shift_coords,
+                                                   shifts_from_my_node_count);
 
         if(number_of_new_shifts > 0){
 
@@ -1213,7 +1217,10 @@ void prep_set_local_diffusion_field(double *local_diff, const C2C_shift_type *sh
             i_shift++;
         }
 
-        local_diff[shifts[i_shift_prim].c1] = prep_get_interpolation_diffusivity(shifts_to_cell, shifts_to_cell_found, timestep_size, cell_centers_to_cell);
+        local_diff[shifts[i_shift_prim].c1] = prep_get_interpolation_diffusivity(shifts_to_cell,
+                                                                                 shifts_to_cell_found,
+                                                                                 timestep_size,
+                                                                                 cell_centers_to_cell);
 
         i_shift_prim++;
         cells_found++;
@@ -1317,8 +1324,12 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                         // add new tracers by interpolation
                         if(number_of_per_node_shifts > 0){
 
-                            int number_of_new_shifts = shift_calibrate(rcfd, i_layer, i_phase,
-                                per_node_shift, per_node_shift_cal_coord, number_of_per_node_shifts);
+                            int number_of_new_shifts = shift_calibrate(rcfd,
+                                                                       i_layer,
+                                                                       i_phase,
+                                                                       per_node_shift,
+                                                                       per_node_shift_cal_coord,
+                                                                       number_of_per_node_shifts);
 
                             if(number_of_new_shifts > 0){
 
@@ -1374,27 +1385,27 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                     memset(&_C(i_layer).local_diff[0][0][0], 0, sizeof(double) * 1 * rcfd->Solver_Dict->number_of_phases * _CELL_DICT(i_layer).number_of_cells);
 
                     prep_set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
-                                              rcfd->Tracer->shifts[i_phase],
-                                              number_of_per_node_shifts,
-                                              rcfd->Solver_Dict->global_time_step,
-                                              _C(i_layer).x,
-                                              0);
+                                                    rcfd->Tracer->shifts[i_phase],
+                                                    number_of_per_node_shifts,
+                                                    rcfd->Solver_Dict->global_time_step,
+                                                    _C(i_layer).x,
+                                                    0);
 
                     double **cell_centers_parallel = prep_malloc_cell_centers_parallel(rcfd,
-                                                                                  &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
-                                                                                  shift_to_my_node_count,
-                                                                                  _C(i_layer).x);
+                                                                                        &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
+                                                                                        shift_to_my_node_count,
+                                                                                        _C(i_layer).x);
 
                     // no need to set a diffusion field or free cell_centers_parallel if there are no parallel shifts
                     // (but the allocation process above uses parallel communication, so it always needs to happen)
                     if(shift_to_my_node_count > 0){
 
                         prep_set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
-                                                  &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
-                                                  shift_to_my_node_count,
-                                                  rcfd->Solver_Dict->global_time_step,
-                                                  cell_centers_parallel,
-                                                  1);
+                                                        &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
+                                                        shift_to_my_node_count,
+                                                        rcfd->Solver_Dict->global_time_step,
+                                                        cell_centers_parallel,
+                                                        1);
                     }
 
                     free_r_2d(cell_centers_parallel);

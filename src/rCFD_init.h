@@ -781,17 +781,18 @@ void init_data(rCFD_type *rcfd)
                             break;
 
                         case RCFD_DATA_CONCENTRATION:
-                            rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data] *
-
-                                rcfd->Phase_Dict[i_phase].density * _C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase];
-
+                            rcfd->Balance[i_phase][i_data].mass_integral +=   _C(i_layer).data[i_phase][i_cell][i_data]
+                                                                            * rcfd->Phase_Dict[i_phase].density
+                                                                            * _C(i_layer).volume[i_cell]
+                                                                            * _C(i_layer).vof[i_frame][i_cell][i_phase];
                             break;
 
                         case RCFD_DATA_TEMPERATURE:
-                            rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data] *
-
-                                rcfd->Phase_Dict[i_phase].heat_capacity * rcfd->Phase_Dict[i_phase].density * _C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase];
-
+                            rcfd->Balance[i_phase][i_data].mass_integral +=   _C(i_layer).data[i_phase][i_cell][i_data]
+                                                                            * rcfd->Phase_Dict[i_phase].heat_capacity
+                                                                            * rcfd->Phase_Dict[i_phase].density
+                                                                            * _C(i_layer).volume[i_cell]
+                                                                            * _C(i_layer).vof[i_frame][i_cell][i_phase];
                             break;
 
                         default: break;

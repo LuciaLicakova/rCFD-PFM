@@ -165,6 +165,7 @@ void dump_vtk_topo_points(FILE *fout, int file_type, double **x, int n_points, i
     int i, i_point = 0;
 
     if(file_type == RCFD_FILE_ASCII){
+
         int i_triple;
 
         // fill up last line from prev process if necessary
@@ -194,6 +195,7 @@ void dump_vtk_topo_points(FILE *fout, int file_type, double **x, int n_points, i
         }
     }
     else{
+
 #if DOUBLE_PRECISION
         double BE_x;
 #else
@@ -312,6 +314,7 @@ void dump_vtk_topo_cells(FILE *fout, int file_type, int **nodes, int *nodes_per_
                 ++i_polyhedron;
             }
             else{
+
                 int nodes_with_offset[RCFD_MAX_NODES_PER_CELL];
 
                 for(i_node = 0; i_node < n_nodes; ++i_node){
@@ -398,6 +401,7 @@ void dump_vtk_topo_multi(rCFD_type *rcfd, FILE *fout)
             }
         }
         else{ // FT_BINARY
+
             char buffer[64];
             snprintf(buffer, 64, "\nCELLS %d %d\n", n_local_cells, n_local_cells + n_node_ref);
             fwrite(buffer, sizeof(char), strlen(buffer), fout);
@@ -592,6 +596,7 @@ void dump_vtk_topo0(rCFD_type *rcfd, FILE *fout)
         }
     }
     else{
+
         if(n_local_points > 0){
 
             PRF_CSEND_REAL(node_zero, x[0], n_local_points * 3, myid);
@@ -1002,6 +1007,7 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
                         }
                     }
                     else{
+
                         char buffer[80];
                         snprintf(buffer, 80, "SCALARS phase%d_data%d %s 1\n"
                                              "LOOKUP_TABLE default\n", i_phase, i_data, DOUBLE_PRECISION?"double":"float");
@@ -1264,6 +1270,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                         }
                     }
                     else{
+
                         for(i_cell = 0; i_cell < n_cells_all[i_compute_node]; ++i_cell){
 #if DOUBLE_PRECISION
                             double vof = vof_data_all[i_compute_node][i_cell][i_phase];
@@ -1469,6 +1476,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                 free(cell_user_data_all);
             }
             else{
+
                 if(n_cells_all[myid] > 0){
 
                     PRF_CSEND_REAL(node_zero, cell_user_data[0], n_cells_all[myid] * user_data_count, myid);
@@ -1501,6 +1509,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
                         PRF_CRECV_REAL(i_compute_node, cell_rec_user_data_all[i_compute_node][0], n_cells_all[i_compute_node] * rec_user_data_count, i_compute_node);
                     }
                     else{
+
                         cell_rec_user_data_all[i_compute_node] = NULL;
                     }
                 }

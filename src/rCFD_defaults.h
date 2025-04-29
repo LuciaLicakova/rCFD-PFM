@@ -1,3 +1,13 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_defaults.h
+ * @copyright   (C) 2021
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #ifndef RCFD_DEFAULTS
 #define RCFD_DEFAULTS
 
@@ -15,13 +25,6 @@
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
-
-/* (C)  2021-..
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 
     void default_Report(rCFD_type* rcfd)

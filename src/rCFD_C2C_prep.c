@@ -1,3 +1,13 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_C2C_prep.c
+ * @copyright   (C) 2021
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #include <stdio.h>
 
 #include "udf.h"
@@ -6,15 +16,6 @@
 #include "rCFD_macros.h"
 #include "rCFD_fluent.h"
 #include "rCFD_user.h"
-
-/* (C)  2021
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
-
-
 
 // case-specific udf extensions
 #if 1

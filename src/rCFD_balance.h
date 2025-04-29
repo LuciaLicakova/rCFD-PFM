@@ -1,16 +1,19 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_balance.h
+ * @copyright   (C) 2023
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #ifndef RCFD_BALANCE
 #define RCFD_BALANCE
 
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
 #include "rCFD_topo.h"
-
-/* (C)  2023
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
     void balance_update_mass(rCFD_type* rcfd, const int i_layer, const int i_phase)
     {

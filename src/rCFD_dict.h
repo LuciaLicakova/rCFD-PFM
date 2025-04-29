@@ -1,12 +1,15 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_dict.h
+ * @copyright   (C) 2023
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Daniel Queteschiner
+ *****************************************************************************/
+
 #ifndef RCFD_DICT_H
 #define RCFD_DICT_H
-
-/* (C) 2023
-    Daniel Queteschiner
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 #include <stdlib.h>
 #include <string.h>

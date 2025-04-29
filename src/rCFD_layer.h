@@ -1,3 +1,13 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_layer.h
+ * @copyright   (C) 2022
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #ifndef RCFD_LAYERS
 #define RCFD_LAYERS
 
@@ -5,13 +15,6 @@
 #include "rCFD_macros.h"
 #include "rCFD_types.h"
 
-
-/* (C)  2022
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
     /**
      * @brief set all pointers of the Cell struct of the given layer to NULL

@@ -1,7 +1,7 @@
 /******************************************************************************
  * @internal
  * @file        rCFD_dump.h
- * @copyright   (C) 2024-
+ * @copyright   (C) 2024
  *              Particulate Flow Modelling,
  *              Johannes Kepler University, Linz, Austria
  * @website     www.particulate-flow.at

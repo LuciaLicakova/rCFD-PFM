@@ -1,3 +1,13 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_init.h
+ * @copyright   (C) 2021
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #ifndef RCFD_INIT
 #define RCFD_INIT
 
@@ -10,13 +20,6 @@
 #include "rCFD_layer.h"
 #include "rCFD_report.h"
 #include "rCFD_topo.h"
-
-/* (C)  2021
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 void init_user(rCFD_type *rcfd);
 void init_parallel(rCFD_type *rcfd, MPI_Comm comm);

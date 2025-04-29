@@ -1,16 +1,19 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_parallel.h
+ * @copyright   (C) 2021
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #ifndef RCFD_PARALLEL
 #define RCFD_PARALLEL
 
 #include "rCFD.h"
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
-
-/* (C)  2021-22
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 #if 1 /* macros */
 

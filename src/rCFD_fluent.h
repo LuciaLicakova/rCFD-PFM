@@ -1,9 +1,13 @@
-/* (C) 2023
-    Daniel Queteschiner
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
+/******************************************************************************
+ * @internal
+ * @file        rCFD_fluent.h
+ * @copyright   (C) 2023
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ * @authors     Daniel Queteschiner
+ *****************************************************************************/
 
 #ifndef RCFD_FLUENT_H
 #define RCFD_FLUENT_H

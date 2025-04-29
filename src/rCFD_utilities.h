@@ -1,12 +1,15 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_utilities.h
+ * @copyright   (C) 2023
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #ifndef RCFD_UTILITIES_H
 #define RCFD_UTILITIES_H
-
-/* (C) 2023
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 
 /**

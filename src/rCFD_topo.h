@@ -1,7 +1,7 @@
 /******************************************************************************
  * @internal
  * @file        rCFD_topo.h
- * @copyright   (C) 2023-
+ * @copyright   (C) 2023
  *              Particulate Flow Modelling,
  *              Johannes Kepler University, Linz, Austria
  * @website     www.particulate-flow.at

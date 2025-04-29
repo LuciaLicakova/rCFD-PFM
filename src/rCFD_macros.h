@@ -1,14 +1,18 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_macros.h
+ * @copyright   (C) 2021
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #ifndef RCFD_MACROS
 #define RCFD_MACROS
 
 #include "rCFD.h"
 
-/* (C)  2021-22
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 #if 1   /* global definitions */
 

@@ -77,7 +77,7 @@
 DEFINE_ON_DEMAND(rCFD_init_all)
 /*************************************************************************************/
 {
-    g_start_n_time = N_TIME;
+    g_start_n_time = N_TIME + 1;
     fluent_init_topo();
 
     rcfd_open_no_mpi(0, NULL, &myrcfd);

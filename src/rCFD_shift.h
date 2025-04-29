@@ -201,8 +201,8 @@
                                         rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[0][i_shift].w0 =     0.0;
                                     }
 
-                                    total_number_of_C2Cs_read +=
-                                        rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts[0] + rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[0];
+                                    total_number_of_C2Cs_read +=  rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts[0]
+                                                                + rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[0];
                                 }
 
                                 /* B.4.3. fill C2Cs.shifts/shifts_in by tmp_C2Cs*/

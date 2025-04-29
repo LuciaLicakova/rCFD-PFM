@@ -111,7 +111,6 @@
 
     void default_File_Dict(rCFD_type* rcfd)
     {
-
         /* Node-0 generates folder structure */
         if(myid == 0){
 
@@ -284,7 +283,6 @@
 
     void default_Rec_Dict(rCFD_type* rcfd)
     {
-
         rcfd->Rec_Dict->format = RCFD_REC_QUARTER_JUMPS;
 
         rcfd->Rec_Dict->monitor_rec_frames_on = 0;
@@ -404,31 +402,22 @@
     void default_Topo_Dict(rCFD_type* rcfd)
     {
         rcfd->Topo_Dict->Cell_Dict = NULL;
-
         rcfd->Topo_Dict->Face_Dict = NULL;
-
         rcfd->Topo_Dict->Node_Dict = NULL;
     }
 
     void default_Cell_Dict(rCFD_type* rcfd)
     {
-
-#if 1   // local vars
-
-        int     i_layer;
-#endif
+        int i_layer;
 
         // set Cell_Dict Vars
         for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
             _CELL_DICT(i_layer).number_of_int_cells = 0;
-
             _CELL_DICT(i_layer).number_of_ext_cells = 0;
-
             _CELL_DICT(i_layer).number_of_cells = 0;
 
             _CELL_DICT(i_layer).number_of_user_vars = 0;
-
             _CELL_DICT(i_layer).number_of_rec_user_vars = 0;
 
             _CELL_DICT(i_layer).next_neigh_cell_skin_factor = 2.0;
@@ -439,19 +428,13 @@
 
     void default_Face_Dict(rCFD_type* rcfd)
     {
-
-#if 1   // local vars
-
-        int     i_layer;
-#endif
+        int i_layer;
 
         // set Face_Dict vars
         for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
             _FACE_DICT(i_layer).number_of_int_faces = 0;
-
             _FACE_DICT(i_layer).number_of_ext_faces = 0;
-
             _FACE_DICT(i_layer).number_of_faces = 0;
         }
 
@@ -460,15 +443,13 @@
 
     void default_Node_Dict(rCFD_type* rcfd)
     {
-        int     i_layer;
+        int i_layer;
 
         // set Node_Dict vars
         for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
             _NODE_DICT(i_layer).number_of_nodes = 0;
-
             _NODE_DICT(i_layer).number_of_int_node_references = 0;
-
             _NODE_DICT(i_layer).number_of_ext_node_references = 0;
         }
     }
@@ -555,9 +536,7 @@
     {
 #if RP_NODE
         rcfd->Topo->Cell = NULL;
-
         rcfd->Topo->Face = NULL;
-
         rcfd->Topo->Node = NULL;
 #endif
     }
@@ -579,6 +558,7 @@
         // Note: neigh_cells will be set later
 
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
             _C(i_layer).grid_spacing[i_cell] = pow(_C(i_layer).volume[i_cell], (1.0/3.0));
         }
 
@@ -637,11 +617,8 @@
                 else{   // multi-phase or single-phase with vof
 
                     int     i_state, i_tmp;
-
                     short   vof_file_exists = 1;
-
                     FILE    *f_in = NULL;
-
                     char    file_name[80];
 
                     i_state = 0;    // TODO multiple DBs
@@ -742,9 +719,7 @@
             else{   // run mode
 
                 int     i_state;
-
                 char    local_diff_filename[80];
-
                 FILE    *f_local_diff = NULL;
 
                 // read _C(i_layer).local_diff
@@ -777,7 +752,6 @@
                             report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                                          "[%d] default_Cell_L0: number of cells in %s does not match _Cell.Dict (%d %d - %d)",
                                          myid, local_diff_filename, i_tmp, _CELL_DICT(i_layer).number_of_cells, i_frame);
-
                             return;
                         }
 
@@ -866,7 +840,6 @@
             else{   // run mode
 
                 FILE    *f_in = NULL;
-
                 char    file_name[80];
 
                 // first initialization

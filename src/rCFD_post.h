@@ -204,6 +204,7 @@
                             rcfd->Solver->balance_file_opened = 1;
                         }
                         else{
+
                             f_balance = fopen(rcfd->File_Dict->Balance_filename, "a");
                         }
                     }

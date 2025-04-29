@@ -630,61 +630,41 @@
 
     typedef struct rCFD_UDF_struct
     {
-        void (*_user_set_solver_dict)(void *);
+        void (*_user_set_solver_dict)   (void *handle);
+        void (*_user_set_file_dict)     (void *handle);
+        void (*_user_set_phase_dict)    (void *handle);
+        void (*_user_set_tracer_dict)   (void *handle);
+        void (*_user_set_calibration_dict)(void *handle);
+        void (*_user_set_norm_dict)     (void *handle);
+        void (*_user_set_rec_dict)      (void *handle);
+        void (*_user_set_data_dict)     (void *handle);
+        void (*_user_set_balance_dict)  (void *handle);
+        void (*_user_set_dump_dict)     (void *handle);
+        void (*_user_set_topo_dict)     (void *handle);
+        void (*_user_set_cell_dict)     (void *handle, const short i_layer);
+        void (*_user_set_face_dict)     (void *handle, const short i_layer);
+        void (*_user_set_node_dict)     (void *handle, const short i_layer);
 
-        void (*_user_set_file_dict)(void *);
+        void (*_user_pre_proc)          (void *handle); // preparation only
 
-        void (*_user_set_phase_dict)(void *);
+        void (*_user_init_cells)        (void *handle, const short i_layer); // no default function
+        void (*_user_init_faces)        (void *handle, const short i_layer); // no default function
+        void (*_user_init_cell_hosts)   (void *handle, const short i_layer); // no default function
+        void (*_user_init_nodes)        (void *handle, const short i_layer);
+        void (*_user_init_data)         (void *handle, const short i_layer); // run only
 
-        void (*_user_set_tracer_dict)(void *);
+        short (*_user_set_layer)        (void *handle, const short current_layer); // run only
 
-        void (*_user_set_calibration_dict)(void *);
+        void (*_user_access_data_before_phase_loop) (void *handle); // run only
+        void (*_user_access_data_before_shift)      (void *handle, const short i_phase); // run only
+        void (*_user_access_data_after_swap)        (void *handle, const short i_phase); // run only
 
-        void (*_user_set_norm_dict)(void *);
+        void (*_user_post)(void *handle); // run only
 
-        void (*_user_set_rec_dict)(void *);
+        double (*_user_set_random_walk_velocity)(void *handle);
 
-        void (*_user_set_data_dict)(void *);
-
-        void (*_user_set_balance_dict)(void *);
-
-        void (*_user_set_dump_dict)(void *);
-
-        void (*_user_set_topo_dict)(void *);
-
-        void (*_user_set_cell_dict)(void *, const short i_layer);
-
-        void (*_user_set_face_dict)(void *, const short i_layer);
-
-        void (*_user_set_node_dict)(void *, const short i_layer);
-
-        void (*_user_pre_proc)(void *); // preparation only
-
-        void (*_user_init_cells)(void *, const short i_layer); // no default function
-
-        void (*_user_init_faces)(void *, const short i_layer); // no default function
-
-        void (*_user_init_cell_hosts)(void *, const short i_layer); // no default function
-
-        void (*_user_init_nodes)(void *, const short i_layer);
-
-        void (*_user_init_data)(void *, const short i_layer); // run only
-
-        short (*_user_set_layer)(void *, const short current_layer); // run only
-
-        void (*_user_access_data_before_phase_loop)(void *); // run only
-
-        void (*_user_access_data_before_shift)(void *, const short i_phase); // run only
-
-        void (*_user_access_data_after_swap)(void *, const short i_phase); // run only
-
-        void (*_user_post)(void *); // run only
-
-        double (*_user_set_random_walk_velocity)(void *);
-
-        void (*_user_set_norm)(void *); // preparation only
-
-        void (*_user_set_rec_vars)(void *, const short i_layer); // preparation only
+        void (*_user_set_norm)      (void *handle); // preparation only
+        void (*_user_set_rec_vars)  (void *handle, const short i_layer); // preparation only
 
     } rCFD_UDF_type;
 

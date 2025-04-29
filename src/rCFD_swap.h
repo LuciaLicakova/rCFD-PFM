@@ -502,7 +502,6 @@
 
                             /* parallel exchange of local_drift_exchange */
                             {
-                                //sum_up_parallel_corona_cells(_C(i_layer).drift_exchange, i_layer);
                                 parallel_communicate(rcfd, _C(i_layer).drift_exchange, i_layer, sum_cells_format);
                             }
 

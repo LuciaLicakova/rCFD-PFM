@@ -1,14 +1,19 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_user_defaults.h
+ * @copyright   (C) 2022
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Daniel Queteschiner
+ *****************************************************************************/
+
 #ifndef RCFD_USER_DEFAULT_H
 #define RCFD_USER_DEFAULT_H
-/* (C)  2022
-    Daniel Queteschiner
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 #include "rCFD_macros.h"
 #include "rCFD_types.h"
+
 
     void user_set_solver_dict_default(void *handle){}
 

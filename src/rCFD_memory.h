@@ -1,12 +1,15 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_memory.h
+ * @copyright   (C) 2022
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Daniel Queteschiner
+ *****************************************************************************/
+
 #ifndef RCFD_MEMORY
 #define RCFD_MEMORY
-
-/* (C) 2022
-    Daniel Queteschiner
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 #include <stdlib.h>
 

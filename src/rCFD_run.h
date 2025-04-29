@@ -1,3 +1,13 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_run.h
+ * @copyright   (C) 2023
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #ifndef RCFD_RUN
 #define RCFD_RUN
 
@@ -5,12 +15,6 @@
 #include "rCFD_post.h"
 #include "rCFD_balance.h"
 
-/* (C)  2023
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
     void run_update_state(rCFD_type* rcfd)
     {
@@ -23,9 +27,7 @@
 
     void run_update_layer(rCFD_type* rcfd)
     {
-        int     prev_layer;
-
-        prev_layer = rcfd->Solver->current_layer;
+        int prev_layer = rcfd->Solver->current_layer;
 
         rcfd->Solver->current_layer = rcfd->rCFD_UDF->_user_set_layer(rcfd, rcfd->Solver->current_layer);
 
@@ -38,27 +40,19 @@
     void run_update_frame(rCFD_type* rcfd)
     {
 #if 1   // local vars
-
         int     i_state, i_state2, i_layer, i_rec;
-
         int     i_rec_max;
-
 #ifdef RCFD_LIB_ISLANDS
         int     i_island
 #endif
-
 #if RP_HOST
-
         double  rand_real;
 #endif // RP_HOST
-
 #endif
 
-        i_state = rcfd->Solver->current_state;
-
-        i_state2 = rcfd->Solver->upcoming_state;
-
-        i_layer = rcfd->Solver->current_layer;
+        i_state     = rcfd->Solver->current_state;
+        i_state2    = rcfd->Solver->upcoming_state;
+        i_layer     = rcfd->Solver->current_layer;
 
         rcfd->Rec->jumped_at_last_frame = 0;
 
@@ -71,8 +65,6 @@
             rcfd->Rec->jumped_at_last_frame = 1;
         }
 #else
-
-        //loop_islands
         for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
             rcfd->Rec->prev_global_frame_of_island[i_island] = rcfd->Rec->global_frame_of_island[i_island];
@@ -141,8 +133,6 @@
                         rcfd->Rec->global_frame = rcfd->Rec->jumps[i_state][i_state2][0][(rcfd->Solver_Dict->number_of_frames-1)];
                     }
 #else
-
-                    //loop_islands
                     for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                         if(rcfd->Rec->global_frame_of_island[i_island] < (rcfd->Solver_Dict->number_of_frames - 1)){
@@ -177,7 +167,6 @@
 
                     rcfd->Rec->global_frame = rcfd->Rec->jumps[i_state][i_state2][0][rcfd->Rec->global_frame];
 #else
-                    //loop_islands
                     for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                         rcfd->Rec->global_frame_of_island[i_island] = rcfd->Rec->jumps[i_state][i_state2][i_island][rcfd->Rec->global_frame_of_island[i_island]];
@@ -192,8 +181,6 @@
 
             rcfd->Rec->global_frame = 0;
 #else
-
-            //loop_islands
             for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
                 rcfd->Rec->global_frame_of_island[i_island] = 0;
@@ -216,35 +203,30 @@
 
         i_layer = rcfd->Solver->current_layer;
 
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             balance_init_source(rcfd, i_layer, i_phase);
         }
-#endif
+#endif // RP_NODE
     }
 
     void run_init_loop_phases(rCFD_type* rcfd, const int i_phase)
     {
-    #if RP_NODE
+#if RP_NODE
 
-    #if 1   // local vars
-
+#if 1   // local vars
         int     i_layer, i_cell, i_data;
 
-    #endif
+#endif
 
         i_layer = rcfd->Solver->current_layer;
 
         // init _C(i_layer).weight_after_shift/swap and _C(i_layer).data_shift/swap
-        //loop_cells
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
             _C(i_layer).weight_after_shift[i_cell] =  0.0;
             _C(i_layer).weight_after_swap[i_cell] =   0.0;
 
-
-            //loop_data
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 _C(i_layer).data_shift[i_phase][i_cell][i_data] = 0.0;
@@ -257,7 +239,7 @@
             balance_init_cross_partition_fluxes(rcfd, i_layer, i_phase);
         }
 
-    #endif
+#endif // RP_NODE
     }
 
 #endif

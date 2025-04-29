@@ -1,12 +1,15 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_globals.h
+ * @copyright   (C) 2021
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #ifndef RCFD_GLOBALS
 #define RCFD_GLOBALS
-
-/* (C)  2021
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 // forward declaration
 typedef struct Fluent_Topo_struct Fluent_Topo_type;

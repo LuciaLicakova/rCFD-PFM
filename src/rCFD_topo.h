@@ -1,7 +1,7 @@
 /******************************************************************************
  * @internal
  * @file        rCFD_topo.h
- * @copyright   (C) 2023-
+ * @copyright   (C) 2023
  *              Particulate Flow Modelling,
  *              Johannes Kepler University, Linz, Austria
  * @website     www.particulate-flow.at
@@ -750,7 +750,6 @@
 
         face_area = 0.0;
 
-        //loop_dim
         for(i_dim = 0; i_dim < 3; i_dim++){
 
             face_area += _F(i_layer).area[i_face][i_dim] * _F(i_layer).area[i_face][i_dim];
@@ -910,9 +909,9 @@
 
                         // if neighbor is valid and new, add it to the list of neighbor_ids,
                         // if neighbor_ids is full - report error and return
-                        if( (neigh_cell != i_cell) &&
-                            !array_contains_value(neighbor_ids, found_neighbors_count, neigh_cell) &&       // new next neighbor cell
-                            (cell2cell_distance(rcfd, i_layer, i_cell, neigh_cell) < neigh_cutoff_dist)){   // within cutoff distance
+                        if( (neigh_cell != i_cell)
+                            && !array_contains_value(neighbor_ids, found_neighbors_count, neigh_cell)           // new next neighbor cell
+                            && (cell2cell_distance(rcfd, i_layer, i_cell, neigh_cell) < neigh_cutoff_dist)){    // within cutoff distance
 
                             if(found_neighbors_count >= max_neighbors){
 

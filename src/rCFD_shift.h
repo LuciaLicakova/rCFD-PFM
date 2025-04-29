@@ -1,3 +1,13 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_shift.h
+ * @copyright   (C) 2023
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #ifndef RCFD_SHIFT
 #define RCFD_SHIFT
 
@@ -5,12 +15,6 @@
 #include "rCFD_parallel.h"
 #include "rCFD_utilities.h"
 
-/* (C)  2023
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
     void shift_read(rCFD_type* rcfd)
     {
@@ -197,13 +201,12 @@
                                         rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[0][i_shift].w0 =     0.0;
                                     }
 
-                                    total_number_of_C2Cs_read +=
-                                        rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts[0] + rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[0];
+                                    total_number_of_C2Cs_read +=  rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts[0]
+                                                                + rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[0];
                                 }
 
                                 /* B.4.3. fill C2Cs.shifts/shifts_in by tmp_C2Cs*/
                                 {
-
                                     for(i_shift = 0; i_shift < tmp_C2Cs.number_of_shifts; i_shift++){
 
                                         c1 = tmp_C2Cs.shifts[i_shift].c1;
@@ -299,7 +302,6 @@
                                 /* D.1 fill shifts of (i_layer + 1) */
                                 {
                                     /* TODO remove doublets */
-
                                     number_of_shifts = rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts[i_layer];
                                     number_of_shifts_in_upper_layer = 0;
 
@@ -434,6 +436,7 @@
 
         if(i_layer > 0)
             return; // TODO: implement for layer>0
+
         for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
 #ifdef RCFD_LIB_ISLANDS
@@ -463,10 +466,14 @@
 
         i_frame = rcfd->Rec->global_frame;
 
-        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on)   // waterproof C2C patterns
+        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){   // waterproof C2C patterns
+
             number_of_unhit_cells = 0;
-        else
+        }
+        else{
+
             number_of_unhit_cells = 1;
+        }
 
         number_of_fill_loops = 0;
 
@@ -492,9 +499,17 @@
                     // fill c0 with c1 data
                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                        _C(i_layer).data_swap[i_phase][c0][i_data] =
-                            (_C(i_layer).weight_after_shift[c1] * _C(i_layer).data_shift[i_phase][c1][i_data] + _C(i_layer).weight_after_swap[c0] * _C(i_layer).data_swap[i_phase][c0][i_data]) /
-                            (_C(i_layer).weight_after_shift[c1] + _C(i_layer).weight_after_swap[c0]);
+                        _C(i_layer).data_swap[i_phase][c0][i_data] =  (
+                                                                          _C(i_layer).weight_after_shift[c1]
+                                                                        * _C(i_layer).data_shift[i_phase][c1][i_data]
+                                                                        + _C(i_layer).weight_after_swap[c0]
+                                                                        * _C(i_layer).data_swap[i_phase][c0][i_data]
+                                                                      )
+                                                                      /
+                                                                      (
+                                                                          _C(i_layer).weight_after_shift[c1]
+                                                                        + _C(i_layer).weight_after_swap[c0]
+                                                                      );
                     }
 
                     _C(i_layer).weight_after_swap[c0] += _C(i_layer).weight_after_shift[c1];
@@ -697,7 +712,6 @@
                             if(dist_sq < min_dist_sq){
 
                                 min_dist_sq = dist_sq;
-
                                 c0_min_dist = i_cell2;
                             }
                         }
@@ -1206,7 +1220,9 @@ void setup_shift_matrix_2d(const C2C_shift_type *new_shifts, double **M, double 
 {
     int i_dim;
     double a[3], b[3], axb[3];
+
     for(i_dim = 0; i_dim < 3; i_dim++){
+
         a[i_dim] = cell_centers[new_shifts[1].c0][i_dim] - cell_centers[new_shifts[0].c0][i_dim];
         b[i_dim] = cell_centers[new_shifts[2].c0][i_dim] - cell_centers[new_shifts[0].c0][i_dim];
     }
@@ -1342,10 +1358,13 @@ double calc_projection_accuracy(const double *vec_c0_cal,
 
     //assume the weights sum up to 1, otherwise we would have to divide by weight
     for(i_shift = 0; i_shift < len_new_shifts; i_shift++){
+
         for(i_dim = 0; i_dim < 3; i_dim++){
+
             proj_pos[i_dim] += cell_centers[new_shifts[i_shift].c0][i_dim] * new_shifts[i_shift].w0;
         }
     }
+
     weight =  (displ_pos[0] - proj_pos[0])*(displ_pos[0] - proj_pos[0])
             + (displ_pos[1] - proj_pos[1])*(displ_pos[1] - proj_pos[1])
             + (displ_pos[2] - proj_pos[2])*(displ_pos[2] - proj_pos[2]);
@@ -1756,12 +1775,16 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
                     unaligned_count++;
                 }
 
-                if(!success_interpolation) // 2D or 1D projection - whichever gives the smallest projection error
+                if(!success_interpolation){ // 2D or 1D projection - whichever gives the smallest projection error
+
                     project_vec_c0_cal(vec_c0_cal, new_shifts, aligned_neigh_list, n_align_neigh_cells, _C(i_layer).x);
+                }
 
                 // adapt the weights of all valid shifts with their vof's
-                if((rcfd->Solver_Dict->number_of_phases > 1) && (rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on))
+                if((rcfd->Solver_Dict->number_of_phases > 1) && (rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on)){
+
                     shift_multiply_weights_with_vof(new_shifts, len_new_shifts, _C(i_layer).vof[0], i_phase);
+                }
 
                 // prune and add shifts
                 int added_shifts = prune_add_shifts(&shifts[i_shift],
@@ -1817,14 +1840,12 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 #define LOCAL_DEBUG 0
 
 #if 1   /* local vars */
-
         int     i_shift;
         int     total_number_of_stored_C2Cs;
         int     c0, c1, node0, node1;
         double  w0;
         FILE    *f_out = NULL;
         char    file_name[80];
-
 #endif
 
         /* open f_out */
@@ -1833,11 +1854,11 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
 
             if(rcfd->Tracer->frame_counter == 0){
 
-                f_out = fopen(file_name,"w");
+                f_out = fopen(file_name, "w");
             }
             else{
 
-                f_out = fopen(file_name,"a");
+                f_out = fopen(file_name, "a");
             }
 
             if(f_out == NULL){

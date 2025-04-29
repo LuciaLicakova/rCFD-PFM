@@ -1,12 +1,15 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_dict.h
+ * @copyright   (C) 2023
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Daniel Queteschiner
+ *****************************************************************************/
+
 #ifndef RCFD_DICT_H
 #define RCFD_DICT_H
-
-/* (C) 2023
-    Daniel Queteschiner
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 #include <stdlib.h>
 #include <string.h>
@@ -174,6 +177,7 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
             rcfd->Solver_Dict->control_conc_sum_on = value;
         }
         else{
+
             return -1;
         }
 
@@ -234,6 +238,7 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
             rcfd->Phase_Dict[i_phase].number_of_user_vars = value;
         }
         else{
+
             return -1;
         }
 
@@ -936,6 +941,7 @@ int set_phase_dict_property_r(void *handle, int i_phase, const char *property, d
             rcfd->Phase_Dict[i_phase].d32_diam = value;
         }
         else{
+
             return -1;
         }
 
@@ -1603,8 +1609,10 @@ int set_calibration_dict_property_s(void *handle, const char *property, const ch
                 rcfd->Calibration_Dict->format = RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS;
             }
             else {
+
                 return -1;
             }
+
             return 0;
         }
     }

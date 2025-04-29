@@ -1,3 +1,13 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_defaults.h
+ * @copyright   (C) 2021
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #ifndef RCFD_DEFAULTS
 #define RCFD_DEFAULTS
 
@@ -15,13 +25,6 @@
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
-
-/* (C)  2021-..
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 
     void default_Report(rCFD_type* rcfd)
@@ -108,7 +111,6 @@
 
     void default_File_Dict(rCFD_type* rcfd)
     {
-
         /* Node-0 generates folder structure */
         if(myid == 0){
 
@@ -172,7 +174,6 @@
 #if RP_NODE
         int i_phase;
 
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             rcfd->Phase_Dict[i_phase].number_of_data = 1;
@@ -227,11 +228,9 @@
 
         int i_phase;
 
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             rcfd->Tracer_Dict->random_walk[i_phase] = 0;
-
             rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] = 0.1;
         }
 
@@ -284,7 +283,6 @@
 
     void default_Rec_Dict(rCFD_type* rcfd)
     {
-
         rcfd->Rec_Dict->format = RCFD_REC_QUARTER_JUMPS;
 
         rcfd->Rec_Dict->monitor_rec_frames_on = 0;
@@ -338,10 +336,8 @@
 #if RP_NODE
         int i_phase, i_data, i_dim;
 
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            //loop_data
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 rcfd->Data_Dict[i_phase][i_data].type = RCFD_DATA_GENERIC;
@@ -356,7 +352,6 @@
 
                     rcfd->Data_Dict[i_phase][i_data].drift_velocity = (double*)malloc(3 * sizeof(double));
 
-                    //loop_dim
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
                         rcfd->Data_Dict[i_phase][i_data].drift_velocity[i_dim] = 0.0;
@@ -386,10 +381,8 @@
 #if RP_NODE
         int i_phase, i_data;
 
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            //loop_data
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 rcfd->Balance_Dict[i_phase][i_data].type = RCFD_BALANCE_GLOBAL;
@@ -409,31 +402,22 @@
     void default_Topo_Dict(rCFD_type* rcfd)
     {
         rcfd->Topo_Dict->Cell_Dict = NULL;
-
         rcfd->Topo_Dict->Face_Dict = NULL;
-
         rcfd->Topo_Dict->Node_Dict = NULL;
     }
 
     void default_Cell_Dict(rCFD_type* rcfd)
     {
-
-#if 1   // local vars
-
-        int     i_layer;
-#endif
+        int i_layer;
 
         // set Cell_Dict Vars
         for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
             _CELL_DICT(i_layer).number_of_int_cells = 0;
-
             _CELL_DICT(i_layer).number_of_ext_cells = 0;
-
             _CELL_DICT(i_layer).number_of_cells = 0;
 
             _CELL_DICT(i_layer).number_of_user_vars = 0;
-
             _CELL_DICT(i_layer).number_of_rec_user_vars = 0;
 
             _CELL_DICT(i_layer).next_neigh_cell_skin_factor = 2.0;
@@ -444,19 +428,13 @@
 
     void default_Face_Dict(rCFD_type* rcfd)
     {
-
-#if 1   // local vars
-
-        int     i_layer;
-#endif
+        int i_layer;
 
         // set Face_Dict vars
         for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
             _FACE_DICT(i_layer).number_of_int_faces = 0;
-
             _FACE_DICT(i_layer).number_of_ext_faces = 0;
-
             _FACE_DICT(i_layer).number_of_faces = 0;
         }
 
@@ -465,19 +443,15 @@
 
     void default_Node_Dict(rCFD_type* rcfd)
     {
-        int     i_layer;
+        int i_layer;
 
         // set Node_Dict vars
         for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
             _NODE_DICT(i_layer).number_of_nodes = 0;
-
             _NODE_DICT(i_layer).number_of_int_node_references = 0;
-
             _NODE_DICT(i_layer).number_of_ext_node_references = 0;
         }
-
-        // Note: can only be set by from topo file
     }
 
     void default_Dump_Dict(rCFD_type* rcfd)
@@ -545,7 +519,6 @@
 
         int i_layer;
 
-        //loop_layers
         for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
             rcfd->Solver->timestep_width[i_layer] = rcfd->Solver_Dict->global_time_step * (1 << i_layer);//pow(2.0, (double) i_layer);
@@ -563,9 +536,7 @@
     {
 #if RP_NODE
         rcfd->Topo->Cell = NULL;
-
         rcfd->Topo->Face = NULL;
-
         rcfd->Topo->Node = NULL;
 #endif
     }
@@ -587,13 +558,12 @@
         // Note: neigh_cells will be set later
 
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
             _C(i_layer).grid_spacing[i_cell] = pow(_C(i_layer).volume[i_cell], (1.0/3.0));
         }
 
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            //loop_cells
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                 _C(i_layer).average_velocity[i_phase][i_cell] =  0.0;
@@ -601,7 +571,6 @@
             }
         }
 
-        //loop_cells
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
             _C(i_layer).hit_by_other_cell[i_cell] = 0;
@@ -648,11 +617,8 @@
                 else{   // multi-phase or single-phase with vof
 
                     int     i_state, i_tmp;
-
                     short   vof_file_exists = 1;
-
                     FILE    *f_in = NULL;
-
                     char    file_name[80];
 
                     i_state = 0;    // TODO multiple DBs
@@ -696,7 +662,6 @@
                                     return;
                                 }
 
-                                //loop_cells
                                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                                     fscanf(f_in,"%le\n", &_C(i_layer).vof[i_frame][i_cell][i_phase]);
@@ -726,13 +691,10 @@
             }
         }
 
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            //loop_cells
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                //loop_data
                 for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                     _C(i_layer).data[i_phase][i_cell][i_data] =      0.0;
@@ -746,27 +708,21 @@
 
             if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
-                //loop_phases
                 for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                    //loop_cells
                     for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                         _C(i_layer).local_diff[0][i_phase][i_cell] = 0.0;
                     }
                 }
             }
-
             else{   // run mode
 
                 int     i_state;
-
                 char    local_diff_filename[80];
-
                 FILE    *f_local_diff = NULL;
 
                 // read _C(i_layer).local_diff
-                //loop_phases
                 for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                     // open & check file
@@ -796,7 +752,6 @@
                             report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                                          "[%d] default_Cell_L0: number of cells in %s does not match _Cell.Dict (%d %d - %d)",
                                          myid, local_diff_filename, i_tmp, _CELL_DICT(i_layer).number_of_cells, i_frame);
-
                             return;
                         }
 
@@ -820,7 +775,6 @@
 
         if(_C(i_layer).drift_exchange != NULL){
 
-            //loop_cells
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                 _C(i_layer).drift_exchange[i_cell] = 0.0;
@@ -862,7 +816,6 @@
 
         if(_C(i_layer).user != NULL){
 
-            //loop_cells
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                 for(i_user = 0; i_user < _CELL_DICT(i_layer).number_of_user_vars; i_user++){
@@ -876,7 +829,6 @@
 
             if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
-                //loop_cells
                 for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                     for(i_rec_user = 0; i_rec_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_rec_user++){
@@ -888,14 +840,11 @@
             else{   // run mode
 
                 FILE    *f_in = NULL;
-
                 char    file_name[80];
 
                 // first initialization
-                //loop_frames
                 for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                    //loop_cells
                     for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
                         for(i_rec_user = 0; i_rec_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_rec_user++){
@@ -914,15 +863,12 @@
                     if(f_in == NULL){
 
                         Message("\nERROR: default_Cell_L0 (%d): _C(i_layer).rec_user: f_in == NULL, file_name %s", myid, file_name);
-
                         return;
                     }
                 }
 
                 // read rec_user field
                 {
-
-                    //loop_frames
                     for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                         fscanf(f_in, "%d\n", &i_tmp);
@@ -930,11 +876,9 @@
                         if(i_tmp != _CELL_DICT(i_layer).number_of_int_cells){
 
                             Message("\nERROR default_Cell_L0 (%d): _C(i_layer).rec_user: i_tmp != _CELL_DICT(i_layer).number_of_int_cells", myid);
-
                             return;
                         }
 
-                        //loop_int_cells
                         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
                             for(i_rec_user = 0; i_rec_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_rec_user++){
@@ -946,12 +890,9 @@
                         }
                     }
                 }
-
             }
         }
-
 #endif
-
     }
 
     void default_Face_L0(rCFD_type* rcfd)
@@ -971,13 +912,10 @@
         // eventually, set _F(i_layer).local_drift_adaption
         if(rcfd->Solver_Dict->data_drifting_on){
 
-            //loop_faces
             for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
-                //loop_phases
                 for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){    // in order to reach max of i_data;
 
-                    //loop_data
                     for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                         _F(i_layer).local_drift_adaption[i_face][i_data] = 1.0;
@@ -985,7 +923,6 @@
                 }
             }
         }
-
 #endif
     }
 
@@ -1001,7 +938,6 @@
 
         int     i_phase;
 
-        //loop_phases
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             rcfd->Tracer->monitor_counter[i_phase] =  0;
@@ -1046,7 +982,6 @@
         rcfd->Rec->prev_global_frame = 0;
 
 #ifdef RCFD_LIB_ISLANDS
-        //loop_islands
         for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
             rcfd->Rec->global_frame_of_island[i_island] = 0;
@@ -1061,16 +996,12 @@
 
         rcfd->Rec->jumped_at_last_frame = 0;
 
-        //loop_states
         for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
 
-            //loop_states2
             for(i_state2 = 0; i_state2 < rcfd->Solver_Dict->number_of_states; i_state2++){
 
-                //loop_islands
                 for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
 
-                    //loop_frames
                     for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                         rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame] = -1;
@@ -1082,14 +1013,13 @@
 
                     sprintf(filename,"%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state2, i_island);
 
-                    fi=fopen(filename,"r");
+                    fi = fopen(filename, "r");
 
-                    if(fi!=NULL){
+                    if(fi != NULL){
 
-                        //loop_frames
                         for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                            fscanf(fi,"%d \n", &rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame]);
+                            fscanf(fi, "%d \n", &rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame]);
                         }
 
                         fclose(fi);
@@ -1097,7 +1027,6 @@
                         number_of_jump_files++;
                     }
 #endif
-                    //loop_frames
                     for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
                         host_to_node_int_1(rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame]);

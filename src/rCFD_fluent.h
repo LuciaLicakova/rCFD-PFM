@@ -1,9 +1,13 @@
-/* (C) 2023
-    Daniel Queteschiner
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
+/******************************************************************************
+ * @internal
+ * @file        rCFD_fluent.h
+ * @copyright   (C) 2023
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ * @authors     Daniel Queteschiner
+ *****************************************************************************/
 
 #ifndef RCFD_FLUENT_H
 #define RCFD_FLUENT_H
@@ -360,6 +364,14 @@
 #endif // RP_NODE
     }
 
+    /**
+     * @brief set the number of cell nodes extracted from from the ANSYS Fluent
+     *        mesh in the rCFD Node_Dict. Note that this overwrites the
+     *        parameter that may have been read from rCFD topo files
+     *
+     * @param handle    pointer to previously created rCFD instance
+     * @param i_layer   specifies the cell layer
+     */
     void fluent_set_node_dict(void *handle, const short i_layer)
     {
 #if RP_NODE

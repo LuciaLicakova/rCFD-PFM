@@ -1,3 +1,13 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_C2C_prep.c
+ * @copyright   (C) 2021
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #include <stdio.h>
 
 #include "udf.h"
@@ -6,15 +16,6 @@
 #include "rCFD_macros.h"
 #include "rCFD_fluent.h"
 #include "rCFD_user.h"
-
-/* (C)  2021
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
-
-
 
 // case-specific udf extensions
 #if 1
@@ -398,7 +399,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
                 PRF_CRECV_INT(i_node, &number_of_start_position_coords, 1, i_node);
 
-                start_position_coords=(double*)malloc(number_of_start_position_coords * sizeof(double));
+                start_position_coords = (double*)malloc(number_of_start_position_coords * sizeof(double));
 
                 PRF_CRECV_REAL(i_node, start_position_coords, number_of_start_position_coords, i_node);
 
@@ -857,7 +858,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 #if RP_NODE
 
     // rCFD tracers
-    if(strcmp(p->injection->name,"rcfd_tracer") == 0){
+    if(strcmp(p->injection->name, "rcfd_tracer") == 0){
 
         int phase_count = rcfd_get_phase_count(myrcfd);
         rCFD_type *rcfd = (rCFD_type*)myrcfd;
@@ -1065,11 +1066,14 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
     Thread  *t = NULL, *t_phase = NULL;
 #endif
 
-    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)
-        udsi_per_phase = 9;
-    else
-        udsi_per_phase = 3;
+    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
 
+        udsi_per_phase = 9;
+    }
+    else{
+
+        udsi_per_phase = 3;
+    }
 
     // reset displacement patterns
     for(i_phase = 0; i_phase < phase_count; i_phase++){
@@ -1153,7 +1157,7 @@ void rCFD_update_displacement_fields(rCFD_type *rcfd)
     rCFD_set_displacement_fields(rcfd);
 
     rCFD_reset_displacement_fields(rcfd);
-#endif
+#endif // RP_NODE
 }
 
 /**
@@ -1195,8 +1199,8 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     }
     i_off %= udsi_per_phase;
 
-    if (THREAD_STORAGE(F_C0_THREAD(i_face, t), SV_UDS_I(i_uds)) != NULL
-            && ((n_time % rcfd_get_monitoring_interval(myrcfd)) != 0)){
+    if(THREAD_STORAGE(F_C0_THREAD(i_face, t), SV_UDS_I(i_uds)) != NULL
+        && ((n_time % rcfd_get_monitoring_interval(myrcfd)) != 0)){
 
         // calculate the boundary value for the fixed gradient BC and the neighboring cell center
         begin_f_loop_int(i_face, t){
@@ -1258,10 +1262,14 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 
     i_off = i_uds - g_uds_offset;
 
-    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)
+    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
+
         udsi_per_phase = 9;
-    else
+    }
+    else{
+
         udsi_per_phase = 3;
+    }
 
     // send error and abort udf if the boundary profile of the wrong UDS gets altered.
     if(i_off < 0 || i_off >= udsi_per_phase * phase_count){
@@ -1386,7 +1394,7 @@ double *rCFD_update_norms(rCFD_type* rcfd)
         norm_count      = rcfd_get_norm_count(myrcfd);
         norm_coarsening = rcfd_get_norm_coarsening(myrcfd);
 
-        norms = malloc(sizeof(double) *  norm_count);
+        norms = malloc(sizeof(double) * norm_count);
 
         thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell,t){
 
@@ -1394,9 +1402,9 @@ double *rCFD_update_norms(rCFD_type* rcfd)
 
                 if(phase_count == 1){
 
-                    norms[i_norm] = sqrt(   C_U(i_fluent_cell,t) * C_U(i_fluent_cell,t) +
-                                            C_V(i_fluent_cell,t) * C_V(i_fluent_cell,t) +
-                                            C_W(i_fluent_cell,t) * C_W(i_fluent_cell,t) );
+                    norms[i_norm] = sqrt(   C_U(i_fluent_cell,t) * C_U(i_fluent_cell,t)
+                                          + C_V(i_fluent_cell,t) * C_V(i_fluent_cell,t)
+                                          + C_W(i_fluent_cell,t) * C_W(i_fluent_cell,t) );
                 }
                 else{
 

@@ -1,14 +1,18 @@
+/******************************************************************************
+ * @internal
+ * @file        rCFD_C2C_run.c
+ * @copyright   (C) 2021
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
+
 #include "udf.h"
 #include "rCFD_library.h"
 #include "rCFD_fluent.h"
 #include "rCFD_user.h"
 
-/* (C)  2021-23
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/
 
 /*************************************************************************************/
 DEFINE_ON_DEMAND(rCFD_init_all)

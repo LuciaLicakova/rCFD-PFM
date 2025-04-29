@@ -1,7 +1,7 @@
 /******************************************************************************
  * @internal
  * @file        rCFD_prepare.h
- * @copyright   (C) 2025-
+ * @copyright   (C) 2025
  *              Particulate Flow Modelling,
  *              Johannes Kepler University, Linz, Austria
  * @website     www.particulate-flow.at
@@ -251,7 +251,6 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
         if(shift_to_my_node_count > 0){
 
             list_of_int = (int*)malloc(4 * shift_to_my_node_count * sizeof(int));
-
             list_of_w0 = (double*)malloc(shift_to_my_node_count * sizeof(double));
 
             for(i_shift = 0; i_shift < shift_to_my_node_count; i_shift++){
@@ -265,13 +264,10 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
             }
 
             PRF_CSEND_INT(node_zero, list_of_int, 4 * shift_to_my_node_count, myid);
-
             PRF_CSEND_REAL(node_zero, shift_to_my_node_cal_coords, 3 * shift_to_my_node_count, myid);
-
             PRF_CSEND_REAL(node_zero, list_of_w0, shift_to_my_node_count, myid);
 
             free(list_of_int);
-
             free(list_of_w0);
         }
     }
@@ -282,15 +278,12 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
         // get node_to_global_shift_count
         {
             global_inter_node_shift_count = shift_to_my_node_count; // node-0
-
             node_to_global_shift_count = (int*)malloc(compute_node_count * sizeof(int));
-
             node_to_global_shift_count[0] = shift_to_my_node_count;
 
             for(i_node = 1; i_node < compute_node_count; i_node++){
 
                 PRF_CRECV_INT(i_node, &node_to_global_shift_count[i_node], 1, i_node);
-
                 global_inter_node_shift_count += node_to_global_shift_count[i_node];
             }
         }
@@ -328,7 +321,6 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
                 list_of_int = (int*)malloc(4 * node_to_global_shift_count[i_node] * sizeof(int));
 
                 PRF_CRECV_INT(i_node, list_of_int, 4 * node_to_global_shift_count[i_node], i_node);
-
                 PRF_CRECV_REAL(i_node, &global_inter_node_shift_cal_coords[3 * index_in_global_list], 3 * node_to_global_shift_count[i_node], i_node);
 
                 list_of_w0 = (double*)malloc(node_to_global_shift_count[i_node] * sizeof(double));
@@ -393,7 +385,6 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
             if(shifts_from_my_node_count > 0){
 
                 shifts_from_my_node = (C2C_shift_type*)malloc((4 * shifts_from_my_node_count)* sizeof(C2C_shift_type));
-
                 shifts_from_my_node_cal_coords = (double*)malloc(3 * shifts_from_my_node_count * sizeof(double));
             }
         }
@@ -427,9 +418,7 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
                 if(global_to_node_shift_count[i_node] <= 0) continue;
 
                 list_of_int = (int*)malloc(4 * global_to_node_shift_count[i_node] * sizeof(int));
-
                 list_of_double = (double*)malloc(3 * global_to_node_shift_count[i_node] * sizeof(double));
-
                 list_of_w0 = (double*)malloc(global_to_node_shift_count[i_node] * sizeof(double));
 
                 i_shift_from_my_node = 0;
@@ -455,9 +444,7 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
                 }
 
                 PRF_CSEND_INT(i_node, list_of_int, 4 * global_to_node_shift_count[i_node], myid);
-
                 PRF_CSEND_REAL(i_node, list_of_double, 3 * global_to_node_shift_count[i_node], myid);
-
                 PRF_CSEND_REAL(i_node, list_of_w0, global_to_node_shift_count[i_node], myid);
 
                 free(list_of_int);
@@ -475,17 +462,12 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
         if(shifts_from_my_node_count > 0){
 
             shifts_from_my_node = (C2C_shift_type*)malloc((4 * shifts_from_my_node_count)* sizeof(C2C_shift_type));
-
             shifts_from_my_node_cal_coords = (double*)malloc(3 * shifts_from_my_node_count * sizeof(double));
-
             list_of_int = (int*)malloc(4 * shifts_from_my_node_count * sizeof(int));
-
             list_of_w0 = (double*)malloc(shifts_from_my_node_count * sizeof(double));
 
             PRF_CRECV_INT(node_zero, list_of_int, 4 * shifts_from_my_node_count, node_zero);
-
             PRF_CRECV_REAL(node_zero, shifts_from_my_node_cal_coords, 3 * shifts_from_my_node_count, node_zero);
-
             PRF_CRECV_REAL(node_zero, list_of_w0, shifts_from_my_node_count, node_zero);
 
             for(i_shift = 0; i_shift < shifts_from_my_node_count; i_shift++){
@@ -504,15 +486,22 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
 
     // all nodes produce new shifts (if they receive inter-node primary shifts)
     if(shifts_from_my_node_count > 0){
+
         //make list 2D for function parameter
         int i;
         double **shift_coords = (double**)malloc(shifts_from_my_node_count * sizeof(double*));
+
         for(i=0; i<shifts_from_my_node_count; i++){
+
             shift_coords[i] = &shifts_from_my_node_cal_coords[3*i];
         }
 
-        int number_of_new_shifts = shift_calibrate(rcfd, i_layer, i_phase,
-            shifts_from_my_node, shift_coords, shifts_from_my_node_count);
+        int number_of_new_shifts = shift_calibrate(rcfd,
+                                                   i_layer,
+                                                   i_phase,
+                                                   shifts_from_my_node,
+                                                   shift_coords,
+                                                   shifts_from_my_node_count);
 
         if(number_of_new_shifts > 0){
 
@@ -528,8 +517,8 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
         PRF_CSEND_INT(node_zero, &shifts_from_my_node_count, 1, myid);
 
         if(shifts_from_my_node_count > 0){
-            list_of_int = (int*)malloc(4 * shifts_from_my_node_count * sizeof(int));
 
+            list_of_int = (int*)malloc(4 * shifts_from_my_node_count * sizeof(int));
             list_of_w0 = (double*)malloc(shifts_from_my_node_count * sizeof(double));
 
             for(i_shift = 0; i_shift < shifts_from_my_node_count; i_shift++){
@@ -542,7 +531,6 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
             }
 
             PRF_CSEND_INT(node_zero, list_of_int, 4 * shifts_from_my_node_count, myid);
-
             PRF_CSEND_REAL(node_zero, list_of_w0, shifts_from_my_node_count, myid);
 
             free(list_of_int);
@@ -560,7 +548,6 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
         }
 
         index_in_global_list = shifts_from_my_node_count;
-
         node_to_global_shift_count[0] = shifts_from_my_node_count;
 
         // node-0 receives shifts and fills global list
@@ -571,11 +558,9 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
             if(node_to_global_shift_count[i_node] <= 0) continue;
 
             list_of_int = (int*)malloc(4 * node_to_global_shift_count[i_node] * sizeof(int));
-
             list_of_w0 = (double*)malloc(node_to_global_shift_count[i_node] * sizeof(double));
 
             PRF_CRECV_INT(i_node, list_of_int, 4 * node_to_global_shift_count[i_node], i_node);
-
             PRF_CRECV_REAL(i_node, list_of_w0, node_to_global_shift_count[i_node], i_node);
 
             for(i_shift = 0; i_shift < node_to_global_shift_count[i_node]; i_shift++){
@@ -640,7 +625,6 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
                 if(global_to_node_shift_count[i_node] <= 0) continue;
 
                 list_of_int = (int*)malloc(4 * global_to_node_shift_count[i_node] * sizeof(int));
-
                 list_of_w0 = (double*)malloc(global_to_node_shift_count[i_node] * sizeof(double));
 
                 i_shift_new = 0;
@@ -660,7 +644,6 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
                 }
 
                 PRF_CSEND_INT(i_node, list_of_int, 4 * global_to_node_shift_count[i_node], myid);
-
                 PRF_CSEND_REAL(i_node, list_of_w0, global_to_node_shift_count[i_node], myid);
 
                 free(list_of_int);
@@ -675,12 +658,11 @@ int prep_interpolate_parallel_shifts(rCFD_type *rcfd, int i_layer, int i_phase, 
         PRF_CRECV_INT(node_zero, &shift_to_my_node_count, 1, node_zero);
 
         if(shift_to_my_node_count > 0){
-            list_of_int = (int*)malloc(4 * shift_to_my_node_count * sizeof(int));
 
+            list_of_int = (int*)malloc(4 * shift_to_my_node_count * sizeof(int));
             list_of_w0 = (double*)malloc(shift_to_my_node_count * sizeof(double));
 
             PRF_CRECV_INT(node_zero, list_of_int, 4 * shift_to_my_node_count, node_zero);
-
             PRF_CRECV_REAL(node_zero, list_of_w0, shift_to_my_node_count, node_zero);
 
             for(i_shift = 0; i_shift < shift_to_my_node_count; i_shift++){
@@ -796,9 +778,10 @@ int **prep_malloc_outbound_cell_ids_per_node(rCFD_type *rcfd, int *requests, con
 
         for(j_shift = 0; j_shift < i_shift && !is_duplicate; j_shift++){
 
-            if(shifts[i_shift].node0 == shifts[j_shift].node0 && shifts[i_shift].c0 == shifts[j_shift].c0)
+            if(shifts[i_shift].node0 == shifts[j_shift].node0 && shifts[i_shift].c0 == shifts[j_shift].c0){
 
                 is_duplicate = 1;
+            }
         }
 
         if(!is_duplicate){
@@ -1212,7 +1195,10 @@ void prep_set_local_diffusion_field(double *local_diff, const C2C_shift_type *sh
             i_shift++;
         }
 
-        local_diff[shifts[i_shift_prim].c1] = prep_get_interpolation_diffusivity(shifts_to_cell, shifts_to_cell_found, timestep_size, cell_centers_to_cell);
+        local_diff[shifts[i_shift_prim].c1] = prep_get_interpolation_diffusivity(shifts_to_cell,
+                                                                                 shifts_to_cell_found,
+                                                                                 timestep_size,
+                                                                                 cell_centers_to_cell);
 
         i_shift_prim++;
         cells_found++;
@@ -1278,6 +1264,7 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                         number_of_per_node_shifts = i_per_node_shift;
 
                         if(number_of_per_node_shifts > 0){
+
                             // x 4 because of new interpolation shifts
                             per_node_shift = (C2C_shift_type*)malloc(4 * number_of_per_node_shifts * sizeof(C2C_shift_type));
 
@@ -1316,8 +1303,12 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                         // add new tracers by interpolation
                         if(number_of_per_node_shifts > 0){
 
-                            int number_of_new_shifts = shift_calibrate(rcfd, i_layer, i_phase,
-                                per_node_shift, per_node_shift_cal_coord, number_of_per_node_shifts);
+                            int number_of_new_shifts = shift_calibrate(rcfd,
+                                                                       i_layer,
+                                                                       i_phase,
+                                                                       per_node_shift,
+                                                                       per_node_shift_cal_coord,
+                                                                       number_of_per_node_shifts);
 
                             if(number_of_new_shifts > 0){
 
@@ -1334,7 +1325,6 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
 
                     // refill rcfd->Tracer->shifts[i_phase] with per_node_shift and shift_to_my_node
                     {
-
                         for(i_shift = 0; i_shift < number_of_per_node_shifts; i_shift++){
 
                             shiftcpy(&rcfd->Tracer->shifts[i_phase][i_shift], &per_node_shift[i_shift]);
@@ -1373,27 +1363,27 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                     memset(&_C(i_layer).local_diff[0][0][0], 0, sizeof(double) * 1 * rcfd->Solver_Dict->number_of_phases * _CELL_DICT(i_layer).number_of_cells);
 
                     prep_set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
-                                              rcfd->Tracer->shifts[i_phase],
-                                              number_of_per_node_shifts,
-                                              rcfd->Solver_Dict->global_time_step,
-                                              _C(i_layer).x,
-                                              0);
+                                                    rcfd->Tracer->shifts[i_phase],
+                                                    number_of_per_node_shifts,
+                                                    rcfd->Solver_Dict->global_time_step,
+                                                    _C(i_layer).x,
+                                                    0);
 
                     double **cell_centers_parallel = prep_malloc_cell_centers_parallel(rcfd,
-                                                                                  &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
-                                                                                  shift_to_my_node_count,
-                                                                                  _C(i_layer).x);
+                                                                                        &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
+                                                                                        shift_to_my_node_count,
+                                                                                        _C(i_layer).x);
 
                     // no need to set a diffusion field or free cell_centers_parallel if there are no parallel shifts
                     // (but the allocation process above uses parallel communication, so it always needs to happen)
                     if(shift_to_my_node_count > 0){
 
                         prep_set_local_diffusion_field(_C(i_layer).local_diff[0][i_phase],
-                                                  &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
-                                                  shift_to_my_node_count,
-                                                  rcfd->Solver_Dict->global_time_step,
-                                                  cell_centers_parallel,
-                                                  1);
+                                                        &(rcfd->Tracer->shifts[i_phase][number_of_per_node_shifts]),
+                                                        shift_to_my_node_count,
+                                                        rcfd->Solver_Dict->global_time_step,
+                                                        cell_centers_parallel,
+                                                        1);
                     }
 
                     free_r_2d(cell_centers_parallel);
@@ -1404,10 +1394,13 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
     }
     else{
 
-        if (myid == 0)
+        if (myid == 0){
+
             report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                          "prep_interpolate_shifts: interpolation %s",
                          (rcfd->Solver_Dict->interpolation_on) ? "requires displacement fields" : "is turned off");
+        }
+
         return -1;
     }
 #endif // RP_NODE

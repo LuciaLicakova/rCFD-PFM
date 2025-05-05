@@ -661,8 +661,6 @@
 
         void (*_user_post)(void *handle); // run only
 
-        double (*_user_set_random_walk_velocity)(void *handle);
-
         void (*_user_set_norm)      (void *handle); // preparation only
         void (*_user_set_rec_vars)  (void *handle, const short i_layer); // preparation only
 

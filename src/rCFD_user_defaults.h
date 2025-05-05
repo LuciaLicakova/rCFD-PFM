@@ -65,8 +65,6 @@
 
     void user_post_default(void *handle){}
 
-    double user_set_random_walk_velocity_default(void *handle){return 0.0;}
-
     void user_set_norm_default(void *handle){}
 
     void user_set_rec_vars_default(void *handle, const short i_layer){}
@@ -99,7 +97,6 @@
         REGISTER_RCFD_UDF_DEFAULT( user_access_data_before_shift );
         REGISTER_RCFD_UDF_DEFAULT( user_access_data_after_swap );
         REGISTER_RCFD_UDF_DEFAULT( user_post );
-        REGISTER_RCFD_UDF_DEFAULT( user_set_random_walk_velocity );
         REGISTER_RCFD_UDF_DEFAULT( user_set_norm );
         REGISTER_RCFD_UDF_DEFAULT( user_set_rec_vars );
     }

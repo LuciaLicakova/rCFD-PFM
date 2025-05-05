@@ -862,7 +862,8 @@
 
                     if(f_in == NULL){
 
-                        Message("\nERROR: default_Cell_L0 (%d): _C(i_layer).rec_user: f_in == NULL, file_name %s", myid, file_name);
+                        report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                     "[%d] default_Cell_L0: failed to open file %s", myid, file_name);
                         return;
                     }
                 }
@@ -875,7 +876,8 @@
 
                         if(i_tmp != _CELL_DICT(i_layer).number_of_int_cells){
 
-                            Message("\nERROR default_Cell_L0 (%d): _C(i_layer).rec_user: i_tmp != _CELL_DICT(i_layer).number_of_int_cells", myid);
+                            report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                         "[%d] default_Cell_L0: number of rec_user variables != _CELL_DICT(i_layer).number_of_int_cells", myid);
                             return;
                         }
 

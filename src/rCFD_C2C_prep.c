@@ -1461,7 +1461,6 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
         Domain  *d = Get_Domain(1);
         Thread  *t = NULL, *t_phase = NULL;
 
-        diffusion = malloc(sizeof(double*) * phase_count);
 
         for(i_phase = 0; i_phase < phase_count; i_phase++){
 

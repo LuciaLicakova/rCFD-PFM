@@ -325,6 +325,7 @@ void rcfd_close(void *handle)
             MPI_Finalized(&flag);
             if(!flag){
 
+                free_report(rcfd);
                 MPI_Barrier(MPI_COMM_WORLD);
                 MPI_Finalize();
             }

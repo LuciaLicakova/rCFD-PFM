@@ -779,6 +779,11 @@
                     PRF_CRECV_INT(node_zero, &global_uncal_cell_count, 1, node_zero);
                 }
 
+                if(global_uncal_cell_count <= 0){
+
+                    return rcfd->Tracer->monitor_counter[i_phase];
+                }
+
                 global_uncal_cell_c0 =    (int*)malloc(global_uncal_cell_count * sizeof(int));
                 global_uncal_cell_node0 = (int*)malloc(global_uncal_cell_count * sizeof(int));
                 global_uncal_cell_c1 =    (int*)malloc(global_uncal_cell_count * sizeof(int));

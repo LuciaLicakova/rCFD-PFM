@@ -752,32 +752,7 @@
         {
             // provide global list for all nodes
             {
-                if(myid > 0){
-
-                    PRF_CSEND_INT(node_zero, &uncal_cell_count, 1, myid);
-                }
-
-                if(myid == 0){
-
-                    global_uncal_cell_count = uncal_cell_count;
-
-                    for(i_node = 1; i_node < compute_node_count; i_node++){
-
-                        PRF_CRECV_INT(i_node, &tmp_count, 1, i_node);
-
-                        global_uncal_cell_count += tmp_count;
-                    }
-
-                    for(i_node = 1; i_node < compute_node_count; i_node++){
-
-                        PRF_CSEND_INT(i_node, &global_uncal_cell_count, 1, myid);
-                    }
-                }
-
-                if(myid > 0){
-
-                    PRF_CRECV_INT(node_zero, &global_uncal_cell_count, 1, node_zero);
-                }
+                global_uncal_cell_count = PRF_GISUM1(uncal_cell_count);
 
                 if(global_uncal_cell_count <= 0){
 

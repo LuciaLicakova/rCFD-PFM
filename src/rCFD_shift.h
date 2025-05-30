@@ -749,16 +749,12 @@
         }
 
         // look for nearest {c0 <> x_cal(c1)} pairing on other nodes
-        {
+        global_uncal_cell_count = PRF_GISUM1(uncal_cell_count);
+
+        if(global_uncal_cell_count > 0){
+
             // provide global list for all nodes
             {
-                global_uncal_cell_count = PRF_GISUM1(uncal_cell_count);
-
-                if(global_uncal_cell_count <= 0){
-
-                    return rcfd->Tracer->monitor_counter[i_phase];
-                }
-
                 global_uncal_cell_c0 =    (int*)malloc(global_uncal_cell_count * sizeof(int));
                 global_uncal_cell_node0 = (int*)malloc(global_uncal_cell_count * sizeof(int));
                 global_uncal_cell_c1 =    (int*)malloc(global_uncal_cell_count * sizeof(int));

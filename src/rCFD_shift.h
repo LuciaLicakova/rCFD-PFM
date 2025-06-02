@@ -769,14 +769,17 @@
 
                     PRF_CSEND_INT(node_zero, &uncal_cell_count, 1, myid);
 
-                    PRF_CSEND_INT(node_zero, uncal_cell_c0, uncal_cell_count, myid);
-                    PRF_CSEND_INT(node_zero, uncal_cell_c1, uncal_cell_count, myid);
-                    PRF_CSEND_INT(node_zero, uncal_cell_node0, uncal_cell_count, myid);
-                    PRF_CSEND_INT(node_zero, uncal_cell_node1, uncal_cell_count, myid);
-                    PRF_CSEND_REAL(node_zero, uncal_cell_w0, uncal_cell_count, myid);
-                    PRF_CSEND_REAL(node_zero, uncal_cell_dist, uncal_cell_count, myid);
+                    if(uncal_cell_count > 0){
 
-                    PRF_CSEND_REAL(node_zero, uncal_cell_displacement, (3 * uncal_cell_count), myid);
+                        PRF_CSEND_INT(node_zero, uncal_cell_c0, uncal_cell_count, myid);
+                        PRF_CSEND_INT(node_zero, uncal_cell_c1, uncal_cell_count, myid);
+                        PRF_CSEND_INT(node_zero, uncal_cell_node0, uncal_cell_count, myid);
+                        PRF_CSEND_INT(node_zero, uncal_cell_node1, uncal_cell_count, myid);
+                        PRF_CSEND_REAL(node_zero, uncal_cell_w0, uncal_cell_count, myid);
+                        PRF_CSEND_REAL(node_zero, uncal_cell_dist, uncal_cell_count, myid);
+
+                        PRF_CSEND_REAL(node_zero, uncal_cell_displacement, (3 * uncal_cell_count), myid);
+                    }
 
                     PRF_CRECV_INT(node_zero, global_uncal_cell_c0, global_uncal_cell_count, node_zero);
                     PRF_CRECV_INT(node_zero, global_uncal_cell_c1, global_uncal_cell_count, node_zero);

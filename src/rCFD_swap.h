@@ -46,6 +46,7 @@
             switch (rcfd->Data_Dict[i_phase][i_data].type){
 
                 case RCFD_DATA_CONCENTRATION:
+                case RCFD_DATA_TEMPERATURE:
                 {
                     // init swap_exchange_active, calc swap exchange per face[i_face], set active_swap_face[i_face]
                     {

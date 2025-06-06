@@ -27,6 +27,8 @@ ENDIF()
 
 SET_TARGET_PROPERTIES(rcfd_transport_lib PROPERTIES PUBLIC_HEADER rCFD_library.h)
 
+INSTALL(TARGETS rcfd_transport_lib)
+
 #=======================================
 
 IF(USE_MPI)

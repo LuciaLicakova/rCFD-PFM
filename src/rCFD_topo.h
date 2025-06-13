@@ -1165,7 +1165,7 @@
                 cell_node_ids[6] = i_cell + (i_cell/4) + MY_NODE_COUNT_HALF + 1;
                 cell_node_ids[7] = i_cell + (i_cell/4) + MY_NODE_COUNT_HALF + MY_NODE_COUNT_HALF_SQRT + 1;
                 cell_node_ids[8] = i_cell + (i_cell/4) + MY_NODE_COUNT_HALF + MY_NODE_COUNT_HALF_SQRT;
-                rcfd_set_cell_shape(handle, i_layer, i_cell, CT_HEXAHEDRON, cell_node_ids, NULL);
+                rcfd_set_cell_shape(handle, i_layer, i_cell, RCFD_CELL_HEXAHEDRON, cell_node_ids, NULL);
             }
         }
 #endif
@@ -1258,7 +1258,7 @@
             for(i_cell = 0; i_cell < MY_INT_CELL_COUNT; ++i_cell){
 
                 fprintf(f_topo, "%d %d %d %d %d %d %d %d %d \n",
-                        CT_HEXAHEDRON,
+                        RCFD_CELL_HEXAHEDRON,
                         i_cell + (i_cell/4),
                         i_cell + (i_cell/4) + 1,
                         i_cell + (i_cell/4) + MY_NODE_COUNT_HALF_SQRT + 1,

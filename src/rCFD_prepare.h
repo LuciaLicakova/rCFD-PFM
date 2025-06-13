@@ -1812,7 +1812,7 @@ int prep_set_fields(rCFD_type *rcfd, double *norm, double **vof, double **local_
             memcpy(rcfd->Norms->norm, norm, sizeof(double) * rcfd->Norms->number_of_norms);
         }
     }
-    else{
+    else{ // RCFD_NORM_USER
 
         rcfd->rCFD_UDF->_user_set_norm(rcfd);
     }

@@ -821,6 +821,7 @@ int rcfd_register_user_function(void *handle, const char *udf, void (*callback)(
     else if(strcmp(udf, "user_set_norm") == 0){
 
         rcfd->rCFD_UDF->_user_set_norm          = (void(*)(void*))callback;
+        rcfd->Norm_Dict->format = RCFD_NORM_USER;
     }
     else if(strcmp(udf, "user_set_rec_vars") == 0){
 

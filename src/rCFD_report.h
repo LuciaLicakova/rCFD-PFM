@@ -701,6 +701,25 @@ void report_warning(rCFD_type* rcfd, int category, const char* format,...)
 }
 
 /**
+ * @brief Write a message to the node0 report output stream, if priority is less or equal to @ref RCFD_REPORT_ERROR
+ * @param rcfd      pointer to rCFD instance
+ * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
+ * @param format    string that contains the text to be written; it may contain
+ *                  format specifiers that are replaced by the values specified
+ *                  in subsequent additional arguments and formatted as requested
+ */
+void report_error0(rCFD_type* rcfd, int category, const char* format,...)
+{
+    if (myid != 0) return;
+    rcfd->Report->number_of_reports[category][RCFD_REPORT_ERROR]++;
+    if (rcfd->Report->priority > RCFD_REPORT_ERROR) return;
+    va_list args;
+    va_start(args, format);
+    report_write_line0(rcfd, RCFD_REPORT_ERROR, vform(format, args));
+    va_end(args);
+}
+
+/**
  * @brief Write a message to the report output stream, if priority is less or equal to @ref RCFD_REPORT_ERROR
  * @param rcfd      pointer to rCFD instance
  * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
@@ -734,6 +753,83 @@ void report_fatal(rCFD_type* rcfd, int category, const char* format,...)
     va_start(args, format);
     report_write_line(rcfd, RCFD_REPORT_FATAL, vform(format, args));
     va_end(args);
+}
+
+/*****************************************************************************/
+
+// Convenience functions for reporting errors while setting dict properties
+
+void report_dict_invalid(rCFD_type *rcfd, const char *dict, const char *property)
+{
+    report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "Failed to set property '%s' in %s - invalid dictionary name",
+                  property, dict);
+}
+void report_dict_invalid_property_type(rCFD_type *rcfd, const char *dict, const char *property, const char *property_type)
+{
+    report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "Failed to set property '%s' in %s - dictionary holds no %s properties",
+                  property, dict, property_type);
+}
+void report_dict_access_denied(rCFD_type *rcfd, const char *dict, const char *property, const char *property_type)
+{
+    report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "Failed to set %s property '%s' in %s dict - access denied",
+                  property_type, property, dict);
+}
+void report_dict_unknown_property(rCFD_type *rcfd, const char *dict, const char *property, const char *property_type)
+{
+    report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "Failed to set unknown %s property '%s' in %s dict",
+                  property_type, property, dict);
+}
+void report_dict_invalid_layer(rCFD_type *rcfd, const char *dict, const char *property, const char *property_type, int layer)
+{
+    report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "Failed to set %s property '%s' in %s dict - invalid layer %d",
+                  property_type, property, dict, layer);
+}
+void report_dict_invalid_phase(rCFD_type *rcfd, const char *dict, const char *property, const char *property_type, int phase)
+{
+    report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "Failed to set %s property '%s' in %s dict - invalid phase %d",
+                  property_type, property, dict, phase);
+}
+void report_dict_invalid_data(rCFD_type *rcfd, const char *dict, const char *property, const char *property_type, int data)
+{
+    report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "Failed to set %s property '%s' in %s dict - invalid data index %d",
+                  property_type, property, dict, data);
+}
+void report_dict_invalid_memory(rCFD_type *rcfd, const char *dict, const char *property, const char *property_type)
+{
+    report_error (rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "Failed to set %s property '%s' in %s dict - memory not allocated",
+                  property_type, property, dict);
+}
+void report_dict_invalid_value_i(rCFD_type *rcfd, const char *dict, const char *property, int value)
+{
+    report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "Failed to set integer property '%s' in %s dict - invalid value %d",
+                  property, dict, value);
+}
+void report_dict_invalid_value_r(rCFD_type *rcfd, const char *dict, const char *property, double value)
+{
+    report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "Failed to set real property '%s' in %s dict - invalid value %e",
+                  property, dict, value);
+}
+void report_dict_invalid_value_r_3d(rCFD_type *rcfd, const char *dict, const char *property)
+{
+    report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "Failed to set vector property '%s' in %s dict - invalid value",
+                  property, dict);
+}
+void report_dict_invalid_value_s(rCFD_type *rcfd, const char *dict, const char *property, const char *value)
+{
+    report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "Failed to set string property '%s' in %s dict - invalid value %s",
+                  property, dict, value);
 }
 
 /*****************************************************************************/

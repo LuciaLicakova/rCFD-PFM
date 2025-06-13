@@ -886,6 +886,7 @@ int rcfd_set_dict_property_i(void *handle, const char *dict, int i_layer, int i_
 
         if(strcmp(dict, "File_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "integer");
             return -1;
         }
         else if(strcmp(dict, "Solver_Dict") == 0){
@@ -920,12 +921,11 @@ int rcfd_set_dict_property_i(void *handle, const char *dict, int i_layer, int i_
 
             return set_balance_dict_property_i(handle, i_phase, i_data, property, value);
         }
-#if 0
         else if(strcmp(dict, "Topo_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "integer");
             return -1;
         }
-#endif
         else if(strcmp(dict, "Cell_Dict") == 0){
 
             return set_cell_dict_property_i(handle, i_layer, property, value);
@@ -941,6 +941,11 @@ int rcfd_set_dict_property_i(void *handle, const char *dict, int i_layer, int i_
         else if(strcmp(dict, "Dump_Dict") == 0){
 
             return set_dump_dict_property_i(handle, i_phase, i_data, property, value);
+        }
+        else{
+
+            report_dict_invalid((rCFD_type*)handle, dict, property);
+            return -1;
         }
     }
 
@@ -966,6 +971,7 @@ int rcfd_set_dict_property_r(void *handle, const char *dict, int i_layer, int i_
 
         if(strcmp(dict, "File_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "real");
             return -1;
         }
         else if(strcmp(dict, "Solver_Dict") == 0){
@@ -984,16 +990,16 @@ int rcfd_set_dict_property_r(void *handle, const char *dict, int i_layer, int i_
 
             return set_calibration_dict_property_r(handle, property, value);
         }
-#if 0
         else if(strcmp(dict, "Norm_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "real");
             return -1;
         }
         else if(strcmp(dict, "Rec_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "real");
             return -1;
         }
-#endif
         else if(strcmp(dict, "Data_Dict") == 0){
 
             return set_data_dict_property_r(handle, i_phase, i_data, property, value);
@@ -1002,30 +1008,35 @@ int rcfd_set_dict_property_r(void *handle, const char *dict, int i_layer, int i_
 
             return set_balance_dict_property_r(handle, i_phase, i_data, property, value);
         }
-#if 0
         else if(strcmp(dict, "Topo_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "real");
             return -1;
         }
-#endif
         else if(strcmp(dict, "Cell_Dict") == 0){
 
             return set_cell_dict_property_r(handle, i_layer, property, value);
         }
-#if 0
         else if(strcmp(dict, "Face_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "real");
             return -1;
         }
         else if(strcmp(dict, "Node_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "real");
             return -1;
         }
         else if(strcmp(dict, "Dump_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "real");
             return -1;
         }
-#endif
+        else{
+
+            report_dict_invalid((rCFD_type*)handle, dict, property);
+            return -1;
+        }
     }
 
     return -1;
@@ -1055,6 +1066,11 @@ int rcfd_set_dict_property_r_3d(void *handle, const char *dict, int i_layer, int
         else if(strcmp(dict, "Dump_Dict") == 0){
 
             return set_dump_dict_property_r_3d(handle, i_layer, i_phase, i_data, property, value);
+        }
+        else{
+
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "vector");
+            return -1;
         }
     }
 
@@ -1086,12 +1102,11 @@ int rcfd_set_dict_property_s(void *handle, const char *dict, int i_layer, int i_
 
             return set_solver_dict_property_s(handle, property, value);
         }
-#if 0
         else if(strcmp(dict, "Phase_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "string");
             return -1;
         }
-#endif
         else if(strcmp(dict, "Tracer_Dict") == 0){
 
             return set_tracer_dict_property_s(handle, property, value);
@@ -1100,12 +1115,11 @@ int rcfd_set_dict_property_s(void *handle, const char *dict, int i_layer, int i_
 
             return set_calibration_dict_property_s(handle, property, value);
         }
-#if 0
         else if(strcmp(dict, "Norm_Dict") == 0){
 
-            return -1;// only one format option ...
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "string");
+            return -1;
         }
-#endif
         else if(strcmp(dict, "Rec_Dict") == 0){
 
             return set_rec_dict_property_s(handle, property, value);
@@ -1118,28 +1132,36 @@ int rcfd_set_dict_property_s(void *handle, const char *dict, int i_layer, int i_
 
             return set_balance_dict_property_s(handle, i_phase, i_data, property, value);
         }
-#if 0
         else if(strcmp(dict, "Topo_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "string");
             return -1;
         }
         else if(strcmp(dict, "Cell_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "string");
             return -1;
         }
         else if(strcmp(dict, "Face_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "string");
             return -1;
         }
         else if(strcmp(dict, "Node_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "string");
             return -1;
         }
         else if(strcmp(dict, "Dump_Dict") == 0){
 
+            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "string");
             return -1;
         }
-#endif
+        else{
+
+            report_dict_invalid((rCFD_type*)handle, dict, property);
+            return -1;
+        }
     }
 
     return -1;

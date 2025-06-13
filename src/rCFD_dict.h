@@ -32,10 +32,19 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_SOLVER_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_SOLVER_DICT)){
+
+            report_dict_access_denied(rcfd, "solver", property, "integer");
             return -1;
+        }
 
         if(strcmp(property, "report_priority") == 0){
+
+            if(value < 0 || value >= RCFD_REPORT_MAX){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
 
             rcfd->Solver_Dict->report_priority = value;
         }
@@ -49,23 +58,53 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         }
         else if(strcmp(property, "number_of_frames") == 0){
 
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
+
             rcfd->Solver_Dict->number_of_frames = value;
         }
         else if(strcmp(property, "number_of_states") == 0){
 
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
+
             rcfd->Solver_Dict->number_of_states = value;
         }
         else if(strcmp(property, "number_of_phases") == 0){
+
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
 
             rcfd->Solver_Dict->number_of_phases = value;
         }
 #ifdef RCFD_LIB_ISLANDS
         else if(strcmp(property, "number_of_islands") == 0){
 
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
+
             rcfd->Solver_Dict->number_of_islands = value;
         }
 #endif
         else if(strcmp(property, "number_of_layers") == 0){
+
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
 
             rcfd->Solver_Dict->number_of_layers = value;
         }
@@ -119,6 +158,12 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         }
         else if(strcmp(property, "time_steps_per_monitoring_interval") == 0){
 
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
+
             rcfd->Solver_Dict->time_steps_per_monitoring_interval = value;
         }
         else if(strcmp(property, "single_phase_vof") == 0){
@@ -131,9 +176,21 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         }
         else if(strcmp(property, "min_number_of_cells_per_layer") == 0){
 
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
+
             rcfd->Solver_Dict->min_number_of_cells_per_layer = value;
         }
         else if(strcmp(property, "max_number_of_faces_per_cell") == 0){
+
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
 
             rcfd->Solver_Dict->max_number_of_faces_per_cell = value;
         }
@@ -147,6 +204,12 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         }
         else if(strcmp(property, "C2C_loading_reduction") == 0){
 
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
+
             rcfd->Solver_Dict->C2C_loading_reduction = value;
         }
         else if(strcmp(property, "max_fill_loops") == 0){
@@ -159,16 +222,31 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         }
         else if(strcmp(property, "local_diff_format") == 0){
 
-            if(value < 0 || value >= RCFD_LOCAL_DIFF_MAX)
+            if(value < 0 || value >= RCFD_LOCAL_DIFF_MAX){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
                 return -1;
+            }
 
             rcfd->Solver_Dict->local_diff_format = value;
         }
         else if(strcmp(property, "number_of_drift_loops") == 0){
 
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
+
             rcfd->Solver_Dict->number_of_drift_loops = value;
         }
         else if(strcmp(property, "balance_correction_update") == 0){
+
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
 
             rcfd->Solver_Dict->balance_correction_update = value;
         }
@@ -178,6 +256,7 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         }
         else{
 
+            report_dict_unknown_property(rcfd, "solver", property, "integer");
             return -1;
         }
 
@@ -204,13 +283,25 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_PHASE_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_PHASE_DICT)){
 
-        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            report_dict_access_denied(rcfd, "phase", property, "integer");
             return -1;
+        }
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
+
+            report_dict_invalid_phase(rcfd, "phase", property, "integer", i_phase);
+            return -1;
+        }
 
         if(strcmp(property, "number_of_data") == 0){
+
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "phase", property, value);
+                return -1;
+            }
 
             rcfd->Phase_Dict[i_phase].number_of_data = value;
         }
@@ -231,14 +322,18 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
             if (rcfd->Phase_Dict[i_phase].number_of_user_vars == value)
                 return 0;
 
-            if (value < 0)
+            if (value < 0){
+
+                report_dict_invalid_value_i(rcfd, "phase", property, value);
                 return - 1;
+            }
 
             rcfd->Phase_Dict[i_phase].user = (double*)realloc(rcfd->Phase_Dict[i_phase].user, value * sizeof(double));
             rcfd->Phase_Dict[i_phase].number_of_user_vars = value;
         }
         else{
 
+            report_dict_unknown_property(rcfd, "phase", property, "integer");
             return -1;
         }
 
@@ -266,17 +361,29 @@ int set_tracer_dict_property_i(void *handle, int i_phase, const char *property, 
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_TRACER_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_TRACER_DICT)){
+
+            report_dict_access_denied(rcfd, "tracer", property, "integer");
             return -1;
+        }
 
         if(strcmp(property, "format") == 0){
 
-            if(value < 0 || value >= RCFD_TRACER_MAX)
+            if(value < 0 || value >= RCFD_TRACER_MAX){
+
+                report_dict_invalid_value_i(rcfd, "tracer", property, value);
                 return -1;
+            }
 
             rcfd->Tracer_Dict->format = value;
         }
         else if(strcmp(property, "number_of_Tracers_per_cell") == 0){
+
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "tracer", property, value);
+                return -1;
+            }
 
             rcfd->Tracer_Dict->number_of_Tracers_per_cell = value;
         }
@@ -286,19 +393,37 @@ int set_tracer_dict_property_i(void *handle, int i_phase, const char *property, 
         }
         else if(strcmp(property, "coarse_graining") == 0){
 
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "tracer", property, value);
+                return -1;
+            }
+
             rcfd->Tracer_Dict->coarse_graining = value;
         }
         else if(strcmp(property, "random_walk") == 0){
 
-            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
-                return -1;
+            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
 
-            if(!rcfd->Tracer_Dict->random_walk)
+                report_dict_invalid_phase(rcfd, "tracer", property, "integer", i_phase);
                 return -1;
+            }
+
+            if(!rcfd->Tracer_Dict->random_walk){
+
+                report_dict_invalid_memory(rcfd, "tracer", property, "integer");
+                return -1;
+            }
 
             rcfd->Tracer_Dict->random_walk[i_phase] = value;
         }
         else if(strcmp(property, "C2C_format") == 0){
+
+            if(value < 0 || value >= RCFD_SHIFT_MAX){
+
+                report_dict_invalid_value_i(rcfd, "tracer", property, value);
+                return -1;
+            }
 
             rcfd->Tracer_Dict->C2C_format = value;
         }
@@ -320,6 +445,7 @@ int set_tracer_dict_property_i(void *handle, int i_phase, const char *property, 
         }
         else{
 
+            report_dict_unknown_property(rcfd, "tracer", property, "integer");
             return -1;
         }
 
@@ -346,13 +472,19 @@ int set_calibration_dict_property_i(void *handle, const char *property, int valu
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT)){
+
+            report_dict_access_denied(rcfd, "calibration", property, "integer");
             return -1;
+        }
 
         if(strcmp(property, "format") == 0){
 
-            if(value < 0 || value >= RCFD_INTERP_MAX)
+            if(value < 0 || value >= RCFD_INTERP_MAX){
+
+                report_dict_invalid_value_i(rcfd, "calibration", property, value);
                 return -1;
+            }
 
             rcfd->Calibration_Dict->format = value;
         }
@@ -362,7 +494,11 @@ int set_calibration_dict_property_i(void *handle, const char *property, int valu
         }
         else if(strcmp(property, "max_number_of_aligned_neigh_cells") == 0){
 
-            if(value < 1) return -1;
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "calibration", property, value);
+                return -1;
+            }
 
             rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells = value;
         }
@@ -380,6 +516,7 @@ int set_calibration_dict_property_i(void *handle, const char *property, int valu
         }
         else{
 
+            report_dict_unknown_property(rcfd, "calibration", property, "integer");
             return -1;
         }
 
@@ -406,14 +543,29 @@ int set_norm_dict_property_i(void *handle, const char *property, int value)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_NORM_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_NORM_DICT)){
+
+            report_dict_access_denied(rcfd, "norm", property, "integer");
             return -1;
+        }
 
         if(strcmp(property, "format") == 0){
+
+            if(value < 0 || value >= RCFD_NORM_MAX){
+
+                report_dict_invalid_value_i(rcfd, "norm", property, value);
+                return -1;
+            }
 
             rcfd->Norm_Dict->format = value;
         }
         else if(strcmp(property, "coarse_graining") == 0){
+
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "norm", property, value);
+                return -1;
+            }
 
             rcfd->Norm_Dict->coarse_graining = value;
         }
@@ -423,6 +575,7 @@ int set_norm_dict_property_i(void *handle, const char *property, int value)
         }
         else{
 
+            report_dict_unknown_property(rcfd, "norm", property, "integer");
             return -1;
         }
 
@@ -448,13 +601,19 @@ int set_rec_dict_property_i(void *handle, const char *property, int value)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_REC_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_REC_DICT)){
+
+            report_dict_access_denied(rcfd, "rec", property, "integer");
             return -1;
+        }
 
         if(strcmp(property, "format") == 0){
 
-            if(value < 0 || value >= RCFD_REC_MAX)
+            if(value < 0 || value >= RCFD_REC_MAX){
+
+                report_dict_invalid_value_i(rcfd, "rec", property, value);
                 return -1;
+            }
 
             rcfd->Rec_Dict->format = value;
         }
@@ -468,6 +627,12 @@ int set_rec_dict_property_i(void *handle, const char *property, int value)
         }
         else if(strcmp(property, "min_seq_length") == 0){
 
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "rec", property, value);
+                return -1;
+            }
+
             rcfd->Rec_Dict->min_seq_length = value;
         }
         else if(strcmp(property, "max_seq_length") == 0){
@@ -475,6 +640,12 @@ int set_rec_dict_property_i(void *handle, const char *property, int value)
             rcfd->Rec_Dict->max_seq_length = value;
         }
         else if(strcmp(property, "off_diagonal_band_width") == 0){
+
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "rec", property, value);
+                return -1;
+            }
 
             rcfd->Rec_Dict->off_diagonal_band_width = value;
         }
@@ -484,13 +655,17 @@ int set_rec_dict_property_i(void *handle, const char *property, int value)
         }
         else if(strcmp(property, "seed") == 0){
 
-            if(value < 0)
+            if(value < 0){
+
+                report_dict_invalid_value_i(rcfd, "rec", property, value);
                 return -1;
+            }
 
             rcfd->Rec_Dict->seed = value;
         }
         else{
 
+            report_dict_unknown_property(rcfd, "rec", property, "integer");
             return -1;
         }
 
@@ -518,20 +693,32 @@ int set_data_dict_property_i(void *handle, int i_phase, int i_data, const char *
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_DATA_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_DATA_DICT)){
 
-        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            report_dict_access_denied(rcfd, "data", property, "integer");
             return -1;
+        }
 
-        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
+
+            report_dict_invalid_phase(rcfd, "data", property, "integer", i_phase);
             return -1;
+        }
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data){
+
+            report_dict_invalid_data(rcfd, "data", property, "integer", i_data);
+            return -1;
+        }
 
 
         if(strcmp(property, "type") == 0){
 
-            if(value < 0 || value >= RCFD_DATA_MAX)
+            if(value < 0 || value >= RCFD_DATA_MAX){
+
+                report_dict_invalid_value_i(rcfd, "data", property, value);
                 return -1;
+            }
 
             rcfd->Data_Dict[i_phase][i_data].type = value;
         }
@@ -544,14 +731,18 @@ int set_data_dict_property_i(void *handle, int i_phase, int i_data, const char *
             if (rcfd->Data_Dict[i_phase][i_data].number_of_user_vars == value)
                 return 0;
 
-            if (value < 0)
+            if (value < 0){
+
+                report_dict_invalid_value_i(rcfd, "data", property, value);
                 return - 1;
+            }
 
             rcfd->Data_Dict[i_phase][i_data].user = (double*)realloc(rcfd->Data_Dict[i_phase][i_data].user, value * sizeof(double));
             rcfd->Data_Dict[i_phase][i_data].number_of_user_vars = value;
         }
         else{
 
+            report_dict_unknown_property(rcfd, "data", property, "integer");
             return -1;
         }
 
@@ -580,20 +771,32 @@ int set_balance_dict_property_i(void *handle, int i_phase, int i_data, const cha
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_BALANCE_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_BALANCE_DICT)){
 
-        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            report_dict_access_denied(rcfd, "balance", property, "integer");
             return -1;
+        }
 
-        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
+
+            report_dict_invalid_phase(rcfd, "balance", property, "integer", i_phase);
             return -1;
+        }
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data){
+
+            report_dict_invalid_data(rcfd, "balance", property, "integer", i_data);
+            return -1;
+        }
 
 
         if(strcmp(property, "type") == 0){
 
-            if(value < 0 || value >= RCFD_BALANCE_MAX)
+            if(value < 0 || value >= RCFD_BALANCE_MAX){
+
+                report_dict_invalid_value_i(rcfd, "balance", property, value);
                 return -1;
+            }
 
             rcfd->Balance_Dict[i_phase][i_data].type = value;
         }
@@ -607,10 +810,17 @@ int set_balance_dict_property_i(void *handle, int i_phase, int i_data, const cha
         }
         else if(strcmp(property, "write_balance_to_file_interval") == 0){
 
+            if(value < 1){
+
+                report_dict_invalid_value_i(rcfd, "balance", property, value);
+                return -1;
+            }
+
             rcfd->Balance_Dict[i_phase][i_data].write_balance_to_file_interval = value;
         }
         else{
 
+            report_dict_unknown_property(rcfd, "balance", property, "integer");
             return -1;
         }
 
@@ -638,32 +848,63 @@ int set_cell_dict_property_i(void *handle, int i_layer, const char *property, in
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_CELL_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_CELL_DICT)){
 
-        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            report_dict_access_denied(rcfd, "cell", property, "integer");
             return -1;
+        }
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers){
+
+            report_dict_invalid_layer(rcfd, "cell", property, "integer", i_layer);
+            return -1;
+        }
 
         if(strcmp(property, "number_of_int_cells") == 0){
+
+            if(value < 0){
+
+                report_dict_invalid_value_i(rcfd, "cell", property, value);
+                return -1;
+            }
 
             _CELL_DICT(i_layer).number_of_int_cells = value;
             _CELL_DICT(i_layer).number_of_cells = _CELL_DICT(i_layer).number_of_int_cells + _CELL_DICT(i_layer).number_of_ext_cells;
         }
         else if(strcmp(property, "number_of_ext_cells") == 0){
 
+            if(value < 0){
+
+                report_dict_invalid_value_i(rcfd, "cell", property, value);
+                return -1;
+            }
+
             _CELL_DICT(i_layer).number_of_ext_cells = value;
             _CELL_DICT(i_layer).number_of_cells = _CELL_DICT(i_layer).number_of_int_cells + _CELL_DICT(i_layer).number_of_ext_cells;
         }
         else if(strcmp(property, "number_of_user_vars") == 0){
 
+            if(value < 0){
+
+                report_dict_invalid_value_i(rcfd, "cell", property, value);
+                return -1;
+            }
+
             _CELL_DICT(i_layer).number_of_user_vars = value;
         }
         else if(strcmp(property, "number_of_rec_user_vars") == 0){
+
+            if(value < 0){
+
+                report_dict_invalid_value_i(rcfd, "cell", property, value);
+                return -1;
+            }
 
             _CELL_DICT(i_layer).number_of_rec_user_vars = value;
         }
         else{
 
+            report_dict_unknown_property(rcfd, "cell", property, "integer");
             return -1;
         }
 
@@ -691,24 +932,43 @@ int set_face_dict_property_i(void *handle, int i_layer, const char *property, in
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_FACE_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_FACE_DICT)){
 
-        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            report_dict_access_denied(rcfd, "face", property, "integer");
             return -1;
+        }
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers){
+
+            report_dict_invalid_layer(rcfd, "face", property, "integer", i_layer);
+            return -1;
+        }
 
         if(strcmp(property, "number_of_int_faces") == 0){
+
+            if(value < 0){
+
+                report_dict_invalid_value_i(rcfd, "face", property, value);
+                return -1;
+            }
 
             _FACE_DICT(i_layer).number_of_int_faces = value;
             _FACE_DICT(i_layer).number_of_faces = _FACE_DICT(i_layer).number_of_int_faces + _FACE_DICT(i_layer).number_of_ext_faces;
         }
         else if(strcmp(property, "number_of_ext_faces") == 0){
 
+            if(value < 0){
+
+                report_dict_invalid_value_i(rcfd, "face", property, value);
+                return -1;
+            }
+
             _FACE_DICT(i_layer).number_of_ext_faces = value;
             _FACE_DICT(i_layer).number_of_faces = _FACE_DICT(i_layer).number_of_int_faces + _FACE_DICT(i_layer).number_of_ext_faces;
         }
         else{
 
+            report_dict_unknown_property(rcfd, "face", property, "integer");
             return -1;
         }
 
@@ -735,18 +995,31 @@ int set_node_dict_property_i(void *handle, int i_layer, const char *property, in
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_NODE_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_NODE_DICT)){
 
-        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            report_dict_access_denied(rcfd, "node", property, "integer");
             return -1;
+        }
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers){
+
+            report_dict_invalid_layer(rcfd, "node", property, "integer", i_layer);
+            return -1;
+        }
 
         if(strcmp(property, "number_of_nodes") == 0){
+
+            if(value < 0){
+
+                report_dict_invalid_value_i(rcfd, "node", property, value);
+                return -1;
+            }
 
             _NODE_DICT(i_layer).number_of_nodes = value;
         }
         else{
 
+            report_dict_unknown_property(rcfd, "node", property, "integer");
             return -1;
         }
 
@@ -775,10 +1048,19 @@ int set_dump_dict_property_i(void *handle, int i_phase, int i_data, const char *
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_DUMP_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_DUMP_DICT)){
+
+            report_dict_access_denied(rcfd, "dump", property, "integer");
             return -1;
+        }
 
         if(strcmp(property, "dump_interval") == 0){
+
+            if(value < 0){
+
+                report_dict_invalid_value_i(rcfd, "dump", property, value);
+                return -1;
+            }
 
             rcfd->Dump_Dict->dump_interval = value;
         }
@@ -788,8 +1070,11 @@ int set_dump_dict_property_i(void *handle, int i_phase, int i_data, const char *
         }
         else if(strcmp(property, "dump_file_type") == 0){
 
-            if(value < 0 || value >= RCFD_FILE_MAX)
+            if(value < 0 || value >= RCFD_FILE_MAX){
+
+                report_dict_invalid_value_i(rcfd, "dump", property, value);
                 return -1;
+            }
 
             rcfd->Dump_Dict->dump_file_type = value;
         }
@@ -803,25 +1088,37 @@ int set_dump_dict_property_i(void *handle, int i_phase, int i_data, const char *
         }
         else if(strcmp(property, "dump_cell_data") == 0){
 
-            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
-                return -1;
+            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
 
-            if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+                report_dict_invalid_phase(rcfd, "dump", property, "integer", i_phase);
                 return -1;
+            }
+
+            if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data){
+
+                report_dict_invalid_data(rcfd, "dump", property, "integer", i_data);
+                return -1;
+            }
 
             rcfd->Dump_Dict->dump_cell_data[i_phase][i_data] = value;
         }
         else if(strcmp(property, "dump_user_data") == 0){
 
-            if(i_data < 0 || i_data >= _CELL_DICT(0).number_of_user_vars)
+            if(i_data < 0 || i_data >= _CELL_DICT(0).number_of_user_vars){
+
+                report_dict_invalid_data(rcfd, "dump", property, "integer", i_data);
                 return -1;
+            }
 
             rcfd->Dump_Dict->dump_user_data[i_data] = value;
         }
         else if(strcmp(property, "dump_rec_user_data") == 0){
 
-            if(i_data < 0 || i_data >= _CELL_DICT(0).number_of_rec_user_vars)
+            if(i_data < 0 || i_data >= _CELL_DICT(0).number_of_rec_user_vars){
+
+                report_dict_invalid_data(rcfd, "dump", property, "integer", i_data);
                 return -1;
+            }
 
             rcfd->Dump_Dict->dump_rec_user_data[i_data] = value;
         }
@@ -831,6 +1128,7 @@ int set_dump_dict_property_i(void *handle, int i_phase, int i_data, const char *
         }
         else{
 
+            report_dict_unknown_property(rcfd, "dump", property, "integer");
             return -1;
         }
 
@@ -855,8 +1153,11 @@ int set_solver_dict_property_r(void *handle, const char *property, double value)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_SOLVER_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_SOLVER_DICT)){
+
+            report_dict_access_denied(rcfd, "solver", property, "real");
             return -1;
+        }
 
         if(strcmp(property, "start_time_for_monitoring") == 0){
 
@@ -879,6 +1180,8 @@ int set_solver_dict_property_r(void *handle, const char *property, double value)
             rcfd->Solver_Dict->face_swap_min = value;
         }
         else{
+
+            report_dict_unknown_property(rcfd, "solver", property, "real");
             return -1;
         }
 
@@ -906,11 +1209,17 @@ int set_phase_dict_property_r(void *handle, int i_phase, const char *property, d
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_PHASE_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_PHASE_DICT)){
 
-        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            report_dict_access_denied(rcfd, "phase", property, "real");
             return -1;
+        }
+
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
+
+            report_dict_invalid_phase(rcfd, "phase", property, "real", i_phase);
+            return -1;
+        }
 
         if(strcmp(property, "time_step") == 0){
 
@@ -942,6 +1251,7 @@ int set_phase_dict_property_r(void *handle, int i_phase, const char *property, d
         }
         else{
 
+            report_dict_unknown_property(rcfd, "phase", property, "real");
             return -1;
         }
 
@@ -969,8 +1279,11 @@ int set_tracer_dict_property_r(void *handle, int i_phase, const char *property, 
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_TRACER_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_TRACER_DICT)){
+
+            report_dict_access_denied(rcfd, "tracer", property, "real");
             return -1;
+        }
 
         if(strcmp(property, "ROI_x_min") == 0){
 
@@ -998,8 +1311,11 @@ int set_tracer_dict_property_r(void *handle, int i_phase, const char *property, 
         }
         else if(strcmp(property, "random_walk_velocity_ratio") == 0){
 
-            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
+
+                report_dict_invalid_phase(rcfd, "tracer", property, "real", i_phase);
                 return -1;
+            }
 
             if(!rcfd->Tracer_Dict->random_walk_velocity_ratio)
                 return -1;
@@ -1008,6 +1324,7 @@ int set_tracer_dict_property_r(void *handle, int i_phase, const char *property, 
         }
         else{
 
+            report_dict_unknown_property(rcfd, "tracer", property, "real");
             return -1;
         }
 
@@ -1034,13 +1351,19 @@ int set_calibration_dict_property_r(void *handle, const char *property, double v
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT)){
+
+            report_dict_access_denied(rcfd, "calibration", property, "real");
             return -1;
+        }
 
         if(strcmp(property, "calibration_pruning_weight") == 0){
 
-            if(value < 0.0 || value > 1.0)
+            if(value < 0.0 || value > 1.0){
+
+                report_dict_invalid_value_r(rcfd, "calibration", property, value);
                 return -1;
+            }
 
             rcfd->Calibration_Dict->calibration_pruning_weight = value;
         }
@@ -1054,6 +1377,7 @@ int set_calibration_dict_property_r(void *handle, const char *property, double v
         }
         else{
 
+            report_dict_unknown_property(rcfd, "calibration", property, "real");
             return -1;
         }
 
@@ -1082,14 +1406,23 @@ int set_data_dict_property_r(void *handle, int i_phase, int i_data, const char *
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_DATA_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_DATA_DICT)){
 
-        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            report_dict_access_denied(rcfd, "data", property, "real");
             return -1;
+        }
 
-        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
+
+            report_dict_invalid_phase(rcfd, "data", property, "real", i_phase);
             return -1;
+        }
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data){
+
+            report_dict_invalid_data(rcfd, "data", property, "real", i_data);
+            return -1;
+        }
 
 
         if(strcmp(property, "face_swap_diffusion") == 0){
@@ -1114,6 +1447,7 @@ int set_data_dict_property_r(void *handle, int i_phase, int i_data, const char *
         }
         else{
 
+            report_dict_unknown_property(rcfd, "data", property, "real");
             return -1;
         }
 
@@ -1142,14 +1476,23 @@ int set_balance_dict_property_r(void *handle, int i_phase, int i_data, const cha
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_BALANCE_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_BALANCE_DICT)){
 
-        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            report_dict_access_denied(rcfd, "balance", property, "real");
             return -1;
+        }
 
-        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
+
+            report_dict_invalid_phase(rcfd, "balance", property, "real", i_phase);
             return -1;
+        }
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data){
+
+            report_dict_invalid_data(rcfd, "balance", property, "real", i_data);
+            return -1;
+        }
 
 
         if(strcmp(property, "accuracy_level") == 0){
@@ -1158,6 +1501,7 @@ int set_balance_dict_property_r(void *handle, int i_phase, int i_data, const cha
         }
         else{
 
+            report_dict_unknown_property(rcfd, "balance", property, "real");
             return -1;
         }
 
@@ -1185,11 +1529,17 @@ int set_cell_dict_property_r(void *handle, int i_layer, const char *property, do
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_CELL_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_CELL_DICT)){
 
-        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            report_dict_access_denied(rcfd, "cell", property, "real");
             return -1;
+        }
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers){
+
+            report_dict_invalid_layer(rcfd, "cell", property, "real", i_layer);
+            return -1;
+        }
 
         if(strcmp(property, "next_neigh_cell_skin_factor") == 0){
 
@@ -1197,6 +1547,7 @@ int set_cell_dict_property_r(void *handle, int i_layer, const char *property, do
         }
         else{
 
+            report_dict_unknown_property(rcfd, "cell", property, "real");
             return -1;
         }
 
@@ -1225,19 +1576,31 @@ int set_data_dict_property_r_3d(void *handle, int i_phase, int i_data, const cha
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_DATA_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_DATA_DICT)){
 
-        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            report_dict_access_denied(rcfd, "data", property, "vector");
             return -1;
+        }
 
-        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
+
+            report_dict_invalid_phase(rcfd, "data", property, "vector", i_phase);
             return -1;
+        }
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data){
+
+            report_dict_invalid_data(rcfd, "data", property, "vector", i_data);
+            return -1;
+        }
 
         if(strcmp(property, "drift_velocity") == 0){
 
-            if(rcfd->Data_Dict[i_phase][i_data].drift_velocity == NULL)
+            if(rcfd->Data_Dict[i_phase][i_data].drift_velocity == NULL){
+
+                report_dict_invalid_memory(rcfd, "data", property, "vector");
                 return -1;
+            }
 
             rcfd->Data_Dict[i_phase][i_data].drift_velocity[0] = value[0];
             rcfd->Data_Dict[i_phase][i_data].drift_velocity[1] = value[1];
@@ -1245,6 +1608,7 @@ int set_data_dict_property_r_3d(void *handle, int i_phase, int i_data, const cha
         }
         else{
 
+            report_dict_unknown_property(rcfd, "data", property, "vector");
             return -1;
         }
 
@@ -1298,8 +1662,10 @@ void dump_dict_add_probe(rCFD_type *rcfd, int probe_type, int i_layer, int i_pha
 
     PRF_BCAST_INT(&probe_node, 1, 0);
 
-    if(probe_node != myid)
+    if(probe_node != myid){
+
         i_cell = -1; // nearest cell center not on this compute node
+    }
 
     rcfd->Dump_Dict->probe_count++;
 
@@ -1342,45 +1708,67 @@ int set_dump_dict_property_r_3d(void *handle, int i_layer, int i_phase, int i_da
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_DUMP_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_DUMP_DICT)){
 
-        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
+            report_dict_access_denied(rcfd, "dump", property, "vector");
             return -1;
+        }
+
+        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers){
+
+            report_dict_invalid_layer(rcfd, "dump", property, "vector", i_layer);
+            return -1;
+        }
 
         if(strcmp(property, "probe_cell_data") == 0){
 
-            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
-                return -1;
+            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
 
-            if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+                report_dict_invalid_phase(rcfd, "dump", property, "vector", i_phase);
                 return -1;
+            }
+
+            if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data){
+
+                report_dict_invalid_data(rcfd, "dump", property, "vector", i_data);
+                return -1;
+            }
 
             dump_dict_add_probe(rcfd, RCFD_PROBE_CELL, i_layer, i_phase, i_data, value);
         }
         else if(strcmp(property, "probe_vof") == 0){
 
-            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
+
+                report_dict_invalid_phase(rcfd, "dump", property, "vector", i_phase);
                 return -1;
+            }
 
             dump_dict_add_probe(rcfd, RCFD_PROBE_VOF, i_layer, i_phase, i_data, value);
         }
         else if(strcmp(property, "probe_user") == 0){
 
-            if(i_data < 0 || i_data >= _CELL_DICT(i_layer).number_of_user_vars)
+            if(i_data < 0 || i_data >= _CELL_DICT(i_layer).number_of_user_vars){
+
+                report_dict_invalid_data(rcfd, "dump", property, "vector", i_data);
                 return -1;
+            }
 
             dump_dict_add_probe(rcfd, RCFD_PROBE_USER, i_layer, i_phase, i_data, value);
         }
         else if(strcmp(property, "probe_rec_user") == 0){
 
-            if(i_data < 0 || i_data >= _CELL_DICT(i_layer).number_of_rec_user_vars)
+            if(i_data < 0 || i_data >= _CELL_DICT(i_layer).number_of_rec_user_vars){
+
+                report_dict_invalid_data(rcfd, "dump", property, "vector", i_data);
                 return -1;
+            }
 
             dump_dict_add_probe(rcfd, RCFD_PROBE_REC_USER, i_layer, i_phase, i_data, value);
         }
         else{
 
+            report_dict_unknown_property(rcfd, "dump", property, "vector");
             return -1;
         }
 
@@ -1406,6 +1794,12 @@ int set_solver_dict_property_s(void *handle, const char *property, const char *v
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
+        if(!(rcfd->dict_write_permission_mask & WRITE_SOLVER_DICT)){
+
+            report_dict_access_denied(rcfd, "solver", property, "string");
+            return -1;
+        }
+
         if(strcmp(property, "local_diff_format") == 0){
 
             if(strcmp(value, "viscosity_based") == 0){
@@ -1418,10 +1812,16 @@ int set_solver_dict_property_s(void *handle, const char *property, const char *v
             }
             else{
 
+                report_dict_invalid_value_s(rcfd, "solver", property, value);
                 return -1;
             }
 
             return 0;
+        }
+        else{
+
+            report_dict_unknown_property(rcfd, "solver", property, "string");
+            return -1;
         }
     }
 
@@ -1443,8 +1843,11 @@ int set_file_dict_property_s(void *handle, const char *property, const char *val
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_FILE_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_FILE_DICT)){
+
+            report_dict_access_denied(rcfd, "file", property, "string");
             return -1;
+        }
 
         if(strcmp(property, "tracer_start_position_filename") == 0){
 
@@ -1530,8 +1933,9 @@ int set_file_dict_property_s(void *handle, const char *property, const char *val
             rcfd->File_Dict->Probe_filename                 = (char*)malloc((strlen(value)+1)*sizeof(char));
             strcpy(rcfd->File_Dict->Probe_filename, value);
         }
-        else {
+        else{
 
+            report_dict_unknown_property(rcfd, "file", property, "string");
             return -1;
         }
 
@@ -1557,8 +1961,11 @@ int set_tracer_dict_property_s(void *handle, const char *property, const char *v
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_TRACER_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_TRACER_DICT)){
+
+            report_dict_access_denied(rcfd, "tracer", property, "string");
             return -1;
+        }
 
         if(strcmp(property, "format") == 0){
 
@@ -1570,12 +1977,18 @@ int set_tracer_dict_property_s(void *handle, const char *property, const char *v
 
                 rcfd->Tracer_Dict->format = RCFD_TRACER_VELOCITY_GUIDED;
             }
-            else {
+            else{
 
+                report_dict_invalid_value_s(rcfd, "tracer", property, value);
                 return -1;
             }
 
             return 0;
+        }
+        else{
+
+            report_dict_unknown_property(rcfd, "tracer", property, "string");
+            return -1;
         }
     }
 #endif
@@ -1599,8 +2012,11 @@ int set_calibration_dict_property_s(void *handle, const char *property, const ch
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT)){
+
+            report_dict_access_denied(rcfd, "calibration", property, "string");
             return -1;
+        }
 
         if(strcmp(property, "format") == 0){
 
@@ -1608,12 +2024,18 @@ int set_calibration_dict_property_s(void *handle, const char *property, const ch
 
                 rcfd->Calibration_Dict->format = RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS;
             }
-            else {
+            else{
 
+                report_dict_invalid_value_s(rcfd, "calibration", property, value);
                 return -1;
             }
 
             return 0;
+        }
+        else{
+
+            report_dict_unknown_property(rcfd, "calibration", property, "string");
+            return -1;
         }
     }
 #endif
@@ -1636,8 +2058,11 @@ int set_rec_dict_property_s(void *handle, const char *property, const char *valu
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_REC_DICT))
+        if(!(rcfd->dict_write_permission_mask & WRITE_REC_DICT)){
+
+            report_dict_access_denied(rcfd, "rec", property, "string");
             return -1;
+        }
 
         if(strcmp(property, "format") == 0){
 
@@ -1653,12 +2078,18 @@ int set_rec_dict_property_s(void *handle, const char *property, const char *valu
 
                 rcfd->Rec_Dict->format = RCFD_REC_REPLAY;
             }
-            else {
+            else{
 
+                report_dict_invalid_value_s(rcfd, "rec", property, value);
                 return -1;
             }
 
             return 0;
+        }
+        else{
+
+            report_dict_unknown_property(rcfd, "rec", property, "string");
+            return -1;
         }
     }
 
@@ -1683,14 +2114,23 @@ int set_data_dict_property_s(void *handle, int i_phase, int i_data, const char *
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_DATA_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_DATA_DICT)){
 
-        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            report_dict_access_denied(rcfd, "data", property, "string");
             return -1;
+        }
 
-        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
+
+            report_dict_invalid_phase(rcfd, "data", property, "string", i_phase);
             return -1;
+        }
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data){
+
+            report_dict_invalid_data(rcfd, "data", property, "string", i_data);
+            return -1;
+        }
 
 
         if(strcmp(property, "type") == 0){
@@ -1713,10 +2153,16 @@ int set_data_dict_property_s(void *handle, int i_phase, int i_data, const char *
             }
             else{
 
+                report_dict_invalid_value_s(rcfd, "data", property, value);
                 return -1;
             }
 
             return 0;
+        }
+        else{
+
+            report_dict_unknown_property(rcfd, "data", property, "string");
+            return -1;
         }
     }
 #endif
@@ -1742,14 +2188,23 @@ int set_balance_dict_property_s(void *handle, int i_phase, int i_data, const cha
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_BALANCE_DICT))
-            return -1;
+        if(!(rcfd->dict_write_permission_mask & WRITE_BALANCE_DICT)){
 
-        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
+            report_dict_access_denied(rcfd, "balance", property, "string");
             return -1;
+        }
 
-        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data)
+        if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
+
+            report_dict_invalid_phase(rcfd, "balance", property, "string", i_phase);
             return -1;
+        }
+
+        if(i_data < 0 || i_data >= rcfd->Phase_Dict[i_phase].number_of_data){
+
+            report_dict_invalid_data(rcfd, "balance", property, "string", i_data);
+            return -1;
+        }
 
 
         if(strcmp(property, "type") == 0){
@@ -1768,10 +2223,16 @@ int set_balance_dict_property_s(void *handle, int i_phase, int i_data, const cha
             }
             else{
 
+                report_dict_invalid_value_s(rcfd, "balance", property, value);
                 return -1;
             }
 
             return 0;
+        }
+        else{
+
+            report_dict_unknown_property(rcfd, "balance", property, "string");
+            return -1;
         }
     }
 #endif

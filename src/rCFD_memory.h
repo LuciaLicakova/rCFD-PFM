@@ -65,6 +65,7 @@ int **malloc_i_2d(int n1, int n2)
     return array;
 }
 
+// n2 must be the same as in original malloc for data consistency
 int **realloc_i_2d(int **array, int n1, int n2)
 {
     if(array == NULL){

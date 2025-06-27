@@ -2043,7 +2043,6 @@ int set_calibration_dict_property_s(void *handle, const char *property, const ch
     return -1;
 }
 
-
 /**
  * @brief set string property in norm dict
  *
@@ -2094,6 +2093,7 @@ int set_norm_dict_property_s(void *handle, const char *property, const char *val
 
     return -1;
 }
+
 /**
  * @brief set string property in rec dict
  *

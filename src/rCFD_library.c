@@ -1117,8 +1117,7 @@ int rcfd_set_dict_property_s(void *handle, const char *dict, int i_layer, int i_
         }
         else if(strcmp(dict, "Norm_Dict") == 0){
 
-            report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "string");
-            return -1;
+            return set_norm_dict_property_s(handle, property, value);
         }
         else if(strcmp(dict, "Rec_Dict") == 0){
 

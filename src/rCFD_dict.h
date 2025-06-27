@@ -2043,6 +2043,57 @@ int set_calibration_dict_property_s(void *handle, const char *property, const ch
     return -1;
 }
 
+
+/**
+ * @brief set string property in norm dict
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param property  name of the property to be set
+ * @param value     string value to assign to the property
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int set_norm_dict_property_s(void *handle, const char *property, const char *value)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(!(rcfd->dict_write_permission_mask & WRITE_NORM_DICT)){
+
+            report_dict_access_denied(rcfd, "norm", property, "string");
+            return -1;
+        }
+
+        if(strcmp(property, "format") == 0){
+
+            if(strcmp(value, "default") == 0){
+
+                rcfd->Norm_Dict->format = RCFD_NORM_DEFAULT;
+            }
+            else if(strcmp(value, "user") == 0){
+
+                rcfd->Norm_Dict->format = RCFD_NORM_USER;
+            }
+            else{
+
+                report_dict_invalid_value_s(rcfd, "norm", property, value);
+                return -1;
+            }
+        }
+        else{
+
+            report_dict_unknown_property(rcfd, "norm", property, "string");
+            return -1;
+        }
+
+        return 0;
+    }
+#endif
+
+    return -1;
+}
 /**
  * @brief set string property in rec dict
  *

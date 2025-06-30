@@ -16,8 +16,8 @@
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
 
-#ifndef DEBUG_INTERPOLATION
-#define DEBUG_INTERPOLATION 0
+#if !defined(RCFD_STANDALONE)
+void debug_test_displacement(double **test_displ, int post);
 #endif
 
 /**
@@ -115,36 +115,10 @@ void prep_test_displacement(rCFD_type *rcfd, int i_phase, int post)
         if(total_volume > 0.0) total_error /= total_volume;
     }
 
-#if !defined(RCFD_STANDALONE) && DEBUG_INTERPOLATION
+#if !defined(RCFD_STANDALONE)
     // write debug information to UDMI
-    {
-        int i_fluent_cell, i_thread;
-        Domain  *d = Get_Domain(1);
-        Thread  *t;
-
-        thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
-
-            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-            for(i_dim = 0; i_dim < 3; i_dim++){
-
-                if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
-
-                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_x  : u_c2c0_x ) + i_dim))  = test_displ[i_cell][i_dim];
-                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim))  = _C(i_layer).x[i_cell][i_dim];
-                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim)) -= test_displ[i_cell][i_dim];
-                }
-                else{
-
-                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_x  : u_c2c0_x ) + i_dim)) = 0.0;
-                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim)) = 0.0;
-                }
-            }
-
-        }end_c_loop(i_fluent_cell, t)}
-    }
-#endif // DEBUG_INTERPOLATION
+    debug_test_displacement(test_displ, post);
+#endif // RCFD_STANDALONE
 
     // free local vars
     {

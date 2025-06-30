@@ -26,7 +26,6 @@
 
 #define DEBUG_INTERPOLATION 0
 
-
 #if DEBUG_INTERPOLATION
 
     // in case of DEBUG_INTERPOLATION intermediate fields (displacement, errors) are written to UDMIs
@@ -932,6 +931,41 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
     return 0.0;
 }
 
+// write debug information to UDMI
+void debug_test_displacement(double **test_displ, int post)
+{
+#if DEBUG_INTERPOLATION
+    rCFD_type *rcfd = (rCFD_type*)myrcfd;
+    int i_dim, i_cell, i_fluent_cell, i_thread;
+    int i_layer = rcfd_get_current_layer(myrcfd);
+    Domain  *d = Get_Domain(1);
+    Thread  *t;
+
+    thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
+
+        i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+        i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+        for(i_dim = 0; i_dim < 3; i_dim++){
+
+            if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
+
+                C_UDMI(i_fluent_cell, t, ((post? u_c2c1_x  : u_c2c0_x ) + i_dim))  = test_displ[i_cell][i_dim];
+                C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim))  = _C(i_layer).x[i_cell][i_dim];
+                C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim)) -= test_displ[i_cell][i_dim];
+            }
+            else{
+
+                C_UDMI(i_fluent_cell, t, ((post? u_c2c1_x  : u_c2c0_x ) + i_dim)) = 0.0;
+                C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim)) = 0.0;
+            }
+        }
+    }end_c_loop(i_fluent_cell, t)}
+#else
+    (void)(test_displ);
+    (void)(post);
+#endif // DEBUG_INTERPOLATION
+}
 
 /**
  * @brief Set (i.e. transfer) the current CFD displacement fields to the rCFD data structure

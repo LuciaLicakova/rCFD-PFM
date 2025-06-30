@@ -19,7 +19,7 @@
     #define     STR_HELPER(x) #x
     #define     STR(x) STR_HELPER(x)
 
-    #define     RCFD_VERSION_MAJOR  24
+    #define     RCFD_VERSION_MAJOR  25
     #define     RCFD_VERSION_MINOR  06
     #define     RCFD_VERSION_PATCH  0
     #define     RCFD_VERSION_STRING "rCFD " STR(RCFD_VERSION_MAJOR) "." STR(RCFD_VERSION_MINOR) "." STR(RCFD_VERSION_PATCH)

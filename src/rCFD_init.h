@@ -156,6 +156,9 @@ void create_folder_structure(rCFD_type *rcfd)
         mode_t permission_mode = S_IRWXU | S_IRWXG | S_IRWXO;
 #endif
 
+        success = CREATE_DIR(rcfd->File_Dict->working_dir, permission_mode);
+        check_create_dir(rcfd, success, rcfd->File_Dict->working_dir);
+
         char *dir_name = create_dir_name(rcfd->File_Dict->working_dir,
                                          rcfd->File_Dict->data_dir);
         success = CREATE_DIR(dir_name, permission_mode);

@@ -84,38 +84,34 @@
 
     typedef struct File_Dict_struct
     {
+        char *working_dir;
+        char *data_dir;
+        char *tmp_sub_dir;
+        char *vof_sub_dir;
+        char *topo_sub_dir;
+        char *local_diff_sub_dir;
+        char *c2c_sub_dir;
+        char *cal_sub_dir;
+        char *rec_sub_dir;
+        char *user_sub_dir;
+        char *post_dir;
+
         char *tracer_start_position_filename;
-
         char *Prep_Transscript_filename;
-
         char *Run_Transscript_filename;
-
         char *C2C_filename;
-
         char *Norm_filename;
-
         char *vof_filename;
-
         char *local_diff_filename;
-
         char *rec_cal_filename;
-
         char *rec_user_filename;
-
         char *Jump_filename;
-
         char *Matrix_filename;
-
         char *Balance_filename;
-
         char *Rec_Frames_filename;
-
         char *Topo_filename;
-
         char *Dump_filename;
-
         char *Probe_filename;
-
         char *Dict_filename;
 
     } File_Dict_type;

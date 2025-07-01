@@ -12,13 +12,6 @@
 #define RCFD_DEFAULTS
 
 #include "rCFD.h"
-#if defined(_WIN32) || defined(_WIN64)
-#include <direct.h>
-#define CREATE_DIR(path, mode) _mkdir(path)
-#else
-#include <sys/stat.h>
-#define CREATE_DIR(path, mode) mkdir(path, mode)
-#endif
 #include "rCFD_macros.h"
 #include "rCFD_types.h"
 
@@ -111,28 +104,29 @@
 
     void default_File_Dict(rCFD_type* rcfd)
     {
-        /* Node-0 generates folder structure */
-        if(myid == 0){
+        rcfd->File_Dict->working_dir        = malloc(sizeof(char)*16);
+        rcfd->File_Dict->data_dir           = malloc(sizeof(char)*16);
+        rcfd->File_Dict->tmp_sub_dir        = malloc(sizeof(char)*16);
+        rcfd->File_Dict->vof_sub_dir        = malloc(sizeof(char)*16);
+        rcfd->File_Dict->topo_sub_dir       = malloc(sizeof(char)*16);
+        rcfd->File_Dict->local_diff_sub_dir = malloc(sizeof(char)*16);
+        rcfd->File_Dict->c2c_sub_dir        = malloc(sizeof(char)*16);
+        rcfd->File_Dict->cal_sub_dir        = malloc(sizeof(char)*16);
+        rcfd->File_Dict->rec_sub_dir        = malloc(sizeof(char)*16);
+        rcfd->File_Dict->user_sub_dir       = malloc(sizeof(char)*16);
+        rcfd->File_Dict->post_dir           = malloc(sizeof(char)*16);
 
-            int directory_error_indicator = 0;
-
-            directory_error_indicator += CREATE_DIR("./data",0777);
-            directory_error_indicator += CREATE_DIR("./data/tmp",0777);
-            directory_error_indicator += CREATE_DIR("./data/vof",0777);
-            directory_error_indicator += CREATE_DIR("./data/topo",0777);
-            directory_error_indicator += CREATE_DIR("./data/local_diff",0777);
-            directory_error_indicator += CREATE_DIR("./data/c2c",0777);
-            directory_error_indicator += CREATE_DIR("./data/cal",0777);
-            directory_error_indicator += CREATE_DIR("./data/rec",0777);
-            directory_error_indicator += CREATE_DIR("./data/user",0777);
-            directory_error_indicator += CREATE_DIR("./post",0777);
-
-            if(directory_error_indicator != 0){
-
-                report_warning0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                                "default_File_Dict: could not create all sub-directories (maybe because they already exist)");
-            }
-        }
+        strcpy(rcfd->File_Dict->working_dir,        ".");
+        strcpy(rcfd->File_Dict->data_dir,           "data");
+        strcpy(rcfd->File_Dict->tmp_sub_dir,        "tmp");
+        strcpy(rcfd->File_Dict->vof_sub_dir,        "vof");
+        strcpy(rcfd->File_Dict->topo_sub_dir,       "topo");
+        strcpy(rcfd->File_Dict->local_diff_sub_dir, "local_diff");
+        strcpy(rcfd->File_Dict->c2c_sub_dir,        "c2c");
+        strcpy(rcfd->File_Dict->cal_sub_dir,        "cal");
+        strcpy(rcfd->File_Dict->rec_sub_dir,        "rec");
+        strcpy(rcfd->File_Dict->user_sub_dir,       "user");
+        strcpy(rcfd->File_Dict->post_dir,           "post");
 
         rcfd->File_Dict->tracer_start_position_filename = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->C2C_filename                   = (char*)malloc(32*sizeof(char));

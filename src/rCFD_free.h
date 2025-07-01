@@ -554,6 +554,18 @@ void free_file_dict(rCFD_type *rcfd)
 #if RP_NODE
     if(rcfd->File_Dict != NULL){
 
+        free(rcfd->File_Dict->working_dir);
+        free(rcfd->File_Dict->data_dir);
+        free(rcfd->File_Dict->tmp_sub_dir);
+        free(rcfd->File_Dict->vof_sub_dir);
+        free(rcfd->File_Dict->topo_sub_dir);
+        free(rcfd->File_Dict->local_diff_sub_dir);
+        free(rcfd->File_Dict->c2c_sub_dir);
+        free(rcfd->File_Dict->cal_sub_dir);
+        free(rcfd->File_Dict->rec_sub_dir);
+        free(rcfd->File_Dict->user_sub_dir);
+        free(rcfd->File_Dict->post_dir);
+
         free(rcfd->File_Dict->tracer_start_position_filename);
         free(rcfd->File_Dict->C2C_filename);
         free(rcfd->File_Dict->Prep_Transscript_filename);

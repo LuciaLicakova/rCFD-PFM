@@ -1891,12 +1891,6 @@ int set_file_dict_property_s(void *handle, const char *property, const char *val
             rcfd->File_Dict->c2c_sub_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
             strcpy(rcfd->File_Dict->c2c_sub_dir, value);
         }
-        else if(strcmp(property, "cal_sub_dir") == 0){
-
-            free(rcfd->File_Dict->cal_sub_dir);
-            rcfd->File_Dict->cal_sub_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
-            strcpy(rcfd->File_Dict->cal_sub_dir, value);
-        }
         else if(strcmp(property, "rec_sub_dir") == 0){
 
             free(rcfd->File_Dict->rec_sub_dir);

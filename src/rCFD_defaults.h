@@ -111,7 +111,6 @@
         rcfd->File_Dict->topo_sub_dir       = malloc(sizeof(char)*16);
         rcfd->File_Dict->local_diff_sub_dir = malloc(sizeof(char)*16);
         rcfd->File_Dict->c2c_sub_dir        = malloc(sizeof(char)*16);
-        rcfd->File_Dict->cal_sub_dir        = malloc(sizeof(char)*16);
         rcfd->File_Dict->rec_sub_dir        = malloc(sizeof(char)*16);
         rcfd->File_Dict->user_sub_dir       = malloc(sizeof(char)*16);
         rcfd->File_Dict->post_dir           = malloc(sizeof(char)*16);
@@ -123,7 +122,6 @@
         strcpy(rcfd->File_Dict->topo_sub_dir,       "topo");
         strcpy(rcfd->File_Dict->local_diff_sub_dir, "local_diff");
         strcpy(rcfd->File_Dict->c2c_sub_dir,        "c2c");
-        strcpy(rcfd->File_Dict->cal_sub_dir,        "cal");
         strcpy(rcfd->File_Dict->rec_sub_dir,        "rec");
         strcpy(rcfd->File_Dict->user_sub_dir,       "user");
         strcpy(rcfd->File_Dict->post_dir,           "post");
@@ -135,7 +133,6 @@
         rcfd->File_Dict->Norm_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->vof_filename                   = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->local_diff_filename            = (char*)malloc(32*sizeof(char));
-        rcfd->File_Dict->rec_cal_filename               = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->rec_user_filename              = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Jump_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Matrix_filename                = (char*)malloc(32*sizeof(char));
@@ -152,7 +149,6 @@
         strcpy(rcfd->File_Dict->Norm_filename,                  "./data/tmp/norm");
         strcpy(rcfd->File_Dict->vof_filename,                   "./data/vof/vof");
         strcpy(rcfd->File_Dict->local_diff_filename,            "./data/local_diff/local_diff");
-        strcpy(rcfd->File_Dict->rec_cal_filename,               "./data/cal/cal");
         strcpy(rcfd->File_Dict->rec_user_filename,              "./data/user/rec_user");
         strcpy(rcfd->File_Dict->Jump_filename,                  "./data/rec/jump");
         strcpy(rcfd->File_Dict->Matrix_filename,                "./data/rec/matrix");

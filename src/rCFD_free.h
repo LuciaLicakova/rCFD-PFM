@@ -561,7 +561,6 @@ void free_file_dict(rCFD_type *rcfd)
         free(rcfd->File_Dict->topo_sub_dir);
         free(rcfd->File_Dict->local_diff_sub_dir);
         free(rcfd->File_Dict->c2c_sub_dir);
-        free(rcfd->File_Dict->cal_sub_dir);
         free(rcfd->File_Dict->rec_sub_dir);
         free(rcfd->File_Dict->user_sub_dir);
         free(rcfd->File_Dict->post_dir);

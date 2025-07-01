@@ -199,13 +199,6 @@ void create_folder_structure(rCFD_type *rcfd)
 
         dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                        rcfd->File_Dict->data_dir,
-                                       rcfd->File_Dict->cal_sub_dir);
-        success = CREATE_DIR(dir_name, permission_mode);
-        check_create_dir(rcfd, success, dir_name);
-        free(dir_name);
-
-        dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
-                                       rcfd->File_Dict->data_dir,
                                        rcfd->File_Dict->rec_sub_dir);
         success = CREATE_DIR(dir_name, permission_mode);
         check_create_dir(rcfd, success, dir_name);
@@ -274,11 +267,6 @@ void update_filenames(rCFD_type *rcfd)
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->local_diff_sub_dir);
     recreate_filename(dir_name, rcfd->File_Dict->local_diff_filename);
-
-    dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
-                                   rcfd->File_Dict->data_dir,
-                                   rcfd->File_Dict->cal_sub_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->rec_cal_filename);
 
     dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->data_dir,

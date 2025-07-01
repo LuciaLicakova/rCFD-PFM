@@ -222,18 +222,18 @@ void create_folder_structure(rCFD_type *rcfd)
     }
 }
 
-void recreate_filename(char *dir_name, char *filename)
+void recreate_filename(char *dir_name, char **filename)
 {
-    char *last_slash = strrchr(filename, '/');
-    char *base_name = last_slash ? last_slash + 1 : filename;
+    char *last_slash = strrchr(*filename, '/');
+    char *base_name = last_slash ? last_slash + 1 : *filename;
     dir_name = s_realloc(dir_name, sizeof(char) * (strlen(dir_name) + 1 + strlen(base_name) + 1));
 
     if(dir_name){
 
         strcat(dir_name, DIR_SEPARATOR);
         strcat(dir_name, base_name);
-        free(filename);
-        filename = dir_name;
+        free(*filename);
+        *filename = dir_name;
     }
 }
 
@@ -244,59 +244,59 @@ void update_filenames(rCFD_type *rcfd)
     dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->tmp_sub_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->tracer_start_position_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->tracer_start_position_filename);
 
     dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->tmp_sub_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->Norm_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->Norm_filename);
 
     dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->c2c_sub_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->C2C_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->C2C_filename);
 
     dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->vof_sub_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->vof_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->vof_filename);
 
     dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->topo_sub_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->Topo_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->Topo_filename);
 
     dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->local_diff_sub_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->local_diff_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->local_diff_filename);
 
     dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->user_sub_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->rec_user_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->rec_user_filename);
 
     dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->rec_sub_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->Jump_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->Jump_filename);
 
     dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->rec_sub_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->Matrix_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->Matrix_filename);
 
     dir_name = create_dir_name(rcfd->File_Dict->working_dir, rcfd->File_Dict->post_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->Balance_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->Balance_filename);
 
     dir_name = create_dir_name(rcfd->File_Dict->working_dir, rcfd->File_Dict->post_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->Rec_Frames_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->Rec_Frames_filename);
 
     dir_name = create_dir_name(rcfd->File_Dict->working_dir, rcfd->File_Dict->post_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->Dump_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->Dump_filename);
 
     dir_name = create_dir_name(rcfd->File_Dict->working_dir, rcfd->File_Dict->post_dir);
-    recreate_filename(dir_name, rcfd->File_Dict->Probe_filename);
+    recreate_filename(dir_name, &rcfd->File_Dict->Probe_filename);
 }
 
 void init_file_dict(rCFD_type *rcfd, int mode)

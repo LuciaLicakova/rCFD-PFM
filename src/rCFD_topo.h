@@ -1195,8 +1195,13 @@
 
         Message0("Test loading topology from file\n");
 
-        rcfd->File_Dict->Topo_filename = (char*)malloc(32*sizeof(char));
-        strcpy(rcfd->File_Dict->Topo_filename, "./data/topo/topo_test_file");
+        rcfd->File_Dict->Topo_filename = (char*)malloc(64*sizeof(char));
+        strcpy(rcfd->File_Dict->Topo_filename, rcfd->File_Dict->working_dir);
+        strcat(rcfd->File_Dict->Topo_filename, "/");
+        strcat(rcfd->File_Dict->Topo_filename, rcfd->File_Dict->data_dir);
+        strcat(rcfd->File_Dict->Topo_filename, "/");
+        strcat(rcfd->File_Dict->Topo_filename, rcfd->File_Dict->topo_sub_dir);
+        strcat(rcfd->File_Dict->Topo_filename, "/topo_test_file");
         snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
         f_topo = fopen(filename, "wt");
 

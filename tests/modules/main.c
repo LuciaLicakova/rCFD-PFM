@@ -11,6 +11,7 @@
  * @authors     Daniel Queteschiner
  *****************************************************************************/
 
+#define _USE_MATH_DEFINES
 #include <stdio.h>
 #include <math.h>
 #include <mpi.h>

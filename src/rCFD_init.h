@@ -22,6 +22,8 @@
 #define CREATE_DIR(path, mode) mkdir(path, mode)
 #endif
 #include <errno.h>
+#define DIR_SEPARATOR "/"
+#define DIR_SEPARATOR_CHAR '/'
 
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
@@ -102,7 +104,6 @@ void init_report(rCFD_type *rcfd)
     default_Report(rcfd);
 }
 
-#define DIR_SEPARATOR "/"
 char* create_dir_name(const char *working_dir, const char *base_dir)
 {
     char *dir_name = malloc (sizeof(char)
@@ -117,7 +118,7 @@ char* create_dir_name(const char *working_dir, const char *base_dir)
     return dir_name;
 }
 
-char* create_sub_dir_name(const char *working_dir, const char *base_dir, const char*sub_dir)
+char* create_sub_dir_name(const char *working_dir, const char *base_dir, const char *sub_dir)
 {
     char *dir_name = malloc (sizeof(char)
                              * (  strlen(working_dir) + 1
@@ -134,14 +135,76 @@ char* create_sub_dir_name(const char *working_dir, const char *base_dir, const c
     return dir_name;
 }
 
-void check_create_dir(rCFD_type *rcfd, int success, const char *dir_name)
+int create_directory(rCFD_type *rcfd, const char *dir_name, unsigned int mode)
 {
+    int success = CREATE_DIR(dir_name, mode);
+
     if(success != 0){
 
-        report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                      "create_folder_structure: failed to create directory %s - %s",
-                      dir_name, strerror(errno));
+        if(errno == EEXIST){
+
+            report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                          "create_directory: failed to create directory %s - %s",
+                          dir_name, strerror(errno));
+            return 0;
+        }
+        else{
+
+            report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                          "create_directory: failed to create directory %s - %s",
+                          dir_name, strerror(errno));
+            return -1;
+        }
     }
+
+    report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                  "create_directory: created directory %s",
+                  dir_name);
+
+    return 0;
+}
+
+char* parent_path(const char *path)
+{
+    size_t len = strlen(path);
+
+    if(len < 1)
+        return NULL;
+
+    char *sep = strrchr(path, DIR_SEPARATOR_CHAR);
+
+    if(sep == NULL){
+
+        return NULL;
+    }
+    else{
+
+        int parent_len = (sep - path) + 1;
+        char *parent = malloc(sizeof(char) * parent_len);
+        strncpy(parent, path, parent_len-1);
+        parent[parent_len-1] = 0;
+        return parent;
+    }
+}
+
+int create_directories(rCFD_type *rcfd, const char *path, unsigned int mode)
+{
+    if(create_directory(rcfd, path, mode) == 0)
+        return 0;
+
+    char* parent = parent_path(path);
+
+    if(parent){
+
+        int ret = create_directories(rcfd, parent, mode);
+
+        free(parent);
+
+        if(ret != 0)
+            return -1;
+    }
+
+    return create_directory(rcfd, path, mode);
 }
 
 void create_folder_structure(rCFD_type *rcfd)
@@ -149,75 +212,83 @@ void create_folder_structure(rCFD_type *rcfd)
     /* Node-0 creates folder structure */
     if(myid == 0){
 
-        int success = 0;
+        int ret = 0;
 #if defined(_WIN32) || defined(_WIN64)
         unsigned int permission_mode = 0777; // unused
 #else
-        mode_t permission_mode = S_IRWXU | S_IRWXG | S_IRWXO;
+        unsigned int permission_mode = S_IRWXU | S_IRWXG | S_IRWXO;
 #endif
 
-        success = CREATE_DIR(rcfd->File_Dict->working_dir, permission_mode);
-        check_create_dir(rcfd, success, rcfd->File_Dict->working_dir);
+        // strip trailing '/'
+        size_t len = strlen(rcfd->File_Dict->working_dir);
+
+        if(len > 0 && rcfd->File_Dict->working_dir[len-1] == '/')
+            rcfd->File_Dict->working_dir[len-1] = 0;
+
+        ret = create_directories(rcfd, rcfd->File_Dict->working_dir, permission_mode);
+
+        if(ret != 0){
+
+            report_error0(rcfd,
+                          RCFD_REPORT_CATEGORY_INITIALIZE,
+                          "failed to create working directory %s",
+                          rcfd->File_Dict->working_dir);
+            return;
+        }
 
         char *dir_name = create_dir_name(rcfd->File_Dict->working_dir,
                                          rcfd->File_Dict->data_dir);
-        success = CREATE_DIR(dir_name, permission_mode);
-        check_create_dir(rcfd, success, dir_name);
+        ret = create_directory(rcfd, dir_name, permission_mode);
         free(dir_name);
 
-        dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
-                                       rcfd->File_Dict->data_dir,
-                                       rcfd->File_Dict->tmp_sub_dir);
-        success = CREATE_DIR(dir_name, permission_mode);
-        check_create_dir(rcfd, success, dir_name);
-        free(dir_name);
+        if(ret == 0){
 
-        dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
-                                       rcfd->File_Dict->data_dir,
-                                       rcfd->File_Dict->vof_sub_dir);
-        success = CREATE_DIR(dir_name, permission_mode);
-        check_create_dir(rcfd, success, dir_name);
-        free(dir_name);
+            dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
+                                           rcfd->File_Dict->data_dir,
+                                           rcfd->File_Dict->tmp_sub_dir);
+            create_directory(rcfd, dir_name, permission_mode);
+            free(dir_name);
 
-        dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
-                                       rcfd->File_Dict->data_dir,
-                                       rcfd->File_Dict->topo_sub_dir);
-        success = CREATE_DIR(dir_name, permission_mode);
-        check_create_dir(rcfd, success, dir_name);
-        free(dir_name);
+            dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
+                                           rcfd->File_Dict->data_dir,
+                                           rcfd->File_Dict->vof_sub_dir);
+            create_directory(rcfd, dir_name, permission_mode);
+            free(dir_name);
 
-        dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
-                                       rcfd->File_Dict->data_dir,
-                                       rcfd->File_Dict->local_diff_sub_dir);
-        success = CREATE_DIR(dir_name, permission_mode);
-        check_create_dir(rcfd, success, dir_name);
-        free(dir_name);
+            dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
+                                           rcfd->File_Dict->data_dir,
+                                           rcfd->File_Dict->topo_sub_dir);
+            create_directory(rcfd, dir_name, permission_mode);
+            free(dir_name);
 
-        dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
-                                       rcfd->File_Dict->data_dir,
-                                       rcfd->File_Dict->c2c_sub_dir);
-        success = CREATE_DIR(dir_name, permission_mode);
-        check_create_dir(rcfd, success, dir_name);
-        free(dir_name);
+            dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
+                                           rcfd->File_Dict->data_dir,
+                                           rcfd->File_Dict->local_diff_sub_dir);
+            create_directory(rcfd, dir_name, permission_mode);
+            free(dir_name);
 
-        dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
-                                       rcfd->File_Dict->data_dir,
-                                       rcfd->File_Dict->rec_sub_dir);
-        success = CREATE_DIR(dir_name, permission_mode);
-        check_create_dir(rcfd, success, dir_name);
-        free(dir_name);
+            dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
+                                           rcfd->File_Dict->data_dir,
+                                           rcfd->File_Dict->c2c_sub_dir);
+            create_directory(rcfd, dir_name, permission_mode);
+            free(dir_name);
 
-        dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
-                                       rcfd->File_Dict->data_dir,
-                                       rcfd->File_Dict->user_sub_dir);
-        success = CREATE_DIR(dir_name, permission_mode);
-        check_create_dir(rcfd, success, dir_name);
-        free(dir_name);
+            dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
+                                           rcfd->File_Dict->data_dir,
+                                           rcfd->File_Dict->rec_sub_dir);
+            create_directory(rcfd, dir_name, permission_mode);
+            free(dir_name);
+
+            dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
+                                           rcfd->File_Dict->data_dir,
+                                           rcfd->File_Dict->user_sub_dir);
+            create_directory(rcfd, dir_name, permission_mode);
+            free(dir_name);
+        }
 
         dir_name = create_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->post_dir);
-        success = CREATE_DIR(dir_name, permission_mode);
-        check_create_dir(rcfd, success, dir_name);
+        create_directory(rcfd, dir_name, permission_mode);
         free(dir_name);
     }
 }
@@ -310,9 +381,6 @@ void init_file_dict(rCFD_type *rcfd, int mode)
     rcfd->rCFD_UDF->_user_set_file_dict(rcfd);
     rcfd->dict_write_permission_mask = 0;
 
-    create_folder_structure(rcfd);
-    update_filenames(rcfd);
-
     {
         char *report_filename =
                 (mode == RCFD_MODE_RUN) ?
@@ -335,6 +403,9 @@ void init_file_dict(rCFD_type *rcfd, int mode)
         report_print0(rcfd, "\n...rCFD_%s started at %s",
                       (mode == RCFD_MODE_RUN) ? "run" : "prep", c_time_string);
     }
+
+    create_folder_structure(rcfd);
+    update_filenames(rcfd);
 }
 
 void init_solver_dict(rCFD_type *rcfd, int mode)

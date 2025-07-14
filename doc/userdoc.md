@@ -454,7 +454,7 @@ to modify the desired entry. Possible options are:
 | `"face_swap_max_per_loop"`             | real     | `0.125`             | maximum fraction of data to exchange during face swap operation        |
 | `"face_swap_min"`                      | real     | `0.015625`          | currently unused                                                       |
 | `"face_swap_max_loops"`                | integer  | `4`                 | maximum number of loops for face swap operations                       |
-| `"local_diff_format"`                  | integer  | `RCFD_LOCAL_DIFF_VISCOSITY_BASED` | method for calculating diffusion: `RCFD_LOCAL_DIFF_VISCOSITY_BASED` or `RCFD_LOCAL_DIFF_FIELD_BASED` |
+| `"local_diff_format"`                  | integer  | `RCFD_LOCAL_DIFF_VISCOSITY_BASED` | method for calculating diffusion: `RCFD_LOCAL_DIFF_VISCOSITY_BASED` or `RCFD_LOCAL_DIFF_FIELD_BASED`; the former uses the viscosity of the carrier fluid, the latter uses the diffusion of the transported scalar |
 | `"local_diff_format"`                  | string   | `"viscosity_based"` | alternative way to set the method for calculating diffusion: `viscosity_based` or `field_based` |
 | `"number_of_drift_loops"`              | integer  | `1`                 | number of loops for applying data drifting                             |
 | `"balance_correction_update"`          | integer  | `1`                 | every how many time steps balance corrections are applied              |

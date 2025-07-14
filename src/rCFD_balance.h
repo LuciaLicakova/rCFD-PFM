@@ -178,14 +178,13 @@
     }
 
 /**
- * @brief initializes data_swap field (helper fct for balance_correct)
+ * @brief Initialize the data_swap field of a specific phase and data with the given value
  *
  * @param rcfd    pointer to previously created rCFD instance
- * @param i_layer the grid layer index
- * @param i_phase the phase index
- * @param i_data  the data index
+ * @param i_layer specifies the cell layer
+ * @param i_phase specifies the phase
+ * @param i_data  specifies the data
  * @param value   the initialization value
- * @retval void
  */
 void init_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double value)
 {
@@ -200,15 +199,15 @@ void init_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, doubl
 }
 
 /**
- * @brief calculates exchange of single face (helper fct for balance_correct)
+ * @brief Calculate the exchange between cells for a single face
  *
  * @param rcfd    pointer to previously created rCFD instance
- * @param i_layer the grid layer index
- * @param i_phase the phase index
- * @param i_data  the data index
+ * @param i_layer specifies the cell layer
+ * @param i_phase specifies the phase
+ * @param i_data  specifies the data
  * @param c0      1st face neighboring cell
  * @param c1      2nd face neighboring cell
- * @retval the amount of face exchange or zero if called by HOST
+ * @return the amount of face exchange or zero if called by ANSYS Fluent HOST
  */
 double get_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, int c0, int c1)
 {
@@ -253,13 +252,13 @@ double get_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, 
 }
 
 /**
- * @brief calculates the global maximal available amount of face exchange (helper fct for balance_correct)
+ * @brief Calculate the global maximal available amount of face exchange
  *
  * @param rcfd    pointer to previously created rCFD instance
- * @param i_layer the grid layer index
- * @param i_phase the phase index
- * @param i_data  the data index
- * @retval the global amount of face exchange or zero if called by HOST
+ * @param i_layer specifies the cell layer
+ * @param i_phase specifies the phase
+ * @param i_data  specifies the data
+ * @return the global amount of face exchange or zero if called by ANSYS Fluent HOST
  */
 double get_available_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, int i_data)
 {
@@ -301,13 +300,13 @@ double get_available_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, in
 }
 
 /**
- * @brief calculates the ratio between needed and available amount of face exchange (helper fct for balance_correct)
+ * @brief Calculate the ratio between needed and available amount of face exchange
  *
  * @param rcfd    pointer to previously created rCFD instance
- * @param i_phase the phase index
- * @param i_data  the data index
+ * @param i_phase specifies the phase
+ * @param i_data  specifies the data
  * @param available_exchange the globally available face exchange
- * @retval the ratio between needed and available amount of face exchange or zero if called by HOST
+ * @return the ratio between needed and available amount of face exchange or zero if called by ANSYS Fluent HOST
  */
 double get_face_exchange_ratio(rCFD_type* rcfd, int i_phase, int i_data, double available_exchange)
 {
@@ -337,14 +336,13 @@ double get_face_exchange_ratio(rCFD_type* rcfd, int i_phase, int i_data, double 
 }
 
 /**
- * @brief sets data_swap (helper fct for balance_correct)
+ * @brief Set the data_swap field of a specific phase and data based on the given face exchange ratio
  *
  * @param rcfd    pointer to previously created rCFD instance
- * @param i_layer the grid layer index
- * @param i_phase the phase index
- * @param i_data  the data index
- * @param ratio between globally needed and available face exchange
- * @retval void
+ * @param i_layer specifies the cell layer
+ * @param i_phase specifies the phase
+ * @param i_data  specifies the data
+ * @param face_exchange_ratio ratio between globally needed and available face exchange
  */
 void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double face_exchange_ratio)
 {
@@ -394,10 +392,9 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
  * @brief updates data by data_swap and adjusts balance (helper fct for balance_correct)
  *
  * @param rcfd    pointer to previously created rCFD instance
- * @param i_layer the grid layer index
- * @param i_phase the phase index
- * @param i_data  the data index
- * @retval void
+ * @param i_layer specifies the cell layer
+ * @param i_phase specifies the phase
+ * @param i_data  specifies the data
  */
  void update_data_and_balance_by_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data)
 {
@@ -448,9 +445,9 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
  * @brief checks if balance is allready ok (helper fct for balance_correct)
  *
  * @param rcfd    pointer to previously created rCFD instance
- * @param i_phase the phase index
- * @param i_data  the data index
- * @retval '1' if balance error is within accuracy or '0' elsewise
+ * @param i_phase specifies the phase
+ * @param i_data  specifies the data
+ * @return 1 if balance error is within accuracy or 0 elsewise
  */
  int balance_error_within_accuracy_limit(rCFD_type* rcfd, int i_phase, int i_data)
 {
@@ -467,11 +464,10 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
 }
 
 /**
- * @brief corrects data field by global balance
+ * @brief Correct all data fields of the specified phase by global balance
  *
  * @param rcfd    pointer to previously created rCFD instance
- * @param i_phase the phase index
- * @retval void
+ * @param i_phase specifies the phase
  */
 void balance_correct(rCFD_type* rcfd, const int i_phase)
 {

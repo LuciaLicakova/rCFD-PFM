@@ -196,11 +196,11 @@ void init_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, doubl
 
         _C(i_layer).data_swap[i_phase][i_cell][i_data] = value;
     }
-#endif  
+#endif
 }
 
 /**
- * @brief calculates exchange of single face (helper fct for balance_correct) 
+ * @brief calculates exchange of single face (helper fct for balance_correct)
  *
  * @param rcfd    pointer to previously created rCFD instance
  * @param i_layer the grid layer index
@@ -213,12 +213,12 @@ void init_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, doubl
 double get_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, int c0, int c1)
 {
     double face_exchange = 0.0;
-    
+
 #if RP_NODE
 
     int     i_frame_c0 = rcfd->Rec->global_frame;
     int     i_frame_c1 = rcfd->Rec->global_frame;
-    
+
 #ifdef RCFD_LIB_ISLANDS
     i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
     i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
@@ -235,15 +235,15 @@ double get_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, 
 
         vol_flip = _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase];
     }
-    
+
     face_exchange = vol_flip * rcfd->Solver_Dict->face_swap_max_per_loop;
-    
+
     if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_CONCENTRATION){
-        
+
         face_exchange *= rcfd->Phase_Dict[i_phase].density;
     }
-    if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_TEMPERATURE){ 
-    
+    if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_TEMPERATURE){
+
         face_exchange *=  rcfd->Phase_Dict[i_phase].heat_capacity;
     }
 
@@ -253,7 +253,7 @@ double get_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, 
 }
 
 /**
- * @brief calculates the global maximal available amount of face exchange (helper fct for balance_correct) 
+ * @brief calculates the global maximal available amount of face exchange (helper fct for balance_correct)
  *
  * @param rcfd    pointer to previously created rCFD instance
  * @param i_layer the grid layer index
@@ -264,13 +264,13 @@ double get_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, 
 double get_available_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, int i_data)
 {
     double available_exchange = 0.0;
-    
+
 #if RP_NODE
 
     int i_face;
-    
+
     int c0, c1, c;
-    
+
     double face_exchange;
 
     for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++){
@@ -286,7 +286,7 @@ double get_available_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, in
         if(_C(i_layer).data[i_phase][c1][i_data] > _C(i_layer).data[i_phase][c0][i_data]){
 
             face_exchange = get_face_exchange(rcfd, i_layer, i_phase, i_data, c0, c1);
-            
+
             available_exchange += 0.5
                                 * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
                                 * face_exchange;
@@ -301,7 +301,7 @@ double get_available_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, in
 }
 
 /**
- * @brief calculates the ratio between needed and available amount of face exchange (helper fct for balance_correct) 
+ * @brief calculates the ratio between needed and available amount of face exchange (helper fct for balance_correct)
  *
  * @param rcfd    pointer to previously created rCFD instance
  * @param i_phase the phase index
@@ -337,7 +337,7 @@ double get_face_exchange_ratio(rCFD_type* rcfd, int i_phase, int i_data, double 
 }
 
 /**
- * @brief sets data_swap (helper fct for balance_correct) 
+ * @brief sets data_swap (helper fct for balance_correct)
  *
  * @param rcfd    pointer to previously created rCFD instance
  * @param i_layer the grid layer index
@@ -351,9 +351,9 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
 #if RP_NODE
 
     int i_face;
-    
+
     int c0, c1, c;
-    
+
     double face_exchange;
 
     for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++){
@@ -372,7 +372,7 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
 
             if(rcfd->Balance[i_phase][i_data].mass_error_global < 0.0){
 
-                _C(i_layer).data_swap[i_phase][c0][i_data] += 0.5 
+                _C(i_layer).data_swap[i_phase][c0][i_data] += 0.5
                                                             * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
                                                             * face_exchange_ratio
                                                             * face_exchange;
@@ -380,7 +380,7 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
 
             if(rcfd->Balance[i_phase][i_data].mass_error_global < 0.0){
 
-                _C(i_layer).data_swap[i_phase][c1][i_data] -= 0.5 
+                _C(i_layer).data_swap[i_phase][c1][i_data] -= 0.5
                                                             * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
                                                             * face_exchange_ratio
                                                             * face_exchange;
@@ -391,7 +391,7 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
 }
 
 /**
- * @brief updates data by data_swap and adjusts balance (helper fct for balance_correct) 
+ * @brief updates data by data_swap and adjusts balance (helper fct for balance_correct)
  *
  * @param rcfd    pointer to previously created rCFD instance
  * @param i_layer the grid layer index
@@ -404,7 +404,7 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
 #if RP_NODE
 
     int i_cell;
-    
+
     int i_frame = rcfd->Rec->global_frame;
 
     rcfd->Balance[i_phase][i_data].mass_integral = 0.0;
@@ -415,12 +415,12 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
         i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
 #endif
 
-        double cell_phase_mass = _C(i_layer).volume[i_cell] 
-                               * _C(i_layer).vof[i_frame][i_cell][i_phase] 
+        double cell_phase_mass = _C(i_layer).volume[i_cell]
+                               * _C(i_layer).vof[i_frame][i_cell][i_phase]
                                * rcfd->Phase_Dict[i_phase].density;
 
-        if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_TEMPERATURE){ 
-    
+        if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_TEMPERATURE){
+
             cell_phase_mass *=  rcfd->Phase_Dict[i_phase].heat_capacity;
         }
 
@@ -441,11 +441,11 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
     rcfd->Balance[i_phase][i_data].mass_error_global =    rcfd->Balance[i_phase][i_data].mass_integral_target_global
                                                         - rcfd->Balance[i_phase][i_data].mass_integral_global;
 
-#endif  
+#endif
 }
 
 /**
- * @brief checks if balance is allready ok (helper fct for balance_correct) 
+ * @brief checks if balance is allready ok (helper fct for balance_correct)
  *
  * @param rcfd    pointer to previously created rCFD instance
  * @param i_phase the phase index
@@ -456,10 +456,10 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
 {
 #if RP_NODE
     if (fabs(rcfd->Balance[i_phase][i_data].mass_error_global)
-        <          
+        <
         fabs(  rcfd->Balance_Dict[i_phase][i_data].accuracy_level
              * rcfd->Balance[i_phase][i_data].mass_integral_target_global)){
-        
+
         return 1;
     }
 #endif

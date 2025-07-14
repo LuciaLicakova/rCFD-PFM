@@ -222,7 +222,7 @@ void create_folder_structure(rCFD_type *rcfd)
         // strip trailing '/'
         size_t len = strlen(rcfd->File_Dict->working_dir);
 
-        if(len > 0 && rcfd->File_Dict->working_dir[len-1] == '/')
+        if(len > 0 && rcfd->File_Dict->working_dir[len-1] == DIR_SEPARATOR_CHAR)
             rcfd->File_Dict->working_dir[len-1] = 0;
 
         ret = create_directories(rcfd, rcfd->File_Dict->working_dir, permission_mode);
@@ -295,7 +295,7 @@ void create_folder_structure(rCFD_type *rcfd)
 
 void recreate_filename(char *dir_name, char **filename)
 {
-    char *last_slash = strrchr(*filename, '/');
+    char *last_slash = strrchr(*filename, DIR_SEPARATOR_CHAR);
     char *base_name = last_slash ? last_slash + 1 : *filename;
     dir_name = s_realloc(dir_name, sizeof(char) * (strlen(dir_name) + 1 + strlen(base_name) + 1));
 

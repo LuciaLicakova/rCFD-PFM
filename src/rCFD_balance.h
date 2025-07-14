@@ -243,7 +243,7 @@ double get_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, 
     }
     if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_TEMPERATURE){
 
-        face_exchange *=  rcfd->Phase_Dict[i_phase].heat_capacity;
+        face_exchange *= rcfd->Phase_Dict[i_phase].heat_capacity;
     }
 
 #endif
@@ -267,9 +267,7 @@ double get_available_face_exchange(rCFD_type* rcfd, int i_layer, int i_phase, in
 #if RP_NODE
 
     int i_face;
-
     int c0, c1, c;
-
     double face_exchange;
 
     for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++){
@@ -349,9 +347,7 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
 #if RP_NODE
 
     int i_face;
-
     int c0, c1, c;
-
     double face_exchange;
 
     for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_int_faces; i_face++){
@@ -396,12 +392,11 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
  * @param i_phase specifies the phase
  * @param i_data  specifies the data
  */
- void update_data_and_balance_by_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data)
+void update_data_and_balance_by_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data)
 {
 #if RP_NODE
 
     int i_cell;
-
     int i_frame = rcfd->Rec->global_frame;
 
     rcfd->Balance[i_phase][i_data].mass_integral = 0.0;
@@ -449,13 +444,12 @@ void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double
  * @param i_data  specifies the data
  * @return 1 if balance error is within accuracy or 0 elsewise
  */
- int balance_error_within_accuracy_limit(rCFD_type* rcfd, int i_phase, int i_data)
+int balance_error_within_accuracy_limit(rCFD_type* rcfd, int i_phase, int i_data)
 {
 #if RP_NODE
-    if (fabs(rcfd->Balance[i_phase][i_data].mass_error_global)
-        <
-        fabs(  rcfd->Balance_Dict[i_phase][i_data].accuracy_level
-             * rcfd->Balance[i_phase][i_data].mass_integral_target_global)){
+    if(  fabs(rcfd->Balance[i_phase][i_data].mass_error_global)
+       < fabs(  rcfd->Balance_Dict[i_phase][i_data].accuracy_level
+              * rcfd->Balance[i_phase][i_data].mass_integral_target_global)){
 
         return 1;
     }
@@ -475,9 +469,7 @@ void balance_correct(rCFD_type* rcfd, const int i_phase)
 
 #if 1   // local vars
     int     i_layer, i_data, i_while;
-
     int     balance_error_exists;
-
     double  available_face_exchange, face_exchange_ratio;
 #endif
 
@@ -488,7 +480,6 @@ void balance_correct(rCFD_type* rcfd, const int i_phase)
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
             i_while = 0;
-
             balance_error_exists = 1;
 
             while(   (balance_error_exists)
@@ -514,13 +505,12 @@ void balance_correct(rCFD_type* rcfd, const int i_phase)
                 }
             }
 
-            if( balance_error_exists){
+            if(balance_error_exists){
 
                 report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN_BALANCE,
                                 "Balance for i_phase %d i_data %d beyond accuracy level %f",
                                 i_phase, i_data, rcfd->Balance_Dict[i_phase][i_data].accuracy_level);
             }
-
         }
     }
 #endif

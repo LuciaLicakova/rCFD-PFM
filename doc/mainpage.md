@@ -93,6 +93,12 @@ cmake ../src/
 make
 ```
 
+Optionally, install the library and header file for system wide use afterwards:
+```
+sudo make install
+```
+
+
 #### Build Switches
 
 | CMake Switch | Options       | Default | Comment                                      |

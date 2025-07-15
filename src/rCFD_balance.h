@@ -291,7 +291,10 @@
             }
         }
 
-        available_exchange = PRF_GRSUM1(available_exchange);
+        if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_GLOBAL){
+
+            available_exchange = PRF_GRSUM1(available_exchange);
+        }
 
     #endif
 

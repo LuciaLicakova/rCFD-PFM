@@ -976,7 +976,7 @@
     {
 #if 1   // local vars
 
-        int     i_cell, i_dim;
+        int     i_cell, i_node, i_dim;
 
         double  x_min_node[3], x_max_node[3], x_min_global[3], x_max_global[3];
 #endif
@@ -989,12 +989,45 @@
                 x_max_node[i_dim] = - 1.0e10;
             }
 
-            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+            if(_NODE_DICT(i_layer).number_of_nodes > 0){
+
+                for(i_node = 0; i_node < _NODE_DICT(i_layer).number_of_nodes; i_node++){
+
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+
+                        if(x_min_node[i_dim] > _N(i_layer).x[i_node][i_dim]) x_min_node[i_dim] = _N(i_layer).x[i_node][i_dim];
+                        if(x_max_node[i_dim] < _N(i_layer).x[i_node][i_dim]) x_max_node[i_dim] = _N(i_layer).x[i_node][i_dim];
+                    }
+                }
+            }
+            else{
+
+                double min_volume = 1e10;
+
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+
+                        if(x_min_node[i_dim] > _C(i_layer).x[i_cell][i_dim]) x_min_node[i_dim] = _C(i_layer).x[i_cell][i_dim];
+                        if(x_max_node[i_dim] < _C(i_layer).x[i_cell][i_dim]) x_max_node[i_dim] = _C(i_layer).x[i_cell][i_dim];
+                    }
+
+                    if(min_volume > _C(i_layer).volume[i_cell]){
+
+                        min_volume = _C(i_layer).volume[i_cell];
+                    }
+                }
+
+                // make sure BB has some volume (e.g. in 2D cases)
+                double min_length = pow((3.0/(4.0*M_PI)*min_volume), (1.0/3.0));
 
                 for(i_dim = 0; i_dim < 3; i_dim++){
 
-                    if(x_min_node[i_dim] > _C(i_layer).x[i_cell][i_dim]) x_min_node[i_dim] = _C(i_layer).x[i_cell][i_dim];
-                    if(x_max_node[i_dim] < _C(i_layer).x[i_cell][i_dim]) x_max_node[i_dim] = _C(i_layer).x[i_cell][i_dim];
+                    if(x_max_node[i_dim] - x_min_node[i_dim] < min_length){
+
+                        x_min_node[i_dim] -= min_length;
+                        x_max_node[i_dim] += min_length;
+                    }
                 }
             }
 
@@ -1015,6 +1048,12 @@
                 _C(i_layer).x_max_global[i_dim] = x_max_global[i_dim];
             }
         }
+
+        report_debug(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                     "[%d] local bounding box min/max (%e %e %e)/(%e %e %e)",
+                     myid,
+                     x_min_node[0], x_min_node[1], x_min_node[2],
+                     x_max_node[0], x_max_node[1], x_max_node[2]);
     }
 #endif
 

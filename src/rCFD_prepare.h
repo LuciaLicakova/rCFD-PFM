@@ -17,7 +17,7 @@
 #include "rCFD_macros.h"
 
 #if !defined(RCFD_STANDALONE)
-void debug_test_displacement(double **test_displ, int post);
+void fluent_debug_test_displacement(double **test_displ, int post);
 #endif
 
 /**
@@ -117,7 +117,7 @@ void prep_test_displacement(rCFD_type *rcfd, int i_phase, int post)
 
 #if !defined(RCFD_STANDALONE)
     // write debug information to UDMI
-    debug_test_displacement(test_displ, post);
+    fluent_debug_test_displacement(test_displ, post);
 #endif // RCFD_STANDALONE
 
     // free local vars

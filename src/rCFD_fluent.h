@@ -22,21 +22,39 @@
         rcfd_register_user_function(handle, #funcName, (void(*)(void))funcName)
 #endif
 
-// Fluent Particle Vars
-#define     p_just_started                  (0 + p_vars_used_by_case)
-#define     p_start_time                    (1 + p_vars_used_by_case)
-#define     p_invalid                       (2 + p_vars_used_by_case)
-#define     p_phase_id                      (3 + p_vars_used_by_case)
-#define     p_phase_fraction                (4 + p_vars_used_by_case)
-#define     p_c0                            (5 + p_vars_used_by_case)
-#define     p_node0                         (6 + p_vars_used_by_case)
-#define     p_w0                            (7 + p_vars_used_by_case)
-#define     p_c_old                         (8 + p_vars_used_by_case)
-#define     p_time_ratio                    (9 + p_vars_used_by_case)
-#define     p_u_rwm                         (10 + p_vars_used_by_case)
-#define     p_v_rwm                         (11 + p_vars_used_by_case)
-#define     p_w_rwm                         (12 + p_vars_used_by_case)
-#define     p_vel_rwm_old                   (13 + p_vars_used_by_case)
+#define DEBUG_INTERPOLATION 0
+
+#if DEBUG_INTERPOLATION
+
+    // in case of DEBUG_INTERPOLATION intermediate fields (displacement, errors) are written to UDMIs
+
+    enum{               // rCFD_user_vars
+
+        u_cal_x,        // 0
+        u_cal_y,
+        u_cal_z,
+        u_cal_dx,
+        u_cal_dy,
+        u_cal_dz,
+
+        u_c2c0_x,       // 6
+        u_c2c0_y,
+        u_c2c0_z,
+        u_c2c0_dx,
+        u_c2c0_dy,
+        u_c2c0_dz,
+
+        u_c2c1_x,       // 12
+        u_c2c1_y,
+        u_c2c1_z,
+        u_c2c1_dx,
+        u_c2c1_dy,
+        u_c2c1_dz,
+
+        number_of_rCFD_user_vars
+    };
+
+#endif // DEBUG_INTERPOLATION
 
     enum {
         NODE_VSITED = 0,
@@ -57,6 +75,42 @@
 
     } Fluent_Topo_type;
 
+
+    // write debug information to UDMI
+    void fluent_debug_test_displacement(double **test_displ, int post)
+    {
+#if DEBUG_INTERPOLATION
+        rCFD_type *rcfd = (rCFD_type*)myrcfd;
+        int i_dim, i_cell, i_fluent_cell, i_thread;
+        int i_layer = rcfd_get_current_layer(myrcfd);
+        Domain  *d = Get_Domain(1);
+        Thread  *t;
+
+        thread_loop_c(t,d){ begin_c_loop(i_fluent_cell, t){
+
+            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+            for(i_dim = 0; i_dim < 3; i_dim++){
+
+                if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
+
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_x  : u_c2c0_x ) + i_dim))  = test_displ[i_cell][i_dim];
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim))  = _C(i_layer).x[i_cell][i_dim];
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim)) -= test_displ[i_cell][i_dim];
+                }
+                else{
+
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_x  : u_c2c0_x ) + i_dim)) = 0.0;
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim)) = 0.0;
+                }
+            }
+        }end_c_loop(i_fluent_cell, t)}
+#else
+        (void)(test_displ);
+        (void)(post);
+#endif // DEBUG_INTERPOLATION
+    }
 
     /**
      * @brief allocate and initialize the global Fluent_Topo structure with the

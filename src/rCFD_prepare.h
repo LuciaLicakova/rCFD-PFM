@@ -17,7 +17,7 @@
 #include "rCFD_macros.h"
 
 #if !defined(RCFD_STANDALONE)
-void debug_test_displacement(double **test_displ, int post);
+void fluent_debug_test_displacement(double **test_displ, int post);
 #endif
 
 /**
@@ -117,7 +117,7 @@ void prep_test_displacement(rCFD_type *rcfd, int i_phase, int post)
 
 #if !defined(RCFD_STANDALONE)
     // write debug information to UDMI
-    debug_test_displacement(test_displ, post);
+    fluent_debug_test_displacement(test_displ, post);
 #endif // RCFD_STANDALONE
 
     // free local vars
@@ -868,7 +868,7 @@ double **prep_malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type
 {
     int i_node, i_shift, i_cell, i_dim;
 #if defined(RCFD_STANDALONE)
-    MPI_Request requests[2*compute_node_count];
+    MPI_Request *requests = malloc(sizeof(MPI_Request)*2*compute_node_count);
 #endif
 
     // set up the cell_centers to be returned to the caller
@@ -1082,6 +1082,10 @@ double **prep_malloc_cell_centers_parallel(rCFD_type *rcfd, const C2C_shift_type
 
     free(outbound_requests_per_node);
     free(inbound_requests_per_node);
+
+#if defined(RCFD_STANDALONE)
+    free(requests);
+#endif
 
     return cell_centers;
 }

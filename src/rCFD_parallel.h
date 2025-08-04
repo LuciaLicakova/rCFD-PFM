@@ -843,7 +843,8 @@
                         _MPI_Cell.number_of_host_cells_per_node[i_host]++;
                     }
 
-                    int host_start_index[compute_node_count], host_index[compute_node_count];
+                    int *host_start_index = malloc(sizeof(int) * compute_node_count);
+                    int *host_index = malloc(sizeof(int) * compute_node_count);
 
                     host_start_index[0] = 0; host_index[0] = 0;
 
@@ -862,6 +863,9 @@
 
                         host_index[i_host]++;
                     }
+
+                    free(host_start_index);
+                    free(host_index);
                 }
             }
 

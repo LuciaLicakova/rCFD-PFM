@@ -188,14 +188,14 @@
      */
     void init_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double value)
     {
-    #if RP_NODE
+#if RP_NODE
         int i_cell;
 
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
             _C(i_layer).data_swap[i_phase][i_cell][i_data] = value;
         }
-    #endif
+#endif
     }
 
     /**
@@ -213,15 +213,15 @@
     {
         double face_exchange = 0.0;
 
-    #if RP_NODE
+#if RP_NODE
 
         int     i_frame_c0 = rcfd->Rec->global_frame;
         int     i_frame_c1 = rcfd->Rec->global_frame;
 
-    #ifdef RCFD_LIB_ISLANDS
+#ifdef RCFD_LIB_ISLANDS
         i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
         i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
-    #endif
+#endif
 
         double  vol_flip = 0.0;
 
@@ -247,8 +247,7 @@
             face_exchange *= rcfd->Phase_Dict[i_phase].heat_capacity;
         }
 
-    #endif
-
+#endif
         return face_exchange;
     }
 
@@ -265,7 +264,7 @@
     {
         double available_exchange = 0.0;
 
-    #if RP_NODE
+#if RP_NODE
 
         int i_face;
         int c0, c1, c;
@@ -296,7 +295,7 @@
             available_exchange = PRF_GRSUM1(available_exchange);
         }
 
-    #endif
+#endif
 
         return available_exchange;
     }
@@ -314,7 +313,7 @@
     {
         double face_exchange_ratio = 0.0;
 
-    #if RP_NODE
+#if RP_NODE
 
         if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_GLOBAL){
 
@@ -332,7 +331,7 @@
             }
         }
 
-    #endif
+#endif
 
         return face_exchange_ratio;
     }
@@ -348,7 +347,7 @@
      */
     void set_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double face_exchange_ratio)
     {
-    #if RP_NODE
+#if RP_NODE
 
         int i_face;
         int c0, c1, c;
@@ -385,7 +384,7 @@
                 }
             }
         }
-    #endif
+#endif
     }
 
     /**
@@ -398,7 +397,7 @@
      */
     void update_data_and_balance_by_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data)
     {
-    #if RP_NODE
+#if RP_NODE
 
         int i_cell;
         int i_frame = rcfd->Rec->global_frame;
@@ -407,9 +406,9 @@
 
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
-    #ifdef RCFD_LIB_ISLANDS
+#ifdef RCFD_LIB_ISLANDS
             i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
-    #endif
+#endif
 
             double cell_phase_mass = _C(i_layer).volume[i_cell]
                                    * _C(i_layer).vof[i_frame][i_cell][i_phase]
@@ -436,8 +435,7 @@
         rcfd->Balance[i_phase][i_data].mass_integral_global = PRF_GRSUM1(rcfd->Balance[i_phase][i_data].mass_integral);
         rcfd->Balance[i_phase][i_data].mass_error_global =    rcfd->Balance[i_phase][i_data].mass_integral_target_global
                                                             - rcfd->Balance[i_phase][i_data].mass_integral_global;
-
-    #endif
+#endif
     }
 
     /**
@@ -450,14 +448,14 @@
      */
     int balance_error_within_accuracy_limit(rCFD_type* rcfd, int i_phase, int i_data)
     {
-    #if RP_NODE
+#if RP_NODE
         if(  fabs(rcfd->Balance[i_phase][i_data].mass_error_global)
            < fabs(  rcfd->Balance_Dict[i_phase][i_data].accuracy_level
                   * rcfd->Balance[i_phase][i_data].mass_integral_target_global)){
 
             return 1;
         }
-    #endif
+#endif
         return 0;
     }
 
@@ -472,53 +470,53 @@
 #if RP_NODE
 
 #if 1   // local vars
-    int     i_layer, i_data, i_while;
-    int     balance_error_exists;
-    double  available_face_exchange, face_exchange_ratio;
+        int     i_layer, i_data, i_while;
+        int     balance_error_exists;
+        double  available_face_exchange, face_exchange_ratio;
 #endif
 
-    i_layer = rcfd->Solver->current_layer;
+        i_layer = rcfd->Solver->current_layer;
 
-    if((rcfd->Solver->global_run_counter % rcfd->Solver_Dict->balance_correction_update) == 0){
+        if((rcfd->Solver->global_run_counter % rcfd->Solver_Dict->balance_correction_update) == 0){
 
-        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-            i_while = 0;
-            balance_error_exists = 1;
+                i_while = 0;
+                balance_error_exists = 1;
 
-            while(   (balance_error_exists)
-                  && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
+                while(   (balance_error_exists)
+                      && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
 
-                init_data_swap(rcfd, i_layer, i_phase, i_data, 0.0);
+                    init_data_swap(rcfd, i_layer, i_phase, i_data, 0.0);
 
-                available_face_exchange = get_available_face_exchange(rcfd, i_layer, i_phase, i_data);
+                    available_face_exchange = get_available_face_exchange(rcfd, i_layer, i_phase, i_data);
 
-                face_exchange_ratio = get_face_exchange_ratio(rcfd, i_phase, i_data, available_face_exchange);
+                    face_exchange_ratio = get_face_exchange_ratio(rcfd, i_phase, i_data, available_face_exchange);
 
-                set_data_swap(rcfd, i_layer, i_phase, i_data, face_exchange_ratio);
+                    set_data_swap(rcfd, i_layer, i_phase, i_data, face_exchange_ratio);
 
-                update_data_and_balance_by_swap(rcfd, i_layer, i_phase, i_data);
+                    update_data_and_balance_by_swap(rcfd, i_layer, i_phase, i_data);
 
-                if(balance_error_within_accuracy_limit(rcfd, i_phase, i_data)){
+                    if(balance_error_within_accuracy_limit(rcfd, i_phase, i_data)){
 
-                    balance_error_exists = 0;
+                        balance_error_exists = 0;
+                    }
+                    else{
+
+                        i_while++;
+                    }
                 }
-                else{
 
-                    i_while++;
+                if(balance_error_exists){
+
+                    report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN_BALANCE,
+                                    "Balance for i_phase %d i_data %d beyond accuracy level %f",
+                                    i_phase, i_data, rcfd->Balance_Dict[i_phase][i_data].accuracy_level);
                 }
-            }
-
-            if(balance_error_exists){
-
-                report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN_BALANCE,
-                                "Balance for i_phase %d i_data %d beyond accuracy level %f",
-                                i_phase, i_data, rcfd->Balance_Dict[i_phase][i_data].accuracy_level);
             }
         }
-    }
 #endif
-}
+    }
 
     void balance_control_conc_sum(rCFD_type* rcfd, const int i_phase)
     {

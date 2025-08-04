@@ -238,7 +238,7 @@
         face_exchange = vol_flip * rcfd->Solver_Dict->face_swap_max_per_loop;
 
         if((rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_CONCENTRATION) ||
-           (rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_TEMPERATURE){
+           (rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_TEMPERATURE)){
 
             face_exchange *= rcfd->Phase_Dict[i_phase].density;
         }

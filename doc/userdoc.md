@@ -427,6 +427,7 @@ to modify the desired entry. Possible options are:
 |----------------------------------------|----------|:-------------------:|------------------------------------------------------------------------|
 | **Reporting & Timing**                 ||||
 | `"report_priority"`                    | integer  | `RCFD_REPORT_WARNING` | [report priority](@ref rcfd_report_priority) of log output (lowest to highest): `RCFD_REPORT_NOTSET`, `RCFD_REPORT_DEBUG`, `RCFD_REPORT_INFO`, `RCFD_REPORT_WARNING`, `RCFD_REPORT_ERROR`, `RCFD_REPORT_FATAL`, `RCFD_REPORT_UNKNOWN`; only messages with equal or higher priority get logged |
+| `"report_priority"`                    | string   | `"warning"`         | alternative way to set the report priority; possible values: `"notset"`, `"debug"`, `"info"`, `"warning"`, `"error"`, `"fatal"` or `"unknown"` |
 | `"profiling_on"`                       | integer  | `1`                 | switch on/off timing: `0` (off), `1` (on)                              |
 | `"multifile_output_on"`                | integer  | `0`                 | switch on/off per-partition report files: `0` (off), `1` (on)          |
 | **Main Characteristics**               ||||

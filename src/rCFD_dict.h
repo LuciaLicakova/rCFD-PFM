@@ -1800,7 +1800,42 @@ int set_solver_dict_property_s(void *handle, const char *property, const char *v
             return -1;
         }
 
-        if(strcmp(property, "local_diff_format") == 0){
+        if(strcmp(property, "report_priority") == 0){
+
+            if(strcmp(value, "notset") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_NOTSET;
+            }
+            else if(strcmp(value, "debug") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_DEBUG;
+            }
+            else if(strcmp(value, "info") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_INFO;
+            }
+            else if(strcmp(value, "warning") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_WARNING;
+            }
+            else if(strcmp(value, "error") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_ERROR;
+            }
+            else if(strcmp(value, "fatal") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_FATAL;
+            }
+            else if(strcmp(value, "unknown") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_UNKNOWN;
+            }
+            else{
+
+                report_dict_invalid_value_s(rcfd, "solver", property, value);
+            }
+        }
+        else if(strcmp(property, "local_diff_format") == 0){
 
             if(strcmp(value, "viscosity_based") == 0){
 

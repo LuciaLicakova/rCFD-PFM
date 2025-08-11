@@ -1024,9 +1024,7 @@
 
     void parallel_expand_initial_fields(rCFD_type *rcfd, short i_layer)
     {
-
         int     i_rec_user, i_frame, i_cell;
-
         double  *tmp = NULL;
 
         if(_C(i_layer).rec_user != NULL){
@@ -1058,6 +1056,33 @@
 
                 free(tmp);
             }
+        }
+
+        if(_C(i_layer).local_diff != NULL)
+        {
+            int i_phase;
+
+            tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
+
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                        tmp[i_cell] = _C(i_layer).local_diff[i_frame][i_phase][i_cell];
+                    }
+
+                    parallel_communicate(rcfd, tmp, i_layer, map_host_format);
+
+                    for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                        _C(i_layer).local_diff[i_frame][i_phase][i_cell] = tmp[i_cell];
+                    }
+                }
+            }
+
+            free(tmp);
         }
     }
 

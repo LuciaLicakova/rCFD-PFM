@@ -384,11 +384,22 @@ function to modify the desired entry. Possible options are:
 
 | Dictionary Entry                   | Type   | Default Value                       | Note                                                   |
 |------------------------------------|--------|-------------------------------------|--------------------------------------------------------|
-| `"tracer_start_position_filename"` | string | `"./data/tmp/tracer_start_pos.inj"` | only used in (ANSYS Fluent) preparation mode           |
+| `"working_dir"`                    | string | `"."`                               | path to working directory                              |
+| `"data_dir"`                       | string | `"data"`                            | data directory inside `working_dir`                    |
+| `"c2c_sub_dir"`                    | string | `"c2c"`                             | folder for cell-to-cell shift database files inside `data_dir` directory |
+| `"tmp_sub_dir"`                    | string | `"tmp"`                             | folder for temporary files inside `data_dir` directory |
+| `"topo_sub_dir"`                   | string | `"topo"`                            | folder for topology files inside `data_dir` directory  |
+| `"vof_sub_dir"`                    | string | `"vof"`                             | folder for vof files inside `data_dir` directory       |
+| `"local_diff_sub_dir"`             | string | `"local_diff"`                      | folder for local diffusion files inside `data_dir` directory |
+| `"rec_sub_dir"`                    | string | `"rec"`                             | folder for recurrence property files inside `data_dir` directory |
+| `"user_sub_dir"`                   | string | `"user"`                            | folder for user-defined recurrence data inside `data_dir` directory |
+| `"post_dir"`                       | string | `"post"`                            | post folder inside `working_dir`                       |
+| `"Prep_Transscript_filename"`      | string | `"./rCFD_prep.trn"`                 | report filename; only used in preparation mode         |
+| `"Run_Transscript_filename"`       | string | `"./rCFD_run.trn"`                  | report filename; only used in run mode                 |
+| `"tracer_start_position_filename"` | string | `"./data/tmp/tracer_start_pos.inj"` | file containing start positions of tracers; only used in (ANSYS Fluent) preparation mode           |
 | `"C2C_filename"`                   | string | `"./data/c2c/c2c"`                  | base name; state, phase and partition IDs are appended |
-| `"Prep_Transscript_filename"`      | string | `"./rCFD_prep.trn"`                 | only used in preparation mode           |
-| `"Run_Transscript_filename"`       | string | `"./rCFD_run.trn"`                  | only used in run mode                                  |
 | `"Norm_filename"`                  | string | `"./data/tmp/norm"`                 | base name; state and partition IDs are appended; only used in preparation mode |
+| `"Topo_filename"`                  | string | `"./data/topo/topo"`                | base name; partition IDs are appended                  |
 | `"vof_filename"`                   | string | `"./data/vof/vof"`                  | base name; state, phase and partition IDs are appended |
 | `"local_diff_filename"`            | string | `"./data/local_diff/local_diff"`    | base name; state, phase and partition IDs are appended |
 | `"rec_user_filename"`              | string | `"./data/user/rec_user"`            | base name; state and partition IDs are appended        |
@@ -396,7 +407,6 @@ function to modify the desired entry. Possible options are:
 | `"Matrix_filename"`                | string | `"./data/rec/matrix"`               | base name; states and island IDs are appended; only used in preparation mode |
 | `"Balance_filename"`               | string | `"./post/balance_monitor.out"`      | only used in run mode if `write_balance_to_file` is set in `Balance_Dict` |
 | `"Rec_Frames_filename"`            | string | `"./post/rec_frames_monitor.out"`   | only used in run mode if `monitor_rec_frames_on` is set in `Rec_Dict` |
-| `"Topo_filename"`                  | string | `"./data/topo/topo"`                | base name; partition IDs are appended                  |
 | `"Dump_filename"`                  | string | `"./post/dump"`                     | base name; partition IDs (in multifile mode) and timestep are appended |
 | `"Probe_filename"`                 | string | `"./post/probes"`                   | only used if any probes are defined                    |
 
@@ -418,6 +428,7 @@ to modify the desired entry. Possible options are:
 |----------------------------------------|----------|:-------------------:|------------------------------------------------------------------------|
 | **Reporting & Timing**                 ||||
 | `"report_priority"`                    | integer  | `RCFD_REPORT_WARNING` | [report priority](@ref rcfd_report_priority) of log output (lowest to highest): `RCFD_REPORT_NOTSET`, `RCFD_REPORT_DEBUG`, `RCFD_REPORT_INFO`, `RCFD_REPORT_WARNING`, `RCFD_REPORT_ERROR`, `RCFD_REPORT_FATAL`, `RCFD_REPORT_UNKNOWN`; only messages with equal or higher priority get logged |
+| `"report_priority"`                    | string   | `"warning"`         | alternative way to set the report priority; possible values: `"notset"`, `"debug"`, `"info"`, `"warning"`, `"error"`, `"fatal"` or `"unknown"` |
 | `"profiling_on"`                       | integer  | `1`                 | switch on/off timing: `0` (off), `1` (on)                              |
 | `"multifile_output_on"`                | integer  | `0`                 | switch on/off per-partition report files: `0` (off), `1` (on)          |
 | **Main Characteristics**               ||||

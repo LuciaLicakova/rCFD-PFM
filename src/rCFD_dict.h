@@ -1800,7 +1800,42 @@ int set_solver_dict_property_s(void *handle, const char *property, const char *v
             return -1;
         }
 
-        if(strcmp(property, "local_diff_format") == 0){
+        if(strcmp(property, "report_priority") == 0){
+
+            if(strcmp(value, "notset") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_NOTSET;
+            }
+            else if(strcmp(value, "debug") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_DEBUG;
+            }
+            else if(strcmp(value, "info") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_INFO;
+            }
+            else if(strcmp(value, "warning") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_WARNING;
+            }
+            else if(strcmp(value, "error") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_ERROR;
+            }
+            else if(strcmp(value, "fatal") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_FATAL;
+            }
+            else if(strcmp(value, "unknown") == 0){
+
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_UNKNOWN;
+            }
+            else{
+
+                report_dict_invalid_value_s(rcfd, "solver", property, value);
+            }
+        }
+        else if(strcmp(property, "local_diff_format") == 0){
 
             if(strcmp(value, "viscosity_based") == 0){
 
@@ -1849,7 +1884,67 @@ int set_file_dict_property_s(void *handle, const char *property, const char *val
             return -1;
         }
 
-        if(strcmp(property, "tracer_start_position_filename") == 0){
+        if(strcmp(property, "working_dir") == 0){
+
+            free(rcfd->File_Dict->working_dir);
+            rcfd->File_Dict->working_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->working_dir, value);
+        }
+        else if(strcmp(property, "data_dir") == 0){
+
+            free(rcfd->File_Dict->data_dir);
+            rcfd->File_Dict->data_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->data_dir, value);
+        }
+        else if(strcmp(property, "tmp_sub_dir") == 0){
+
+            free(rcfd->File_Dict->tmp_sub_dir);
+            rcfd->File_Dict->tmp_sub_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->tmp_sub_dir, value);
+        }
+        else if(strcmp(property, "vof_sub_dir") == 0){
+
+            free(rcfd->File_Dict->vof_sub_dir);
+            rcfd->File_Dict->vof_sub_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->vof_sub_dir, value);
+        }
+        else if(strcmp(property, "topo_sub_dir") == 0){
+
+            free(rcfd->File_Dict->topo_sub_dir);
+            rcfd->File_Dict->topo_sub_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->topo_sub_dir, value);
+        }
+        else if(strcmp(property, "local_diff_sub_dir") == 0){
+
+            free(rcfd->File_Dict->local_diff_sub_dir);
+            rcfd->File_Dict->local_diff_sub_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->local_diff_sub_dir, value);
+        }
+        else if(strcmp(property, "c2c_sub_dir") == 0){
+
+            free(rcfd->File_Dict->c2c_sub_dir);
+            rcfd->File_Dict->c2c_sub_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->c2c_sub_dir, value);
+        }
+        else if(strcmp(property, "rec_sub_dir") == 0){
+
+            free(rcfd->File_Dict->rec_sub_dir);
+            rcfd->File_Dict->rec_sub_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->rec_sub_dir, value);
+        }
+        else if(strcmp(property, "user_sub_dir") == 0){
+
+            free(rcfd->File_Dict->user_sub_dir);
+            rcfd->File_Dict->user_sub_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->user_sub_dir, value);
+        }
+        else if(strcmp(property, "post_dir") == 0){
+
+            free(rcfd->File_Dict->post_dir);
+            rcfd->File_Dict->post_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->post_dir, value);
+        }
+        else if(strcmp(property, "tracer_start_position_filename") == 0){
 
             free(rcfd->File_Dict->tracer_start_position_filename);
             rcfd->File_Dict->tracer_start_position_filename = (char*)malloc((strlen(value)+1)*sizeof(char));

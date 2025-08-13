@@ -46,6 +46,10 @@ void pointy_hexagon_corner(const double *center, double size, int i, double *cor
     corner[0] = center[0] + size * cos(angle_rad);
     corner[1] = center[1] + size * sin(angle_rad);
 }
+void test_poly_topo_set_file_dict(void *handle)
+{
+    rcfd_set_dict_property_s(handle, "File_Dict", -1, -1, -1, "working_dir", "./working/dir/test");
+}
 void test_poly_topo_set_cell_dict(void *handle, const short i_layer)
 {
     if(i_layer == 0){
@@ -186,6 +190,7 @@ int main(int argc, char *argv[])
 
     rcfd_open(argc, argv, MPI_COMM_WORLD, &myrcfd);
 
+    rcfd_register_user_function(myrcfd, "user_set_file_dict",   (void(*)(void))test_poly_topo_set_file_dict);
     rcfd_register_user_function(myrcfd, "user_set_cell_dict",   (void(*)(void))test_poly_topo_set_cell_dict);
     rcfd_register_user_function(myrcfd, "user_set_face_dict",   (void(*)(void))test_poly_topo_set_face_dict);
     rcfd_register_user_function(myrcfd, "user_set_node_dict",   (void(*)(void))test_poly_topo_set_node_dict);

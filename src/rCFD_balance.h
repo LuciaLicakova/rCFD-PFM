@@ -369,7 +369,7 @@
 
                 face_exchange = get_face_exchange(rcfd, i_layer, i_phase, i_data, c0, c1);
 
-                if(rcfd->Balance[i_phase][i_data].mass_error_global < 0.0){
+                if(rcfd->Balance[i_phase][i_data].mass_error_global > 0.0){
 
                     _C(i_layer).data_swap[i_phase][c0][i_data] += 0.5
                                                                 * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])

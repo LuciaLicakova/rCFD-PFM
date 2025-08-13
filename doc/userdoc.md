@@ -1,5 +1,4 @@
 # User Documentation {#userdoc}
-# User Documentation {#userdoc}
 
 [TOC]
 

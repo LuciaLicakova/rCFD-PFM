@@ -61,7 +61,9 @@
                     }
                     case RCFD_DATA_GENERIC:
                     {
-                        rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data];
+                        rcfd->Balance[i_phase][i_data].mass_integral += _C(i_layer).data[i_phase][i_cell][i_data]
+                                                                        * _C(i_layer).volume[i_cell]
+                                                                        * _C(i_layer).vof[i_frame][i_cell][i_phase];
                         break;
                     }
                     default:
@@ -411,8 +413,13 @@
 #endif
 
             double cell_phase_mass = _C(i_layer).volume[i_cell]
-                                   * _C(i_layer).vof[i_frame][i_cell][i_phase]
-                                   * rcfd->Phase_Dict[i_phase].density;
+                                   * _C(i_layer).vof[i_frame][i_cell][i_phase];
+
+            if((rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_CONCENTRATION) ||
+               (rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_TEMPERATURE)){
+
+                cell_phase_mass *=  rcfd->Phase_Dict[i_phase].density;
+            }
 
             if(rcfd->Data_Dict[i_phase][i_data].type == RCFD_DATA_TEMPERATURE){
 

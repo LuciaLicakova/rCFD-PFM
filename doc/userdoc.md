@@ -1,4 +1,5 @@
 # User Documentation {#userdoc}
+# User Documentation {#userdoc}
 
 [TOC]
 
@@ -620,6 +621,8 @@ functions, i.e.:
 to modify the desired entry.
 Note that data is phase-specific and thus the `i_phase` parameter must be specified properly.
 Furthermore, since a phase can host multiple data the `i_data` index must be given.
+Finally, global balancing for `generic`, `concentration` and `temperature` data is 
+done by summation over `cell phase volume`, `cell mass` and `cell heat content`.	 
 Possible options are:
 
 | Dictionary Entry          | Type      | Default Value       | Note                                                                  |

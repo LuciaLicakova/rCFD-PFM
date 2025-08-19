@@ -431,11 +431,11 @@ to modify the desired entry. Possible options are:
 | `"profiling_on"`                       | integer  | `1`                 | switch on/off timing: `0` (off), `1` (on)                              |
 | `"multifile_output_on"`                | integer  | `0`                 | switch on/off per-partition report files: `0` (off), `1` (on)          |
 | **Main Characteristics**               ||||
-| `"number_of_frames"`                   | integer  | `1`                 | must be > 0                                                            |
-| `"number_of_states"`                   | integer  | `1`                 | must be > 0                                                            |
-| `"number_of_phases"`                   | integer  | `1`                 | must be > 0                                                            |
-| `"number_of_islands"`                  | integer  | `1`                 | must be > 0                                                            |
-| `"number_of_layers"`                   | integer  | `1`                 | must be > 0                                                            |
+| `"number_of_frames"`                   | integer  | `1`                 | number of database entries; must be > 0                                |
+| `"number_of_states"`                   | integer  | `1`                 | number of flow states; must be > 0                                     |
+| `"number_of_phases"`                   | integer  | `1`                 | number of phases; must be > 0                                          |
+| `"number_of_islands"`                  | integer  | `1`                 | number of regions with separate recurrence patterns; must be > 0; deactivated by default |
+| `"number_of_layers"`                   | integer  | `1`                 | number of grid resolution layers; must be > 0                          |
 | `"number_of_runs"`                     | integer  | `1`                 | number of time steps to execute in one call to `rcfd_run()`            |
 | **Sub-Model Flags**                    ||||
 | `"recurrence_process_on"`              | integer  | `1`                 | switch on/off frame sequences: `0` (off, stay at frame 0), `1` (on)    |
@@ -446,7 +446,7 @@ to modify the desired entry. Possible options are:
 | `"data_binarization_on"`               | integer  | `0`                 | switch on/off binarization of binary data after diffusion operation: `0` (off), `1` (on) |
 | `"data_drifting_on"`                   | integer  | `0`                 | switch on/off drifting of generic and concentration data after diffusion operation: `0` (off), `1` (on) |
 | `"balance_correction_on"`              | integer  | `1`                 | currently unused                                                       |
-| `"calibration_on"`                     | integer  | `0`                 | switch on/off calibration: `0` (off), `1` (on)                         |
+| `"interpolation_on"`                   | integer  | `0`                 | switch on/off calibration: `0` (off), `1` (on)                         |
 | `"shifts_from_displacement_fields_on"` | integer  | `0`                 | switch on/off cell-to-cell shift generation via displacement fields: `0` (off), `1` (on) |
 | **Sub-Model Parameters**               ||||
 | `"max_number_of_cells_per_time_step"`  | integer  | `10`                | only used in (ANSYS Fluent) preparation mode                           |

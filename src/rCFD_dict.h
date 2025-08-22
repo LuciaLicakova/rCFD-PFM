@@ -1437,14 +1437,6 @@ int set_data_dict_property_r(void *handle, int i_phase, int i_data, const char *
 
             rcfd->Data_Dict[i_phase][i_data].d1_diam = value;
         }
-        else if(strcmp(property, "d2_diam") == 0){
-
-            rcfd->Data_Dict[i_phase][i_data].d2_diam = value;
-        }
-        else if(strcmp(property, "d3_diam") == 0){
-
-            rcfd->Data_Dict[i_phase][i_data].d3_diam = value;
-        }
         else{
 
             report_dict_unknown_property(rcfd, "data", property, "real");

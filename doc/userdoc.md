@@ -383,7 +383,7 @@ function to modify the desired entry. Possible options are:
 
 | Dictionary Entry                   | Type   | Default Value                       | Note                                                   |
 |------------------------------------|--------|-------------------------------------|--------------------------------------------------------|
-| `"working_dir"`                    | string | `"."`                               | path to working directory                              |
+| `"working_dir"`                    | string | `"."`                               | path to rCFD working directory                         |
 | `"data_dir"`                       | string | `"data"`                            | data directory inside `working_dir`                    |
 | `"c2c_sub_dir"`                    | string | `"c2c"`                             | folder for cell-to-cell shift database files inside `data_dir` directory |
 | `"tmp_sub_dir"`                    | string | `"tmp"`                             | folder for temporary files inside `data_dir` directory |
@@ -446,20 +446,20 @@ to modify the desired entry. Possible options are:
 | `"data_binarization_on"`               | integer  | `0`                 | switch on/off binarization of binary data after diffusion operation: `0` (off), `1` (on) |
 | `"data_drifting_on"`                   | integer  | `0`                 | switch on/off drifting of generic and concentration data after diffusion operation: `0` (off), `1` (on) |
 | `"balance_correction_on"`              | integer  | `1`                 | currently unused                                                       |
-| `"interpolation_on"`                   | integer  | `0`                 | switch on/off calibration: `0` (off), `1` (on)                         |
-| `"shifts_from_displacement_fields_on"` | integer  | `0`                 | switch on/off cell-to-cell shift generation via displacement fields: `0` (off), `1` (on) |
+| `"interpolation_on"`                   | integer  | `0`                 | switch on/off interpolation of cell-to-cell shifts (only used in preparation mode): `0` (off), `1` (on) |
+| `"shifts_from_displacement_fields_on"` | integer  | `0`                 | switch on/off cell-to-cell shift generation via displacement fields (instead of tracers; only used in preparation mode): `0` (off), `1` (on) |
 | **Sub-Model Parameters**               ||||
 | `"max_number_of_cells_per_time_step"`  | integer  | `10`                | only used in (ANSYS Fluent) preparation mode                           |
 | `"time_steps_per_monitoring_interval"` | integer  | `10`                | number of CFD time steps giving one rCFD time step; only used in preparation mode |
 | `"start_time_for_monitoring"`          | real     | `0.0`               | only used in (ANSYS Fluent) preparation mode                           |
 | `"single_phase_vof"`                   | integer  | `0`                 | switch to perform rCFD preparation for a single phase of a VOF simulation: `0` (off), `1` (on); only used in (ANSYS Fluent) preparation mode |
-| `"single_phase_vof_id"`                | integer  | `0`                 | ID of VOF in a VOF simulation to use in (ANSYS Fluent) preparation mode       |
+| `"single_phase_vof_id"`                | integer  | `0`                 | ID of VOF in a VOF simulation to use in (ANSYS Fluent) preparation mode |
 | `"vof_cutoff_limit"`                   | real     | `1e-4`              | volume fractions below the cutoff limit are ignored                    |
-| `"min_number_of_cells_per_layer"`      | integer  | `100`               | used for consistency check of coarser cell layers                      |
-| `"max_number_of_faces_per_cell"`       | integer  | `100`               | used for consistency check of coarser cell layers                      |
-| `"max_number_of_children"`             | integer  | `100`               | used for consistency check of coarser cell layers                      |
+| `"min_number_of_cells_per_layer"`      | integer  | `100`               | minimum number of cells in coarser cell layers                         |
+| `"max_number_of_faces_per_cell"`       | integer  | `100`               | maximum number of cell faces in coarser cell layers                    |
+| `"max_number_of_children"`             | integer  | `100`               | maximum number of child cells in coarser cell layers                   |
 | `"number_redist_loops_per_layer"`      | integer  | `5`                 | maximum number of iterations for optimizing inter-layer cell mapping   |
-| `"C2C_loading_reduction"`              | integer  | `1`                 | only load every nth frame of cell-to-cell shift patterns, must be > 0  |
+| `"C2C_loading_reduction"`              | integer  | `1`                 | only load every nth frame of cell-to-cell shift patterns; must be > 0  |
 | `"global_time_step"`                   | real     | `1.0`               | rCFD time step size in seconds                                         |
 | `"max_fill_loops"`                     | integer  | `10`                | maximum number of loops to fill holes in imperfect cell-to-cell shift patterns via diffusion |
 | `"face_swap_max_per_loop"`             | real     | `0.125`             | maximum fraction of data to exchange during face swap operation        |
@@ -497,8 +497,8 @@ Possible options are:
 | `"reference_temperature"`         | real      | `300.0`           | zero offset of temperature data                                               |
 | `"vof_max"`                       | real      | `1.0`             | maximum volume fraction of phase; e.g. use to calculate hindering factor      |
 | `"hindered_drift_on"`             | integer   | `0`               | switch on/off drift hindrance (based on volume fraction): `0` (off), `1` (on) |
-| `"local_drift_on"`                | integer   | `0`               | switch on/off drift adaption based on local concentration (concentration data only): `0` (off), `1` (on)  |
-| `"drift_control_conc_sum_on"`     | integer   | `1`               | switch on/off conservation of concentration upon drift (concentration data only): `0` (off), `1` (on)     |
+| `"local_drift_on"`                | integer   | `0`               | switch on/off drift adaption based on local concentration (concentration data only): `0` (off), `1` (on) |
+| `"drift_control_conc_sum_on"`     | integer   | `1`               | switch on/off conservation of concentration upon drift (concentration data only): `0` (off), `1` (on) |
 | `"d32_diam"`                      | real      | `1.0`             | Sauter mean diameter of bulk used in local drift adaption                     |
 | `"number_of_user_vars"`           | integer   | `0`               | number of user-defined variables related to a specific phase                  |
 
@@ -521,7 +521,7 @@ to modify the desired entry. Possible options are:
 
 | Dictionary Entry                           | Type     | Default Value              | Note                                                              |
 |--------------------------------------------|----------|:--------------------------:|-------------------------------------------------------------------|
-| `"format"`                                 | integer  | `RCFD_TRACER_FORCE_GUIDED` | [tracer guiding format](@ref rcfd_tracer_format) for tracer-based cell-to-cell shift generation: `RCFD_TRACER_FORCE_GUIDED`, `RCFD_TRACER_VELOCITY_GUIDED` |
+| `"format"`                                 | integer  | `RCFD_TRACER_FORCE_GUIDED` | [tracer guiding format](@ref rcfd_tracer_format) for tracer-based cell-to-cell shift generation: `RCFD_TRACER_FORCE_GUIDED`, `RCFD_TRACER_VELOCITY_GUIDED`, determines how tracers are advanced in time |
 | `"format"`                                 | string   | `"force_guided"`           | alternative way to set the format; possible values: `"force_guided"` or `"velocity_guided"` |
 | `"number_of_Tracers_per_cell"`             | integer  | `1`                        | number of initial tracer positions per cell                       |
 | `"region_of_interest_exists"`              | integer  | `0`                        | switch on/off region of interest: `0` off, `1` on                 |
@@ -561,14 +561,14 @@ to modify the desired entry. Possible options are:
 |-----------------------------------------|----------|:----------------------------------:|--------------------------------------------------------|
 | `"format"`                              | integer  | `0`                                | `0` (interpolate nearest aligned neighbor cells)       |
 | `"format"`                              | string   | `"nearest_aligned_neighbor_cells"` | alternative way to set the format; possible values: `"nearest_aligned_neighbor_cells"` |
-| `"max_number_of_aligned_neigh_cells"`   | integer  | `500`                              | maximum number of neighbor cells to consider           |
-| `"calibration_parallel_on"`             | integer  | `1`                                | switch on/off shifts across process boundaries: `0` off, `1` on. If switched off, all cell to cell shifts between cells of different nodes will be ignored.|
-| `"small"`                               | real     | `1e-6`                             | distances below this value are considered equal 0      |
+| `"max_number_of_aligned_neigh_cells"`   | integer  | `500`                              | maximum number of neighbor cells to consider for interpolation |
+| `"calibration_parallel_on"`             | integer  | `1`                                | switch on/off interpolation of shifts across process boundaries: `0` off, `1` on. If switched off, all cell to cell shifts between cells of different nodes will be ignored during interpolation. |
+| `"small"`                               | real     | `1e-6`                             | currently unused                                       |
 | `"great"`                               | real     | `1e10`                             | value greater than any nearest neighbor cell distance  |
-| `"calibration_pruning_on"`              | integer  | `1`                                | switch on/off pruning of negligible cell to cell shifts: `0` off, `1` on. If turned on all shifts with a weight below a certain pruning weight will be deleted.|
-| `"calibration_min_shifts_after_pruning"`| integer  | `2`                                | minimal number of cell to cell shifts to each destination cell after pruning.|
-| `"calibration_pruning_weight"`          | real     | `0.05`                             | maximal weight of pruned shifts (weights of shifts to a specific cell sum up to `1.0`)|
-| `"multiply_shift_weights_with_vof_on"`  | integer  | `1`                                | switch on/off wether to adapt shift weights with the vof of the originating cell: `0` off, `1` on|
+| `"calibration_pruning_on"`              | integer  | `1`                                | switch on/off pruning of negligible cell-to-cell shifts: `0` off, `1` on. If turned on all shifts with a weight below a certain pruning weight will be deleted. |
+| `"calibration_min_shifts_after_pruning"`| integer  | `2`                                | minimal number of cell-to-cell shifts to each destination cell after pruning. |
+| `"calibration_pruning_weight"`          | real     | `0.05`                             | maximal weight of pruned shifts (weights of shifts to a specific cell sum up to `1.0`) |
+| `"multiply_shift_weights_with_vof_on"`  | integer  | `1`                                | switch on/off whether to adapt shift weights with the vof of the originating cell: `0` off, `1` on |
 
 
 ### Norm_Dict {#norm_dict}
@@ -644,8 +644,6 @@ Possible options are:
 | `"drifting_data"`         | integer   | `0`                 | switch on/off applying drift velocity: `0` off, `1` on                |
 | `"drift_velocity"`        | vector    | `[0.0, 0.0, 0.0]`   | additional velocity applied to transport of data                      |
 | `"d1_diam"`               | real      | `1.0`               | diameter used for calculating local Sauter mean diameter              |
-| `"d2_diam"`               | real      | `1.0`               | squared diameter                                                      |
-| `"d3_diam"`               | real      | `1.0`               | cubed diameter                                                        |
 | `"number_of_user_vars"`   | integer   | `0`                 | number of user-defined variables related to a single datum of a specific phase |
 
 

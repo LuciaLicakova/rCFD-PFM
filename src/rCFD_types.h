@@ -640,9 +640,9 @@
 
         void (*_user_pre_proc)          (void *handle); // preparation only
 
-        void (*_user_init_cells)        (void *handle, const short i_layer); // no default function
-        void (*_user_init_faces)        (void *handle, const short i_layer); // no default function
-        void (*_user_init_cell_hosts)   (void *handle, const short i_layer); // no default function
+        void (*_user_init_cells)        (void *handle, const short i_layer);
+        void (*_user_init_faces)        (void *handle, const short i_layer);
+        void (*_user_init_cell_hosts)   (void *handle, const short i_layer);
         void (*_user_init_nodes)        (void *handle, const short i_layer);
         void (*_user_init_data)         (void *handle, const short i_layer); // run only
 

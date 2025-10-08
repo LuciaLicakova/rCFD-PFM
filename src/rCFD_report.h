@@ -804,8 +804,8 @@ void report_dict_invalid_data(rCFD_type *rcfd, const char *dict, const char *pro
 void report_dict_invalid_memory(rCFD_type *rcfd, const char *dict, const char *property, const char *property_type)
 {
     report_error (rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                  "Failed to set %s property '%s' in %s dict - memory not allocated",
-                  property_type, property, dict);
+                  "Failed to set %s property '%s' in %s dict - memory not allocated on proc %d",
+                  property_type, property, dict, myid);
 }
 void report_dict_invalid_value_i(rCFD_type *rcfd, const char *dict, const char *property, int value)
 {

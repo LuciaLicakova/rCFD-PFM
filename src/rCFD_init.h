@@ -37,6 +37,7 @@
 void init_user(rCFD_type *rcfd);
 void init_parallel(rCFD_type *rcfd, MPI_Comm comm);
 void init_report(rCFD_type *rcfd);
+void init_config(rCFD_type *rcfd);
 
 void test_layer_mapping(rCFD_type *rcfd);
 
@@ -47,6 +48,7 @@ rCFD_type* init_rcfd(MPI_Comm comm)
 
     rcfd->dict_write_permission_mask = 0;
     rcfd->initialized   = 0;
+    rcfd->config        = NULL;
 
     rcfd->Report        = NULL;
     rcfd->File_Dict     = NULL;
@@ -76,6 +78,7 @@ rCFD_type* init_rcfd(MPI_Comm comm)
     init_user(rcfd);
     init_parallel(rcfd, comm);
     init_report(rcfd);
+    init_config(rcfd);
 
     return rcfd;
 }
@@ -102,6 +105,11 @@ void init_report(rCFD_type *rcfd)
         rcfd->Report = (Report_type*)malloc(sizeof(Report_type));
 
     default_Report(rcfd);
+}
+
+void init_config(rCFD_type *rcfd)
+{
+    read_config_toml(rcfd, "config.toml");
 }
 
 char* create_dir_name(const char *working_dir, const char *base_dir)
@@ -378,6 +386,7 @@ void init_file_dict(rCFD_type *rcfd, int mode)
     default_File_Dict(rcfd);
 
     rcfd->dict_write_permission_mask = WRITE_FILE_DICT;
+    read_file_dict_toml(rcfd);
     rcfd->rCFD_UDF->_user_set_file_dict(rcfd);
     rcfd->dict_write_permission_mask = 0;
 
@@ -406,6 +415,8 @@ void init_file_dict(rCFD_type *rcfd, int mode)
 
     create_folder_structure(rcfd);
     update_filenames(rcfd);
+
+    PRF_GSYNC();
 }
 
 void init_solver_dict(rCFD_type *rcfd, int mode)
@@ -418,6 +429,7 @@ void init_solver_dict(rCFD_type *rcfd, int mode)
     rcfd->Solver_Dict->mode = mode;
 
     rcfd->dict_write_permission_mask = WRITE_SOLVER_DICT;
+    read_solver_dict_toml(rcfd);
     rcfd->rCFD_UDF->_user_set_solver_dict(rcfd);
     rcfd->dict_write_permission_mask = 0;
 
@@ -477,6 +489,7 @@ void init_phase_dict(rCFD_type *rcfd)
     default_Phase_Dict(rcfd);
 
     rcfd->dict_write_permission_mask = WRITE_PHASE_DICT;
+    read_phase_dict_toml(rcfd);
     rcfd->rCFD_UDF->_user_set_phase_dict(rcfd);
     rcfd->dict_write_permission_mask = 0;
 #endif
@@ -515,6 +528,7 @@ void init_calibration_dict(rCFD_type *rcfd)
     default_Calibration_Dict(rcfd);
 
     rcfd->dict_write_permission_mask = WRITE_CALIBRATION_DICT;
+    read_calibration_dict_toml(rcfd);
     rcfd->rCFD_UDF->_user_set_calibration_dict(rcfd);
     rcfd->dict_write_permission_mask = 0;
 #endif
@@ -531,6 +545,7 @@ void init_norm_dict(rCFD_type *rcfd)
     if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
         rcfd->dict_write_permission_mask = WRITE_NORM_DICT;
+        read_norm_dict_toml(rcfd);
         rcfd->rCFD_UDF->_user_set_norm_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
     }
@@ -545,6 +560,7 @@ void init_rec_dict(rCFD_type *rcfd)
     default_Rec_Dict(rcfd);
 
     rcfd->dict_write_permission_mask = WRITE_REC_DICT;
+    read_rec_dict_toml(rcfd);
     rcfd->rCFD_UDF->_user_set_rec_dict(rcfd);
     rcfd->dict_write_permission_mask = 0;
 }
@@ -566,6 +582,7 @@ void init_data_dict(rCFD_type *rcfd)
         default_Data_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_DATA_DICT;
+        read_data_dict_toml(rcfd);
         rcfd->rCFD_UDF->_user_set_data_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
@@ -616,6 +633,7 @@ void init_balance_dict(rCFD_type *rcfd)
         default_Balance_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_BALANCE_DICT;
+        read_balance_dict_toml(rcfd);
         rcfd->rCFD_UDF->_user_set_balance_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
     }
@@ -645,6 +663,7 @@ void init_topo_dict(rCFD_type *rcfd)
     if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN) _CELL_DICT(i_layer).number_of_cells = topo_read_cell_count(rcfd);
 
     rcfd->dict_write_permission_mask = WRITE_CELL_DICT;
+    read_cell_dict_toml(rcfd);
     for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
         rcfd->rCFD_UDF->_user_set_cell_dict(rcfd, i_layer);
@@ -661,6 +680,7 @@ void init_topo_dict(rCFD_type *rcfd)
     if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN) _FACE_DICT(i_layer).number_of_faces = topo_read_face_count(rcfd);
 
     rcfd->dict_write_permission_mask = WRITE_FACE_DICT;
+    read_face_dict_toml(rcfd);
     for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
         rcfd->rCFD_UDF->_user_set_face_dict(rcfd, i_layer);
@@ -677,6 +697,7 @@ void init_topo_dict(rCFD_type *rcfd)
     if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN) _NODE_DICT(i_layer).number_of_nodes = topo_read_node_count(rcfd);
 
     rcfd->dict_write_permission_mask = WRITE_NODE_DICT;
+    read_node_dict_toml(rcfd);
     for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
         rcfd->rCFD_UDF->_user_set_node_dict(rcfd, i_layer);
@@ -731,6 +752,7 @@ void init_dump_dict(rCFD_type *rcfd)
         default_Dump_Dict(rcfd);
 
         rcfd->dict_write_permission_mask = WRITE_DUMP_DICT;
+        read_dump_dict_toml(rcfd);
         rcfd->rCFD_UDF->_user_set_dump_dict(rcfd);
         rcfd->dict_write_permission_mask = 0;
 
@@ -2226,6 +2248,11 @@ void init_all(rCFD_type *rcfd, int mode)
 
     /* 19. Initialize C2C shifts */
     init_shift(rcfd);
+
+    free_config_toml(rcfd);
+#if 1
+    write_config_toml(rcfd, "config_out.toml");
+#endif
 
     rcfd->initialized   = 1;
 }

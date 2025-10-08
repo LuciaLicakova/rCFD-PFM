@@ -748,6 +748,7 @@
     {
         int     dict_write_permission_mask; /**< mask for setting write permission of individual dictionaries */
         int     initialized;                /**< flag indicating if all components are initialized */
+        void    *config;
 
         Report_type         *Report;
 

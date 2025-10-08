@@ -489,21 +489,20 @@ void init_tracer_dict(rCFD_type *rcfd)
         rcfd->Tracer_Dict = (Tracer_Dict_type*)malloc(sizeof(Tracer_Dict_type));
 
     rcfd->Tracer_Dict->random_walk = NULL;
-
     rcfd->Tracer_Dict->random_walk_velocity_ratio = NULL;
 
     if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
         rcfd->Tracer_Dict->random_walk = (short*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(short));
-
         rcfd->Tracer_Dict->random_walk_velocity_ratio = (double*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(double));
-
-        default_Tracer_Dict(rcfd);
-
-        rcfd->dict_write_permission_mask = WRITE_TRACER_DICT;
-        rcfd->rCFD_UDF->_user_set_tracer_dict(rcfd);
-        rcfd->dict_write_permission_mask = 0;
     }
+
+    default_Tracer_Dict(rcfd);
+
+    rcfd->dict_write_permission_mask = WRITE_TRACER_DICT;
+    read_tracer_dict_toml(rcfd);
+    rcfd->rCFD_UDF->_user_set_tracer_dict(rcfd);
+    rcfd->dict_write_permission_mask = 0;
 #endif
 }
 
@@ -527,9 +526,9 @@ void init_norm_dict(rCFD_type *rcfd)
     if(rcfd->Norm_Dict == NULL)
         rcfd->Norm_Dict = (Norm_Dict_type*)malloc(sizeof(Norm_Dict_type));
 
-    if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
+    default_Norm_Dict(rcfd);
 
-        default_Norm_Dict(rcfd);
+    if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
         rcfd->dict_write_permission_mask = WRITE_NORM_DICT;
         rcfd->rCFD_UDF->_user_set_norm_dict(rcfd);

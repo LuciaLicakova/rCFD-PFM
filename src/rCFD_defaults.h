@@ -216,12 +216,16 @@
 
         rcfd->Tracer_Dict->coarse_graining = 1;
 
-        int i_phase;
+        if(    rcfd->Tracer_Dict->random_walk
+            && rcfd->Tracer_Dict->random_walk_velocity_ratio){
 
-        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+            int i_phase;
 
-            rcfd->Tracer_Dict->random_walk[i_phase] = 0;
-            rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] = 0.1;
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+                rcfd->Tracer_Dict->random_walk[i_phase] = 0;
+                rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] = 0.1;
+            }
         }
 
         rcfd->Tracer_Dict->C2C_format = RCFD_SHIFT_C0_N0_C1_N1_W0;

@@ -1317,8 +1317,11 @@ int set_tracer_dict_property_r(void *handle, int i_phase, const char *property, 
                 return -1;
             }
 
-            if(!rcfd->Tracer_Dict->random_walk_velocity_ratio)
+            if(!rcfd->Tracer_Dict->random_walk_velocity_ratio){
+
+                report_dict_invalid_memory(rcfd, "tracer", property, "real");
                 return -1;
+            }
 
             rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] = value;
         }

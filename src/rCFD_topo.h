@@ -1066,6 +1066,8 @@
     void init_topo(rCFD_type *rcfd);
     void free_topo_dict(rCFD_type *rcfd);
     void free_topo(rCFD_type *rcfd);
+    char* create_sub_dir_name(const char *working_dir, const char *base_dir, const char *sub_dir);
+    void recreate_filename(char *dir_name, char **filename);
 
 #define MY_GRID_SPACING         0.01
 #define MY_CELL_HEIGHT          0.05
@@ -1332,6 +1334,10 @@
 
         // test setting topo via functions
         strcpy(rcfd->File_Dict->Topo_filename, "./data/topo/topo_test_func");
+        char * dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
+                                                rcfd->File_Dict->data_dir,
+                                                rcfd->File_Dict->topo_sub_dir);
+        recreate_filename(dir_name, &rcfd->File_Dict->Topo_filename);
         snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
 
         // remove any old test file such that we do not read from it upon init

@@ -1978,6 +1978,12 @@ int set_file_dict_property_s(void *handle, const char *property, const char *val
             rcfd->File_Dict->local_diff_filename            = (char*)malloc((strlen(value)+1)*sizeof(char));
             strcpy(rcfd->File_Dict->local_diff_filename, value);
         }
+        else if(strcmp(property, "rec_user_filename") == 0){
+
+            free(rcfd->File_Dict->rec_user_filename);
+            rcfd->File_Dict->rec_user_filename            = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->rec_user_filename, value);
+        }
         else if(strcmp(property, "Jump_filename") == 0){
 
             free(rcfd->File_Dict->Jump_filename);

@@ -327,6 +327,9 @@ void free_config_toml(rCFD_type *rcfd)
  */
 void read_file_dict_toml(rCFD_type *rcfd)
 {
+    if(!rcfd || !rcfd->config)
+        return;
+
     const char* dict = "files";
     toml_result_t* config = (toml_result_t*)rcfd->config;
     toml_datum_t files = toml_get(config->toptab, dict);
@@ -373,6 +376,9 @@ void read_file_dict_toml(rCFD_type *rcfd)
  */
 void read_solver_dict_toml(rCFD_type *rcfd)
 {
+    if(!rcfd || !rcfd->config)
+        return;
+
     const char* dict = "solver";
     toml_result_t* config = (toml_result_t*)rcfd->config;
     toml_datum_t solver = toml_get(config->toptab, dict);
@@ -490,6 +496,9 @@ void read_solver_dict_toml(rCFD_type *rcfd)
  */
 void read_phase_dict_toml(rCFD_type *rcfd)
 {
+    if(!rcfd || !rcfd->config)
+        return;
+
     const char* dict = "phases";
     toml_result_t* config = (toml_result_t*)rcfd->config;
     toml_datum_t phases = toml_get(config->toptab, dict);
@@ -603,6 +612,9 @@ void read_phase_dict_toml(rCFD_type *rcfd)
  */
 void read_tracer_dict_toml(rCFD_type *rcfd)
 {
+    if(!rcfd || !rcfd->config)
+        return;
+
     const char* dict = "tracer";
     toml_result_t* config = (toml_result_t*)rcfd->config;
     toml_datum_t tracer = toml_get(config->toptab, dict);
@@ -845,6 +857,9 @@ void read_tracer_dict_toml(rCFD_type *rcfd)
  */
 void read_calibration_dict_toml(rCFD_type *rcfd)
 {
+    if(!rcfd || !rcfd->config)
+        return;
+
     const char* dict = "calibration";
     toml_result_t* config = (toml_result_t*)rcfd->config;
     toml_datum_t calibration = toml_get(config->toptab, dict);
@@ -962,6 +977,9 @@ void read_calibration_dict_toml(rCFD_type *rcfd)
  */
 void read_norm_dict_toml(rCFD_type *rcfd)
 {
+    if(!rcfd || !rcfd->config)
+        return;
+
     const char* dict = "norm";
     toml_result_t* config = (toml_result_t*)rcfd->config;
     toml_datum_t norm = toml_get(config->toptab, dict);
@@ -1044,6 +1062,9 @@ void read_norm_dict_toml(rCFD_type *rcfd)
  */
 void read_rec_dict_toml(rCFD_type *rcfd)
 {
+    if(!rcfd || !rcfd->config)
+        return;
+
     const char* dict = "rec";
     toml_result_t* config = (toml_result_t*)rcfd->config;
     toml_datum_t rec = toml_get(config->toptab, dict);
@@ -1126,6 +1147,9 @@ void read_rec_dict_toml(rCFD_type *rcfd)
  */
 void read_data_dict_toml(rCFD_type *rcfd)
 {
+    if(!rcfd || !rcfd->config)
+        return;
+
     const char* dict = "data";
     toml_result_t* config = (toml_result_t*)rcfd->config;
     toml_datum_t data = toml_get(config->toptab, dict);
@@ -1370,6 +1394,9 @@ void read_data_dict_toml(rCFD_type *rcfd)
  */
 void read_balance_dict_toml(rCFD_type *rcfd)
 {
+    if(!rcfd || !rcfd->config)
+        return;
+
     const char* dict = "balances";
     toml_result_t* config = (toml_result_t*)rcfd->config;
     toml_datum_t balances = toml_get(config->toptab, dict);

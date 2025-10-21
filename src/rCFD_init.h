@@ -37,12 +37,12 @@
 void init_user(rCFD_type *rcfd);
 void init_parallel(rCFD_type *rcfd, MPI_Comm comm);
 void init_report(rCFD_type *rcfd);
-void init_config(rCFD_type *rcfd);
+void init_config(rCFD_type *rcfd, const char *config_filename);
 
 void test_layer_mapping(rCFD_type *rcfd);
 
 
-rCFD_type* init_rcfd(MPI_Comm comm)
+rCFD_type* init_rcfd(MPI_Comm comm, const char *config_filename)
 {
     rCFD_type *rcfd     = (rCFD_type*)malloc(sizeof(rCFD_type));
 
@@ -78,7 +78,7 @@ rCFD_type* init_rcfd(MPI_Comm comm)
     init_user(rcfd);
     init_parallel(rcfd, comm);
     init_report(rcfd);
-    init_config(rcfd);
+    init_config(rcfd, config_filename);
 
     return rcfd;
 }
@@ -107,9 +107,34 @@ void init_report(rCFD_type *rcfd)
     default_Report(rcfd);
 }
 
-void init_config(rCFD_type *rcfd)
+void init_config(rCFD_type *rcfd, const char *config_filename)
 {
-    read_config_toml(rcfd, "config.toml");
+    if(config_filename && strlen(config_filename) < RCFD_FILENAME_MAX){
+
+        char *pch = strrchr(config_filename, '.');
+
+        if(pch && strcmp(pch, ".toml") == 0){
+
+            if(read_config_toml(rcfd, config_filename) != 0){
+
+                report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                              "init_config: failed to read config file '%s'",
+                              config_filename);
+            }
+        }
+        else{
+
+            // potentially add other config file formats, e.g. json
+            report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                          "init_config: '%s' is not a '.toml' file",
+                          config_filename);
+        }
+
+        return;
+    }
+
+    // if no config filename is specified try default config filename
+    read_config_toml(rcfd, RCFD_DEFAULT_CONFIG_FILENAME);
 }
 
 char* create_dir_name(const char *working_dir, const char *base_dir)

@@ -57,6 +57,34 @@ const char* rcfd_version(int *major, int *minor, int *patch)
 }
 
 /**
+ * @brief parse command line args for configuration filename (-c filename)
+ * @param argc  number of command-line arguments
+ * @param argv  list of command-line arguments
+ * @return configuration filename or NULL if config option is not found
+ */
+char* get_config_filename_from_args(int argc, char **argv)
+{
+    int count;
+
+    for(count = 0; count < argc-1; ++count){
+
+        if(strcmp(argv[count], "--") == 0)
+            break;
+
+        if(    (strcmp(argv[count], "-c") == 0)
+            || (strcmp(argv[count], "/c") == 0)
+            || (strcmp(argv[count], "-config") == 0)
+            || (strcmp(argv[count], "/config") == 0)
+            || (strcmp(argv[count], "--config") == 0)){
+
+            return argv[count+1];
+        }
+    }
+
+    return NULL;
+}
+
+/**
  * @brief create an instance of rCFD and return a pointer to it;
  *        pass in command-line args and MPI communicator to run on
  *
@@ -67,7 +95,7 @@ const char* rcfd_version(int *major, int *minor, int *patch)
  */
 void rcfd_open(int argc, char **argv, MPI_Comm comm, void **ptr)
 {
-    rCFD_type *rcfd = init_rcfd(comm);
+    rCFD_type *rcfd = init_rcfd(comm, get_config_filename_from_args(argc, argv));
 
     if(ptr) *ptr = (void*)rcfd;
 }

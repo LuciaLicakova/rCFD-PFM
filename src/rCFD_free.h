@@ -669,6 +669,8 @@ void free_all(rCFD_type *rcfd)
 
     free_norm_dict(rcfd);
 
+    free_prep_dict(rcfd);
+
     free_phase_dict(rcfd);
 
     free_solver(rcfd);

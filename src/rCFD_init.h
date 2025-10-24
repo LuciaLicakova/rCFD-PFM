@@ -482,6 +482,31 @@ void init_phase_dict(rCFD_type *rcfd)
 #endif
 }
 
+void init_prep_dict(rCFD_type *rcfd)
+{
+#if RP_NODE
+    if(rcfd->Prep_Dict == NULL)
+        rcfd->Prep_Dict = (Prep_Dict_type*)malloc(sizeof(Prep_Dict_type));
+
+    rcfd->Prep_Dict->tracer_random_walk = NULL;
+    rcfd->Prep_Dict->tracer_random_walk_velocity_ratio = NULL;
+
+    if(rcfd_is_shifts_from_displacement_fields_on(rcfd) == 0){
+
+        int phase_count = rcfd->Solver_Dict->number_of_phases;
+
+        rcfd->Prep_Dict->tracer_random_walk =                malloc(phase_count * sizeof(short));
+        rcfd->Prep_Dict->tracer_random_walk_velocity_ratio = malloc(phase_count * sizeof(double));
+    }
+
+    default_Prep_Dict(rcfd);
+
+    rcfd->dict_write_permission_mask = WRITE_PREP_DICT;
+    rcfd->rCFD_UDF->_user_set_prep_dict(rcfd);
+    rcfd->dict_write_permission_mask = 0;
+#endif
+}
+
 void init_norm_dict(rCFD_type *rcfd)
 {
 #if RP_NODE
@@ -2132,11 +2157,9 @@ void init_all(rCFD_type *rcfd, int mode)
     /* 4. Phase_Dict */
     init_phase_dict(rcfd);
 
-    /* 5. Tracer_Dict */
-    init_tracer_dict(rcfd);
-
-    /* 6. Calibration_Dict */
-    init_calibration_dict(rcfd);
+    /* 5. Prep_Dict */
+    /* only used in preparation mode */
+    init_prep_dict(rcfd);
 
     /* 6. Norm_Dict */
     /* only used in preparation mode */

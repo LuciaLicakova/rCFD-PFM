@@ -497,6 +497,26 @@ void free_norm_dict(rCFD_type *rcfd)
 #endif
 }
 
+void free_prep_dict(rCFD_type *rcfd)
+{
+#if RP_NODE
+    if(rcfd->Prep_Dict != NULL){
+
+        int i_phase;
+        int phase_count = rcfd->Solver_Dict->number_of_phases;
+
+        for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+            free(rcfd->Prep_Dict[i_phase].tracer_random_walk);
+            free(rcfd->Prep_Dict[i_phase].tracer_random_walk_velocity_ratio);
+        }
+
+        free(rcfd->Prep_Dict);
+        rcfd->Prep_Dict = NULL;
+    }
+#endif
+}
+
 void free_phase_dict(rCFD_type *rcfd)
 {
 #if RP_NODE

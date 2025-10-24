@@ -197,6 +197,57 @@
 #endif
     }
 
+	void default_Prep_Dict(rCFD_type* rcfd)
+    {
+#if RP_NODE
+
+        // start tracers
+        rcfd->Prep_Dict->tracer_format = RCFD_TRACER_FORCE_GUIDED;
+
+        rcfd->Prep_Dict->tracers_per_cell_count = 1;
+
+        rcfd->Prep_Dict->tracer_region_of_interest_exists = 0;
+
+        rcfd->Prep_Dict->tracer_ROI_x_min = 0.0;
+        rcfd->Prep_Dict->tracer_ROI_x_max = 0.0;
+        rcfd->Prep_Dict->tracer_ROI_y_min = 0.0;
+        rcfd->Prep_Dict->tracer_ROI_y_max = 0.0;
+        rcfd->Prep_Dict->tracer_ROI_z_min = 0.0;
+        rcfd->Prep_Dict->tracer_ROI_z_max = 0.0;
+
+        rcfd->Prep_Dict->tracer_coarse_graining = 1;
+
+        if(rcfd_is_shifts_from_displacement_fields_on(rcfd) == 0){
+
+            int phase_count = rcfd->Solver_Dict->number_of_phases;
+
+            memset(rcfd->Prep_Dict->tracer_random_walk,                  0, phase_count * sizeof(int));
+            memset(rcfd->Prep_Dict->tracer_random_walk_velocity_ratio, 0.1, phase_count * sizeof(double));
+        }
+
+        rcfd->Prep_Dict->tracer_reverse_direction_on = 0;
+        rcfd->Prep_Dict->tracer_splitting_on = 1;
+        rcfd->Prep_Dict->tracer_avoid_information_lock_cells_on = 0;        
+        // ... end tracers
+
+        // start interpolation_on
+        rcfd->Prep_Dict->interpolation_format = RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS;
+
+        rcfd->Prep_Dict->interpolation_max_number_of_aligned_neigh_cells = 100;
+
+        rcfd->Prep_Dict->interpolation_pruning_on =               0;
+        rcfd->Prep_Dict->interpolation_min_shifts_after_pruning = 2;
+        rcfd->Prep_Dict->interpolation_pruning_weight =           0.05;
+
+        rcfd->Prep_Dict->interpolation_multiply_shift_weights_with_vof_on = 1;
+
+        rcfd->Prep_Dict->interpolation_small = 1.0e-6;
+        rcfd->Prep_Dict->interpolation_great = 1.0e10;              
+        // ... end interpolation
+
+#endif
+    }
+
     void default_Norm_Dict(rCFD_type* rcfd)
     {
 #if RP_NODE

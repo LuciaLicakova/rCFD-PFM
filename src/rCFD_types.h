@@ -145,6 +145,51 @@
 
     } Phase_Dict_type;
 
+    typedef struct Prep_Dict_struct
+    {
+        // start tracers ...
+        int     tracer_format;
+        int     tracers_per_cell_count;
+        int     tracer_shifts_allocated;
+        int     tracer_coarse_graining;		// 1: take every Tracer, 2: take every second Tracer, .... 
+		
+        short   tracer_reverse_direction_on;
+        short   tracer_splitting_on;
+        short   tracer_avoid_information_lock_cells_on;
+        short   tracer_conservative_cross_partition_shifts_on;
+
+        short   tracer_region_of_interest_exists;
+        double  tracer_ROI_x_min;
+        double  tracer_ROI_x_max;
+        double  tracer_ROI_y_min;
+        double  tracer_ROI_y_max;
+        double  tracer_ROI_z_min;
+        double  tracer_ROI_z_max;
+
+        short   *tracer_random_walk;	// [i_phase]
+        double  *tracer_random_walk_velocity_ratio;
+
+        // ... end tracers
+        
+        // start interpolation ...
+        
+        short   interpolation_format;
+
+        short   interpolation_max_number_of_aligned_neigh_cells;
+
+        short   interpolation_pruning_on;
+        short   interpolation_min_shifts_after_pruning;
+        double  interpolation_pruning_weight;
+
+        short   interpolation_multiply_shift_weights_with_vof_on;
+
+        double  interpolation_small;  /**< distances below this value are considered equal 0 */
+        double  interpolation_great;  /**< value greater than any nearest neighbor cell distance */
+        
+        // end interpolation
+
+    } Prep_Dict_type;
+
     /**
      * Cell-to-cell shift interpolation formats
      */

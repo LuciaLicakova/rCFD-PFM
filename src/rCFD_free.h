@@ -497,29 +497,6 @@ void free_norm_dict(rCFD_type *rcfd)
 #endif
 }
 
-void free_calibration_dict(rCFD_type *rcfd)
-{
-#if RP_NODE
-    free(rcfd->Calibration_Dict);
-    rcfd->Calibration_Dict = NULL;
-#endif
-}
-
-void free_tracer_dict(rCFD_type *rcfd)
-{
-#if RP_NODE
-    if(rcfd->Tracer_Dict){
-        free(rcfd->Tracer_Dict->random_walk);
-
-        free(rcfd->Tracer_Dict->random_walk_velocity_ratio);
-
-        free(rcfd->Tracer_Dict);
-        rcfd->Tracer_Dict = NULL;
-    }
-#endif
-
-}
-
 void free_phase_dict(rCFD_type *rcfd)
 {
 #if RP_NODE
@@ -671,10 +648,6 @@ void free_all(rCFD_type *rcfd)
     free_rec_dict(rcfd);
 
     free_norm_dict(rcfd);
-
-    free_calibration_dict(rcfd);
-
-    free_tracer_dict(rcfd);
 
     free_phase_dict(rcfd);
 

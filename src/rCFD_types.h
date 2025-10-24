@@ -145,39 +145,6 @@
 
     } Phase_Dict_type;
 
-    typedef struct Tracer_Dict_struct
-    {
-        short   format;
-
-        int     number_of_Tracers_per_cell;
-
-        short   region_of_interest_exists;
-
-        double  ROI_x_min;
-        double  ROI_x_max;
-        double  ROI_y_min;
-        double  ROI_y_max;
-        double  ROI_z_min;
-        double  ROI_z_max;
-
-        int     coarse_graining;        /* 1: take every Tracer, 2: take every second Tracer, .... */
-
-        short   *random_walk;           /* [i_phase] */
-
-        double  *random_walk_velocity_ratio;
-
-        short   C2C_format;
-
-        short   reverse_direction_on;
-
-        short   splitting_on;
-
-        short   avoid_information_lock_cells_on;
-
-        short   conservative_cross_partition_shifts_on;
-
-    } Tracer_Dict_type;
-
     /**
      * Cell-to-cell shift interpolation formats
      */
@@ -185,25 +152,6 @@
         RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS,
         RCFD_INTERP_MAX
     } rcfd_interpolation_format;
-
-    typedef struct Calibration_Dict_struct
-    {
-        short   format;
-
-        short   calibration_parallel_on;
-
-        short   max_number_of_aligned_neigh_cells;
-
-        short   calibration_pruning_on;
-        short   calibration_min_shifts_after_pruning;
-        double  calibration_pruning_weight;
-
-        short   multiply_shift_weights_with_vof_on;
-
-        double  small;  /**< distances below this value are considered equal 0 */
-        double  great;  /**< value greater than any nearest neighbor cell distance */
-
-    } Calibration_Dict_type;
 
     typedef struct Norm_Dict_struct
     {

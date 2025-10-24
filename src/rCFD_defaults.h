@@ -197,69 +197,6 @@
 #endif
     }
 
-    void default_Tracer_Dict(rCFD_type* rcfd)
-    {
-#if RP_NODE
-
-        rcfd->Tracer_Dict->format = RCFD_TRACER_FORCE_GUIDED;
-
-        rcfd->Tracer_Dict->number_of_Tracers_per_cell = 1;
-
-        rcfd->Tracer_Dict->region_of_interest_exists = 0;
-
-        rcfd->Tracer_Dict->ROI_x_min = 0.0;
-        rcfd->Tracer_Dict->ROI_x_max = 0.0;
-        rcfd->Tracer_Dict->ROI_y_min = 0.0;
-        rcfd->Tracer_Dict->ROI_y_max = 0.0;
-        rcfd->Tracer_Dict->ROI_z_min = 0.0;
-        rcfd->Tracer_Dict->ROI_z_max = 0.0;
-
-        rcfd->Tracer_Dict->coarse_graining = 1;
-
-        int i_phase;
-
-        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-            rcfd->Tracer_Dict->random_walk[i_phase] = 0;
-            rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] = 0.1;
-        }
-
-        rcfd->Tracer_Dict->C2C_format = RCFD_SHIFT_C0_N0_C1_N1_W0;
-
-        rcfd->Tracer_Dict->reverse_direction_on = 0;
-
-        rcfd->Tracer_Dict->splitting_on = 1;
-
-        rcfd->Tracer_Dict->avoid_information_lock_cells_on = 0;
-
-        rcfd->Tracer_Dict->conservative_cross_partition_shifts_on = 0;
-
-#endif
-    }
-
-    void default_Calibration_Dict(rCFD_type* rcfd)
-    {
-#if RP_NODE
-        rcfd->Calibration_Dict->format = RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS;
-
-        rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells = 100;
-
-        rcfd->Calibration_Dict->calibration_parallel_on = 1;
-
-        rcfd->Calibration_Dict->calibration_pruning_on = 0;
-
-        rcfd->Calibration_Dict->calibration_min_shifts_after_pruning = 2;
-
-        rcfd->Calibration_Dict->calibration_pruning_weight = 0.05;
-
-        rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on = 1;
-
-        rcfd->Calibration_Dict->small = 1.0e-6;
-
-        rcfd->Calibration_Dict->great = 1.0e10;
-#endif
-    }
-
     void default_Norm_Dict(rCFD_type* rcfd)
     {
 #if RP_NODE

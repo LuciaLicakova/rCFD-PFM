@@ -482,45 +482,6 @@ void init_phase_dict(rCFD_type *rcfd)
 #endif
 }
 
-void init_tracer_dict(rCFD_type *rcfd)
-{
-#if RP_NODE
-    if(rcfd->Tracer_Dict == NULL)
-        rcfd->Tracer_Dict = (Tracer_Dict_type*)malloc(sizeof(Tracer_Dict_type));
-
-    rcfd->Tracer_Dict->random_walk = NULL;
-
-    rcfd->Tracer_Dict->random_walk_velocity_ratio = NULL;
-
-    if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
-
-        rcfd->Tracer_Dict->random_walk = (short*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(short));
-
-        rcfd->Tracer_Dict->random_walk_velocity_ratio = (double*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(double));
-
-        default_Tracer_Dict(rcfd);
-
-        rcfd->dict_write_permission_mask = WRITE_TRACER_DICT;
-        rcfd->rCFD_UDF->_user_set_tracer_dict(rcfd);
-        rcfd->dict_write_permission_mask = 0;
-    }
-#endif
-}
-
-void init_calibration_dict(rCFD_type *rcfd)
-{
-#if RP_NODE
-    if(rcfd->Calibration_Dict == NULL)
-        rcfd->Calibration_Dict  = (Calibration_Dict_type*)malloc(sizeof(Calibration_Dict_type));
-
-    default_Calibration_Dict(rcfd);
-
-    rcfd->dict_write_permission_mask = WRITE_CALIBRATION_DICT;
-    rcfd->rCFD_UDF->_user_set_calibration_dict(rcfd);
-    rcfd->dict_write_permission_mask = 0;
-#endif
-}
-
 void init_norm_dict(rCFD_type *rcfd)
 {
 #if RP_NODE

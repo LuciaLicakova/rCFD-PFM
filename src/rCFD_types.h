@@ -619,8 +619,7 @@
         void (*_user_set_solver_dict)   (void *handle);
         void (*_user_set_file_dict)     (void *handle);
         void (*_user_set_phase_dict)    (void *handle);
-        void (*_user_set_tracer_dict)   (void *handle);
-        void (*_user_set_calibration_dict)(void *handle);
+        void (*_user_set_prep_dict)     (void *handle);
         void (*_user_set_norm_dict)     (void *handle);
         void (*_user_set_rec_dict)      (void *handle);
         void (*_user_set_data_dict)     (void *handle);

@@ -503,12 +503,11 @@ Possible options are:
 | `"number_of_user_vars"`           | integer   | `0`               | number of user-defined variables related to a specific phase                  |
 
 
-### Tracer_Dict {#tracer_dict}
+### Prep_Dict {#prep_dict}
 
-Tracers can be used as an alternative to displacements fields in the (ANSYS Fluent)
-preparation mode to obtain shift patterns from the fluid flow.
-The [Tracer_Dict](@ref Tracer_Dict_type) allows to adjust certain aspects of the tracking procedure.
-To modify these options register the user-defined function `"user_set_tracer_dict"`
+The [Prep_Dict](@ref Prep_Dict_type) allows to contol the generation of cell-to-cell shifts (either based on massless tracers or
+based on continuous displacement fields).
+To modify these options register the user-defined function `"user_set_prep_dict"`
 (cf. [Registering User-Defined Functions](#register_user_defined_functions)) via the
 `rcfd_register_user_function()` function.
 Within that user-defined function call one of the `rcfd_set_dict_property_*`
@@ -521,54 +520,32 @@ to modify the desired entry. Possible options are:
 
 | Dictionary Entry                           | Type     | Default Value              | Note                                                              |
 |--------------------------------------------|----------|:--------------------------:|-------------------------------------------------------------------|
-| `"format"`                                 | integer  | `RCFD_TRACER_FORCE_GUIDED` | [tracer guiding format](@ref rcfd_tracer_format) for tracer-based cell-to-cell shift generation: `RCFD_TRACER_FORCE_GUIDED`, `RCFD_TRACER_VELOCITY_GUIDED`, determines how tracers are advanced in time |
-| `"format"`                                 | string   | `"force_guided"`           | alternative way to set the format; possible values: `"force_guided"` or `"velocity_guided"` |
-| `"number_of_Tracers_per_cell"`             | integer  | `1`                        | number of initial tracer positions per cell                       |
-| `"region_of_interest_exists"`              | integer  | `0`                        | switch on/off region of interest: `0` off, `1` on                 |
-| `"ROI_x_min"`                              | real     | `0.0`                      | minimum x-coordinate of region of interest                        |
-| `"ROI_x_max"`                              | real     | `0.0`                      | maximum x-coordinate of region of interest                        |
-| `"ROI_y_min"`                              | real     | `0.0`                      | minimum y-coordinate of region of interest                        |
-| `"ROI_y_max"`                              | real     | `0.0`                      | maximum y-coordinate of region of interest                        |
-| `"ROI_z_min"`                              | real     | `0.0`                      | minimum z-coordinate of region of interest                        |
-| `"ROI_z_max"`                              | real     | `0.0`                      | maximum z-coordinate of region of interest                        |
-| `"coarse_graining"`                        | integer  | `1`                        | consider every n-th tracer only                                   |
-| `"random_walk"`                            | integer  | `0`                        | switch on/off (phase-specific!) random component of tracer propagation: `0` (off), `1` (on) |
-| `"random_walk_velocity_ratio"`             | real     | `0.1`                      | fraction of tracer velocity to be used for random walk velocity   |
-| `"C2C_format"`                             | integer  | `0`                        | currently only 1 format is supported: `c0 node0 c1 node1 weight0` |
-| `"reverse_direction_on"`                   | integer  | `1`                        | switch on/off reversing of tracer direction: `0` off (forward), `1` on (backward) |
-| `"splitting_on"`                           | integer  | `0`                        | switch on/off splitting of tracers in slow transport cells: `0` off, `1` on |
-| `"avoid_information_lock_cells_on"`        | integer  | `0`                        | switch on/off cell-to-cell shifts with c0 = c1: `0` off, `1` on   |
-| `"conservative_cross_partition_shifts_on"` | integer  | `0`                        | switch on/off mass conservation across partitions: `0` off, `1` on |
+| `"tracer_format"`                          | integer  | `RCFD_TRACER_FORCE_GUIDED` | [tracer guiding format](@ref rcfd_tracer_format) for tracer-based cell-to-cell shift generation: `RCFD_TRACER_FORCE_GUIDED`, `RCFD_TRACER_VELOCITY_GUIDED`, determines how tracers are advanced in time |
+| `"tracer_format"`                          | string   | `"force_guided"`           | alternative way to set the format; possible values: `"force_guided"` or `"velocity_guided"` |
+| `"tracers_per_cell_count"`                 | integer  | `1`                        | number of initial tracer positions per cell                       |
+| `"tracer_coarse_graining"`                 | integer  | `1`                        | consider every n-th tracer only                        |
+| `"tracer_reverse_direction_on"`            | integer  | `0`                        | switch on/off reversing of tracer direction: `0` off (forward), `1` on (backward) |
+| `"tracer_splitting_on;"`                   | integer  | `1`                        | switch on/off splitting of tracers in slow transport cells: `0` off, `1` on |
+| `"tracer_avoid_information_lock_cells_on"` | integer  | `0`                        | switch on/off cell-to-cell shifts with c0 = c1: `0` off, `1` on   |
+| `"tracer_region_of_interest_exists"`       | integer  | `0`                        | switch on/off region of interest: `0` off, `1` on                 |
+| `"tracer_ROI_x_min"`                       | real     | `0.0`                      | minimum x-coordinate of region of interest                        |
+| `"tracer_ROI_x_max"`                       | real     | `0.0`                      | maximum x-coordinate of region of interest                        |
+| `"tracer_ROI_y_min"`                       | real     | `0.0`                      | minimum y-coordinate of region of interest                        |
+| `"tracer_ROI_y_max"`                       | real     | `0.0`                      | maximum y-coordinate of region of interest                        |
+| `"tracer_ROI_z_min"`                       | real     | `0.0`                      | minimum z-coordinate of region of interest                        |
+| `"tracer_ROI_z_max"`                       | real     | `0.0`                      | maximum z-coordinate of region of interest                        |
+| `"tracer_random_walk_on"`                  | integer  | `0`                        | switch on/off (phase-specific!) random component of tracer propagation: `0` (off), `1` (on) |
+| `"tracer_random_walk_velocity_ratio"`      | real     | `0.1`                      | fraction of (phase-specific!) tracer velocity to be used for random walk velocity   |
+| `"interpolation_format"`                   | integer  | `0`                                | `0` (interpolate nearest aligned neighbor cells)       |
+| `"interpolation_format"`                   | string   | `"nearest_aligned_neighbor_cells"` | alternative way to set the format; possible values: `"nearest_aligned_neighbor_cells"` |
+| `"interpolation_max_number_of_aligned_neigh_cells"`   | integer  | `100`                              | maximum number of neighbor cells to consider for interpolation |
 
-
-### Calibration_Dict {#calibration_dict}
-
-Interpolation may be used to enhance cell-to-cell shift patterns in preparation mode.
-The [Calibration_Dict](@ref Calibration_Dict_type) allows to adjust certain aspects
-of the creation of additional cell-to-cell shifts.
-To modify these options register the user-defined function `"user_set_calibration_dict"`
-(cf. [Registering User-Defined Functions](#register_user_defined_functions)) via the
-`rcfd_register_user_function()` function.
-Within that user-defined function call one of the `rcfd_set_dict_property_*`
-functions, i.e.:
-- `rcfd_set_dict_property_i()`
-- `rcfd_set_dict_property_r()`
-- `rcfd_set_dict_property_s()`
-
-to modify the desired entry. Possible options are:
-
-| Dictionary Entry                        | Type     | Default Value                      | Note                                                   |
-|-----------------------------------------|----------|:----------------------------------:|--------------------------------------------------------|
-| `"format"`                              | integer  | `0`                                | `0` (interpolate nearest aligned neighbor cells)       |
-| `"format"`                              | string   | `"nearest_aligned_neighbor_cells"` | alternative way to set the format; possible values: `"nearest_aligned_neighbor_cells"` |
-| `"max_number_of_aligned_neigh_cells"`   | integer  | `500`                              | maximum number of neighbor cells to consider for interpolation |
-| `"calibration_parallel_on"`             | integer  | `1`                                | switch on/off interpolation of shifts across process boundaries: `0` off, `1` on. If switched off, all cell to cell shifts between cells of different nodes will be ignored during interpolation. |
-| `"small"`                               | real     | `1e-6`                             | currently unused                                       |
-| `"great"`                               | real     | `1e10`                             | value greater than any nearest neighbor cell distance  |
-| `"calibration_pruning_on"`              | integer  | `1`                                | switch on/off pruning of negligible cell-to-cell shifts: `0` off, `1` on. If turned on all shifts with a weight below a certain pruning weight will be deleted. |
-| `"calibration_min_shifts_after_pruning"`| integer  | `2`                                | minimal number of cell-to-cell shifts to each destination cell after pruning. |
-| `"calibration_pruning_weight"`          | real     | `0.05`                             | maximal weight of pruned shifts (weights of shifts to a specific cell sum up to `1.0`) |
-| `"multiply_shift_weights_with_vof_on"`  | integer  | `1`                                | switch on/off whether to adapt shift weights with the vof of the originating cell: `0` off, `1` on |
+| `"interpolation_pruning_on"`               | integer  | `0`                                | switch on/off pruning of negligible cell-to-cell shifts: `0` off, `1` on. If turned on all shifts with a weight below a certain pruning weight will be deleted. |
+| `"interpolation_min_shifts_after_pruning"` | integer  | `2`                                | minimal number of cell-to-cell shifts to each destination cell after pruning. |
+| `"interpolation_pruning_weight"`           | real     | `0.05`                             | maximal weight of pruned shifts (weights of shifts to a specific cell sum up to `1.0`) |
+| `"interpolation_multiply_shift_weights_with_vof_on"`  | integer  | `1`                                | switch on/off whether to adapt shift weights with the vof of the originating cell: `0` off, `1` on |
+| `"interpolation_small"`                    | real     | `1e-6`                             | currently unused                                       |
+| `"interpolation_great"`                    | real     | `1e10`                             | value greater than any nearest neighbor cell distance  |
 
 
 ### Norm_Dict {#norm_dict}
@@ -632,7 +609,7 @@ to modify the desired entry.
 Note that data is phase-specific and thus the `i_phase` parameter must be specified properly.
 Furthermore, since a phase can host multiple data the `i_data` index must be given.
 Finally, global balancing for `generic`, `concentration` and `temperature` data is 
-done by summation over `cell phase volume`, `cell mass` and `cell heat content`.	 
+done by summation over `cell phase volume`, `cell mass` and `cell heat content`.     
 Possible options are:
 
 | Dictionary Entry          | Type      | Default Value       | Note                                                                  |

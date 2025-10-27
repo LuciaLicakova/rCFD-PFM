@@ -150,7 +150,6 @@
         // start tracers ...
         int     tracer_format;
         int     tracers_per_cell_count;
-        int     tracer_shifts_allocated;
         int     tracer_coarse_graining;		// 1: take every Tracer, 2: take every second Tracer, .... 
 		
         short   tracer_reverse_direction_on;
@@ -166,7 +165,7 @@
         double  tracer_ROI_z_min;
         double  tracer_ROI_z_max;
 
-        short   *tracer_random_walk;	// [i_phase]
+        short   *tracer_random_walk_on;	// [i_phase]
         double  *tracer_random_walk_velocity_ratio;
 
         // ... end tracers

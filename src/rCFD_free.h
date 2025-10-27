@@ -507,7 +507,7 @@ void free_prep_dict(rCFD_type *rcfd)
 
         for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-            free(rcfd->Prep_Dict[i_phase].tracer_random_walk);
+            free(rcfd->Prep_Dict[i_phase].tracer_random_walk_on);
             free(rcfd->Prep_Dict[i_phase].tracer_random_walk_velocity_ratio);
         }
 

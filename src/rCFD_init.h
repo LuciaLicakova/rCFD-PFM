@@ -495,7 +495,7 @@ void init_prep_dict(rCFD_type *rcfd)
 
         int phase_count = rcfd->Solver_Dict->number_of_phases;
 
-        rcfd->Prep_Dict->tracer_random_walk =                malloc(phase_count * sizeof(short));
+        rcfd->Prep_Dict->tracer_random_walk_on =             malloc(phase_count * sizeof(short));
         rcfd->Prep_Dict->tracer_random_walk_velocity_ratio = malloc(phase_count * sizeof(double));
     }
 

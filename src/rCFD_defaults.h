@@ -221,7 +221,7 @@
 
             int phase_count = rcfd->Solver_Dict->number_of_phases;
 
-            memset(rcfd->Prep_Dict->tracer_random_walk,                  0, phase_count * sizeof(int));
+            memset(rcfd->Prep_Dict->tracer_random_walk_on,               0, phase_count * sizeof(int));
             memset(rcfd->Prep_Dict->tracer_random_walk_velocity_ratio, 0.1, phase_count * sizeof(double));
         }
 

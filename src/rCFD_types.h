@@ -778,11 +778,11 @@
 
         C2C_Shift_type      *C2C_Prep;          // only RCFD_MODE_PREPARATION, [i_phase]
 
+        C2C_type            ****C2C;            // only RCFD_MODE_RUN, [i_state, i_phase, i_frame, i_layer] 
+
         Topo_type           *Topo;
 
         Norm_type           *Norms;
-
-        C2C_type            ***C2Cs;             /* [states, phases, frames] */
 
         Balance_type        **Balance;
 #endif

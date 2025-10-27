@@ -46,7 +46,7 @@ void free_lists_of_shift(rCFD_type *rcfd, C2C_Shift_type *shifts)
         if(shifts->c0_coords != NULL) free_r_2d(shifts->c0_coords);
         if(shifts->displ     != NULL) free_r_2d(shifts->displ    );
         
-		shift_initialize_lists(rcfd, shifts); // sets NULL ptrs	
+        shift_initialize_lists(rcfd, shifts); // sets NULL ptrs 
     }
 
 #endif

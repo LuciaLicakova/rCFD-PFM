@@ -566,6 +566,42 @@
 
     } Rec_type;
 
+    enum{ // parallel_communication_formats
+
+        RCFD_PARALLEL_MAP_HOST_FORMAT,
+        RCFD_PARALLEL_SUM_CELLS_FORMAT,
+        RCFD_PARALLEL_FORMAT_MAX
+        
+    } rcfd_parallel_format_names;
+
+    typedef struct MPI_cells_struct
+    {
+        int     total_number_of_ext_cells;          // node-0
+
+        int     number_of_host_cells;
+
+        int     *number_of_ext_cells_per_node;
+
+        int     *number_of_host_cells_per_node;
+
+        int     *host_of_cell;                      /* all nodes: list of host of all cells */
+
+        int     *host_of_ext_cells;                 /* node-0: total list of all ext. cells */
+
+        int     *hosting_cell_index;                /* all nodes: list of cells, which host ext. cells of other nodes */
+
+        int     *host2ext_index;
+
+        double  *data;                              // all nodes: cell_data of corona cells
+
+    } MPI_cells_type;
+
+    typedef struct MPI_topo_struct
+    {
+        MPI_cells_type  *MPI_Cell;
+
+    } MPI_topo_type;
+    
     typedef struct Parallel_struct{
 
         int     rank;
@@ -575,12 +611,11 @@
 
         int     finalize;
 
-        struct MPI_topo_struct *MPI_Topo;
+        struct  MPI_topo_struct *MPI_Topo;
 
-        struct C2C_MPI_struct  *C2Cs_MPI;
-
+        double  *transfer_data_in, *transfer_data_out;
+        
     } Parallel_type;
-
 
     typedef struct rCFD_UDF_struct
     {

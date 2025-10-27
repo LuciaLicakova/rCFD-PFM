@@ -730,13 +730,9 @@ int rcfd_register_user_function(void *handle, const char *udf, void (*callback)(
 
         rcfd->rCFD_UDF->_user_set_phase_dict    = (void(*)(void*))callback;
     }
-    else if(strcmp(udf, "user_set_tracer_dict") == 0){
+    else if(strcmp(udf, "user_set_prep_dict") == 0){
 
-        rcfd->rCFD_UDF->_user_set_tracer_dict   = (void(*)(void*))callback;
-    }
-    else if(strcmp(udf, "user_set_calibration_dict") == 0){
-
-        rcfd->rCFD_UDF->_user_set_calibration_dict  = (void(*)(void*))callback;
+        rcfd->rCFD_UDF->_user_set_prep_dict     = (void(*)(void*))callback;
     }
     else if(strcmp(udf, "user_set_norm_dict") == 0){
 
@@ -897,13 +893,9 @@ int rcfd_set_dict_property_i(void *handle, const char *dict, int i_layer, int i_
 
             return set_phase_dict_property_i(handle, i_phase, property, value);
         }
-        else if(strcmp(dict, "Tracer_Dict") == 0){
+        else if(strcmp(dict, "Prep_Dict") == 0){
 
-            return set_tracer_dict_property_i(handle, i_phase, property, value);
-        }
-        else if(strcmp(dict, "Calibration_Dict") == 0){
-
-            return set_calibration_dict_property_i(handle, property, value);
+            return set_prep_dict_property_i(handle, i_phase, property, value);
         }
         else if(strcmp(dict, "Norm_Dict") == 0){
 
@@ -982,13 +974,9 @@ int rcfd_set_dict_property_r(void *handle, const char *dict, int i_layer, int i_
 
             return set_phase_dict_property_r(handle, i_phase, property, value);
         }
-        else if(strcmp(dict, "Tracer_Dict") == 0){
+        else if(strcmp(dict, "Prep_Dict") == 0){
 
-            return set_tracer_dict_property_r(handle, i_phase, property, value);
-        }
-        else if(strcmp(dict, "Calibration_Dict") == 0){
-
-            return set_calibration_dict_property_r(handle, property, value);
+            return set_prep_dict_property_r(handle, i_phase, property, value);
         }
         else if(strcmp(dict, "Norm_Dict") == 0){
 
@@ -1107,13 +1095,9 @@ int rcfd_set_dict_property_s(void *handle, const char *dict, int i_layer, int i_
             report_dict_invalid_property_type((rCFD_type*)handle, dict, property, "string");
             return -1;
         }
-        else if(strcmp(dict, "Tracer_Dict") == 0){
+        else if(strcmp(dict, "Prep_Dict") == 0){
 
-            return set_tracer_dict_property_s(handle, property, value);
-        }
-        else if(strcmp(dict, "Calibration_Dict") == 0){
-
-            return set_calibration_dict_property_s(handle, property, value);
+            return set_prep_dict_property_s(handle, property, value);
         }
         else if(strcmp(dict, "Norm_Dict") == 0){
 

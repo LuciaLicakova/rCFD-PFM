@@ -354,169 +354,120 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
  * @retval -1 Error
  * @retval 0 OK
  */
-int set_tracer_dict_property_i(void *handle, int i_phase, const char *property, int value)
+int set_prep_dict_property_i(void *handle, int i_phase, const char *property, int value)
 {
 #if RP_NODE
     if(handle){
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_TRACER_DICT)){
+        if(!(rcfd->dict_write_permission_mask & WRITE_PREP_DICT)){
 
-            report_dict_access_denied(rcfd, "tracer", property, "integer");
+            report_dict_access_denied(rcfd, "prep", property, "integer");
             return -1;
         }
 
-        if(strcmp(property, "format") == 0){
+        if(strcmp(property, "tracer_format") == 0){
 
             if(value < 0 || value >= RCFD_TRACER_MAX){
 
-                report_dict_invalid_value_i(rcfd, "tracer", property, value);
+                report_dict_invalid_value_i(rcfd, "prep", property, value);
                 return -1;
             }
 
-            rcfd->Tracer_Dict->format = value;
+            rcfd->Prep_Dict->tracer_format = value;
         }
-        else if(strcmp(property, "number_of_Tracers_per_cell") == 0){
+        else if(strcmp(property, "tracers_per_cell_count") == 0){
 
             if(value < 1){
 
-                report_dict_invalid_value_i(rcfd, "tracer", property, value);
+                report_dict_invalid_value_i(rcfd, "prep", property, value);
                 return -1;
             }
 
-            rcfd->Tracer_Dict->number_of_Tracers_per_cell = value;
+            rcfd->Prep_Dict->tracers_per_cell_count = value;
         }
-        else if(strcmp(property, "region_of_interest_exists") == 0){
+        else if(strcmp(property, "tracer_region_of_interest_exists") == 0){
 
-            rcfd->Tracer_Dict->region_of_interest_exists = value;
+            rcfd->Prep_Dict->tracer_region_of_interest_exists = value;
         }
-        else if(strcmp(property, "coarse_graining") == 0){
+        else if(strcmp(property, "tracer_coarse_graining") == 0){
 
             if(value < 1){
 
-                report_dict_invalid_value_i(rcfd, "tracer", property, value);
+                report_dict_invalid_value_i(rcfd, "prep", property, value);
                 return -1;
             }
 
-            rcfd->Tracer_Dict->coarse_graining = value;
+            rcfd->Prep_Dict->tracer_coarse_graining = value;
         }
-        else if(strcmp(property, "random_walk") == 0){
+        else if(strcmp(property, "tracer_random_walk") == 0){
 
             if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
 
-                report_dict_invalid_phase(rcfd, "tracer", property, "integer", i_phase);
+                report_dict_invalid_phase(rcfd, "prep", property, "integer", i_phase);
                 return -1;
             }
 
-            if(!rcfd->Tracer_Dict->random_walk){
+            if(!rcfd->Prep_Dict->tracer_random_walk){
 
-                report_dict_invalid_memory(rcfd, "tracer", property, "integer");
+                report_dict_invalid_memory(rcfd, "prep", property, "integer");
                 return -1;
             }
 
-            rcfd->Tracer_Dict->random_walk[i_phase] = value;
+            rcfd->Prep_Dict->tracer_random_walk[i_phase] = value;
         }
-        else if(strcmp(property, "C2C_format") == 0){
+        else if(strcmp(property, "tracer_splitting_on") == 0){
 
-            if(value < 0 || value >= RCFD_SHIFT_MAX){
-
-                report_dict_invalid_value_i(rcfd, "tracer", property, value);
-                return -1;
-            }
-
-            rcfd->Tracer_Dict->C2C_format = value;
+            rcfd->Prep_Dict->tracer_splitting_on = value;
         }
-        else if(strcmp(property, "splitting_on") == 0){
+        else if(strcmp(property, "tracer_reverse_direction_on") == 0){
 
-            rcfd->Tracer_Dict->splitting_on = value;
+            rcfd->Prep_Dict->tracer_reverse_direction_on = value;
         }
-        else if(strcmp(property, "reverse_direction_on") == 0){
+        else if(strcmp(property, "tracer_avoid_information_lock_cells_on") == 0){
 
-            rcfd->Tracer_Dict->reverse_direction_on = value;
+            rcfd->Prep_Dict->tracer_avoid_information_lock_cells_on = value;
         }
-        else if(strcmp(property, "avoid_information_lock_cells_on") == 0){
+        else if(strcmp(property, "tracer_conservative_cross_partition_shifts_on") == 0){
 
-            rcfd->Tracer_Dict->avoid_information_lock_cells_on = value;
+            rcfd->Prep_Dict->tracer_conservative_cross_partition_shifts_on = value;
         }
-        else if(strcmp(property, "conservative_cross_partition_shifts_on") == 0){
-
-            rcfd->Tracer_Dict->conservative_cross_partition_shifts_on = value;
-        }
-        else{
-
-            report_dict_unknown_property(rcfd, "tracer", property, "integer");
-            return -1;
-        }
-
-        return 0;
-    }
-#endif
-
-    return -1;
-}
-
-/**
- * @brief set integer property in calibration dict
- *
- * @param handle    pointer to previously created rCFD instance
- * @param property  name of the property to be set
- * @param value     integer value to assign to the property
- * @retval -1 Error
- * @retval 0 OK
- */
-int set_calibration_dict_property_i(void *handle, const char *property, int value)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT)){
-
-            report_dict_access_denied(rcfd, "calibration", property, "integer");
-            return -1;
-        }
-
-        if(strcmp(property, "format") == 0){
+        else if(strcmp(property, "interpolation_format") == 0){
 
             if(value < 0 || value >= RCFD_INTERP_MAX){
 
-                report_dict_invalid_value_i(rcfd, "calibration", property, value);
+                report_dict_invalid_value_i(rcfd, "prep", property, value);
                 return -1;
             }
 
-            rcfd->Calibration_Dict->format = value;
+            rcfd->Prep_Dict->interpolation_format = value;
         }
-        else if(strcmp(property, "calibration_parallel_on") == 0){
-
-            rcfd->Calibration_Dict->calibration_parallel_on = value;
-        }
-        else if(strcmp(property, "max_number_of_aligned_neigh_cells") == 0){
+        else if(strcmp(property, "interpolation_max_number_of_aligned_neigh_cells") == 0){
 
             if(value < 1){
 
-                report_dict_invalid_value_i(rcfd, "calibration", property, value);
+                report_dict_invalid_value_i(rcfd, "prep", property, value);
                 return -1;
             }
 
-            rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells = value;
+            rcfd->Prep_Dict->interpolation_max_number_of_aligned_neigh_cells = value;
         }
-        else if(strcmp(property, "calibration_pruning_on") == 0){
+        else if(strcmp(property, "interpolation_pruning_on") == 0){
 
-            rcfd->Calibration_Dict->calibration_pruning_on = value;
+            rcfd->Prep_Dict->interpolation_pruning_on = value;
         }
-        else if(strcmp(property, "calibration_min_shifts_after_pruning") == 0){
+        else if(strcmp(property, "interpolation_min_shifts_after_pruning") == 0){
 
-            rcfd->Calibration_Dict->calibration_min_shifts_after_pruning = value;
+            rcfd->Prep_Dict->interpolation_min_shifts_after_pruning = value;
         }
-        else if(strcmp(property, "multiply_shift_weights_with_vof_on") == 0){
+        else if(strcmp(property, "interpolation_multiply_shift_weights_with_vof_on") == 0){
 
-            rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on = value;
+            rcfd->Prep_Dict->interpolation_multiply_shift_weights_with_vof_on = value;
         }
         else{
 
-            report_dict_unknown_property(rcfd, "calibration", property, "integer");
+            report_dict_unknown_property(rcfd, "prep", property, "integer");
             return -1;
         }
 
@@ -1272,112 +1223,77 @@ int set_phase_dict_property_r(void *handle, int i_phase, const char *property, d
  * @retval -1 Error
  * @retval 0 OK
  */
-int set_tracer_dict_property_r(void *handle, int i_phase, const char *property, double value)
+int set_prep_dict_property_r(void *handle, int i_phase, const char *property, double value)
 {
 #if RP_NODE
     if(handle){
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_TRACER_DICT)){
+        if(!(rcfd->dict_write_permission_mask & WRITE_PREP_DICT)){
 
-            report_dict_access_denied(rcfd, "tracer", property, "real");
+            report_dict_access_denied(rcfd, "prep", property, "real");
             return -1;
         }
 
-        if(strcmp(property, "ROI_x_min") == 0){
+        if(strcmp(property, "tracer_ROI_x_min") == 0){
 
-            rcfd->Tracer_Dict->ROI_x_min = value;
+            rcfd->Prep_Dict->tracer_ROI_x_min = value;
         }
-        else if(strcmp(property, "ROI_x_max") == 0){
+        else if(strcmp(property, "tracer_ROI_x_max") == 0){
 
-            rcfd->Tracer_Dict->ROI_x_max = value;
+            rcfd->Prep_Dict->tracer_ROI_x_max = value;
         }
-        else if(strcmp(property, "ROI_y_min") == 0){
+        else if(strcmp(property, "tracer_ROI_y_min") == 0){
 
-            rcfd->Tracer_Dict->ROI_y_min = value;
+            rcfd->Prep_Dict->tracer_ROI_y_min = value;
         }
-        else if(strcmp(property, "ROI_y_max") == 0){
+        else if(strcmp(property, "tracer_ROI_y_max") == 0){
 
-            rcfd->Tracer_Dict->ROI_y_max = value;
+            rcfd->Prep_Dict->tracer_ROI_y_max = value;
         }
-        else if(strcmp(property, "ROI_z_min") == 0){
+        else if(strcmp(property, "tracer_ROI_z_min") == 0){
 
-            rcfd->Tracer_Dict->ROI_z_min = value;
+            rcfd->Prep_Dict->tracer_ROI_z_min = value;
         }
-        else if(strcmp(property, "ROI_z_max") == 0){
+        else if(strcmp(property, "tracer_ROI_z_max") == 0){
 
-            rcfd->Tracer_Dict->ROI_z_max = value;
+            rcfd->Prep_Dict->tracer_ROI_z_max = value;
         }
-        else if(strcmp(property, "random_walk_velocity_ratio") == 0){
+        else if(strcmp(property, "tracer_random_walk_velocity_ratio") == 0){
 
             if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
 
-                report_dict_invalid_phase(rcfd, "tracer", property, "real", i_phase);
+                report_dict_invalid_phase(rcfd, "prep", property, "real", i_phase);
                 return -1;
             }
 
-            if(!rcfd->Tracer_Dict->random_walk_velocity_ratio)
+            if(!rcfd->Prep_Dict->tracer_random_walk_velocity_ratio)
                 return -1;
 
-            rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] = value;
+            rcfd->Prep_Dict->tracer_random_walk_velocity_ratio[i_phase] = value;
         }
-        else{
-
-            report_dict_unknown_property(rcfd, "tracer", property, "real");
-            return -1;
-        }
-
-        return 0;
-    }
-#endif
-
-    return -1;
-}
-
-/**
- * @brief set floating point property in calibration dict
- *
- * @param handle    pointer to previously created rCFD instance
- * @param property  name of the property to be set
- * @param value     floating point value to assign to the property
- * @retval -1 Error
- * @retval 0 OK
- */
-int set_calibration_dict_property_r(void *handle, const char *property, double value)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT)){
-
-            report_dict_access_denied(rcfd, "calibration", property, "real");
-            return -1;
-        }
-
-        if(strcmp(property, "calibration_pruning_weight") == 0){
+        else if(strcmp(property, "interpolation_pruning_weight") == 0){
 
             if(value < 0.0 || value > 1.0){
 
-                report_dict_invalid_value_r(rcfd, "calibration", property, value);
+                report_dict_invalid_value_r(rcfd, "prep", property, value);
                 return -1;
             }
 
-            rcfd->Calibration_Dict->calibration_pruning_weight = value;
+            rcfd->Prep_Dict->interpolation_pruning_weight = value;
         }
-        else if(strcmp(property, "small") == 0){
+        else if(strcmp(property, "interpolation_small") == 0){
 
-            rcfd->Calibration_Dict->small = value;
+            rcfd->Prep_Dict->interpolation_small = value;
         }
-        else if(strcmp(property, "great") == 0){
+        else if(strcmp(property, "interpolation_great") == 0){
 
-            rcfd->Calibration_Dict->great = value;
-        }
+            rcfd->Prep_Dict->interpolation_great = value;
+        }       
         else{
 
-            report_dict_unknown_property(rcfd, "calibration", property, "real");
+            report_dict_unknown_property(rcfd, "prep", property, "real");
             return -1;
         }
 
@@ -2041,58 +1957,7 @@ int set_file_dict_property_s(void *handle, const char *property, const char *val
  * @retval -1 Error
  * @retval 0 OK
  */
-int set_tracer_dict_property_s(void *handle, const char *property, const char *value)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(!(rcfd->dict_write_permission_mask & WRITE_TRACER_DICT)){
-
-            report_dict_access_denied(rcfd, "tracer", property, "string");
-            return -1;
-        }
-
-        if(strcmp(property, "format") == 0){
-
-            if(strcmp(value, "force_guided") == 0){
-
-                rcfd->Tracer_Dict->format = RCFD_TRACER_FORCE_GUIDED;
-            }
-            else if(strcmp(value, "velocity_guided") == 0){
-
-                rcfd->Tracer_Dict->format = RCFD_TRACER_VELOCITY_GUIDED;
-            }
-            else{
-
-                report_dict_invalid_value_s(rcfd, "tracer", property, value);
-                return -1;
-            }
-
-            return 0;
-        }
-        else{
-
-            report_dict_unknown_property(rcfd, "tracer", property, "string");
-            return -1;
-        }
-    }
-#endif
-
-    return -1;
-}
-
-/**
- * @brief set string property in calibration dict
- *
- * @param handle    pointer to previously created rCFD instance
- * @param property  name of the property to be set
- * @param value     string value to assign to the property
- * @retval -1 Error
- * @retval 0 OK
- */
-int set_calibration_dict_property_s(void *handle, const char *property, const char *value)
+int set_prep_dict_property_s(void *handle, const char *property, const char *value)
 {
 #if RP_NODE
     if(handle){

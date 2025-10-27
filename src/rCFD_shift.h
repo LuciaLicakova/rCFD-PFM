@@ -15,6 +15,162 @@
 #include "rCFD_parallel.h"
 #include "rCFD_utilities.h"
 
+/**
+ * @brief Allocates memory for member lists of a specific cell-to-cell shift struct
+ *
+ * @param rcfd           pointer to previously created rCFD instance 
+ * @param shifts         pointer to C2C_type
+ * @param shifts_count   length of list of shifts
+ * @return 0 is success or -1 if error
+ */
+int shift_initialize_lists(rCFD_type* rcfd, C2C_Shift_type* shifts)
+{
+#if RP_NODE
+    shifts->c0 =        NULL;
+    shifts->node0 =     NULL;
+    shifts->node0char = NULL;
+    shifts->c1 =        NULL;
+    shifts->node1 =     NULL;
+    shifts->w0 =        NULL;
+    shifts->w0char =    NULL;
+    
+    shifts->dist =      NULL;
+    shifts->c0_coords = NULL;
+    shifts->displ =     NULL;
+    
+    shifts->shifts_count = 0;
+    shifts->valid_shifts_count = 0;
+    
+    return 0;
+#endif
+
+    return -1;
+}
+
+/**
+ * @brief Allocates memory for member lists of a specific cell-to-cell shift struct
+ *
+ * @param rcfd           pointer to previously created rCFD instance 
+ * @param shifts         pointer to C2C_type
+ * @param shifts_count   length of list of shifts
+ * @return 0 is success or -1 if error
+ */
+int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_count, int shifts_type)
+{
+#if RP_NODE
+ 
+    if(shifts_count < 0){
+
+        return -1;
+    }
+
+    if(shifts_count == 0){
+        
+        shift_initialize_lists(rcfd, shifts);
+        
+        shifts->shifts_count =       0;
+        shifts->valid_shifts_count = 0;
+
+        return 0;
+    }
+
+    shift_initialize_lists(rcfd, shifts); // sets NULL ptrs
+
+    shifts->shifts_count = shifts_count;
+
+    int shift_format = rcfd->Solver_Dict->C2C_shift_format;
+    
+    if(shifts_type == RCFD_SHIFT_TYPE_PREPARATION){
+        
+        shifts->c0 =    malloc(shifts_count * sizeof(int));
+        shifts->node0 = malloc(shifts_count * sizeof(int));
+        shifts->c1 =    malloc(shifts_count * sizeof(int));
+        shifts->node1 = malloc(shifts_count * sizeof(int));
+        shifts->w0 =    malloc(shifts_count * sizeof(double));
+        shifts->dist =  malloc(shifts_count * sizeof(double));
+        
+        shifts->c0_coords = malloc_r_2d(shifts_count, 3);
+        shifts->displ =     malloc_r_2d(shifts_count, 3);
+
+        return 0;
+    }
+    
+    if((shifts_type == RCFD_SHIFT_TYPE_INSIDE ) ||
+       (shifts_type == RCFD_SHIFT_TYPE_UNKNOWN)){
+        
+        shifts->c0 = malloc(shifts_count * sizeof(int));
+        shifts->c1 = malloc(shifts_count * sizeof(int));        
+        
+        switch (shift_format){
+            
+            case RCFD_SHIFT_C0_N0_C1_N1_W0:
+            {
+                shifts->node0 = malloc(shifts_count * sizeof(int));
+                shifts->node1 = malloc(shifts_count * sizeof(int));
+                shifts->w0 =    malloc(shifts_count * sizeof(double));
+
+                break;
+            }
+            case RCFD_SHIFT_C0_N0_C1_W0:
+            {
+                shifts->node0 = malloc(shifts_count * sizeof(int));
+                shifts->w0 =    malloc(shifts_count * sizeof(double));
+                
+                break;
+            }
+            case RCFD_SHIFT_C0_N0_C1_W0CHAR:
+            case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
+            {
+                shifts->w0char =    malloc(shifts_count * sizeof(unsigned char));
+                
+                break;
+            }
+        }
+    }
+    
+    if((shifts_type == RCFD_SHIFT_TYPE_INCOMING) ||
+       (shifts_type == RCFD_SHIFT_TYPE_OUTGOING)){
+        
+        shifts->c0 =    malloc(shifts_count * sizeof(int));
+        shifts->c1 =    malloc(shifts_count * sizeof(int));     
+        
+        switch (shift_format){
+            
+            case RCFD_SHIFT_C0_N0_C1_N1_W0:
+            {
+                shifts->node0 = malloc(shifts_count * sizeof(int));
+                shifts->node1 = malloc(shifts_count * sizeof(int));
+                shifts->w0 =    malloc(shifts_count * sizeof(double));
+
+                break;
+            }
+            case RCFD_SHIFT_C0_N0_C1_W0:
+            {
+                shifts->node0 = malloc(shifts_count * sizeof(int));
+                shifts->w0 =    malloc(shifts_count * sizeof(double));
+                
+                break;
+            }
+            case RCFD_SHIFT_C0_N0_C1_W0CHAR:
+            {
+                shifts->node0 =  malloc(shifts_count * sizeof(int));
+                shifts->w0char = malloc(shifts_count * sizeof(unsigned char));
+
+                break;
+            }
+            case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
+            {
+                shifts->node0char = malloc(shifts_count * sizeof(unsigned char));
+                shifts->w0char =    malloc(shifts_count * sizeof(unsigned char));
+
+                break;
+            }               
+        }
+    }   
+    
+#endif  
+    return -1;
+}
 
     void shift_read(rCFD_type* rcfd)
     {

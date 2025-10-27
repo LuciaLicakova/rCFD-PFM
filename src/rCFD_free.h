@@ -28,6 +28,50 @@ void free_rcfd(rCFD_type *rcfd)
     free(rcfd);
 }
 
+void free_lists_of_shift(rCFD_type *rcfd, C2C_Shift_type *shifts)
+{
+#if RP_NODE
+
+    if((shifts != NULL) && (shifts->shifts_count > 0)){
+        
+        free(shifts->c0       );
+        free(shifts->node0    );
+        free(shifts->node0char);
+        free(shifts->c1       );
+        free(shifts->node1    );
+        free(shifts->w0       );
+        free(shifts->w0char   );        
+        free(shifts->dist     );
+        
+        if(shifts->c0_coords != NULL) free_r_2d(shifts->c0_coords);
+        if(shifts->displ     != NULL) free_r_2d(shifts->displ    );
+        
+		shift_initialize_lists(rcfd, shifts); // sets NULL ptrs	
+    }
+
+#endif
+}
+
+void free_c2c_prep(rCFD_type *rcfd)
+{
+#if RP_NODE
+
+    if(rcfd->C2C_Prep != NULL){
+        
+        int i_phase;
+        
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+            
+            free_lists_of_shift(rcfd, &rcfd->C2C_Prep[i_phase]);
+        }
+        
+        free(rcfd->C2C_Prep);
+        
+        rcfd->C2C_Prep = NULL;
+    }
+#endif
+}
+
 void free_shift(rCFD_type *rcfd)
 {
 #if RP_NODE
@@ -625,6 +669,8 @@ void free_all(rCFD_type *rcfd)
     free_norms(rcfd);
 
     free_rec(rcfd);
+
+    free_c2c_prep(rcfd);
 
     free_dump_dict(rcfd);
 

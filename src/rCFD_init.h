@@ -864,6 +864,43 @@ void init_topo(rCFD_type *rcfd)
 #endif
 }
 
+void init_c2c_prep(rCFD_type *rcfd)
+{
+#if RP_NODE
+    rcfd->C2C_Prep = NULL;
+
+    if (rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
+
+        int i_phase;
+        int i_prep_layer = rcfd_get_current_layer(rcfd);
+
+        int phase_count = rcfd->Solver_Dict->number_of_phases;
+        int int_cell_count = _CELL_DICT(i_prep_layer).number_of_int_cells;
+        int tracer_per_cell_count = rcfd->Prep_Dict->tracers_per_cell_count;
+        int shifts_count;
+        
+        rcfd->C2C_Prep = malloc(phase_count * sizeof(C2C_Shift_type));
+        
+        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){
+
+            shifts_count = 4 * int_cell_count;
+        }
+        else{ // tracer_based shifts
+
+            shifts_count = 2 * compute_node_count * int_cell_count * tracer_per_cell_count;
+        }
+
+        for(i_phase = 0; i_phase < phase_count; i_phase++){
+    
+            shift_allocate_lists(rcfd, &rcfd->C2C_Prep[i_phase], shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
+        }
+        
+        default_c2c_prep(rcfd);
+    }
+    
+#endif
+}
+
 void init_rec(rCFD_type *rcfd)
 {
     if(rcfd->Rec == NULL)
@@ -2156,6 +2193,10 @@ void init_all(rCFD_type *rcfd, int mode)
 
     /* 11. Topo */
     init_topo(rcfd);
+
+    /* 12. C2Cs */
+    /* only used in preparation mode */
+    init_c2c_prep(rcfd);
 
     /* 11. Dump_Dict */
     init_dump_dict(rcfd);

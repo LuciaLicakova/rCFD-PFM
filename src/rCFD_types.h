@@ -469,6 +469,62 @@
 
     } Topo_type;
 
+    /**
+     * Cell-to-cell shift format names
+     */
+    typedef enum {
+        RCFD_SHIFT_C0_N0_C1_N1_W0,
+        RCFD_SHIFT_C0_N0_C1_W0,
+        RCFD_SHIFT_C0_N0_C1_W0CHAR,
+        RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR,
+        RCFD_SHIFT_FORMAT_MAX
+    } rcfd_C2C_shift_type_names;
+
+    /**
+     * Cell-to-cell shift type names
+     */
+    typedef enum {
+        RCFD_SHIFT_TYPE_PREPARATION,
+        RCFD_SHIFT_TYPE_INSIDE,
+        RCFD_SHIFT_TYPE_INCOMING,
+        RCFD_SHIFT_TYPE_OUTGOING,
+        RCFD_SHIFT_TYPE_UNKNOWN,
+        RCFD_SHIFT_TYPE_MAX
+    } rcfd_C2C_shift_format_names;  
+	
+    typedef struct C2C_Shift_struct
+    {
+        int           shifts_count;                 // max number of shifts as allocated
+        int           valid_shifts_count;           // < shift_count
+        
+        int           *c0, *node0, *c1, *node1;     // [i_shift]
+
+        unsigned char *node0char, *w0char;
+
+        double        *w0;
+        
+        double        *dist;                        // only RCFD_MODE_PREPARATION 
+        
+        double        **c0_coords, **displ;         // only RCFD_MODE_PREPARATION 
+
+    } C2C_Shift_type;
+
+    typedef struct C2C_struct
+    {
+        short waterproof_shifts;
+        short invalid_shifts_exist;
+        short shift_weights_add_to_one;
+        short c1_is_interior_cell;
+        
+        C2C_Shift_type  shifts;                
+        C2C_Shift_type  shifts_in;
+        C2C_Shift_type  shifts_out;
+
+        int *shifts_to_node_count;      // [i_node],      only used by Node-0
+        int *out2in;                    // [i_shift_out], only used by Node-0
+
+    } C2C_type;
+
     typedef struct Balance_struct
     {
         double      mass_integral, mass_integral_target;
@@ -687,6 +743,10 @@
         Balance_Dict_type   **Balance_Dict;
 
         Dump_Dict_type      *Dump_Dict;
+
+        Prep_Dict_type      *Prep_Dict;
+
+        C2C_Shift_type      *C2C_Prep;          // only RCFD_MODE_PREPARATION, [i_phase]
 
         Topo_type           *Topo;
 

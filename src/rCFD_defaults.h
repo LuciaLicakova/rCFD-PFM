@@ -906,6 +906,31 @@
 #endif
     }
 
+    void default_c2c_prep(rCFD_type* rcfd)
+    {
+#if RP_NODE
+        int i_phase;
+        int shifts_count;
+
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+            shifts_count = rcfd->C2C_Prep[i_phase].shifts_count; // already set by shift_allocate_lists
+
+            rcfd->C2C_Prep[i_phase].valid_shifts_count = 0;
+
+            memset(rcfd->C2C_Prep[i_phase].c0,    -1, shifts_count * sizeof(int));
+            memset(rcfd->C2C_Prep[i_phase].node0, -1, shifts_count * sizeof(int));
+            memset(rcfd->C2C_Prep[i_phase].c1,    -1, shifts_count * sizeof(int));
+            memset(rcfd->C2C_Prep[i_phase].node1, -1, shifts_count * sizeof(int));
+            memset(rcfd->C2C_Prep[i_phase].w0,   0.0, shifts_count * sizeof(double));
+
+            memset(rcfd->C2C_Prep[i_phase].dist,         0.0,     shifts_count * sizeof(double));
+            memset(rcfd->C2C_Prep[i_phase].c0_coords[0], 0.0, 3 * shifts_count * sizeof(double));
+            memset(rcfd->C2C_Prep[i_phase].displ[0],     0.0, 3 * shifts_count * sizeof(double));
+        }
+#endif
+    }
+
     void default_Norms(rCFD_type* rcfd)
     {
 #if RP_NODE

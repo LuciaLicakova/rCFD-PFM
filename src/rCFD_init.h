@@ -479,6 +479,19 @@ void init_phase_dict(rCFD_type *rcfd)
     rcfd->dict_write_permission_mask = WRITE_PHASE_DICT;
     rcfd->rCFD_UDF->_user_set_phase_dict(rcfd);
     rcfd->dict_write_permission_mask = 0;
+
+    // has to be after user_set_phase_dict
+    int i_phase, max_phase_data_count = 0;
+
+    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+        if(max_phase_data_count < rcfd->Phase_Dict[i_phase].number_of_data){
+
+            max_phase_data_count = rcfd->Phase_Dict[i_phase].number_of_data;
+        }
+    }
+
+    rcfd->Solver_Dict->max_phase_data_count = max_phase_data_count;
 #endif
 }
 

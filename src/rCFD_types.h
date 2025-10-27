@@ -50,6 +50,8 @@
 
         /* sub-model params */
 
+        short   C2C_shift_format;
+
         short   max_number_of_cells_per_time_step;
 
         int     time_steps_per_monitoring_interval;
@@ -80,6 +82,7 @@
         short   balance_correction_update;
         short   control_conc_sum_on;
 
+        short   max_phase_data_count;  // set by init_phase_dict
     } Solver_Dict_type;
 
     typedef struct File_Dict_struct

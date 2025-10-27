@@ -162,7 +162,7 @@
         int     tracer_format;
         int     tracers_per_cell_count;
         int     tracer_coarse_graining;		// 1: take every Tracer, 2: take every second Tracer, .... 
-		
+
         short   tracer_reverse_direction_on;
         short   tracer_splitting_on;
         short   tracer_avoid_information_lock_cells_on;
@@ -180,9 +180,9 @@
         double  *tracer_random_walk_velocity_ratio;
 
         // ... end tracers
-        
+
         // start interpolation ...
-        
+
         short   interpolation_format;
 
         short   interpolation_max_number_of_aligned_neigh_cells;
@@ -195,7 +195,7 @@
 
         double  interpolation_small;  /**< distances below this value are considered equal 0 */
         double  interpolation_great;  /**< value greater than any nearest neighbor cell distance */
-        
+
         // end interpolation
 
     } Prep_Dict_type;
@@ -362,25 +362,25 @@
 
     typedef struct Solver_struct
     {
+        int         current_frame;
         int         current_state, upcoming_state;
-
         int         current_layer;
 
+        // start only in RCFD_MODE_PREPARATION
         int         analyse_CFD_counter;
-
+        int         shifts_ready2write;
+        int         tracer_monitoring_started;
         int         displ_reset_counter;
+        // ... end only in RCFD_MODE_PREPARATION
+
+        int         total_shift_read_count;
 
         int         global_run_counter;
+        double      global_time;
+        double      *timestep_width;
 
         short       balance_file_opened;
-
         short       rec_frames_monitor_file_opened;
-
-        int         total_number_of_C2Cs_read;
-
-        double      global_time;
-
-        double      *timestep_width;
 
     } Solver_type;
 

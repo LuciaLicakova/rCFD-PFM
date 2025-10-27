@@ -462,10 +462,19 @@ void init_solver_dict(rCFD_type *rcfd, int mode)
 
 void init_solver(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(rcfd->Solver == NULL)
         rcfd->Solver = (Solver_type*)malloc(sizeof(Solver_type));
 
+    rcfd->Solver->timestep_width = NULL;
+
+    if (rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
+
+        rcfd->Solver->timestep_width = malloc(rcfd->Solver_Dict->number_of_layers * sizeof(double));
+    }
+
     default_Solver(rcfd);
+#endif
 }
 
 void init_phase_dict(rCFD_type *rcfd)

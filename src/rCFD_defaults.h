@@ -481,33 +481,35 @@
 
     void default_Solver(rCFD_type* rcfd)
     {
-        rcfd->Solver->current_state = 0;
-
+#if RP_NODE     
+        rcfd->Solver->current_frame =  0;
+        rcfd->Solver->current_state =  0;
         rcfd->Solver->upcoming_state = 0;
+		rcfd->Solver->current_layer =  0;
 
-        rcfd->Solver->current_layer = 0;
+        rcfd->Solver->analyse_CFD_counter =       0;
+        rcfd->Solver->shifts_ready2write =        0;
+        rcfd->Solver->tracer_monitoring_started = 0;
+        rcfd->Solver->displ_reset_counter =       0;
 
-        rcfd->Solver->analyse_CFD_counter = 0;
-
-        rcfd->Solver->displ_reset_counter = 0;
+        rcfd->Solver->total_shift_read_count = 0;
 
         rcfd->Solver->global_run_counter = 0;
+		rcfd->Solver->global_time = 0.0;
 
-        rcfd->Solver->timestep_width = (double*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(double));
+        if(rcfd->Solver->timestep_width != NULL){
 
-        int i_layer;
+			int i_layer;
 
-        for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+            for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
-            rcfd->Solver->timestep_width[i_layer] = rcfd->Solver_Dict->global_time_step * (1 << i_layer);//pow(2.0, (double) i_layer);
+                rcfd->Solver->timestep_width[i_layer] = rcfd->Solver_Dict->global_time_step * (1 << i_layer); //pow(2.0, (double) i_layer);
+            }
         }
 
-        rcfd->Solver->global_time = 0.0;
-
         rcfd->Solver->balance_file_opened = 0;
-
         rcfd->Solver->rec_frames_monitor_file_opened = 0;
-
+#endif
     }
 
     void default_Topo(rCFD_type* rcfd)

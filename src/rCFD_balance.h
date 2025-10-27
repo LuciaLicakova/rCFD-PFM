@@ -34,10 +34,6 @@
         // accumulate Balance.mass_integral
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
-#ifdef RCFD_LIB_ISLANDS
-            i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
-#endif
-
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 switch (rcfd->Data_Dict[i_phase][i_data].type){
@@ -219,11 +215,6 @@
 
         int     i_frame_c0 = rcfd->Rec->global_frame;
         int     i_frame_c1 = rcfd->Rec->global_frame;
-
-#ifdef RCFD_LIB_ISLANDS
-        i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
-        i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
-#endif
 
         double  vol_flip = 0.0;
 
@@ -407,10 +398,6 @@
         rcfd->Balance[i_phase][i_data].mass_integral = 0.0;
 
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
-
-#ifdef RCFD_LIB_ISLANDS
-            i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
-#endif
 
             double cell_phase_mass = _C(i_layer).volume[i_cell]
                                    * _C(i_layer).vof[i_frame][i_cell][i_phase];

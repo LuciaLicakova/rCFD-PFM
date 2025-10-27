@@ -2278,26 +2278,6 @@ int rcfd_get_rec_global_frame(void *handle)
     return -1;
 }
 
-#ifdef RCFD_LIB_ISLANDS
-/**
- * @brief get (process-local) global frame array of islands
- *
- * @param handle    pointer to previously created rCFD instance
- * @return pointer to global frames or NULL if handle is invalid
- */
-int* rcfd_get_rec_global_frame_of_island(void *handle)
-{
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        return rcfd->Rec->global_frame_of_island; //[island]
-    }
-
-    return NULL;
-}
-#endif
-
 /**
  * @brief get jump state
  *

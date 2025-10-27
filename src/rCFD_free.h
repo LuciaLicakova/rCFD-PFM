@@ -227,12 +227,6 @@ void free_rec(rCFD_type *rcfd)
 {
     if(rcfd->Rec != NULL){
 
-#ifdef RCFD_LIB_ISLANDS
-        free(rcfd->Rec->global_frame_of_island);
-
-        free(rcfd->Rec->prev_global_frame_of_island);
-#endif
-
         free_i_4d(rcfd->Rec->jumps);
 
         free(rcfd->Rec);

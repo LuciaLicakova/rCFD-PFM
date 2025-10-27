@@ -888,73 +888,58 @@
 
     void default_Rec(rCFD_type* rcfd)
     {
-        int i_state, i_state2, i_island, i_frame;
+#if RP_NODE     
+        int i_state, i_state2, i_island = 0, i_frame;
 
-        int number_of_jump_files = 0;
+        int jump_file_count = 0;
+        int state_count = rcfd->Solver_Dict->number_of_states;
+        int frame_count = rcfd->Solver_Dict->number_of_frames;
+        
+        char    filename[80];
+        FILE    *fi = NULL;
 
-        rcfd->Rec->global_frame = 0;
-
-        rcfd->Rec->prev_global_frame = 0;
-
-#ifdef RCFD_LIB_ISLANDS
-        for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
-
-            rcfd->Rec->global_frame_of_island[i_island] = 0;
-
-            rcfd->Rec->prev_global_frame_of_island[i_island] = 0;
-        }
-#endif
-
-        rcfd->Rec->frame_in_sequence = 0;
-
-        rcfd->Rec->sequence_length = rcfd->Rec_Dict->min_seq_length;
-
+        rcfd->Rec->current_frame =        0;
+        rcfd->Rec->prev_frame =           0;
+        rcfd->Rec->frame_in_sequence =    0;
+        rcfd->Rec->sequence_length =      rcfd->Rec_Dict->min_seq_length;
         rcfd->Rec->jumped_at_last_frame = 0;
 
-        for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
+        for(i_state = 0; i_state < state_count; i_state++){
 
-            for(i_state2 = 0; i_state2 < rcfd->Solver_Dict->number_of_states; i_state2++){
+            for(i_state2 = 0; i_state2 < state_count; i_state2++){
 
-                for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
+                for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                    rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame] = -1;
+                }
 
-                        rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame] = -1;
-                    }
-
-#if RP_HOST
-                    char    filename[40];
-                    FILE    *fi;
-
+                if(myid == 0){
+                    
                     sprintf(filename,"%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state2, i_island);
 
                     fi = fopen(filename, "r");
 
                     if(fi != NULL){
 
-                        for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                        for(i_frame = 0; i_frame < frame_count; i_frame++){
 
                             fscanf(fi, "%d \n", &rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame]);
                         }
 
                         fclose(fi);
 
-                        number_of_jump_files++;
-                    }
-#endif
-                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                        host_to_node_int_1(rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame]);
+                        jump_file_count++;
                     }
                 }
+                
+                PRF_BCAST_INT(&rcfd->Rec->jumps[i_state][i_state2][0][0], frame_count, 0);
             }
         }
 
-        host_to_node_int_1(number_of_jump_files);
-
-        /* Message & Transcript */
-        report_print0(rcfd, "\n...default_Rec: Read %d jump files from %s",
-                      number_of_jump_files, rcfd->File_Dict->Jump_filename);
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                     "default_rec: read %d jump files from %s",
+                     jump_file_count, rcfd->File_Dict->Jump_filename);
+#endif                   
     }
 
 #endif

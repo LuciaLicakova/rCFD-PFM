@@ -925,28 +925,23 @@ void init_c2c_prep(rCFD_type *rcfd)
 
 void init_rec(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(rcfd->Rec == NULL)
         rcfd->Rec = (Rec_type*)malloc(sizeof(Rec_type));
-
-#ifdef RCFD_LIB_ISLANDS
-    rcfd->Rec->global_frame_of_island       = NULL;
-    rcfd->Rec->prev_global_frame_of_island  = NULL;
-#endif
 
     rcfd->Rec->jumps = NULL;
 
     if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
+        
+        int state_count = rcfd->Solver_Dict->number_of_states;
+        int frame_count = rcfd->Solver_Dict->number_of_frames;
+        int island_count = 1;
 
-#ifdef RCFD_LIB_ISLANDS
-        rcfd->Rec->global_frame_of_island       = (int*)malloc(rcfd->Solver_Dict->number_of_islands * sizeof(int));
-        rcfd->Rec->prev_global_frame_of_island  = (int*)malloc(rcfd->Solver_Dict->number_of_islands * sizeof(int));
-#endif
-
-        rcfd->Rec->jumps = malloc_i_4d(rcfd->Solver_Dict->number_of_states, rcfd->Solver_Dict->number_of_states,
-                                rcfd->Solver_Dict->number_of_islands, rcfd->Solver_Dict->number_of_frames);
+        rcfd->Rec->jumps = malloc_i_4d(state_count, state_count, island_count, frame_count);
 
         default_Rec(rcfd);
     }
+#endif
 }
 
 void init_norms(rCFD_type *rcfd)

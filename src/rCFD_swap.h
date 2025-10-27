@@ -67,11 +67,6 @@
                             c0 = _F(i_layer).c0[i_face];
                             c1 = _F(i_layer).c1[i_face];
 
-#ifdef RCFD_LIB_ISLANDS
-                            i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
-                            i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
-#endif
-
                             average_local_diff = (_C(i_layer).local_diff[i_frame_c0][i_phase][c0] + _C(i_layer).local_diff[i_frame_c1][i_phase][c1]) / 2.0;
 
                             local_cell_distance = cell2cell_distance(rcfd, i_layer, c0, c1);
@@ -131,11 +126,6 @@
                                     c0 = _F(i_layer).c0[i_face];
                                     c1 = _F(i_layer).c1[i_face];
 
-#ifdef RCFD_LIB_ISLANDS
-                                    i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
-                                    i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
-#endif
-
                                     vol_c0 = _C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase];
                                     vol_c1 = _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase];
 
@@ -190,9 +180,7 @@
                         // update _C(i_layer).data
                         {
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-#ifdef RCFD_LIB_ISLANDS
-                                i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
-#endif
+
                                 if((_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase]) > 0.0){
 
                                     _C(i_layer).data[i_phase][i_cell][i_data] += _C(i_layer).data_swap[i_phase][i_cell][i_data] / (_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase]);
@@ -276,11 +264,6 @@
 
                                 // flip volume
                                 {
-#ifdef RCFD_LIB_ISLANDS
-                                    i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
-                                    i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
-#endif
-
                                     if((_C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase]) < (_C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase])){
 
                                         vol_flip = _C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase];
@@ -318,10 +301,6 @@
 
                         /* update data by data_swap */
                         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
-
-#ifdef RCFD_LIB_ISLANDS
-                            i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
-#endif
 
                             if((_C(i_layer).volume[i_cell] * _C(i_layer).vof[i_frame][i_cell][i_phase]) > 0.0){
 
@@ -451,11 +430,6 @@
                                 c0 = _F(i_layer).c0[i_face];
                                 c1 = _F(i_layer).c1[i_face];
 
-#ifdef RCFD_LIB_ISLANDS
-                                i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
-                                i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
-#endif
-
                                 local_mass_c0 = _C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase] * rcfd->Phase_Dict[i_phase].density;
                                 local_mass_c1 = _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase] * rcfd->Phase_Dict[i_phase].density;
 
@@ -521,11 +495,6 @@
 
                                 c0 = _F(i_layer).c0[i_face];
                                 c1 = _F(i_layer).c1[i_face];
-
-#ifdef RCFD_LIB_ISLANDS
-                                i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
-                                i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
-#endif
 
                                 local_mass_c0 = _C(i_layer).volume[c0] * _C(i_layer).vof[i_frame_c0][c0][i_phase] * rcfd->Phase_Dict[i_phase].density;
                                 local_mass_c1 = _C(i_layer).volume[c1] * _C(i_layer).vof[i_frame_c1][c1][i_phase] * rcfd->Phase_Dict[i_phase].density;
@@ -603,10 +572,6 @@
 
                             /* adapt _C(i_layer).data by _C(i_layer).drift_exchange */
                             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-#ifdef RCFD_LIB_ISLANDS
-                                i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
-#endif
 
                                 local_mass =      _C(i_layer).volume[i_cell]
                                                 * _C(i_layer).vof[i_frame][i_cell][i_phase]

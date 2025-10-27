@@ -128,14 +128,7 @@
 
             if(f_out){
 
-#ifdef RCFD_LIB_ISLANDS
-                for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
-
-                    fprintf(f_out, "%d ", rcfd->Rec->global_frame_of_island[i_island]);
-                }
-#else
-                fprintf(f_out, "%d ", rcfd->Rec->global_frame);
-#endif
+                fprintf(f_out, "%d ", rcfd->Rec->current_frame);
 
                 fprintf(f_out, "\n");
 
@@ -145,7 +138,7 @@
 
         report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN_UPDATE,
                      "post_run_update_frame: global_run_counter %d, i_frame %d, i_state %d",
-                     rcfd->Solver->global_run_counter, rcfd->Rec->global_frame, rcfd->Solver->current_state);
+                     rcfd->Solver->global_run_counter, rcfd->Rec->current_frame, rcfd->Solver->current_state);
 
 #endif
     }

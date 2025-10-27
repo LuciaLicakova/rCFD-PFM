@@ -161,7 +161,7 @@
         // start tracers ...
         int     tracer_format;
         int     tracers_per_cell_count;
-        int     tracer_coarse_graining;		// 1: take every Tracer, 2: take every second Tracer, .... 
+        int     tracer_coarse_graining;     // 1: take every Tracer, 2: take every second Tracer, .... 
 
         short   tracer_reverse_direction_on;
         short   tracer_splitting_on;
@@ -176,7 +176,7 @@
         double  tracer_ROI_z_min;
         double  tracer_ROI_z_max;
 
-        short   *tracer_random_walk_on;	// [i_phase]
+        short   *tracer_random_walk_on; // [i_phase]
         double  *tracer_random_walk_velocity_ratio;
 
         // ... end tracers
@@ -495,7 +495,7 @@
         RCFD_SHIFT_TYPE_UNKNOWN,
         RCFD_SHIFT_TYPE_MAX
     } rcfd_C2C_shift_format_names;  
-	
+    
     typedef struct C2C_Shift_struct
     {
         int           shifts_count;                 // max number of shifts as allocated
@@ -554,27 +554,17 @@
     } Norm_type;
 
     typedef struct Rec_struct
-    {
-        int     global_frame;
-
-        int     prev_global_frame;
-
-#ifdef RCFD_LIB_ISLANDS
-        int     *global_frame_of_island;     /* [i_island] */
-
-        int     *prev_global_frame_of_island;
-#endif
+    {       
+        int     current_frame;
+        int     prev_frame;
 
         int     frame_in_sequence;
-
-        short   jumped_at_last_frame;
-
         int     sequence_length;
+        short   jumped_at_last_frame;
 
         int     ****jumps;                  /* [state, state2, island, frame] */
 
     } Rec_type;
-
 
     typedef struct Parallel_struct{
 

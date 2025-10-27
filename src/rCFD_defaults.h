@@ -906,44 +906,6 @@
 #endif
     }
 
-    void default_Tracer(rCFD_type* rcfd)
-    {
-#if RP_NODE
-        rcfd->Tracer->allocated =     0;
-        rcfd->Tracer->initialized =   0;
-        rcfd->Tracer->ready2write =   0;
-        rcfd->Tracer->monitoring_started  = 0;
-
-        rcfd->Tracer->frame_counter =     0;
-
-        int     i_phase;
-
-        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-            rcfd->Tracer->monitor_counter[i_phase] =  0;
-
-            rcfd->Tracer->number_of_shifts[i_phase] = 0;
-
-            rcfd->Tracer->shifts[i_phase] = NULL;
-        }
-
-        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 1){
-
-            int i_layer = 0;
-
-            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-                // each cell is hit only once and then max. three additional C2Cs are added by calibration
-                rcfd->Tracer->number_of_shifts[i_phase] = 4 * _CELL_DICT(i_layer).number_of_int_cells;
-
-                rcfd->Tracer->shifts[i_phase] = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
-            }
-
-            rcfd->Tracer->allocated = 1;
-        }
-#endif
-    }
-
     void default_Norms(rCFD_type* rcfd)
     {
 #if RP_NODE

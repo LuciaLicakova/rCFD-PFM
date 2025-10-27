@@ -196,33 +196,6 @@ void free_rec(rCFD_type *rcfd)
     }
 }
 
-void free_tracer(rCFD_type *rcfd)
-{
-#if RP_NODE
-    if(rcfd->Tracer != NULL){
-
-        free(rcfd->Tracer->monitor_counter);
-
-        free(rcfd->Tracer->number_of_shifts);
-
-        if(rcfd->Tracer->shifts != NULL){
-
-            int i_phase;
-
-            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-                free(rcfd->Tracer->shifts[i_phase]);
-            }
-
-            free(rcfd->Tracer->shifts);
-        }
-
-        free(rcfd->Tracer);
-        rcfd->Tracer = NULL;
-    }
-#endif
-}
-
 void free_topo(rCFD_type *rcfd)
 {
 #if RP_NODE
@@ -652,8 +625,6 @@ void free_all(rCFD_type *rcfd)
     free_norms(rcfd);
 
     free_rec(rcfd);
-
-    free_tracer(rcfd);
 
     free_dump_dict(rcfd);
 

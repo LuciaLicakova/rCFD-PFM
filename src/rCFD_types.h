@@ -469,70 +469,6 @@
 
     } Topo_type;
 
-    /**
-     * Cell-to-cell shift formats
-     */
-    typedef enum {
-        RCFD_SHIFT_C0_N0_C1_N1_W0,
-        RCFD_SHIFT_MAX
-    } rcfd_shift_format;
-
-    typedef struct C2C_shift_struct
-    {
-      int           c0,node0;
-      int           c1,node1;
-      double        w0;
-
-    } C2C_shift_type;
-
-    typedef struct C2C_struct
-    {
-        short               format;
-
-        int                 *number_of_shifts;      /* [i_layer] */
-        int                 *number_of_shifts_in;
-        int                 *number_of_shifts_out;
-
-        C2C_shift_type      **shifts;               /* [i_layer][i_shift] */
-        C2C_shift_type      **shifts_in;
-        C2C_shift_type      **shifts_out;
-
-        int                 **island_offsets;       /* [i_layer][i_island] */
-        int                 **island_offsets_in;
-
-        /* MPI variables, only used by Node-0 */
-
-        int                 **number_of_shifts_to_node_zero;        /* [i_layer][i_node] */
-        int                 **number_of_shifts_from_node_zero;
-        int                 ***in2out;                              /* [i_layer][i_node][i_node] */
-
-    } C2C_type;
-
-    typedef struct tmp_C2C_struct
-    {
-        /* same as C2C_type, but only for one layer */
-        short               format;
-
-        int                 number_of_shifts;
-        int                 number_of_shifts_in;
-        int                 number_of_shifts_out;
-
-        C2C_shift_type      *shifts;
-        C2C_shift_type      *shifts_in;
-        C2C_shift_type      *shifts_out;
-
-        int                 *island_offsets;
-        int                 *island_offsets_in;
-
-        /* MPI variables, only used by Node-0 */
-
-        int                 *number_of_shifts_to_node_zero;
-        int                 *number_of_shifts_from_node_zero;
-        int                 **in2out;
-
-    } tmp_C2C_type;
-
-
     typedef struct Balance_struct
     {
         double      mass_integral, mass_integral_target;
@@ -546,23 +482,6 @@
         double      mass_error, mass_error_global;
 
     } Balance_type;
-
-    typedef struct Tracer_struct
-    {
-        short   allocated;
-        short   initialized;
-        short   ready2write;
-        short   monitoring_started;
-
-        int     *monitor_counter;       /* Tracers per Frame [i_phase] */
-
-        int     frame_counter;
-
-        int     *number_of_shifts;      /* [i_phase] */
-
-        C2C_shift_type  **shifts;
-
-    } Tracer_type;
 
     typedef struct Norm_struct
     {
@@ -761,10 +680,6 @@
 #if RP_NODE
         Phase_Dict_type     *Phase_Dict;
 
-        Tracer_Dict_type    *Tracer_Dict;
-
-        Calibration_Dict_type *Calibration_Dict;
-
         Norm_Dict_type      *Norm_Dict;
 
         Data_Dict_type      **Data_Dict;
@@ -774,8 +689,6 @@
         Dump_Dict_type      *Dump_Dict;
 
         Topo_type           *Topo;
-
-        Tracer_type         *Tracer;
 
         Norm_type           *Norms;
 

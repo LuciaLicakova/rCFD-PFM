@@ -864,31 +864,6 @@ void init_topo(rCFD_type *rcfd)
 #endif
 }
 
-void init_tracer(rCFD_type *rcfd)
-{
-#if RP_NODE
-    if(rcfd->Tracer == NULL)
-        rcfd->Tracer = (Tracer_type*)malloc(sizeof(Tracer_type));
-
-    rcfd->Tracer->monitor_counter = NULL;
-
-    rcfd->Tracer->number_of_shifts = NULL;
-
-    rcfd->Tracer->shifts = NULL;
-
-    if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
-
-        rcfd->Tracer->monitor_counter = (int*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(int));
-
-        rcfd->Tracer->number_of_shifts = (int*)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(int));
-
-        rcfd->Tracer->shifts = (C2C_shift_type**)malloc(rcfd->Solver_Dict->number_of_phases * sizeof(C2C_shift_type*));
-
-        default_Tracer(rcfd);
-    }
-#endif
-}
-
 void init_rec(rCFD_type *rcfd)
 {
     if(rcfd->Rec == NULL)
@@ -2184,9 +2159,6 @@ void init_all(rCFD_type *rcfd, int mode)
 
     /* 11. Dump_Dict */
     init_dump_dict(rcfd);
-
-    /* 12. Tracers */
-    init_tracer(rcfd);
 
     /* 13. Rec */
     init_rec(rcfd);

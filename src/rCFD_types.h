@@ -414,8 +414,9 @@
         double      **vof_changed;      /* [i_phase][i_cell] */
 
         double      ***data;            /* [i_phase][i_cell][i_data] */
-        double      ***data_shift;
-        double      ***data_swap;
+        double      **data_shift;       // [i_cell][i_data]
+        double      **data_swap;
+        short       *data_shift_updated;// [i_cell]
 
         double      ***local_diff;      /* [i_frame][i_phase][i_cell] */
 

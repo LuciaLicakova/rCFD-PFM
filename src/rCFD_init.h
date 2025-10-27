@@ -488,7 +488,7 @@ void init_prep_dict(rCFD_type *rcfd)
     if(rcfd->Prep_Dict == NULL)
         rcfd->Prep_Dict = (Prep_Dict_type*)malloc(sizeof(Prep_Dict_type));
 
-    rcfd->Prep_Dict->tracer_random_walk = NULL;
+    rcfd->Prep_Dict->tracer_random_walk_on = NULL;
     rcfd->Prep_Dict->tracer_random_walk_velocity_ratio = NULL;
 
     if(rcfd_is_shifts_from_displacement_fields_on(rcfd) == 0){

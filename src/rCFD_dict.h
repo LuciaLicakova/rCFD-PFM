@@ -401,7 +401,7 @@ int set_prep_dict_property_i(void *handle, int i_phase, const char *property, in
 
             rcfd->Prep_Dict->tracer_coarse_graining = value;
         }
-        else if(strcmp(property, "tracer_random_walk") == 0){
+        else if(strcmp(property, "tracer_random_walk_on") == 0){
 
             if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases){
 
@@ -409,13 +409,13 @@ int set_prep_dict_property_i(void *handle, int i_phase, const char *property, in
                 return -1;
             }
 
-            if(!rcfd->Prep_Dict->tracer_random_walk){
+            if(!rcfd->Prep_Dict->tracer_random_walk_on){
 
                 report_dict_invalid_memory(rcfd, "prep", property, "integer");
                 return -1;
             }
 
-            rcfd->Prep_Dict->tracer_random_walk[i_phase] = value;
+            rcfd->Prep_Dict->tracer_random_walk_on[i_phase] = value;
         }
         else if(strcmp(property, "tracer_splitting_on") == 0){
 

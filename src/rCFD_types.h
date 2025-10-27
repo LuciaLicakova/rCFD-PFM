@@ -145,6 +145,14 @@
 
     } Phase_Dict_type;
 
+    /**
+     * Cell-to-cell shift interpolation formats
+     */
+    typedef enum {
+        RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS,
+        RCFD_INTERP_MAX
+    } rcfd_interpolation_format;
+
     typedef struct Prep_Dict_struct
     {
         // start tracers ...
@@ -188,14 +196,6 @@
         // end interpolation
 
     } Prep_Dict_type;
-
-    /**
-     * Cell-to-cell shift interpolation formats
-     */
-    typedef enum {
-        RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS,
-        RCFD_INTERP_MAX
-    } rcfd_interpolation_format;
 
     typedef struct Norm_Dict_struct
     {

@@ -882,14 +882,16 @@
      * @param rcfd      pointer to previously created rCFD instance
      * @param i_layer   specifies the cell layer
      */
-    void fluent_set_vof(rCFD_type *rcfd, const short i_layer)
+    void fluent_set_vof(rCFD_type *rcfd)
     {
 #if RP_NODE
 
 #if 1
         int     i_cell, i_fluent_cell, i_thread, i_phase, i_phase_fluent;
-        int     phase_count = rcfd_get_phase_count(myrcfd);
-        double  **cell_vof = rcfd_get_cell_vof(myrcfd, i_layer, 0);
+        int     i_layer = 0;
+        int     i_frame = 0;
+        int     phase_count = rcfd_get_phase_count(rcfd);
+        double  **cell_vof = rcfd_get_cell_vof(rcfd, i_layer, i_frame);
 
         Domain  *d = Get_Domain(1);
         Thread  *t = NULL, *t_phase = NULL;
@@ -897,29 +899,38 @@
 
         if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
 
-            rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
+            rcfd_report0(rcfd, RCFD_REPORT_WARNING,
                          "fluent_set_vof: only sets first frame's vof (not designed for run mode)");
             return;
         }
 
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
+        thread_loop_c( t, d){ if(FLUID_CELL_THREAD_P( t)){
 
-            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+            for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-            begin_c_loop_all(i_fluent_cell,t){
+                i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
 
-                i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+                t_phase = THREAD_SUB_THREAD( t, i_phase_fluent);
 
-                for(i_phase = 0; i_phase < phase_count; i_phase++){
+                if((t_phase != NULL) &&
+                   (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {	// needed for sliding mesh 
 
-                    i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
+                    i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
-                    t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
+                    begin_c_loop_int(i_fluent_cell, t){  // has to be int bcs of invalid ext cells with sliding mesh
 
-                    cell_vof[i_cell][i_phase] = C_VOF(i_fluent_cell, t_phase);
+                        i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+                        cell_vof[i_cell][i_phase] = C_VOF(i_fluent_cell, t_phase);
+
+                    }end_c_loop_int(i_fluent_cell, t)
                 }
-            }end_c_loop_all(i_fluent_cell,t)
+
+                t_phase = NULL;
+            }
         }}
+
+        rcfd_parallel_map_vof(rcfd, i_layer);
 #endif
     }
 

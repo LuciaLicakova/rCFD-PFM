@@ -1338,12 +1338,10 @@ double *rCFD_update_norms(rCFD_type* rcfd)
  */
 double **rCFD_update_vof(rCFD_type* rcfd)
 {
-    int i_layer = 0;
-
     if(rcfd_is_vof_on(myrcfd)){
 
         // vof is set via direct access functions here
-        fluent_set_vof(rcfd, i_layer);
+        fluent_set_vof(rcfd);
     }
 
     return NULL;
@@ -1534,31 +1532,36 @@ DEFINE_ON_DEMAND(rCFD_free_all)
 DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 /*************************************************************************************/
 {
-    int n_time = N_TIME - g_start_n_time;
+#if RP_NODE
+    int n_time = N_TIME - FLUENT_START_TIMESTEP;
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
+    
+    if((n_time % rcfd_get_monitoring_interval(rcfd)) == 0){
 
-    if((n_time % rcfd_get_monitoring_interval(myrcfd)) == 0){
+        if(rcfd_is_vof_on(rcfd)){
 
-        if(rcfd_is_vof_on(myrcfd)){
-
-            fluent_set_vof(rcfd, rcfd_get_current_layer(myrcfd));
+            fluent_set_vof(rcfd);
         }
 
-        if(rcfd_is_shifts_from_displacement_fields_on(myrcfd)){
+        if(rcfd_is_shifts_from_displacement_fields_on(rcfd)){
 
             rCFD_update_displacement_fields(rcfd);
 
             if(rcfd->Solver->displ_reset_counter > 1){
+                
+                rcfd_create_shifts_from_displacement_fields(rcfd);
 
-                rcfd_create_shifts_from_displacement_fields(myrcfd, rcfd_get_current_layer(myrcfd));
+                rcfd_interpolate_shifts(rcfd);
 
-                rcfd_interpolate_shifts(myrcfd);
+                //rcfd_set_local_diffusivity(rcfd);
             }
         }
         // else tracer based shifts ...
 
-        rCFD_write_fields(rcfd);
+        rCFD_write_fields(rcfd); // has to be after rcfd_create_local_diffusivity and
+                                 // before rcfd_write_shifts, needs solver specific input
 
         rcfd_write_shifts(rcfd);
     }
+#endif
 }

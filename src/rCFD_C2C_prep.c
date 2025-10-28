@@ -1257,29 +1257,6 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 }
 
 /**
- * @brief Uses the first and second moment of the propagator of a field to calculate the cell-wise diffusion constant
- *        Uses the following approximation: diff_const = tr(diff_ij - displ_i * displ_j) / (2 * timestep_size)
- *
- * @param diff  6D vector of the displacement (first moment of the propagator) and
- *              the second moment of the propagator (xx, yy and zz components) for the current cell
- * @param timestep_size the time that passed for the first and second moment
- * @return the diffusion constant for the current cell
- */
-double get_diff_const(const double *diff, double timestep_size)
-{
-    double diff_const = 0.0;
-    int i_dim;
-
-    // use the trace of diff to calculate the diff_const
-    for(i_dim = 0; i_dim < 3; i_dim++){
-
-        diff_const += diff[i_dim + 3] - diff[i_dim] * diff[i_dim];
-    }
-
-    return diff_const / (2 * timestep_size);
-}
-
-/**
  * @brief Calculate the recurrence norms for the current monitoring interval
  * @param rcfd  pointer to previously created rCFD instance
  * @return pointer to an allocated array containing the updated norm values

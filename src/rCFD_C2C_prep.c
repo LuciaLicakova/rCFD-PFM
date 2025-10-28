@@ -572,7 +572,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
     if(strcmp(p->injection->name, "rcfd_tracer") == 0){
 
 #if 1  /*local vars */
-        int     i_thread, i_cell, i_phase, i_phase_fluent, i_tracer, i_layer = 0;
+        int     i_thread, i_cell, i_phase, i_phase_fluent, i_shift, i_layer = 0;
         double  rand_real = 0., time_ratio, random_walk_velocity, v_mag = -1.0;
 
         Thread  *t_phase = NULL;
@@ -607,7 +607,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
         /* 3. Initialize Tracers */
         if(p->user[p_just_started] > 0.0){ // check tracer just started flag
 
-            rcfd->Tracer->monitoring_started = 1;
+            rcfd->Solver->tracer_monitoring_started = 1;
 
             // standard initialization
             {
@@ -623,7 +623,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
             }
 
             /* tracer_splitting in slow cells */
-            if(rcfd->Tracer_Dict->splitting_on){
+            if(rcfd->Prep_Dict->tracer_splitting_on){
 
                 double *cell_crossing_time = rcfd_get_cell_crossing_time(myrcfd,i_layer,i_phase);
 
@@ -649,17 +649,17 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                     /* store c0_c0_tracer */
                     if((TRACER_DATABASE_NOT_FULL) && (p->user[p_w0] > 0.0)){
 
-                        i_tracer = rcfd->Tracer->monitor_counter[i_phase];
+                        i_shift = rcfd->C2C_Prep[i_phase].valid_shifts_count;
 
-                        if(i_tracer < (rcfd->Tracer->number_of_shifts[i_phase] - 1)){
+                        if(i_shift < (rcfd->C2C_Prep[i_phase].shifts_count - 1)){                       
 
-                            rcfd->Tracer->shifts[i_phase][i_tracer].c0 =       i_cell;
-                            rcfd->Tracer->shifts[i_phase][i_tracer].node0 =    myid;
-                            rcfd->Tracer->shifts[i_phase][i_tracer].w0 =       (1.-1./time_ratio) * p->user[p_w0];
-                            rcfd->Tracer->shifts[i_phase][i_tracer].c1 =       i_cell;
-                            rcfd->Tracer->shifts[i_phase][i_tracer].node1 =    myid;
+                            rcfd->C2C_Prep[i_phase].c0   [i_shift] =  i_cell;
+                            rcfd->C2C_Prep[i_phase].node0[i_shift] =  myid;
+                            rcfd->C2C_Prep[i_phase].c1   [i_shift] =  i_cell;
+                            rcfd->C2C_Prep[i_phase].node1[i_shift] =  myid;
+                            rcfd->C2C_Prep[i_phase].w0   [i_shift] =  (1.-1./time_ratio) * p->user[p_w0];
 
-                            rcfd->Tracer->monitor_counter[i_phase]++;
+                            rcfd->C2C_Prep[i_phase].valid_shifts_count++;
                         }
                     }
 
@@ -676,16 +676,16 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
 
             // random walk initialization
             {
-                if(rcfd->Tracer_Dict->random_walk[i_phase]){
+                if(rcfd->Prep_Dict->tracer_random_walk_on[i_phase]){
 
                     if(v_mag < 0.0){
 
                         v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
-                              C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
-                              C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
+                                      C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
+                                      C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
                     }
 
-                    random_walk_velocity = rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] * v_mag;
+                    random_walk_velocity = rcfd->Prep_Dict->tracer_random_walk_velocity_ratio[i_phase] * v_mag;
 
                     rand_real =         2.*((double)rand()/(double)RAND_MAX-0.5);
                     p->user[p_u_rwm] =  rand_real * random_walk_velocity;
@@ -710,7 +710,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 }
             }
 
-            if(rcfd->Tracer_Dict->reverse_direction_on){
+            if(rcfd->Prep_Dict->tracer_reverse_direction_on){
 
                 p->user[p_time_ratio] *= -1.0;
             }
@@ -719,13 +719,13 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
         /* 4. Consider (i) RWM changes across cells  (ii) fast Tracer from slow cells */
         if(TRACER_HAS_CROSSED_CELL_BORDER){
 
-            if(rcfd->Tracer_Dict->random_walk[i_phase]){
+            if(rcfd->Prep_Dict->tracer_random_walk_on[i_phase]){
 
                 v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
                               C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
                               C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
 
-                random_walk_velocity = rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] * v_mag;
+                random_walk_velocity = rcfd->Prep_Dict->tracer_random_walk_velocity_ratio[i_phase] * v_mag;
 
                 // this keeps the direction of fluctuation, just scales its magnitude,
                 // most probably, this results in large diffusion
@@ -736,19 +736,19 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 p->user[p_vel_rwm_old] = random_walk_velocity;
             }
 
-            if((rcfd->Tracer_Dict->splitting_on) && (TRACER_FROM_SLOW_CELL) && (TRACER_DATABASE_NOT_FULL) && (TRACER_NOT_STORED_YET)){
+            if((rcfd->Prep_Dict->tracer_splitting_on) && (TRACER_FROM_SLOW_CELL) && (TRACER_DATABASE_NOT_FULL) && (TRACER_NOT_STORED_YET)){
 
-                i_tracer = rcfd->Tracer->monitor_counter[i_phase];
+                i_shift = rcfd->C2C_Prep[i_phase].valid_shifts_count;
 
-                if((i_tracer < (rcfd->Tracer->number_of_shifts[i_phase] - 1)) && (p->user[p_w0] > 0.0)){
+                if((i_shift < (rcfd->C2C_Prep[i_phase].shifts_count - 1)) && (p->user[p_w0] > 0.0)){
 
-                    rcfd->Tracer->shifts[i_phase][i_tracer].c0 =       (int)p->user[p_c0];
-                    rcfd->Tracer->shifts[i_phase][i_tracer].node0 =    (int)p->user[p_node0];
-                    rcfd->Tracer->shifts[i_phase][i_tracer].w0 =       p->user[p_w0];
-                    rcfd->Tracer->shifts[i_phase][i_tracer].c1 =       i_cell;
-                    rcfd->Tracer->shifts[i_phase][i_tracer].node1 =    myid;
+                    rcfd->C2C_Prep[i_phase].c0   [i_shift] =  (int)p->user[p_c0];
+                    rcfd->C2C_Prep[i_phase].node0[i_shift] =  (int)p->user[p_node0];
+                    rcfd->C2C_Prep[i_phase].c1   [i_shift] =  i_cell;
+                    rcfd->C2C_Prep[i_phase].node1[i_shift] =  myid;
+                    rcfd->C2C_Prep[i_phase].w0   [i_shift] =  p->user[p_w0];
 
-                    rcfd->Tracer->monitor_counter[i_phase]++;
+                    rcfd->C2C_Prep[i_phase].valid_shifts_count++;
                 }
 
                 p->user[p_invalid] = 1.;
@@ -764,18 +764,18 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
         /* 5. store and kill tracers after lifetime */
         if((TRACER_LIFETIME_EXPIRED) && (TRACER_DATABASE_NOT_FULL)){
 
-            i_tracer = rcfd->Tracer->monitor_counter[i_phase];
+            i_shift = rcfd->C2C_Prep[i_phase].valid_shifts_count;
 
-            if((i_tracer < (rcfd->Tracer->number_of_shifts[i_phase] - 1)) && (p->user[p_w0] > 0.0)){
+            if((i_shift < (rcfd->C2C_Prep[i_phase].shifts_count - 1)) && (p->user[p_w0] > 0.0)){
 
-                rcfd->Tracer->shifts[i_phase][i_tracer].c0 =       (int)p->user[p_c0];
-                rcfd->Tracer->shifts[i_phase][i_tracer].node0 =    (int)p->user[p_node0];
-                rcfd->Tracer->shifts[i_phase][i_tracer].w0 =       p->user[p_w0];
-                rcfd->Tracer->shifts[i_phase][i_tracer].c1 =       i_cell;
-                rcfd->Tracer->shifts[i_phase][i_tracer].node1 =    C_PART(i_fluent_cell, t);
+                rcfd->C2C_Prep[i_phase].c0   [i_shift] =  (int)p->user[p_c0];
+                rcfd->C2C_Prep[i_phase].node0[i_shift] =  (int)p->user[p_node0];
+                rcfd->C2C_Prep[i_phase].c1   [i_shift] =  i_cell;
+                rcfd->C2C_Prep[i_phase].node1[i_shift] =  C_PART(i_fluent_cell, t);
+                rcfd->C2C_Prep[i_phase].w0   [i_shift] =  p->user[p_w0];
 
-                rcfd->Tracer->monitor_counter[i_phase]++;
-                rcfd->Tracer->ready2write = 1;
+                rcfd->C2C_Prep[i_phase].valid_shifts_count++;
+                rcfd->Solver->shifts_ready2write = 1;
             }
 
             p->user[p_invalid] = 2.;

@@ -135,7 +135,9 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
                 }
                 else{
 
-                    Message("\nERROR myid %d rCFD_analyse_CFD THREAD_SUB_THREAD(t,i_phase) == NULL", myid);
+                    rcfd_report0(myrcfd, RCFD_REPORT_ERROR, 
+                                 "rCFD_analyse_CFD, THREAD_SUB_THREAD(t,i_phase) == NULL");
+
                     return;
                 }
             }
@@ -192,8 +194,9 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
                 dt_cross_min_global = dt_cross_min[i_phase];
             }
 
-            Message0("\n...rCFD_analyse_CFD: cell_crossing_time for phase %d (based on %d time-steps): [%e, %e] ... \n",
-                i_phase, (rcfd->Solver->analyse_CFD_counter + 1), dt_cross_min[i_phase], dt_cross_max[i_phase]);
+            rcfd_report0(myrcfd, RCFD_REPORT_INFO, 
+                         "rCFD_analyse_CFD, cell_crossing_time for phase %d (based on %d time-steps): [%e, %e]",
+                         i_phase, (rcfd->Solver->analyse_CFD_counter + 1), dt_cross_min[i_phase], dt_cross_max[i_phase]);
         }
 
         time_steps_per_monitoring_interval = (int)(dt_cross_min_global * (double)rcfd->Solver_Dict->max_number_of_cells_per_time_step / CURRENT_TIMESTEP);
@@ -202,11 +205,13 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 
             time_steps_per_monitoring_interval = 1;
 
-            Message0("\n... rCFD_analyse_CFD: WARNING: set monitoring interval = 1 ... \n");
+            rcfd_report0(myrcfd, RCFD_REPORT_WARNING, 
+                     "rCFD_analyse_CFD, set monitoring interval = 1");
         }
 
-        Message0("\n...rCFD_analyse_CFD: Recommend %d time_steps_per_monitoring_interval (based on %d time-steps) ... \n",
-            time_steps_per_monitoring_interval, (rcfd->Solver->analyse_CFD_counter + 1));
+        rcfd_report0(myrcfd, RCFD_REPORT_INFO, 
+                     "rCFD_analyse_CFD, recommend %d time_steps_per_monitoring_interval (based on %d time-steps)",
+                     time_steps_per_monitoring_interval, (rcfd->Solver->analyse_CFD_counter + 1));          
     }
 
     /* 4. free local vars */

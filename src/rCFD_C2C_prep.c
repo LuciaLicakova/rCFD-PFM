@@ -418,31 +418,40 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 #if RP_NODE
 
 #if 1   /* local vars */
-    Particle    *p;
-    Domain      *d = Get_Domain(1);
-    Thread      *t = NULL, *t_phase = NULL;
-    cell_t      c;
+    rCFD_type   *rcfd = (rCFD_type*)myrcfd;
 
-    int         n_time = N_TIME - g_start_n_time;
+    int         n_time = N_TIME - FLUENT_START_TIMESTEP;
     int         i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_fluent_thread;
-    int         phase_count = rcfd_get_phase_count(myrcfd);
-    int         *number_of_valid_tracers = NULL, *number_of_invalid_tracers = NULL;
+    int         phase_count = rcfd_get_phase_count(rcfd);
+    int         initialized_tracer_count = 0;
+
+    int         *valid_tracer_count = NULL, *invalid_tracer_count = NULL;
+    
     double      rand_real;
+
+    cell_t      c;
+    Particle    *p;
+    Thread      *t = NULL, *t_phase = NULL;
+    
 #endif
 
-    rCFD_type *rcfd = (rCFD_type*)myrcfd;
+    if(!rcfd_is_initialized(rcfd)){
+        
+        rcfd_report0(myrcfd, RCFD_REPORT_ERROR,
+                     "rcfd_init_tracers, rcfd is not yet initialized");     
+        return;
+    }
 
     /* 1. initialize particle vars */
     {
-        int number_of_initialized_particles = 0;
 
-        number_of_valid_tracers = (int*)malloc(phase_count * sizeof(int));
-        number_of_invalid_tracers = (int*)malloc(phase_count * sizeof(int));
+        valid_tracer_count =   (int*)malloc(phase_count * sizeof(int));
+        invalid_tracer_count = (int*)malloc(phase_count * sizeof(int));
 
         for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-            number_of_valid_tracers[i_phase] = 0;
-            number_of_invalid_tracers[i_phase] = 0;
+            valid_tracer_count  [i_phase] = 0;
+            invalid_tracer_count[i_phase] = 0;
         }
 
         loop(p, I->p_init){
@@ -457,7 +466,8 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
             if(C_PART(i_fluent_cell, t) != myid){
 
-                Message("\nWARNING: rcfd_init_tracers [%]: exterior start cell", myid);
+                rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
+                     "rcfd_init_tracers, exterior start cell");     
             }
 
             i_thread = Fluent_Topo->global_cell_thread_id[i_fluent_thread];
@@ -468,7 +478,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
             /* set phase_id, phase_vof, in case vof==0 set tracer invalid */
             {
-                i_phase = (number_of_initialized_particles % phase_count);
+                i_phase = (initialized_tracer_count % phase_count);
 
                 PP_USER_REAL(p, p_phase_id) = (double)i_phase;
                 PP_RHO(p) = rcfd_get_phase_density(myrcfd, i_phase);
@@ -504,94 +514,49 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                 if( ((n_time % rcfd_get_monitoring_interval(myrcfd)) != 0) ||                   // not tracer start interval
                     (CURRENT_TIME < rcfd->Solver_Dict->start_time_for_monitoring) ||            // too early to start tracers
-                    (rcfd_get_shifts_frame_counter(myrcfd) >= rcfd_get_frame_count(myrcfd)) ||  // shifts database full
-                    (rand_real > (1./(double)rcfd->Tracer_Dict->coarse_graining))){             // kill tracer due to coarse graining
+                    (rcfd_get_current_frame(myrcfd) >= rcfd_get_frame_count(myrcfd)) ||  // shifts database full
+                    (rand_real > (1./(double)rcfd->Prep_Dict->tracer_coarse_graining))){              // kill tracer due to coarse graining
 
                     PP_USER_REAL(p, p_invalid) = 1.0;
-                }
-            }
-
-            /* count valid and invalid tracers */
-            {
-                if(PP_USER_REAL(p, p_invalid) > 0.0){
-
-                    number_of_invalid_tracers[i_phase]++;
+                    invalid_tracer_count[i_phase]++;
                 }
                 else{
-
-                    number_of_valid_tracers[i_phase]++;
+                    
+                    valid_tracer_count[i_phase]++;
                 }
             }
 
-            number_of_initialized_particles++;
+            initialized_tracer_count++;
         }
     }
 
-    /* 2. upon first call, allocate Tracer.shifts */
+    /* 2. Transcript */
     {
-        int number_of_cells_in_partition;
-
-        if(rcfd->Tracer->allocated == 0){
-
-            number_of_cells_in_partition = 0;
-
-            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(c,t){
-
-                number_of_cells_in_partition++;
-
-            }end_c_loop_int(c,t)}}
-
-            for(i_phase = 0; i_phase < phase_count; i_phase++){
-
-                /* allocate max. number of shifts,
-                   multiply by 2  because of tracer splitting in slow cells
-                   by default, each phase has the same number_of_shifts */
-
-                rcfd->Tracer->number_of_shifts[i_phase] = 2 * compute_node_count * number_of_cells_in_partition * rcfd->Tracer_Dict->number_of_Tracers_per_cell;
-
-                rcfd->Tracer->shifts[i_phase] = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
-            }
-
-            rcfd->Tracer->allocated = 1;
-
-            Message0("\n... rCFD_init_tracers, allocated C2C shifts ...\n");
-        }
-        else{
-
-            Message0("\n... rCFD_init_tracers, initialized particles  ...\n");
-        }
-    }
-
-    /* 3. Transcript */
-    {
+        rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                     "rCFD_init_tracers at timestep %ld", N_TIME);
+                     
         for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-            number_of_valid_tracers[i_phase] = PRF_GISUM1(number_of_valid_tracers[i_phase]);
-            number_of_invalid_tracers[i_phase] = PRF_GISUM1(number_of_invalid_tracers[i_phase]);
+            valid_tracer_count  [i_phase] = PRF_GISUM1(valid_tracer_count  [i_phase]);
+            invalid_tracer_count[i_phase] = PRF_GISUM1(invalid_tracer_count[i_phase]);
+
+            rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                         "rCFD_init_tracers: i_phase = %d: initialized %d valid and %d invalid tracers",
+                         i_phase, valid_tracer_count[i_phase], invalid_tracer_count[i_phase]);
         }
 
         if(CURRENT_TIMESTEP > rcfd_get_global_timestep(myrcfd)){
 
-            rcfd_report0(myrcfd, RCFD_REPORT_INFO,
-                         "rCFD_init_tracers: CURRENT_TIMESTEP (%e) > Solver_Dict.global_time_step (%e)",
+            rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
+                         "rCFD_init_tracers: CURRENT_TIMESTEP (%e) > global_time_step (%e)",
                           CURRENT_TIMESTEP, rcfd_get_global_timestep(myrcfd));
-        }
-
-        rcfd_report0(myrcfd, RCFD_REPORT_INFO,
-                     "rCFD_init_tracers at timestep %ld", N_TIME);
-
-        for(i_phase = 0; i_phase < phase_count; i_phase++){
-
-            rcfd_report0(myrcfd, RCFD_REPORT_INFO,
-                         "rCFD_init_tracers: i_phase = %d: initialized %d valid and %d invalid tracers",
-                         i_phase, number_of_valid_tracers[i_phase], number_of_invalid_tracers[i_phase]);
         }
     }
 
-    /* 4. free local vars */
+    /* 3. free local vars */
     {
-        free(number_of_valid_tracers);
-        free(number_of_invalid_tracers);
+        free(valid_tracer_count);
+        free(invalid_tracer_count);
     }
 
 #endif // RP_NODE

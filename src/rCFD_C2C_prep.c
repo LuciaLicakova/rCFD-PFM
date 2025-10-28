@@ -59,7 +59,6 @@
 DEFINE_ON_DEMAND(rCFD_init_all)
 /*************************************************************************************/
 {
-    g_start_n_time = N_TIME + 1;
     fluent_init_topo();
 
     rcfd_open_no_mpi(0, NULL, &myrcfd);
@@ -74,7 +73,12 @@ DEFINE_ON_DEMAND(rCFD_init_all)
 
     rcfd_init(myrcfd, RCFD_MODE_PREPARATION);
 
-    Message0("\n\n...rCFD_init_all_for_prep\n");
+#if RP_NODE
+    FLUENT_START_TIMESTEP = N_TIME + 1;
+#endif
+
+    rcfd_report0(myrcfd, RCFD_REPORT_INFO, 
+        "rCFD_init_all, rcfd initialized for preparation");      
 }
 
 /*************************************************************************************/

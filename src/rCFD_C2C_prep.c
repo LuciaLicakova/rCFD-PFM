@@ -1260,46 +1260,6 @@ DEFINE_EXECUTE_AT_END(rCFD_conserve_inter_node_fluxes_for_C2Cs)
 }
 
 /**
- * @brief Write the cell-to-cell shifts of the current monitoring interval to the database
- * @param rcfd  pointer to previously created rCFD instance
- */
-void rCFD_write_C2Cs(rCFD_type *rcfd)
-{
-#if RP_NODE
-
-    int write_C2C_now = (rcfd_get_shifts_frame_counter(myrcfd) < rcfd_get_frame_count(myrcfd));
-
-    // decide whether to write C2C shifts at this function call
-    {
-        // tracer based generation of cell-to-cell shifts (old version)
-        if(rcfd_is_shifts_from_displacement_fields_on(myrcfd) == 0){
-
-            int shifts_ready2write = PRF_GIHIGH1(rcfd->Tracer->ready2write);
-            write_C2C_now = write_C2C_now && shifts_ready2write;
-        }
-        // displacement field based generation of cell-to-cell shifts
-        else{
-
-            write_C2C_now = write_C2C_now && (rcfd->Solver->displ_reset_counter > 1);
-        }
-    }
-
-    if(write_C2C_now){
-
-        rcfd_write_shifts(myrcfd);
-        rcfd->Tracer->ready2write = 0;
-    }
-    else{
-
-       rcfd_report0(myrcfd, RCFD_REPORT_INFO,
-                    "rCFD_write_C2Cs: no Tracer frame written; already wrote %d frames",
-                    rcfd_get_shifts_frame_counter(myrcfd));
-    }
-
-#endif // RP_NODE
-}
-
-/**
  * @brief Uses the first and second moment of the propagator of a field to calculate the cell-wise diffusion constant
  *        Uses the following approximation: diff_const = tr(diff_ij - displ_i * displ_j) / (2 * timestep_size)
  *

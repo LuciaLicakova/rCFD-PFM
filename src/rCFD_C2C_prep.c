@@ -236,17 +236,14 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
     Thread  *t;
     cell_t  c;
 
-    int     number_of_start_positions, number_of_start_position_coords, total_number_of_start_postions;
+    int     start_position_count, start_position_coords_count, global_start_postions_count;
     int     phase_count = rcfd_get_phase_count(myrcfd);
     double  *start_position_coords = NULL, x[3];
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
-#endif // RP_NODE
 
     /* A: set Tracer_Dict, determine number of start_positions & allocate storage */
     {
-#if RP_NODE
-
-        number_of_start_positions = 0;
+        start_position_count = 0;
 
         thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(c,t){
 
@@ -254,25 +251,22 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
             if(NO_ROI_DEFINED || CELL_IN_ROI){
 
-                number_of_start_positions++;
+                start_position_count++;
             }
         }end_c_loop_int(c,t)}}
 
-        number_of_start_positions *= phase_count * rcfd->Tracer_Dict->number_of_Tracers_per_cell;
-        total_number_of_start_postions = PRF_GISUM1(number_of_start_positions);
-        number_of_start_position_coords = 3. * number_of_start_positions;
-        start_position_coords = (double*)malloc( number_of_start_position_coords * sizeof(double));
+        start_position_count *= phase_count * rcfd->Prep_Dict->tracers_per_cell_count;
+        global_start_postions_count = PRF_GISUM1(start_position_count);
+        start_position_coords_count = 3. * start_position_count;
+        start_position_coords = (double*)malloc( start_position_coords_count * sizeof(double));
 
-        if(rcfd->Solver_Dict->report_priority == RCFD_REPORT_NOTSET){
-
-            Message("\nmyid %d number_of_start_positions %d", myid, number_of_start_positions);
-        }
-#endif // RP_NODE
+        rcfd_report0(myrcfd, RCFD_REPORT_DEBUG, 
+                     "rCFD_write_Tracer_Positions, start_position_count %d",
+                     start_position_count);
     }
 
     /* B: determine position in cell, fill local start_position_coords */
     {
-#if RP_NODE
         int i_arr, i_node, i_tracer, i_dim;
         double rand_real;
         int nodes_in_cell, n1_index, n2_index;
@@ -287,7 +281,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
             if(NO_ROI_DEFINED || CELL_IN_ROI){
 
-                for(i_tracer = 0; i_tracer < phase_count * rcfd->Tracer_Dict->number_of_Tracers_per_cell; i_tracer++){
+                for(i_tracer = 0; i_tracer < phase_count * rcfd->Prep_Dict->tracers_per_cell_count; i_tracer++){
 
                     /* P1: Chose two nodes */
                     {
@@ -332,7 +326,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
                         rand_real=(double)rand()/(double)RAND_MAX;
                         NV_V_VS(p_start,=,p1,+,p1_p2,*,rand_real);
 
-                        if(rcfd->Tracer_Dict->reverse_direction_on){
+                        if(rcfd->Prep_Dict->tracer_reverse_direction_on){
 
                             start_position_coords[i_arr] = x[0]; i_arr++;
                             start_position_coords[i_arr] = x[1]; i_arr++;
@@ -348,17 +342,14 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
                 }
             }
         }end_c_loop_int(c,t)}}
-#endif // RP_NODE
     }
 
     /* C: communicate to Node-0, which writes to file */
     {
-#if RP_NODE
-
         if (myid > 0){
 
-            PRF_CSEND_INT(node_zero, &number_of_start_position_coords, 1, myid);
-            PRF_CSEND_REAL(node_zero, start_position_coords, number_of_start_position_coords, myid);
+            PRF_CSEND_INT(node_zero, &start_position_coords_count, 1, myid);
+            PRF_CSEND_REAL(node_zero, start_position_coords, start_position_coords_count, myid);
 
             free(start_position_coords);
         }
@@ -370,11 +361,14 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
             if(f_out == NULL){
 
-                Message0("\n... ERROR: rCFD_write_tracer_start_pos: fo == NULL ...\n");
+                rcfd_report0(myrcfd, RCFD_REPORT_ERROR, 
+                             "rCFD_write_Tracer_Positions, failed to open file %s",
+                             rcfd->File_Dict->tracer_start_position_filename);
+                
                 return;
             }
 
-            number_of_lines = number_of_start_position_coords/3;
+            number_of_lines = start_position_coords_count/3;
 
             for(i_line = 0; i_line < number_of_lines; i_line++){
 
@@ -387,18 +381,20 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
             compute_node_loop_not_zero(i_node){
 
-                PRF_CRECV_INT(i_node, &number_of_start_position_coords, 1, i_node);
+                PRF_CRECV_INT(i_node, &start_position_coords_count, 1, i_node);
 
-                start_position_coords = (double*)malloc(number_of_start_position_coords * sizeof(double));
+                start_position_coords = (double*)malloc(start_position_coords_count * sizeof(double));
 
-                PRF_CRECV_REAL(i_node, start_position_coords, number_of_start_position_coords, i_node);
+                PRF_CRECV_REAL(i_node, start_position_coords, start_position_coords_count, i_node);
 
-                number_of_lines = number_of_start_position_coords/3;
+                number_of_lines = start_position_coords_count/3;
 
                 for(i_line = 0; i_line < number_of_lines; i_line++){
 
                     fprintf(f_out,"(( ");
-                    fprintf(f_out,"%f %f %f", start_position_coords[i_line*3], start_position_coords[i_line*3+1], start_position_coords[i_line*3+2]);
+                    fprintf(f_out,"%f %f %f", start_position_coords[i_line*3  ], 
+                                              start_position_coords[i_line*3+1], 
+                                              start_position_coords[i_line*3+2]);
                     fprintf(f_out," 0. 0. 0. 1.e-6 273. 1.e-10 ))\n");
                 }
 
@@ -407,11 +403,12 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
             fclose(f_out);
 
-            Message0("\n...rCFD_write_Tracer_Positions: wrote %d positions to %s ...\n",
-                total_number_of_start_postions, rcfd->File_Dict->tracer_start_position_filename);
+            rcfd_report0(myrcfd, RCFD_REPORT_INFO, 
+                         "rCFD_write_Tracer_Positions, wrote %d positions to file %s",
+                         global_start_postions_count, rcfd->File_Dict->tracer_start_position_filename);      
         }
-#endif // RP_NODE
     }
+#endif // RP_NODE
 }
 
 /*************************************************************************************/

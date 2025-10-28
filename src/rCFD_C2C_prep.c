@@ -1256,13 +1256,6 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 #endif // RP_NODE
 }
 
-//TODO
-/*************************************************************************************/
-DEFINE_EXECUTE_AT_END(rCFD_conserve_inter_node_fluxes_for_C2Cs)
-/*************************************************************************************/
-{
-}
-
 /**
  * @brief Uses the first and second moment of the propagator of a field to calculate the cell-wise diffusion constant
  *        Uses the following approximation: diff_const = tr(diff_ij - displ_i * displ_j) / (2 * timestep_size)

@@ -1326,6 +1326,7 @@ double **rCFD_update_vof(rCFD_type* rcfd)
 
 /**
  * @brief Calculate the local diffusion field for the current monitoring interval
+ *        (only for solver specific Eulerian diffusion, i.e. RCFD_LOCAL_DIFF_VISCOSITY_BASED)
  * @param rcfd  pointer to previously created rCFD instance
  * @return pointer to an allocated 2D array ([i_phase][i_cell]) containing the updated local diffusion values for each phase
  */
@@ -1375,18 +1376,7 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
             }
             else{ // RCFD_LOCAL_DIFF_FIELD_BASED
 
-                double **cfd_diff_phase = rcfd_get_cell_cfd_diffusion(myrcfd, i_layer, i_phase);
-
-                for(i_cell = 0; i_cell < cell_count; i_cell++){
-
-                    diffusion[i_phase][i_cell] = get_diff_const(cfd_diff_phase[i_cell], rcfd_get_global_timestep(myrcfd))
-                                                - local_diff_phase[i_cell];
-
-                    if(diffusion[i_phase][i_cell] < 0.0){
-
-                        diffusion[i_phase][i_cell] = 0.0;
-                    }
-                }
+                diffusion = NULL; // _C(i_layer).local_diff already set in prep_set_local_diffusivity
             }
         }
 

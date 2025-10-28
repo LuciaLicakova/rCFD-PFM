@@ -822,7 +822,7 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
             return 0.0;
         }
 
-        switch (rcfd->Tracer_Dict->format){
+        switch (rcfd->Prep_Dict->tracer_format){
 
             case RCFD_TRACER_FORCE_GUIDED:
             {

@@ -507,7 +507,7 @@ int rcfd_write_shifts(void *handle)
             return -1;
         }
 
-        i_frame = rcfd->Tracer->frame_counter;
+        i_frame = rcfd_get_current_frame(rcfd);
 
         if(i_frame >= rcfd->Solver_Dict->number_of_frames){
 
@@ -516,20 +516,49 @@ int rcfd_write_shifts(void *handle)
             return -1;
         }
 
-        i_state = rcfd->Solver->current_state;
-        i_layer = rcfd->Solver->current_layer;
+		int write_C2C_now = 1;
 
-        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+		// decide whether to write C2C shifts at this function call
+		{
+			// tracer based generation of cell-to-cell shifts (old version)
+			if(rcfd_is_shifts_from_displacement_fields_on(rcfd) == 0){
 
-            int stored_C2C_count = shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
-            stored_C2C_count = PRF_GISUM1(stored_C2C_count);
+				int shifts_ready2write = PRF_GIHIGH1(rcfd->Solver->shifts_ready2write);
+				write_C2C_now = write_C2C_now && shifts_ready2write;
+			}
+			// displacement field based generation of cell-to-cell shifts
+			else{
 
-            report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
-                         "rcfd_write_shifts: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
-                         stored_C2C_count, i_state, i_frame, i_phase, i_layer);
-        }
+				write_C2C_now = write_C2C_now && (rcfd->Solver->displ_reset_counter > 1);
+			}
+		}
+		
+		if(write_C2C_now){
+			
+			int stored_C2C_count, global_stored_C2C_count;
 
-        rcfd->Tracer->frame_counter++;
+			i_state = rcfd->Solver->current_state;
+			i_layer = rcfd->Solver->current_layer;
+
+			for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+				stored_C2C_count = shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
+				global_stored_C2C_count = PRF_GISUM1(stored_C2C_count);
+
+				report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
+							 "rcfd_write_shifts: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
+							 global_stored_C2C_count, i_state, i_frame, i_phase, i_layer);
+			}
+
+		    rcfd->Solver->current_frame++;
+			rcfd->Solver->shifts_ready2write = 0;
+		}
+		else{
+
+		   rcfd_report0(rcfd, RCFD_REPORT_INFO,
+						"rcfd_write_shifts: no shifts written; already wrote %d frames",
+						i_frame);
+		}
 
         return 0;
     }
@@ -657,7 +686,7 @@ int rcfd_write_fields(void *handle)
  * @param handle    pointer to previously created rCFD instance
  * @return number of already written cell-to-cell shift frames or -1 if handle is invalid or not in preparation mode
  */
-int rcfd_get_shifts_frame_counter(void *handle)
+int rcfd_get_current_frame(void *handle)
 {
 #if RP_NODE
     if(handle){
@@ -671,7 +700,7 @@ int rcfd_get_shifts_frame_counter(void *handle)
             return -1;
         }
 
-        return rcfd->Tracer->frame_counter;
+        return rcfd->Solver->current_frame;
     }
 #endif
 

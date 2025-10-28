@@ -1968,5 +1968,207 @@ int shift_calibrate(rCFD_type *rcfd, int i_layer, int i_phase, C2C_shift_type *s
     return 0;
 }
 
+/**
+ * @brief gets number of internal and external shifts (helper fct to shift_write) 
+ *
+ * @param handle          pointer to previously created rCFD instance
+ * @param i_state         current state index
+ * @param i_phase         current phase index
+ * @param i_frame         current frame index
+ * @param int_shift_count number of internal cell-to-cell shifts
+ * @param ext_shift_count number of external cell-to-cell shifts
+ * @retval void
+ */
+void shift_get_int_ext_count(rCFD_type *rcfd, int i_state, int i_phase, int *int_shifts_count, int *ext_shifts_count)
+{
+#if RP_NODE   
+    int i_shift, i_int_shifts = 0, i_ext_shifts = 0;
+
+    int shifts_count, node0, node1;
+
+    if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
+
+        shifts_count = rcfd->C2C_Prep[i_phase].valid_shifts_count;
+
+        for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+            node0 = rcfd->C2C_Prep[i_phase].node0[i_shift];
+            node1 = rcfd->C2C_Prep[i_phase].node1[i_shift];
+
+            if(node0 == node1){
+
+                i_int_shifts++;
+            }
+            else{
+
+                i_ext_shifts++;
+            }
+        }
+    }
+    
+    *int_shifts_count = i_int_shifts;
+    *ext_shifts_count = i_ext_shifts;
+#endif
+}
+
+/**
+ * @brief writes cell-to-cell shifts to file (first intra-node shifts then inter-node shifts)
+ *        depending on their shift_format
+ *
+ * @param handle          pointer to previously created rCFD instance
+ * @param i_state         current state index
+ * @param i_phase         current phase index
+ * @param i_frame         current frame index
+ * @param i_layer         current layer index
+ * @retval number of written shifts or -1 if error or called by host
+ */
+int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_layer)
+{
+#if RP_NODE
+
+#if 1   /* local vars */
+    int     i_shift;
+    int     stored_shifts_count = 0, shifts_count, int_shifts_count = 0, ext_shifts_count = 0;
+    int     *c0 = NULL, *c1 = NULL, *node0 = NULL, *node1 = NULL;
+    double  *w0 = NULL;
+    FILE    *f_out = NULL;
+    char    file_name[80];
+#endif
+
+    /* open f_out */
+    {
+        sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->C2C_filename, i_state, i_phase, myid);
+
+        f_out = fopen(file_name, (i_frame == 0) ? "w" : "a");
+
+        if(f_out == NULL){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT, 
+                         "shift_write [%2d], could not open file %s", 
+                         myid, file_name);
+
+            return -1;
+        }
+    }
+
+    /* write C2C shifts, close f_out */
+    {
+        c0 =    rcfd->C2C_Prep[i_phase].c0;     // c0 points to array of int
+        node0 = rcfd->C2C_Prep[i_phase].node0;
+        c1 =    rcfd->C2C_Prep[i_phase].c1;
+        node1 = rcfd->C2C_Prep[i_phase].node1;
+        w0 =    rcfd->C2C_Prep[i_phase].w0;
+        
+        shifts_count = rcfd->C2C_Prep[i_phase].valid_shifts_count;
+        
+        switch (rcfd->Solver_Dict->C2C_shift_format){
+
+            case RCFD_SHIFT_C0_N0_C1_N1_W0:
+            {
+                fprintf(f_out,"%d \n", shifts_count);
+
+                for(i_shift = 0; i_shift < shifts_count; i_shift++){
+                    
+                    if(node0[i_shift] == node1[i_shift]){
+                        
+                        fprintf(f_out, "%d %d %d %d %e\n", 
+                                c0[i_shift], node0[i_shift], c1[i_shift], node1[i_shift], w0[i_shift]);
+                    }
+                }
+
+                for(i_shift = 0; i_shift < shifts_count; i_shift++){
+                    
+                    if(node0[i_shift] != node1[i_shift]){
+                        
+                        fprintf(f_out, "%d %d %d %d %e\n", 
+                                c0[i_shift], node0[i_shift], c1[i_shift], node1[i_shift], w0[i_shift]);
+                    }
+                }
+
+                stored_shifts_count = shifts_count;
+
+                break;
+            }
+            
+            case RCFD_SHIFT_C0_N0_C1_W0:
+            {
+                shift_get_int_ext_count(rcfd, i_state, i_phase, &int_shifts_count, &ext_shifts_count);
+                
+                fprintf(f_out,"%d %d\n", int_shifts_count, ext_shifts_count);
+
+                for(i_shift = 0; i_shift < shifts_count; i_shift++){
+                    
+                    if(node0[i_shift] == node1[i_shift]){
+                        
+                        fprintf(f_out, "%d %d %d %e\n", 
+                                c0[i_shift], node0[i_shift], c1[i_shift], w0[i_shift]);
+                    }
+                }
+
+                for(i_shift = 0; i_shift < shifts_count; i_shift++){
+                    
+                    if(node0[i_shift] != node1[i_shift]){
+                        
+                        fprintf(f_out, "%d %d %d %e\n", 
+                                c0[i_shift], node0[i_shift], c1[i_shift], w0[i_shift]);
+                    }
+                }
+                stored_shifts_count = shifts_count;
+
+                break;
+            }           
+            
+            case RCFD_SHIFT_C0_N0_C1_W0CHAR:
+            case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
+            {
+                unsigned char w0_char =    0;
+                
+                shift_get_int_ext_count(rcfd, i_state, i_phase, &int_shifts_count, &ext_shifts_count);
+                
+                fprintf(f_out,"%d %d\n", int_shifts_count, ext_shifts_count);
+
+                for(i_shift = 0; i_shift < shifts_count; i_shift++){
+                    
+                    if(node0[i_shift] == node1[i_shift]){
+
+                        w0_char = (unsigned char)(w0[i_shift] * (256.0 - 1.0));
+
+                        if(w0_char == 0) w0_char = 1;
+
+                        fprintf(f_out,"%d %d %d\n", c0[i_shift], c1[i_shift], w0_char);
+                    }
+                }
+
+                for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+                    if(node0[i_shift] != node1[i_shift]){
+                        
+                        w0_char = (unsigned char)(w0[i_shift] * (256.0 - 1.0));
+
+                        if(w0_char == 0) w0_char = 1;
+
+                        fprintf(f_out,"%d %d %d %d\n", c0[i_shift], node0[i_shift], c1[i_shift], w0_char);
+                    }
+                }
+
+                stored_shifts_count = shifts_count;
+
+                break;
+            }
+
+            default: break; 
+        }
+
+        rcfd->C2C_Prep[i_phase].valid_shifts_count = 0; 
+        
+        fclose(f_out);
+    }
+
+    return stored_shifts_count;
+
+#else
+    return -1;
+#endif
+}
 
 #endif // RCFD_SHIFT

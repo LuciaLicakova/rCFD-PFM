@@ -1563,6 +1563,6 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 
         rCFD_write_fields(rcfd);
 
-        rCFD_write_C2Cs(rcfd);
+        rcfd_write_shifts(rcfd);
     }
 }

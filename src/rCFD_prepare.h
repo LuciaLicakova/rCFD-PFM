@@ -2397,6 +2397,14 @@ void prep_set_local_diffusion_field(double *local_diff, const C2C_shift_type *sh
     free(cell_centers_to_cell);
 }
 
+/**
+ * @brief write the recurrence matrix, recurrence path and recurrence path
+ *        differences to files
+ *
+ * @param rcfd  pointer to rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
 int prep_write_recurrence(rCFD_type *rcfd)
 {
 #if RP_NODE

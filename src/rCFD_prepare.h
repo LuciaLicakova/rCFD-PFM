@@ -2980,7 +2980,7 @@ int prep_write_local_diffusion(rCFD_type *rcfd)
             total_number_of_cells = PRF_GISUM1(int_cell_count);
 
             report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
-                         "prep_write_local_diffusion: wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
+                         "prep_write_local_diffusion: wrote local_diff frame # %d of phase %d with %d values",
                          rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
         }
     }

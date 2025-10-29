@@ -15,6 +15,8 @@
 
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
+#include "rCFD_parallel.h"
+#include "rCFD_free.h"
 
 #if !defined(RCFD_STANDALONE)
 void fluent_debug_test_displacement(double **test_displ, int post);
@@ -536,6 +538,935 @@ void prep_test_displacement(rCFD_type *rcfd, int i_phase, int called_after_inter
                  " %s interpolation error (intra-process approx.): %e (m/m3)",
                  i_layer, i_phase, called_after_interpolation?"post":"pre ", total_error);
 #endif // RP_NODE
+}
+
+#if RP_NODE // helper fcts for prep_interpolate_shifts_inside_node
+/**
+ * @brief Find the closest neighbor of c0 to a point.
+ *
+ * @param rcfd          the rcfd struct
+ * @param c0            the starting point of the search for the closest cell
+ * @param x_cal         the point for which the closest cell should be found.
+ * @param i_layer       the current layer
+ * @param i_phase       the current phase (necessary for vof_cutoff_limit)
+ * @param inclued_c0    flag sets if c0 should also be considered to obtain the closest cell to x_cal
+ * @return the cell id of the closest neighbor to x_cal
+ */
+int find_closest_neighbor(rCFD_type *rcfd, int c0, const double *x_cal, int i_layer, int i_phase, int include_c0)
+{
+    double dist_sq, min_dist_sq;
+    int i_nnb, c0_nnb, min_dist_id;
+
+    // initialize the minimal distance with c0 or the first neighbor
+    if(include_c0){
+
+        min_dist_sq = cell2point_distance_sq(rcfd, i_layer, c0, x_cal);
+        min_dist_id = c0;
+        i_nnb = 0;
+    }
+    else{
+
+        min_dist_sq = cell2point_distance_sq(rcfd, i_layer, _C(i_layer).next_neigh_cell[c0][0], x_cal);
+        min_dist_id = _C(i_layer).next_neigh_cell[c0][0];
+        i_nnb = 1;
+    }
+
+    // loop over all neighbors of c0 to find the one closest to x_cal
+    for(; i_nnb < _C(i_layer).number_of_next_neigh_cells[c0]; i_nnb++){
+
+        c0_nnb = _C(i_layer).next_neigh_cell[c0][i_nnb];
+
+        if(_C(i_layer).vof[0][c0_nnb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
+
+            dist_sq = cell2point_distance_sq(rcfd, i_layer, c0_nnb, x_cal);
+
+            if(dist_sq < min_dist_sq){
+
+                min_dist_sq = dist_sq;
+                min_dist_id = c0_nnb;
+            }
+        }
+    }
+
+    return min_dist_id;
+}
+
+/**
+ * @brief Find the closest cell to a point by iteratively looking through
+ *        c0 and its neighboring cells.
+ *
+ * @param rcfd      the rcfd struct
+ * @param c0        the starting cell of the search for the closest cell
+ * @param x_cal     the point for which the closest cell should be found.
+ * @param i_layer   the current layer
+ * @param i_phase   the current phase (necessary for vof_cutoff_limit)
+ * @return the cell id of the closest cell to x_cal
+ */
+int find_closest_cell(rCFD_type *rcfd, int i_layer, int i_phase, int c0, const double *x_cal)
+{
+    int min_dist_id;
+    int c0_old = -1;
+
+    // as long as a a neighboring cell has been found that is closer, check the neighbors of the
+    // new closest cell for even closer neighbors.
+    while(c0 != c0_old){
+
+        c0_old = c0;
+
+        min_dist_id = find_closest_neighbor(rcfd, c0, x_cal, i_layer, i_phase, 1);
+
+        // if interior cell, adapt c0
+        if(min_dist_id < _CELL_DICT(i_layer).number_of_int_cells){
+
+            c0 = min_dist_id;
+        }
+    }
+
+    return c0;
+}
+
+/**
+ * @brief Finds all neighbors that could possibly used for interpolation of vec_c0_cal.
+ *        It does so by checking if the scalar product of vec_c0_cal and the calclulated
+ *        C2C vectors is positive.
+ *
+ * @param c0                    origin cell from which the neighbors are iterated
+ * @param vec_c0_cal            the vector that should be interpolated via C2C vectors
+ * @param cell_centers          used to calculate C2C vectors
+ * @param next_neigh_cells      The neighboring cells to be iterated.
+ * @param len_next_neigh_cells  length of next_neigh_cells
+ * @param aligned_neigh_list    list to be filled with aligned neighbors
+ * @param len_aligned_neigh_list length of aligned_neigh_list
+ * @param cell_vofs             contains vof of all cells (necessary for vof_cutoff)
+ * @param vof_cutoff            used to ignore shifts from cells with too little vof's
+ * @param current_phase               the current phase (necessary for vof_cutoff)
+ * @return number of aligned neighbor cells or -1 if there were more than len_aligned_neigh_list
+ */
+int find_aligned_neighbors(int c0, const double *vec_c0_cal, double **cell_centers,
+                           const int *next_neigh_cells, int len_next_neigh_cells,
+                           int *aligned_neigh_list, int len_aligned_neigh_list,
+                           double **cell_vofs, int vof_cutoff,
+                           int current_phase)
+{
+    int n_align_neigh_cells = 0;
+    int i_nb, i_nnb, i_dim, c0_nb;
+
+    double vec_c0_nb[3];
+    double vec_align;
+
+    // init aligned_neigh_list with -1 == no aligned neighbors
+    for(i_nb = 0; i_nb < len_aligned_neigh_list; i_nb++){
+
+        aligned_neigh_list[i_nb] = -1;
+    }
+
+    // iterate through all neighbors of c0...
+    for(i_nnb = 0; i_nnb < len_next_neigh_cells; i_nnb++){
+
+        c0_nb = next_neigh_cells[i_nnb];
+
+        if(cell_vofs[c0_nb][current_phase] > vof_cutoff){
+
+            // ...calculate the C2C vector from c0 to c0_nb via the cell-centers...
+            for(i_dim = 0; i_dim < 3; i_dim++){
+
+                vec_c0_nb[i_dim] = cell_centers[c0_nb][i_dim] - cell_centers[c0][i_dim];
+            }
+
+            // ... and check if the scalar projection on vec_c0_cal is positive.
+            // (if it is not, you immediately know that the neighbor cell can only
+            // extrapolate vec_c0_cal and not interpolate as it is pointing away
+            // from x_cal.)
+            vec_align = scalar_projection(vec_c0_nb, vec_c0_cal);
+
+            if(vec_align > 0.0){
+
+                // if it is, add it to the list of possible aligned cells.
+                if(n_align_neigh_cells < len_aligned_neigh_list){
+
+                    aligned_neigh_list[n_align_neigh_cells] = c0_nb;
+
+                    n_align_neigh_cells++;
+                }
+                else{
+
+                    return -1;
+                }
+            }
+        }
+    }
+
+    return n_align_neigh_cells;
+}
+
+/**
+ * @brief Calculate the C2C shift vectors between new_shift[0] and
+ *        new_shift[1,2,3] and writes them to M
+ *
+ * @param new_shifts    The list of shifts from which the C2C shift vectors are calculated.
+ * @param M             The shift matrix to be set up.
+ * @param cell_centers The cell positions for the calculation of the C2C shift vectors.
+ */
+void setup_shift_matrix_3d(const C2C_Shift_type *new_shifts, double **M, double **cell_centers)
+{
+    int i_dim;
+
+    for(i_dim = 0; i_dim < 3; i_dim++){
+
+        M[i_dim][0] = cell_centers[new_shifts->c0[1]][i_dim] - cell_centers[new_shifts->c0[0]][i_dim];
+        M[i_dim][1] = cell_centers[new_shifts->c0[2]][i_dim] - cell_centers[new_shifts->c0[0]][i_dim];
+        M[i_dim][2] = cell_centers[new_shifts->c0[3]][i_dim] - cell_centers[new_shifts->c0[0]][i_dim];
+    }
+}
+
+/**
+ * @brief Calculate the C2C shift vectors between new_shift[0] and
+ *        new_shift[1,2] and the cross product of new_shift[1,2] and writes them to M.
+ *
+ * @param new_shifts    The list of shifts from which the C2C shift vectors are calculated.
+ * @param M             The shift matrix to be set up.
+ * @param cell_centers The cell positions for the calculation of the C2C shift vectors.
+ */
+void setup_shift_matrix_2d(const C2C_Shift_type *new_shifts, double **M, double **cell_centers)
+{
+    int i_dim;
+    double a[3], b[3], axb[3];
+
+    for(i_dim = 0; i_dim < 3; i_dim++){
+
+        a[i_dim] = cell_centers[new_shifts->c0[1]][i_dim] - cell_centers[new_shifts->c0[0]][i_dim];
+        b[i_dim] = cell_centers[new_shifts->c0[2]][i_dim] - cell_centers[new_shifts->c0[0]][i_dim];
+    }
+
+    vector_cross_product(a, b, axb);
+
+    for(i_dim = 0; i_dim < 3; i_dim++){
+
+        M[i_dim][0] =   a[i_dim];
+        M[i_dim][1] =   b[i_dim];
+        M[i_dim][2] = axb[i_dim];
+    }
+}
+
+/**
+ * @brief Advance a set of 3 indices so that all possible combinations of
+ *        indices will be reached for a given length of a list.
+ *
+ * @param indices   the indices to be advanced.
+ * @param len_list  the length of the list the indices point at.
+ */
+void advance_indices(int *indices, int len_list)
+{
+    if(indices[2] < (len_list - 2)){
+
+        indices[2]++;
+    }
+    else if(indices[1] < (len_list - 3)){
+
+        indices[1]++;
+        indices[2] = indices[1] + 1;
+    }
+    else{
+
+        indices[0]++;
+        indices[1] = indices[0] + 1;
+        indices[2] = indices[0] + 2;
+    }
+}
+
+void set_c0_coords(C2C_Shift_type *shifts, int shifts_count, double **cell_centers)
+{
+#if RP_NODE
+    int i_dim, i_shift;
+    
+    int c0;
+    
+    for(i_shift = 0; i_shift < shifts_count; i_shift++){
+        
+        c0 = shifts->c0[i_shift];
+        
+        if(c0 >= 0){
+        
+            for(i_dim = 0; i_dim < 3; i_dim++){
+                
+                shifts->c0_coords[i_shift][i_dim] = cell_centers[c0][i_dim];
+            }
+        }
+    }
+#endif
+}
+/**
+ * @brief Try to interpolate the vector vec_c0_cal by using a combination of cell centers.
+ *
+ * @param vec_c0_cal             The vector to be interpolated.
+ * @param new_shifts             The C2C shifts that should be filled with correct shifts and weights
+ * @param aligned_neigh_list     The list of cells that can be used for the interpolation.
+ * @param len_aligned_neigh_list The length of aligned_neigh_list.
+ * @param cell_centers           The cell positions for the calculation of the C2C shift vectors.
+ * @return 1 if interpolation is successfull and 0 if it fails.
+ */
+int interpolate_vec_c0_displ(const double *vec_c0_cal, C2C_Shift_type *new_shifts,
+                             const int *aligned_neigh_list, int len_aligned_neigh_list,
+                             double **cell_centers)
+{
+    // allocate and init M, M_inv
+    int nbytes = 3 * 3 * sizeof(double);
+    int new_shifts_count = 4;
+
+    int i_neighbors[3]= {0,1,2}; // indices to iterate through all combinations of neighbors
+    double det;
+
+    double **M       = malloc_r_2d(3, 3);
+    double **M_inv   = malloc_r_2d(3, 3);
+
+    memset(M[0],    0, nbytes);
+    memset(M_inv[0],0, nbytes);
+
+    // loop over indices of aligned nb cells
+    while(i_neighbors[2] < (len_aligned_neigh_list - 3)){
+
+        // set vectors to triple nb cells
+        new_shifts->c0[1] = aligned_neigh_list[i_neighbors[0]];
+        new_shifts->c0[2] = aligned_neigh_list[i_neighbors[1]];
+        new_shifts->c0[3] = aligned_neigh_list[i_neighbors[2]];
+
+        setup_shift_matrix_3d(new_shifts, M, cell_centers);
+
+        // calculate individual weights
+        det = inverse_3x3(M, M_inv);
+
+        if(det != 0.0){
+
+            new_shifts->w0[1] = M_inv[0][0]*vec_c0_cal[0] + M_inv[0][1]*vec_c0_cal[1] + M_inv[0][2]*vec_c0_cal[2];
+            new_shifts->w0[2] = M_inv[1][0]*vec_c0_cal[0] + M_inv[1][1]*vec_c0_cal[1] + M_inv[1][2]*vec_c0_cal[2];
+            new_shifts->w0[3] = M_inv[2][0]*vec_c0_cal[0] + M_inv[2][1]*vec_c0_cal[1] + M_inv[2][2]*vec_c0_cal[2];
+
+            new_shifts->w0[0] = 1.0 - (new_shifts->w0[1] + new_shifts->w0[2] + new_shifts->w0[3]);
+            
+            set_c0_coords(new_shifts, new_shifts_count, cell_centers);
+        }
+        else{
+
+            new_shifts->w0[0] = -1.0;
+            new_shifts->w0[1] = -1.0;
+            new_shifts->w0[2] = -1.0;
+            new_shifts->w0[3] = -1.0;
+        }
+
+        // check if all pos - return sucessfully if true
+        if( (new_shifts->w0[0] > 0.0) &&
+            (new_shifts->w0[1] > 0.0) &&
+            (new_shifts->w0[2] > 0.0) &&
+            (new_shifts->w0[3] > 0.0)){
+
+            free_r_2d(M);
+            free_r_2d(M_inv);
+
+            return 1;
+        }
+
+        // advance indices i_neighbors
+        advance_indices(i_neighbors, len_aligned_neigh_list);
+    }
+
+    // free M, M_inv and return fail
+    free_r_2d(M);
+    free_r_2d(M_inv);
+
+    new_shifts->w0[0] = -1.0;
+    new_shifts->w0[1] = -1.0;
+    new_shifts->w0[2] = -1.0;
+    new_shifts->w0[3] = -1.0;
+
+    return 0;
+}
+
+double calc_projection_accuracy(const double *vec_c0_cal,
+                                const C2C_Shift_type *new_shifts, int new_shifts_count,
+                                double **cell_centers)
+{
+    int i_dim, i_shift;
+    double displ_pos[3] = {cell_centers[new_shifts->c0[0]][0] + vec_c0_cal[0],
+                           cell_centers[new_shifts->c0[0]][1] + vec_c0_cal[1],
+                           cell_centers[new_shifts->c0[0]][2] + vec_c0_cal[2]};
+    double proj_pos[3] = {0.0, 0.0, 0.0};
+    double weight;
+
+    //assume the weights sum up to 1, otherwise we would have to divide by weight
+    for(i_shift = 0; i_shift < new_shifts_count; i_shift++){
+
+        for(i_dim = 0; i_dim < 3; i_dim++){
+
+            proj_pos[i_dim] += cell_centers[new_shifts->c0[i_shift]][i_dim] * (new_shifts->w0[i_shift]);
+        }
+    }
+
+    weight =  (displ_pos[0] - proj_pos[0])*(displ_pos[0] - proj_pos[0])
+            + (displ_pos[1] - proj_pos[1])*(displ_pos[1] - proj_pos[1])
+            + (displ_pos[2] - proj_pos[2])*(displ_pos[2] - proj_pos[2]);
+
+    return weight;
+}
+
+/**
+* @brief Projects vec_c0_cal onto a 2D plane, 1D line or 0D point - whichever
+ *        gives the shortest projection distance. Never Fails, because you can
+ *        always project onto a 0D point.
+ *
+ * @param vec_c0_cal             The vector to be interpolated.
+ * @param min_new_shifts         The C2C shifts that should be filled with correct shifts and weights.
+ * @param aligned_neigh_list     The list of cells that can be used for the interpolation.
+ * @param len_aligned_neigh_list The length of aligned_neigh_list.
+ * @param cell_centers           The cell positions for the calculation of the C2C shift vectors.
+ */
+void project_vec_c0_displ(const double *vec_c0_cal, C2C_Shift_type *min_new_shifts,
+                          const int *aligned_neigh_list, int len_aligned_neigh_list,
+                          double **cell_centers)
+{
+    int nbytes = 3 * 3 * sizeof(double);
+
+    int i_neighbors[3]= {0,1,len_aligned_neigh_list}; // indices to iterate through all tuple-combinations of neighbors
+    double det;
+
+    double **M       = malloc_r_2d(3, 3);
+    double **M_inv   = malloc_r_2d(3, 3);
+
+    memset(M[0],    0, nbytes);
+    memset(M_inv[0],0, nbytes);
+
+    double min_proj_dist = -1.0, current_proj_dist;
+
+    C2C_Shift_type new_shifts;
+    
+    new_shifts.c0 = malloc(3 * sizeof(int));    // cannot use shift_allocate_lists because *rcfd is not available
+    new_shifts.w0 = malloc(3 * sizeof(double));
+    
+    new_shifts.c0[0] = min_new_shifts->c0[0];
+
+    // FIRST: Try 2D-Interpolation (only use i_neighbors[0,1] and their cross-product for interpolation)
+    // loop over indices of aligned nb cells
+
+    while(i_neighbors[2] < (len_aligned_neigh_list + 1) && len_aligned_neigh_list > 1){
+
+        // set vectors to tuple nb cells
+        new_shifts.c0[1] = aligned_neigh_list[i_neighbors[0]];
+        new_shifts.c0[2] = aligned_neigh_list[i_neighbors[1]];
+
+        setup_shift_matrix_2d(&new_shifts, M, cell_centers);
+
+        // calculate individual weights
+        det = inverse_3x3(M, M_inv);
+
+        if(det != 0.0){
+
+            new_shifts.w0[1] = M_inv[0][0]*vec_c0_cal[0] + M_inv[0][1]*vec_c0_cal[1] + M_inv[0][2]*vec_c0_cal[2];
+            new_shifts.w0[2] = M_inv[1][0]*vec_c0_cal[0] + M_inv[1][1]*vec_c0_cal[1] + M_inv[1][2]*vec_c0_cal[2];
+
+            new_shifts.w0[0] = 1.0 - (new_shifts.w0[1] + new_shifts.w0[2]);
+        }
+        else{
+
+            new_shifts.w0[0] = -1.0;
+            new_shifts.w0[1] = -1.0;
+            new_shifts.w0[2] = -1.0;
+        }
+
+        // check if all weights pos and if projection distance is smaller - if it is:
+        // reset min_new_shifts to better projection
+        if( (new_shifts.w0[0] > 0.0) &&
+            (new_shifts.w0[1] > 0.0) &&
+            (new_shifts.w0[2] > 0.0)){
+
+            current_proj_dist = calc_projection_accuracy(vec_c0_cal, &new_shifts, 3, cell_centers);
+
+            if(current_proj_dist < min_proj_dist || min_proj_dist < 0.0){
+
+                min_proj_dist = current_proj_dist;
+                
+                min_new_shifts->w0[0] = new_shifts.w0[0];
+                min_new_shifts->w0[1] = new_shifts.w0[1];
+                min_new_shifts->w0[2] = new_shifts.w0[2];
+                
+                min_new_shifts->c0[1] = new_shifts.c0[1];
+                min_new_shifts->c0[2] = new_shifts.c0[2];
+                
+                set_c0_coords(min_new_shifts, 3, cell_centers);
+            }
+        }
+
+        // advance indices i_neighbors
+        advance_indices(i_neighbors, 0);
+    }
+
+    // SECOND: Try 1D Interpolation (by using the closest cell and i_neighbors[0])
+
+    int i_dim;
+    // vector between cell centers of closest cell and i_neighbors[0]
+    double c2c_vector[3], c2c_vec_length;
+
+    new_shifts.w0[2] = -1.0;
+
+    for(i_neighbors[0] = 0; i_neighbors[0] < len_aligned_neigh_list; i_neighbors[0]++){
+
+        new_shifts.c0[1] = aligned_neigh_list[i_neighbors[0]];
+        c2c_vec_length = 0.0;
+
+        //calc c2c_vector and it's length
+        for(i_dim = 0; i_dim < 3; i_dim++){
+            c2c_vector[i_dim] =   cell_centers[new_shifts.c0[1]][i_dim]
+                                - cell_centers[new_shifts.c0[0]][i_dim];
+            c2c_vec_length += c2c_vector[i_dim] * c2c_vector[i_dim];
+        }
+        c2c_vec_length = sqrt(c2c_vec_length);
+
+        // weight is calculated by:
+        // c2c_vector . vec_c0_cal / |c2c_vector|^2 = cos(theta) * |vec_c0_cal| / |c2c_vector|
+        // which can be seen as the length of vec_c0_cal when you project it onto c2c_vector,
+        // diviced by the length of c2c_vector itself.
+        // In other words: It is the length ratio between the projected vec_c0_cal and c2c_vector.
+        new_shifts.w0[1] = scalar_projection(vec_c0_cal, c2c_vector) / c2c_vec_length;
+
+        // check if all weights pos and if projection distance is smaller - if it is:
+        // reset min_new_shifts to better projection
+        if(new_shifts.w0[1] <= 1.0 && new_shifts.w0[1] >= 0.0){
+
+            new_shifts.w0[0] = 1.0 - new_shifts.w0[1];
+
+            current_proj_dist = calc_projection_accuracy(vec_c0_cal, &new_shifts, 2, cell_centers);
+
+            if(current_proj_dist < min_proj_dist || min_proj_dist < 0.0){
+
+                min_proj_dist = current_proj_dist;
+
+                min_new_shifts->w0[0] = new_shifts.w0[0];
+                min_new_shifts->w0[1] = new_shifts.w0[1];
+                min_new_shifts->w0[2] = new_shifts.w0[2];
+                
+                min_new_shifts->c0[1] = new_shifts.c0[1];
+                min_new_shifts->c0[2] = new_shifts.c0[2];
+                
+                set_c0_coords(min_new_shifts, 3, cell_centers);
+            }
+        }
+    }
+
+    new_shifts.w0[0] = 1.0;
+    current_proj_dist = calc_projection_accuracy(vec_c0_cal, &new_shifts, 1, cell_centers);
+
+    // if 2D and 1D interpolation failed, fall back to 0D interpolation
+    // by using closest cell_center
+    if(current_proj_dist < min_proj_dist || min_proj_dist < 0.0){
+
+        min_new_shifts->w0[0] = 1.0;
+        min_new_shifts->w0[1] = -1.0;
+        min_new_shifts->w0[2] = -1.0;
+        
+        set_c0_coords(min_new_shifts, 1, cell_centers);
+    }
+
+    // free M, M_inv
+    free_r_2d(M);
+    free_r_2d(M_inv);
+    free(new_shifts.c0);
+    free(new_shifts.w0);
+}
+
+/**
+ * @brief Multiply the weights of the given shifts with the vof of the
+ *        corresponding c0 cell and re-normalize the resulting weigths
+ *
+ * @param new_shifts        list of C2C shifts to be re-weighted
+ * @param new_shifts_count    length of new_shifts
+ * @param vofs              list of vofs to be used as factors for the new weight.
+ * @param current_phase           the phase for which the vof should be used.
+ */
+void shift_multiply_weights_with_vof(C2C_Shift_type *new_shifts, int new_shifts_count, double **vofs, int current_phase)
+{
+    int i_shift;
+    double sum_of_weights = 0.0;
+
+    for(i_shift = 0; i_shift < new_shifts_count; i_shift++){
+
+        if(new_shifts->w0[i_shift] > 0.0){
+
+            new_shifts->w0[i_shift] *= vofs[new_shifts->c0[i_shift]][current_phase];
+            sum_of_weights += new_shifts->w0[i_shift];
+        }
+    }
+
+    if(sum_of_weights > 0.0){
+
+        double inv_sum_of_weights = 1.0/sum_of_weights;
+
+        for(i_shift = 0; i_shift < new_shifts_count; i_shift++){
+
+            if(new_shifts->w0[i_shift] > 0.0){
+
+                new_shifts->w0[i_shift] *= inv_sum_of_weights;
+            }
+        }
+    }
+}
+
+/**
+ * @brief prune new_shifts.
+ *
+ * @param new_shifts        list of new shifts
+ * @param new_shifts_count  number of new shifts
+ * @param min_shifts_after_pruning sets how many shifts should remain at the very least
+ * @param pruning_weight    sets the minimal weight fraction for pruning shifts
+ * @return either 0 or -1 if error
+ */
+int prune_shifts(C2C_Shift_type *new_shifts, int new_shifts_count,
+                 int min_shifts_after_pruning, double pruning_weight)
+{
+    double sum_of_weights = 0.0, new_sum_of_weights;
+    double *weights = (double*)malloc(new_shifts_count * sizeof(double));
+
+    int *sorted_ids;
+    int i;
+
+    // calc sum_of_weights for comparison with pruning_weight and weights for argsort
+    for(i = 0; i < new_shifts_count; i++){
+
+        if(new_shifts->w0[i] > 0.0){
+
+            sum_of_weights += new_shifts->w0[i];
+        }
+
+        weights[i] = new_shifts->w0[i];
+    }
+
+    //sort shifts with their weights.
+    sorted_ids = selectionArgsort(weights, new_shifts_count, 0);
+
+    free(weights);
+
+    for(i = 0; i < new_shifts_count; i++){
+
+        // mark pruned shifts
+        if( (i >= min_shifts_after_pruning) &&
+            (new_shifts->w0[sorted_ids[i]] / sum_of_weights) < pruning_weight){
+                
+            new_shifts->w0[sorted_ids[i]] = -1.0;
+        }
+    }
+
+    new_sum_of_weights = 0.0;
+
+    for(i = 0; i < new_shifts_count; i++){
+
+        if(new_shifts->w0[i] > 0.0){
+
+            new_sum_of_weights += new_shifts->w0[i];
+        }
+    }
+
+    if(new_sum_of_weights > 0.0){
+        
+        for(i = 0; i < new_shifts_count; i++){
+
+            if(new_shifts->w0[i] > 0.0){
+
+                new_shifts->w0[i] *= sum_of_weights / new_sum_of_weights;
+            }
+        }   
+    }
+
+    free(sorted_ids);
+
+    return 0;
+}
+
+/**
+ * @brief add valid new_shifts to global list
+ *
+ * @param shifts             global list of shifts (primary and interolated)
+ * @param i_prim_shift       current primary shift index
+ * @param new_shifts         list of new shifts
+ * @param new_shifts_count   number of new shifts
+ * @param added_shifts_count number of added shifts (< new_shifts_count)
+ * @return either 0 or -1 if error
+ */
+int add_valid_new_shifts(rCFD_type *rcfd,
+                         C2C_Shift_type *shifts_to_be_interpolated, 
+                         int i_prim_shift,
+                         int i_interpolated_shift,
+                         C2C_Shift_type *new_shifts, 
+                         int new_shifts_count, 
+                         int *added_shifts_count)
+{
+#if RP_NODE
+    int i_new_shift, i_valid_new_shift = 0, i_dim;
+    int i_layer = rcfd->Solver->current_layer;
+    int c0;
+
+    i_valid_new_shift = 0;
+
+    for(i_new_shift = 0; i_new_shift < new_shifts_count; i_new_shift++){
+        
+        if(shift_check_shift_index_error(rcfd, new_shifts, i_new_shift, RCFD_SHIFT_TYPE_PREPARATION)){
+            
+            new_shifts->w0[i_new_shift] = -1.0;
+        }
+        else{
+
+            i_valid_new_shift++;
+            
+            c0 = new_shifts->c0[i_new_shift];
+
+            if(i_valid_new_shift == 1){
+
+                shift_copy_one_in_list(rcfd, 
+                                       shifts_to_be_interpolated, i_prim_shift,
+                                       new_shifts, i_new_shift,
+                                       RCFD_SHIFT_TYPE_PREPARATION);
+                    
+                for(i_dim = 1; i_dim < 3; i_dim++){
+                
+                    shifts_to_be_interpolated->c0_coords[i_prim_shift][i_dim] = _C(i_layer).x[c0][i_dim];
+                }
+            }
+            else{
+
+                shift_copy_one_in_list(rcfd, 
+                                       shifts_to_be_interpolated, i_interpolated_shift,
+                                       new_shifts, i_new_shift,
+                                       RCFD_SHIFT_TYPE_PREPARATION);
+
+                for(i_dim = 1; i_dim < 3; i_dim++){
+                
+                    shifts_to_be_interpolated->c0_coords[i_interpolated_shift][i_dim] = _C(i_layer).x[c0][i_dim];
+                }
+
+                i_interpolated_shift++;
+            }
+        }
+    }
+    
+    if(i_valid_new_shift < 1){ 
+    
+        *added_shifts_count = 0;    // original primary shifts just stays in place, no new shift added
+    }
+    else{
+        
+        *added_shifts_count = i_valid_new_shift - 1;  // first i_valid just adapts primary shift, rest is added 
+    }
+    
+    return 0;
+#endif
+    return -1;
+}
+
+
+/**
+ * @brief Count the number of valid shifts (with a weight larger than zero)
+ *        contained in the given list of shifts.
+ *
+ * @param new_shifts list of C2C shifts
+ * @param new_shifts_count length of new_shifts
+ * @return Number of valid shifts (-1 as one shift is old)
+ */
+int valid_new_shifts(C2C_Shift_type *new_shifts, int new_shifts_count)
+{
+    int i, valid_shifts = 0;
+
+    for(i = 0; i < new_shifts_count; i++){
+
+        if(new_shifts->w0[i] > 0.0){
+
+            valid_shifts++;
+        }
+    }
+
+    // one shift was old
+    return valid_shifts - 1;
+}
+
+#endif	// helper fcts
+
+int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
+                                        int i_layer, int i_phase,
+                                        C2C_Shift_type *shifts_inside_node,
+                                        int *shifts_inside_node_count,
+                                        double **displ)
+{
+#if RP_NODE
+    /* known limitations
+        if format == RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS:
+            in some cases three c0-nb cells are not enough to reach cal_x (we might need to use more nb cells)
+    */
+#define DEBUG_LOCAL 1
+
+#if 1
+    int     i_shift, i_dim, i_interpolate, n_align_neigh_cells;
+    int     success_interpolation, unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count;
+    int     valid_new_shifts_count_before_pruning, valid_new_shifts_count_after_pruning, added_shifts_count, total_added_shifts_count;
+    int     *aligned_neigh_list = NULL;
+    double  vec_c0_displ[3];
+    int     new_shifts_count;
+    int     shifts_count;
+
+    C2C_Shift_type  new_shifts;
+#endif
+    
+    // init global counters, allocate aligned_neigh_list, new_shifts
+    {
+        aligned_neigh_list = malloc(rcfd->Prep_Dict->interpolation_max_number_of_aligned_neigh_cells * sizeof(int));
+
+        unaligned_count =          0;
+        aligned_wo_success_count = 0;
+        aligned_w_success_count =  0;
+        pruning_count =            0;
+        
+        new_shifts_count = 4; // interpolation will sum up to 4 shifts per original shift
+        shift_allocate_lists(rcfd, &new_shifts, new_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
+        new_shifts.valid_shifts_count = new_shifts_count;
+        
+        shifts_count = *shifts_inside_node_count;
+
+        total_added_shifts_count = 0;
+    }
+
+    // loop primary shifts and add new shifts by interpolation
+    for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+        success_interpolation = 0;
+
+        for(i_interpolate = 0; i_interpolate < new_shifts_count; i_interpolate++){  // new_shifts_count = 4
+
+            shift_copy_one_in_list(rcfd, 
+                                   &new_shifts, i_interpolate,
+                                   shifts_inside_node, i_shift,
+                                   RCFD_SHIFT_TYPE_PREPARATION);
+
+            if(i_interpolate > 0){
+                
+                new_shifts.c0[i_interpolate] = -1;
+                new_shifts.w0[i_interpolate] = -1.0;
+            }
+        }
+
+        // vec x_c0 to displ[i_shift]
+        for(i_dim = 0; i_dim < 3; i_dim++){
+
+            vec_c0_displ[i_dim] = displ[i_shift][i_dim] - _C(i_layer).x[new_shifts.c0[0]][i_dim];
+        }
+
+        // create list of aligned nb cells
+        // aligned cells are cells that can be used to interpolate displ[i_shift],
+        // unaligned cells can only extrapolate displ[i_shift].
+        n_align_neigh_cells = find_aligned_neighbors(new_shifts.c0[0],
+                                                     vec_c0_displ,
+                                                     _C(i_layer).x,
+                                                     _C(i_layer).next_neigh_cell[new_shifts.c0[0]],
+                                                     _C(i_layer).number_of_next_neigh_cells[new_shifts.c0[0]],
+                                                     aligned_neigh_list,
+                                                     rcfd->Prep_Dict->interpolation_max_number_of_aligned_neigh_cells,
+                                                     _C(i_layer).vof[0],
+                                                     rcfd->Solver_Dict->vof_cutoff_limit,
+                                                     i_phase);
+                                                     
+        // warning if aligned neighbour list is full
+        if(n_align_neigh_cells == -1){
+        
+            report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                           "[%d] shift_calibrate: find_aligned_neighbors (list is full for cell %d)", 
+                           myid, new_shifts.c0[0]);
+                           
+            n_align_neigh_cells = rcfd->Prep_Dict->interpolation_max_number_of_aligned_neigh_cells;
+        }
+
+        // if three or more aligned cells have been found, try to interpolate.
+        if(n_align_neigh_cells >= 3){
+
+            success_interpolation = interpolate_vec_c0_displ(vec_c0_displ, 
+                                                             &new_shifts, 
+                                                             aligned_neigh_list, 
+                                                             n_align_neigh_cells, 
+                                                             _C(i_layer).x);
+
+            if(success_interpolation)   aligned_w_success_count  ++;
+            else                        aligned_wo_success_count ++;
+        }
+        else{
+
+            unaligned_count ++;
+        }
+
+        if(!success_interpolation){ // 2D or 1D projection - whichever gives the smallest projection error
+
+            project_vec_c0_displ(vec_c0_displ, 
+                                 &new_shifts, 
+                                 aligned_neigh_list, 
+                                 n_align_neigh_cells, 
+                                 _C(i_layer).x);
+        }
+
+        // adapt the weights of all valid shifts with their vof's
+        if((rcfd->Solver_Dict->number_of_phases > 1) && 
+           (rcfd->Prep_Dict  ->interpolation_multiply_shift_weights_with_vof_on)){
+
+            shift_multiply_weights_with_vof(&new_shifts, 
+                                            new_shifts_count, 
+                                            _C(i_layer).vof[0], 
+                                            i_phase);
+        }
+
+        // prune new shifts
+        if(rcfd->Prep_Dict->interpolation_pruning_on){
+            
+            valid_new_shifts_count_before_pruning = valid_new_shifts(&new_shifts, new_shifts_count);
+            
+            prune_shifts(&new_shifts,
+                         new_shifts_count,
+                         rcfd->Prep_Dict->interpolation_min_shifts_after_pruning,
+                         rcfd->Prep_Dict->interpolation_pruning_weight);
+            
+            valid_new_shifts_count_after_pruning = valid_new_shifts(&new_shifts, new_shifts_count);
+            
+            pruning_count += (valid_new_shifts_count_before_pruning - valid_new_shifts_count_after_pruning);
+        }
+
+        // add valid new shifts
+        {
+            add_valid_new_shifts(rcfd,
+                                 shifts_inside_node,
+                                 i_shift,
+                                 shifts_count + total_added_shifts_count,   // index for newly to be added shifts
+                                 &new_shifts,
+                                 new_shifts_count,
+                                 &added_shifts_count);
+
+                total_added_shifts_count += added_shifts_count;
+        }
+
+    } // loop shifts_inside_node
+
+    // free local var
+    {
+        free_lists_of_shift(rcfd, &new_shifts);
+        free(aligned_neigh_list);
+    }
+
+    *shifts_inside_node_count = shifts_count + total_added_shifts_count;
+
+    if(DEBUG_LOCAL){
+
+        report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                     "[%d] prep_interpolate_shifts_inside_node: total added shifts %d "
+                     "(unaligned %d, aligned_w/o_sucess %d, aligned_success %d, pruning_count %d)",
+                     myid, total_added_shifts_count,
+                     unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count);
+    }
+
+    return 0;
+
+#undef DEBUG_LOCAL
+
+#endif // RP_NODE
+
+    return -1;
 }
 
 /**

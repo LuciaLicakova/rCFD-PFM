@@ -52,8 +52,8 @@
         return 0.0;
     }
 
-    static int FLUENT_UDS_OFFSET = 0;
-    static int FLUENT_START_TIMESTEP = 0;
+    static int uds_offset = 0;
+    static int g_start_timestep = 0;
 
 #endif // RP_NODE
 #endif
@@ -77,7 +77,7 @@ DEFINE_ON_DEMAND(rCFD_init_all)
     rcfd_init(myrcfd, RCFD_MODE_PREPARATION);
 
 #if RP_NODE
-    FLUENT_START_TIMESTEP = N_TIME + 1;
+    g_start_timestep = N_TIME + 1;
 #endif
 
     rcfd_report0(myrcfd, RCFD_REPORT_INFO, 
@@ -423,7 +423,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 #if 1   /* local vars */
     rCFD_type   *rcfd = (rCFD_type*)myrcfd;
 
-    int         n_time = N_TIME - FLUENT_START_TIMESTEP;
+    int         n_time = N_TIME - g_start_timestep;
     int         i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_fluent_thread;
     int         phase_count = rcfd_get_phase_count(rcfd);
     int         initialized_tracer_count = 0;
@@ -900,7 +900,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 
 #if 1   // local vars
         int     i_dim, i_thread, i_cell, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
-        int     uds_offset  = FLUENT_UDS_OFFSET;
+        int     uds_offset  = uds_offset;
         int     i_layer = 0;   // only base-layer allowed in prep mode
         int     i_frame =  0;   // only current frame considered in prep mode
         int     cell_count  = rcfd_get_cell_count(rcfd, i_layer);
@@ -1012,7 +1012,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
 
 #if 1   // local vars
     int     i_dim, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
-    int     uds_offset = FLUENT_UDS_OFFSET;
+    int     uds_offset = uds_offset;
     int     phase_count = rcfd_get_phase_count(rcfd);
     int     local_diff_format = rcfd_get_local_diffusion_format(rcfd);
     double  x[3];
@@ -1343,7 +1343,7 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 /*************************************************************************************/
 {
 #if RP_NODE
-    int n_time = N_TIME - FLUENT_START_TIMESTEP;
+    int n_time = N_TIME - g_start_timestep;
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
     
     if((n_time % rcfd_get_monitoring_interval(rcfd)) == 0){

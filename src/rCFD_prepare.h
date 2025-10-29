@@ -1673,6 +1673,219 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
 }
 
 /**
+ * @brief Generate additional cell-to-cell shifts via interpolation for more
+ *        accurate shift patterns.
+ *
+ * @param rcfd  pointer to rCFD instance
+ * @retval 0 or -1 if error
+ */
+int prep_interpolate_shifts(rCFD_type *rcfd)
+{
+#if RP_NODE
+
+    if((!rcfd->Solver_Dict->interpolation_on) ||
+       (!rcfd->Solver_Dict->shifts_from_displacement_fields_on)) return -1;
+
+#if 1
+    enum arg_flags{
+        called_before_interpolation,
+        called_after_interpolation
+    };
+    
+    int     error = 0;
+    int     i_phase, i_dim, i_shift, i_shift_inside_node, i_shift_to_my_node;
+    int     i_layer = 0;
+    int     node0, node1, c1;
+    int     phase_count = rcfd->Solver_Dict->number_of_phases;
+    int     shifts_before_interpolation_count;
+    int     shifts_inside_node_count; 
+    int     shifts_to_my_node_count;
+    
+    double  **shifts_inside_node_coord = NULL;
+    double  **shifts_to_my_node_coord =  NULL;
+
+    C2C_Shift_type  shifts_inside_node, shifts_to_my_node;
+#endif
+
+    // generate interpolated cell-to-cell shifts for all phases
+    for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+        // propagate information to get initial displacement pattern (only intra-process)
+        prep_test_displacement(rcfd, i_phase, called_before_interpolation);
+
+        // create new c2c shifts by interpolation
+        {
+            // count  shifts_inside_node, shifts_to_my_node
+            {
+                i_shift_inside_node = 0;
+                i_shift_to_my_node =  0;
+                
+                shifts_before_interpolation_count = rcfd->C2C_Prep[i_phase].valid_shifts_count;
+
+                for(i_shift = 0; i_shift < shifts_before_interpolation_count; i_shift++){
+
+                    node0 = rcfd->C2C_Prep[i_phase].node0[i_shift];
+                    node1 = rcfd->C2C_Prep[i_phase].node1[i_shift];
+
+                    if(node0 == node1){
+
+                        i_shift_inside_node++;
+                    }
+                    else if (node1 == myid){
+                        
+                        i_shift_to_my_node++;
+                    }
+                }
+
+                shifts_inside_node_count = i_shift_inside_node;
+                shifts_to_my_node_count =  i_shift_to_my_node;
+            }
+            
+            // alloc  shifts_inside_node(_coord), shifts_to_my_node(_coord)
+            {
+                if(shifts_inside_node_count > 0){
+
+                    // note that one primary shift will result in 4 shifts after interpolation
+                    shift_allocate_lists(rcfd, &shifts_inside_node, 4 * shifts_inside_node_count, RCFD_SHIFT_TYPE_PREPARATION);
+                    
+                    shifts_inside_node_coord = malloc_r_2d(shifts_inside_node_count, 3);
+                }
+                
+                if(shifts_to_my_node_count > 0){
+
+                    // note that one primary shift will result in 4 shifts after interpolation
+                    shift_allocate_lists(rcfd, &shifts_to_my_node, 4 * shifts_to_my_node_count, RCFD_SHIFT_TYPE_PREPARATION);
+
+                    shifts_to_my_node_coord = malloc_r_2d(shifts_to_my_node_count, 3);
+                }
+            }                       
+
+            // fill  shifts_inside_node(_coord), shifts_to_my_node(_coord)
+            {
+                i_shift_inside_node = 0;
+                i_shift_to_my_node =  0;
+
+                for(i_shift = 0; i_shift < shifts_before_interpolation_count; i_shift++){
+
+                    node0 = rcfd->C2C_Prep[i_phase].node0[i_shift];
+                    node1 = rcfd->C2C_Prep[i_phase].node1[i_shift];
+
+                    if(node0 == node1){
+
+                        shift_copy_one_in_list(rcfd, 
+                                              &shifts_inside_node, i_shift_inside_node,
+                                              &rcfd->C2C_Prep[i_phase], i_shift,
+                                               RCFD_SHIFT_TYPE_PREPARATION);
+
+                        c1 = shifts_inside_node.c1[i_shift_inside_node];
+
+                        for(i_dim = 0; i_dim < 3; i_dim++){
+
+                            shifts_inside_node_coord[i_shift_inside_node][i_dim] = _C(i_layer).cfd_displ[i_phase][c1][i_dim];
+                        }                                              
+
+                        i_shift_inside_node++;
+                    }
+                    else if(node1 == myid){
+
+                        shift_copy_one_in_list(rcfd, 
+                                              &shifts_to_my_node, i_shift_to_my_node,
+                                              &rcfd->C2C_Prep[i_phase], i_shift,
+                                               RCFD_SHIFT_TYPE_PREPARATION);
+
+                        c1 = shifts_to_my_node.c1[i_shift_to_my_node];
+
+                        for(i_dim = 0; i_dim < 3; i_dim++){
+
+                            shifts_to_my_node_coord[i_shift_to_my_node][i_dim] = _C(i_layer).cfd_displ[i_phase][c1][i_dim];
+                        }                                              
+
+                        i_shift_to_my_node++;
+                    }
+                }
+            }
+
+            // interpolate  shifts_inside_node, shifts_to_my_node
+            {
+                if(shifts_inside_node_count > 0){
+                    
+                    error = prep_interpolate_shifts_inside_node(rcfd,
+                                                                i_layer,
+                                                                i_phase,
+                                                                &shifts_inside_node,
+                                                                &shifts_inside_node_count,
+                                                                shifts_inside_node_coord);
+                    if(error){
+                        
+                        report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                                     "shift_interpolate: interpolate_shifts_inside_node failed with error %d", error);
+                    }
+                }
+
+                if(shifts_to_my_node_count > 0){
+                
+                    error = prep_interpolate_shifts_to_my_node(rcfd,
+                                                               i_layer,
+                                                               i_phase,
+                                                               &shifts_to_my_node,
+                                                               &shifts_to_my_node_count,
+                                                               shifts_to_my_node_coord);
+
+                    if(error){
+                        
+                        report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                                     "shift_interpolate: interpolate_shifts_to_my_node failed with error %d", error);
+                    }
+                }
+
+            }
+
+            // refill rcfd->C2C_Prep[i_phase]
+            {
+                shift_copy_sequence_in_list(rcfd, 
+                                            &rcfd->C2C_Prep[i_phase], 0, 
+                                            &shifts_inside_node,      0, shifts_inside_node_count,
+                                            RCFD_SHIFT_TYPE_PREPARATION);
+
+                shift_copy_sequence_in_list(rcfd, 
+                                            &rcfd->C2C_Prep[i_phase], shifts_inside_node_count, 
+                                            &shifts_to_my_node,       0, shifts_to_my_node_count,
+                                            RCFD_SHIFT_TYPE_PREPARATION);
+        
+                rcfd->C2C_Prep[i_phase].valid_shifts_count = shifts_inside_node_count + shifts_to_my_node_count;
+                
+                int check_shift_error = shift_check_shift_error(rcfd, &rcfd->C2C_Prep[i_phase], RCFD_SHIFT_TYPE_PREPARATION);
+
+                report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                    "[%d] shift_check_shift of rcfd->C2C_Prep[i_phase] with %d valid shifts gives return value %d", 
+                    myid, rcfd->C2C_Prep[i_phase].valid_shifts_count, check_shift_error);               
+                
+            }
+        
+            // free shifts_inside_node(_coord), shifts_to_my_node(_coord)
+            {
+                free_lists_of_shift(rcfd, &shifts_inside_node);
+                free_r_2d(shifts_inside_node_coord);
+                
+                free_lists_of_shift(rcfd, &shifts_to_my_node);
+                free_r_2d(shifts_to_my_node_coord);
+
+                report_info(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT, "prep_interpolate_shifts [%d] free", myid);        
+            }
+
+        }
+
+        // propagate information to get final displacement pattern (only intra-process)
+        prep_test_displacement(rcfd, i_phase, called_after_interpolation);
+
+    }  // phase loop
+
+#endif // RP_NODE
+
+    return 0;
+}
+
+/**
  * @brief This function calculates the standard deviation from the cell-center positions
  *        of a number of shifts and returns the corresponding diffusivity of these shifts
  *

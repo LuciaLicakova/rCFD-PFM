@@ -172,6 +172,208 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
     return -1;
 }
 
+
+/**
+ * @brief Copies one cell-to-cell shift from source list to destination list
+ *
+ * @param rcfd          pointer to previously created rCFD instance 
+ * @param destination   destination shift list
+ * @param dest_index    index in destination shift list (privious entry will be overwritten)
+ * @param source        source shift list
+ * @param source_index  index in source shift list
+ */
+int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index, C2C_Shift_type *source, int source_index, int shift_type)
+{
+#if RP_NODE
+
+    if(!dest) return -1;
+
+    if( (dest_index   >= dest->   shifts_count) ||
+        (source_index >= source-> shifts_count) ||
+        (dest_index   <  0) ||
+        (source_index <  0)){
+
+        return -1;
+    }
+
+    if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
+
+        int i_dim;
+        
+        dest->c0    [dest_index] = source->c0    [source_index];
+        dest->node0 [dest_index] = source->node0 [source_index];        
+        dest->c1    [dest_index] = source->c1    [source_index];
+        dest->node1 [dest_index] = source->node1 [source_index];
+        dest->w0    [dest_index] = source->w0    [source_index];
+        dest->dist  [dest_index] = source->dist  [source_index];
+        
+        for(i_dim = 0; i_dim < 3; i_dim++){
+            
+            dest->c0_coords [dest_index][i_dim] = source->c0_coords [source_index][i_dim];
+            dest->displ     [dest_index][i_dim] = source->displ     [source_index][i_dim];
+        }
+    }
+
+    if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
+       (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
+    
+        int shift_format = rcfd->Solver_Dict->C2C_shift_format;
+        
+        dest->c0 [dest_index] = source->c0 [source_index];
+        dest->c1 [dest_index] = source->c1 [source_index];
+        
+        if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
+            (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
+            (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)){
+            
+            dest->node0 [dest_index] = source->node0 [source_index];
+        }
+        else{
+            
+            dest->node0char [dest_index] = source->node0char [source_index];    
+        }
+
+        if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)     ||
+            (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
+            
+            dest->w0char [dest_index] = source->w0char [source_index];  
+        }
+        else{
+            
+            dest->w0 [dest_index] = source->w0 [source_index];  
+        }
+    }
+
+    return 0;
+
+#endif  
+    return -1;
+}
+
+/**
+ * @brief Copies sequence cell-to-cell shifts from source list to destination list
+ *
+ * @param rcfd          pointer to previously created rCFD instance 
+ * @param destination   destination shift list
+ * @param dest_index    start index in destination shift list
+ * @param source        source shift list
+ * @param source_index  start index in source shift list
+ * @param sequence_len  length of sequence
+ */
+int shift_copy_sequence_in_list(rCFD_type* rcfd, 
+                                C2C_Shift_type *dest, int dest_index, 
+                                C2C_Shift_type *source, int source_index, int sequence_len, 
+                                int shift_type)
+{
+#if RP_NODE
+
+    if( ((dest_index   + sequence_len) >= dest->   shifts_count) ||
+        ((source_index + sequence_len) >= source-> shifts_count) ||
+        (dest_index   <  0) ||
+        (source_index <  0) ||
+        (sequence_len <  0)){
+            
+        return -1;
+    }
+
+    if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
+        
+        int i_shift, i_dim;
+    
+        for(i_shift = 0; i_shift < sequence_len; i_shift++){
+                
+            dest->c0       [dest_index+i_shift] = source->c0       [source_index+i_shift];
+            dest->node0    [dest_index+i_shift] = source->node0    [source_index+i_shift];
+            dest->c1       [dest_index+i_shift] = source->c1       [source_index+i_shift];
+            dest->node1    [dest_index+i_shift] = source->node1    [source_index+i_shift];
+            dest->w0       [dest_index+i_shift] = source->w0       [source_index+i_shift];
+            dest->dist     [dest_index+i_shift] = source->dist     [source_index+i_shift];
+            
+            for(i_dim = 0; i_dim < 3; i_dim++){
+                
+                dest->c0_coords[dest_index+i_shift][i_dim] = source->c0_coords[source_index+i_shift][i_dim];
+                dest->displ    [dest_index+i_shift][i_dim] = source->displ    [source_index+i_shift][i_dim];
+            }
+        }
+
+    }
+    
+    return 0;
+
+#endif
+    return -1;
+}
+
+int shift_check_shift_index_error(rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, int shift_type)
+{
+#if RP_NODE
+
+    if(!shift) return 1;
+    
+    if( (shift->shifts_count <= 0) ||
+        (shift->valid_shifts_count < 0) ||
+        (shift->shifts_count < shift->valid_shifts_count))  return 1;
+
+    if( (i_shift < 0) ||
+        (i_shift >= shift->valid_shifts_count)) return 1;
+        
+    if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
+        
+        int i_layer = rcfd_get_current_layer(rcfd);
+        
+        if((shift->c0   [i_shift] < 0) || (shift->c0   [i_shift] >= _CELL_DICT(i_layer).number_of_cells)) return 1;
+        if((shift->node0[i_shift] < 0) || (shift->node0[i_shift] >= compute_node_count                 )) return 1;
+        if((shift->c1   [i_shift] < 0) || (shift->c1   [i_shift] >= _CELL_DICT(i_layer).number_of_cells)) return 1;
+        if((shift->node1[i_shift] < 0) || (shift->node1[i_shift] >= compute_node_count                 )) return 1;
+        if((shift->c1   [i_shift] < 0) || (shift->c1   [i_shift] >= _CELL_DICT(i_layer).number_of_cells)) return 1;
+        if (shift->w0   [i_shift] < 0.0) return 1;
+        if (shift->dist [i_shift] < 0.0) return 1;
+        
+        // no checks for co_coords, displ
+        
+        return 0;
+    }
+#endif
+    return 1;
+}
+
+int shift_check_shift_error(rCFD_type* rcfd, C2C_Shift_type *shift, int shift_type)
+{
+#if RP_NODE
+
+    if(!shift) return -1;
+    
+    if( (shift->shifts_count <= 0) ||
+        (shift->valid_shifts_count < 0) ||
+        (shift->shifts_count < shift->valid_shifts_count))  return -1;
+
+    if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
+        
+        if(!shift->c0   ) return -1;
+        if(!shift->node0) return -1;
+        if(!shift->c1   ) return -1;
+        if(!shift->node1) return -1;
+        if(!shift->w0   ) return -1;
+        if(!shift->dist ) return -1;
+
+        if(!shift->c0_coords    ) return -1;
+        if(!shift->displ        ) return -1;
+        if(!shift->c0_coords[0] ) return -1;
+        if(!shift->displ[0]     ) return -1;
+
+        int i_shift, error_count = 0;
+        
+        for(i_shift = 0; i_shift < shift->valid_shifts_count; i_shift++){
+    
+            error_count += shift_check_shift_index_error(rcfd, shift, i_shift, shift_type);
+        }
+    
+        return error_count;
+    }
+#endif
+    return -1;
+}
+
     void shift_read(rCFD_type* rcfd)
     {
 #if RP_NODE

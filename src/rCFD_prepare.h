@@ -1842,8 +1842,11 @@ int prep_write_norm(rCFD_type *rcfd)
 {
 #if RP_NODE
     int i_norm;
+    int i_layer = 0;
     int i_state = rcfd->Solver->current_state;
     int total_number_of_norms;
+    int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
+    int norm_count = int_cell_count;
     char file_name[80];
     FILE *f_out = NULL;
 
@@ -1857,16 +1860,16 @@ int prep_write_norm(rCFD_type *rcfd)
         return -1;
     }
 
-    fprintf(f_out, "%d \n", rcfd->Norms->number_of_norms);
+    fprintf(f_out, "%d \n", norm_count);
 
-    for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++){
+    for(i_norm = 0; i_norm < norm_count; i_norm++){
 
         fprintf(f_out,"%e \n", rcfd->Norms->norm[i_norm]);
     }
 
     fclose(f_out);
 
-    total_number_of_norms = PRF_GISUM1(rcfd->Norms->number_of_norms);
+    total_number_of_norms = PRF_GISUM1(norm_count);
 
     report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS, "prep_write_norm: wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
 
@@ -1888,6 +1891,7 @@ int prep_write_vof(rCFD_type *rcfd)
 
         int i_phase, i_cell;
         int i_layer = 0;
+        int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
         int total_number_of_cells;
         int i_state = rcfd->Solver->current_state;
         char file_name[80];
@@ -1908,17 +1912,17 @@ int prep_write_vof(rCFD_type *rcfd)
 
             fprintf(f_out,"%d \n", _CELL_DICT(i_layer).number_of_cells);
 
-            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+            for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
                 fprintf(f_out,"%e \n", _C(i_layer).vof[0][i_cell][i_phase]);
             }
 
             fclose(f_out);
 
-            total_number_of_cells = PRF_GISUM1(_CELL_DICT(i_layer).number_of_cells);
+            total_number_of_cells = PRF_GISUM1(int_cell_count);
 
             report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
-                         "prep_write_vof: wrote vof frame # %d of phase %d with %d values (incl. corona cells)",
+                         "prep_write_vof: wrote vof frame # %d of phase %d with %d values",
                          rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
         }
     }
@@ -1941,6 +1945,7 @@ int prep_write_local_diffusion(rCFD_type *rcfd)
         int i_phase, i_cell;
         int total_number_of_cells;
         int i_layer = 0;
+        int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
         int i_state = rcfd->Solver->current_state;
         char file_name[80];
         FILE *f_out = NULL;
@@ -1958,16 +1963,16 @@ int prep_write_local_diffusion(rCFD_type *rcfd)
                 return -1;
             }
 
-            fprintf(f_out, "%d \n", _CELL_DICT(i_layer).number_of_cells);
+            fprintf(f_out, "%d \n", int_cell_count);
 
-            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+            for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
                     fprintf(f_out, "%e \n", _C(i_layer).local_diff[0][i_phase][i_cell]);
             }
 
             fclose(f_out);
 
-            total_number_of_cells = PRF_GISUM1(_CELL_DICT(i_layer).number_of_cells);
+            total_number_of_cells = PRF_GISUM1(int_cell_count);
 
             report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "prep_write_local_diffusion: wrote local_diff frame # %d of phase %d with %d values (incl. corona cells)",
@@ -1989,6 +1994,7 @@ int prep_write_rec_user(rCFD_type *rcfd)
 {
 #if RP_NODE
     int i_layer = 0;
+    int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
 
     if(_CELL_DICT(i_layer).number_of_rec_user_vars > 0){
 
@@ -2008,9 +2014,9 @@ int prep_write_rec_user(rCFD_type *rcfd)
             return -1;
         }
 
-        fprintf(f_out, "%d \n", _CELL_DICT(i_layer).number_of_int_cells);
+        fprintf(f_out, "%d \n", int_cell_count);
 
-        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
+        for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
             for(i_rec_user = 0; i_rec_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_rec_user++){
 

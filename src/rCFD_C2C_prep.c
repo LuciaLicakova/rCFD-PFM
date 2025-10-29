@@ -1257,6 +1257,142 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 }
 
 /**
+ * @brief Calculate the recurrence norms for the current monitoring interval
+ * @param rcfd  pointer to previously created rCFD instance
+ * @return pointer to an allocated array containing the updated norm values
+ */
+double *rCFD_update_norms(rCFD_type* rcfd)
+{
+#if RP_NODE
+    if(rcfd_get_norm_format(myrcfd) == RCFD_NORM_DEFAULT){
+
+        int     i_norm = 0;
+        int     i_fluent_cell;
+        int     phase_count, norm_count;
+        int     norm_coarsening;
+        double  *norms;
+
+        Domain  *d = Get_Domain(1);
+        Thread  *t = NULL, *t_phase = NULL;
+
+        phase_count     = rcfd_get_phase_count(myrcfd);
+        norm_count      = rcfd_get_norm_count(myrcfd);
+        norm_coarsening = rcfd_get_norm_coarsening(myrcfd);
+
+        norms = malloc(sizeof(double) * norm_count);
+
+        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_int(i_fluent_cell,t){
+
+            if((i_fluent_cell % norm_coarsening) == 0){
+
+                if(phase_count == 1){
+
+                    norms[i_norm] = sqrt(   C_U(i_fluent_cell,t) * C_U(i_fluent_cell,t)
+                                          + C_V(i_fluent_cell,t) * C_V(i_fluent_cell,t)
+                                          + C_W(i_fluent_cell,t) * C_W(i_fluent_cell,t) );
+                }
+                else{
+
+                    t_phase = THREAD_SUB_THREAD(t, 0);
+                    
+                    if((t_phase != NULL) &&
+                       (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {    // needed for sliding mesh 
+                    
+                        norms[i_norm] = C_VOF(i_fluent_cell, t_phase);
+                    }
+                }
+
+                i_norm++;
+            }
+
+        }end_c_loop_int(i_fluent_cell,t)}}
+
+        return norms;
+    }
+#endif
+
+    return NULL;
+}
+
+/**
+ * @brief Update the rCFD VOF field by the current CFD VOF values
+ * @param rcfd  pointer to previously created rCFD instance
+ * @return NULL
+ */
+double **rCFD_update_vof(rCFD_type* rcfd)
+{
+    if(rcfd_is_vof_on(myrcfd)){
+
+        // vof is set via direct access functions here
+        fluent_set_vof(rcfd);
+    }
+
+    return NULL;
+}
+
+/**
+ * @brief Set the CFD-solver_based local diffusion field for the current monitoring interval
+ * @param rcfd  pointer to previously created rCFD instance
+ * @return pointer to an allocated 2D array ([i_phase][i_cell]) containing the updated local diffusion values for each phase 
+ *     or NULL if not set by CFD-solver
+ */
+double **rCFD_update_local_diffusion(rCFD_type* rcfd)
+{
+#if RP_NODE
+    if(rcfd_is_local_diffusion_on(myrcfd)){
+
+        int     i_phase, i_cell, i_fluent_cell, i_thread;
+        int     i_layer = 0;
+        int     int_cell_count  = rcfd_get_int_cell_count(myrcfd, i_layer);
+        int     phase_count = rcfd_get_phase_count(myrcfd);
+        int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
+        double  **diffusion = NULL; 
+
+        Domain  *d = Get_Domain(1);
+        Thread  *t = NULL, *t_phase = NULL;
+
+        // transfer fluent C_MU_EFF to temporal _C_local_diff field (sub-grid momentum diffusion)
+        if(local_diff_format == RCFD_LOCAL_DIFF_VISCOSITY_BASED){
+            
+            diffusion = malloc(phase_count * sizeof(double*));
+            
+            for(i_phase = 0; i_phase < phase_count; i_phase++){
+                
+                diffusion[i_phase] = malloc(int_cell_count * sizeof(double*));
+
+                thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
+
+                    t_phase = (phase_count > 1) ? THREAD_SUB_THREAD(t, i_phase) : t;
+                    
+                    if((t_phase != NULL) &&
+                       (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {    // needed for sliding mesh 
+                       
+                        i_thread =  Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+
+                        begin_c_loop_int(i_fluent_cell, t){
+
+                            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+
+                            diffusion[i_phase][i_cell] = C_MU_EFF(i_fluent_cell, t_phase) / C_R(i_fluent_cell, t_phase);
+                    
+                        }end_c_loop_int(i_fluent_cell, t)
+                    }
+                }}
+            }
+        }
+        else{ // RCFD_LOCAL_DIFF_FIELD_BASED
+
+            diffusion = NULL; // diff set in rCFD_prep.h
+        }
+
+        return diffusion;
+    }
+#endif
+
+    return NULL;
+}
+
+/**
  * @brief Extend the rCFD database with updated field data by one frame for the current monitoring interval
  * @param rcfd  pointer to previously created rCFD instance
  */

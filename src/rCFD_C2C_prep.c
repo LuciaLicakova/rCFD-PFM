@@ -1400,18 +1400,13 @@ void rCFD_write_fields(rCFD_type* rcfd)
 {
 #if RP_NODE
 
-    int i_frame =     rcfd_get_current_frame(rcfd);
-    int frame_count = rcfd_get_frame_count(rcfd);
-    
-    int write_fields_now;
+    // decide whether to write fields at this function call
+    int write_fields_now = (rcfd_get_fields_frame_counter(myrcfd) < rcfd_get_frame_count(myrcfd));
 
-    // decide wether to write fields at this timestep
     {
-        write_fields_now = (i_frame < frame_count);
+        if(rcfd_is_shifts_from_displacement_fields_on(myrcfd) == 0){
 
-        if(rcfd_is_shifts_from_displacement_fields_on(rcfd) == 0){
-
-            // fields should be in sync with shifts
+             // fields should be in sync with shifts
             int shifts_ready2write = PRF_GIHIGH1(rcfd->Solver->shifts_ready2write);
             write_fields_now = write_fields_now && shifts_ready2write;
         }
@@ -1422,26 +1417,57 @@ void rCFD_write_fields(rCFD_type* rcfd)
     }
 
     if(write_fields_now){
-        
-        fluent_set_norm(rcfd);
 
-        if(rcfd_is_vof_on(rcfd)){
+        int     i_cell, i_phase, i_layer = 0;
+        int     cell_count = rcfd_get_cell_count(myrcfd, i_layer);
+        int     phase_count = rcfd_get_phase_count(myrcfd);
+        double  *norms = NULL;
+        double  **vof = NULL;
+        double  **diffusion = NULL;
 
-            fluent_set_vof(rcfd);
+        // update /set fields
+        {
+            /* calculate norms */
+            norms = rCFD_update_norms(rcfd);
+
+            /* set vof */
+            vof = rCFD_update_vof(rcfd);
+
+            /* calculate local diffusion */
+            diffusion = rCFD_update_local_diffusion(rcfd);
         }
 
-        if(rcfd_is_local_diffusion_on(rcfd)){
+        // transfer fields to library (if not set directly),
+        // call user defined functions for setting fields
+        rcfd_set_fields(myrcfd, norms, vof, diffusion);
 
-            fluent_set_local_diff(rcfd);
+        // free memory
+        {
+            free(norms);
+
+            if(vof){
+                for(i_cell = 0; i_cell < cell_count; ++i_cell){
+                    free(vof[i_cell]);
+                }
+                free(vof);
+            }
+
+            if(diffusion){
+                for(i_phase = 0; i_phase < phase_count; ++i_phase){
+                    free(diffusion[i_phase]);
+                }
+                free(diffusion);
+            }
         }
-        
-        rcfd_write_fields(rcfd);
+
+        // write fields to file
+        rcfd_write_fields(myrcfd);
     }
     else{
 
         rcfd_report0(myrcfd, RCFD_REPORT_INFO,
                      "rCFD_write_fields: no field frame written; already wrote %d frames",
-                     i_frame);
+                     rcfd_get_fields_frame_counter(myrcfd));
     }
 #endif // RP_NODE
 }

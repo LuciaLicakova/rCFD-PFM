@@ -1469,6 +1469,208 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
     return -1;
 }
 
+/**
+ * @brief Interpolate cross-partition cell-to-cell shifts
+ *
+ * @param rcfd      pointer to rCFD instance
+ * @param i_layer   specifies the cell layer
+ * @param i_phase   specifies the phase
+ * @param shift_to_me   array to be filled with cell-to-cell shifts to this compute node
+ * @return the number of cell-to-cell shifts to this compute node
+ */
+int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase, 
+                                       C2C_Shift_type *shifts_to_my_node, int *shifts_to_my_node_count,
+                                       double** shifts_to_my_node_coords)
+{
+#if RP_NODE
+
+#define DEBUG_LOCAL 1
+
+#if 1 // local vars
+    int error;
+
+    int i_node, i_shift, i_dim, i_shift_from_my_node, i_shift_to_my_node;
+    
+    int my_shifts_count;
+    int global_shifts_count;
+    int shifts_to_my_node_coords_count;
+    int shifts_from_my_node_count;
+    
+    int *recvcounts = NULL, *displs = NULL;
+    
+    double **global_shifts_coords =       NULL;
+    double **shifts_from_my_node_coords = NULL;
+    
+    C2C_Shift_type global_shifts;
+    C2C_Shift_type shifts_from_my_node;
+#endif
+
+    my_shifts_count = *shifts_to_my_node_count;
+    
+    // gather shifts_to_my_node on node-zero, bcast global list to all nodes
+    {   
+        global_shifts_count = PRF_GISUM1(my_shifts_count);
+        shift_allocate_lists(rcfd, &global_shifts, 4 * global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
+        
+        parallel_gatherv0_shifts(rcfd, 
+                         *shifts_to_my_node, my_shifts_count, 
+                         &global_shifts, RCFD_SHIFT_TYPE_PREPARATION);
+
+        parallel_bcast0_shifts(rcfd, &global_shifts, global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
+
+        // gather and bcast global_shifts_coords
+        {   
+            recvcounts = malloc(sizeof(int) * compute_node_count);
+            displs =     malloc(sizeof(int) * compute_node_count);
+            
+            shifts_to_my_node_coords_count = 3 * my_shifts_count;
+
+            PRF_GATHER_INT(recvcounts, &shifts_to_my_node_coords_count, 1, 0);
+            
+            displs[0] = 0;
+
+            for(i_node = 1; i_node < compute_node_count; ++i_node){
+                
+                displs[i_node] = displs[i_node-1] + recvcounts[i_node-1];
+            }
+
+            global_shifts_coords = malloc_r_2d(global_shifts_count, 3);
+            memset(global_shifts_coords[0], 0.0, 3 * global_shifts_count * sizeof(double));
+            
+            PRF_GATHERV_REAL(global_shifts_coords[0], 
+                             shifts_to_my_node_coords[0], 
+                             recvcounts, shifts_to_my_node_coords_count, displs, 0);
+            
+            free(recvcounts);
+            free(displs);
+            
+            PRF_BCAST_REAL(global_shifts_coords[0], 3 * global_shifts_count, 0);
+        }
+    }
+    
+    // all nodes collect shifts_from_my_node and produce new shifts by interpolation
+    {
+        // loop global list and fill shifts_from_my_node(_coords)
+        shifts_from_my_node_count = 0;
+        
+        for(i_shift = 0; i_shift < global_shifts_count; i_shift++){
+            
+            if(global_shifts.node0[i_shift] == myid){
+                
+                shifts_from_my_node_count++;
+            }
+        }
+        
+        if(shifts_from_my_node_count > 0){
+            
+            shift_allocate_lists(rcfd, &shifts_from_my_node, 4 * shifts_from_my_node_count, RCFD_SHIFT_TYPE_PREPARATION);
+            
+            shifts_from_my_node_coords = malloc_r_2d(shifts_from_my_node_count, 3);
+            memset(shifts_from_my_node_coords[0], 0.0, 3 * shifts_from_my_node_count * sizeof(double));
+            
+            i_shift_from_my_node = 0;
+            
+            for(i_shift = 0; i_shift < global_shifts_count; i_shift++){
+                
+                if(global_shifts.node0[i_shift] == myid){
+                    
+                    shift_copy_one_in_list(rcfd, 
+                                           &shifts_from_my_node, i_shift_from_my_node,
+                                           &global_shifts,       i_shift,
+                                           RCFD_SHIFT_TYPE_PREPARATION);
+                                           
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+                        
+                        shifts_from_my_node_coords[i_shift_from_my_node][i_dim] = global_shifts_coords[i_shift][i_dim];
+                    }
+
+                    i_shift_from_my_node++;
+                }
+            }
+
+            report_info(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT, "prep_interpolate_shifts_to_my_node [%d] before interpolate shifts_inside_node_count %d ", 
+                myid, shifts_from_my_node_count);
+            
+            error = prep_interpolate_shifts_inside_node(rcfd,
+                        i_layer, i_phase,
+                        &shifts_from_my_node, &shifts_from_my_node_count,
+                        shifts_from_my_node_coords);
+
+            report_info(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT, 
+               "prep_interpolate_shifts_to_my_node [%d] after interpolate shifts_inside_node_count %d ", 
+                myid, shifts_from_my_node_count);
+
+            if(error){
+                
+                report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                    "prep_interpolate_shifts_to_my_node: interpolate_shifts_inside_node failed with error %d", 
+                    error);
+            }
+        }       
+    }
+
+    // gather and bcast new shifts 
+    {
+        free_lists_of_shift(rcfd, &global_shifts );
+        
+        global_shifts_count = PRF_GRSUM1(shifts_from_my_node_count);    // 1102
+        
+        shift_allocate_lists(rcfd, &global_shifts, global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
+        
+        parallel_gatherv0_shifts(rcfd, 
+                         shifts_from_my_node, shifts_from_my_node_count, 
+                         &global_shifts, RCFD_SHIFT_TYPE_PREPARATION);
+                         
+        parallel_bcast0_shifts(rcfd, &global_shifts, global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION); 
+    }
+
+    // fill shifts_to_my_node, adjust shifts_to_my_node_count
+    {
+        i_shift_to_my_node = 0;
+        
+        for(i_shift = 0; i_shift < global_shifts_count; i_shift++){
+                
+            if(global_shifts.node1[i_shift] == myid){
+                
+                shift_copy_one_in_list(rcfd, 
+                                       shifts_to_my_node, i_shift_to_my_node,
+                                       &global_shifts,    i_shift,
+                                       RCFD_SHIFT_TYPE_PREPARATION);
+
+                i_shift_to_my_node++;
+            }
+        }
+
+        *shifts_to_my_node_count = i_shift_to_my_node;
+        
+        report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+             "[%2d] prep_interpolate_parallel_shifts, global_shifts_count %d, i_shift_to_my_node %d", 
+             myid, global_shifts_count, i_shift_to_my_node);        
+    }
+
+    // free local vars
+    {
+        free_lists_of_shift(rcfd, &global_shifts );
+
+        free_r_2d(global_shifts_coords      );
+
+        if(shifts_from_my_node_count > 0){
+
+            free_lists_of_shift(rcfd, &shifts_from_my_node);
+
+            free_r_2d(shifts_from_my_node_coords);
+        }
+    }
+
+    if(DEBUG_LOCAL) report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                                "[%2d] prep_interpolate_parallel_shifts, free", myid);
+
+    return 0;
+    
+#undef DEBUG_LOCAL  
+#endif // RP_NODE
+    return 1;
+}
 
 /**
  * @brief This function calculates the standard deviation from the cell-center positions

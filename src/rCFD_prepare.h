@@ -436,62 +436,56 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
 
 /**
  * @brief Check the error between the displacement calculated based on
- *        cell-to-cell shifts and the displacement calculated via CFD.
+ *        cell-to-cell shifts and the displacement calculated via CFD
+ *        (helper fct for prep_interpolate_shifts)
  *
  * @param rcfd      pointer to rCFD instance
  * @param i_phase   specifies the phase for which the displacement is tested
  * @param post      flag to indicate whether function is called pre or post
  *                  interpolation of cell-to-cell shifts
  **/
-void prep_test_displacement(rCFD_type *rcfd, int i_phase, int post)
+void prep_test_displacement(rCFD_type *rcfd, int i_phase, int called_after_interpolation)
 {
 #if RP_NODE
-    int i_dim, i_cell, i_tracer;
-    int i_layer = rcfd->Solver->current_layer;
+
+#if 1   // local var declarations
+    int     i_dim, i_cell, i_shift;
+    int     c0, node0, c1, node1;
+    int     i_layer = 0;
+    int     shift_count = rcfd->C2C_Prep[i_phase].valid_shifts_count;
+    int     cell_count = _CELL_DICT(i_layer).number_of_cells;
+    double  w0;
     double  total_error, total_volume;
     double  **test_displ = NULL;
+#endif
 
-    // alloc and init test_displ fields
+    // alloc test_displ, initializations
     {
-        test_displ = (double**)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double*));
+        test_displ = malloc_r_2d(cell_count, 3);
+        memset(test_displ[0], 0.0, (3 * cell_count));
 
-        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-            test_displ[i_cell] = (double*)malloc(3 * sizeof(double));
-
-            for(i_dim = 0; i_dim < 3; i_dim++){
-
-                test_displ[i_cell][i_dim] = 0.0;
-            }
-
-            _C(i_layer).weight_after_shift[i_cell] = 0.0;
-        }
+        memset(_C(i_layer).weight_after_shift, 0.0, cell_count * sizeof(double));
     }
 
     // loop C2Cs and set displacement field
     {
-        int node0, node1, c0, c1;
-        double w0;
+        for(i_shift = 0; i_shift < shift_count; i_shift++){
 
-        for(i_tracer = 0; i_tracer < rcfd->Tracer->monitor_counter[i_phase]; i_tracer++){
-
-            node0 = rcfd->Tracer->shifts[i_phase][i_tracer].node0;
-            node1 = rcfd->Tracer->shifts[i_phase][i_tracer].node1;
+            c0 =    rcfd->C2C_Prep[i_phase].c0   [i_shift];
+            node0 = rcfd->C2C_Prep[i_phase].node0[i_shift];
+            c1 =    rcfd->C2C_Prep[i_phase].c1   [i_shift];
+            node1 = rcfd->C2C_Prep[i_phase].node1[i_shift];
+            w0 =    rcfd->C2C_Prep[i_phase].w0   [i_shift];
 
             if(node0 == node1){
 
-                w0 = rcfd->Tracer->shifts[i_phase][i_tracer].w0;
-
-                if(fabs(w0) > 0.0){
-
-                    c0 = rcfd->Tracer->shifts[i_phase][i_tracer].c0;
-                    c1 = rcfd->Tracer->shifts[i_phase][i_tracer].c1;
+                if(w0 > 0.0){
 
                     for(i_dim = 0; i_dim < 3; i_dim++){
 
                         test_displ[c1][i_dim] =
-                            (w0 * _C(i_layer).x[c0][i_dim] + _C(i_layer).weight_after_shift[c1] * test_displ[c1][i_dim])/
-                            (w0 +  _C(i_layer).weight_after_shift[c1]);
+                            (w0 * _C(i_layer).x[c0][i_dim] + _C(i_layer).weight_after_shift[c1] * test_displ[c1][i_dim]) /
+                            (w0 + _C(i_layer).weight_after_shift[c1]);
                     }
 
                     _C(i_layer).weight_after_shift[c1] += w0;
@@ -505,20 +499,18 @@ void prep_test_displacement(rCFD_type *rcfd, int i_phase, int post)
         total_volume = 0.0;
         total_error =  0.0;
 
-        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
+        for(i_cell = 0; i_cell < cell_count; i_cell++){
 
-            if(_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
+            if((_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit) &&
+               (_C(i_layer).weight_after_shift[i_cell] > 0.0)) {
 
                 total_volume += _C(i_layer).volume[i_cell];
 
                 for(i_dim = 0; i_dim < 3; i_dim++){
 
-                    if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
-
-                        total_error += fabs(_C(i_layer).volume[i_cell]
-                                            * (_C(i_layer).cfd_displ[i_phase][i_cell][i_dim] - test_displ[i_cell][i_dim])
-                                            / (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim])); //error independent of bounding-box-size
-                    }
+                    total_error += fabs(_C(i_layer).volume[i_cell]
+                                        * (_C(i_layer).cfd_displ[i_phase][i_cell][i_dim] - test_displ[i_cell][i_dim])
+                                        / (_C(i_layer).x_max_global[i_dim] - _C(i_layer).x_min_global[i_dim])); //error independent of bounding-box-size
                 }
             }
         }
@@ -531,23 +523,18 @@ void prep_test_displacement(rCFD_type *rcfd, int i_phase, int post)
 
 #if !defined(RCFD_STANDALONE)
     // write debug information to UDMI
-    fluent_debug_test_displacement(test_displ, post);
+    fluent_debug_test_displacement(test_displ, called_after_interpolation);
 #endif // RCFD_STANDALONE
 
     // free local vars
     {
-        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-            free(test_displ[i_cell]);
-        }
-
-        free(test_displ);
+        free_r_2d(test_displ);
     }
 
     report_info0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                  "prep_test_displacement (layer %d phase %d):"
                  " %s interpolation error (intra-process approx.): %e (m/m3)",
-                 i_layer, i_phase, post?"post":"pre", total_error);
+                 i_layer, i_phase, called_after_interpolation?"post":"pre ", total_error);
 #endif // RP_NODE
 }
 

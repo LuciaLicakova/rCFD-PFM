@@ -52,9 +52,6 @@
         return 0.0;
     }
 
-    static int uds_offset = 0;
-    static int g_start_timestep = 0;
-
 #endif // RP_NODE
 #endif
 
@@ -900,7 +897,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 
 #if 1   // local vars
         int     i_dim, i_thread, i_cell, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
-        int     uds_offset  = uds_offset;
+        int     uds_offset  = g_uds_offset;
         int     i_layer = 0;   // only base-layer allowed in prep mode
         int     i_frame =  0;   // only current frame considered in prep mode
         int     cell_count  = rcfd_get_cell_count(rcfd, i_layer);
@@ -1012,7 +1009,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
 
 #if 1   // local vars
     int     i_dim, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
-    int     uds_offset = uds_offset;
+    int     uds_offset = g_uds_offset;
     int     phase_count = rcfd_get_phase_count(rcfd);
     int     local_diff_format = rcfd_get_local_diffusion_format(rcfd);
     double  x[3];
@@ -1127,7 +1124,7 @@ DEFINE_PROFILE(rCFD_wall_bc, t, i_uds)
     int     i_face = 0, i_off, udsi_per_phase;
     int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
     int     phase_count = rcfd_get_phase_count(myrcfd);
-    int     n_time = N_TIME - g_start_n_time;
+    int     n_time = N_TIME - g_start_timestep;
 
     // position-vectors for face- and cell-center
     double x_f[3], x_c[3];

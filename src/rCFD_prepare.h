@@ -3058,8 +3058,6 @@ int prep_write_fields(rCFD_type *rcfd)
     success |= prep_write_local_diffusion(rcfd);
     success |= prep_write_rec_user(rcfd);
 
-    rcfd->Norms->frame_counter++;
-
 #endif // RP_NODE
 
     return success;

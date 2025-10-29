@@ -21,6 +21,420 @@ void fluent_debug_test_displacement(double **test_displ, int post);
 #endif
 
 /**
+ * @brief adds single cell-to-cell shift to global Tracer shift list (helper fct for prep_shift_from_displacement_fields)
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   current layer index
+ * @param i_phase   current phase index
+ * @param c0, noce0, c1, node1, w0, c0_coords entities of shift (which should be added)
+ * @retval 0 is success or -1 if error
+ */    
+int prep_shift_add_to_list(rCFD_type* rcfd, const int i_layer, const int i_phase, int c0, int node0, double w0, int c1, int node1, double *c0_coords)
+{
+#if RP_NODE
+
+    int     i_dim;
+
+    int     i_shift =         rcfd->C2C_Prep[i_phase].valid_shifts_count;
+    int     max_shift_count = rcfd->C2C_Prep[i_phase].shifts_count;
+
+    if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
+        
+        report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                       "[%d] prep_shift_add_to_list: only available for RCFD_MODE_PREPARATION", myid);
+        return -1;
+    }       
+
+    if((i_shift >= 0) && (i_shift < max_shift_count)){
+
+        rcfd->C2C_Prep[i_phase].c0   [i_shift] = c0;
+        rcfd->C2C_Prep[i_phase].node0[i_shift] = node0;
+        rcfd->C2C_Prep[i_phase].w0   [i_shift] = w0;
+        rcfd->C2C_Prep[i_phase].c1   [i_shift] = c1;
+        rcfd->C2C_Prep[i_phase].node1[i_shift] = node1;
+        
+        for(i_dim = 0; i_dim < 3; i_dim++){
+            
+            rcfd->C2C_Prep[i_phase].c0_coords[i_shift][i_dim] = c0_coords[i_dim];
+        }
+
+        rcfd->C2C_Prep[i_phase].valid_shifts_count = i_shift + 1;
+        
+        return 0;
+    }
+    else{
+
+        report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                       "[%d] prep_shift_add_to_list: current_shift_index %d of phase %d out of range",
+                       myid, i_shift, i_phase);
+    }
+#endif
+    return -1;
+}
+
+/**
+ * @brief creats per-node lists of primary cell-to-cell shifts from displacement fields (only RCFD_MODE_PREPARATION)
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   current layer index
+ * @param i_phase   current phase index
+ * @retval number of shifts created or -1 if called by host or error
+ */    
+int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phase)
+{
+#if RP_NODE
+
+#define LOCAL_DEBUG 1
+
+    if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
+        
+        report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                       "[%d] shift_from_displacement_fields: only available for RCFD_MODE_PREPARATION", myid);
+        return -1;
+    }
+
+#if 1
+    int     i_dim, i_cell, i_cell2, i_nnb, i_node, i_shift;
+
+    int     int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
+    int     prim_shifts_next_neigh_cell_count, prim_shifts_all_cell_count;
+    int     prim_shifts_not_found_count, global_prim_shifts_not_found_count, prim_shifts_from_other_nodes_count;
+    
+    int     prim_shift_found, c0, node0, c1, node1, c0_nnb_min_dist, c0_nnb, c0_min_dist;
+    
+    int     *list_of_c0 = NULL;
+
+    double  dist_sq, min_dist_sq, w0;
+    double  x_displ[3];
+    
+    double  *cell_length = NULL, *c0_coords = NULL;
+    double  *list_of_c0_coords = NULL, *list_of_dist = NULL;
+    
+    C2C_Shift_type prim_shifts_not_found, global_prim_shifts_not_found;
+
+#endif
+
+    // allocate and init local vars, set valid_shifts_count to zero
+    {
+        shift_initialize_lists(rcfd, &prim_shifts_not_found       );
+        shift_initialize_lists(rcfd, &global_prim_shifts_not_found);
+        
+        shift_allocate_lists(rcfd, &prim_shifts_not_found, int_cell_count, RCFD_SHIFT_TYPE_PREPARATION);
+        
+        prim_shifts_next_neigh_cell_count =  0;
+        prim_shifts_all_cell_count =         0;
+        prim_shifts_not_found_count =        0;
+        prim_shifts_from_other_nodes_count = 0;
+
+        cell_length = malloc(int_cell_count * sizeof(double));
+
+        for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+            cell_length[i_cell] = pow((3.0 / (4.0 * 3.14) * _C(i_layer).volume[i_cell]), (1./3.));   // radius of equivalent sphere
+        }
+        
+        c0_coords = malloc(3 * sizeof(double));
+        
+        w0 = 1.0; // weight of prim shifts is always one
+        
+        rcfd->C2C_Prep[i_phase].valid_shifts_count = 0; // list should be empty before we start creating shifts
+    }
+
+    // look for primary shift (i.e. nearest {c0 <> x_displ(c1)} pairing) on myid
+    for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+        if(_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
+
+            // init loop vars
+            {
+                prim_shift_found = 0;
+
+                for(i_dim = 0; i_dim < 3; i_dim++){
+
+                    x_displ[i_dim] = _C(i_layer).cfd_displ[i_phase][i_cell][i_dim];
+                }
+
+                c1 = i_cell;
+            }
+
+            // check nnb cells of _C(i_layer).cal_cell_id
+            if(!prim_shift_found){
+
+                c0_nnb_min_dist = c1;
+
+                min_dist_sq = cell2point_distance_sq(rcfd, i_layer, c0_nnb_min_dist, x_displ);
+
+                for(i_nnb = 0; i_nnb < _C(i_layer).number_of_next_neigh_cells[c1]; i_nnb++){
+
+                    c0_nnb = _C(i_layer).next_neigh_cell[c1][i_nnb];
+
+                    if(_C(i_layer).vof[0][c0_nnb][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
+
+                        dist_sq = cell2point_distance_sq(rcfd, i_layer, c0_nnb, x_displ);
+
+                        if((c0_nnb < int_cell_count) && (dist_sq < min_dist_sq)){
+
+                            c0_nnb_min_dist = c0_nnb;
+                            min_dist_sq =     dist_sq;
+                        }
+                    }
+                }
+
+                if(min_dist_sq < cell_length[c0_nnb_min_dist] * cell_length[c0_nnb_min_dist]){
+                    
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+                        
+                        c0_coords[i_dim] = _C(i_layer).x[c0_nnb_min_dist][i_dim];
+                    }
+
+                    prep_shift_add_to_list(rcfd, i_layer, i_phase, c0_nnb_min_dist, myid, w0, c1, myid, c0_coords);
+
+                    prim_shift_found = 1;
+                    
+                    prim_shifts_next_neigh_cell_count ++;
+                }
+            }
+
+            // check all cells of myid
+            if(!prim_shift_found){
+
+                min_dist_sq = rcfd->Prep_Dict->interpolation_great;
+
+                c0_min_dist = -1;
+
+                for(i_cell2 = 0; i_cell2 < int_cell_count; i_cell2++){
+
+                    if(_C(i_layer).vof[0][i_cell2][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
+
+                        dist_sq = cell2point_distance_sq(rcfd, i_layer, i_cell2, x_displ);
+
+                        if(dist_sq < min_dist_sq){
+
+                            min_dist_sq = dist_sq;
+                            c0_min_dist = i_cell2;
+                        }
+                    }
+                }
+
+                if((c0_min_dist != -1) && (min_dist_sq < cell_length[c0_min_dist] * cell_length[c0_min_dist])){
+    
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+                        
+                        c0_coords[i_dim] = _C(i_layer).x[c0_nnb_min_dist][i_dim];
+                    }
+
+                    prep_shift_add_to_list(rcfd, i_layer, i_phase, c0_min_dist, myid, w0, c1, myid, c0_coords);
+
+                    prim_shift_found = 1;
+
+                    prim_shifts_all_cell_count++;
+                }
+            }
+            
+            // write all other shifts into lists of other nodes
+            if(!prim_shift_found){
+
+                prim_shifts_not_found.c0   [prim_shifts_not_found_count] =  c0_min_dist;
+                prim_shifts_not_found.node0[prim_shifts_not_found_count] =  myid;
+                prim_shifts_not_found.c1   [prim_shifts_not_found_count] =  c1;
+                prim_shifts_not_found.node1[prim_shifts_not_found_count] =  myid;
+                prim_shifts_not_found.dist [prim_shifts_not_found_count] =  min_dist_sq;
+
+                for(i_dim = 0; i_dim < 3; i_dim++){
+
+                    prim_shifts_not_found.displ    [prim_shifts_not_found_count][i_dim] = x_displ[i_dim];
+                    prim_shifts_not_found.c0_coords[prim_shifts_not_found_count][i_dim] = _C(i_layer).x[c0_min_dist][i_dim];
+                }
+
+                prim_shifts_not_found_count++;
+            }
+        
+        }
+    }
+
+    global_prim_shifts_not_found_count = PRF_GRSUM1(prim_shifts_not_found_count);
+
+    // try to find remaining prim shifts on other nodes
+    if(global_prim_shifts_not_found_count > 0){
+    
+        // provide global_prim_shifts_not_found lists for all nodes 
+        {
+            shift_allocate_lists(rcfd, 
+                                &global_prim_shifts_not_found,
+                                 global_prim_shifts_not_found_count,
+                                 RCFD_SHIFT_TYPE_PREPARATION);
+            
+            parallel_gatherv0_shifts(rcfd, 
+                                     prim_shifts_not_found,
+                                     prim_shifts_not_found_count, 
+                                    &global_prim_shifts_not_found,
+                                     RCFD_SHIFT_TYPE_PREPARATION);
+                                            
+            parallel_bcast0_shifts(rcfd,
+                                  &global_prim_shifts_not_found,
+                                   global_prim_shifts_not_found_count,
+                                   RCFD_SHIFT_TYPE_PREPARATION);
+        }
+
+        // loop all cells and try to find min_dist
+        {
+            for(i_shift = 0; i_shift < global_prim_shifts_not_found_count; i_shift++){
+
+                if(global_prim_shifts_not_found.node1[i_shift] != myid){   // inter-node shift
+
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+
+                        x_displ[i_dim] = global_prim_shifts_not_found.displ[i_shift][i_dim];
+                    }
+
+                    if(topo_is_point_inside_bounding_box(rcfd, i_layer, x_displ)){
+
+                        min_dist_sq = global_prim_shifts_not_found.dist[i_shift];
+
+                        c0_min_dist = -1;
+
+                        for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+                            if(_C(i_layer).vof[0][i_cell][i_phase] > rcfd->Solver_Dict->vof_cutoff_limit){
+
+                                dist_sq = cell2point_distance_sq(rcfd, i_layer, i_cell, x_displ);
+
+                                if(dist_sq < min_dist_sq){
+
+                                    min_dist_sq = dist_sq;
+                                    c0_min_dist = i_cell;
+                                }
+                            }
+                        }
+
+                        if(c0_min_dist != -1){
+
+                            global_prim_shifts_not_found.c0   [i_shift] =  c0_min_dist;
+                            global_prim_shifts_not_found.node0[i_shift] =  myid;
+                            global_prim_shifts_not_found.dist [i_shift] =  min_dist_sq;
+                            
+                            for(i_dim = 0; i_dim < 3; i_dim++){
+                                
+                                global_prim_shifts_not_found.c0_coords[i_shift][i_dim] = _C(i_layer).x[c0_min_dist][i_dim];
+                            }
+                            
+                            prim_shifts_from_other_nodes_count ++;
+                        }
+                    }
+                }
+            }
+        }
+
+        // node-zero adapts global list and broadcasts it to all nodes
+        {
+            
+            if(myid == 0){
+
+                list_of_c0 =        (int*)malloc   (    global_prim_shifts_not_found_count * sizeof(int));
+                list_of_dist =      (double*)malloc(    global_prim_shifts_not_found_count * sizeof(double));
+                list_of_c0_coords = (double*)malloc(3 * global_prim_shifts_not_found_count * sizeof(double));
+
+                for(i_node = 1; i_node < compute_node_count; i_node++){
+
+                    PRF_CRECV_INT (i_node, list_of_c0,            global_prim_shifts_not_found_count, i_node);
+                    PRF_CRECV_REAL(i_node, list_of_dist,          global_prim_shifts_not_found_count, i_node);
+                    PRF_CRECV_REAL(i_node, list_of_c0_coords, 3 * global_prim_shifts_not_found_count, i_node);
+
+                    for(i_shift = 0; i_shift < global_prim_shifts_not_found_count; i_shift++){
+
+                        if(list_of_dist[i_shift] < global_prim_shifts_not_found.dist[i_shift]){
+
+                            global_prim_shifts_not_found.c0   [i_shift] = list_of_c0[i_shift];
+                            global_prim_shifts_not_found.node0[i_shift] = i_node;
+                            
+                            global_prim_shifts_not_found.dist [i_shift] = list_of_dist[i_shift];
+                            
+                            for(i_dim = 0; i_dim < 3; i_dim++){
+                                
+                                global_prim_shifts_not_found.c0_coords[i_shift][i_dim] = list_of_c0_coords[(3 * i_shift + i_dim)];
+                            }                           
+                        }
+                    }
+                }
+
+                free(list_of_c0);
+                free(list_of_dist);
+                free(list_of_c0_coords);
+            }
+
+            if(myid> 0){
+                
+                PRF_CSEND_INT (node_zero, global_prim_shifts_not_found.c0,               global_prim_shifts_not_found_count, myid);
+                PRF_CSEND_REAL(node_zero, global_prim_shifts_not_found.dist,             global_prim_shifts_not_found_count, myid);
+                PRF_CSEND_REAL(node_zero, global_prim_shifts_not_found.c0_coords[0], 3 * global_prim_shifts_not_found_count, myid);
+            }
+            
+            parallel_bcast0_shifts(rcfd, 
+                                  &global_prim_shifts_not_found, 
+                                   global_prim_shifts_not_found_count,
+                                   RCFD_SHIFT_TYPE_PREPARATION);
+
+        }
+
+        // add shifts
+        {
+            for(i_shift = 0; i_shift < global_prim_shifts_not_found_count; i_shift++){
+
+                if(global_prim_shifts_not_found.node1[i_shift] == myid){
+
+                    c0 =    global_prim_shifts_not_found.c0   [i_shift];
+                    node0 = global_prim_shifts_not_found.node0[i_shift];
+                    c1 =    global_prim_shifts_not_found.c1   [i_shift];
+                    node1 = myid;
+
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+                        
+                        c0_coords[i_dim] = global_prim_shifts_not_found.c0_coords[i_shift][i_dim];
+                    }
+                    
+                    prep_shift_add_to_list(rcfd, i_layer, i_phase, c0, node0, w0, c1, node1, c0_coords);
+                }
+            }
+        }
+
+        int check_shift_error = shift_check_shift_error(rcfd, &rcfd->C2C_Prep[i_phase], RCFD_SHIFT_TYPE_PREPARATION);
+
+        report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+            "[%d] shift_check_shift of rcfd->C2C_Prep[i_phase] with %d valid shifts gives return value %d", 
+            myid, rcfd->C2C_Prep[i_phase].valid_shifts_count, check_shift_error);
+    
+    }
+
+    // free local vars
+    {
+        free(cell_length);
+        free(c0_coords  );
+
+        free_lists_of_shift(rcfd, &prim_shifts_not_found       );
+        free_lists_of_shift(rcfd, &global_prim_shifts_not_found);
+    }
+
+    if(LOCAL_DEBUG){
+
+        report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                     "[%d] shift_from_displacement_fields: next_neigh %d, all_cell %d, not_found %d, found_on_other_node %d",
+                     myid, 
+                     prim_shifts_next_neigh_cell_count, 
+                     prim_shifts_all_cell_count, 
+                     prim_shifts_not_found_count,
+                     prim_shifts_from_other_nodes_count);
+    }
+
+    return rcfd->C2C_Prep[i_phase].valid_shifts_count;
+
+#undef LOCAL_DEBUG
+
+#endif
+
+    return -1;
+}
+
+/**
  * @brief Check the error between the displacement calculated based on
  *        cell-to-cell shifts and the displacement calculated via CFD.
  *

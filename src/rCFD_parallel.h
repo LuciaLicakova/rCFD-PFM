@@ -297,6 +297,176 @@
         MPI_Comm_size(communicator, &rcfd->Parallel->size);
     }
 
+    
+// parallel gather, broadcastr shifts
+
+int parallel_gatherv0_shifts(rCFD_type *rcfd, 
+                             C2C_Shift_type source_shifts, int  source_shifts_count, 
+                             C2C_Shift_type *dest_shifts,
+                             int shift_type)
+{
+#if RP_NODE
+
+    if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
+       
+        int i_node;
+        int dest_shifts_count;
+        int *recvcounts = NULL, *displs = NULL;
+
+        recvcounts = malloc(sizeof(int) * compute_node_count);
+        displs =     malloc(sizeof(int) * compute_node_count);
+        
+        PRF_GATHER_INT(recvcounts, &source_shifts_count, 1, 0);    
+        
+        displs[0] = 0;
+        
+        for(i_node = 1; i_node < compute_node_count; ++i_node){
+            
+            displs[i_node] = displs[i_node-1] + recvcounts[i_node-1];
+        }
+        
+        PRF_GATHERV_INT (dest_shifts->c0,    source_shifts.c0,    recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT (dest_shifts->node0, source_shifts.node0, recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT (dest_shifts->c1,    source_shifts.c1,    recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT (dest_shifts->node1, source_shifts.node1, recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_REAL(dest_shifts->w0,    source_shifts.w0,    recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_REAL(dest_shifts->dist,  source_shifts.dist,  recvcounts, source_shifts_count, displs, 0);
+        
+        // adapt source_shifts_count, displ and recvcounts for flattened 2-dim arrays
+        {
+            source_shifts_count *= 3;
+                
+            for(i_node = 0; i_node < compute_node_count; ++i_node){
+            
+                recvcounts[i_node] *=  3;
+                displs[i_node] *=      3;
+            }
+        }
+        
+        PRF_GATHERV_REAL(dest_shifts->c0_coords[0], source_shifts.c0_coords[0], recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_REAL(dest_shifts->displ[0],     source_shifts.displ[0],     recvcounts, source_shifts_count, displs, 0);
+        
+        free(recvcounts);
+        free(displs);
+
+        dest_shifts_count = PRF_GISUM1(source_shifts_count);
+
+        return dest_shifts_count;
+    }
+    
+    if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
+       (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
+       
+        int i_node;
+        int *recvcounts = NULL, *displs = NULL;
+
+        recvcounts = malloc(sizeof(int) * compute_node_count);
+        displs =     malloc(sizeof(int) * compute_node_count);
+        
+        PRF_GATHER_INT(recvcounts, &source_shifts_count, 1, 0);    
+        
+        displs[0] = 0;
+        
+        for(i_node = 1; i_node < compute_node_count; ++i_node){
+            
+            displs[i_node] = displs[i_node-1] + recvcounts[i_node-1];
+        }
+        
+        PRF_GATHERV_INT (dest_shifts->c0, source_shifts.c0, recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT (dest_shifts->c1, source_shifts.c1, recvcounts, source_shifts_count, displs, 0);
+        
+        int shift_format = rcfd->Solver_Dict->C2C_shift_format;
+        
+        if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
+            (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
+            (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)){
+            
+            PRF_GATHERV_INT (dest_shifts->node0,     source_shifts.node0,     recvcounts, source_shifts_count, displs, 0);
+        }
+        else{
+            
+            PRF_GATHERV_CHAR((char*)dest_shifts->node0char, (char*)source_shifts.node0char, recvcounts, source_shifts_count, displs, 0);        
+        }
+
+        if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)     ||
+            (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
+            
+            PRF_GATHERV_CHAR((char*)dest_shifts->w0char, (char*)source_shifts.w0char, recvcounts, source_shifts_count, displs, 0);
+        }
+        else{
+            
+            PRF_GATHERV_REAL(dest_shifts->w0, source_shifts.w0, recvcounts, source_shifts_count, displs, 0);        
+        }       
+    }
+#endif
+    return 0;
+}
+
+/**
+ * @brief Broadcasts node-zero source lists of shifts to all nodes
+ *        (lists exist on all nodes)
+ *
+ * @param rcfd        pointer to previously created rCFD instance 
+ * @param shifts      pointer to shifts to be broadcasted
+ * @param shift count length of source lists
+ * @return return_value is length of broadcasted lists 
+ */
+int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_count, int shift_type)
+{
+#if RP_NODE
+
+    int source_node = 0;
+
+    if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
+    
+        PRF_BCAST_INT (shifts->c0,    shifts_count, source_node);       
+        PRF_BCAST_INT (shifts->node0, shifts_count, source_node);
+        PRF_BCAST_INT (shifts->c1,    shifts_count, source_node);
+        PRF_BCAST_INT (shifts->node1, shifts_count, source_node);
+        PRF_BCAST_REAL(shifts->w0,    shifts_count, source_node);
+        PRF_BCAST_REAL(shifts->dist,  shifts_count, source_node);
+
+        PRF_BCAST_REAL(shifts->c0_coords[0], 3 * shifts_count, source_node);
+        PRF_BCAST_REAL(shifts->displ[0],     3 * shifts_count, source_node);
+    
+        return shifts_count;
+    }
+
+    if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
+       (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
+        
+        PRF_BCAST_INT (shifts->c0, shifts_count, source_node);
+        PRF_BCAST_INT (shifts->c1, shifts_count, source_node);
+        
+        int shift_format = rcfd->Solver_Dict->C2C_shift_format;
+        
+        if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
+            (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
+            (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)){
+            
+            PRF_BCAST_INT (shifts->node0, shifts_count, source_node);
+        }
+        else{
+            
+            PRF_BCAST_CHAR((char*)shifts->node0char, shifts_count, source_node);    
+        }
+
+        if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)     ||
+            (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
+            
+            PRF_BCAST_CHAR((char*)shifts->w0char, shifts_count, source_node);   
+        }
+        else{   
+        
+            PRF_BCAST_REAL(shifts->w0, shifts_count, source_node);      
+        }
+    }
+    
+#endif
+
+    return 0;
+}
+    
 #if 1 /* defaults for ANSYS/Fluent */
 #if RP_NODE
 

@@ -2608,40 +2608,32 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
 int prep_write_recurrence(rCFD_type *rcfd)
 {
 #if RP_NODE
-    double  **Norm_Database;
-    int     i_state, i_norm, i_cell, i_tmp, i_layer = 0;
-    FILE    *f_in = NULL;
-#endif // RP_NODE
 
-    int     i_frame = 0, i_frame2 = 0, i_island;
-    int     number_of_jumps;
-    double  norm, diff;
-    char    file_name[80];
-    int success = 0;
+#if 1 // local vars   
+    int     error = 0;
 
-#if RP_HOST
-    FILE    *f_out = NULL;
-    double  **Rec_matrix = NULL;
-    int     *Rec_jump = NULL;
-    double  *Rec_jump_diff = NULL;
+    int     i_norm, i_tmp, i_frame, i_frame2 = 0;
+    
+    int     i_state = rcfd->Solver->current_state;
+    int     i_island = 0;   // islands are neglected at this point
+    int     rec_format = rcfd->Rec_Dict->format;
 
-#ifdef RCFD_STANDALONE
-    if(myid == 0)
-#endif
+    int     frame_count = rcfd->Solver_Dict->number_of_frames;
+    int     norm_count =  rcfd->Norms->number_of_norms;
+
+    int     *rec_jump = NULL;
+    
+    double  norm, diff, mean_norm, sum_of_all_norms;
+    double  *rec_jump_diff = NULL;
+    double  **rec_matrix = NULL, **norm_database = NULL;
+
+    char    file_name[80];    
+    FILE    *f_in = NULL, *f_out = NULL;
+#endif  
+
+    // read norm values into norm_database
     {
-        Rec_matrix      = malloc_r_2d(rcfd->Solver_Dict->number_of_frames, rcfd->Solver_Dict->number_of_frames);
-        Rec_jump        = malloc(sizeof(int) * rcfd->Solver_Dict->number_of_frames);
-        Rec_jump_diff   = malloc(sizeof(double) * rcfd->Solver_Dict->number_of_frames);
-    }
-#endif // RP_HOST
-
-    /* read Norms */
-    {
-#if RP_NODE
-
-        Norm_Database = malloc_r_2d(rcfd->Solver_Dict->number_of_frames, rcfd->Norms->number_of_norms);
-
-        i_state = rcfd->Solver->current_state;
+        norm_database = malloc_r_2d(frame_count, norm_count);
 
         sprintf(file_name,"%s_%d_%d", rcfd->File_Dict->Norm_filename, i_state, myid);
 
@@ -2652,254 +2644,244 @@ int prep_write_recurrence(rCFD_type *rcfd)
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
                          "[%d] prep_write_recurrence: failed to open: '%s'.",
                          myid, file_name);
-            success = -1;
+
+            error = 1;
         }
         else{
 
-            for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+            for(i_frame = 0; i_frame < frame_count; i_frame++){
 
                 fscanf(f_in, "%d \n", &i_tmp);
 
-                for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++){
+                for(i_norm = 0; i_norm < norm_count; i_norm++){
 
-                    fscanf(f_in, "%le \n", &Norm_Database[i_frame][i_norm]);
+                    fscanf(f_in, "%le \n", &norm_database[i_frame][i_norm]);
                 }
             }
 
             fclose(f_in);
         }
 
-        success = PRF_GILOW1(success);
-#endif // RP_NODE
+        error = PRF_GIHIGH1(error);
+
+        if(error){
+            
+            free_r_2d(norm_database);
+
+            return error;
+        }
     }
 
-    node_to_host_int_1(success);
-    if(success < 0)
-        return success;
+    // calc rec_matrix
+    {
+        if(myid == 0){
+            
+            rec_matrix = malloc_r_2d(frame_count, frame_count);
+        }
+        
+        sum_of_all_norms = 0.0;
 
-    number_of_jumps = 0;
+        for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-    for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
+            for(i_norm = 0; i_norm < norm_count; i_norm++){
 
-        /* calc Rec_Matrix */
-        {
-#if RP_NODE
-            double  mean_norm, sum_of_all_norms = 0.0;
-
-            for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++){
-
-                    sum_of_all_norms += Norm_Database[i_frame][i_norm];
-                }
-            }
-
-            mean_norm = PRF_GRSUM1(sum_of_all_norms) /
-                (double) PRF_GISUM1(rcfd->Norms->number_of_norms) /
-                (double) rcfd->Solver_Dict->number_of_frames;
-#endif // RP_NODE
-
-            for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                for(i_frame2 = 0; i_frame2 < rcfd->Solver_Dict->number_of_frames; i_frame2++){
-#if RP_NODE
-                    norm = 0.0;
-
-                    for(i_norm = 0; i_norm < rcfd->Norms->number_of_norms; i_norm++){
-
-                        i_cell = i_norm * rcfd->Norm_Dict->coarse_graining;
-
-                        if( _C(i_layer).island_id[i_cell] == i_island){
-
-                            diff = fabs(Norm_Database[i_frame][i_norm] - Norm_Database[i_frame2][i_norm]);
-
-                            if(rcfd->Norm_Dict->larger_than_mean_norm_only){
-
-                                if(diff > mean_norm){
-
-                                    norm += diff;
-                                }
-                            }
-                            else{
-
-                                norm += diff;
-                            }
-                        }
-                    }
-
-                    norm = PRF_GRSUM1(norm);
-#endif // RP_NODE
-
-                    node_to_host_real_1(norm);
-
-#if RP_HOST
-#ifdef RCFD_STANDALONE
-                    if(myid == 0)
-#endif
-                    {
-                        Rec_matrix[i_frame][i_frame2] = norm;
-                        Rec_matrix[i_frame2][i_frame] = norm;
-                    }
-#endif // RP_HOST
-                }
+                sum_of_all_norms += norm_database[i_frame][i_norm];
             }
         }
 
-        /* calc jumps */
-#ifdef RCFD_STANDALONE
-        if(myid == 0)
-#endif
-        {
-#if RP_HOST
-            switch (rcfd->Rec_Dict->format){
+        mean_norm = PRF_GRSUM1(sum_of_all_norms) /
+            (double) PRF_GISUM1(norm_count) /
+            (double) frame_count;
 
-                case RCFD_REC_QUARTER_JUMPS:
-                {
-                    int N1_4=(int)floor((double)rcfd->Solver_Dict->number_of_frames/4.);
-                    int N2_4=(int)floor((double)rcfd->Solver_Dict->number_of_frames/2.);
-                    int N3_4=(int)floor((double)rcfd->Solver_Dict->number_of_frames*3./4.);
+        for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                    int j_frame, j_frame_min = 0;
+            for(i_frame2 = 0; i_frame2 < frame_count; i_frame2++){
 
-                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                norm = 0.0;
 
-                        diff = 1e10; /* something large */
+                for(i_norm = 0; i_norm < norm_count; i_norm++){
 
-                        if(i_frame <= N1_4){
+                    diff = fabs(norm_database[i_frame][i_norm] - norm_database[i_frame2][i_norm]);
 
-                            for(j_frame = N2_4; j_frame < N3_4; j_frame++){
+                    if(rcfd->Norm_Dict->larger_than_mean_norm_only){
 
-                                if(Rec_matrix[i_frame][j_frame] < diff){
+                        if(diff > mean_norm){
 
-                                    diff = Rec_matrix[i_frame][j_frame];
-                                    j_frame_min = j_frame;
-                                }
-                            }
+                            norm += diff;
                         }
-                        else if(i_frame <= N2_4){
-
-                            for(j_frame = N3_4; j_frame < rcfd->Solver_Dict->number_of_frames; j_frame++){
-
-                                if (Rec_matrix[i_frame][j_frame] < diff){
-
-                                    diff = Rec_matrix[i_frame][j_frame];
-                                    j_frame_min = j_frame;
-                                }
-                            }
-                        }
-                        else if(i_frame <= N3_4){
-
-                            for(j_frame = 0; j_frame < N1_4; j_frame++){
-
-                                if (Rec_matrix[i_frame][j_frame] < diff){
-
-                                    diff = Rec_matrix[i_frame][j_frame];
-                                    j_frame_min = j_frame;
-                                }
-                            }
-                        }
-                        else{
-
-                            for(j_frame = N1_4; j_frame < N2_4; j_frame++){
-
-                                if (Rec_matrix[i_frame][j_frame] < diff){
-
-                                    diff = Rec_matrix[i_frame][j_frame];
-                                    j_frame_min = j_frame;
-                                }
-                            }
-                        }
-
-                        Rec_jump[i_frame] = j_frame_min;
-                        Rec_jump_diff[i_frame] = diff;
                     }
+                    else{
 
-                    break;
+                        norm += diff;
+                    }
                 }
-                case RCFD_REC_OFF_DIAGONAL_BAND:
-                {
-                    int j_frame, j_frame_min = 0;
 
-                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                norm = PRF_GRSUM1(norm);
 
-                        diff = 1e10;
-
-                        if(i_frame > rcfd->Rec_Dict->off_diagonal_band_width){
-
-                            for(j_frame = 0; j_frame < (i_frame - rcfd->Rec_Dict->off_diagonal_band_width); j_frame++){
-
-                                if (Rec_matrix[i_frame][j_frame] < diff){
-
-                                    diff = Rec_matrix[i_frame][j_frame];
-                                    j_frame_min = j_frame;
-                                }
-                            }
-                        }
-
-                        if(i_frame < (rcfd->Solver_Dict->number_of_frames - rcfd->Rec_Dict->off_diagonal_band_width)){
-
-                            for(j_frame = (i_frame + rcfd->Rec_Dict->off_diagonal_band_width); j_frame < rcfd->Solver_Dict->number_of_frames; j_frame++){
-
-                                if (Rec_matrix[i_frame][j_frame] < diff){
-
-                                    diff = Rec_matrix[i_frame][j_frame];
-                                    j_frame_min = j_frame;
-                                }
-                            }
-                        }
-
-                        Rec_jump[i_frame] = j_frame_min;
-                        Rec_jump_diff[i_frame] = diff;
-                    }
-
-                    break;
-                }
-                case RCFD_REC_REPLAY:
-                {
-                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                        if(i_frame < (rcfd->Solver_Dict->number_of_frames - 1)){
-
-                            Rec_jump[i_frame] = i_frame + 1;
-                            Rec_jump_diff[i_frame] = Rec_matrix[i_frame][(i_frame + 1)];
-                        }
-                        else{
-
-                            Rec_jump[i_frame] = 0;
-                            Rec_jump_diff[i_frame] = Rec_matrix[i_frame][0];
-                        }
-                    }
-                    break;
+                if(myid == 0){
+                    
+                    rec_matrix[i_frame][i_frame2] = norm;
+                    rec_matrix[i_frame2][i_frame] = norm;
                 }
             }
-#endif // RP_HOST
         }
+    }
 
-        /* write matrix, jumps */
-#ifdef RCFD_STANDALONE
-        if(myid == 0)
-#endif
-        {
-#if RP_HOST
-            /* Rec Matrix */
+    // calc jumps
+    if(myid == 0){
+
+        rec_jump =      malloc(frame_count * sizeof(int));
+        rec_jump_diff = malloc(frame_count * sizeof(double));
+
+        switch (rec_format){
+
+            case RCFD_REC_QUARTER_JUMPS:
             {
-                sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->Matrix_filename, rcfd->Solver->current_state, rcfd->Solver->current_state, i_island);
+                int N1_4=(int)floor((double)frame_count/4.);
+                int N2_4=(int)floor((double)frame_count/2.);
+                int N3_4=(int)floor((double)frame_count*3./4.);
 
-                f_out = fopen(file_name, "w");
+                int j_frame, j_frame_min = 0;
 
-                if(f_out == NULL){
+                for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                    report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
-                                 "prep_write_recurrence: failed to open: '%s'.", file_name);
-                    success = -1;
-                    break;
+                    diff = 1e10; /* something large */
+
+                    if(i_frame <= N1_4){
+
+                        for(j_frame = N2_4; j_frame < N3_4; j_frame++){
+
+                            if(rec_matrix[i_frame][j_frame] < diff){
+
+                                diff = rec_matrix[i_frame][j_frame];
+                                j_frame_min = j_frame;
+                            }
+                        }
+                    }
+                    else if(i_frame <= N2_4){
+
+                        for(j_frame = N3_4; j_frame < rcfd->Solver_Dict->number_of_frames; j_frame++){
+
+                            if (rec_matrix[i_frame][j_frame] < diff){
+
+                                diff = rec_matrix[i_frame][j_frame];
+                                j_frame_min = j_frame;
+                            }
+                        }
+                    }
+                    else if(i_frame <= N3_4){
+
+                        for(j_frame = 0; j_frame < N1_4; j_frame++){
+
+                            if (rec_matrix[i_frame][j_frame] < diff){
+
+                                diff = rec_matrix[i_frame][j_frame];
+                                j_frame_min = j_frame;
+                            }
+                        }
+                    }
+                    else{
+
+                        for(j_frame = N1_4; j_frame < N2_4; j_frame++){
+
+                            if (rec_matrix[i_frame][j_frame] < diff){
+
+                                diff = rec_matrix[i_frame][j_frame];
+                                j_frame_min = j_frame;
+                            }
+                        }
+                    }
+
+                    rec_jump[i_frame] = j_frame_min;
+                    rec_jump_diff[i_frame] = diff;
                 }
 
-                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                break;
+            }
+            case RCFD_REC_OFF_DIAGONAL_BAND:
+            {
+                int j_frame, j_frame_min = 0;
 
-                    for(i_frame2 = 0; i_frame2 < rcfd->Solver_Dict->number_of_frames; i_frame2++){
+                for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                        fprintf(f_out, "%e ", Rec_matrix[i_frame][i_frame2]);
+                    diff = 1e10;
+
+                    if(i_frame > rcfd->Rec_Dict->off_diagonal_band_width){
+
+                        for(j_frame = 0; j_frame < (i_frame - rcfd->Rec_Dict->off_diagonal_band_width); j_frame++){
+
+                            if (rec_matrix[i_frame][j_frame] < diff){
+
+                                diff = rec_matrix[i_frame][j_frame];
+                                j_frame_min = j_frame;
+                            }
+                        }
+                    }
+
+                    if(i_frame < (rcfd->Solver_Dict->number_of_frames - rcfd->Rec_Dict->off_diagonal_band_width)){
+
+                        for(j_frame = (i_frame + rcfd->Rec_Dict->off_diagonal_band_width); 
+                            j_frame < rcfd->Solver_Dict->number_of_frames; 
+                            j_frame++){
+
+                            if (rec_matrix[i_frame][j_frame] < diff){
+
+                                diff = rec_matrix[i_frame][j_frame];
+                                j_frame_min = j_frame;
+                            }
+                        }
+                    }
+
+                    rec_jump[i_frame] = j_frame_min;
+                    rec_jump_diff[i_frame] = diff;
+                }
+
+                break;
+            }
+            case RCFD_REC_REPLAY:
+            {
+                for(i_frame = 0; i_frame < frame_count; i_frame++){
+
+                    if(i_frame < (rcfd->Solver_Dict->number_of_frames - 1)){
+
+                        rec_jump[i_frame] = i_frame + 1;
+                        rec_jump_diff[i_frame] = rec_matrix[i_frame][(i_frame + 1)];
+                    }
+                    else{
+
+                        rec_jump[i_frame] = 0;
+                        rec_jump_diff[i_frame] = rec_matrix[i_frame][0];
+                    }
+                }
+                break;
+            }
+        
+            default: break;
+        }
+    }
+
+    // write matrix, jumps
+    if(myid == 0){
+
+        // rec matrix
+        {
+            sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->Matrix_filename, i_state, i_state, i_island);
+
+            f_out = fopen(file_name, "w");
+
+            if(f_out == NULL){
+
+                report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
+                             "prep_write_recurrence: failed to open: '%s'.", file_name);
+                error = 1;
+            }
+            else{
+
+                for(i_frame = 0; i_frame < frame_count; i_frame++){
+
+                    for(i_frame2 = 0; i_frame2 < frame_count; i_frame2++){
+
+                        fprintf(f_out, "%e ", rec_matrix[i_frame][i_frame2]);
                     }
 
                     fprintf(f_out, "\n");
@@ -2908,76 +2890,88 @@ int prep_write_recurrence(rCFD_type *rcfd)
                 report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
                              "prep_write_recurrence: wrote %dx%d recurrence matrix to '%s'",
                              i_frame, i_frame2, file_name);
+
                 fclose(f_out);
             }
+        }
 
-            /* Rec Path */
-            {
-                sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, rcfd->Solver->current_state, rcfd->Solver->current_state, i_island);
+        // rec path
+        {
+            sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state, i_island);
 
-                f_out = fopen(file_name, "w");
+            f_out = fopen(file_name, "w");
 
-                if(f_out == NULL){
+            if(f_out == NULL){
 
-                    report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
-                    success = -1;
-                    break;
-                }
+                report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, 
+                             "prep_write_recurrence: failed to open: '%s'.", 
+                             file_name);
 
-                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                    fprintf(f_out, "%d \n", Rec_jump[i_frame]);
-                }
-
-                report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, "prep_write_recurrence: wrote %d path entries to '%s'", i_frame, file_name);
-                fclose(f_out);
-
-                ++number_of_jumps;
+                error = 1;
             }
+            else{
 
-            /* Rec Path Diff */
-            {
-                sprintf(file_name, "%s_diff_%d_%d_%d", rcfd->File_Dict->Jump_filename, rcfd->Solver->current_state, rcfd->Solver->current_state, i_island);
+                for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                f_out = fopen(file_name, "w");
-
-                if(f_out == NULL){
-
-                    report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, "prep_write_recurrence: failed to open: '%s'.", file_name);
-                    success = -1;
-                    break;
+                    fprintf(f_out, "%d \n", rec_jump[i_frame]);
                 }
 
-                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                    fprintf(f_out, "%e \n", Rec_jump_diff[i_frame]);
-                }
-
-                report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, "prep_write_recurrence: wrote %d path diff entries to '%s'", i_frame, file_name);
+                report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, 
+                             "prep_write_recurrence: wrote %d path entries to '%s'", 
+                             i_frame, file_name);
+                             
                 fclose(f_out);
             }
-#endif // RP_HOST
+        }
+
+        // rec path diff
+        {
+            sprintf(file_name, "%s_diff_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state, i_island);
+
+            f_out = fopen(file_name, "w");
+
+            if(f_out == NULL){
+
+                report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, 
+                             "prep_write_recurrence: failed to open: '%s'.", 
+                             file_name);
+
+                error = 1;
+            }
+            else{
+                
+                for(i_frame = 0; i_frame < frame_count; i_frame++){
+
+                    fprintf(f_out, "%e \n", rec_jump_diff[i_frame]);
+                }
+
+                report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, 
+                             "prep_write_recurrence: wrote %d path diff entries to '%s'", 
+                             i_frame, file_name);
+
+                fclose(f_out);
+            }
+        }
+    
+    }
+
+    // free local vars
+    {
+        free_r_2d(norm_database);
+        
+        if(myid == 0){
+                
+            free_r_2d(rec_matrix);
+            free(rec_jump);
+            free(rec_jump_diff);
         }
     }
 
-    host_to_node_int_1(success);
-
-    /* free local vars */
-    {
-#if RP_NODE
-        free_r_2d(Norm_Database);
-#endif // RP_NODE
-
-#if RP_HOST
-        free_r_2d(Rec_matrix);
-        free(Rec_jump);
-        free(Rec_jump_diff);
+    error = PRF_GIHIGH1(error);
+    
+    return error;
 #endif
-    }
-
-    report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE, "prep_write_recurrence: wrote %d jump vector(s)", number_of_jumps);
-
-    return success;
+    return -1;
 }
 
 /**

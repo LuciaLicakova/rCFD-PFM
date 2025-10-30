@@ -22,7 +22,6 @@ void free_user(rCFD_type *rcfd);
 void free_rcfd(rCFD_type *rcfd)
 {
     free_report(rcfd);
-    free_parallel(rcfd);
     free_user(rcfd);
 
     free(rcfd);
@@ -125,7 +124,7 @@ void free_c2c(rCFD_type *rcfd)
 #endif
 }
 
-void free_parallel_comm(rCFD_type *rcfd)
+void free_parallel(rCFD_type *rcfd)
 {
 #if RP_NODE
 
@@ -178,6 +177,9 @@ void free_parallel_comm(rCFD_type *rcfd)
 
     free(rcfd->Parallel->transfer_data_in );
     free(rcfd->Parallel->transfer_data_out);
+
+    free(rcfd->Parallel);
+    rcfd->Parallel = NULL;
 #endif
 }
 
@@ -619,12 +621,6 @@ void free_report(rCFD_type *rcfd)
     }
 }
 
-void free_parallel(rCFD_type *rcfd)
-{
-    free(rcfd->Parallel);
-    rcfd->Parallel = NULL;
-}
-
 void free_user(rCFD_type *rcfd)
 {
     free(rcfd->rCFD_UDF);
@@ -637,7 +633,7 @@ void free_all(rCFD_type *rcfd)
 
     free_c2c(rcfd);
 
-    free_parallel_comm(rcfd);
+    free_parallel(rcfd);
 
     free_balance(rcfd);
 

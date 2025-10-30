@@ -33,6 +33,7 @@
 #include "rCFD_layer.h"
 #include "rCFD_report.h"
 #include "rCFD_topo.h"
+#include "rCFD_shift.h"
 
 void init_user(rCFD_type *rcfd);
 void init_parallel(rCFD_type *rcfd, MPI_Comm comm);
@@ -60,16 +61,15 @@ rCFD_type* init_rcfd(MPI_Comm comm)
 
 #if RP_NODE
     rcfd->Phase_Dict    = NULL;
-    rcfd->Tracer_Dict   = NULL;
-    rcfd->Calibration_Dict  = NULL;
     rcfd->Norm_Dict     = NULL;
     rcfd->Data_Dict     = NULL;
     rcfd->Balance_Dict  = NULL;
     rcfd->Dump_Dict     = NULL;
+    rcfd->Prep_Dict     = NULL;
+    rcfd->C2C_Prep      = NULL;
+    rcfd->C2C           = NULL;
     rcfd->Topo          = NULL;
-    rcfd->Tracer        = NULL;
     rcfd->Norms         = NULL;
-    rcfd->C2Cs          = NULL;
     rcfd->Balance       = NULL;
 #endif
 
@@ -2104,6 +2104,9 @@ void init_parallel_comm(rCFD_type *rcfd)
 
     report_info0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE, "created MPI-grid topology");
 
+    rcfd->Parallel->transfer_data_in  = NULL;
+    rcfd->Parallel->transfer_data_out = NULL;
+
 #endif
 }
 
@@ -2211,12 +2214,12 @@ void init_all(rCFD_type *rcfd, int mode)
     /* 11. Topo */
     init_topo(rcfd);
 
+    /* 11. Dump_Dict */
+    init_dump_dict(rcfd);
+
     /* 12. C2Cs */
     /* only used in preparation mode */
     init_c2c_prep(rcfd);
-
-    /* 11. Dump_Dict */
-    init_dump_dict(rcfd);
 
     /* 13. Rec */
     init_rec(rcfd);
@@ -2234,13 +2237,14 @@ void init_all(rCFD_type *rcfd, int mode)
 
     /* 17. Initialize layers */
     /* only used in run mode (preparation mode uses only base layer) */
-    init_coarse_grid_layers(rcfd);
+    //init_coarse_grid_layers(rcfd);
 
     /* 18. Parallel grid communication */
     init_parallel_comm(rcfd);
 
     /* 19. Initialize C2C shifts */
-    init_shift(rcfd);
+    /* only used in run mode */
+    init_c2c(rcfd);
 
     rcfd->initialized   = 1;
 }

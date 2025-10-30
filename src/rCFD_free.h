@@ -125,6 +125,62 @@ void free_c2c(rCFD_type *rcfd)
 #endif
 }
 
+void free_parallel_comm(rCFD_type *rcfd)
+{
+#if RP_NODE
+
+    int i_layer;
+
+    if(rcfd->Parallel->MPI_Topo->MPI_Cell != NULL){
+
+        for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].number_of_ext_cells_per_node != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].number_of_ext_cells_per_node);
+            }
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].number_of_host_cells_per_node != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].number_of_host_cells_per_node);
+            }
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].host_of_cell != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].host_of_cell);
+            }
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].host_of_ext_cells != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].host_of_ext_cells);
+            }
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].hosting_cell_index != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].hosting_cell_index);
+            }
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].host2ext_index != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].host2ext_index);
+            }
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].data != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].data);
+            }
+        }
+
+        free(rcfd->Parallel->MPI_Topo->MPI_Cell);
+    }
+
+    free(rcfd->Parallel->MPI_Topo);
+
+    free(rcfd->Parallel->transfer_data_in );
+    free(rcfd->Parallel->transfer_data_out);
+#endif
+}
+
 void free_balance(rCFD_type *rcfd)
 {
 #if RP_NODE
@@ -598,7 +654,7 @@ void free_all(rCFD_type *rcfd)
 
     free_c2c(rcfd);
 
-    parallel_free_all(rcfd);
+    free_parallel_comm(rcfd);
 
     free_balance(rcfd);
 

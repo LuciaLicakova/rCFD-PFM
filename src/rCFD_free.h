@@ -281,8 +281,7 @@ void free_topo(rCFD_type *rcfd)
                 free(_C(i_layer).island_id);
 
                 free(_C(i_layer).weight_after_shift);
-
-                free(_C(i_layer).weight_after_swap);
+                free(_C(i_layer).weight_after_swap );
 
                 free_r_3d(_C(i_layer).vof);
 
@@ -297,34 +296,18 @@ void free_topo(rCFD_type *rcfd)
 
                     free(_C(i_layer).data);
                 }
-
-                if(_C(i_layer).data_shift != NULL){
-
-                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-                        free_r_2d(_C(i_layer).data_shift[i_phase]);
-                    }
-
-                    free(_C(i_layer).data_shift);
-                }
-
-                if(_C(i_layer).data_swap != NULL){
-
-                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-                        free_r_2d(_C(i_layer).data_swap[i_phase]);
-                    }
-
-                    free(_C(i_layer).data_swap);
-                }
+                
+                free_r_2d(_C(i_layer).data_shift);
+                free_r_2d(_C(i_layer).data_swap );
+                
+                free(_C(i_layer).data_shift_updated);
 
                 free_r_3d(_C(i_layer).local_diff);
 
                 free(_C(i_layer).drift_exchange);
 
                 free_r_3d(_C(i_layer).cfd_displ);
-
-                free_r_3d(_C(i_layer).cfd_diff);
+                free_r_3d(_C(i_layer).cfd_diff );
 
                 free(_C(i_layer).tmp);
 

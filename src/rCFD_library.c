@@ -157,10 +157,14 @@ void rcfd_read_db(void *handle)
     report_start_timer(rcfd, RCFD_TIMER_READ_DB);
 
     report_start_timer(rcfd, RCFD_TIMER_READ_SHIFT);
+    
     shift_read(rcfd);
-    post_read_shift(rcfd);
-
-    layer_read(rcfd);
+    
+    post_read_shift(rcfd);  
+    
+    //shift_create_shifts_for_upper_layers(rcfd);
+    
+    parallel_shift_init(rcfd);
 
     post_read(rcfd);
 }

@@ -21,62 +21,7 @@
 
 #endif
 
-#if 1 /* typedef */
-#if RP_NODE
-
-    typedef struct MPI_cells_struct
-    {
-        int     total_number_of_ext_cells;          // node-0
-
-        int     number_of_host_cells;
-
-        int     *number_of_ext_cells_per_node;
-
-        int     *number_of_host_cells_per_node;
-
-        int     *host_of_cell;                      /* all nodes: list of host of all cells */
-
-        int     *host_of_ext_cells;                 /* node-0: total list of all ext. cells */
-
-        int     *hosting_cell_index;                /* all nodes: list of cells, which host ext. cells of other nodes */
-
-        int     *host2ext_index;
-
-        double  *data;                              // all nodes: cell_data of corona cells
-
-    } MPI_cells_type;
-
-    typedef struct MPI_topo_struct
-    {
-        MPI_cells_type  *MPI_Cell;
-
-    } MPI_topo_type;
-
-    typedef struct C2C_MPI_shift_struct
-    {
-        int         c0,node0;
-        int         c1,node1;
-        double      w0;
-
-        double      *data;
-
-    } C2C_MPI_shift_type;
-
-    typedef struct C2C_MPI_struct
-    {
-        short               format;
-
-        int                 max_number_of_MPI_shifts;
-
-        C2C_MPI_shift_type  *shifts_in;
-
-        int                 number_of_shifts_in; /* temporally use in C2Cs_prepare */
-
-     } C2C_MPI_type;
-
-#endif
-#endif
-
+#if 1 // parallel utilities
 
 #define TAG_GATHERV 101
 #if defined(RCFD_STANDALONE)
@@ -466,7 +411,8 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
 
     return 0;
 }
-    
+#endif
+
 #if 1 /* defaults for ANSYS/Fluent */
 #if RP_NODE
 

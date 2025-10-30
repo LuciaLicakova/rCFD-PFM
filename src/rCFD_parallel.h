@@ -222,26 +222,6 @@
 
         return count0;
     }
-
-
-    void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
-    {
-#if RP_HOST
-        rcfd->Parallel->MPI_Topo    = NULL;
-        rcfd->Parallel->C2Cs_MPI    = NULL;
-#endif
-#if RP_NODE
-        rcfd->Parallel->MPI_Topo    = (MPI_topo_type*)malloc(sizeof(MPI_topo_type));
-        rcfd->Parallel->C2Cs_MPI    = (C2C_MPI_type*)malloc(sizeof(C2C_MPI_type));
-        rcfd->Parallel->MPI_Topo->MPI_Cell = NULL;
-        rcfd->Parallel->C2Cs_MPI->shifts_in = NULL;
-#endif
-        rcfd->Parallel->finalize = 0;
-        rcfd->Parallel->world = communicator;
-        MPI_Comm_rank(communicator, &rcfd->Parallel->rank);
-        MPI_Comm_size(communicator, &rcfd->Parallel->size);
-    }
-
     
 // parallel gather, broadcastr shifts
 
@@ -484,6 +464,25 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
 #endif
 
 #if 1 /* init */
+
+void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
+{
+#if RP_HOST
+	rcfd->Parallel->MPI_Topo    = NULL;
+	rcfd->Parallel->C2Cs_MPI    = NULL;
+#endif
+#if RP_NODE
+	rcfd->Parallel->MPI_Topo    = (MPI_topo_type*)malloc(sizeof(MPI_topo_type));
+	rcfd->Parallel->C2Cs_MPI    = (C2C_MPI_type*)malloc(sizeof(C2C_MPI_type));
+	rcfd->Parallel->MPI_Topo->MPI_Cell = NULL;
+	rcfd->Parallel->C2Cs_MPI->shifts_in = NULL;
+#endif
+	rcfd->Parallel->finalize = 0;
+	rcfd->Parallel->world = communicator;
+	MPI_Comm_rank(communicator, &rcfd->Parallel->rank);
+	MPI_Comm_size(communicator, &rcfd->Parallel->size);
+}
+
 #if RP_NODE
 
     void parallel_init_topology(rCFD_type *rcfd, short i_layer)

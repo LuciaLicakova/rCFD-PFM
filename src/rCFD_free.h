@@ -13,11 +13,12 @@
 
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
+#include "rCFD_shift.h"
 
 void free_report(rCFD_type *rcfd);
 void free_parallel(rCFD_type *rcfd);
 void free_user(rCFD_type *rcfd);
-
+void free_lists_of_shift(rCFD_type *rcfd, C2C_Shift_type *shifts);
 
 void free_rcfd(rCFD_type *rcfd)
 {
@@ -532,6 +533,7 @@ void free_phase_dict(rCFD_type *rcfd)
 
 void free_solver(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(rcfd->Solver != NULL){
 
         free(rcfd->Solver->timestep_width);
@@ -539,6 +541,7 @@ void free_solver(rCFD_type *rcfd)
         free(rcfd->Solver);
         rcfd->Solver = NULL;
     }
+#endif
 }
 
 void free_file_dict(rCFD_type *rcfd)

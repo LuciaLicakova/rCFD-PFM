@@ -2123,13 +2123,6 @@ void init_c2c(rCFD_type *rcfd)
         if(!error){
             
             default_c2c(rcfd);
-/*      
-            if(rcfd->Solver_Dict->number_of_layers > 1){
-
-                parallel_init_upper_layer_C2Cs(rcfd);
-            }
-
-            parallel_init_C2Cs(rcfd); */
         }
         else{
             

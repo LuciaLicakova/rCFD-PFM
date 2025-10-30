@@ -426,6 +426,331 @@ int shift_check_shift_error(rCFD_type* rcfd, C2C_Shift_type *shift, int shift_ty
     return -1;
 }
 
+/**
+ * @brief Reads cell-to-cell shifts from file to one frame shift(_in)
+ *
+ * @param rcfd            pointer to previously created rCFD instance 
+ * @param fi              file pointer
+ * @param frame_shifts    pointer to frame_shifts (of a given format)
+ * @param frame_shifts_in pointer to frame_shifts_in (of a given format)
+ * @retval number of written shifts or -1 if error or called by host
+ */
+int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts, C2C_Shift_type* frame_shifts_in)
+{
+#if RP_NODE
+
+#if 1 // local vars (with initializations)
+    int     i_shift;
+    
+    int     i_read, i_read_inside, i_read_to;
+    
+    int     c0, node0, c1, node1, w0int;
+    
+    int     shift_format = rcfd->Solver_Dict->C2C_shift_format;
+    
+    int     shifts_count, shifts_inside_node_count, shifts_to_node_count;
+    
+    double  w0;
+    
+    C2C_Shift_type  tmp_frame_shifts;
+#endif
+
+    // read per-frame header line
+    switch (shift_format){
+        
+        case RCFD_SHIFT_C0_N0_C1_N1_W0:
+        {
+            fscanf(fi,"%d \n",&shifts_count);
+            
+            report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                "myid %d shifts_count %d",
+                myid, shifts_count);
+
+            break;
+        }
+
+        case RCFD_SHIFT_C0_N0_C1_W0:
+        case RCFD_SHIFT_C0_N0_C1_W0CHAR:
+        case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
+        {
+            fscanf(fi,"%d %d\n",&shifts_inside_node_count, &shifts_to_node_count);
+            
+            shifts_count = shifts_inside_node_count + shifts_to_node_count;
+            
+            report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                "myid %d shifts_count %d shifts_inside_node_count %d shifts_to_node_count %d",
+                myid, shifts_count, shifts_inside_node_count, shifts_to_node_count);
+            
+            break;
+        }
+
+        default: break;
+    }
+
+    // allocate frame_shifts and init their shifts_count
+    switch (shift_format){
+        
+        case RCFD_SHIFT_C0_N0_C1_N1_W0:
+        {
+            shift_allocate_lists(rcfd, &tmp_frame_shifts, shifts_count, RCFD_SHIFT_TYPE_UNKNOWN);
+
+            report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                "myid %d tmp_frame_shifts.c0 %p",
+                myid, tmp_frame_shifts.c0);
+            
+            break;
+        }
+
+        case RCFD_SHIFT_C0_N0_C1_W0:
+        case RCFD_SHIFT_C0_N0_C1_W0CHAR:
+        case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
+        {
+            shift_allocate_lists(rcfd, frame_shifts,    shifts_inside_node_count, RCFD_SHIFT_TYPE_INSIDE  );
+            shift_allocate_lists(rcfd, frame_shifts_in, shifts_to_node_count    , RCFD_SHIFT_TYPE_INCOMING);
+            
+            //report_print(rcfd, "myid %d frame_shifts->c0 %p frame_shifts_in->c0 %p",
+              //myid, frame_shifts->c0, frame_shifts_in->c0);
+            break;
+        }
+
+        default: break;
+    }
+
+    // fill frame_shifts(_in)
+    switch (shift_format){ 
+        
+        case RCFD_SHIFT_C0_N0_C1_N1_W0:
+        {
+            // read unsorted shifts into tmp_frame_shifts
+            {
+                i_read_inside = 0;
+                i_read_to =     0;
+                i_read =        0;
+                
+                for(i_shift = 0; i_shift < shifts_count; i_shift++){
+                
+                    fscanf(fi,"%d %d %d %d %le\n", &c0, &node0, &c1, &node1, &w0);
+                
+                    tmp_frame_shifts.c0   [i_read] = c0;
+                    tmp_frame_shifts.node0[i_read] = node0;
+                    tmp_frame_shifts.c1   [i_read] = c1;
+                    tmp_frame_shifts.node1[i_read] = node1;
+                    tmp_frame_shifts.w0   [i_read] = w0;
+
+                    if(node0 == node1){
+
+                        i_read_inside++;
+                    }
+                    else{
+
+                        i_read_to++;
+                    }
+                    
+                    i_read++;
+                }
+
+                shifts_inside_node_count = i_read_inside;
+                shifts_to_node_count =     i_read_to;
+
+                report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                    "myid %d filled tmp_frame_shifts", myid);
+
+            }
+            
+            // write sorted shifts into frame_shifts and fram_shifts_in
+            {   
+                shift_allocate_lists(rcfd, frame_shifts,    shifts_inside_node_count, RCFD_SHIFT_TYPE_INSIDE  );
+                shift_allocate_lists(rcfd, frame_shifts_in, shifts_to_node_count    , RCFD_SHIFT_TYPE_INCOMING);
+                
+                i_read_inside = 0;
+                i_read_to =     0;
+                
+                for(i_shift = 0; i_shift < shifts_count; i_shift++){                    
+
+                    node0 = tmp_frame_shifts.node0[i_shift];
+                    node1 = tmp_frame_shifts.node1[i_shift];
+
+                    if(node0 == node1){
+
+                        frame_shifts->c0   [i_read_inside] = tmp_frame_shifts.c0   [i_shift];
+                        frame_shifts->node0[i_read_inside] = tmp_frame_shifts.node0[i_shift];
+                        frame_shifts->c1   [i_read_inside] = tmp_frame_shifts.c1   [i_shift];
+                        frame_shifts->node1[i_read_inside] = tmp_frame_shifts.node1[i_shift];
+                        frame_shifts->w0   [i_read_inside] = tmp_frame_shifts.w0   [i_shift];
+
+                        i_read_inside++;
+                    }
+                    else{
+
+                        frame_shifts_in->c0   [i_read_to] = tmp_frame_shifts.c0   [i_shift];
+                        frame_shifts_in->node0[i_read_to] = tmp_frame_shifts.node0[i_shift];
+                        frame_shifts_in->c1   [i_read_to] = tmp_frame_shifts.c1   [i_shift];
+                        frame_shifts_in->node1[i_read_to] = tmp_frame_shifts.node1[i_shift];
+                        frame_shifts_in->w0   [i_read_to] = tmp_frame_shifts.w0   [i_shift];
+
+                        i_read_to++;
+                    }                       
+                }
+            }
+            
+            report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                "myid %d filled frame_shifts(_in)", myid);
+
+                break;
+        }
+        
+        case RCFD_SHIFT_C0_N0_C1_W0:
+        {
+            for(i_shift = 0; i_shift < shifts_inside_node_count; i_shift++){
+                
+                fscanf(fi,"%d %d %le\n", &c0, &c1, &w0);
+            
+                frame_shifts->c0 [i_shift] = c0;
+                frame_shifts->c1 [i_shift] = c1;
+                frame_shifts->w0 [i_shift] = w0;
+            }                       
+
+            for(i_shift = 0; i_shift < shifts_to_node_count; i_shift++){
+                
+                fscanf(fi,"%d %d %d %le\n", &c0, &node0, &c1, &w0);
+            
+                frame_shifts_in->c0    [i_shift] = c0;
+                frame_shifts_in->node0 [i_shift] = node0;
+                frame_shifts_in->c1    [i_shift] = c1;
+                frame_shifts_in->w0    [i_shift] = w0;
+            }
+
+            break;
+        }               
+        
+        case RCFD_SHIFT_C0_N0_C1_W0CHAR:
+        {
+            for(i_shift = 0; i_shift < shifts_inside_node_count; i_shift++){
+                
+                fscanf(fi,"%d %d %d\n", &c0, &c1, &w0int);
+            
+                frame_shifts->c0     [i_shift] = c0;
+                frame_shifts->c1     [i_shift] = c1;
+                frame_shifts->w0char [i_shift] = (unsigned char)w0int;
+            }                       
+
+            for(i_shift = 0; i_shift < shifts_to_node_count; i_shift++){
+                
+                fscanf(fi,"%d %d %d %d\n", &c0, &node0, &c1, &w0int);
+            
+                frame_shifts_in->c0     [i_shift] = c0;
+                frame_shifts_in->node0  [i_shift] = node0;
+                frame_shifts_in->c1     [i_shift] = c1;
+                frame_shifts_in->w0char [i_shift] = (unsigned char)w0int;
+            }
+
+            break;
+        }               
+        
+        case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
+        {
+            for(i_shift = 0; i_shift < shifts_inside_node_count; i_shift++){
+                
+                fscanf(fi,"%d %d %d\n", &c0, &c1, &w0int);
+            
+                frame_shifts->c0     [i_shift] = c0;
+                frame_shifts->c1     [i_shift] = c1;
+                frame_shifts->w0char [i_shift] = (unsigned char)w0int;
+            }                       
+
+            for(i_shift = 0; i_shift < shifts_to_node_count; i_shift++){
+                
+                fscanf(fi,"%d %d %d %d\n", &c0, &node0, &c1, &w0int);
+            
+                frame_shifts_in->c0        [i_shift] = c0;
+                frame_shifts_in->node0char [i_shift] = (unsigned char)node0;
+                frame_shifts_in->c1        [i_shift] = c1;
+                frame_shifts_in->w0char    [i_shift] = (unsigned char)w0int;
+            }
+
+            break;
+        }               
+    
+        default: break;
+    }
+
+    return shifts_count;
+#endif
+    return -1;
+}
+
+void shift_read(rCFD_type* rcfd)
+{
+#if RP_NODE
+
+#if 1   // local vars declare and init
+    int     i_state, i_phase, i_frame;
+    
+    int     base_layer = 0;
+    
+    int     state_count = rcfd->Solver_Dict->number_of_states;
+    int     phase_count = rcfd->Solver_Dict->number_of_phases;
+    int     frame_count = rcfd->Solver_Dict->number_of_frames;
+
+    int     total_shifts_count =  0;
+    int     shifts_read_count =   0;
+    int     shifts_pruned_count = 0;
+    
+    int     waterproof_shifts        = 0;
+    int     invalid_shifts_exist     = 1; 
+    int     shift_weights_add_to_one = 0;
+    
+    FILE    *fi = NULL;
+    char    filename[40];
+#endif
+
+    for(i_state = 0; i_state < state_count; i_state++){
+
+        for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+            // open file, exit if error
+            {
+                sprintf(filename,"%s_%d_%d_%d", rcfd->File_Dict->C2C_filename, i_state, i_phase, myid);
+
+                fi = fopen(filename,"r");
+                
+                if(!fi){
+                    
+                    report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                 "[%d] shift_read: could not open %s",
+                                 myid, filename);
+                                 
+                    return;
+                }
+            }
+
+            for(i_frame = 0; i_frame < frame_count; i_frame++){
+
+                shifts_read_count = read_shifts_of_frame(rcfd, 
+                                                         fi, 
+                                                         &rcfd->C2C[i_state][i_phase][i_frame][base_layer].shifts, 
+                                                         &rcfd->C2C[i_state][i_phase][i_frame][base_layer].shifts_in);
+
+                //shifts_pruned_count = prune_shifts_of_frame(rcfd, &frame_shifts, &frame_shifts_in);
+
+                total_shifts_count += PRF_GISUM1(shifts_read_count - shifts_pruned_count);
+
+                /*check_cure_shifts_of_frame(rcfd,
+                                           &frame_shifts, &frame_shifts_in,
+                                           &waterproof_shifts, &invalid_shifts_exist, &shift_weights_add_to_one);*/
+                
+                rcfd->C2C[i_state][i_phase][i_frame][base_layer].waterproof_shifts        = waterproof_shifts;
+                rcfd->C2C[i_state][i_phase][i_frame][base_layer].invalid_shifts_exist     = invalid_shifts_exist;
+                rcfd->C2C[i_state][i_phase][i_frame][base_layer].shift_weights_add_to_one = shift_weights_add_to_one;
+            }
+
+            fclose(fi);
+        }
+    }
+
+    rcfd->Solver->total_shift_read_count = total_shifts_count;
+#endif
+}
 
     void shift_local_data(rCFD_type* rcfd, const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
     {

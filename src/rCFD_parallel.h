@@ -115,6 +115,45 @@
 #endif // RP_NODE
     }
 
+    /**
+     * @brief Gather varying amounts of char data from all processes to the root process
+     * @param sarray        starting address of send buffer
+     * @param scount        number of elements in send buffer
+     * @param rarray        address of receive buffer (significant only at root)
+     * @param recvcounts    array (of length compute_node_count) containing the number of elements
+     *                      that are received from each process (significant only at root)
+     * @param displs        array (of length compute_node_count) containing the displacements
+     *                      relative to rarray at which to place the incoming data from each process
+     *                      (significant only at root)
+     * @param root          rank of receiving process
+     */
+    void prf_gatherv_char(char *sarray, int scount, char *rarray, const int recvcounts[], const int displs[], int root)
+    {
+#if RP_NODE
+        int i_proc;
+
+        if(myid != root){
+            if(scount > 0){
+                PRF_CSEND_CHAR(root, sarray, scount, TAG_GATHERV);
+            }
+            return;
+        }
+
+        for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+            if(recvcounts[i_proc] > 0){
+                if(i_proc == root){
+                    if(scount > 0){
+                        memcpy(&rarray[displs[i_proc]], sarray, recvcounts[i_proc] * sizeof(char));
+                    }
+                }
+                else{
+                    PRF_CRECV_CHAR(i_proc, &rarray[displs[i_proc]], recvcounts[i_proc], TAG_GATHERV);
+                }
+            }
+        }
+#endif // RP_NODE
+    }
+	
 #endif // RCFD_STANDALONE
 
     /**
@@ -223,7 +262,7 @@
         return count0;
     }
     
-// parallel gather, broadcastr shifts
+// parallel gather, broadcast shifts
 
 int parallel_gatherv0_shifts(rCFD_type *rcfd, 
                              C2C_Shift_type source_shifts, int  source_shifts_count, 
@@ -391,6 +430,7 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
 
     return 0;
 }
+
 #endif
 
 #if 1 /* defaults for ANSYS/Fluent */

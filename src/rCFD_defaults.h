@@ -14,6 +14,7 @@
 #include "rCFD.h"
 #include "rCFD_macros.h"
 #include "rCFD_types.h"
+#include "rCFD_shift.h"
 
 #include <time.h>
 #include <stdio.h>
@@ -39,7 +40,6 @@
         memset(rcfd->Report->number_of_reports[0], 0, RCFD_REPORT_CATEGORY_MAX * RCFD_REPORT_MAX * sizeof(int));
         memset(rcfd->Report->timers, 0, RCFD_TIMER_MAX * sizeof(Timer_type*));
     }
-
 
     /* A. default Dicts */
 
@@ -71,6 +71,8 @@
         rcfd->Solver_Dict->interpolation_on =          0;
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
 
+        rcfd->Solver_Dict->C2C_shift_format = RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR;
+
         rcfd->Solver_Dict->max_number_of_cells_per_time_step = 10;
 
         rcfd->Solver_Dict->time_steps_per_monitoring_interval =   10;
@@ -100,6 +102,8 @@
 
         rcfd->Solver_Dict->balance_correction_update = 1;
         rcfd->Solver_Dict->control_conc_sum_on = 1;
+
+        rcfd->Solver_Dict->max_phase_data_count = 1;
     }
 
     void default_File_Dict(rCFD_type* rcfd)
@@ -875,6 +879,38 @@
             memset(rcfd->C2C_Prep[i_phase].dist,         0.0,     shifts_count * sizeof(double));
             memset(rcfd->C2C_Prep[i_phase].c0_coords[0], 0.0, 3 * shifts_count * sizeof(double));
             memset(rcfd->C2C_Prep[i_phase].displ[0],     0.0, 3 * shifts_count * sizeof(double));
+        }
+#endif
+    }
+
+    void default_c2c(rCFD_type* rcfd)
+    {
+#if RP_NODE
+        int i_state, i_phase, i_frame, i_layer;
+
+        for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
+
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+
+                    for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+
+                        rcfd->C2C[i_state][i_phase][i_frame][i_layer].waterproof_shifts =        0;
+                        rcfd->C2C[i_state][i_phase][i_frame][i_layer].invalid_shifts_exist =     1;
+                        rcfd->C2C[i_state][i_phase][i_frame][i_layer].shift_weights_add_to_one = 0;
+                        rcfd->C2C[i_state][i_phase][i_frame][i_layer].c1_is_interior_cell =      1;
+
+                        shift_initialize_lists(rcfd, &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts    );
+                        shift_initialize_lists(rcfd, &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in );
+                        shift_initialize_lists(rcfd, &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out);
+
+                        memset(rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_to_node_count, 0, compute_node_count * sizeof(int));
+
+                        rcfd->C2C[i_state][i_phase][i_frame][i_layer].out2in = NULL;
+                    }
+                }
+            }
         }
 #endif
     }

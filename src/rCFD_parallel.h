@@ -1765,24 +1765,6 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
 #endif
     }
 
-    void parallel_monitor_data_fluxes(rCFD_type *rcfd, const int i_state, const int i_layer, const int i_phase, const int i_island, const int i_frame)
-    {
-#if RP_NODE
-
-        int     i_data;
-
-        //loop_data
-        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-            if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_LOCAL){
-
-                report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN_BALANCE,
-                                "parallel_monitor_data_fluxes: Not implemented yet");
-            }
-        }
-#endif
-    }
-
 #endif
 
 /*****************************************************************************/

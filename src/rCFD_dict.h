@@ -1825,6 +1825,7 @@ int set_solver_dict_property_s(void *handle, const char *property, const char *v
             else{
 
                 report_dict_invalid_value_s(rcfd, "solver", property, value);
+                return -1;
             }
         }
         else if(strcmp(property, "local_diff_format") == 0){
@@ -1842,14 +1843,14 @@ int set_solver_dict_property_s(void *handle, const char *property, const char *v
                 report_dict_invalid_value_s(rcfd, "solver", property, value);
                 return -1;
             }
-
-            return 0;
         }
         else{
 
             report_dict_unknown_property(rcfd, "solver", property, "string");
             return -1;
         }
+
+        return 0;
     }
 
     return -1;

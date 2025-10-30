@@ -2110,6 +2110,37 @@ void init_parallel_comm(rCFD_type *rcfd)
 #endif
 }
 
+void init_c2c(rCFD_type *rcfd)
+{
+#if RP_NODE
+
+    rcfd->C2C = NULL;
+
+    if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
+        
+        int error = shift_allocate_run(rcfd);
+        
+        if(!error){
+            
+            default_c2c(rcfd);
+/*      
+            if(rcfd->Solver_Dict->number_of_layers > 1){
+
+                parallel_init_upper_layer_C2Cs(rcfd);
+            }
+
+            parallel_init_C2Cs(rcfd); */
+        }
+        else{
+            
+            report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE, 
+                         "init_c2c [%2d], shift_allocate_run failed",
+                         myid);
+        }
+    }
+#endif
+}
+
 void init_all(rCFD_type *rcfd, int mode)
 {
     /* 1. Create directories and define file names */

@@ -172,6 +172,58 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
     return -1;
 }
 
+/**
+ * @brief Allocates memory for cell-to-cell shifts for RCFD_MODE_RUN
+ *
+ * @param rcfd   pointer to previously created rCFD instance
+ * @return 0 if success or -1 if error
+ */
+int shift_allocate_run(rCFD_type *rcfd)
+{
+#if RP_NODE
+    rcfd->C2C = NULL;
+
+    if (rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
+        
+        int state_count =  rcfd->Solver_Dict->number_of_states;
+        int phase_count =  rcfd->Solver_Dict->number_of_phases;
+        int frame_count =  rcfd->Solver_Dict->number_of_frames;
+        int layer_count =  rcfd->Solver_Dict->number_of_layers;
+
+        if((state_count  <= 0) ||
+           (phase_count  <= 0) ||
+           (frame_count  <= 0) ||
+           (layer_count  <= 0))     return -1;
+        
+        rcfd->C2C = malloc(state_count * sizeof(C2C_type***));
+        
+        int i_state, i_phase, i_frame, i_layer;
+        
+        for(i_state = 0; i_state < state_count; i_state++){
+            
+            rcfd->C2C[i_state] = malloc(phase_count * sizeof(C2C_type**));
+        
+            for(i_phase = 0; i_phase < phase_count; i_phase++){
+                
+                rcfd->C2C[i_state][i_phase] = malloc(frame_count * sizeof(C2C_type*));
+                
+                for(i_frame = 0; i_frame < frame_count; i_frame++){
+                
+                    rcfd->C2C[i_state][i_phase][i_frame] = malloc(layer_count * sizeof(C2C_type));
+                
+                    for(i_layer = 0; i_layer < layer_count; i_layer++){
+                        
+                        rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_to_node_count = malloc(compute_node_count * sizeof(int));
+                    }
+                }
+            }
+        }
+    }
+    
+    return 0;
+#endif
+    return -1;
+}
 
 /**
  * @brief Copies one cell-to-cell shift from source list to destination list

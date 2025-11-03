@@ -725,9 +725,6 @@ int topo_write(rCFD_type* rcfd)
     return 0;
 }
 
-
-#if RP_NODE
-
 /**
  * @brief Get the area of the given face.
  * @param rcfd      pointer to rCFD instance
@@ -737,6 +734,7 @@ int topo_write(rCFD_type* rcfd)
  */
 double topo_face_area(rCFD_type* rcfd, const int i_layer, const int i_face)
 {
+#if RP_NODE
     int     i_dim;
 
     double  face_area;
@@ -751,8 +749,8 @@ double topo_face_area(rCFD_type* rcfd, const int i_layer, const int i_face)
     face_area = sqrt(face_area);
 
     return face_area;
+#endif
 }
-
 
 /**
  * @brief Get the neighbor cutoff distance for the given cell.
@@ -763,6 +761,7 @@ double topo_face_area(rCFD_type* rcfd, const int i_layer, const int i_face)
  */
 double topo_get_neigh_cutoff_dist(rCFD_type *rcfd, const short i_layer, const int i_cell)
 {
+#if RP_NODE
     double max_dist = 0.0;
     double dist;
     int i_nb;
@@ -775,8 +774,8 @@ double topo_get_neigh_cutoff_dist(rCFD_type *rcfd, const short i_layer, const in
     }
 
     return max_dist * _CELL_DICT(i_layer).next_neigh_cell_skin_factor;
+#endif
 }
-
 
 /**
  * @brief Initialize the neighbor cell lists.
@@ -785,6 +784,7 @@ double topo_get_neigh_cutoff_dist(rCFD_type *rcfd, const short i_layer, const in
  */
 void topo_init_neigh_cells(rCFD_type *rcfd, const short i_layer)
 {
+#if RP_NODE
 #if 1   // local vars
     int i_face, i_cell, i_nb;
     int c0, c1;
@@ -958,6 +958,7 @@ void topo_init_neigh_cells(rCFD_type *rcfd, const short i_layer)
         _C(i_layer).number_of_next_neigh_cells = NULL;
         _C(i_layer).next_neigh_cell = NULL;
     }
+#endif
 }
 
 /**
@@ -967,6 +968,7 @@ void topo_init_neigh_cells(rCFD_type *rcfd, const short i_layer)
  */
 void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)
 {
+#if RP_NODE
 #if 1   // local vars
 
     int     i_cell, i_node, i_dim;
@@ -1047,6 +1049,7 @@ void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)
                  myid,
                  x_min_node[0], x_min_node[1], x_min_node[2],
                  x_max_node[0], x_max_node[1], x_max_node[2]);
+#endif
 }
 
 /**
@@ -1070,9 +1073,6 @@ int topo_is_point_inside_bounding_box(rCFD_type *rcfd, const short i_layer, doub
 
     return 0;
 }
-
-#endif
-
 
 /*****************************************************************************/
 

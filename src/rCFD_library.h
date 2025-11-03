@@ -172,6 +172,9 @@ int rcfd_get_fields_frame_counter(void *handle);
 
 // parallel methods
 int rcfd_parallel_map_vof(void *handle, int i_layer);
+int rcfd_parallel_map_phase_data(void *handle, int i_phase);
+int rcfd_parallel_map_phase_data_shift(void *handle, int i_phase);
+int rcfd_parallel_shift_data(void *handle, int i_state, int i_phase, int i_frame, int i_layer);
 
 // getter methods
 // from Solver_Dict_type

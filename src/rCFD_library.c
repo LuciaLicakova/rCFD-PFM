@@ -490,6 +490,36 @@ int rcfd_interpolate_shifts(void *handle)
 }
 
 /**
+ * @brief Generate field values of local diffusivity 
+ *        (accounting for Lagrangian and artificial diffusion)
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_set_local_diffusivity(void *handle)
+{
+#if RP_NODE
+
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "[%d] rcfd_set_local_diffusivity: only available in preparation mode", myid);
+            return -1;
+        }
+
+        return prep_set_local_diffusivity(rcfd);
+    }
+#endif
+
+    return -1;
+}
+
+/**
  * @brief write cell-to-cell shifts to files; only available in preparation mode
  *
  * @param handle    pointer to previously created rCFD instance
@@ -520,49 +550,49 @@ int rcfd_write_shifts(void *handle)
             return -1;
         }
 
-		int write_C2C_now = 1;
+        int write_C2C_now = 1;
 
-		// decide whether to write C2C shifts at this function call
-		{
-			// tracer based generation of cell-to-cell shifts (old version)
-			if(rcfd_is_shifts_from_displacement_fields_on(rcfd) == 0){
+        // decide whether to write C2C shifts at this function call
+        {
+            // tracer based generation of cell-to-cell shifts (old version)
+            if(rcfd_is_shifts_from_displacement_fields_on(rcfd) == 0){
 
-				int shifts_ready2write = PRF_GIHIGH1(rcfd->Solver->shifts_ready2write);
-				write_C2C_now = write_C2C_now && shifts_ready2write;
-			}
-			// displacement field based generation of cell-to-cell shifts
-			else{
+                int shifts_ready2write = PRF_GIHIGH1(rcfd->Solver->shifts_ready2write);
+                write_C2C_now = write_C2C_now && shifts_ready2write;
+            }
+            // displacement field based generation of cell-to-cell shifts
+            else{
 
-				write_C2C_now = write_C2C_now && (rcfd->Solver->displ_reset_counter > 1);
-			}
-		}
-		
-		if(write_C2C_now){
-			
-			int stored_C2C_count, global_stored_C2C_count;
+                write_C2C_now = write_C2C_now && (rcfd->Solver->displ_reset_counter > 1);
+            }
+        }
+        
+        if(write_C2C_now){
+            
+            int stored_C2C_count, global_stored_C2C_count;
 
-			i_state = rcfd->Solver->current_state;
-			i_layer = rcfd->Solver->current_layer;
+            i_state = rcfd->Solver->current_state;
+            i_layer = rcfd->Solver->current_layer;
 
-			for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-				stored_C2C_count = shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
-				global_stored_C2C_count = PRF_GISUM1(stored_C2C_count);
+                stored_C2C_count = shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
+                global_stored_C2C_count = PRF_GISUM1(stored_C2C_count);
 
-				report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
-							 "rcfd_write_shifts: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
-							 global_stored_C2C_count, i_state, i_frame, i_phase, i_layer);
-			}
+                report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
+                             "rcfd_write_shifts: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
+                             global_stored_C2C_count, i_state, i_frame, i_phase, i_layer);
+            }
 
-		    rcfd->Solver->current_frame++;
-			rcfd->Solver->shifts_ready2write = 0;
-		}
-		else{
+            rcfd->Solver->current_frame++;
+            rcfd->Solver->shifts_ready2write = 0;
+        }
+        else{
 
-		   rcfd_report0(rcfd, RCFD_REPORT_INFO,
-						"rcfd_write_shifts: no shifts written; already wrote %d frames",
-						i_frame);
-		}
+           rcfd_report0(rcfd, RCFD_REPORT_INFO,
+                        "rcfd_write_shifts: no shifts written; already wrote %d frames",
+                        i_frame);
+        }
 
         return 0;
     }

@@ -479,7 +479,6 @@
         return 0;
     }
 
-
     /**
      * @brief Read cell, face and node data from (process-specific) topology files
      * @param rcfd  pointer to rCFD instance
@@ -529,7 +528,6 @@
         fclose(f_topo);
 #endif
     }
-
 
     /**
      * @brief Write cell data to the given (process-specific) topology file
@@ -874,7 +872,7 @@
 
             // allocate temporary neighbor lists (no need to init them)
             int     i_nnb, neigh_cell;
-            int     max_neighbors   = rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2;
+            int     max_neighbors   = rcfd->Prep_Dict->interpolation_max_number_of_aligned_neigh_cells * 2;
             int     *neighbor_ids   = (int*)malloc(max_neighbors * sizeof(int));
             double  *neighbor_dists = (double*)malloc(max_neighbors * sizeof(double));
 
@@ -917,7 +915,7 @@
 
                                 report_warning(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                                                 "[%d] topo_init_neigh_cells: number_of_neigh_cells[i_cell]"
-                                                " >= rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells * 2 (%d)",
+                                                " >= rcfd->Prep_Dict->interpolation_max_number_of_aligned_neigh_cells * 2 (%d)",
                                                 myid, max_neighbors);
                                 i_nb = found_neighbors_count;
                                 break;
@@ -1079,6 +1077,7 @@
     }
 
 #endif
+
 
     /*****************************************************************************/
 

@@ -919,7 +919,7 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
                             tmp[i_cell] = _C(i_layer).rec_user[i_frame][i_cell][i_rec_user];
                         }
 
-                        parallel_communicate(rcfd, tmp, i_layer, map_host_format);
+                        parallel_communicate(rcfd, tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
 
                         //loop_ext_cells
                         for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
@@ -948,7 +948,7 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
                         tmp[i_cell] = _C(i_layer).local_diff[i_frame][i_phase][i_cell];
                     }
 
-                    parallel_communicate(rcfd, tmp, i_layer, map_host_format);
+                    parallel_communicate(rcfd, tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
 
                     for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
@@ -1417,12 +1417,6 @@ void parallel_shift_init(rCFD_type *rcfd)
 #if 1 /* communication */
 #if RP_NODE
 
-    enum{ /* corona_communication_formats */
-
-        map_host_format,
-        sum_cells_format
-    };
-
     void parallel_communicate(rCFD_type *rcfd, double *cell_data, const short i_layer, const short comm_format)
     {
         int     i_cell, i_list, i_node;
@@ -1526,7 +1520,7 @@ void parallel_shift_init(rCFD_type *rcfd)
                 PRF_CRECV_REAL(node_zero, list_of_double, size, node_zero);
 
                 // eventually update host_cell data by corona cell values
-                if(comm_format == sum_cells_format){
+                if(comm_format == RCFD_PARALLEL_SUM_CELLS_FORMAT){
 
                     for(i_list = 0; i_list < size; i_list++){
 
@@ -1563,7 +1557,7 @@ void parallel_shift_init(rCFD_type *rcfd)
                 }
 
                 //
-                if(comm_format == sum_cells_format){
+                if(comm_format == RCFD_PARALLEL_SUM_CELLS_FORMAT){
 
                     for(i_list = 0; i_list < size; i_list++){
 

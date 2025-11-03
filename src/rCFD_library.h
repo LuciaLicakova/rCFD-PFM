@@ -168,7 +168,6 @@ int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_dif
 int rcfd_write_fields(void *handle);
 int rcfd_write_topo(void *handle);
 int rcfd_get_current_frame(void *handle);
-int rcfd_get_fields_frame_counter(void *handle);
 
 // parallel methods
 int rcfd_parallel_map_vof(void *handle, int i_layer);

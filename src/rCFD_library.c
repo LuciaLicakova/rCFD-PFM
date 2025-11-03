@@ -712,60 +712,6 @@ int rcfd_get_current_frame(void *handle)
 }
 
 /**
- * @brief get number of field frames (i.e. database entries) already written
-
- * @param handle    pointer to previously created rCFD instance
- * @return number of already written field frames or -1 if handle is invalid or not in preparation mode
- */
-int rcfd_get_fields_frame_counter(void *handle)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
-                         "[%d] rcfd_get_fields_frame_counter: only available in preparation mode", myid);
-            return -1;
-        }
-
-        return rcfd->Norms->frame_counter;
-    }
-#endif
-
-    return -1;
-}
-
-/**
- * @brief get number of field frames (i.e. database entries) already written
-
- * @param handle    pointer to previously created rCFD instance
- * @return number of already written field frames or -1 if handle is invalid or not in preparation mode
- */
-int rcfd_get_fields_frame_counter(void *handle)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
-                         "[%d] rcfd_get_fields_frame_counter: only available in preparation mode", myid);
-            return -1;
-        }
-
-        return rcfd->Norms->frame_counter;
-    }
-#endif
-
-    return -1;
-}
-
-/**
  * @brief map vof cell data from host to corona 
 
  * @param handle    pointer to previously created rCFD instance

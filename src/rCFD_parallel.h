@@ -14,6 +14,26 @@
 #include "rCFD.h"
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
+#include "rCFD_shift.h"
+#include "rCFD_free.h"
+
+int  parallel_gatherv0_shifts(rCFD_type *rcfd, 
+                              C2C_Shift_type source_shifts, int  source_shifts_count, 
+                              C2C_Shift_type *dest_shifts,
+                              int shift_type);
+int  parallel_bcast0_shifts  (rCFD_type *rcfd, 
+                              C2C_Shift_type  *shifts, int shifts_count, 
+                              int shift_type);
+
+void parallel_init                 (rCFD_type *rcfd, MPI_Comm communicator);
+void parallel_init_topology        (rCFD_type *rcfd, int i_layer);
+void parallel_expand_initial_fields(rCFD_type *rcfd, int i_layer);
+void parallel_shift_init           (rCFD_type *rcfd);
+void init_upper_layer_parallel_c2c (rCFD_type* rcfd);   // not active
+
+void parallel_communicate       (rCFD_type *rcfd, double *cell_data, int i_layer, short comm_format);
+void parallel_communicate_data  (rCFD_type *rcfd, int i_layer, int i_phase, int i_data, short comm_format);
+void parallel_shift_data        (rCFD_type *rcfd, int i_state, int i_phase, int i_frame, int i_layer);
 
 #if 1 /* macros */
 
@@ -344,7 +364,7 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
     MPI_Comm_size(communicator, &rcfd->Parallel->size);
 }
 
-    void parallel_read_hosts(rCFD_type *rcfd, short i_layer)
+    void parallel_read_hosts(rCFD_type *rcfd, int i_layer)
     {
 #if RP_NODE     
         FILE    *f_topo = NULL;
@@ -403,7 +423,7 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
 #endif
     }
 
-    void parallel_set_host_of_cell(rCFD_type *rcfd, short i_layer)
+    void parallel_set_host_of_cell(rCFD_type *rcfd, int i_layer)
     {
 #if RP_NODE     
         parallel_read_hosts(rcfd, i_layer);
@@ -412,7 +432,7 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
 #endif
     }
 
-    void parallel_init_topology(rCFD_type *rcfd, short i_layer)
+    void parallel_init_topology(rCFD_type *rcfd, int i_layer)
     {
 #if RP_NODE
 #if 1   // local vars
@@ -788,7 +808,7 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
 #endif
     }
 
-    void parallel_expand_initial_fields(rCFD_type *rcfd, short i_layer)
+    void parallel_expand_initial_fields(rCFD_type *rcfd, int i_layer)
     {
 #if RP_NODE
         int     i_rec_user, i_frame, i_cell;
@@ -1011,7 +1031,7 @@ void parallel_shift_init(rCFD_type *rcfd)
 #endif
 }
 
-    void init_upper_layer_parallel_C2Cs(rCFD_type* rcfd)
+    void init_upper_layer_parallel_c2c(rCFD_type* rcfd)
     {
 #if 0 // RP_NODE
         short   debug_this_code = 0;
@@ -1304,15 +1324,12 @@ void parallel_shift_init(rCFD_type *rcfd)
 #endif
     }
 
-
-
-
 #endif
 
 #if 1 /* communication */
 
 
-    void parallel_communicate(rCFD_type *rcfd, double *cell_data, const short i_layer, const short comm_format)
+    void parallel_communicate(rCFD_type *rcfd, double *cell_data, int i_layer, short comm_format)
     {
 #if RP_NODE
         int     i_cell, i_list, i_node;
@@ -1557,7 +1574,7 @@ void parallel_shift_init(rCFD_type *rcfd)
 #endif
     }
 
-    void parallel_communicate_data(rCFD_type *rcfd, const short i_layer, const short i_phase, const short i_data, const short comm_format)
+    void parallel_communicate_data(rCFD_type *rcfd, int i_layer, int i_phase, int i_data, short comm_format)
     {
 #if RP_NODE
         int     i_cell;

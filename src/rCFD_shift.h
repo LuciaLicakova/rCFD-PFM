@@ -14,6 +14,29 @@
 #include "rCFD_post.h"
 #include "rCFD_utilities.h"
 
+int shift_initialize_lists(rCFD_type* rcfd, C2C_Shift_type* shifts);
+int shift_allocate_lists  (rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_count, int shifts_type);
+int shift_allocate_run    (rCFD_type* rcfd);
+
+int shift_copy_one_in_list     (rCFD_type* rcfd, 
+                                C2C_Shift_type *dest,   int dest_index, 
+                                C2C_Shift_type *source, int source_index,
+                                int shift_type);
+int shift_copy_sequence_in_list(rCFD_type* rcfd, 
+                                C2C_Shift_type *dest,   int dest_index, 
+                                C2C_Shift_type *source, int source_index, int sequence_len, 
+                                int shift_type)
+
+int shift_check_shift_index_error(rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, int shift_type);
+int shift_check_shift_error      (rCFD_type* rcfd, C2C_Shift_type *shift, int shift_type);
+int shifts_get_node0             (rCFD_type* rcfd, C2C_Shift_type shifts, int i_shift);
+
+void shift_read      (rCFD_type* rcfd);
+void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, int i_layer);
+void shift_data      (rCFD_type* rcfd, const int i_phase);
+void shift_fill      (rCFD_type* rcfd, const int i_phase);
+int  shift_write     (rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_layer);
+
 /**
  * @brief Allocates memory for member lists of a specific cell-to-cell shift struct
  *

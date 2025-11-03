@@ -328,10 +328,11 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
 #endif
 
 #if 1 /* defaults for ANSYS/Fluent */
-#if RP_NODE
+
 
     void parallel_read_hosts(rCFD_type *rcfd, short i_layer)
     {
+#if RP_NODE     
         FILE    *f_topo = NULL;
 
         if(i_layer > 0){
@@ -385,16 +386,18 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
                 fscanf(f_topo, "%le %le %le %le %d \n", &x[0], &x[1], &x[2], &volume, &_MPI_Cell.host_of_cell[i_cell]);
             }
         }
+#endif
     }
 
     void parallel_set_host_of_cell(rCFD_type *rcfd, short i_layer)
     {
+#if RP_NODE     
         parallel_read_hosts(rcfd, i_layer);
 
         rcfd->rCFD_UDF->_user_init_cell_hosts(rcfd, i_layer);
+#endif
     }
 
-#endif
 #endif
 
 #if 1 /* init */
@@ -414,11 +417,11 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
     MPI_Comm_size(communicator, &rcfd->Parallel->size);
 }
 
-#if RP_NODE
+
 
     void parallel_init_topology(rCFD_type *rcfd, short i_layer)
     {
-
+#if RP_NODE
 #if 1   // local vars
         int         i_node, i_cell, i_list, i_host;
 
@@ -789,10 +792,12 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
             }
         }
 
+#endif
     }
 
     void parallel_expand_initial_fields(rCFD_type *rcfd, short i_layer)
     {
+#if RP_NODE
         int     i_rec_user, i_frame, i_cell;
         double  *tmp = NULL;
 
@@ -827,8 +832,8 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
             }
         }
 
-        if(_C(i_layer).local_diff != NULL)
-        {
+        if(_C(i_layer).local_diff != NULL){
+
             int i_phase;
 
             tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
@@ -853,6 +858,7 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
 
             free(tmp);
         }
+#endif      
     }
 
 void parallel_shift_init(rCFD_type *rcfd)
@@ -1014,6 +1020,7 @@ void parallel_shift_init(rCFD_type *rcfd)
 
     void init_upper_layer_parallel_C2Cs(rCFD_type* rcfd)
     {
+#if 0 // RP_NODE
         short   debug_this_code = 0;
 
         if(rcfd->Solver_Dict->number_of_layers > 1){
@@ -1301,18 +1308,20 @@ void parallel_shift_init(rCFD_type *rcfd)
             }
 
         }
+#endif
     }
 
-#endif
+
 
 
 #endif
 
 #if 1 /* communication */
-#if RP_NODE
+
 
     void parallel_communicate(rCFD_type *rcfd, double *cell_data, const short i_layer, const short comm_format)
     {
+#if RP_NODE
         int     i_cell, i_list, i_node;
 
         int     size = 0;
@@ -1552,11 +1561,12 @@ void parallel_shift_init(rCFD_type *rcfd)
                 free(list_of_double);
             }
         }
-
+#endif
     }
 
     void parallel_communicate_data(rCFD_type *rcfd, const short i_layer, const short i_phase, const short i_data, const short comm_format)
     {
+#if RP_NODE
         int     i_cell;
 
         // fill _.tmp field with host and corona values
@@ -1574,9 +1584,9 @@ void parallel_shift_init(rCFD_type *rcfd)
 
             _C(i_layer).data[i_phase][i_cell][i_data] = _C(i_layer).tmp[i_cell];
         }
+#endif    
     }
 
-#endif
 
 void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame, int i_layer)
 {

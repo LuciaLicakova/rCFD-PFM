@@ -773,6 +773,166 @@ void shift_read(rCFD_type* rcfd)
 #endif
 }
 
+/**
+ * @brief Updates shift_update field by local (per-node) cell-to-cell shifts
+ *
+ * @param rcfd            pointer to previously created rCFD instance 
+ * @param i_state         index of current state
+ * @param i_phase         index of current phase
+ * @param i_frame         index of current frame
+ * @param i_layer         index of current layer
+ * @retval void
+ */
+void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, int i_layer)
+{
+#if RP_NODE
+
+#if 1   // local vars
+    int     i_shift, i_data;
+
+    int     c0, c1;
+
+    int     cell_count =   rcfd_get_cell_count(rcfd, i_layer);
+    int     shifts_count = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.shifts_count;
+    int     data_count   = rcfd->Phase_Dict[i_phase].number_of_data;
+    int     shift_format = rcfd->Solver_Dict->C2C_shift_format;
+
+    int     invalid_shifts_exist     = rcfd->C2C[i_state][i_phase][i_frame][i_layer].invalid_shifts_exist; 
+    int     shift_weights_add_to_one = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shift_weights_add_to_one;
+
+    double  w0, data0, w0_old, data_old;
+#endif
+    
+    // map parallel data, init data_shift, data_weight_after_shift, data_shift_updated
+    {
+        rcfd_parallel_map_phase_data(rcfd, i_phase);
+
+        memset(_C(i_layer).data_shift[0]     , 0.0, cell_count * data_count * sizeof(double));
+        memset(_C(i_layer).weight_after_shift, 0.0, cell_count * sizeof(double));
+        memset(_C(i_layer).data_shift_updated, 0  , cell_count * sizeof(short));
+    }
+
+    // event. fill w0 by w0char
+    {
+        if((shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR) ||
+           (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
+
+            rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0 = malloc(shifts_count * sizeof(double));
+
+            for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+                rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0[i_shift] = 
+
+                    (double)rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0char[i_shift] / 256.0;
+            }
+        }
+    }
+
+    // shift data depending on shift characteristics
+    {
+        if( shift_weights_add_to_one && (!invalid_shifts_exist)){  // sum(w0(c1)) = 1 && w0 > 0
+
+            for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+                c0 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.c0[i_shift];
+                c1 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.c1[i_shift];
+                w0 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0[i_shift];
+
+                for(i_data = 0; i_data < data_count; i_data++){
+
+                    data0 = _C(i_layer).data[i_phase][c0][i_data];
+
+                    _C(i_layer).data_shift[c1][i_data] += w0 * data0;
+                }
+
+                _C(i_layer).weight_after_shift[c1] = 1.0;
+                _C(i_layer).data_shift_updated[c1] = 1;
+            }
+        }
+        
+        else if( !invalid_shifts_exist){ // w0 > 0
+
+            for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+                c0 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.c0[i_shift];
+                c1 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.c1[i_shift];
+                w0 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0[i_shift];
+
+                for(i_data = 0; i_data < data_count; i_data++){
+
+                    data0 = _C(i_layer).data[i_phase][c0][i_data];
+
+                    w0_old =   _C(i_layer).weight_after_shift[c1];
+                    data_old = _C(i_layer).data_shift[c1][i_data];
+
+                    _C(i_layer).data_shift[c1][i_data] = (w0 * data0 + w0_old * data_old) / (w0 + w0_old);
+                }
+
+                _C(i_layer).weight_after_shift[c1] += w0;
+                _C(i_layer).data_shift_updated[c1] = 1;
+            }
+        }
+
+        else{
+
+            for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+                w0 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0[i_shift];
+
+                if(w0 > 0){
+
+                    c0 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.c0[i_shift];
+                    c1 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.c1[i_shift];
+
+                    for(i_data = 0; i_data < data_count; i_data++){
+
+                        data0 = _C(i_layer).data[i_phase][c0][i_data];
+
+                        w0_old =   _C(i_layer).weight_after_shift[c1];
+                        data_old = _C(i_layer).data_shift[c1][i_data];
+
+                        _C(i_layer).data_shift[c1][i_data] = (w0 * data0 + w0_old * data_old) / (w0 + w0_old);
+                    }
+
+                    _C(i_layer).weight_after_shift[c1] += w0;
+                    _C(i_layer).data_shift_updated[c1] = 1;
+                }
+            }
+        }
+    }
+
+    // event. free shifts.w0
+    {
+        if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR) ||
+            (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
+
+            free( rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0);
+            rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0 = NULL;
+        }
+    }
+
+#endif
+}
+
+void shift_data(rCFD_type* rcfd, const int i_phase)
+{
+#if RP_NODE
+    int i_state, i_layer, i_frame;
+
+    i_state = rcfd->Solver->current_state;
+    i_layer = rcfd->Solver->current_layer;
+    i_frame = rcfd->Rec->   current_frame;
+
+    if(i_layer > 0) return;
+
+    shift_local_data(rcfd, i_state, i_phase, i_frame, i_layer);
+
+    rcfd_parallel_shift_data(rcfd, i_state, i_phase, i_frame, i_layer);
+
+#endif
+}
+
+
     void shift_fill(rCFD_type* rcfd, const int i_phase)
     {
 #if RP_NODE

@@ -932,6 +932,114 @@ void shift_data(rCFD_type* rcfd, const int i_phase)
 #endif
 }
 
+void shift_fill(rCFD_type* rcfd, const int i_phase)
+{
+#if RP_NODE
+
+#if 1   // local vars
+    int     i_face, i_data, i_cell;
+    
+    int     i_state = rcfd->Solver->current_state;
+    int     i_layer = rcfd->Solver->current_layer;
+    int     i_frame = rcfd->Rec->   current_frame;
+    
+    int     unhit_cell_count, fill_loop_count, c0, c1, c;
+    
+    int     data_count = rcfd->Phase_Dict[i_phase].number_of_data;
+    int     int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
+    int     cell_count =     _CELL_DICT(i_layer).number_of_cells;
+    int     int_face_count = _FACE_DICT(i_layer).number_of_int_faces;
+    int     max_fill_loop_count = rcfd->Solver_Dict->max_fill_loops;
+    
+    int     waterproof_shifts = rcfd->C2C[i_state][i_phase][i_frame][i_layer].waterproof_shifts;
+#endif
+
+    if(i_layer > 0) return; // TODO: implement for layer>0
+
+    if( !waterproof_shifts){
+
+        rcfd_parallel_map_phase_data_shift(rcfd, i_phase);
+
+        memset(_C(i_layer).data_swap[0],      0.0, cell_count * data_count * sizeof(double));
+        memset(_C(i_layer).weight_after_swap, 0.0, cell_count * sizeof(double));
+
+        fill_loop_count =  0;
+
+        while((unhit_cell_count > 0) && (fill_loop_count < max_fill_loop_count)){
+
+            for(i_face = 0; i_face < int_face_count; i_face++){
+
+                c0 = _F(i_layer).c0[i_face];
+                c1 = _F(i_layer).c1[i_face];
+
+                if((  _C(i_layer).data_shift_updated[c0]) && 
+                   ( !_C(i_layer).data_shift_updated[c1])){
+
+                    c = c0; c0 = c1; c1 = c;
+                }
+
+                if( !_C(i_layer).data_shift_updated[c0]){
+
+                    for(i_data = 0; i_data < data_count; i_data++){
+
+                        _C(i_layer).data_swap[c0][i_data] =  (    _C(i_layer).weight_after_shift[c1]
+                                                                * _C(i_layer).data_shift[c1][i_data]
+                                                                + _C(i_layer).weight_after_swap [c0]
+                                                                * _C(i_layer).data_swap [c0][i_data]
+                                                              )
+                                                              /
+                                                              (
+                                                                  _C(i_layer).weight_after_shift[c1]
+                                                                + _C(i_layer).weight_after_swap [c0]
+                                                              );
+                    }
+
+                    _C(i_layer).weight_after_swap[c0] += _C(i_layer).weight_after_shift[c1];
+                    _C(i_layer).data_shift_updated[c0] = 1;
+                }
+            }
+
+            unhit_cell_count = 0;
+
+            for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+                if(_C(i_layer).weight_after_swap[i_cell] > 0.0){
+
+                    for(i_data = 0; i_data < data_count; i_data++){
+
+                        _C(i_layer).data_shift[i_cell][i_data] = _C(i_layer).data_swap[i_cell][i_data];
+                    }
+
+                    _C(i_layer).weight_after_shift[i_cell] = _C(i_layer).weight_after_swap[i_cell];
+                    _C(i_layer).weight_after_swap [i_cell] = 0.0;
+                }
+
+                if(( !_C(i_layer).data_shift_updated[i_cell]) && (_C(i_layer).vof[i_frame][i_cell][i_phase] > 0.0)){
+
+                    unhit_cell_count++;
+                }
+            }
+
+            fill_loop_count++;
+        }
+    }
+    
+    // data = data_shift
+    for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+        if(_C(i_layer).data_shift_updated[i_cell]){
+
+            for(i_data = 0; i_data < data_count; i_data++){
+
+                _C(i_layer).data[i_phase][i_cell][i_data] = _C(i_layer).data_shift[i_cell][i_data];
+            }
+        }
+    }
+
+#endif // RP_NODE
+}
+
+
     void shift_add_to_list(rCFD_type* rcfd, const int i_layer, const int i_phase, int c0, int node0, double w0, int c1, int node1)
     {
 #if RP_NODE

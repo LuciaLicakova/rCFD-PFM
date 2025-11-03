@@ -401,7 +401,7 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
  * @retval -1 Error
  * @retval 0 OK
  */
-int rcfd_create_shifts_from_displacement_fields(void *handle, int i_layer)
+int rcfd_create_shifts_from_displacement_fields(void *handle)
 {
 #if RP_NODE
     if(handle){
@@ -416,6 +416,8 @@ int rcfd_create_shifts_from_displacement_fields(void *handle, int i_layer)
             return -1;
         }
 
+        int i_layer = rcfd_get_current_layer(rcfd);
+        
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
@@ -427,17 +429,17 @@ int rcfd_create_shifts_from_displacement_fields(void *handle, int i_layer)
         if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){
 
             int i_phase;
-            int primary_shift_count;
+            int phase_count = rcfd->Solver_Dict->number_of_phases;
+            int primary_shift_count, global_primary_shift_count;
 
-            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+            for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-                primary_shift_count = shift_from_displacement_fields(handle, i_layer, i_phase);
-                rcfd->Tracer->monitor_counter[i_phase] = primary_shift_count;
-                primary_shift_count = PRF_GISUM1(primary_shift_count);
+                primary_shift_count = prep_shift_from_displacement_fields(rcfd, i_layer, i_phase);
+                global_primary_shift_count = PRF_GISUM1(primary_shift_count);
 
                 report_info0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                              "rcfd_create_shifts_from_displacement_fields (layer %d, phase %d): number of primary shifts: %d",
-                             i_layer, i_phase, primary_shift_count);
+                             i_layer, i_phase, global_primary_shift_count);
             }
         }
         else{

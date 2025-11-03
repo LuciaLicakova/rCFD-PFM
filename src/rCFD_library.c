@@ -176,6 +176,7 @@ void rcfd_read_db(void *handle)
  */
 void rcfd_run(void *handle)
 {
+#if RP_NODE
     int i_run, i_phase;
 
     rCFD_type *rcfd = (rCFD_type*)handle;
@@ -184,13 +185,13 @@ void rcfd_run(void *handle)
 
     for(i_run = 0; i_run < rcfd->Solver_Dict->number_of_runs; i_run++){
 
-        report_print0(rcfd, "\n...run %d", i_run);
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN, "rcfd_run: i_run = %d", i_run);
 
         /* Update state, layer and frame */
         {
             run_update_state(rcfd);
 
-            run_update_layer(rcfd);
+            //run_update_layer(rcfd);
 
             report_start_timer(rcfd, RCFD_TIMER_RUN_UPDATE);
             run_update_frame(rcfd);
@@ -208,14 +209,8 @@ void rcfd_run(void *handle)
 
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            /* I: Initialization (weights, data_shift/swap, balance) */
-            {
-                run_init_loop_phases(rcfd, i_phase);
-            }
-
             /* User access before shift */
             {
-
                 report_start_timer(rcfd, RCFD_TIMER_USER);
                 rcfd->rCFD_UDF->_user_access_data_before_shift(handle, i_phase);
                 report_stop_timer(rcfd, RCFD_TIMER_USER);
@@ -295,6 +290,7 @@ void rcfd_run(void *handle)
     }
 
     post_run(rcfd);
+#endif
 }
 
 /**

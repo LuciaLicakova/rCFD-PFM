@@ -341,6 +341,38 @@ void rcfd_close(void *handle)
 }
 
 /**
+ * @brief allocates per-phase shifts for preparation
+ *
+ * @param handle       pointer to previously created rCFD instance
+ * @param i_phase      specifies the phase
+ * @param shifts_count number of shifts to be allocated
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_allocate_prep_shifts(void *handle, int i_phase, int phase_shifts_count)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
+                         "[%d] rcfd_allocate_shifts_prep: only available in preparation mode", myid);
+            return -1;
+        }
+
+        shift_allocate_lists(rcfd, &rcfd->C2C_Prep[i_phase], phase_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
+        
+        return 0;
+    }
+#endif
+
+    return -1;
+}
+
+/**
  * @brief set displacement and diffusion fields
  *
  * @param handle    pointer to previously created rCFD instance

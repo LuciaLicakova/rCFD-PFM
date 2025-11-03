@@ -25,7 +25,7 @@ int shift_copy_one_in_list     (rCFD_type* rcfd,
 int shift_copy_sequence_in_list(rCFD_type* rcfd, 
                                 C2C_Shift_type *dest,   int dest_index, 
                                 C2C_Shift_type *source, int source_index, int sequence_len, 
-                                int shift_type)
+                                int shift_type);
 
 int shift_check_shift_index_error(rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, int shift_type);
 int shift_check_shift_error      (rCFD_type* rcfd, C2C_Shift_type *shift, int shift_type);

@@ -247,7 +247,7 @@ double** rcfd_get_node      (void *handle, int i_layer); // [i_node][i_dim]
 double* rcfd_get_phase_user (void *handle, int i_phase);
 
 // direct access to Rec_type arrays
-int  rcfd_get_rec_global_frame          (void *handle);
+int  rcfd_get_rec_current_frame         (void *handle);
 int  rcfd_get_rec_jumped_at_last_frame  (void *handle);
 int  rcfd_get_rec_sequence_length       (void *handle);
 

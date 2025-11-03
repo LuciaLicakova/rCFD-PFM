@@ -364,76 +364,76 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
     MPI_Comm_size(communicator, &rcfd->Parallel->size);
 }
 
-    void parallel_read_hosts(rCFD_type *rcfd, int i_layer)
-    {
+void parallel_read_hosts(rCFD_type *rcfd, int i_layer)
+{
 #if RP_NODE     
-        FILE    *f_topo = NULL;
+    FILE    *f_topo = NULL;
 
-        if(i_layer > 0){
+    if(i_layer > 0){
+
+        return;
+    }
+
+    {
+        char    filename[80];
+
+        snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
+
+        f_topo = fopen(filename, "r");
+
+        if(f_topo == NULL){
+
+            report_info(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                        "[%d] parallel_read_hosts: failed to open '%s'. "
+                        "Expecting topology to be set via user functions",
+                        myid, filename);
+            return;
+        }
+    }
+
+    // read cell data
+    {
+        int     i_cell;
+        int     number_of_cells = 0;
+        int     number_of_faces = 0;
+        int     number_of_nodes = 0;
+        double  x[3];
+        double  volume;
+
+        fscanf(f_topo, "%d %d %d \n", &number_of_cells, &number_of_faces, &number_of_nodes);
+
+        if(_CELL_DICT(i_layer).number_of_cells > 0 && _CELL_DICT(i_layer).number_of_cells != number_of_cells){
+
+            report_info(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                        "[%d] parallel_read_hosts: mismatch of cell count in Cell_Dict (%d) and Topo file (%d)."
+                        "Expecting topology to be set via user functions",
+                        myid, _CELL_DICT(i_layer).number_of_cells, number_of_cells);
+
+            fclose(f_topo);
 
             return;
         }
 
-        {
-            char    filename[80];
+        //loop_cells
+        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-            snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
-
-            f_topo = fopen(filename, "r");
-
-            if(f_topo == NULL){
-
-                report_info(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                            "[%d] parallel_read_hosts: failed to open '%s'. "
-                            "Expecting topology to be set via user functions",
-                            myid, filename);
-                return;
-            }
+            fscanf(f_topo, "%le %le %le %le %d \n", &x[0], &x[1], &x[2], &volume, &_MPI_Cell.host_of_cell[i_cell]);
         }
-
-        // read cell data
-        {
-            int     i_cell;
-            int     number_of_cells = 0;
-            int     number_of_faces = 0;
-            int     number_of_nodes = 0;
-            double  x[3];
-            double  volume;
-
-            fscanf(f_topo, "%d %d %d \n", &number_of_cells, &number_of_faces, &number_of_nodes);
-
-            if(_CELL_DICT(i_layer).number_of_cells > 0 && _CELL_DICT(i_layer).number_of_cells != number_of_cells){
-
-                report_info(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                            "[%d] parallel_read_hosts: mismatch of cell count in Cell_Dict (%d) and Topo file (%d)."
-                            "Expecting topology to be set via user functions",
-                            myid, _CELL_DICT(i_layer).number_of_cells, number_of_cells);
-
-                fclose(f_topo);
-
-                return;
-            }
-
-            //loop_cells
-            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                fscanf(f_topo, "%le %le %le %le %d \n", &x[0], &x[1], &x[2], &volume, &_MPI_Cell.host_of_cell[i_cell]);
-            }
-        }
-#endif
     }
+#endif
+}
 
-    void parallel_set_host_of_cell(rCFD_type *rcfd, int i_layer)
-    {
+void parallel_set_host_of_cell(rCFD_type *rcfd, int i_layer)
+{
 #if RP_NODE     
-        parallel_read_hosts(rcfd, i_layer);
+    parallel_read_hosts(rcfd, i_layer);
 
-        rcfd->rCFD_UDF->_user_init_cell_hosts(rcfd, i_layer);
+    rcfd->rCFD_UDF->_user_init_cell_hosts(rcfd, i_layer);
 #endif
-    }
+}
 
-    void parallel_init_topology(rCFD_type *rcfd, int i_layer)
-    {
+void parallel_init_topology(rCFD_type *rcfd, int i_layer)
+{
 #if RP_NODE
 #if 1   // local vars
         int         i_node, i_cell, i_list, i_host;
@@ -808,71 +808,71 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
 #endif
     }
 
-    void parallel_expand_initial_fields(rCFD_type *rcfd, int i_layer)
-    {
+void parallel_expand_initial_fields(rCFD_type *rcfd, int i_layer)
+{
 #if RP_NODE
-        int     i_rec_user, i_frame, i_cell;
-        double  *tmp = NULL;
+    int     i_rec_user, i_frame, i_cell;
+    double  *tmp = NULL;
 
-        if(_C(i_layer).rec_user != NULL){
+    if(_C(i_layer).rec_user != NULL){
 
-            // expand rec_user values to corona cells
-            {
-                tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
-
-                //loop_frames
-                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                    for(i_rec_user = 0; i_rec_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_rec_user++){
-
-                        //loop_cells
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                            tmp[i_cell] = _C(i_layer).rec_user[i_frame][i_cell][i_rec_user];
-                        }
-
-                        parallel_communicate(rcfd, tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
-
-                        //loop_ext_cells
-                        for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                            _C(i_layer).rec_user[i_frame][i_cell][i_rec_user] = tmp[i_cell];
-                        }
-                    }
-                }
-
-                free(tmp);
-            }
-        }
-
-        if(_C(i_layer).local_diff != NULL){
-
-            int i_phase;
-
+        // expand rec_user values to corona cells
+        {
             tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
 
-            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+            //loop_frames
+            for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                for(i_rec_user = 0; i_rec_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_rec_user++){
 
+                    //loop_cells
                     for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                        tmp[i_cell] = _C(i_layer).local_diff[i_frame][i_phase][i_cell];
+                        tmp[i_cell] = _C(i_layer).rec_user[i_frame][i_cell][i_rec_user];
                     }
 
                     parallel_communicate(rcfd, tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
 
+                    //loop_ext_cells
                     for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                        _C(i_layer).local_diff[i_frame][i_phase][i_cell] = tmp[i_cell];
+                        _C(i_layer).rec_user[i_frame][i_cell][i_rec_user] = tmp[i_cell];
                     }
                 }
             }
 
             free(tmp);
         }
-#endif      
     }
+
+    if(_C(i_layer).local_diff != NULL){
+
+        int i_phase;
+
+        tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
+
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+            for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+
+                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                    tmp[i_cell] = _C(i_layer).local_diff[i_frame][i_phase][i_cell];
+                }
+
+                parallel_communicate(rcfd, tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
+
+                for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                    _C(i_layer).local_diff[i_frame][i_phase][i_cell] = tmp[i_cell];
+                }
+            }
+        }
+
+        free(tmp);
+    }
+#endif      
+}
 
 void parallel_shift_init(rCFD_type *rcfd)
 {
@@ -1031,539 +1031,479 @@ void parallel_shift_init(rCFD_type *rcfd)
 #endif
 }
 
-    void init_upper_layer_parallel_c2c(rCFD_type* rcfd)
-    {
+void init_upper_layer_parallel_c2c(rCFD_type* rcfd)
+{
 #if 0 // RP_NODE
-        short   debug_this_code = 0;
+    short   debug_this_code = 0;
 
-        if(rcfd->Solver_Dict->number_of_layers > 1){
+    if(rcfd->Solver_Dict->number_of_layers > 1){
 
 #if 1       /* local vars */
 
-            int     i_state, i_phase, i_frame, i_layer, i_node, i_cell, i_shift, i_tmp;
+        int     i_state, i_phase, i_frame, i_layer, i_node, i_cell, i_shift, i_tmp;
 
-            int     number_of_node_cells = 0, number_of_shifts, number_of_shifts_in_upper_layer, number_of_shifts_from_node = 0;
+        int     number_of_node_cells = 0, number_of_shifts, number_of_shifts_in_upper_layer, number_of_shifts_from_node = 0;
 
-            int     node0, c0, c1, upper_c0, upper_c1;
+        int     node0, c0, c1, upper_c0, upper_c1;
 
-            int     **tmp_parent_ids = NULL, *list_of_c0, *list_of_node0, *list_of_upper_c0;
+        int     **tmp_parent_ids = NULL, *list_of_c0, *list_of_node0, *list_of_upper_c0;
 
-            double  w0;
+        double  w0;
 #endif
 
-            i_layer = 0;
+        i_layer = 0;
 
-            i_tmp = 0;
+        i_tmp = 0;
 
-            while((i_layer + 1) < rcfd->Solver_Dict->number_of_layers){
+        while((i_layer + 1) < rcfd->Solver_Dict->number_of_layers){
 
-                /* E.1 Node-0 collects parent_id's */
-                {
-                    if(myid == 0){
+            /* E.1 Node-0 collects parent_id's */
+            {
+                if(myid == 0){
 
-                        tmp_parent_ids = (int**)malloc(compute_node_count * sizeof(int*));
+                    tmp_parent_ids = (int**)malloc(compute_node_count * sizeof(int*));
 
-                        tmp_parent_ids[0] = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
+                    tmp_parent_ids[0] = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
 
-                        //loop_cells
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+                    //loop_cells
+                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                            tmp_parent_ids[0][i_cell] = _C(i_layer).parent_cell[i_cell];
-                        }
-
-                        for(i_node = 1; i_node < compute_node_count; i_node++){
-
-                            PRF_CRECV_INT(i_node, &number_of_node_cells, 1, i_node);
-
-                            tmp_parent_ids[i_node] = (int*)malloc(number_of_node_cells * sizeof(int));
-
-                            list_of_upper_c0 = (int*)malloc(number_of_node_cells * sizeof(int));
-
-                            PRF_CRECV_INT(i_node, list_of_upper_c0, number_of_node_cells, i_node);
-
-                            for(i_cell = 0; i_cell < number_of_node_cells; i_cell++){
-
-                                tmp_parent_ids[i_node][i_cell] = list_of_upper_c0[i_cell];
-                            }
-
-                            free(list_of_upper_c0);
-                        }
+                        tmp_parent_ids[0][i_cell] = _C(i_layer).parent_cell[i_cell];
                     }
 
-                    if(myid > 0){
+                    for(i_node = 1; i_node < compute_node_count; i_node++){
 
-                        PRF_CSEND_INT(node_zero, &_CELL_DICT(i_layer).number_of_cells, 1, myid);
+                        PRF_CRECV_INT(i_node, &number_of_node_cells, 1, i_node);
 
-                        PRF_CSEND_INT(node_zero, _C(i_layer).parent_cell, _CELL_DICT(i_layer).number_of_cells, myid);
-                    }
+                        tmp_parent_ids[i_node] = (int*)malloc(number_of_node_cells * sizeof(int));
 
-                    if(debug_this_code){
+                        list_of_upper_c0 = (int*)malloc(number_of_node_cells * sizeof(int));
 
-                        report_debug(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE, "[%d] E.1", myid);
+                        PRF_CRECV_INT(i_node, list_of_upper_c0, number_of_node_cells, i_node);
+
+                        for(i_cell = 0; i_cell < number_of_node_cells; i_cell++){
+
+                            tmp_parent_ids[i_node][i_cell] = list_of_upper_c0[i_cell];
+                        }
+
+                        free(list_of_upper_c0);
                     }
                 }
 
-                /* E.2 set (i_layer + 1) C2Cs */
-                /* TODO remove doublets */
-                //loop_states
-                for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
+                if(myid > 0){
 
-                    //loop_phases
-                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+                    PRF_CSEND_INT(node_zero, &_CELL_DICT(i_layer).number_of_cells, 1, myid);
 
-                        //loop_frames
-                        for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                    PRF_CSEND_INT(node_zero, _C(i_layer).parent_cell, _CELL_DICT(i_layer).number_of_cells, myid);
+                }
 
-                            number_of_shifts = rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[i_layer];
+                if(debug_this_code){
 
-                            number_of_shifts_in_upper_layer = number_of_shifts;
+                    report_debug(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE, "[%d] E.1", myid);
+                }
+            }
 
-                            rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[(i_layer + 1)] = number_of_shifts;
+            /* E.2 set (i_layer + 1) C2Cs */
+            /* TODO remove doublets */
+            //loop_states
+            for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
 
-                            /* TODO: account for multiple islands */
-                            rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[(i_layer + 1)][0] = 0;
-                            rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[(i_layer + 1)][1] = number_of_shifts;
+                //loop_phases
+                for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                            rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)] = (C2C_shift_type*)malloc(number_of_shifts_in_upper_layer * sizeof(C2C_shift_type));
+                    //loop_frames
+                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                            if(myid == 0){
+                        number_of_shifts = rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[i_layer];
 
-                                /* set (i_layer + 1) shifts_in for node-0 */
-                                //loop_shifts
-                                for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
+                        number_of_shifts_in_upper_layer = number_of_shifts;
 
-                                    node0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].node0;
+                        rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[(i_layer + 1)] = number_of_shifts;
 
-                                    c0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].c0;
+                        /* TODO: account for multiple islands */
+                        rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[(i_layer + 1)][0] = 0;
+                        rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[(i_layer + 1)][1] = number_of_shifts;
 
-                                    upper_c0 = tmp_parent_ids[node0][c0];
+                        rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)] = (C2C_shift_type*)malloc(number_of_shifts_in_upper_layer * sizeof(C2C_shift_type));
 
-                                    c1 =  rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].c1;
+                        if(myid == 0){
 
-                                    upper_c1 = _C(i_layer).parent_cell[c1];
+                            /* set (i_layer + 1) shifts_in for node-0 */
+                            //loop_shifts
+                            for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
 
-                                    w0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].w0;
+                                node0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].node0;
 
-                                    if(w0 == 0.0){
+                                c0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].c0;
 
-                                        i_tmp++;
-                                    }
+                                upper_c0 = tmp_parent_ids[node0][c0];
 
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].node0 = node0;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].c0 =    upper_c0;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].node1 = myid;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].c1 =    upper_c1;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].w0 =    w0;
+                                c1 =  rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].c1;
+
+                                upper_c1 = _C(i_layer).parent_cell[c1];
+
+                                w0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].w0;
+
+                                if(w0 == 0.0){
+
+                                    i_tmp++;
                                 }
 
-                                /* send list_of_upper_c0 to nodes */
-                                for(i_node = 1; i_node < compute_node_count; i_node++){
-
-                                    PRF_CRECV_INT(i_node, &number_of_shifts_from_node, 1, i_node);
-
-                                    list_of_node0 = (int*)malloc(number_of_shifts_from_node * sizeof(int));
-
-                                    list_of_c0 = (int*)malloc(number_of_shifts_from_node * sizeof(int));
-
-                                    PRF_CRECV_INT(i_node, list_of_node0, number_of_shifts_from_node, i_node);
-
-                                    PRF_CRECV_INT(i_node, list_of_c0, number_of_shifts_from_node, i_node);
-
-                                    list_of_upper_c0 = (int*)malloc(number_of_shifts_from_node * sizeof(int));
-
-                                    for(i_shift = 0; i_shift < number_of_shifts_from_node; i_shift++){
-
-                                        node0 = list_of_node0[i_shift];
-
-                                        c0 = list_of_c0[i_shift];
-
-                                        list_of_upper_c0[i_shift] = tmp_parent_ids[node0][c0];
-                                    }
-
-                                    PRF_CSEND_INT(i_node, list_of_upper_c0, number_of_shifts_from_node, node_zero);
-
-                                    free(list_of_node0);
-
-                                    free(list_of_c0);
-
-                                    free(list_of_upper_c0);
-                                }
+                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].node0 = node0;
+                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].c0 =    upper_c0;
+                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].node1 = myid;
+                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].c1 =    upper_c1;
+                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].w0 =    w0;
                             }
 
-                            if(myid>0){
+                            /* send list_of_upper_c0 to nodes */
+                            for(i_node = 1; i_node < compute_node_count; i_node++){
 
-                                PRF_CSEND_INT(node_zero, &number_of_shifts, 1, myid);
+                                PRF_CRECV_INT(i_node, &number_of_shifts_from_node, 1, i_node);
 
-                                list_of_node0 = (int*)malloc(number_of_shifts * sizeof(int));
+                                list_of_node0 = (int*)malloc(number_of_shifts_from_node * sizeof(int));
 
-                                list_of_c0 = (int*)malloc(number_of_shifts * sizeof(int));
+                                list_of_c0 = (int*)malloc(number_of_shifts_from_node * sizeof(int));
 
-                                //loop_shifts
-                                for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
+                                PRF_CRECV_INT(i_node, list_of_node0, number_of_shifts_from_node, i_node);
 
-                                    list_of_node0[i_shift] = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].node0;
+                                PRF_CRECV_INT(i_node, list_of_c0, number_of_shifts_from_node, i_node);
 
-                                    list_of_c0[i_shift] = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].c0;
+                                list_of_upper_c0 = (int*)malloc(number_of_shifts_from_node * sizeof(int));
+
+                                for(i_shift = 0; i_shift < number_of_shifts_from_node; i_shift++){
+
+                                    node0 = list_of_node0[i_shift];
+
+                                    c0 = list_of_c0[i_shift];
+
+                                    list_of_upper_c0[i_shift] = tmp_parent_ids[node0][c0];
                                 }
 
-                                PRF_CSEND_INT(node_zero, list_of_node0, number_of_shifts, myid);
-
-                                PRF_CSEND_INT(node_zero, list_of_c0, number_of_shifts, myid);
+                                PRF_CSEND_INT(i_node, list_of_upper_c0, number_of_shifts_from_node, node_zero);
 
                                 free(list_of_node0);
 
                                 free(list_of_c0);
 
-                                list_of_upper_c0 = (int*)malloc(number_of_shifts * sizeof(int));
-
-                                PRF_CRECV_INT(node_zero, list_of_upper_c0, number_of_shifts, node_zero);
-
-                                //loop_shifts
-                                for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
-
-                                    node0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].node0;
-
-                                    upper_c0 = list_of_upper_c0[i_shift];
-
-                                    c1 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].c1;
-
-                                    upper_c1 = _C(i_layer).parent_cell[c1];
-
-                                    w0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].w0;
-
-                                    if(w0 == 0.0){
-
-                                        i_tmp++;
-                                    }
-
-
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].node0 = node0;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].c0 =    upper_c0;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].node1 = myid;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].c1 =    upper_c1;
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].w0 =    w0;
-                                }
-
                                 free(list_of_upper_c0);
                             }
-
-                            if((debug_this_code)&&(i_frame == 0)){
-
-                                report_debug(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                                             "[%d] E.2: i_layer %d, number_of_shifts %d/%d w0==0 %d",
-                                             myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer, i_tmp);
-
-                            }
-                        }
-                    }
-                }
-
-                /* E.3 free tmp_parent_ids */
-                {
-                    if(tmp_parent_ids != NULL){
-
-                        for(i_node = 0; i_node < compute_node_count; i_node++){
-
-                            if(tmp_parent_ids[i_node] != NULL){
-
-                                free(tmp_parent_ids[i_node]);
-                            }
                         }
 
-                        free(tmp_parent_ids);
-                    }
+                        if(myid>0){
 
-                    if(debug_this_code){
+                            PRF_CSEND_INT(node_zero, &number_of_shifts, 1, myid);
 
-                        report_debug(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE, "[%d] E.3", myid);
-                    }
-                }
+                            list_of_node0 = (int*)malloc(number_of_shifts * sizeof(int));
 
-                i_layer++;
-            }
-
-            if(debug_this_code){
-
-                char    filename[40];
-                FILE    *fi = NULL;
-
-                sprintf(filename,"%s_%d", "tmp_parallel_L1_shifts", myid);
-
-                fi = fopen(filename,"w");
-
-                i_layer = 1;
-
-                //loop_states
-                for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
-
-                    //loop_phases
-                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-                        //loop_frames
-                        for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                            number_of_shifts = rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[i_layer];
-
-                            fprintf(fi, "%d\n", number_of_shifts);
+                            list_of_c0 = (int*)malloc(number_of_shifts * sizeof(int));
 
                             //loop_shifts
                             for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
 
-                                fprintf(fi, "%d %d %d %d %e\n", rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].node0, rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].c0,
+                                list_of_node0[i_shift] = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].node0;
 
-                                    rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].node1, rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].c1, rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].w0);
+                                list_of_c0[i_shift] = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].c0;
                             }
+
+                            PRF_CSEND_INT(node_zero, list_of_node0, number_of_shifts, myid);
+
+                            PRF_CSEND_INT(node_zero, list_of_c0, number_of_shifts, myid);
+
+                            free(list_of_node0);
+
+                            free(list_of_c0);
+
+                            list_of_upper_c0 = (int*)malloc(number_of_shifts * sizeof(int));
+
+                            PRF_CRECV_INT(node_zero, list_of_upper_c0, number_of_shifts, node_zero);
+
+                            //loop_shifts
+                            for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
+
+                                node0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].node0;
+
+                                upper_c0 = list_of_upper_c0[i_shift];
+
+                                c1 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].c1;
+
+                                upper_c1 = _C(i_layer).parent_cell[c1];
+
+                                w0 = rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].w0;
+
+                                if(w0 == 0.0){
+
+                                    i_tmp++;
+                                }
+
+
+                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].node0 = node0;
+                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].c0 =    upper_c0;
+                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].node1 = myid;
+                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].c1 =    upper_c1;
+                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)][i_shift].w0 =    w0;
+                            }
+
+                            free(list_of_upper_c0);
+                        }
+
+                        if((debug_this_code)&&(i_frame == 0)){
+
+                            report_debug(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                         "[%d] E.2: i_layer %d, number_of_shifts %d/%d w0==0 %d",
+                                         myid, i_layer, number_of_shifts, number_of_shifts_in_upper_layer, i_tmp);
+
                         }
                     }
                 }
-
-                fclose(fi);
             }
 
+            /* E.3 free tmp_parent_ids */
+            {
+                if(tmp_parent_ids != NULL){
+
+                    for(i_node = 0; i_node < compute_node_count; i_node++){
+
+                        if(tmp_parent_ids[i_node] != NULL){
+
+                            free(tmp_parent_ids[i_node]);
+                        }
+                    }
+
+                    free(tmp_parent_ids);
+                }
+
+                if(debug_this_code){
+
+                    report_debug(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE, "[%d] E.3", myid);
+                }
+            }
+
+            i_layer++;
         }
-#endif
+
+        if(debug_this_code){
+
+            char    filename[40];
+            FILE    *fi = NULL;
+
+            sprintf(filename,"%s_%d", "tmp_parallel_L1_shifts", myid);
+
+            fi = fopen(filename,"w");
+
+            i_layer = 1;
+
+            //loop_states
+            for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
+
+                //loop_phases
+                for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+
+                    //loop_frames
+                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+
+                        number_of_shifts = rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[i_layer];
+
+                        fprintf(fi, "%d\n", number_of_shifts);
+
+                        //loop_shifts
+                        for(i_shift = 0; i_shift < number_of_shifts; i_shift++){
+
+                            fprintf(fi, "%d %d %d %d %e\n", rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].node0, rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].c0,
+
+                                rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].node1, rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].c1, rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer][i_shift].w0);
+                        }
+                    }
+                }
+            }
+
+            fclose(fi);
+        }
+
     }
+#endif
+}
 
 #endif
 
 #if 1 /* communication */
 
-
-    void parallel_communicate(rCFD_type *rcfd, double *cell_data, int i_layer, short comm_format)
-    {
+void parallel_communicate(rCFD_type *rcfd, double *cell_data, int i_layer, short comm_format)
+{
 #if RP_NODE
-        int     i_cell, i_list, i_node;
+    int     i_cell, i_list, i_node;
 
-        int     size = 0;
+    int     size = 0;
 
-        double  *list_of_double;
+    double  *list_of_double;
 
-        /* MPI.1 Node-0 fills _MPI_Cell.data with corona cell values */
-        {
-            if(myid > 0){
+    /* MPI.1 Node-0 fills _MPI_Cell.data with corona cell values */
+    {
+        if(myid > 0){
 
-                list_of_double = (double*)malloc(_CELL_DICT(i_layer).number_of_ext_cells * sizeof(double));
+            list_of_double = (double*)malloc(_CELL_DICT(i_layer).number_of_ext_cells * sizeof(double));
 
-                i_list = 0;
+            i_list = 0;
 
-                //loop_ext_cells
-                for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+            //loop_ext_cells
+            for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                    list_of_double[i_list] = cell_data[i_cell];
+                list_of_double[i_list] = cell_data[i_cell];
 
-                    i_list++;
-                }
-
-                PRF_CSEND_INT(node_zero, &_CELL_DICT(i_layer).number_of_ext_cells, 1, myid);
-
-                PRF_CSEND_REAL(node_zero, list_of_double, _CELL_DICT(i_layer).number_of_ext_cells, myid);
-
-                free(list_of_double);
+                i_list++;
             }
 
-            if(myid == 0){
+            PRF_CSEND_INT(node_zero, &_CELL_DICT(i_layer).number_of_ext_cells, 1, myid);
 
-                i_list = 0;
+            PRF_CSEND_REAL(node_zero, list_of_double, _CELL_DICT(i_layer).number_of_ext_cells, myid);
 
-                //loop_ext_cells
-                for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                    _MPI_Cell.data[i_list] = cell_data[i_cell];
-
-                    i_list++;
-                }
-
-                for(i_node = 1; i_node < compute_node_count; i_node++){
-
-                    PRF_CRECV_INT(i_node, &size, 1, i_node);
-
-                    list_of_double = (double*)malloc(size * sizeof(double));
-
-                    PRF_CRECV_REAL(i_node, list_of_double, size, i_node);
-
-                    for(i_cell = 0; i_cell < size; i_cell++){
-
-                        _MPI_Cell.data[i_list] = list_of_double[i_cell];
-
-                        i_list++;
-                    }
-
-                    free(list_of_double);
-                }
-            }
+            free(list_of_double);
         }
 
-        /* MPI.2 Node-0 sends _MPI_Cell.data to host-Nodes */
-        {
-            if(myid == 0){
+        if(myid == 0){
 
-                i_list = _MPI_Cell.number_of_host_cells_per_node[0];
+            i_list = 0;
 
-                for(i_node = 1; i_node < compute_node_count; i_node++){
+            //loop_ext_cells
+            for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-                    PRF_CSEND_INT(i_node, &_MPI_Cell.number_of_host_cells_per_node[i_node], 1, node_zero);
+                _MPI_Cell.data[i_list] = cell_data[i_cell];
 
-                    list_of_double = (double*)malloc(_MPI_Cell.number_of_host_cells_per_node[i_node] * sizeof(double));
-
-                    for(i_cell = 0; i_cell < _MPI_Cell.number_of_host_cells_per_node[i_node]; i_cell++){
-
-                        list_of_double[i_cell] = _MPI_Cell.data[_MPI_Cell.host2ext_index[i_list]];
-
-                        i_list++;
-                    }
-
-                    PRF_CSEND_REAL(i_node, list_of_double, _MPI_Cell.number_of_host_cells_per_node[i_node], node_zero);
-
-                    free(list_of_double);
-                }
+                i_list++;
             }
 
-        }
+            for(i_node = 1; i_node < compute_node_count; i_node++){
 
-        /* MPI.3 all nodes update data based on hosting inner cells; Node-0 collects updated data into _MPI_Cell.data */
-        {
-
-            /* other nodes receive corona cells, eventually update their host cells and send them back to node-0 */
-            if(myid > 0){
-
-                PRF_CRECV_INT(node_zero, &size, 1, node_zero);
+                PRF_CRECV_INT(i_node, &size, 1, i_node);
 
                 list_of_double = (double*)malloc(size * sizeof(double));
 
-                PRF_CRECV_REAL(node_zero, list_of_double, size, node_zero);
-
-                // eventually update host_cell data by corona cell values
-                if(comm_format == RCFD_PARALLEL_SUM_CELLS_FORMAT){
-
-                    for(i_list = 0; i_list < size; i_list++){
-
-                        cell_data[_MPI_Cell.hosting_cell_index[i_list]] += list_of_double[i_list];
-                    }
-                }
-
-                // send host cell values back to node-0
-                for(i_list = 0; i_list < size; i_list++){
-
-                    list_of_double[i_list] = cell_data[_MPI_Cell.hosting_cell_index[i_list]];
-                }
-
-                PRF_CSEND_INT(node_zero, &size, 1, myid);
-
-                PRF_CSEND_REAL(node_zero, list_of_double, size, myid);
-
-                free(list_of_double);
-            }
-
-
-            if(myid == 0){
-
-                /* Node-0 fills his own _MPI_Cell.data */
-
-                size = _MPI_Cell.number_of_host_cells_per_node[0];
-
-                list_of_double = (double*)malloc(size * sizeof(double));
-
-                // fill list of host cells of node-0
-                for(i_cell = 0; i_cell < size; i_cell++){
-
-                    list_of_double[i_cell] = _MPI_Cell.data[_MPI_Cell.host2ext_index[i_cell]];
-                }
-
-                //
-                if(comm_format == RCFD_PARALLEL_SUM_CELLS_FORMAT){
-
-                    for(i_list = 0; i_list < size; i_list++){
-
-                        cell_data[_MPI_Cell.hosting_cell_index[i_list]] += list_of_double[i_list];
-                    }
-                }
-
-                for(i_list = 0; i_list < size; i_list++){
-
-                    list_of_double[i_list] = cell_data[_MPI_Cell.hosting_cell_index[i_list]];
-                }
+                PRF_CRECV_REAL(i_node, list_of_double, size, i_node);
 
                 for(i_cell = 0; i_cell < size; i_cell++){
 
-                    _MPI_Cell.data[_MPI_Cell.host2ext_index[i_cell]] = list_of_double[i_cell];
-                }
-
-                free(list_of_double);
-
-                /* Node-0 collects _MPI_Cell.data from other nodes */
-
-                i_list = _MPI_Cell.number_of_host_cells_per_node[0];
-
-                for(i_node = 1; i_node < compute_node_count; i_node++){
-
-                    PRF_CRECV_INT(i_node, &size, 1, i_node);
-
-                    list_of_double = (double*)malloc(size * sizeof(double));
-
-                    PRF_CRECV_REAL(i_node, list_of_double, size, i_node);
-
-                    for(i_cell = 0; i_cell < size; i_cell++){
-
-                        _MPI_Cell.data[_MPI_Cell.host2ext_index[i_list]] = list_of_double[i_cell];
-
-                        i_list++;
-                    }
-
-                    free(list_of_double);
-                }
-            }
-
-        }
-
-        /* MPI.4 Node-0 sends updated data to nodes */
-        {
-
-            if(myid == 0){
-
-                i_list = 0;
-
-                //loop_ext_cells
-                for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                    cell_data[i_cell] = _MPI_Cell.data[i_list];
+                    _MPI_Cell.data[i_list] = list_of_double[i_cell];
 
                     i_list++;
                 }
 
-                for(i_node = 1; i_node < compute_node_count; i_node++){
+                free(list_of_double);
+            }
+        }
+    }
 
-                    PRF_CSEND_INT(i_node, &_MPI_Cell.number_of_ext_cells_per_node[i_node], 1, node_zero);
+    /* MPI.2 Node-0 sends _MPI_Cell.data to host-Nodes */
+    {
+        if(myid == 0){
 
-                    list_of_double = (double*)malloc(_MPI_Cell.number_of_ext_cells_per_node[i_node] * sizeof(double));
+            i_list = _MPI_Cell.number_of_host_cells_per_node[0];
 
-                    for(i_cell = 0; i_cell < _MPI_Cell.number_of_ext_cells_per_node[i_node]; i_cell++){
+            for(i_node = 1; i_node < compute_node_count; i_node++){
 
-                        list_of_double[i_cell] = _MPI_Cell.data[i_list];
+                PRF_CSEND_INT(i_node, &_MPI_Cell.number_of_host_cells_per_node[i_node], 1, node_zero);
 
-                        i_list++;
-                    }
+                list_of_double = (double*)malloc(_MPI_Cell.number_of_host_cells_per_node[i_node] * sizeof(double));
 
-                    PRF_CSEND_REAL(i_node, list_of_double, _MPI_Cell.number_of_ext_cells_per_node[i_node], node_zero);
+                for(i_cell = 0; i_cell < _MPI_Cell.number_of_host_cells_per_node[i_node]; i_cell++){
 
-                    free(list_of_double);
+                    list_of_double[i_cell] = _MPI_Cell.data[_MPI_Cell.host2ext_index[i_list]];
+
+                    i_list++;
                 }
 
+                PRF_CSEND_REAL(i_node, list_of_double, _MPI_Cell.number_of_host_cells_per_node[i_node], node_zero);
+
+                free(list_of_double);
+            }
+        }
+
+    }
+
+    /* MPI.3 all nodes update data based on hosting inner cells; Node-0 collects updated data into _MPI_Cell.data */
+    {
+
+        /* other nodes receive corona cells, eventually update their host cells and send them back to node-0 */
+        if(myid > 0){
+
+            PRF_CRECV_INT(node_zero, &size, 1, node_zero);
+
+            list_of_double = (double*)malloc(size * sizeof(double));
+
+            PRF_CRECV_REAL(node_zero, list_of_double, size, node_zero);
+
+            // eventually update host_cell data by corona cell values
+            if(comm_format == RCFD_PARALLEL_SUM_CELLS_FORMAT){
+
+                for(i_list = 0; i_list < size; i_list++){
+
+                    cell_data[_MPI_Cell.hosting_cell_index[i_list]] += list_of_double[i_list];
+                }
             }
 
-            if(myid > 0){
+            // send host cell values back to node-0
+            for(i_list = 0; i_list < size; i_list++){
 
-                PRF_CRECV_INT(node_zero, &size, 1, node_zero);
+                list_of_double[i_list] = cell_data[_MPI_Cell.hosting_cell_index[i_list]];
+            }
+
+            PRF_CSEND_INT(node_zero, &size, 1, myid);
+
+            PRF_CSEND_REAL(node_zero, list_of_double, size, myid);
+
+            free(list_of_double);
+        }
+
+
+        if(myid == 0){
+
+            /* Node-0 fills his own _MPI_Cell.data */
+
+            size = _MPI_Cell.number_of_host_cells_per_node[0];
+
+            list_of_double = (double*)malloc(size * sizeof(double));
+
+            // fill list of host cells of node-0
+            for(i_cell = 0; i_cell < size; i_cell++){
+
+                list_of_double[i_cell] = _MPI_Cell.data[_MPI_Cell.host2ext_index[i_cell]];
+            }
+
+            //
+            if(comm_format == RCFD_PARALLEL_SUM_CELLS_FORMAT){
+
+                for(i_list = 0; i_list < size; i_list++){
+
+                    cell_data[_MPI_Cell.hosting_cell_index[i_list]] += list_of_double[i_list];
+                }
+            }
+
+            for(i_list = 0; i_list < size; i_list++){
+
+                list_of_double[i_list] = cell_data[_MPI_Cell.hosting_cell_index[i_list]];
+            }
+
+            for(i_cell = 0; i_cell < size; i_cell++){
+
+                _MPI_Cell.data[_MPI_Cell.host2ext_index[i_cell]] = list_of_double[i_cell];
+            }
+
+            free(list_of_double);
+
+            /* Node-0 collects _MPI_Cell.data from other nodes */
+
+            i_list = _MPI_Cell.number_of_host_cells_per_node[0];
+
+            for(i_node = 1; i_node < compute_node_count; i_node++){
+
+                PRF_CRECV_INT(i_node, &size, 1, i_node);
 
                 list_of_double = (double*)malloc(size * sizeof(double));
 
-                PRF_CRECV_REAL(node_zero, list_of_double, size, node_zero);
+                PRF_CRECV_REAL(i_node, list_of_double, size, i_node);
 
-                i_list = 0;
+                for(i_cell = 0; i_cell < size; i_cell++){
 
-                //loop_ext_cells
-                for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                    cell_data[i_cell] = list_of_double[i_list];
+                    _MPI_Cell.data[_MPI_Cell.host2ext_index[i_list]] = list_of_double[i_cell];
 
                     i_list++;
                 }
@@ -1571,32 +1511,90 @@ void parallel_shift_init(rCFD_type *rcfd)
                 free(list_of_double);
             }
         }
+
+    }
+
+    /* MPI.4 Node-0 sends updated data to nodes */
+    {
+
+        if(myid == 0){
+
+            i_list = 0;
+
+            //loop_ext_cells
+            for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                cell_data[i_cell] = _MPI_Cell.data[i_list];
+
+                i_list++;
+            }
+
+            for(i_node = 1; i_node < compute_node_count; i_node++){
+
+                PRF_CSEND_INT(i_node, &_MPI_Cell.number_of_ext_cells_per_node[i_node], 1, node_zero);
+
+                list_of_double = (double*)malloc(_MPI_Cell.number_of_ext_cells_per_node[i_node] * sizeof(double));
+
+                for(i_cell = 0; i_cell < _MPI_Cell.number_of_ext_cells_per_node[i_node]; i_cell++){
+
+                    list_of_double[i_cell] = _MPI_Cell.data[i_list];
+
+                    i_list++;
+                }
+
+                PRF_CSEND_REAL(i_node, list_of_double, _MPI_Cell.number_of_ext_cells_per_node[i_node], node_zero);
+
+                free(list_of_double);
+            }
+
+        }
+
+        if(myid > 0){
+
+            PRF_CRECV_INT(node_zero, &size, 1, node_zero);
+
+            list_of_double = (double*)malloc(size * sizeof(double));
+
+            PRF_CRECV_REAL(node_zero, list_of_double, size, node_zero);
+
+            i_list = 0;
+
+            //loop_ext_cells
+            for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+                cell_data[i_cell] = list_of_double[i_list];
+
+                i_list++;
+            }
+
+            free(list_of_double);
+        }
+    }
 #endif
-    }
+}
 
-    void parallel_communicate_data(rCFD_type *rcfd, int i_layer, int i_phase, int i_data, short comm_format)
-    {
+void parallel_communicate_data(rCFD_type *rcfd, int i_layer, int i_phase, int i_data, short comm_format)
+{
 #if RP_NODE
-        int     i_cell;
+    int     i_cell;
 
-        // fill _.tmp field with host and corona values
-        //loop_cells
-        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+    // fill _.tmp field with host and corona values
+    //loop_cells
+    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
 
-            _C(i_layer).tmp[i_cell] = _C(i_layer).data[i_phase][i_cell][i_data];
-        }
-
-        parallel_communicate(rcfd, _C(i_layer).tmp, i_layer, comm_format);
-
-        // re-fill ext cells with updated corona values
-        //loop_ext_cells
-        for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-            _C(i_layer).data[i_phase][i_cell][i_data] = _C(i_layer).tmp[i_cell];
-        }
-#endif    
+        _C(i_layer).tmp[i_cell] = _C(i_layer).data[i_phase][i_cell][i_data];
     }
 
+    parallel_communicate(rcfd, _C(i_layer).tmp, i_layer, comm_format);
+
+    // re-fill ext cells with updated corona values
+    //loop_ext_cells
+    for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+
+        _C(i_layer).data[i_phase][i_cell][i_data] = _C(i_layer).tmp[i_cell];
+    }
+#endif    
+}
 
 void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame, int i_layer)
 {
@@ -1828,286 +1826,288 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
 /*****************************************************************************/
 
 #if defined(RCFD_LIB_TEST_MODULES)
-    int test_parallel(rCFD_type *rcfd)
-    {
-        int success = 0;
+
+int test_parallel(rCFD_type *rcfd)
+{
+    int success = 0;
 #if RP_NODE
-        int sarray_i[3] = {0};
-        int *rarray0_i = NULL;
-        double sarray_r[3] = {0.};
-        double *rarray0_r = NULL;
+    int sarray_i[3] = {0};
+    int *rarray0_i = NULL;
+    double sarray_r[3] = {0.};
+    double *rarray0_r = NULL;
 
-        sarray_i[0] = 3 * (myid) + 0;
-        sarray_i[1] = 3 * (myid) + 1;
-        sarray_i[2] = 3 * (myid) + 2;
+    sarray_i[0] = 3 * (myid) + 0;
+    sarray_i[1] = 3 * (myid) + 1;
+    sarray_i[2] = 3 * (myid) + 2;
 
-        sarray_r[0] = 3.0 * (myid) + 0 + 0.5;
-        sarray_r[1] = 3.0 * (myid) + 1 + 0.5;
-        sarray_r[2] = 3.0 * (myid) + 2 + 0.5;
+    sarray_r[0] = 3.0 * (myid) + 0 + 0.5;
+    sarray_r[1] = 3.0 * (myid) + 1 + 0.5;
+    sarray_r[2] = 3.0 * (myid) + 2 + 0.5;
 
+    PRF_GSYNC();
+
+    Message0("\nStarting rCFD test 'parallel'\n");
+
+    {
+        int ret_val;
+        int i_proc;
+        int root = 0;
+        int count = 2;
+        int total_count = 0;
+        int *srcounts   = (int*)malloc(sizeof(int) * compute_node_count);
+        int *displs     = (int*)malloc(sizeof(int) * compute_node_count);
+
+        // test integer versions of gather functions
+        if(myid == root){
+            rarray0_i = (int*)malloc(sizeof(int) * compute_node_count * count);
+        }
+        PRF_GATHER_INT(rarray0_i, sarray_i, count, root);
+        if(myid == root){
+            int chars = 3;
+            char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
+            int *expected_rarray = (int*)malloc(sizeof(int) * compute_node_count * count);
+            int i_recv;
+            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                for(i_recv = 0; i_recv < count; ++i_recv){
+                    int index = i_proc * count + i_recv;
+                    expected_rarray[index] = 3 * (i_proc) + i_recv;
+                    sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
+                    if(expected_rarray[index] != rarray0_i[index]){
+                        success |= 1;
+                    }
+                }
+            }
+            Message("Test PRF_GATHER_INT from proc %d expected [%s]\n", myid, message);
+            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                for(i_recv = 0; i_recv < count; ++i_recv){
+                    int index = i_proc * count + i_recv;
+                    sprintf(&message[index*chars], "%2d ", rarray0_i[index]);
+                }
+            }
+            Message("Test PRF_GATHER_INT from proc %d received [%s]\n", myid, message);
+
+            free(message);
+            free(expected_rarray);
+        }
+        free(rarray0_i); rarray0_i = NULL;
         PRF_GSYNC();
 
-        Message0("\nStarting rCFD test 'parallel'\n");
 
-        {
-            int ret_val;
-            int i_proc;
-            int root = 0;
-            int count = 2;
-            int total_count = 0;
-            int *srcounts   = (int*)malloc(sizeof(int) * compute_node_count);
-            int *displs     = (int*)malloc(sizeof(int) * compute_node_count);
-
-            // test integer versions of gather functions
-            if(myid == root){
-                rarray0_i = (int*)malloc(sizeof(int) * compute_node_count * count);
-            }
-            PRF_GATHER_INT(rarray0_i, sarray_i, count, root);
-            if(myid == root){
-                int chars = 3;
-                char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
-                int *expected_rarray = (int*)malloc(sizeof(int) * compute_node_count * count);
-                int i_recv;
-                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-                    for(i_recv = 0; i_recv < count; ++i_recv){
-                        int index = i_proc * count + i_recv;
-                        expected_rarray[index] = 3 * (i_proc) + i_recv;
-                        sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
-                        if(expected_rarray[index] != rarray0_i[index]){
-                            success |= 1;
-                        }
-                    }
-                }
-                Message("Test PRF_GATHER_INT from proc %d expected [%s]\n", myid, message);
-                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-                    for(i_recv = 0; i_recv < count; ++i_recv){
-                        int index = i_proc * count + i_recv;
-                        sprintf(&message[index*chars], "%2d ", rarray0_i[index]);
-                    }
-                }
-                Message("Test PRF_GATHER_INT from proc %d received [%s]\n", myid, message);
-
-                free(message);
-                free(expected_rarray);
-            }
-            free(rarray0_i); rarray0_i = NULL;
-            PRF_GSYNC();
-
-
-            total_count = 0;
-            count = 3;
-            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-                srcounts[i_proc] = count;
-                displs[i_proc] = 3 * i_proc;
-                total_count += srcounts[i_proc];
-            }
-            if(myid == root){
-                rarray0_i = (int*)malloc(sizeof(int) * compute_node_count * 3);
-            }
-            PRF_GATHERV_INT(rarray0_i, sarray_i, srcounts, srcounts[myid], displs, root);
-            if(myid == root){
-                int chars = 3;
-                char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
-                int *expected_rarray = (int*)malloc(sizeof(int) * compute_node_count * count);
-                int i_recv;
-                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-                    for(i_recv = 0; i_recv < count; ++i_recv){
-                        int index = displs[i_proc] + i_recv;
-                        expected_rarray[index] = 3 * (i_proc) + i_recv;
-                        sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
-                        if(expected_rarray[index] != rarray0_i[index]){
-                            success |= 2;
-                        }
-                    }
-                }
-                Message("Test PRF_GATHERV_INT from proc %d expected [%s]\n", myid, message);
-                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-                    for(i_recv = 0; i_recv < count; ++i_recv){
-                        int index = displs[i_proc] + i_recv;
-                        sprintf(&message[index*chars], "%2d ", rarray0_i[index]);
-                    }
-                }
-                Message("Test PRF_GATHERV_INT from proc %d received [%s]\n", myid, message);
-
-                free(message);
-                free(expected_rarray);
-            }
-            free(rarray0_i); rarray0_i = NULL;
-            PRF_GSYNC();
-
-
-            srcounts[0] = srcounts[1] = 2;
-            total_count = 0;
-            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-                total_count += srcounts[i_proc];
-            }
-            ret_val = PRF_CREATE_GATHERV0_INT(&rarray0_i, sarray_i, srcounts[myid]);
-            if(ret_val != total_count){
-                success |= 4;
-                Message("Test PRF_CREATE_GATHERV0_INT from proc %d expected %d\n", myid, total_count);
-                Message("Test PRF_CREATE_GATHERV0_INT from proc %d obtained %d\n", myid, ret_val);
-            }
-            else if(myid == 0){
-                int chars = 3;
-                char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
-                int *expected_rarray = (int*)malloc(sizeof(int) * compute_node_count * count);
-                int i_recv;
-                int index;
-                for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
-                    for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
-                        expected_rarray[index] = 3 * (i_proc) + i_recv;
-                        sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
-                        if(expected_rarray[index] != rarray0_i[index]){
-                            success |= 4;
-                        }
-                        ++index;
-                    }
-                }
-                Message("Test PRF_CREATE_GATHERV0_INT from proc %d expected [%s]\n", myid, message);
-                for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
-                    for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
-                        sprintf(&message[index*chars], "%2d ", rarray0_i[index]);
-                        ++index;
-                    }
-                }
-                Message("Test PRF_CREATE_GATHERV0_INT from proc %d received [%s]\n", myid, message);
-
-                free(message);
-                free(expected_rarray);
-            }
-            free(rarray0_i); rarray0_i = NULL;
-            PRF_GSYNC();
-
-
-            // test floating point versions of gather functions
-            count = 2;
-            total_count = 0;
-
-            if(myid == root){
-                rarray0_r = (double*)malloc(sizeof(double) * compute_node_count * count);
-            }
-            PRF_GATHER_REAL(rarray0_r, sarray_r, count, root);
-            if(myid == root){
-                int chars = 6;
-                char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
-                double *expected_rarray = (double*)malloc(sizeof(double) * compute_node_count * count);
-                int i_recv;
-                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-                    for(i_recv = 0; i_recv < count; ++i_recv){
-                        int index = i_proc * count + i_recv;
-                        expected_rarray[index] = 3.0 * (i_proc) + i_recv + 0.5;
-                        sprintf(&message[index*chars], "%5.2f ", expected_rarray[index]);
-                        if(expected_rarray[index] != rarray0_r[index]){
-                            success |= 1;
-                        }
-                    }
-                }
-                Message("Test PRF_GATHER_REAL from proc %d expected [%s]\n", myid, message);
-                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-                    for(i_recv = 0; i_recv < count; ++i_recv){
-                        int index = i_proc * count + i_recv;
-                        sprintf(&message[index*chars], "%5.2f ", rarray0_r[index]);
-                    }
-                }
-                Message("Test PRF_GATHER_REAL from proc %d received [%s]\n", myid, message);
-
-                free(message);
-                free(expected_rarray);
-            }
-            free(rarray0_r); rarray0_r = NULL;
-            PRF_GSYNC();
-
-
-            total_count = 0;
-            count = 3;
-            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-                srcounts[i_proc] = count;
-                displs[i_proc] = 3 * i_proc;
-                total_count += srcounts[i_proc];
-            }
-            if(myid == root){
-                rarray0_r = (double*)malloc(sizeof(double) * compute_node_count * 3);
-            }
-            PRF_GATHERV_REAL(rarray0_r, sarray_r, srcounts, srcounts[myid], displs, root);
-            if(myid == root){
-                int chars = 6;
-                char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
-                double *expected_rarray = (double*)malloc(sizeof(double) * compute_node_count * count);
-                int i_recv;
-                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-                    for(i_recv = 0; i_recv < count; ++i_recv){
-                        int index = displs[i_proc] + i_recv;
-                        expected_rarray[index] = 3.0 * (i_proc) + i_recv + 0.5;
-                        sprintf(&message[index*chars], "%5.2f ", expected_rarray[index]);
-                        if(expected_rarray[index] != rarray0_r[index]){
-                            success |= 2;
-                        }
-                    }
-                }
-                Message("Test PRF_GATHERV_REAL from proc %d expected [%s]\n", myid, message);
-                for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-                    for(i_recv = 0; i_recv < count; ++i_recv){
-                        int index = displs[i_proc] + i_recv;
-                        sprintf(&message[index*chars], "%5.2f ", rarray0_r[index]);
-                    }
-                }
-                Message("Test PRF_GATHERV_REAL from proc %d received [%s]\n", myid, message);
-
-                free(message);
-                free(expected_rarray);
-            }
-            free(rarray0_r); rarray0_r = NULL;
-            PRF_GSYNC();
-
-
-            srcounts[0] = srcounts[1] = 2;
-            total_count = 0;
-            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-                total_count += srcounts[i_proc];
-            }
-            ret_val = PRF_CREATE_GATHERV0_REAL(&rarray0_r, sarray_r, srcounts[myid]);
-            if(ret_val != total_count){
-                success |= 4;
-                Message("Test PRF_CREATE_GATHERV0_REAL from proc %d expected %d\n", myid, total_count);
-                Message("Test PRF_CREATE_GATHERV0_REAL from proc %d obtained %d\n", myid, ret_val);
-            }
-            else if(myid == 0){
-                int chars = 6;
-                char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
-                double *expected_rarray = (double*)malloc(sizeof(double) * compute_node_count * count);
-                int i_recv;
-                int index;
-                for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
-                    for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
-                        expected_rarray[index] = 3.0 * (i_proc) + i_recv + 0.5;
-                        sprintf(&message[index*chars], "%5.2f ", expected_rarray[index]);
-                        if(expected_rarray[index] != rarray0_r[index]){
-                            success |= 4;
-                        }
-                        ++index;
-                    }
-                }
-                Message("Test PRF_CREATE_GATHERV0_REAL from proc %d expected [%s]\n", myid, message);
-                for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
-                    for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
-                        sprintf(&message[index*chars], "%5.2f ", rarray0_r[index]);
-                        ++index;
-                    }
-                }
-                Message("Test PRF_CREATE_GATHERV0_REAL from proc %d received [%s]\n", myid, message);
-
-                free(message);
-                free(expected_rarray);
-            }
-            free(rarray0_r); rarray0_r = NULL;
-            PRF_GSYNC();
-
-            free(srcounts);
-            free(displs);
+        total_count = 0;
+        count = 3;
+        for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+            srcounts[i_proc] = count;
+            displs[i_proc] = 3 * i_proc;
+            total_count += srcounts[i_proc];
         }
-#endif //  RP_NODE
-        return success;
+        if(myid == root){
+            rarray0_i = (int*)malloc(sizeof(int) * compute_node_count * 3);
+        }
+        PRF_GATHERV_INT(rarray0_i, sarray_i, srcounts, srcounts[myid], displs, root);
+        if(myid == root){
+            int chars = 3;
+            char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
+            int *expected_rarray = (int*)malloc(sizeof(int) * compute_node_count * count);
+            int i_recv;
+            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                for(i_recv = 0; i_recv < count; ++i_recv){
+                    int index = displs[i_proc] + i_recv;
+                    expected_rarray[index] = 3 * (i_proc) + i_recv;
+                    sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
+                    if(expected_rarray[index] != rarray0_i[index]){
+                        success |= 2;
+                    }
+                }
+            }
+            Message("Test PRF_GATHERV_INT from proc %d expected [%s]\n", myid, message);
+            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                for(i_recv = 0; i_recv < count; ++i_recv){
+                    int index = displs[i_proc] + i_recv;
+                    sprintf(&message[index*chars], "%2d ", rarray0_i[index]);
+                }
+            }
+            Message("Test PRF_GATHERV_INT from proc %d received [%s]\n", myid, message);
+
+            free(message);
+            free(expected_rarray);
+        }
+        free(rarray0_i); rarray0_i = NULL;
+        PRF_GSYNC();
+
+
+        srcounts[0] = srcounts[1] = 2;
+        total_count = 0;
+        for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+            total_count += srcounts[i_proc];
+        }
+        ret_val = PRF_CREATE_GATHERV0_INT(&rarray0_i, sarray_i, srcounts[myid]);
+        if(ret_val != total_count){
+            success |= 4;
+            Message("Test PRF_CREATE_GATHERV0_INT from proc %d expected %d\n", myid, total_count);
+            Message("Test PRF_CREATE_GATHERV0_INT from proc %d obtained %d\n", myid, ret_val);
+        }
+        else if(myid == 0){
+            int chars = 3;
+            char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
+            int *expected_rarray = (int*)malloc(sizeof(int) * compute_node_count * count);
+            int i_recv;
+            int index;
+            for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
+                for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
+                    expected_rarray[index] = 3 * (i_proc) + i_recv;
+                    sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
+                    if(expected_rarray[index] != rarray0_i[index]){
+                        success |= 4;
+                    }
+                    ++index;
+                }
+            }
+            Message("Test PRF_CREATE_GATHERV0_INT from proc %d expected [%s]\n", myid, message);
+            for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
+                for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
+                    sprintf(&message[index*chars], "%2d ", rarray0_i[index]);
+                    ++index;
+                }
+            }
+            Message("Test PRF_CREATE_GATHERV0_INT from proc %d received [%s]\n", myid, message);
+
+            free(message);
+            free(expected_rarray);
+        }
+        free(rarray0_i); rarray0_i = NULL;
+        PRF_GSYNC();
+
+
+        // test floating point versions of gather functions
+        count = 2;
+        total_count = 0;
+
+        if(myid == root){
+            rarray0_r = (double*)malloc(sizeof(double) * compute_node_count * count);
+        }
+        PRF_GATHER_REAL(rarray0_r, sarray_r, count, root);
+        if(myid == root){
+            int chars = 6;
+            char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
+            double *expected_rarray = (double*)malloc(sizeof(double) * compute_node_count * count);
+            int i_recv;
+            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                for(i_recv = 0; i_recv < count; ++i_recv){
+                    int index = i_proc * count + i_recv;
+                    expected_rarray[index] = 3.0 * (i_proc) + i_recv + 0.5;
+                    sprintf(&message[index*chars], "%5.2f ", expected_rarray[index]);
+                    if(expected_rarray[index] != rarray0_r[index]){
+                        success |= 1;
+                    }
+                }
+            }
+            Message("Test PRF_GATHER_REAL from proc %d expected [%s]\n", myid, message);
+            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                for(i_recv = 0; i_recv < count; ++i_recv){
+                    int index = i_proc * count + i_recv;
+                    sprintf(&message[index*chars], "%5.2f ", rarray0_r[index]);
+                }
+            }
+            Message("Test PRF_GATHER_REAL from proc %d received [%s]\n", myid, message);
+
+            free(message);
+            free(expected_rarray);
+        }
+        free(rarray0_r); rarray0_r = NULL;
+        PRF_GSYNC();
+
+
+        total_count = 0;
+        count = 3;
+        for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+            srcounts[i_proc] = count;
+            displs[i_proc] = 3 * i_proc;
+            total_count += srcounts[i_proc];
+        }
+        if(myid == root){
+            rarray0_r = (double*)malloc(sizeof(double) * compute_node_count * 3);
+        }
+        PRF_GATHERV_REAL(rarray0_r, sarray_r, srcounts, srcounts[myid], displs, root);
+        if(myid == root){
+            int chars = 6;
+            char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
+            double *expected_rarray = (double*)malloc(sizeof(double) * compute_node_count * count);
+            int i_recv;
+            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                for(i_recv = 0; i_recv < count; ++i_recv){
+                    int index = displs[i_proc] + i_recv;
+                    expected_rarray[index] = 3.0 * (i_proc) + i_recv + 0.5;
+                    sprintf(&message[index*chars], "%5.2f ", expected_rarray[index]);
+                    if(expected_rarray[index] != rarray0_r[index]){
+                        success |= 2;
+                    }
+                }
+            }
+            Message("Test PRF_GATHERV_REAL from proc %d expected [%s]\n", myid, message);
+            for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+                for(i_recv = 0; i_recv < count; ++i_recv){
+                    int index = displs[i_proc] + i_recv;
+                    sprintf(&message[index*chars], "%5.2f ", rarray0_r[index]);
+                }
+            }
+            Message("Test PRF_GATHERV_REAL from proc %d received [%s]\n", myid, message);
+
+            free(message);
+            free(expected_rarray);
+        }
+        free(rarray0_r); rarray0_r = NULL;
+        PRF_GSYNC();
+
+
+        srcounts[0] = srcounts[1] = 2;
+        total_count = 0;
+        for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
+            total_count += srcounts[i_proc];
+        }
+        ret_val = PRF_CREATE_GATHERV0_REAL(&rarray0_r, sarray_r, srcounts[myid]);
+        if(ret_val != total_count){
+            success |= 4;
+            Message("Test PRF_CREATE_GATHERV0_REAL from proc %d expected %d\n", myid, total_count);
+            Message("Test PRF_CREATE_GATHERV0_REAL from proc %d obtained %d\n", myid, ret_val);
+        }
+        else if(myid == 0){
+            int chars = 6;
+            char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
+            double *expected_rarray = (double*)malloc(sizeof(double) * compute_node_count * count);
+            int i_recv;
+            int index;
+            for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
+                for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
+                    expected_rarray[index] = 3.0 * (i_proc) + i_recv + 0.5;
+                    sprintf(&message[index*chars], "%5.2f ", expected_rarray[index]);
+                    if(expected_rarray[index] != rarray0_r[index]){
+                        success |= 4;
+                    }
+                    ++index;
+                }
+            }
+            Message("Test PRF_CREATE_GATHERV0_REAL from proc %d expected [%s]\n", myid, message);
+            for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
+                for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
+                    sprintf(&message[index*chars], "%5.2f ", rarray0_r[index]);
+                    ++index;
+                }
+            }
+            Message("Test PRF_CREATE_GATHERV0_REAL from proc %d received [%s]\n", myid, message);
+
+            free(message);
+            free(expected_rarray);
+        }
+        free(rarray0_r); rarray0_r = NULL;
+        PRF_GSYNC();
+
+        free(srcounts);
+        free(displs);
     }
+#endif //  RP_NODE
+    return success;
+}
+
 #endif // RCFD_LIB_TEST_MODULES
 
 #endif // RCFD_PARALLEL

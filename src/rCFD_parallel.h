@@ -327,8 +327,22 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
 
 #endif
 
-#if 1 /* defaults for ANSYS/Fluent */
+#if 1 /* init */
 
+void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
+{
+#if RP_HOST
+    rcfd->Parallel->MPI_Topo    = NULL;
+#endif
+#if RP_NODE
+    rcfd->Parallel->MPI_Topo    = (MPI_topo_type*)malloc(sizeof(MPI_topo_type));
+    rcfd->Parallel->MPI_Topo->MPI_Cell = NULL;
+#endif
+    rcfd->Parallel->finalize = 0;
+    rcfd->Parallel->world = communicator;
+    MPI_Comm_rank(communicator, &rcfd->Parallel->rank);
+    MPI_Comm_size(communicator, &rcfd->Parallel->size);
+}
 
     void parallel_read_hosts(rCFD_type *rcfd, short i_layer)
     {
@@ -397,27 +411,6 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
         rcfd->rCFD_UDF->_user_init_cell_hosts(rcfd, i_layer);
 #endif
     }
-
-#endif
-
-#if 1 /* init */
-
-void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
-{
-#if RP_HOST
-    rcfd->Parallel->MPI_Topo    = NULL;
-#endif
-#if RP_NODE
-    rcfd->Parallel->MPI_Topo    = (MPI_topo_type*)malloc(sizeof(MPI_topo_type));
-    rcfd->Parallel->MPI_Topo->MPI_Cell = NULL;
-#endif
-    rcfd->Parallel->finalize = 0;
-    rcfd->Parallel->world = communicator;
-    MPI_Comm_rank(communicator, &rcfd->Parallel->rank);
-    MPI_Comm_size(communicator, &rcfd->Parallel->size);
-}
-
-
 
     void parallel_init_topology(rCFD_type *rcfd, short i_layer)
     {

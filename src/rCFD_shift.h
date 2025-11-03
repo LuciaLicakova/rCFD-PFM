@@ -12,7 +12,6 @@
 #define RCFD_SHIFT
 
 #include "rCFD_post.h"
-#include "rCFD_parallel.h"
 #include "rCFD_utilities.h"
 
 /**
@@ -423,6 +422,28 @@ int shift_check_shift_error(rCFD_type* rcfd, C2C_Shift_type *shift, int shift_ty
         return error_count;
     }
 #endif
+    return -1;
+}
+
+int shifts_get_node0(rCFD_type* rcfd, C2C_Shift_type shifts, int i_shift)
+{
+#if RP_NODE 
+
+    if((i_shift < 0) || (i_shift >= shifts.shifts_count)) return -1;
+    
+    int shift_format = rcfd->Solver_Dict->C2C_shift_format;
+    
+    if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
+        (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
+        (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)){
+        
+        return shifts.node0 [i_shift];
+    }
+    else{
+        
+        return (int)shifts.node0char [i_shift];
+    }
+#endif  
     return -1;
 }
 

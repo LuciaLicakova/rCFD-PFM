@@ -16,6 +16,20 @@
 #include "rCFD_topo.h"
 #include "rCFD_parallel.h"
 
+    void swap_init(rCFD_type* rcfd, const int i_phase)
+    {
+#if RP_NODE
+        int i_layer = rcfd->Solver->current_layer;
+
+        int cell_count = _CELL_DICT(i_layer).number_of_cells;
+        int data_count = rcfd->Phase_Dict[i_phase].number_of_data;
+
+        memset(_C(i_layer).weight_after_swap, 0.0, cell_count *              sizeof(double));
+        memset(_C(i_layer).data_swap[0],      0.0, cell_count * data_count * sizeof(double));
+
+        rcfd_parallel_map_phase_data(rcfd, i_phase);
+#endif
+    }
 
     void swap_data(rCFD_type* rcfd, const int i_phase)
     {

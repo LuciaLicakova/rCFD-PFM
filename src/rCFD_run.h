@@ -210,36 +210,4 @@
 #endif // RP_NODE
     }
 
-    void run_init_loop_phases(rCFD_type* rcfd, const int i_phase)
-    {
-#if RP_NODE
-
-#if 1   // local vars
-        int     i_layer, i_cell, i_data;
-
-#endif
-
-        i_layer = rcfd->Solver->current_layer;
-
-        // init _C(i_layer).weight_after_shift/swap and _C(i_layer).data_shift/swap
-        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-            _C(i_layer).weight_after_shift[i_cell] =  0.0;
-            _C(i_layer).weight_after_swap[i_cell] =   0.0;
-
-            for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-                _C(i_layer).data_shift[i_phase][i_cell][i_data] = 0.0;
-                _C(i_layer).data_swap[i_phase][i_cell][i_data] =  0.0;
-            }
-        }
-
-        // init balance terms
-        {
-            balance_init_cross_partition_fluxes(rcfd, i_layer, i_phase);
-        }
-
-#endif // RP_NODE
-    }
-
 #endif

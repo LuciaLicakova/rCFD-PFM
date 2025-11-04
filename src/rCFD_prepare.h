@@ -2592,6 +2592,7 @@ int prep_write_norm(rCFD_type *rcfd)
 #if RP_NODE
     int i_norm;
     int i_layer = 0;
+    int i_frame = rcfd_get_current_frame(rcfd);
     int i_state = rcfd->Solver->current_state;
     int total_number_of_norms;
     int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
@@ -2601,7 +2602,7 @@ int prep_write_norm(rCFD_type *rcfd)
 
     sprintf(file_name,"%s_%d_%d", rcfd->File_Dict->Norm_filename, i_state, myid);
 
-    f_out = fopen(file_name, (rcfd->Norms->frame_counter == 0) ? "w" : "a");
+    f_out = fopen(file_name, (i_frame == 0) ? "w" : "a");
 
     if(f_out == NULL){
 
@@ -2640,6 +2641,7 @@ int prep_write_vof(rCFD_type *rcfd)
 
         int i_phase, i_cell;
         int i_layer = 0;
+        int i_frame = rcfd_get_current_frame(rcfd);
         int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
         int total_number_of_cells;
         int i_state = rcfd->Solver->current_state;
@@ -2650,7 +2652,7 @@ int prep_write_vof(rCFD_type *rcfd)
 
             sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->vof_filename, i_state, i_phase, myid);
 
-            f_out = fopen(file_name, (rcfd->Norms->frame_counter == 0) ? "w" : "a");
+            f_out = fopen(file_name, (i_frame == 0) ? "w" : "a");
 
             if(f_out == NULL){
 
@@ -2694,6 +2696,7 @@ int prep_write_local_diffusion(rCFD_type *rcfd)
         int i_phase, i_cell;
         int total_number_of_cells;
         int i_layer = 0;
+        int i_frame = rcfd_get_current_frame(rcfd);
         int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
         int i_state = rcfd->Solver->current_state;
         char file_name[80];
@@ -2703,7 +2706,7 @@ int prep_write_local_diffusion(rCFD_type *rcfd)
 
             sprintf(file_name,"%s_%d_%d_%d", rcfd->File_Dict->local_diff_filename, i_state, i_phase, myid);
 
-            f_out = fopen(file_name, (rcfd->Norms->frame_counter == 0) ? "w" : "a");
+            f_out = fopen(file_name, (i_frame == 0) ? "w" : "a");
 
             if(f_out == NULL){
 
@@ -2749,12 +2752,13 @@ int prep_write_rec_user(rCFD_type *rcfd)
 
         int i_rec_user, i_cell;
         int i_state = rcfd->Solver->current_state;
+        int i_frame = rcfd_get_current_frame(rcfd);
         char file_name[80];
         FILE *f_out = NULL;
 
         sprintf(file_name, "%s_%d_%d", rcfd->File_Dict->rec_user_filename, i_state, myid);
 
-        f_out = fopen(file_name, (rcfd->Norms->frame_counter == 0) ? "w" : "a");
+        f_out = fopen(file_name, (i_frame == 0) ? "w" : "a");
 
         if(f_out == NULL){
 

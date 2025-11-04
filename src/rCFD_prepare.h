@@ -2093,7 +2093,7 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
 
         // A . set Lagrangian diffusion based on convection of x and xx
         {
-            cfd_displ_diff = rcfd_get_cell_cfd_diffusion(rcfd, i_layer, i_phase); //... get_cfd_displ_diff
+            cfd_displ_diff = rcfd_get_cell_cfd_displ_diff(rcfd, i_layer, i_phase); //... get_cfd_displ_diff
 
             diff_lagrangian_phase = malloc(cell_count * sizeof(double));
             memset(diff_lagrangian_phase, 0.0, cell_count * sizeof(double));

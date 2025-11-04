@@ -160,7 +160,7 @@ int rcfd_set_dict_property_s    (void *handle, const char *dict, int layer, int 
 
 // preparation methods
 int rcfd_allocate_prep_shifts(void *handle, int i_phase, int phase_shifts_count);
-int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double *cfd_displ, double *cfd_diff);
+int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double *cfd_displ, double *cfd_displ_diff);
 int rcfd_create_shifts_from_displacement_fields(void *handle);
 int rcfd_interpolate_shifts(void *handle);
 int rcfd_set_local_diffusivity(void *handle);
@@ -232,7 +232,7 @@ double** rcfd_get_cell_rec_user     (void *handle, int i_layer, int i_frame); //
 double   rcfd_get_probe_value       (void *handle, int i_probe);
 double   rcfd_cell2point_distance   (void *handle, int i_layer, int cell_id, double* point_x);
 // for preparation mode
-double** rcfd_get_cell_cfd_diffusion    (void *handle, int i_layer, int i_phase); // [i_cell][i_dim]
+double** rcfd_get_cell_cfd_displ_diff   (void *handle, int i_layer, int i_phase); // [i_cell][i_dim]
 double* rcfd_get_cell_local_diffusion   (void *handle, int i_layer, int i_phase); // [i_cell]
 double* rcfd_get_cell_crossing_time (void *handle, int i_layer, int i_phase); // [i_cell]
 double* rcfd_get_cell_ave_velocity  (void *handle, int i_layer, int i_phase); // [i_cell]

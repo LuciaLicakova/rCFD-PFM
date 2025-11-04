@@ -892,7 +892,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 {
 #if RP_NODE
     // read cfd field and store in _C(i_layer).cfd_displ[i_phase][i_cell][i_dim]
-    //                      and in _C(i_layer).cfd_diff [i_phase][i_cell][i_dim]
+    //                      and in _C(i_layer).cfd_displ_diff [i_phase][i_cell][i_dim]
     if((rcfd->Solver->displ_reset_counter > 0)){
 
 #if 1   // local vars
@@ -905,7 +905,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
         int     local_diff_format = rcfd_get_local_diffusion_format(rcfd);
         double  **cell_vof  = rcfd_get_cell_vof(rcfd, i_layer, i_frame);
         double  *cfd_displ = malloc(sizeof(double) * cell_count * 3);
-        double  *cfd_diff = NULL;
+        double  *cfd_displ_diff = NULL;
 
         Domain  *d = Get_Domain(1);
         Thread  *t = NULL, *t_phase = NULL;
@@ -914,7 +914,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
         if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
 
             udsi_per_phase = 9;
-            cfd_diff = malloc(sizeof(double) * cell_count * 6);
+            cfd_displ_diff = malloc(sizeof(double) * cell_count * 6);
         }
         else{
 
@@ -951,9 +951,9 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 
                             if(rcfd_is_local_diffusion_on(rcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
-                                cfd_diff[i_cell*6 + i_dim] =
+                                cfd_displ_diff[i_cell*6 + i_dim] =
                                         C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3));
-                                cfd_diff[i_cell*6 + i_dim + 3] =
+                                cfd_displ_diff[i_cell*6 + i_dim + 3] =
                                         C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 6));
                             }
 #if DEBUG_INTERPOLATION
@@ -961,7 +961,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 
                             if(rcfd_is_local_diffusion_on(rcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
-                                C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = cfd_diff[i_cell*6 + i_dim];
+                                C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = cfd_displ_diff[i_cell*6 + i_dim];
                             }
 #endif // DEBUG_INTERPOLATION
                         }
@@ -975,8 +975,8 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
 
                             if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
-                                cfd_diff[i_cell*6 + i_dim] = 0.0;
-                                cfd_diff[i_cell*6 + i_dim + 3] = 0.0;
+                                cfd_displ_diff[i_cell*6 + i_dim] = 0.0;
+                                cfd_displ_diff[i_cell*6 + i_dim + 3] = 0.0;
                             }
 #if DEBUG_INTERPOLATION
                             C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = 0.0;
@@ -987,14 +987,14 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
                 }end_c_loop(i_fluent_cell, t)
             }
 
-            rcfd_set_displacement_fields(rcfd, i_layer, i_phase, cfd_displ, cfd_diff);
+            rcfd_set_displacement_fields(rcfd, i_layer, i_phase, cfd_displ, cfd_displ_diff);
 
             rcfd_report0(myrcfd, RCFD_REPORT_INFO,
                          "rCFD_set_displacement_fields: set displacement field for i_phase %d", i_phase);
         }
 
         free(cfd_displ);
-        free(cfd_diff);
+        free(cfd_displ_diff);
     }
 #endif // RP_NODE
 }

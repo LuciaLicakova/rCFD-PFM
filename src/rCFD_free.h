@@ -310,7 +310,7 @@ void free_topo(rCFD_type *rcfd)
                 free(_C(i_layer).drift_exchange);
 
                 free_r_3d(_C(i_layer).cfd_displ);
-                free_r_3d(_C(i_layer).cfd_diff );
+                free_r_3d(_C(i_layer).cfd_displ_diff );
 
                 free(_C(i_layer).tmp);
 

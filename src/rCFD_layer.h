@@ -55,7 +55,7 @@ void layer_default(rCFD_type* rcfd, const short i_layer)
     _C(i_layer).drift_exchange              = NULL;
 
     _C(i_layer).cfd_displ                   = NULL;
-    _C(i_layer).cfd_diff                    = NULL;
+    _C(i_layer).cfd_displ_diff              = NULL;
 
     _C(i_layer).tmp                         = NULL;
 
@@ -158,17 +158,17 @@ void layer_allocate(rCFD_type* rcfd, const short i_layer)
 
         if(rcfd->Solver_Dict->local_diff_on && (rcfd->Solver_Dict->local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
-            _C(i_layer).cfd_diff  = malloc_r_3d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells, 6);
+            _C(i_layer).cfd_displ_diff  = malloc_r_3d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells, 6);
         }
         else{
 
-            _C(i_layer).cfd_diff  = NULL;
+            _C(i_layer).cfd_displ_diff  = NULL;
         }
     }
     else{
 
         _C(i_layer).cfd_displ = NULL;
-        _C(i_layer).cfd_diff  = NULL;
+        _C(i_layer).cfd_displ_diff  = NULL;
     }
 
     _C(i_layer).tmp = (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));

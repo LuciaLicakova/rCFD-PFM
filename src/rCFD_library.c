@@ -375,11 +375,11 @@ int rcfd_allocate_prep_shifts(void *handle, int i_phase, int phase_shifts_count)
  * @param i_layer   specifies the layer
  * @param i_phase   specifies the phase
  * @param cfd_displ (flattened) displacement field (x, y, z values for each cell)
- * @param cfd_diff  (flattened) diffusion field (xx, yy, zz, xy, yz, zx values for each cell)
+ * @param cfd_displ_diff  (flattened) diffusion field (xx, yy, zz, xy, yz, zx values for each cell)
  * @retval -1 Error
  * @retval 0 OK
  */
-int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double *cfd_displ, double *cfd_diff)
+int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double *cfd_displ, double *cfd_displ_diff)
 {
 #if RP_NODE
     if(handle){
@@ -407,9 +407,9 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
             memcpy(&_C(i_layer).cfd_displ[i_phase][0][0], cfd_displ, sizeof(double) * _CELL_DICT(i_layer).number_of_cells * 3);
         }
 
-        if(cfd_diff && _C(i_layer).cfd_diff){
+        if(cfd_displ_diff && _C(i_layer).cfd_displ_diff){
 
-            memcpy(&_C(i_layer).cfd_diff[i_phase][0][0], cfd_diff, sizeof(double) * _CELL_DICT(i_layer).number_of_cells * 6);
+            memcpy(&_C(i_layer).cfd_displ_diff[i_phase][0][0], cfd_displ_diff, sizeof(double) * _CELL_DICT(i_layer).number_of_cells * 6);
         }
 
         return 0;
@@ -2318,7 +2318,7 @@ double rcfd_cell2point_distance(void *handle, int i_layer, int i_cell, double* p
  * @param i_phase   specifies the desired phase
  * @return pointer to cfd diffusion data or NULL if handle or i_layer or i_phase is invalid
  */
-double** rcfd_get_cell_cfd_diffusion(void *handle, int i_layer, int i_phase)
+double** rcfd_get_cell_cfd_displ_diff(void *handle, int i_layer, int i_phase)
 {
 #if RP_NODE
     if(handle){
@@ -2328,7 +2328,7 @@ double** rcfd_get_cell_cfd_diffusion(void *handle, int i_layer, int i_phase)
         if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
-                         "[%d] rcfd_get_cell_cfd_diffusion:"
+                         "[%d] rcfd_get_cell_cfd_displ_diff:"
                          " access to cfd diffusion only possible in preparation mode", myid);
             return NULL;
         }
@@ -2339,7 +2339,7 @@ double** rcfd_get_cell_cfd_diffusion(void *handle, int i_layer, int i_phase)
         if(i_phase < 0 || i_phase >= rcfd->Solver_Dict->number_of_phases)
             return NULL;
 
-        return _C(i_layer).cfd_diff[i_phase]; // [i_cell][i_dim]
+        return _C(i_layer).cfd_displ_diff[i_phase]; // [i_cell][i_dim]
     }
 #endif // RP_NODE
 

@@ -758,9 +758,9 @@
             memset(_C(i_layer).cfd_displ[0][0], 0.0, 3 * phase_count * cell_count * sizeof(double)); 
         }
 
-        if(_C(i_layer).cfd_diff != NULL){
+        if(_C(i_layer).cfd_displ_diff != NULL){
 
-            memset(_C(i_layer).cfd_diff[0][0], 0.0, 6 * phase_count * cell_count * sizeof(double)); 
+            memset(_C(i_layer).cfd_displ_diff[0][0], 0.0, 6 * phase_count * cell_count * sizeof(double)); 
         }
 
         memset(_C(i_layer).tmp, 0.0, cell_count * sizeof(double));

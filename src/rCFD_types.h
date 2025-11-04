@@ -423,7 +423,7 @@
         double      *drift_exchange;    /* [i_cell] */
 
         double      ***cfd_displ;       /**< displacement vector field */ /* [i_phase][i_cell][i_dim] */
-        double      ***cfd_diff;        /* [i_phase][i_cell][i_dim] ; i_dim == {x, y, z, xx, yy, zz} */
+        double      ***cfd_displ_diff;  /* [i_phase][i_cell][i_dim] ; i_dim == {x, y, z, xx, yy, zz} */
 
         double      *tmp;               /* [i_cell] */
 

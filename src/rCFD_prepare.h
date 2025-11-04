@@ -1886,6 +1886,262 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
 }
 
 /**
+ * @brief set local diffusion field to diffusion stemming from interpolation
+ *
+ * @param rcfd  pointer to rCFD instance
+ * @param local_diff  (to be set) cell diffusion vector
+ * @param shifts  array of cell-to-cell shifts
+ * @param timestep_size the time that passed for the first and second moment
+ * @return 0 or -1 if error
+ */
+int prep_set_artificial_diffusion(rCFD_type *rcfd, double *local_diff, C2C_Shift_type *shifts, double timestep_size)
+{
+#if RP_NODE
+
+#if 1   // local vars init
+    int     i_shift, i_dim, i_cell;
+
+    int     i_layer = rcfd_get_current_layer(rcfd);
+
+    int     shifts_count = shifts->valid_shifts_count;
+    int     cell_count = rcfd_get_cell_count(rcfd, i_layer);
+
+    int     c1;
+
+    int     *shifts_to_c1_count = malloc(cell_count * sizeof(int));
+
+    double  *c0_coord_diff_sqr =  malloc(cell_count * sizeof(double));
+    double  *c1_w0_sum =          malloc(cell_count * sizeof(double));
+
+    double  **c0_coord_mean =     malloc_r_2d(cell_count, 3);
+#endif
+
+    // loop shifts and set shifts_to_c1_count, accumulate c0_coords_mean
+    {
+        memset(shifts_to_c1_count, 0, cell_count * sizeof(int));
+
+        memset(c0_coord_mean[0], 0.0, 3 * cell_count * sizeof(double));
+        memset(c1_w0_sum,        0.0,     cell_count * sizeof(double));
+
+        for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+            if(shifts->w0[i_shift] > 0.0){
+
+                c1 = shifts->c1[i_shift];
+
+                shifts_to_c1_count[c1] ++;
+
+                for(i_dim = 0; i_dim < 3; i_dim++){
+
+                    c0_coord_mean[c1][i_dim] += shifts->w0[i_shift] * shifts->c0_coords[i_shift][i_dim];
+                }
+
+                c1_w0_sum[c1] += shifts->w0[i_shift];
+            }
+        }
+    }
+
+    // loop cells and get c0_coords_mean
+    {
+        for(i_cell = 0; i_cell < cell_count; i_cell++){
+
+            if(c1_w0_sum[i_cell] > 0.0){
+
+                for(i_dim = 0; i_dim < 3; i_dim++){
+
+                    c0_coord_mean[i_cell][i_dim] /= c1_w0_sum[i_cell];
+                }
+            }
+        }
+    }
+
+    // loop shifts and accumulate c0_coord_diff_sqr
+    {
+        memset(c0_coord_diff_sqr, 0.0, cell_count * sizeof(double));
+
+        for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+            if(shifts->w0[i_shift] > 0.0){
+
+                c1 = shifts->c1[i_shift];
+
+                for(i_dim = 0; i_dim < 3; i_dim++){
+
+                    c0_coord_diff_sqr[c1] += shifts->w0[i_shift]
+                        * (shifts->c0_coords[i_shift][i_dim] - c0_coord_mean[c1][i_dim])
+                        * (shifts->c0_coords[i_shift][i_dim] - c0_coord_mean[c1][i_dim]);
+                }
+            }
+        }
+    }
+
+    // loop cells, get mean c0_coord_diff_sqr, set local_diff
+    {
+        for(i_cell = 0; i_cell < cell_count; i_cell++){
+
+            if(c1_w0_sum[i_cell] > 0.0){
+
+                c0_coord_diff_sqr[i_cell] /= c1_w0_sum[i_cell];
+            }
+            
+            if(shifts_to_c1_count[i_cell] > 1){
+
+                local_diff[i_cell] = c0_coord_diff_sqr[i_cell]  
+                    * (double)(shifts_to_c1_count[i_cell]) / (double)(shifts_to_c1_count[i_cell] - 1)
+                    / (2.0 * timestep_size);
+            }
+            else{
+
+                local_diff[i_cell] = 0.0;
+            }
+        }
+    }
+
+    // free local vars
+    {
+        free(shifts_to_c1_count);
+        free(c0_coord_diff_sqr);
+        free(c1_w0_sum);
+
+        free_r_2d(c0_coord_mean);
+    }
+
+    return 0;
+#endif
+    return -1;
+}
+
+/**
+ * @brief Uses the first and second moment of the propagator of a field to calculate the cell-wise diffusion constant
+ *        Uses the following approximation: diff_const = tr(diff_ij - displ_i * displ_j) / (2 * timestep_size)
+ *
+ * @param rcfd  pointer to rCFD instance
+ * @param local_diff  (to be set) cell diffusion vector
+ * @param cfd_displ_diff  6D vector of the displacement (first moment of the propagator) and
+ *                        the second moment of the propagator (xx, yy and zz components) for all cells
+ * @param timestep_size the time that passed for the first and second moment
+ * @return 0 or -1 if error
+ */
+int prep_set_lagrangian_diff(rCFD_type *rcfd, double *local_diff, double **cfd_displ_diff, double timestep_size)
+{
+#if RP_NODE
+    int    i_dim, i_cell;
+
+    int    i_layer = rcfd_get_current_layer(rcfd);
+
+    int    cell_count = rcfd_get_cell_count(rcfd, i_layer);
+
+    double diff_const;
+
+    for(i_cell = 0; i_cell < cell_count; i_cell++){
+
+        diff_const = 0.0;
+
+        for(i_dim = 0; i_dim < 3; i_dim++){
+
+            diff_const += cfd_displ_diff[i_cell][i_dim + 3] 
+                - cfd_displ_diff[i_cell][i_dim] * cfd_displ_diff[i_cell][i_dim];
+        }
+
+        local_diff[i_cell] = diff_const / (2.0 * timestep_size);
+    }
+
+    return 0; 
+#endif
+    return -1;
+}
+
+/**
+ * @brief Generate local diffusivity field based on displacement patterns.
+ *
+ * @param rcfd  pointer to rCFD instance
+ * @retval 0 or -1 if error
+ */
+int prep_set_local_diffusivity(rCFD_type *rcfd)
+{
+#if RP_NODE 
+
+#if 1
+    int i_phase, i_cell;
+
+    int i_layer = 0;
+
+    int phase_count = rcfd_get_phase_count(rcfd);
+    int cell_count =  rcfd_get_cell_count (rcfd, i_layer);
+
+    int timestep_size = rcfd->Solver_Dict->global_time_step;
+
+    enum arg_flags{ 
+      called_for_shifts_inside_node,
+      called_for_parallel_shifts
+    };
+
+    double diff_local;
+    
+    double *diff_lagrangian_phase = NULL;
+    double *diff_artificial_phase = NULL;
+
+    double **cfd_displ_diff = NULL;
+#endif
+
+    if( !rcfd->Solver_Dict->local_diff_on){
+
+        return -1;
+    }
+
+    for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+        // A . set Lagrangian diffusion based on convection of x and xx
+        {
+            cfd_displ_diff = rcfd_get_cell_cfd_diffusion(rcfd, i_layer, i_phase); //... get_cfd_displ_diff
+
+            diff_lagrangian_phase = malloc(cell_count * sizeof(double));
+            memset(diff_lagrangian_phase, 0.0, cell_count * sizeof(double));
+
+            prep_set_lagrangian_diff(rcfd, 
+                                     diff_lagrangian_phase, 
+                                     cfd_displ_diff,
+                                     timestep_size);
+        }
+
+        // B. estimate artificial (numerical) diffusion based on variance of sending cells' coordinates
+        {
+            diff_artificial_phase = malloc(cell_count * sizeof(double));
+            memset(diff_artificial_phase, 0.0, cell_count * sizeof(double));
+
+            prep_set_artificial_diffusion(rcfd,
+                                          diff_artificial_phase,
+                                          &rcfd->C2C_Prep[i_phase],
+                                          timestep_size);
+        }
+
+        // C. set local diffusion = lag_diff - num_diff > 0
+        {
+            memset(_C(i_layer).local_diff[0][i_phase], 0, sizeof(double) * cell_count);
+
+            for(i_cell = 0; i_cell < cell_count; i_cell++){
+
+                diff_local = diff_lagrangian_phase[i_cell] - diff_artificial_phase[i_cell];
+
+                if(diff_local > 0.0){
+
+                    _C(i_layer).local_diff[0][i_phase][i_cell] = diff_local;
+                }
+
+            }
+        }
+
+    }
+
+    free(diff_lagrangian_phase);
+    free(diff_artificial_phase);
+
+    return 0;
+#endif
+    return -1;
+}
+
+/**
  * @brief write the recurrence matrix, recurrence path and recurrence path
  *        differences to files
  *

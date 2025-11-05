@@ -1949,7 +1949,7 @@ int set_file_dict_property_s(void *handle, const char *property, const char *val
 }
 
 /**
- * @brief set string property in tracer dict
+ * @brief set string property in prep dict
  *
  * @param handle    pointer to previously created rCFD instance
  * @param property  name of the property to be set
@@ -1964,21 +1964,39 @@ int set_prep_dict_property_s(void *handle, const char *property, const char *val
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(!(rcfd->dict_write_permission_mask & WRITE_CALIBRATION_DICT)){
+        if(!(rcfd->dict_write_permission_mask & WRITE_PREP_DICT)){
 
-            report_dict_access_denied(rcfd, "calibration", property, "string");
+            report_dict_access_denied(rcfd, "prep", property, "string");
             return -1;
         }
 
-        if(strcmp(property, "format") == 0){
+        if(strcmp(property, "tracer_format") == 0){
 
-            if(strcmp(value, "nearest_aligned_neighbor_cells") == 0){
+            if(strcmp(value, "force_guided") == 0){
 
-                rcfd->Calibration_Dict->format = RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS;
+                rcfd->Prep_Dict->tracer_format = RCFD_TRACER_FORCE_GUIDED;
+            }
+            else if(strcmp(value, "velocity_guided") == 0){
+
+                rcfd->Prep_Dict->tracer_format = RCFD_TRACER_VELOCITY_GUIDED;
             }
             else{
 
-                report_dict_invalid_value_s(rcfd, "calibration", property, value);
+                report_dict_invalid_value_s(rcfd, "prep", property, value);
+                return -1;
+            }
+
+            return 0;
+        }
+        else if(strcmp(property, "interpolation_format") == 0){
+
+            if(strcmp(value, "interpolation_nearest_aligned_neighbor_cells") == 0){
+
+                rcfd->Prep_Dict->interpolation_format = RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS;
+            }
+            else{
+
+                report_dict_invalid_value_s(rcfd, "prep", property, value);
                 return -1;
             }
 
@@ -1986,7 +2004,7 @@ int set_prep_dict_property_s(void *handle, const char *property, const char *val
         }
         else{
 
-            report_dict_unknown_property(rcfd, "calibration", property, "string");
+            report_dict_unknown_property(rcfd, "prep", property, "string");
             return -1;
         }
     }

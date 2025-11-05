@@ -118,6 +118,9 @@ int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **r
 #define PRF_GATHERV_REAL(rarray, sarray, rcounts, scount, displs, root) \
     MPI_Gatherv(sarray, scount, MPI_DOUBLE, rarray, rcounts, displs, MPI_DOUBLE, root, rcfd->Parallel->world);
 
+#define PRF_GATHERV_CHAR(rarray, sarray, rcounts, scount, displs, root) \
+    MPI_Gatherv(sarray, scount, MPI_CHAR, rarray, rcounts, displs, MPI_CHAR, root, rcfd->Parallel->world);
+
 #define PRF_CREATE_GATHERV0_INT(rarray0, sarray, scount)    prf_create_gatherv0_int(rcfd, sarray, scount, rarray0)
 #define PRF_CREATE_GATHERV0_REAL(rarray0, sarray, scount)   prf_create_gatherv0_real(rcfd, sarray, scount, rarray0)
 
@@ -173,6 +176,7 @@ int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **r
 #define PRF_GATHER_REAL(rarray, sarray, count, root)
 #define PRF_GATHERV_INT(rarray, sarray, rcounts, scount, displs, root)
 #define PRF_GATHERV_REAL(rarray, sarray, rcounts, scount, displs, root)
+#define PRF_GATHERV_CHAR(rarray, sarray, rcounts, scount, displs, root)
 #define PRF_CREATE_GATHERV0_INT(rarray0, sarray, scount)    (scount)
 #define PRF_CREATE_GATHERV0_REAL(rarray0, sarray, scount)   (scount)
 #define PRF_BCAST_INT(array, count, root)
@@ -193,15 +197,17 @@ int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **r
 #define MPI_Comm_rank(world, rankptr)   if(rankptr) *(rankptr) = myid
 #define MPI_Comm_size(world, sizeptr)   if(sizeptr) *(sizeptr) = compute_node_count
 
-void prf_gatherv_int(int *sarray, int scount, int *rarray, const int recvcounts[], const int displs[], int root);
+void prf_gatherv_int (int    *sarray, int scount, int    *rarray, const int recvcounts[], const int displs[], int root);
 void prf_gatherv_real(double *sarray, int scount, double *rarray, const int recvcounts[], const int displs[], int root);
-int prf_create_gatherv0_int(void *handle, int *sarray, int count, int **rarray0);
+void prf_gatherv_char(char   *sarray, int scount, char   *rarray, const int recvcounts[], const int displs[], int root);
+int prf_create_gatherv0_int (void *handle, int    *sarray, int count, int    **rarray0);
 int prf_create_gatherv0_real(void *handle, double *sarray, int count, double **rarray0);
 
 #define PRF_GATHER_INT(rarray, sarray, count, root)   prf_gather_int_even(rarray, sarray, count, root)
 #define PRF_GATHER_REAL(rarray, sarray, count, root)  prf_gather_real_even(rarray, sarray, count, root)
 #define PRF_GATHERV_INT(rarray, sarray, rcounts, scount, displs, root)  prf_gatherv_int(sarray, scount, rarray, rcounts, displs, root)
 #define PRF_GATHERV_REAL(rarray, sarray, rcounts, scount, displs, root) prf_gatherv_real(sarray, scount, rarray, rcounts, displs, root)
+#define PRF_GATHERV_CHAR(rarray, sarray, rcounts, scount, displs, root) prf_gatherv_char(sarray, scount, rarray, rcounts, displs, root)
 #define PRF_CREATE_GATHERV0_INT(rarray0, sarray, scount)    prf_create_gatherv0_int(NULL, sarray, scount, rarray0)
 #define PRF_CREATE_GATHERV0_REAL(rarray0, sarray, scount)   prf_create_gatherv0_real(NULL, sarray, scount, rarray0)
 

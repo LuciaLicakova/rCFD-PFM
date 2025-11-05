@@ -750,6 +750,7 @@ double topo_face_area(rCFD_type* rcfd, const int i_layer, const int i_face)
 
     return face_area;
 #endif
+    return 0;
 }
 
 /**
@@ -775,6 +776,7 @@ double topo_get_neigh_cutoff_dist(rCFD_type *rcfd, const short i_layer, const in
 
     return max_dist * _CELL_DICT(i_layer).next_neigh_cell_skin_factor;
 #endif
+    return 0;
 }
 
 /**

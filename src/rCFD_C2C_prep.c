@@ -1398,7 +1398,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
 #if RP_NODE
 
     // decide whether to write fields at this function call
-    int write_fields_now = (rcfd_get_fields_frame_counter(myrcfd) < rcfd_get_frame_count(myrcfd));
+    int write_fields_now = (rcfd_get_current_frame(rcfd) < rcfd_get_frame_count(myrcfd));
 
     {
         if(rcfd_is_shifts_from_displacement_fields_on(myrcfd) == 0){
@@ -1464,7 +1464,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
 
         rcfd_report0(myrcfd, RCFD_REPORT_INFO,
                      "rCFD_write_fields: no field frame written; already wrote %d frames",
-                     rcfd_get_fields_frame_counter(myrcfd));
+                     rcfd_get_current_frame(rcfd));
     }
 #endif // RP_NODE
 }
@@ -1522,7 +1522,7 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 
                 rcfd_interpolate_shifts(rcfd);
 
-                //rcfd_set_local_diffusivity(rcfd);
+                rcfd_set_local_diffusivity(rcfd);
             }
         }
         // else tracer based shifts ...

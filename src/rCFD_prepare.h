@@ -2621,7 +2621,7 @@ int prep_write_norm(rCFD_type *rcfd)
 
     total_number_of_norms = PRF_GISUM1(norm_count);
 
-    report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS, "prep_write_norm: wrote norm frame # %d with %d values", rcfd->Norms->frame_counter, total_number_of_norms);
+    report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS, "prep_write_norm: wrote norm frame # %d with %d values", i_frame, total_number_of_norms);
 
 #endif // RP_NODE
 
@@ -2674,7 +2674,7 @@ int prep_write_vof(rCFD_type *rcfd)
 
             report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "prep_write_vof: wrote vof frame # %d of phase %d with %d values",
-                         rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
+                         i_frame, i_phase, total_number_of_cells);
         }
     }
 #endif // RP_NODE
@@ -2728,7 +2728,7 @@ int prep_write_local_diffusion(rCFD_type *rcfd)
 
             report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
                          "prep_write_local_diffusion: wrote local_diff frame # %d of phase %d with %d values",
-                         rcfd->Norms->frame_counter, i_phase, total_number_of_cells);
+                         i_frame, i_phase, total_number_of_cells);
         }
     }
 #endif // RP_NODE
@@ -2782,7 +2782,7 @@ int prep_write_rec_user(rCFD_type *rcfd)
         fclose(f_out);
 
         report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
-                     "prep_write_rec_user: frame # %d written", rcfd->Norms->frame_counter);
+                     "prep_write_rec_user: frame # %d written", i_frame);
     }
 #endif // RP_NODE
 

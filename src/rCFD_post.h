@@ -22,8 +22,10 @@
 
         report_stop_timer(rcfd, RCFD_TIMER_INIT);
 
-        report_print0(rcfd, "\n...post_init_all");
-
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE, 
+                     "post_init_all in %.3e %s",
+                     report_get_timer_total(rcfd, RCFD_TIMER_INIT),
+                     report_get_time_unit_name(rcfd));
 #endif
     }
 
@@ -42,21 +44,20 @@
 
         report_stop_timer(rcfd, RCFD_TIMER_READ_SHIFT);
 
-        // Message & transcript
-        report_print0(rcfd, "\n...post_shift_read");
-
         if(rcfd->Solver_Dict->profiling_on){
 
-            report_print0(rcfd, "   --> Read %d C2Cs from %s in %.3e %s",
-                          rcfd->Solver->total_number_of_C2Cs_read,
+            report_info0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                          "post_read_shift: read %d C2Cs from %s in %.3e %s",
+                          rcfd->Solver->total_shift_read_count,
                           rcfd->File_Dict->C2C_filename,
                           report_get_timer_total(rcfd, RCFD_TIMER_READ_SHIFT),
                           report_get_time_unit_name(rcfd));
         }
         else{
 
-            report_print0(rcfd, "   --> Read %d C2Cs from %s",
-                          rcfd->Solver->total_number_of_C2Cs_read,
+            report_info0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                          "post_read_shift: read %d C2Cs from %s",
+                          rcfd->Solver->total_shift_read_count,
                           rcfd->File_Dict->C2C_filename);
         }
 
@@ -69,13 +70,12 @@
 
         report_stop_timer(rcfd, RCFD_TIMER_RUN);
 
-        // Message & transcript
-        report_print0(rcfd, "\n...post_run");
-
         if(rcfd->Solver_Dict->profiling_on){
 
             double global_time_all = PRF_GRHIGH1(report_get_timer_total(rcfd, RCFD_TIMER_GLOBAL));
-            report_print0(rcfd, "   --> global run counter %d (of %d), global time %e and global compute time %.3e %s",
+
+            report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                          "post_run: global run counter %d (of %d), global time %e and global compute time %.3e %s",
                           rcfd->Solver->global_run_counter,
                           rcfd->Solver_Dict->number_of_runs,
                           rcfd->Solver_Dict->global_time_step * rcfd->Solver->global_run_counter,
@@ -84,7 +84,8 @@
         }
         else{
 
-            report_print0(rcfd, "   --> global run counter %d (of %d), global time %.3e",
+            report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                          "post_run: global run counter %d (of %d), global time %.3e",
                           rcfd->Solver->global_run_counter,
                           rcfd->Solver_Dict->number_of_runs,
                           rcfd->Solver_Dict->global_time_step * rcfd->Solver->global_run_counter);

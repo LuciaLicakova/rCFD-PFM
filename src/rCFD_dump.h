@@ -888,7 +888,7 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
 {
 #if RP_NODE
     int i_layer = rcfd->Solver->current_layer;
-    int i_frame = rcfd->Rec->global_frame;
+    int i_frame = rcfd->Rec->current_frame;
     int i_cell  = 0;
     int i_phase = 0;
     int phase_count = rcfd->Solver_Dict->number_of_phases;
@@ -1082,7 +1082,7 @@ void dump_vtk_data_multi(rCFD_type *rcfd, FILE *fout)
 
         if(rec_user_data_count > 0 && _C(i_layer).rec_user){
 
-            int i_frame = rcfd->Rec->global_frame;
+            int i_frame = rcfd->Rec->current_frame;
             double **cell_rec_user_data = _C(i_layer).rec_user[i_frame];
 
             for(i_data = 0; i_data < rec_user_data_count; ++i_data){
@@ -1134,7 +1134,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
 {
 #if RP_NODE
     int i_layer = rcfd->Solver->current_layer;
-    int i_frame = rcfd->Rec->global_frame;
+    int i_frame = rcfd->Rec->current_frame;
     int i_cell  = 0;
     int i_phase = 0;
     int phase_count = rcfd->Solver_Dict->number_of_phases;
@@ -1491,7 +1491,7 @@ void dump_vtk_data0(rCFD_type *rcfd, FILE *fout)
 
         if(rec_user_data_count > 0 && _C(i_layer).rec_user){
 
-            int i_frame = rcfd->Rec->global_frame;
+            int i_frame = rcfd->Rec->current_frame;
             double **cell_rec_user_data = _C(i_layer).rec_user[i_frame];
             double ***cell_rec_user_data_all = NULL;
 
@@ -1735,7 +1735,7 @@ double dump_get_probe_value_local(rCFD_type *rcfd, int i_probe)
     }
     else{
 
-        int i_frame = rcfd->Rec->global_frame;
+        int i_frame = rcfd->Rec->current_frame;
         int i_layer = rcfd->Dump_Dict->probe_layer[i_probe];
         int i_data = rcfd->Dump_Dict->probe_data[i_probe];
         int i_phase = rcfd->Dump_Dict->probe_phase[i_probe];

@@ -75,6 +75,7 @@
 
     } Fluent_Topo_type;
 
+    void fluent_set_vof(rCFD_type *rcfd);
 
     // write debug information to UDMI
     void fluent_debug_test_displacement(double **test_displ, int post)
@@ -82,7 +83,7 @@
 #if DEBUG_INTERPOLATION
         rCFD_type *rcfd = (rCFD_type*)myrcfd;
         int i_dim, i_cell, i_fluent_cell, i_thread;
-        int i_layer = rcfd_get_current_layer(myrcfd);
+        int i_layer = rcfd_get_current_layer(rcfd);
         Domain  *d = Get_Domain(1);
         Thread  *t;
 
@@ -880,7 +881,6 @@
      *
      * @param rcfd      pointer to previously created rCFD instance
      */
-
     void fluent_set_norm(rCFD_type *rcfd)
     {
 #if RP_NODE
@@ -981,7 +981,6 @@
      *        preparation mode
      *
      * @param rcfd      pointer to previously created rCFD instance
-     * @param i_layer   specifies the cell layer
      */
     void fluent_set_vof(rCFD_type *rcfd)
     {
@@ -1004,6 +1003,8 @@
                          "fluent_set_vof: only sets first frame's vof (not designed for run mode)");
             return;
         }
+
+        if( !rcfd_is_vof_on(rcfd)) return;
 
         thread_loop_c( t, d){ if(FLUID_CELL_THREAD_P( t)){
 
@@ -1034,7 +1035,6 @@
         rcfd_parallel_map_vof(rcfd, i_layer);
 #endif
     }
-
 
     /**
      * @brief extract the cell local diffusivity information from the ANSYS Fluent mesh to

@@ -42,6 +42,8 @@ void run_update_frame(rCFD_type* rcfd)
 {
 #if RP_NODE
 
+    if(rcfd->Solver->global_run_counter == 0) return;
+
 #if 1   // local vars
     int     i_state, i_state2, i_layer, i_rec;
     int     i_rec_max;
@@ -64,7 +66,7 @@ void run_update_frame(rCFD_type* rcfd)
 
     if(rcfd->Solver_Dict->recurrence_process_on){
 
-        if(rcfd->Solver->global_run_counter == 0){
+        if(rcfd->Solver->global_run_counter == 1){
 
             if(myid == 0){
 

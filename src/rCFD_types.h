@@ -365,6 +365,8 @@
         int         current_frame;
         int         current_state, upcoming_state;
         int         current_layer;
+        int         current_frame;
+        int         prev_frame;
 
         // start only in RCFD_MODE_PREPARATION
         int         analyse_CFD_counter;
@@ -554,10 +556,7 @@
     } Norm_type;
 
     typedef struct Rec_struct
-    {       
-        int     current_frame;
-        int     prev_frame;
-
+    {
         int     frame_in_sequence;
         int     sequence_length;
         short   jumped_at_last_frame;

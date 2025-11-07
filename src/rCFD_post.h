@@ -129,7 +129,7 @@
 
             if(f_out){
 
-                fprintf(f_out, "%d ", rcfd->Rec->current_frame);
+                fprintf(f_out, "%d ", rcfd->Solver->current_frame);
 
                 fprintf(f_out, "\n");
 
@@ -139,7 +139,7 @@
 
         report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN_UPDATE,
                      "post_run_update_frame: global_run_counter %d, i_frame %d, i_state %d",
-                     rcfd->Solver->global_run_counter, rcfd->Rec->current_frame, rcfd->Solver->current_state);
+                     rcfd->Solver->global_run_counter, rcfd->Solver->current_frame, rcfd->Solver->current_state);
 
 #endif
     }

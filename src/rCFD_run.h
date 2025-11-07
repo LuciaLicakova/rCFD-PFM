@@ -57,9 +57,9 @@ void run_update_frame(rCFD_type* rcfd)
 
     rcfd->Rec->jumped_at_last_frame = 0;
 
-    rcfd->Rec->prev_frame = rcfd->Rec->current_frame;
+    rcfd->Solver->prev_frame = rcfd->Solver->current_frame;
 
-    if (rcfd->Rec->current_frame == (rcfd->Solver_Dict->number_of_frames - 1)){
+    if (rcfd->Solver->current_frame == (rcfd->Solver_Dict->number_of_frames - 1)){
 
         rcfd->Rec->jumped_at_last_frame = 1;
     }
@@ -99,13 +99,13 @@ void run_update_frame(rCFD_type* rcfd)
                 rcfd->Rec->frame_in_sequence++;
 
                 // set next frame (within sequence)
-                if(rcfd->Rec->current_frame < (rcfd->Solver_Dict->number_of_frames - 1)){
+                if(rcfd->Solver->current_frame < (rcfd->Solver_Dict->number_of_frames - 1)){
 
-                    rcfd->Rec->current_frame++;
+                    rcfd->Solver->current_frame++;
                 }
                 else{
 
-                    rcfd->Rec->current_frame = rcfd->Rec->jumps[i_state][i_state2][0][(rcfd->Solver_Dict->number_of_frames-1)];
+                    rcfd->Solver->current_frame = rcfd->Rec->jumps[i_state][i_state2][0][(rcfd->Solver_Dict->number_of_frames-1)];
                 }
             }
             else{ /* new rCFD_seq */
@@ -124,13 +124,13 @@ void run_update_frame(rCFD_type* rcfd)
                 PRF_BCAST_INT(&rcfd->Rec->sequence_length, 1, 0);
 
                 /* set next frame (new sequence) */
-                rcfd->Rec->current_frame = rcfd->Rec->jumps[i_state][i_state2][0][rcfd->Rec->current_frame];
+                rcfd->Solver->current_frame = rcfd->Rec->jumps[i_state][i_state2][0][rcfd->Solver->current_frame];
             }
         }
     }
     else{
 
-        rcfd->Rec->current_frame = 0;
+        rcfd->Solver->current_frame = 0;
     }
 
     /* eventually, redistribute data on stitched vof fields 

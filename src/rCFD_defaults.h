@@ -490,6 +490,8 @@
         rcfd->Solver->current_state =  0;
         rcfd->Solver->upcoming_state = 0;
         rcfd->Solver->current_layer =  0;
+        rcfd->Solver->current_frame =  0;
+        rcfd->Solver->prev_frame =     0;
 
         rcfd->Solver->analyse_CFD_counter =       0;
         rcfd->Solver->shifts_ready2write =        0;
@@ -934,8 +936,6 @@
         char    filename[80];
         FILE    *fi = NULL;
 
-        rcfd->Rec->current_frame =        0;
-        rcfd->Rec->prev_frame =           0;
         rcfd->Rec->frame_in_sequence =    0;
         rcfd->Rec->sequence_length =      rcfd->Rec_Dict->min_seq_length;
         rcfd->Rec->jumped_at_last_frame = 0;

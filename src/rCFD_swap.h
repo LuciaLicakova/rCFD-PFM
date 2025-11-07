@@ -47,8 +47,7 @@
 #endif
 
     i_layer = rcfd->Solver->current_layer;
-
-    i_frame = rcfd->Rec->current_frame;
+    i_frame = rcfd->Solver->current_frame;
 
     i_frame_c0 = i_frame;
     i_frame_c1 = i_frame;
@@ -367,8 +366,7 @@
 #endif
 
         i_layer = rcfd->Solver->current_layer;
-
-        i_frame = rcfd->Rec->current_frame;
+        i_frame = rcfd->Solver->current_frame;
 
         i_frame_c0 = i_frame;
         i_frame_c1 = i_frame;

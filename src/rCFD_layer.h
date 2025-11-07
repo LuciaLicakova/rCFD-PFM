@@ -449,8 +449,8 @@ void layer_map_data_to_new_vof(rCFD_type* rcfd)
 
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            i_frame = rcfd->Rec->current_frame;
-            i_frame_prev = rcfd->Rec->prev_frame;
+            i_frame = rcfd->Solver->current_frame;
+            i_frame_prev = rcfd->Solver->prev_frame;
 
             /* calc. _C(i_layer).vof_changed */
             for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){     // all cells, because of subsequent face loop

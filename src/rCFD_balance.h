@@ -29,7 +29,7 @@
             rcfd->Balance[i_phase][i_data].mass_integral = 0.0;
         }
 
-        i_frame = rcfd->Rec->current_frame;
+        i_frame = rcfd->Solver->current_frame;
 
         // accumulate Balance.mass_integral
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
@@ -213,8 +213,8 @@
 
 #if RP_NODE
 
-        int     i_frame_c0 = rcfd->Rec->current_frame;
-        int     i_frame_c1 = rcfd->Rec->current_frame;
+        int     i_frame_c0 = rcfd->Solver->current_frame;
+        int     i_frame_c1 = rcfd->Solver->current_frame;
 
         double  vol_flip = 0.0;
 
@@ -393,7 +393,7 @@
 #if RP_NODE
 
         int i_cell;
-        int i_frame = rcfd->Rec->current_frame;
+        int i_frame = rcfd->Solver->current_frame;
 
         rcfd->Balance[i_phase][i_data].mass_integral = 0.0;
 

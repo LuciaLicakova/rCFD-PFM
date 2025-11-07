@@ -2549,7 +2549,7 @@ int rcfd_get_rec_current_frame(void *handle)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        return rcfd->Rec->current_frame;
+        return rcfd->Solver->current_frame;
     }
 
     return -1;

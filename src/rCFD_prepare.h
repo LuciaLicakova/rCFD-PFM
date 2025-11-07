@@ -923,6 +923,44 @@ void project_vec_c0_displ(const double *vec_c0_cal, C2C_Shift_type *min_new_shif
                           const int *aligned_neigh_list, int len_aligned_neigh_list,
                           double **cell_centers)
 {
+    if(len_aligned_neigh_list == 0){
+
+        min_new_shifts->w0[0] = 1.0;
+        min_new_shifts->w0[1] = -1.0;
+        min_new_shifts->w0[2] = -1.0;
+
+        set_c0_coords(min_new_shifts, 1, cell_centers);
+
+        return;
+    }
+
+   if(len_aligned_neigh_list == 1){
+
+        int i_dim;
+        int c0_0 = min_new_shifts->c0[0];
+        int c0_1 = aligned_neigh_list[0];
+
+        double c0_1_displ[3];
+
+        for(i_dim = 0; i_dim < 3; i_dim++){
+
+            c0_1_displ[i_dim] = cell_centers[c0_0][i_dim] + vec_c0_cal[i_dim] - cell_centers[c0_1][i_dim];
+        }
+
+        double dist_c0_0_displ = vector_magnitude(vec_c0_cal);
+        double dist_c0_1_displ = vector_magnitude(c0_1_displ);
+
+        min_new_shifts->w0[0] = dist_c0_1_displ / (dist_c0_0_displ + dist_c0_1_displ);
+        min_new_shifts->w0[1] = dist_c0_0_displ / (dist_c0_0_displ + dist_c0_1_displ);
+        min_new_shifts->w0[2] = -1.0;
+
+        min_new_shifts->c0[1] = c0_1;
+
+        set_c0_coords(min_new_shifts, 2, cell_centers);
+
+        return;
+    }
+
     int nbytes = 3 * 3 * sizeof(double);
 
     int i_neighbors[3]= {0,1,len_aligned_neigh_list}; // indices to iterate through all tuple-combinations of neighbors

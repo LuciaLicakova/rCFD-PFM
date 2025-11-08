@@ -600,7 +600,7 @@
                 }
                 else{   // multi-phase or single-phase with vof
 
-                    int     i_state, i_tmp;
+                    int     i_state;
                     short   vof_file_exists = 1;
                     FILE    *f_in = NULL;
                     char    file_name[80];
@@ -643,10 +643,13 @@
 
                                     report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                                                  "[%d] default_Cell: _C(i_layer).vof: i_tmp != cell_count ...", myid);
+
+                                    fclose(f_in);
+
                                     return;
                                 }
 
-                                for(i_cell = 0; i_cell < cell_count; i_cell++){
+                                for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
                                     fscanf(f_in,"%le\n", &_C(i_layer).vof[i_frame][i_cell][i_phase]);
 
@@ -724,15 +727,18 @@
 
                         fscanf(f_local_diff, "%d \n", &i_tmp);
 
-                        if(i_tmp != cell_count){
+                        if(i_tmp != int_cell_count){
 
                             report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                                          "[%d] default_Cell_L0: number of cells in %s does not match _Cell.Dict (%d %d - %d)",
-                                         myid, local_diff_filename, i_tmp, cell_count, i_frame);
+                                         myid, local_diff_filename, i_tmp, int_cell_count, i_frame);
+
+                            fclose(f_local_diff);
+
                             return;
                         }
 
-                        for(i_cell = 0; i_cell < cell_count; i_cell++){
+                        for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
                             fscanf(f_local_diff, "%le \n", &_C(i_layer).local_diff[i_frame][i_phase][i_cell]);
 
@@ -810,6 +816,9 @@
 
                             report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                                          "[%d] default_Cell_L0: number of rec_user variables != int_cell_count", myid);
+                            
+                            fclose(f_in);
+
                             return;
                         }
 
@@ -961,6 +970,8 @@
 
                             fscanf(fi, "%d \n", &rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame]);
                         }
+
+                        // TODO check validity of frames
 
                         fclose(fi);
 

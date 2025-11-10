@@ -66,6 +66,7 @@ static const char* Report_Category_Names[] =
     "(convection)",
     "(diffusion)",
     "(balance)",
+    "(run)"
     "(postprocess)",
     "(user)",
     "(unknown)"

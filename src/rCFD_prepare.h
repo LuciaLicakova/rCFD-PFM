@@ -193,7 +193,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
 
                     prim_shift_found = 1;
 
-                    prim_shifts_next_neigh_cell_count ++;
+                    prim_shifts_next_neigh_cell_count++;
                 }
             }
 
@@ -320,7 +320,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
                                 global_prim_shifts_not_found.c0_coords[i_shift][i_dim] = _C(i_layer).x[c0_min_dist][i_dim];
                             }
 
-                            prim_shifts_from_other_nodes_count ++;
+                            prim_shifts_from_other_nodes_count++;
                         }
                     }
                 }
@@ -1424,12 +1424,12 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
                                                              n_align_neigh_cells,
                                                              _C(i_layer).x);
 
-            if(success_interpolation)   aligned_w_success_count  ++;
-            else                        aligned_wo_success_count ++;
+            if(success_interpolation)   aligned_w_success_count++;
+            else                        aligned_wo_success_count++;
         }
         else{
 
-            unaligned_count ++;
+            unaligned_count++;
         }
 
         if(!success_interpolation){ // 2D or 1D projection - whichever gives the smallest projection error
@@ -1958,7 +1958,7 @@ int prep_set_artificial_diffusion(rCFD_type *rcfd, double *local_diff, C2C_Shift
 
                 c1 = shifts->c1[i_shift];
 
-                shifts_to_c1_count[c1] ++;
+                shifts_to_c1_count[c1]++;
 
                 for(i_dim = 0; i_dim < 3; i_dim++){
 

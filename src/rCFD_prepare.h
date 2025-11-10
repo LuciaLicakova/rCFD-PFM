@@ -1626,25 +1626,18 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
                 }
             }
 
-            report_info(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT, "prep_interpolate_shifts_to_my_node [%d] before interpolate shifts_inside_node_count %d ", 
-                myid, shifts_from_my_node_count);
-            
             error = prep_interpolate_shifts_inside_node(rcfd,
                         i_layer, i_phase,
                         &shifts_from_my_node, &shifts_from_my_node_count,
                         shifts_from_my_node_coords);
 
-            report_info(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT, 
-               "prep_interpolate_shifts_to_my_node [%d] after interpolate shifts_inside_node_count %d ", 
-                myid, shifts_from_my_node_count);
-
             if(error){
-                
+
                 report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                     "prep_interpolate_shifts_to_my_node: interpolate_shifts_inside_node failed with error %d", 
                     error);
             }
-        }       
+        }
     }
 
     // gather and bcast new shifts 
@@ -1907,8 +1900,6 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                 
                 free_lists_of_shift(rcfd, &shifts_to_my_node);
                 free_r_2d(shifts_to_my_node_coord);
-
-                report_info(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT, "prep_interpolate_shifts [%d] free", myid);        
             }
 
         }

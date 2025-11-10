@@ -112,17 +112,20 @@ int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **r
 #define PRF_GATHER_REAL(rarray, sarray, count, root) \
     MPI_Gather(sarray, count, MPI_DOUBLE, rarray, count, MPI_DOUBLE, root, rcfd->Parallel->world)
 
+#define PRF_GATHERV_CHAR(rarray, sarray, rcounts, scount, displs, root) \
+    MPI_Gatherv(sarray, scount, MPI_CHAR, rarray, rcounts, displs, MPI_CHAR, root, rcfd->Parallel->world);
+
 #define PRF_GATHERV_INT(rarray, sarray, rcounts, scount, displs, root) \
     MPI_Gatherv(sarray, scount, MPI_INT, rarray, rcounts, displs, MPI_INT, root, rcfd->Parallel->world);
 
 #define PRF_GATHERV_REAL(rarray, sarray, rcounts, scount, displs, root) \
     MPI_Gatherv(sarray, scount, MPI_DOUBLE, rarray, rcounts, displs, MPI_DOUBLE, root, rcfd->Parallel->world);
 
-#define PRF_GATHERV_CHAR(rarray, sarray, rcounts, scount, displs, root) \
-    MPI_Gatherv(sarray, scount, MPI_CHAR, rarray, rcounts, displs, MPI_CHAR, root, rcfd->Parallel->world);
-
 #define PRF_CREATE_GATHERV0_INT(rarray0, sarray, scount)    prf_create_gatherv0_int(rcfd, sarray, scount, rarray0)
 #define PRF_CREATE_GATHERV0_REAL(rarray0, sarray, scount)   prf_create_gatherv0_real(rcfd, sarray, scount, rarray0)
+
+#define PRF_BCAST_CHAR(array, count, root) \
+    MPI_Bcast(array, count, MPI_CHAR, root, rcfd->Parallel->world)
 
 #define PRF_BCAST_INT(array, count, root) \
     MPI_Bcast(array, count, MPI_INT, root, rcfd->Parallel->world)
@@ -174,11 +177,12 @@ int prf_create_gatherv0_real(void *handle, double *sarray, int count ,double **r
 
 #define PRF_GATHER_INT(rarray, sarray, count, root)
 #define PRF_GATHER_REAL(rarray, sarray, count, root)
+#define PRF_GATHERV_CHAR(rarray, sarray, rcounts, scount, displs, root)
 #define PRF_GATHERV_INT(rarray, sarray, rcounts, scount, displs, root)
 #define PRF_GATHERV_REAL(rarray, sarray, rcounts, scount, displs, root)
-#define PRF_GATHERV_CHAR(rarray, sarray, rcounts, scount, displs, root)
 #define PRF_CREATE_GATHERV0_INT(rarray0, sarray, scount)    (scount)
 #define PRF_CREATE_GATHERV0_REAL(rarray0, sarray, scount)   (scount)
+#define PRF_BCAST_CHAR(array, count, root)
 #define PRF_BCAST_INT(array, count, root)
 #define PRF_BCAST_REAL(array, count, root)
 

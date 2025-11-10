@@ -941,7 +941,8 @@
         int jump_file_count = 0;
         int state_count = rcfd->Solver_Dict->number_of_states;
         int frame_count = rcfd->Solver_Dict->number_of_frames;
-        
+        int current_frame;
+
         char    filename[80];
         FILE    *fi = NULL;
 
@@ -971,14 +972,25 @@
                             fscanf(fi, "%d \n", &rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame]);
                         }
 
-                        // TODO check validity of frames
-
                         fclose(fi);
+
+                        for(i_frame = 0; i_frame < frame_count; i_frame++){
+                            
+                            current_frame = rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame];
+
+                            if((current_frame < 0) ||
+                               (current_frame >= frame_count)){
+
+                                report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                    "default_rec [%d]: jump file %s contains invalid frame %d",
+                                    myid, rcfd->File_Dict->Jump_filename, current_frame);
+                            }
+                        }
 
                         jump_file_count++;
                     }
                 }
-                
+
                 PRF_BCAST_INT(&rcfd->Rec->jumps[i_state][i_state2][0][0], frame_count, 0);
             }
         }
@@ -986,7 +998,7 @@
         report_info0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                      "default_rec: read %d jump files from %s",
                      jump_file_count, rcfd->File_Dict->Jump_filename);
-#endif                   
+#endif
     }
 
 #endif

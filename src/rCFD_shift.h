@@ -505,10 +505,6 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
         case RCFD_SHIFT_C0_N0_C1_N1_W0:
         {
             fscanf(fi,"%d \n",&shifts_count);
-            
-            report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
-                "myid %d shifts_count %d",
-                myid, shifts_count);
 
             break;
         }
@@ -520,11 +516,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
             fscanf(fi,"%d %d\n",&shifts_inside_node_count, &shifts_to_node_count);
             
             shifts_count = shifts_inside_node_count + shifts_to_node_count;
-            
-            report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
-                "myid %d shifts_count %d shifts_inside_node_count %d shifts_to_node_count %d",
-                myid, shifts_count, shifts_inside_node_count, shifts_to_node_count);
-            
+
             break;
         }
 
@@ -538,10 +530,6 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
         {
             shift_allocate_lists(rcfd, &tmp_frame_shifts, shifts_count, RCFD_SHIFT_TYPE_UNKNOWN);
 
-            report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
-                "myid %d tmp_frame_shifts.c0 %p",
-                myid, tmp_frame_shifts.c0);
-            
             break;
         }
 
@@ -596,9 +584,6 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
                 shifts_inside_node_count = i_read_inside;
                 shifts_to_node_count =     i_read_to;
 
-                report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
-                    "myid %d filled tmp_frame_shifts", myid);
-
             }
             
             // write sorted shifts into frame_shifts and fram_shifts_in
@@ -636,9 +621,6 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
                     }                       
                 }
             }
-            
-            report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
-                "myid %d filled frame_shifts(_in)", myid);
 
                 break;
         }
@@ -760,7 +742,7 @@ void shift_read(rCFD_type* rcfd)
                 
                 if(!fi){
                     
-                    report_debug(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                    report_error(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
                                  "[%d] shift_read: could not open %s",
                                  myid, filename);
                                  

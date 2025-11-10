@@ -362,7 +362,6 @@
 
     typedef struct Solver_struct
     {
-        int         current_frame;
         int         current_state, upcoming_state;
         int         current_layer;
         int         current_frame;

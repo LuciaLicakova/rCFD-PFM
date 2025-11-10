@@ -944,7 +944,7 @@ void shift_data(rCFD_type* rcfd, const int i_phase)
 
     i_state = rcfd->Solver->current_state;
     i_layer = rcfd->Solver->current_layer;
-    i_frame = rcfd->Rec->   current_frame;
+    i_frame = rcfd->Solver->current_frame;
 
     if(i_layer > 0) return;
 
@@ -964,7 +964,7 @@ void shift_fill(rCFD_type* rcfd, const int i_phase)
     
     int     i_state = rcfd->Solver->current_state;
     int     i_layer = rcfd->Solver->current_layer;
-    int     i_frame = rcfd->Rec->   current_frame;
+    int     i_frame = rcfd->Solver->current_frame;
     
     int     unhit_cell_count, fill_loop_count, c0, c1, c;
     

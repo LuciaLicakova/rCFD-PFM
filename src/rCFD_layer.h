@@ -128,10 +128,10 @@ void layer_allocate(rCFD_type* rcfd, const short i_layer)
 
         _C(i_layer).data[i_phase] = malloc_r_2d(_CELL_DICT(i_layer).number_of_cells, rcfd->Phase_Dict[i_phase].number_of_data);
     }
-    
+
     _C(i_layer).data_shift = malloc_r_2d(_CELL_DICT(i_layer).number_of_cells, rcfd->Solver_Dict->max_phase_data_count);
     _C(i_layer).data_swap  = malloc_r_2d(_CELL_DICT(i_layer).number_of_cells, rcfd->Solver_Dict->max_phase_data_count);
-    
+
     _C(i_layer).data_shift_updated = malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(short));
 
     if(rcfd->Solver_Dict->local_diff_on){

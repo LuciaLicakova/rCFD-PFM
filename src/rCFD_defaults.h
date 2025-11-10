@@ -231,7 +231,7 @@
 
         rcfd->Prep_Dict->tracer_reverse_direction_on = 0;
         rcfd->Prep_Dict->tracer_splitting_on = 1;
-        rcfd->Prep_Dict->tracer_avoid_information_lock_cells_on = 0;        
+        rcfd->Prep_Dict->tracer_avoid_information_lock_cells_on = 0;
         // ... end tracers
 
         // start interpolation_on
@@ -246,7 +246,7 @@
         rcfd->Prep_Dict->interpolation_multiply_shift_weights_with_vof_on = 1;
 
         rcfd->Prep_Dict->interpolation_small = 1.0e-6;
-        rcfd->Prep_Dict->interpolation_great = 1.0e10;              
+        rcfd->Prep_Dict->interpolation_great = 1.0e10;
         // ... end interpolation
 
 #endif
@@ -485,7 +485,7 @@
 
     void default_Solver(rCFD_type* rcfd)
     {
-#if RP_NODE     
+#if RP_NODE
         rcfd->Solver->current_frame =  0;
         rcfd->Solver->current_state =  0;
         rcfd->Solver->upcoming_state = 0;
@@ -763,12 +763,12 @@
 
         if(_C(i_layer).cfd_displ != NULL){
 
-            memset(_C(i_layer).cfd_displ[0][0], 0.0, 3 * phase_count * cell_count * sizeof(double)); 
+            memset(_C(i_layer).cfd_displ[0][0], 0.0, 3 * phase_count * cell_count * sizeof(double));
         }
 
         if(_C(i_layer).cfd_displ_diff != NULL){
 
-            memset(_C(i_layer).cfd_displ_diff[0][0], 0.0, 6 * phase_count * cell_count * sizeof(double)); 
+            memset(_C(i_layer).cfd_displ_diff[0][0], 0.0, 6 * phase_count * cell_count * sizeof(double));
         }
 
         memset(_C(i_layer).tmp, 0.0, cell_count * sizeof(double));
@@ -791,7 +791,7 @@
 
                 // first initialization
                 memset(_C(i_layer).rec_user[0][0], 0.0, frame_count * cell_count * rec_user_count * sizeof(double));
- 
+
                 // open file
                 {
                     sprintf(file_name,"%s_%d_%d", rcfd->File_Dict->rec_user_filename, rcfd->Solver->current_state, myid);
@@ -816,7 +816,7 @@
 
                             report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                                          "[%d] default_Cell_L0: number of rec_user variables != int_cell_count", myid);
-                            
+
                             fclose(f_in);
 
                             return;
@@ -935,7 +935,7 @@
 
     void default_Rec(rCFD_type* rcfd)
     {
-#if RP_NODE     
+#if RP_NODE
         int i_state, i_state2, i_island = 0, i_frame;
 
         int jump_file_count = 0;
@@ -960,7 +960,7 @@
                 }
 
                 if(myid == 0){
-                    
+
                     sprintf(filename,"%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state2, i_island);
 
                     fi = fopen(filename, "r");
@@ -975,7 +975,7 @@
                         fclose(fi);
 
                         for(i_frame = 0; i_frame < frame_count; i_frame++){
-                            
+
                             current_frame = rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame];
 
                             if((current_frame < 0) ||

@@ -22,7 +22,7 @@
 
         report_stop_timer(rcfd, RCFD_TIMER_INIT);
 
-        report_info0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE, 
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                      "post_init_all in %.3e %s",
                      report_get_timer_total(rcfd, RCFD_TIMER_INIT),
                      report_get_time_unit_name(rcfd));

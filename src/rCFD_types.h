@@ -161,7 +161,7 @@
         // start tracers ...
         int     tracer_format;
         int     tracers_per_cell_count;
-        int     tracer_coarse_graining;     // 1: take every Tracer, 2: take every second Tracer, .... 
+        int     tracer_coarse_graining;     // 1: take every Tracer, 2: take every second Tracer, ....
 
         short   tracer_reverse_direction_on;
         short   tracer_splitting_on;
@@ -495,22 +495,22 @@
         RCFD_SHIFT_TYPE_OUTGOING,
         RCFD_SHIFT_TYPE_UNKNOWN,
         RCFD_SHIFT_TYPE_MAX
-    } rcfd_C2C_shift_format_names;  
-    
+    } rcfd_C2C_shift_format_names;
+
     typedef struct C2C_Shift_struct
     {
         int           shifts_count;                 // max number of shifts as allocated
         int           valid_shifts_count;           // < shift_count
-        
+
         int           *c0, *node0, *c1, *node1;     // [i_shift]
 
         unsigned char *node0char, *w0char;
 
         double        *w0;
-        
-        double        *dist;                        // only RCFD_MODE_PREPARATION 
-        
-        double        **c0_coords, **displ;         // only RCFD_MODE_PREPARATION 
+
+        double        *dist;                        // only RCFD_MODE_PREPARATION
+
+        double        **c0_coords, **displ;         // only RCFD_MODE_PREPARATION
 
     } C2C_Shift_type;
 
@@ -520,8 +520,8 @@
         short invalid_shifts_exist;
         short shift_weights_add_to_one;
         short c1_is_interior_cell;
-        
-        C2C_Shift_type  shifts;                
+
+        C2C_Shift_type  shifts;
         C2C_Shift_type  shifts_in;
         C2C_Shift_type  shifts_out;
 
@@ -569,7 +569,7 @@
         RCFD_PARALLEL_MAP_HOST_FORMAT,
         RCFD_PARALLEL_SUM_CELLS_FORMAT,
         RCFD_PARALLEL_FORMAT_MAX
-        
+
     } rcfd_parallel_format_names;
 
     typedef struct MPI_cells_struct
@@ -599,7 +599,7 @@
         MPI_cells_type  *MPI_Cell;
 
     } MPI_topo_type;
-    
+
     typedef struct Parallel_struct{
 
         int     rank;
@@ -612,7 +612,7 @@
         struct  MPI_topo_struct *MPI_Topo;
 
         double  *transfer_data_in, *transfer_data_out;
-        
+
     } Parallel_type;
 
     typedef struct rCFD_UDF_struct
@@ -776,7 +776,7 @@
 
         C2C_Shift_type      *C2C_Prep;          // only RCFD_MODE_PREPARATION, [i_phase]
 
-        C2C_type            ****C2C;            // only RCFD_MODE_RUN, [i_state, i_phase, i_frame, i_layer] 
+        C2C_type            ****C2C;            // only RCFD_MODE_RUN, [i_state, i_phase, i_frame, i_layer]
 
         Topo_type           *Topo;
 

@@ -1290,7 +1290,7 @@ int set_prep_dict_property_r(void *handle, int i_phase, const char *property, do
         else if(strcmp(property, "interpolation_great") == 0){
 
             rcfd->Prep_Dict->interpolation_great = value;
-        }       
+        }
         else{
 
             report_dict_unknown_property(rcfd, "prep", property, "real");

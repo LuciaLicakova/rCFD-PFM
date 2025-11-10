@@ -116,7 +116,7 @@ void run_update_frame(rCFD_type* rcfd)
 
                     rand_real = (double)rand()/(double)RAND_MAX;
 
-                    rcfd->Rec->sequence_length = rcfd->Rec_Dict->min_seq_length + 
+                    rcfd->Rec->sequence_length = rcfd->Rec_Dict->min_seq_length +
 
                         (int)(rand_real*(double)(rcfd->Rec_Dict->max_seq_length - rcfd->Rec_Dict->min_seq_length));
                 }
@@ -133,7 +133,7 @@ void run_update_frame(rCFD_type* rcfd)
         rcfd->Solver->current_frame = 0;
     }
 
-    /* eventually, redistribute data on stitched vof fields 
+    /* eventually, redistribute data on stitched vof fields
     if(rcfd->Rec_Dict->adapt_vof_stitching_on){
 
         layer_map_data_to_new_vof(rcfd);

@@ -51,10 +51,10 @@
 
     i_frame_c0 = i_frame;
     i_frame_c1 = i_frame;
-    
+
     swap_init(rcfd, i_phase);
-    
-    
+
+
 
     if(rcfd->Solver_Dict->local_diff_on){
 
@@ -372,7 +372,7 @@
         i_frame_c1 = i_frame;
 
         swap_init(rcfd, i_phase);
-        
+
         // set local_drift_adaption per face
         {
             if(rcfd->Phase_Dict[i_phase].local_drift_on){

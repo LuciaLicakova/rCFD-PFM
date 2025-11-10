@@ -900,9 +900,9 @@ void init_c2c_prep(rCFD_type *rcfd)
         int int_cell_count = _CELL_DICT(i_prep_layer).number_of_int_cells;
         int tracer_per_cell_count = rcfd->Prep_Dict->tracers_per_cell_count;
         int shifts_count;
-        
+
         rcfd->C2C_Prep = malloc(phase_count * sizeof(C2C_Shift_type));
-        
+
         if(rcfd->Solver_Dict->shifts_from_displacement_fields_on){
 
             shifts_count = 4 * int_cell_count;
@@ -913,13 +913,13 @@ void init_c2c_prep(rCFD_type *rcfd)
         }
 
         for(i_phase = 0; i_phase < phase_count; i_phase++){
-    
+
             shift_allocate_lists(rcfd, &rcfd->C2C_Prep[i_phase], shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
         }
-        
+
         default_c2c_prep(rcfd);
     }
-    
+
 #endif
 }
 
@@ -932,7 +932,7 @@ void init_rec(rCFD_type *rcfd)
     rcfd->Rec->jumps = NULL;
 
     if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
-        
+
         int state_count = rcfd->Solver_Dict->number_of_states;
         int frame_count = rcfd->Solver_Dict->number_of_frames;
         int island_count = 1;
@@ -2117,16 +2117,16 @@ void init_c2c(rCFD_type *rcfd)
     rcfd->C2C = NULL;
 
     if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
-        
+
         int error = shift_allocate_run(rcfd);
-        
+
         if(!error){
-            
+
             default_c2c(rcfd);
         }
         else{
-            
-            report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE, 
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                          "init_c2c [%2d], shift_allocate_run failed",
                          myid);
         }

@@ -907,7 +907,7 @@
 
 
             thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
-                
+
                 if((phase_count == 1) && (single_phase_vof == 0)){  // velocity of single phase
 
                     begin_c_loop_int(i_fluent_cell, t){
@@ -922,7 +922,7 @@
                     }end_c_loop_int(i_fluent_cell, t)
                 }
                 else if ((phase_count == 1) && (single_phase_vof)){     // velocity of primary phase
-                    
+
                     i_phase = 0;
 
                     i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
@@ -1015,7 +1015,7 @@
                 t_phase = THREAD_SUB_THREAD( t, i_phase_fluent);
 
                 if((t_phase != NULL) &&
-                   (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {    // needed for sliding mesh 
+                   (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {    // needed for sliding mesh
 
                     i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 
@@ -1067,7 +1067,7 @@
         thread_loop_c( t, d){ if(FLUID_CELL_THREAD_P( t)){
 
             for(i_phase = 0; i_phase < phase_count; i_phase++){
-                
+
                 cell_diff = rcfd_get_cell_local_diffusion(rcfd, i_layer, i_phase);
 
                 i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
@@ -1075,7 +1075,7 @@
                 t_phase = THREAD_SUB_THREAD( t, i_phase_fluent);
 
                 if((t_phase != NULL) &&
-                   (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {    // needed for sliding mesh 
+                   (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {    // needed for sliding mesh
 
                     i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
 

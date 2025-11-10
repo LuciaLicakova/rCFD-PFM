@@ -17,12 +17,12 @@
 #include "rCFD_shift.h"
 #include "rCFD_free.h"
 
-int  parallel_gatherv0_shifts(rCFD_type *rcfd, 
-                              C2C_Shift_type source_shifts, int  source_shifts_count, 
+int  parallel_gatherv0_shifts(rCFD_type *rcfd,
+                              C2C_Shift_type source_shifts, int  source_shifts_count,
                               C2C_Shift_type *dest_shifts,
                               int shift_type);
-int  parallel_bcast0_shifts  (rCFD_type *rcfd, 
-                              C2C_Shift_type  *shifts, int shifts_count, 
+int  parallel_bcast0_shifts  (rCFD_type *rcfd,
+                              C2C_Shift_type  *shifts, int shifts_count,
                               int shift_type);
 
 void parallel_init                 (rCFD_type *rcfd, MPI_Comm communicator);
@@ -178,52 +178,52 @@ void parallel_shift_data        (rCFD_type *rcfd, int i_state, int i_phase, int 
 
 // parallel gather, broadcast shifts
 
-int parallel_gatherv0_shifts(rCFD_type *rcfd, 
-                             C2C_Shift_type source_shifts, int  source_shifts_count, 
+int parallel_gatherv0_shifts(rCFD_type *rcfd,
+                             C2C_Shift_type source_shifts, int  source_shifts_count,
                              C2C_Shift_type *dest_shifts,
                              int shift_type)
 {
 #if RP_NODE
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
-       
+
         int i_node;
         int dest_shifts_count;
         int *recvcounts = NULL, *displs = NULL;
 
         recvcounts = malloc(sizeof(int) * compute_node_count);
         displs =     malloc(sizeof(int) * compute_node_count);
-        
-        PRF_GATHER_INT(recvcounts, &source_shifts_count, 1, 0);    
-        
+
+        PRF_GATHER_INT(recvcounts, &source_shifts_count, 1, 0);
+
         displs[0] = 0;
-        
+
         for(i_node = 1; i_node < compute_node_count; ++i_node){
-            
+
             displs[i_node] = displs[i_node-1] + recvcounts[i_node-1];
         }
-        
+
         PRF_GATHERV_INT (dest_shifts->c0,    source_shifts.c0,    recvcounts, source_shifts_count, displs, 0);
         PRF_GATHERV_INT (dest_shifts->node0, source_shifts.node0, recvcounts, source_shifts_count, displs, 0);
         PRF_GATHERV_INT (dest_shifts->c1,    source_shifts.c1,    recvcounts, source_shifts_count, displs, 0);
         PRF_GATHERV_INT (dest_shifts->node1, source_shifts.node1, recvcounts, source_shifts_count, displs, 0);
         PRF_GATHERV_REAL(dest_shifts->w0,    source_shifts.w0,    recvcounts, source_shifts_count, displs, 0);
         PRF_GATHERV_REAL(dest_shifts->dist,  source_shifts.dist,  recvcounts, source_shifts_count, displs, 0);
-        
+
         // adapt source_shifts_count, displ and recvcounts for flattened 2-dim arrays
         {
             source_shifts_count *= 3;
-                
+
             for(i_node = 0; i_node < compute_node_count; ++i_node){
-            
+
                 recvcounts[i_node] *=  3;
                 displs[i_node] *=      3;
             }
         }
-        
+
         PRF_GATHERV_REAL(dest_shifts->c0_coords[0], source_shifts.c0_coords[0], recvcounts, source_shifts_count, displs, 0);
         PRF_GATHERV_REAL(dest_shifts->displ[0],     source_shifts.displ[0],     recvcounts, source_shifts_count, displs, 0);
-        
+
         free(recvcounts);
         free(displs);
 
@@ -231,50 +231,50 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
 
         return dest_shifts_count;
     }
-    
+
     if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
        (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
-       
+
         int i_node;
         int *recvcounts = NULL, *displs = NULL;
 
         recvcounts = malloc(sizeof(int) * compute_node_count);
         displs =     malloc(sizeof(int) * compute_node_count);
-        
-        PRF_GATHER_INT(recvcounts, &source_shifts_count, 1, 0);    
-        
+
+        PRF_GATHER_INT(recvcounts, &source_shifts_count, 1, 0);
+
         displs[0] = 0;
-        
+
         for(i_node = 1; i_node < compute_node_count; ++i_node){
-            
+
             displs[i_node] = displs[i_node-1] + recvcounts[i_node-1];
         }
-        
+
         PRF_GATHERV_INT (dest_shifts->c0, source_shifts.c0, recvcounts, source_shifts_count, displs, 0);
         PRF_GATHERV_INT (dest_shifts->c1, source_shifts.c1, recvcounts, source_shifts_count, displs, 0);
-        
+
         int shift_format = rcfd->Solver_Dict->C2C_shift_format;
-        
+
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)){
-            
+
             PRF_GATHERV_INT (dest_shifts->node0,     source_shifts.node0,     recvcounts, source_shifts_count, displs, 0);
         }
         else{
-            
-            PRF_GATHERV_CHAR((char*)dest_shifts->node0char, (char*)source_shifts.node0char, recvcounts, source_shifts_count, displs, 0);        
+
+            PRF_GATHERV_CHAR((char*)dest_shifts->node0char, (char*)source_shifts.node0char, recvcounts, source_shifts_count, displs, 0);
         }
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)     ||
             (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
-            
+
             PRF_GATHERV_CHAR((char*)dest_shifts->w0char, (char*)source_shifts.w0char, recvcounts, source_shifts_count, displs, 0);
         }
         else{
-            
-            PRF_GATHERV_REAL(dest_shifts->w0, source_shifts.w0, recvcounts, source_shifts_count, displs, 0);        
-        }       
+
+            PRF_GATHERV_REAL(dest_shifts->w0, source_shifts.w0, recvcounts, source_shifts_count, displs, 0);
+        }
     }
 #endif
     return 0;
@@ -284,10 +284,10 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
  * @brief Broadcasts node-zero source lists of shifts to all nodes
  *        (lists exist on all nodes)
  *
- * @param rcfd        pointer to previously created rCFD instance 
+ * @param rcfd        pointer to previously created rCFD instance
  * @param shifts      pointer to shifts to be broadcasted
  * @param shift count length of source lists
- * @return return_value is length of broadcasted lists 
+ * @return return_value is length of broadcasted lists
  */
 int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_count, int shift_type)
 {
@@ -296,8 +296,8 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
     int source_node = 0;
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
-    
-        PRF_BCAST_INT (shifts->c0,    shifts_count, source_node);       
+
+        PRF_BCAST_INT (shifts->c0,    shifts_count, source_node);
         PRF_BCAST_INT (shifts->node0, shifts_count, source_node);
         PRF_BCAST_INT (shifts->c1,    shifts_count, source_node);
         PRF_BCAST_INT (shifts->node1, shifts_count, source_node);
@@ -306,40 +306,40 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
 
         PRF_BCAST_REAL(shifts->c0_coords[0], 3 * shifts_count, source_node);
         PRF_BCAST_REAL(shifts->displ[0],     3 * shifts_count, source_node);
-    
+
         return shifts_count;
     }
 
     if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
        (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
-        
+
         PRF_BCAST_INT (shifts->c0, shifts_count, source_node);
         PRF_BCAST_INT (shifts->c1, shifts_count, source_node);
-        
+
         int shift_format = rcfd->Solver_Dict->C2C_shift_format;
-        
+
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)){
-            
+
             PRF_BCAST_INT (shifts->node0, shifts_count, source_node);
         }
         else{
-            
-            PRF_BCAST_CHAR((char*)shifts->node0char, shifts_count, source_node);    
+
+            PRF_BCAST_CHAR((char*)shifts->node0char, shifts_count, source_node);
         }
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)     ||
             (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
-            
-            PRF_BCAST_CHAR((char*)shifts->w0char, shifts_count, source_node);   
+
+            PRF_BCAST_CHAR((char*)shifts->w0char, shifts_count, source_node);
         }
-        else{   
-        
-            PRF_BCAST_REAL(shifts->w0, shifts_count, source_node);      
+        else{
+
+            PRF_BCAST_REAL(shifts->w0, shifts_count, source_node);
         }
     }
-    
+
 #endif
 
     return 0;
@@ -366,7 +366,7 @@ void parallel_init(rCFD_type *rcfd, MPI_Comm communicator)
 
 void parallel_read_hosts(rCFD_type *rcfd, int i_layer)
 {
-#if RP_NODE     
+#if RP_NODE
     FILE    *f_topo = NULL;
 
     if(i_layer > 0){
@@ -425,7 +425,7 @@ void parallel_read_hosts(rCFD_type *rcfd, int i_layer)
 
 void parallel_set_host_of_cell(rCFD_type *rcfd, int i_layer)
 {
-#if RP_NODE     
+#if RP_NODE
     parallel_read_hosts(rcfd, i_layer);
 
     rcfd->rCFD_UDF->_user_init_cell_hosts(rcfd, i_layer);
@@ -871,7 +871,7 @@ void parallel_expand_initial_fields(rCFD_type *rcfd, int i_layer)
 
         free(tmp);
     }
-#endif      
+#endif
 }
 
 void parallel_shift_init(rCFD_type *rcfd)
@@ -879,17 +879,17 @@ void parallel_shift_init(rCFD_type *rcfd)
 #if RP_NODE
 
     int i_state, i_phase, i_frame, i_layer, i_node, i_shift, i_shift_out, i_global_list;
-    
+
     int shifts_in_count, shifts_out_count, max_transfer_shifts_count, transfer_shifts_count;
-    
+
     int node0;
-    
+
     C2C_Shift_type global_shifts;
 
     // A. node-zero allocates global_shifts (based on max_transfer_shifts_count)
     {
         max_transfer_shifts_count = 0;
-        
+
         for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
 
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
@@ -915,27 +915,27 @@ void parallel_shift_init(rCFD_type *rcfd)
     // B. sets C2Cs.shift_out, C2Cs.in2out, C2Cs.shifts_to_node_count
     {
         for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
-            
+
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-                
+
                 for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-                    
+
                      for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
 
                         // B.1 per loop initializations
                         {
                             shifts_in_count = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.shifts_count;
-                            
+
                             transfer_shifts_count = PRF_GISUM1(shifts_in_count);
-                            
+
                             global_shifts.valid_shifts_count = transfer_shifts_count;
-                            
-                            PRF_GATHER_INT(rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_to_node_count, 
+
+                            PRF_GATHER_INT(rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_to_node_count,
                                            &shifts_in_count, 1, 0);
-                            
-                            parallel_gatherv0_shifts(rcfd, 
-                                             rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in, 
-                                             shifts_in_count, 
+
+                            parallel_gatherv0_shifts(rcfd,
+                                             rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in,
+                                             shifts_in_count,
                                              &global_shifts, RCFD_SHIFT_TYPE_INCOMING);
 
                             parallel_bcast0_shifts(rcfd, &global_shifts, transfer_shifts_count, RCFD_SHIFT_TYPE_INCOMING);
@@ -947,27 +947,27 @@ void parallel_shift_init(rCFD_type *rcfd)
                             shifts_out_count = 0;
 
                             for(i_shift = 0; i_shift < transfer_shifts_count; i_shift++){
-                                
+
                                 node0 = shifts_get_node0(rcfd, global_shifts, i_shift);
-                                
+
                                 if((node0 > -1) && (node0 == myid)){
-                                    
+
                                     shifts_out_count ++;
                                 }
                             }
-                            
-                            shift_allocate_lists(rcfd, 
-                                                &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out, shifts_out_count, 
+
+                            shift_allocate_lists(rcfd,
+                                                &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out, shifts_out_count,
                                                  RCFD_SHIFT_TYPE_OUTGOING);
 
                             i_shift_out = 0;
 
                             for(i_shift = 0; i_shift < transfer_shifts_count; i_shift++){
-                                
+
                                 node0 = shifts_get_node0(rcfd, global_shifts, i_shift);
-                                
+
                                 if((node0 > -1) && (node0 == myid)){
-                                    
+
                                     shift_copy_one_in_list(rcfd,
                                                            &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out, i_shift_out,
                                                            &global_shifts, i_shift,
@@ -975,24 +975,24 @@ void parallel_shift_init(rCFD_type *rcfd)
 
                                     i_shift_out++;
                                 }
-                            }                       
+                            }
                         }
-                        
+
                         /* B.3: Node-0 link outgoing data to list of incoming data */
                         if(myid == 0){
 
                             rcfd->C2C[i_state][i_phase][i_frame][i_layer].out2in = malloc(transfer_shifts_count * sizeof(int));
-                            
+
                             i_global_list = 0;
-                            
+
                             for(i_node = 0; i_node < compute_node_count; i_node++){
 
                                 i_shift_out = 0;
 
                                 for(i_shift = 0; i_shift < transfer_shifts_count; i_shift++){
-                                    
+
                                     node0 = shifts_get_node0(rcfd, global_shifts, i_shift);
-                                
+
                                     if((node0 > -1) && (node0 == i_node)){
 
                                         rcfd->C2C[i_state][i_phase][i_frame][i_layer].out2in[i_global_list + i_shift_out] = i_shift;
@@ -1000,11 +1000,11 @@ void parallel_shift_init(rCFD_type *rcfd)
                                         i_shift_out++;
                                     }
                                 }
-                                
+
                                 i_global_list += i_shift_out;
                             }
                         }
-                    
+
                     }
 
                 }
@@ -1014,10 +1014,10 @@ void parallel_shift_init(rCFD_type *rcfd)
         }
 
     }
-    
+
     // C. Allocate Parallel->transfer_data
     if(myid == 0){
-        
+
         int  max_phase_data_count = rcfd->Solver_Dict->max_phase_data_count;
 
         rcfd->Parallel->transfer_data_in =  malloc( max_transfer_shifts_count * max_phase_data_count * sizeof(double));
@@ -1593,7 +1593,7 @@ void parallel_communicate_data(rCFD_type *rcfd, int i_layer, int i_phase, int i_
 
         _C(i_layer).data[i_phase][i_cell][i_data] = _C(i_layer).tmp[i_cell];
     }
-#endif    
+#endif
 }
 
 void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame, int i_layer)
@@ -1605,21 +1605,21 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
     int     i_shift, i_node, i_global_list, i_data, i_data_shift_in, i_data_shift_out;
 
     int     c0, c1;
-    
+
     int     data_count =       rcfd->Phase_Dict[i_phase].number_of_data;
     int     shifts_out_count = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out.shifts_count;
     int     shifts_in_count =  rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in. shifts_count;
-    
+
     int     data_from_shifts_out_count;
     int     transfer_data_count;
     int     transfer_shifts_count;
     int     shifts_to_my_node_count;
-    
+
     int     shift_format = rcfd->Solver_Dict->C2C_shift_format;
 
-    int     invalid_shifts_exist     = rcfd->C2C[i_state][i_phase][i_frame][i_layer].invalid_shifts_exist; 
+    int     invalid_shifts_exist     = rcfd->C2C[i_state][i_phase][i_frame][i_layer].invalid_shifts_exist;
     int     shift_weights_add_to_one = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shift_weights_add_to_one;
-    
+
     int     *shifts_to_node_count = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_to_node_count;
     int     *out2in =               rcfd->C2C[i_state][i_phase][i_frame][i_layer].out2in;
 
@@ -1628,18 +1628,18 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
     double  *data_from_shifts_out = NULL, *data_to_my_node = NULL;;
 
 #endif
-    
+
     // event. set w0
     {
         if((shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR) ||
            (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
-            
+
             rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0 = malloc(shifts_in_count * sizeof(double));
-            
+
             for(i_shift = 0; i_shift < shifts_in_count; i_shift++){
-                
-                rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0[i_shift] = 
-                
+
+                rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0[i_shift] =
+
                     (double)rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0char[i_shift] / 256.0;
             }
         }
@@ -1648,93 +1648,93 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
     // all nodes collect data_from_shifts and gather it into node-0's rcfd->Parallel->transfer_data_out
     {
         data_from_shifts_out_count = shifts_out_count * data_count;
-        
+
         data_from_shifts_out = malloc(data_from_shifts_out_count * sizeof(double));
-        
+
         for(i_shift = 0; i_shift < shifts_out_count; i_shift++){
 
             c0 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out.c0[i_shift];
-            
+
             for(i_data = 0; i_data < data_count; i_data++){
-                
+
                 data_from_shifts_out[i_shift * data_count + i_data] = _C(i_layer).data[i_phase][c0][i_data];
             }
         }
-        
+
         transfer_data_count = PRF_GRSUM1(data_from_shifts_out_count);
-        
+
         int *recvcounts = malloc(sizeof(int) * compute_node_count);
         int *displs =     malloc(sizeof(int) * compute_node_count);
-            
+
         PRF_GATHER_INT(recvcounts, &data_from_shifts_out_count, 1, 0);
-        
+
         displs[0] = 0;
 
         for(i_node = 1; i_node < compute_node_count; ++i_node){
-            
+
             displs[i_node] = displs[i_node-1] + recvcounts[i_node-1];
         }
 
         PRF_GATHERV_REAL(rcfd->Parallel->transfer_data_out, data_from_shifts_out, recvcounts, data_from_shifts_out_count, displs, 0);
-        
+
         free(recvcounts);
         free(displs);
     }
-    
+
     // node-0 reorders trasfer_data and scatters data_to_my_node to nodes
     {
         if(myid == 0){
-            
+
             transfer_shifts_count = transfer_data_count / data_count;
-            
+
             // translate transfer_data_out to transfer_data_in
             for(i_shift = 0; i_shift < transfer_shifts_count; i_shift++){
-                
+
                 i_data_shift_in  = out2in[i_shift] * data_count;
                 i_data_shift_out = i_shift * data_count;
-                
+
                 for(i_data = 0; i_data < data_count; i_data++){
-                    
-                    rcfd->Parallel->transfer_data_in[i_data_shift_in + i_data] = 
-                    
+
+                    rcfd->Parallel->transfer_data_in[i_data_shift_in + i_data] =
+
                         rcfd->Parallel->transfer_data_out[i_data_shift_out + i_data];
                 }
             }
 
             i_global_list = shifts_to_node_count[0] * data_count;
-            
+
             for(i_node = 1; i_node < compute_node_count; i_node++){
-                
+
                 PRF_CSEND_INT (i_node, &shifts_to_node_count[i_node], 1, node_zero);
-                
-                PRF_CSEND_REAL(i_node, 
-                               &rcfd->Parallel->transfer_data_in[i_global_list], 
-                               shifts_to_node_count[i_node] * data_count, 
+
+                PRF_CSEND_REAL(i_node,
+                               &rcfd->Parallel->transfer_data_in[i_global_list],
+                               shifts_to_node_count[i_node] * data_count,
                                node_zero);
-                               
+
                 i_global_list += shifts_to_node_count[i_node] * data_count;
             }
-            
+
             data_to_my_node = &rcfd->Parallel->transfer_data_in[0];
-            
+
             shifts_to_my_node_count = shifts_to_node_count[0];
         }
-        
+
         if(myid > 0){
-            
+
             PRF_CRECV_INT(node_zero, &shifts_to_my_node_count, 1, node_zero);
-            
+
             data_to_my_node = malloc(shifts_to_my_node_count * data_count *sizeof(double));
-            
+
             PRF_CRECV_REAL(node_zero, data_to_my_node, shifts_to_my_node_count * data_count, node_zero);
         }
-    }                  
-    
+    }
+
     // all nodes shift data depending on shift characteristics
     {
-        
+
         if( shift_weights_add_to_one && (!invalid_shifts_exist)){  // sum(w0(c1)) = 1 && w0 > 0
-            
+
             for(i_shift = 0; i_shift < shifts_to_my_node_count; i_shift++){
 
                 c1 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.c1[i_shift];
@@ -1746,14 +1746,14 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
 
                     _C(i_layer).data_shift[c1][i_data] += w0 * data0;
                 }
-                
+
                 _C(i_layer).weight_after_shift[c1] = 1.0;
                 _C(i_layer).data_shift_updated[c1] = 1;
             }
         }
 
         else if( !invalid_shifts_exist){ // w0 > 0
-            
+
             for(i_shift = 0; i_shift < shifts_to_my_node_count; i_shift++){
 
                 c1 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.c1[i_shift];
@@ -1762,60 +1762,60 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
                 for(i_data = 0; i_data < data_count; i_data++){
 
                     data0 = data_to_my_node[i_shift * data_count + i_data];
-                    
+
                     w0_old =    _C(i_layer).weight_after_shift[c1];
                     data0_old = _C(i_layer).data_shift[c1][i_data];
 
                     _C(i_layer).data_shift[c1][i_data] = (w0 * data0 + w0_old * data0_old) / (w0 + w0_old);
                 }
 
-                _C(i_layer).weight_after_shift[c1] += w0;               
+                _C(i_layer).weight_after_shift[c1] += w0;
                 _C(i_layer).data_shift_updated[c1] = 1;
             }
-        }           
+        }
         else{
-            
+
             for(i_shift = 0; i_shift < shifts_to_my_node_count; i_shift++){
 
                 w0 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0[i_shift];
 
                 if(w0 > 0){
-                    
+
                     c1 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.c1[i_shift];
 
                     for(i_data = 0; i_data < data_count; i_data++){
 
                         data0 = data_to_my_node[i_shift * data_count + i_data];
-                        
+
                         w0_old =    _C(i_layer).weight_after_shift[c1];
                         data0_old = _C(i_layer).data_shift[c1][i_data];
 
                         _C(i_layer).data_shift[c1][i_data] = (w0 * data0 + w0_old * data0_old) / (w0 + w0_old);
                     }
 
-                    _C(i_layer).weight_after_shift[c1] += w0;               
+                    _C(i_layer).weight_after_shift[c1] += w0;
                     _C(i_layer).data_shift_updated[c1] = 1;
                 }
             }
-        }                       
+        }
     }
 
-    
+
     // free local vars
     {
         free( data_from_shifts_out);
-        
+
         if(myid > 0){
-            
+
             free( data_to_my_node);
         }
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR) ||
             (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
-               
+
             free( rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0);
             rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0 = NULL;
-        }           
+        }
     }
 
 #endif

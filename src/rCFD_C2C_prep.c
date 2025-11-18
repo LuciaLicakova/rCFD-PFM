@@ -902,6 +902,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
         int     i_frame =  0;   // only current frame considered in prep mode
         int     cell_count  = rcfd_get_cell_count(rcfd, i_layer);
         int     phase_count = rcfd_get_phase_count(rcfd);
+        int     local_diff_on = rcfd_is_local_diffusion_on(rcfd);
         int     local_diff_format = rcfd_get_local_diffusion_format(rcfd);
         double  **cell_vof  = rcfd_get_cell_vof(rcfd, i_layer, i_frame);
         double  *cfd_displ = malloc(sizeof(double) * cell_count * 3);
@@ -911,7 +912,8 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
         Thread  *t = NULL, *t_phase = NULL;
 #endif
 
-        if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
+        if((local_diff_on) &&
+           (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
             udsi_per_phase = 9;
             cfd_displ_diff = malloc(sizeof(double) * cell_count * 6);
@@ -985,6 +987,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
                         }
                     }
                 }end_c_loop(i_fluent_cell, t)
+
             }
 
             rcfd_set_displacement_fields(rcfd, i_layer, i_phase, cfd_displ, cfd_displ_diff);
@@ -1011,6 +1014,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
     int     i_dim, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
     int     uds_offset = g_uds_offset;
     int     phase_count = rcfd_get_phase_count(rcfd);
+    int     local_diff_on = rcfd_is_local_diffusion_on(rcfd);
     int     local_diff_format = rcfd_get_local_diffusion_format(rcfd);
     double  x[3];
 
@@ -1018,7 +1022,8 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
     Thread  *t = NULL, *t_phase = NULL;
 #endif
 
-    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
+    if((local_diff_on) &&
+       (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
         udsi_per_phase = 9;
     }
@@ -1064,7 +1069,8 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
                         C_UDSI_M2(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset    )) = x[i_dim];
                     }
 
-                    if(local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
+                    if((local_diff_on) &&
+                       (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
                         // current time step
                         C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3)) = x[i_dim];
@@ -1086,6 +1092,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
                     }
                 }
             }end_c_loop(i_fluent_cell, t)
+
         }
 
         rcfd_report0(myrcfd, RCFD_REPORT_INFO,

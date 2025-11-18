@@ -191,6 +191,11 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
         int dest_shifts_count;
         int *recvcounts = NULL, *displs = NULL;
 
+        if(source_shifts_count == 0){
+
+            shift_initialize_lists(rcfd, &source_shifts);    // make sure all lists are NULL
+        }
+
         recvcounts = malloc(sizeof(int) * compute_node_count);
         displs =     malloc(sizeof(int) * compute_node_count);
 
@@ -221,8 +226,18 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
             }
         }
 
-        PRF_GATHERV_REAL(dest_shifts->c0_coords[0], source_shifts.c0_coords[0], recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_REAL(dest_shifts->displ[0],     source_shifts.displ[0],     recvcounts, source_shifts_count, displs, 0);
+        if(source_shifts_count > 0){
+
+            PRF_GATHERV_REAL(dest_shifts->c0_coords[0], source_shifts.c0_coords[0], recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_REAL(dest_shifts->displ[0],     source_shifts.displ[0],     recvcounts, source_shifts_count, displs, 0);
+        }
+        else{
+
+            double *null_ptr = NULL;
+
+            PRF_GATHERV_REAL(dest_shifts->c0_coords[0], null_ptr, recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_REAL(dest_shifts->displ[0],     null_ptr, recvcounts, source_shifts_count, displs, 0);
+        }
 
         free(recvcounts);
         free(displs);

@@ -1348,6 +1348,10 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
     C2C_Shift_type  new_shifts;
 #endif
 
+    shifts_count = *shifts_inside_node_count;
+    if(shifts_count <  0) return -1;
+    if(shifts_count == 0) return  0;
+
     // init global counters, allocate aligned_neigh_list, new_shifts
     {
         aligned_neigh_list = malloc(rcfd->Prep_Dict->interpolation_max_number_of_aligned_neigh_cells * sizeof(int));
@@ -1360,8 +1364,6 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
         new_shifts_count = 4; // interpolation will sum up to 4 shifts per original shift
         shift_allocate_lists(rcfd, &new_shifts, new_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
         new_shifts.valid_shifts_count = new_shifts_count;
-
-        shifts_count = *shifts_inside_node_count;
 
         total_added_shifts_count = 0;
     }
@@ -1536,6 +1538,8 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
 
     int *recvcounts = NULL, *displs = NULL;
 
+    double *source_double_ptr = NULL;
+
     double **global_shifts_coords =       NULL;
     double **shifts_from_my_node_coords = NULL;
 
@@ -1544,10 +1548,13 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
 #endif
 
     my_shifts_count = *shifts_to_my_node_count;
+    global_shifts_count = PRF_GISUM1(my_shifts_count);
+    if(global_shifts_count <  0) return -1;
+    if(global_shifts_count == 0) return  0;
 
     // gather shifts_to_my_node on node-zero, bcast global list to all nodes
     {
-        global_shifts_count = PRF_GISUM1(my_shifts_count);
+        
         shift_allocate_lists(rcfd, &global_shifts, 4 * global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
 
         parallel_gatherv0_shifts(rcfd,
@@ -1575,14 +1582,23 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
             global_shifts_coords = malloc_r_2d(global_shifts_count, 3);
             memset(global_shifts_coords[0], 0.0, 3 * global_shifts_count * sizeof(double));
 
+            if(shifts_to_my_node_coords_count > 0){
+
+                source_double_ptr = shifts_to_my_node_coords[0];
+            }
+            else{
+                source_double_ptr = NULL;
+            }
+
             PRF_GATHERV_REAL(global_shifts_coords[0],
-                             shifts_to_my_node_coords[0],
-                             recvcounts, shifts_to_my_node_coords_count, displs, 0);
+                         source_double_ptr,
+                         recvcounts, shifts_to_my_node_coords_count, displs, 0);
 
             free(recvcounts);
             free(displs);
 
             PRF_BCAST_REAL(global_shifts_coords[0], 3 * global_shifts_count, 0);
+
         }
     }
 
@@ -1644,7 +1660,7 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
     {
         free_lists_of_shift(rcfd, &global_shifts );
 
-        global_shifts_count = PRF_GRSUM1(shifts_from_my_node_count);    // 1102
+        global_shifts_count = PRF_GRSUM1(shifts_from_my_node_count);
 
         shift_allocate_lists(rcfd, &global_shifts, global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
 
@@ -1782,10 +1798,11 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                     shifts_inside_node_coord = malloc_r_2d(shifts_inside_node_count, 3);
                 }
 
-                if(shifts_to_my_node_count > 0){
+                // note that one primary shift will result in 4 shifts after interpolation
+                // if shifts_to_my_node_count == 0, this will just initialize shifts_to_my_node
+                shift_allocate_lists(rcfd, &shifts_to_my_node, 4 * shifts_to_my_node_count, RCFD_SHIFT_TYPE_PREPARATION);
 
-                    // note that one primary shift will result in 4 shifts after interpolation
-                    shift_allocate_lists(rcfd, &shifts_to_my_node, 4 * shifts_to_my_node_count, RCFD_SHIFT_TYPE_PREPARATION);
+                if(shifts_to_my_node_count > 0){
 
                     shifts_to_my_node_coord = malloc_r_2d(shifts_to_my_node_count, 3);
                 }
@@ -1838,35 +1855,29 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
 
             // interpolate  shifts_inside_node, shifts_to_my_node
             {
-                if(shifts_inside_node_count > 0){
+                error = prep_interpolate_shifts_inside_node(rcfd,
+                                                            i_layer,
+                                                            i_phase,
+                                                            &shifts_inside_node,
+                                                            &shifts_inside_node_count,
+                                                            shifts_inside_node_coord);
+                if(error){
 
-                    error = prep_interpolate_shifts_inside_node(rcfd,
-                                                                i_layer,
-                                                                i_phase,
-                                                                &shifts_inside_node,
-                                                                &shifts_inside_node_count,
-                                                                shifts_inside_node_coord);
-                    if(error){
-
-                        report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                                     "shift_interpolate: interpolate_shifts_inside_node failed with error %d", error);
-                    }
+                    report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                                 "shift_interpolate: interpolate_shifts_inside_node failed with error %d", error);
                 }
 
-                if(shifts_to_my_node_count > 0){
+                error = prep_interpolate_shifts_to_my_node(rcfd,
+                                                           i_layer,
+                                                           i_phase,
+                                                           &shifts_to_my_node,
+                                                           &shifts_to_my_node_count,
+                                                           shifts_to_my_node_coord);
 
-                    error = prep_interpolate_shifts_to_my_node(rcfd,
-                                                               i_layer,
-                                                               i_phase,
-                                                               &shifts_to_my_node,
-                                                               &shifts_to_my_node_count,
-                                                               shifts_to_my_node_coord);
+                if(error){
 
-                    if(error){
-
-                        report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                                     "shift_interpolate: interpolate_shifts_to_my_node failed with error %d", error);
-                    }
+                    report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                                 "shift_interpolate: interpolate_shifts_to_my_node failed with error %d", error);
                 }
 
             }

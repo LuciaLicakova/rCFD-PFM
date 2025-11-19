@@ -341,8 +341,8 @@ int shift_copy_sequence_in_list(rCFD_type* rcfd,
 {
 #if RP_NODE
 
-    if( ((dest_index   + sequence_len) >= dest->   shifts_count) ||
-        ((source_index + sequence_len) >= source-> shifts_count) ||
+    if( ((dest_index   + sequence_len) > dest->   shifts_count) ||
+        ((source_index + sequence_len) > source-> shifts_count) ||
         (dest_index   <  0) ||
         (source_index <  0) ||
         (sequence_len <  0)){

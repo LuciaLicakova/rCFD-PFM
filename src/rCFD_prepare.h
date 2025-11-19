@@ -1470,6 +1470,8 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
 
         // add valid new shifts
         {
+            added_shifts_count = 0;
+
             add_valid_new_shifts(rcfd,
                                  shifts_inside_node,
                                  i_shift,
@@ -1478,7 +1480,7 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
                                  new_shifts_count,
                                  &added_shifts_count);
 
-                total_added_shifts_count += added_shifts_count;
+            total_added_shifts_count += added_shifts_count;
         }
 
     } // loop shifts_inside_node

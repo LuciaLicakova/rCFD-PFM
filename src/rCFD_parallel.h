@@ -1649,13 +1649,19 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
         if((shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR) ||
            (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
-            rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0 = malloc(shifts_in_count * sizeof(double));
+            if(shifts_in_count > 0){
+                
+                rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0 = malloc(shifts_in_count * sizeof(double));
 
-            for(i_shift = 0; i_shift < shifts_in_count; i_shift++){
+                for(i_shift = 0; i_shift < shifts_in_count; i_shift++){
 
-                rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0[i_shift] =
+                    rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0[i_shift] =
 
-                    (double)rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0char[i_shift] / 256.0;
+                        (double)rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0char[i_shift] / 256.0;
+                }
+            }
+            else{
+                rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0 = NULL;
             }
         }
     }
@@ -1664,15 +1670,18 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
     {
         data_from_shifts_out_count = shifts_out_count * data_count;
 
-        data_from_shifts_out = malloc(data_from_shifts_out_count * sizeof(double));
+        if(data_from_shifts_out_count > 0){
 
-        for(i_shift = 0; i_shift < shifts_out_count; i_shift++){
+            data_from_shifts_out = malloc(data_from_shifts_out_count * sizeof(double));
 
-            c0 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out.c0[i_shift];
+            for(i_shift = 0; i_shift < shifts_out_count; i_shift++){
 
-            for(i_data = 0; i_data < data_count; i_data++){
+                c0 = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out.c0[i_shift];
 
-                data_from_shifts_out[i_shift * data_count + i_data] = _C(i_layer).data[i_phase][c0][i_data];
+                for(i_data = 0; i_data < data_count; i_data++){
+
+                    data_from_shifts_out[i_shift * data_count + i_data] = _C(i_layer).data[i_phase][c0][i_data];
+                }
             }
         }
 
@@ -1722,12 +1731,15 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
 
                 PRF_CSEND_INT (i_node, &shifts_to_node_count[i_node], 1, node_zero);
 
-                PRF_CSEND_REAL(i_node,
-                               &rcfd->Parallel->transfer_data_in[i_global_list],
-                               shifts_to_node_count[i_node] * data_count,
-                               node_zero);
+                if(shifts_to_node_count[i_node] > 0){
 
-                i_global_list += shifts_to_node_count[i_node] * data_count;
+                    PRF_CSEND_REAL(i_node,
+                                   &rcfd->Parallel->transfer_data_in[i_global_list],
+                                   shifts_to_node_count[i_node] * data_count,
+                                   node_zero);
+
+                    i_global_list += shifts_to_node_count[i_node] * data_count;
+                }
             }
 
             data_to_my_node = &rcfd->Parallel->transfer_data_in[0];
@@ -1739,9 +1751,12 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
 
             PRF_CRECV_INT(node_zero, &shifts_to_my_node_count, 1, node_zero);
 
-            data_to_my_node = malloc(shifts_to_my_node_count * data_count *sizeof(double));
+            if(shifts_to_my_node_count > 0){
 
-            PRF_CRECV_REAL(node_zero, data_to_my_node, shifts_to_my_node_count * data_count, node_zero);
+                data_to_my_node = malloc(shifts_to_my_node_count * data_count *sizeof(double));
+
+                PRF_CRECV_REAL(node_zero, data_to_my_node, shifts_to_my_node_count * data_count, node_zero);
+            }
         }
     }
 
@@ -1814,7 +1829,6 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
             }
         }
     }
-
 
     // free local vars
     {

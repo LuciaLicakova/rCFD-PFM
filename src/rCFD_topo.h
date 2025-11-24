@@ -1331,12 +1331,17 @@
         Message0("Test creating and writing topology via user functions\n");
 
         // test setting topo via functions
-        strcpy(rcfd->File_Dict->Topo_filename, "./data/topo/topo_test_func");
+        rcfd->File_Dict->Topo_filename = (char*)malloc(64*sizeof(char));
+        strcpy(rcfd->File_Dict->Topo_filename, rcfd->File_Dict->working_dir);
+        strcat(rcfd->File_Dict->Topo_filename, "/");
+        strcat(rcfd->File_Dict->Topo_filename, rcfd->File_Dict->data_dir);
+        strcat(rcfd->File_Dict->Topo_filename, "/");
+        strcat(rcfd->File_Dict->Topo_filename, rcfd->File_Dict->topo_sub_dir);
+        strcat(rcfd->File_Dict->Topo_filename, "/topo_test_func");
         snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
 
         // remove any old test file such that we do not read from it upon init
-        if(myid == 0)
-            remove(filename);
+        remove(filename);
         PRF_GSYNC();
 
         // store old function pointers

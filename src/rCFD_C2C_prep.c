@@ -896,7 +896,7 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
     if((rcfd->Solver->displ_reset_counter > 0)){
 
 #if 1   // local vars
-        int     i_dim, i_thread, i_cell, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
+        int     i_dim, i_cell, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
         int     uds_offset  = g_uds_offset;
         int     i_layer = 0;   // only base-layer allowed in prep mode
         int     i_frame =  0;   // only current frame considered in prep mode
@@ -938,55 +938,59 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
                     }
                 }
 
-                begin_c_loop(i_fluent_cell, t){
+                begin_c_loop_int(i_fluent_cell, t){
 
-                    i_thread    = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-                    i_cell      = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+                    i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
-                    // valid vof cell
-                    if(cell_vof[i_cell][i_phase] > rcfd_get_vof_cutoff_limit(rcfd)){
+                    if(i_cell > -1){
 
-                        for(i_dim = 0; i_dim < 3; i_dim++){
+                        // valid vof cell
+                        if(cell_vof[i_cell][i_phase] > rcfd_get_vof_cutoff_limit(rcfd)){
 
-                            cfd_displ[i_cell*3 + i_dim] = C_UDSI(i_fluent_cell, t_phase,
-                                                                       ((udsi_per_phase * i_phase) + i_dim + uds_offset));
+                            for(i_dim = 0; i_dim < 3; i_dim++){
 
-                            if(rcfd_is_local_diffusion_on(rcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
+                                cfd_displ[i_cell*3 + i_dim] = C_UDSI(i_fluent_cell, t_phase,
+                                                                           ((udsi_per_phase * i_phase) + i_dim + uds_offset));
 
-                                cfd_displ_diff[i_cell*6 + i_dim] =
-                                        C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3));
-                                cfd_displ_diff[i_cell*6 + i_dim + 3] =
-                                        C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 6));
+                                if(rcfd_is_local_diffusion_on(rcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
+
+                                    cfd_displ_diff[i_cell*6 + i_dim] =
+                                            C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 3));
+                                    cfd_displ_diff[i_cell*6 + i_dim + 3] =
+                                            C_UDSI(i_fluent_cell, t_phase, ((udsi_per_phase * i_phase) + i_dim + uds_offset + 6));
+                                }
+    #if DEBUG_INTERPOLATION
+                                C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = cfd_displ[i_cell*3 + i_dim];
+
+                                if(rcfd_is_local_diffusion_on(rcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
+
+                                    C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = cfd_displ_diff[i_cell*6 + i_dim];
+                                }
+    #endif // DEBUG_INTERPOLATION
                             }
-#if DEBUG_INTERPOLATION
-                            C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = cfd_displ[i_cell*3 + i_dim];
-
-                            if(rcfd_is_local_diffusion_on(rcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
-
-                                C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = cfd_displ_diff[i_cell*6 + i_dim];
-                            }
-#endif // DEBUG_INTERPOLATION
                         }
-                    }
-                    // invalid vof cell
-                    else{
+                        // invalid vof cell
+                        else{
 
-                        for(i_dim = 0; i_dim < 3; i_dim++){
+                            for(i_dim = 0; i_dim < 3; i_dim++){
 
-                            cfd_displ[i_cell*3 + i_dim] = 0.0;
+                                cfd_displ[i_cell*3 + i_dim] = 0.0;
 
-                            if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
+                                if(rcfd_is_local_diffusion_on(myrcfd) && (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 
-                                cfd_displ_diff[i_cell*6 + i_dim] = 0.0;
-                                cfd_displ_diff[i_cell*6 + i_dim + 3] = 0.0;
+                                    cfd_displ_diff[i_cell*6 + i_dim] = 0.0;
+                                    cfd_displ_diff[i_cell*6 + i_dim + 3] = 0.0;
+                                }
+    #if DEBUG_INTERPOLATION
+                                C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = 0.0;
+                                C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = 0.0;
+    #endif // DEBUG_INTERPOLATION
                             }
-#if DEBUG_INTERPOLATION
-                            C_UDMI(i_fluent_cell, t, (u_cal_x + i_dim)) = 0.0;
-                            C_UDMI(i_fluent_cell, t, (u_cal_dx + i_dim)) = 0.0;
-#endif // DEBUG_INTERPOLATION
                         }
+
                     }
-                }end_c_loop(i_fluent_cell, t)
+
+                }end_c_loop_int(i_fluent_cell, t)
 
             }
 

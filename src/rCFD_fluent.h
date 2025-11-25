@@ -69,6 +69,8 @@
 
         int     number_of_nodes;
 
+        int     max_fluent_cell_thread_id, max_fluent_cell_id;
+
         int     *global_cell_thread_id;
 
         int     **global_cell_id;
@@ -153,6 +155,8 @@
 
             }}
 
+            Fluent_Topo->max_fluent_cell_thread_id = max_fluent_cell_threads_id;
+
             Fluent_Topo->global_cell_thread_id = (int*)malloc((max_fluent_cell_threads_id + 1) * sizeof(int));
 
             i_thread = 0;
@@ -198,6 +202,7 @@
             }}
 
             {
+                Fluent_Topo->max_fluent_cell_id = max_fluent_cell_id;
 #if 0
                 Fluent_Topo->global_cell_id = malloc_i_2d(number_of_fluent_cell_threads, (max_fluent_cell_id + 1));
 #else
@@ -874,6 +879,29 @@
 #endif
         return 0;
     }
+
+    /**
+     * @brief get the rCFD partition cell id
+     *
+     * @param fluent_cell_id     ANSYS Fluent cell id
+     * @param fluent_thread_id   ANSYS Fluent cell thread id
+     * @return the rCFD partition cell id or -1 for host or error
+     */
+    int fluent_get_partition_cell_id(int fluent_cell_id, int fluent_thread_id)
+    {
+#if RP_NODE
+        if((fluent_thread_id < 0) || (fluent_thread_id > Fluent_Topo->max_fluent_cell_thread_id)) return -1;
+
+        if((fluent_cell_id < 0) || (fluent_cell_id > Fluent_Topo->max_fluent_cell_id)) return -1;
+
+        int i_thread    = Fluent_Topo->global_cell_thread_id[fluent_thread_id];
+        int i_cell      = Fluent_Topo->global_cell_id[i_thread][fluent_cell_id];
+
+        return i_cell;
+#endif
+        return -1;
+    }
+
     /**
      * @brief extract the cell norm information from the ANSYS Fluent mesh to
      *        initialize the corresponding rCFD norm data structures in

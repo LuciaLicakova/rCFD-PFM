@@ -1483,15 +1483,11 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
     } // loop shifts_inside_node
 
     // event. report warnings
-    {
-        i_warning = PRF_GISUM1(i_warning);
+    if(i_warning > 0){
 
-        if(i_warning > 0){
-
-            report_warning0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                           "prep_interpolate_shifts_inside_node: find_aligned_neighbors: list is full for %d cells",
-                           i_warning);
-        }
+        report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                       "[%2d] prep_interpolate_shifts_inside_node: find_aligned_neighbors: list is full for %d cells",
+                       i_warning);
     }
 
     // free local var

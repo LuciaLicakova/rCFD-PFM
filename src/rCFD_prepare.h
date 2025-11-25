@@ -1337,7 +1337,7 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
 #define DEBUG_LOCAL 1
 
 #if 1
-    int     i_shift, i_dim, i_interpolate, n_align_neigh_cells;
+    int     i_shift, i_dim, i_interpolate, n_align_neigh_cells, i_warning = 0;
     int     success_interpolation, unaligned_count, aligned_wo_success_count, aligned_w_success_count, pruning_count;
     int     valid_new_shifts_count_before_pruning, valid_new_shifts_count_after_pruning, added_shifts_count, total_added_shifts_count;
     int     *aligned_neigh_list = NULL;
@@ -1410,10 +1410,7 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
         // warning if aligned neighbour list is full
         if(n_align_neigh_cells == -1){
 
-            report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                           "[%d] shift_calibrate: find_aligned_neighbors (list is full for cell %d)",
-                           myid, new_shifts.c0[0]);
-
+            i_warning++;
             n_align_neigh_cells = rcfd->Prep_Dict->interpolation_max_number_of_aligned_neigh_cells;
         }
 
@@ -1484,6 +1481,18 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
         }
 
     } // loop shifts_inside_node
+
+    // event. report warnings
+    {
+        i_warning = PRF_GISUM1(i_warning);
+
+        if(i_warning > 0){
+
+            report_warning0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                           "prep_interpolate_shifts_inside_node: find_aligned_neighbors: list is full for %d cells",
+                           i_warning);
+        }
+    }
 
     // free local var
     {

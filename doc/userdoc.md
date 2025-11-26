@@ -448,6 +448,7 @@ to modify the desired entry. Possible options are:
 | `"balance_correction_on"`              | integer  | `1`                 | currently unused                                                       |
 | `"interpolation_on"`                   | integer  | `0`                 | switch on/off interpolation of cell-to-cell shifts (only used in preparation mode): `0` (off), `1` (on) |
 | `"shifts_from_displacement_fields_on"` | integer  | `0`                 | switch on/off cell-to-cell shift generation via displacement fields (instead of tracers; only used in preparation mode): `0` (off), `1` (on) |
+| `"moving_geometry_on"`                 | integer  | `0`                 | switch on/off moving geometries: `0` (off), `1` (on)                   |
 | **Sub-Model Parameters**               ||||
 | `"max_number_of_cells_per_time_step"`  | integer  | `10`                | only used in (ANSYS Fluent) preparation mode                           |
 | `"time_steps_per_monitoring_interval"` | integer  | `10`                | number of CFD time steps giving one rCFD time step; only used in preparation mode |

@@ -70,6 +70,7 @@
         rcfd->Solver_Dict->on_the_fly_post_on =        1;
         rcfd->Solver_Dict->interpolation_on =          0;
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
+        rcfd->Solver_Dict->moving_geometry_on =        0;
 
         rcfd->Solver_Dict->C2C_shift_format = RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR;
         rcfd->Solver_Dict->C2C_file_format =  RCFD_FILE_BINARY;

@@ -1487,7 +1487,7 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
 
         report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                        "[%2d] prep_interpolate_shifts_inside_node: find_aligned_neighbors: list is full for %d cells",
-                       i_warning);
+                       myid, i_warning);
     }
 
     // free local var

@@ -1015,7 +1015,8 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
 #if RP_NODE
 
 #if 1   // local vars
-    int     i_dim, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
+    int     i_dim, i_cell, i_fluent_cell, i_phase, i_phase_fluent, udsi_per_phase;
+    int     i_layer = 0;
     int     uds_offset = g_uds_offset;
     int     phase_count = rcfd_get_phase_count(rcfd);
     int     local_diff_on = rcfd_is_local_diffusion_on(rcfd);
@@ -1025,6 +1026,25 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
     Domain  *d = Get_Domain(1);
     Thread  *t = NULL, *t_phase = NULL;
 #endif
+
+    // in case of moving geom update rCFD cell coords
+    if(rcfd->Solver_Dict->moving_geometry_on){
+
+        thread_loop_c(t,d){begin_c_loop(i_fluent_cell, t){
+
+            i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t)); 
+
+            if(i_cell > -1){
+
+                C_CENTROID(x, i_fluent_cell, t);
+
+                for(i_dim = 0; i_dim < 3; i_dim++){ 
+
+                    _C(i_layer).x[i_cell][i_dim] = x[i_dim];
+                }
+            }
+        }end_c_loop(i_fluent_cell, t)}
+    }
 
     if((local_diff_on) &&
        (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){

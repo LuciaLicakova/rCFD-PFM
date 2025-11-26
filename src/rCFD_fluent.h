@@ -125,7 +125,7 @@
 
 #if 1   // local vars
 
-        int     i_thread, i_fluent_cell, i_cell_int, i_cell_ext, i_node;
+        int     i_thread, i_fluent_cell, i_cell, i_cell_int, i_cell_ext, i_node;
 
         int     max_fluent_cell_threads_id, number_of_fluent_cell_threads, max_fluent_cell_id;
 

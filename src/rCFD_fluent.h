@@ -203,9 +203,7 @@
 
             {
                 Fluent_Topo->max_fluent_cell_id = max_fluent_cell_id;
-#if 0
-                Fluent_Topo->global_cell_id = malloc_i_2d(number_of_fluent_cell_threads, (max_fluent_cell_id + 1));
-#else
+
                 int n = 0;
 
                 int *data = (int*)malloc(sizeof(int) * number_of_fluent_cell_threads * (max_fluent_cell_id + 1));
@@ -218,7 +216,14 @@
 
                     n += (max_fluent_cell_id + 1);
                 }
-#endif
+
+                for(i_thread = 0; i_thread < number_of_fluent_cell_threads; i_thread++){
+
+                    for(i_cell = 0; i_cell < (max_fluent_cell_id + 1); i_cell++){
+
+                        Fluent_Topo->global_cell_id[i_thread][i_cell] = -1;
+                    }
+                }
             }
 
             i_cell_int = 0;
@@ -384,6 +389,8 @@
 
             int     c0, c1;
 
+            int     warning_interface_count = 0;
+
             Domain  *d = Get_Domain(1);
 
             Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
@@ -403,7 +410,7 @@
 
                     ct1 = F_C1_THREAD(i_fluent_face, t);
 
-                    if((c0 >= 0)&&(c1 >= 0)){
+                    if((c0 >= 0) && (c1 >= 0) && (THREAD_ID(ct0) == THREAD_ID(ct1))){
 
                         if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
 
@@ -414,8 +421,16 @@
                             number_of_ext_faces++;
                         }
                     }
+                    else if(THREAD_ID(ct0) != THREAD_ID(ct1)) warning_interface_count ++;
 
                 }end_f_loop(i_fluent_face, t)}}
+
+                if(PRF_GISUM1(warning_interface_count) > 0){
+
+                    rcfd_report0(handle, RCFD_REPORT_ERROR,
+                                    "fluent_set_face_dict: grid interfaces detected - "
+                                    "please create interfaces only after rCFD initialization");
+                }
 
                 rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_int_faces", number_of_int_faces);
                 rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_ext_faces", number_of_ext_faces);
@@ -552,7 +567,7 @@
 
                     ct1 = F_C1_THREAD(i_fluent_face, t);
 
-                    if((c0 >= 0) && (c1 >= 0)){
+                    if((c0 >= 0) && (c1 >= 0) && (THREAD_ID(ct0) == THREAD_ID(ct1))){
 
                         if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
 

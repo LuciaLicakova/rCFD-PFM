@@ -757,13 +757,6 @@ int rcfd_get_current_frame(void *handle)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
-        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
-                         "[%d] rcfd_get_shifts_frame_counter: only available in preparation mode", myid);
-            return -1;
-        }
-
         return rcfd->Solver->current_frame;
     }
 #endif

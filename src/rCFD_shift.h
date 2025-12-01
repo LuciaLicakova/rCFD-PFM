@@ -351,6 +351,8 @@ int shift_copy_sequence_in_list(rCFD_type* rcfd,
         return -1;
     }
 
+    if(sequence_len ==  0)   return 0;
+
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
         int i_shift, i_dim;

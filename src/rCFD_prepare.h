@@ -1797,8 +1797,11 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
 
             // alloc  shifts_inside_node(_coord), shifts_to_my_node(_coord)
             {
+                // note that one primary shift will result in 4 shifts after interpolation
+                // if shifts_inside_node_count == 0, this will just initialize shifts_inside_node_count
+                shift_allocate_lists(rcfd, &shifts_inside_node, 4 * shifts_inside_node_count, RCFD_SHIFT_TYPE_PREPARATION);
 
-                    shift_allocate_lists(rcfd, &shifts_inside_node, 4 * shifts_inside_node_count, RCFD_SHIFT_TYPE_PREPARATION);
+                if(shifts_inside_node_count > 0){
 
                     shifts_inside_node_coord = malloc_r_2d(shifts_inside_node_count, 3);
                 }

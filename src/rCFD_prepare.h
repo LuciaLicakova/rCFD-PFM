@@ -2794,9 +2794,9 @@ int prep_write_rec_user(rCFD_type *rcfd)
 {
 #if RP_NODE
     int i_layer = 0;
-    int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
+    int rec_user_count = _CELL_DICT(i_layer).number_of_rec_user_vars;
 
-    if(_CELL_DICT(i_layer).number_of_rec_user_vars > 0){
+    if(rec_user_count > 0){
 
         int i_rec_user, i_cell;
         int i_state = rcfd->Solver->current_state;
@@ -2819,7 +2819,7 @@ int prep_write_rec_user(rCFD_type *rcfd)
 
         for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
-            for(i_rec_user = 0; i_rec_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_rec_user++){
+            for(i_rec_user = 0; i_rec_user < rec_user_count; i_rec_user++){
 
                  fprintf(f_out, "%e ", _C(i_layer).rec_user[0][i_cell][i_rec_user]);
              }
@@ -2829,8 +2829,11 @@ int prep_write_rec_user(rCFD_type *rcfd)
 
         fclose(f_out);
 
+        int_cell_count = PRF_GISUM1(int_cell_count);
+
         report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
-                     "prep_write_rec_user: frame # %d written", i_frame);
+                     "prep_write_rec_user: wrote rec_user frame # %d with %d rec user vars and %d values each", 
+                     i_frame, rec_user_count, int_cell_count);
     }
 #endif // RP_NODE
 

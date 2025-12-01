@@ -785,17 +785,28 @@ int rcfd_parallel_map_vof(void *handle, int i_layer)
             return -1;
         }
 
-        int i_phase, i_cell;
-
-        int i_frame = rcfd_get_current_frame(rcfd);
+        int i_phase, i_cell, i_frame;
 
         int phase_count =     rcfd->Solver_Dict->number_of_phases;
         int cell_count =      rcfd_get_cell_count(rcfd, i_layer);
         int int_cell_count =  rcfd_get_int_cell_count(rcfd, i_layer);
 
-        double *tmp = malloc(cell_count * sizeof(double));
+        double *tmp = NULL;
 
-        double **cell_vof = rcfd_get_cell_vof(rcfd, i_layer, i_frame);
+        double **cell_vof = NULL;
+
+        if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
+
+            i_frame = 0;
+        }
+        else{
+
+            i_frame = rcfd_get_current_frame(rcfd);
+        }
+
+        cell_vof = rcfd_get_cell_vof(rcfd, i_layer, i_frame);
+
+        tmp = malloc(cell_count * sizeof(double));
 
         for(i_phase = 0; i_phase < phase_count; i_phase++){
 

@@ -1030,7 +1030,7 @@
 #if RP_NODE
 
 #if 1
-        int     i_cell, i_fluent_cell, i_thread, i_phase, i_phase_fluent;
+        int     i_cell, i_fluent_cell, /*i_thread,*/ i_phase, i_phase_fluent;
         int     i_layer = 0;
         int     i_frame = 0;
         int     phase_count = rcfd_get_phase_count(rcfd);
@@ -1060,13 +1060,14 @@
                 if((t_phase != NULL) &&
                    (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {    // needed for sliding mesh
 
-                    i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+                    begin_c_loop_int(i_fluent_cell, t){             // int bcs of invalid ext cells with sliding mesh
 
-                    begin_c_loop_int(i_fluent_cell, t){  // has to be int bcs of invalid ext cells with sliding mesh
+                        i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
-                        i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+                        if(i_cell > -1){
 
-                        cell_vof[i_cell][i_phase] = C_VOF(i_fluent_cell, t_phase);
+                            cell_vof[i_cell][i_phase] = C_VOF(i_fluent_cell, t_phase);
+                        }
 
                     }end_c_loop_int(i_fluent_cell, t)
                 }

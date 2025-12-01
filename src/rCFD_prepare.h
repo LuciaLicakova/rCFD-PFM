@@ -2801,6 +2801,7 @@ int prep_write_rec_user(rCFD_type *rcfd)
         int i_rec_user, i_cell;
         int i_state = rcfd->Solver->current_state;
         int i_frame = rcfd_get_current_frame(rcfd);
+        int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
         char file_name[80];
         FILE *f_out = NULL;
 

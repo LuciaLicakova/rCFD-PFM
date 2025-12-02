@@ -2542,24 +2542,6 @@ double** rcfd_get_node(void *handle, int i_layer)
 
 // direct access to Rec_type arrays
 /**
- * @brief get (process-local) current frame
- *
- * @param handle    pointer to previously created rCFD instance
- * @return current frame or -1 if handle is invalid
- */
-int rcfd_get_rec_current_frame(void *handle)
-{
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        return rcfd->Solver->current_frame;
-    }
-
-    return -1;
-}
-
-/**
  * @brief get jump state
  *
  * @param handle    pointer to previously created rCFD instance

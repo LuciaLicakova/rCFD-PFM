@@ -168,7 +168,6 @@ int rcfd_write_recurrence(void *handle);
 int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_diffusion);
 int rcfd_write_fields(void *handle);
 int rcfd_write_topo(void *handle);
-int rcfd_get_current_frame(void *handle);
 
 // parallel methods
 int rcfd_parallel_map_vof(void *handle, int i_layer);
@@ -210,6 +209,7 @@ int     rcfd_get_phase_user_count   (void *handle, int i_phase);
 int     rcfd_get_current_state  (void *handle);
 int     rcfd_get_next_state     (void *handle);
 int     rcfd_get_current_layer  (void *handle);
+int     rcfd_get_current_frame  (void *handle);
 int     rcfd_get_run_counter    (void *handle);
 double  rcfd_get_time           (void *handle);
 double  rcfd_get_timestep       (void *handle, int i_layer);

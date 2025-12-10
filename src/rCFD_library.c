@@ -713,26 +713,6 @@ int rcfd_write_fields(void *handle)
 }
 
 /**
- * @brief get number of cell-to-cell shift frames (i.e. database entries) already written
-
- * @param handle    pointer to previously created rCFD instance
- * @return number of already written cell-to-cell shift frames or -1 if handle is invalid or not in preparation mode
- */
-int rcfd_get_current_frame(void *handle)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        return rcfd->Solver->current_frame;
-    }
-#endif
-
-    return -1;
-}
-
-/**
  * @brief map vof cell data from host to corona
 
  * @param handle    pointer to previously created rCFD instance
@@ -1897,6 +1877,26 @@ int rcfd_get_current_layer(void *handle)
 
         return rcfd->Solver->current_layer;
     }
+
+    return -1;
+}
+
+/**
+ * @brief get number of cell-to-cell shift frames (i.e. database entries) already written
+
+ * @param handle    pointer to previously created rCFD instance
+ * @return number of already written cell-to-cell shift frames or -1 if handle is invalid or not in preparation mode
+ */
+int rcfd_get_current_frame(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Solver->current_frame;
+    }
+#endif
 
     return -1;
 }

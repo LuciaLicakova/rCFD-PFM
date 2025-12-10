@@ -48,6 +48,7 @@
         short   interpolation_on;
         short   shifts_from_displacement_fields_on;
         short   moving_geometry_on;
+        short   swap_interface_on;
 
         /* sub-model params */
 
@@ -437,6 +438,11 @@
         int         *parent_cell;
         short       *number_of_children;
         int         **child_index;
+
+        int         *interface_cell_count;  // [i_frame]
+        int         **interface_my_cell;    // [i_frame][i_cell]
+        int         **interface_your_cell;  // [i_frame][i_cell]
+        int         **interface_your_node;  // [i_frame][i_cell]
 
         int         *type;              /**< VTK cell type */
         int         *number_of_nodes;   /**< number of cell nodes */

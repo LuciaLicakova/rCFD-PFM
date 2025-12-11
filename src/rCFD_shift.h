@@ -38,6 +38,8 @@ void shift_data      (rCFD_type* rcfd, const int i_phase);
 void shift_fill      (rCFD_type* rcfd, const int i_phase);
 int  shift_write     (rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_layer);
 
+int  parallel_map_phase_data_shift(void *handle, int i_phase);
+
 /**
  * @brief Allocates memory for member lists of a specific cell-to-cell shift struct
  *
@@ -1056,7 +1058,7 @@ void shift_fill(rCFD_type* rcfd, const int i_phase)
 
     if( !waterproof_shifts){
 
-        rcfd_parallel_map_phase_data_shift(rcfd, i_phase);
+        parallel_map_phase_data_shift(rcfd, i_phase);
 
         memset(_C(i_layer).data_swap[0],      0.0, cell_count * data_count * sizeof(double));
         memset(_C(i_layer).weight_after_swap, 0.0, cell_count * sizeof(double));

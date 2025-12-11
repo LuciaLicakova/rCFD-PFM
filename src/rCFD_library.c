@@ -827,63 +827,6 @@ int rcfd_parallel_map_phase_data(void *handle, int i_phase)
  * @param i_phase   index of phase
  * @return 0 or -1 if error
  */
-int rcfd_parallel_map_phase_data_shift(void *handle, int i_phase)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(rcfd->Solver_Dict->mode != RCFD_MODE_RUN){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_map_phase_data_shift: only available in run mode", myid);
-            return -1;
-        }
-
-        int i_layer = rcfd->Solver->current_layer;
-
-        if((i_layer < 0) && (i_layer >= rcfd->Solver_Dict->number_of_layers)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_map_phase_data: invalid i_layer %d", myid, i_layer);
-            return -1;
-        }
-
-        int i_data, i_cell;
-
-        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-            for(i_cell = 0;
-                i_cell < _CELL_DICT(i_layer).number_of_cells;
-                i_cell++){
-
-                _C(i_layer).tmp[i_cell] = _C(i_layer).data_shift[i_cell][i_data];
-            }
-
-            parallel_communicate(rcfd, _C(i_layer).tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
-
-            for(i_cell = _CELL_DICT(i_layer).number_of_int_cells;
-                i_cell < _CELL_DICT(i_layer).number_of_cells;
-                i_cell++){
-
-                _C(i_layer).data_shift[i_cell][i_data] = _C(i_layer).tmp[i_cell];
-            }
-        }
-
-        return 0;
-    }
-#endif
-    return -1;
-}
-
-/**
- * @brief map phase cell data_shift from host to corona
-
- * @param handle    pointer to previously created rCFD instance
- * @param i_phase   index of phase
- * @return 0 or -1 if error
- */
 int rcfd_parallel_shift_data(void *handle, int i_state, int i_phase, int i_frame, int i_layer)
 {
 #if RP_NODE

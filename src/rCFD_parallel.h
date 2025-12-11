@@ -31,10 +31,10 @@ void parallel_expand_initial_fields(rCFD_type *rcfd, int i_layer);
 void parallel_shift_init           (rCFD_type *rcfd);
 void init_upper_layer_parallel_c2c (rCFD_type* rcfd);   // not active
 
-void parallel_communicate       (rCFD_type *rcfd, double *cell_data, int i_layer, short comm_format);
-void parallel_communicate_data  (rCFD_type *rcfd, int i_layer, int i_phase, int i_data, short comm_format);
-void parallel_shift_data        (rCFD_type *rcfd, int i_state, int i_phase, int i_frame, int i_layer);
-
+void parallel_communicate         (rCFD_type *rcfd, double *cell_data, int i_layer, short comm_format);
+void parallel_communicate_data    (rCFD_type *rcfd, int i_layer, int i_phase, int i_data, short comm_format);
+void parallel_shift_data          (rCFD_type *rcfd, int i_state, int i_phase, int i_frame, int i_layer);
+int  parallel_map_phase_data_shift(rCFD_type *rcfd, int i_phase);
 
 #if 1 /* macros */
 
@@ -1858,7 +1858,7 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
  * @param i_phase   index of phase
  * @return 0 or -1 if error
  */
-int parallel_map_phase_data_shift(void *handle, int i_phase)
+int parallel_map_phase_data_shift(rCFD_type  *rcfd, int i_phase)
 {
 #if RP_NODE
     if(handle){

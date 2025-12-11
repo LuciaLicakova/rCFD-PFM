@@ -821,63 +821,6 @@ int rcfd_parallel_map_phase_data(void *handle, int i_phase)
 }
 
 /**
- * @brief map phase cell data_shift from host to corona
-
- * @param handle    pointer to previously created rCFD instance
- * @param i_phase   index of phase
- * @return 0 or -1 if error
- */
-int rcfd_parallel_shift_data(void *handle, int i_state, int i_phase, int i_frame, int i_layer)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(rcfd->Solver_Dict->mode != RCFD_MODE_RUN){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: only available in run mode", myid);
-            return -1;
-        }
-
-        if((i_layer < 0) && (i_layer >= rcfd->Solver_Dict->number_of_layers)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: invalid i_layer %d", myid, i_layer);
-            return -1;
-        }
-
-        if((i_frame < 0) && (i_frame >= rcfd->Solver_Dict->number_of_frames)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: invalid i_frame %d", myid, i_frame);
-            return -1;
-        }
-
-        if((i_phase < 0) && (i_phase >= rcfd->Solver_Dict->number_of_phases)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: invalid i_phase %d", myid, i_phase);
-            return -1;
-        }
-
-        if((i_state < 0) && (i_state >= rcfd->Solver_Dict->number_of_states)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: invalid i_state %d", myid, i_state);
-            return -1;
-        }
-
-        parallel_shift_data(rcfd, i_state, i_phase, i_frame, i_layer);
-
-        return 0;
-    }
-#endif
-    return -1;
-}
-
-/**
  * @brief register user defined functions
  *
  * @param handle    pointer to previously created rCFD instance

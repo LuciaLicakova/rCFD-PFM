@@ -38,7 +38,8 @@ void shift_data      (rCFD_type* rcfd, const int i_phase);
 void shift_fill      (rCFD_type* rcfd, const int i_phase);
 int  shift_write     (rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_layer);
 
-int  parallel_map_phase_data_shift(void *handle, int i_phase);
+void parallel_shift_data          (rCFD_type* rcfd, int i_state, int i_phase, int i_frame, int i_layer);
+int  parallel_map_phase_data_shift(rCFD_type* rcfd, int i_phase);
 
 /**
  * @brief Allocates memory for member lists of a specific cell-to-cell shift struct
@@ -1023,11 +1024,47 @@ void shift_data(rCFD_type* rcfd, const int i_phase)
     i_layer = rcfd->Solver->current_layer;
     i_frame = rcfd->Solver->current_frame;
 
-    if(i_layer > 0) return;
+    // sanity checks
+    {
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_RUN){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                         "[%d] rcfd_parallel_shift_data: only available in run mode", myid);
+            return;
+        }
+
+        if((i_layer < 0) && (i_layer >= rcfd->Solver_Dict->number_of_layers)){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                         "[%d] rcfd_parallel_shift_data: invalid i_layer %d", myid, i_layer);
+            return;
+        }
+
+        if((i_frame < 0) && (i_frame >= rcfd->Solver_Dict->number_of_frames)){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                         "[%d] rcfd_parallel_shift_data: invalid i_frame %d", myid, i_frame);
+            return;
+        }
+
+        if((i_phase < 0) && (i_phase >= rcfd->Solver_Dict->number_of_phases)){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                         "[%d] rcfd_parallel_shift_data: invalid i_phase %d", myid, i_phase);
+            return;
+        }
+
+        if((i_state < 0) && (i_state >= rcfd->Solver_Dict->number_of_states)){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                         "[%d] rcfd_parallel_shift_data: invalid i_state %d", myid, i_state);
+            return;
+        }
+    }
 
     shift_local_data(rcfd, i_state, i_phase, i_frame, i_layer);
 
-    rcfd_parallel_shift_data(rcfd, i_state, i_phase, i_frame, i_layer);
+    parallel_shift_data(rcfd, i_state, i_phase, i_frame, i_layer);
 
 #endif
 }

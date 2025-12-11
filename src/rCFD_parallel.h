@@ -1861,9 +1861,7 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
 int parallel_map_phase_data_shift(rCFD_type  *rcfd, int i_phase)
 {
 #if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
+    if(rcfd){
 
         if(rcfd->Solver_Dict->mode != RCFD_MODE_RUN){
 

@@ -1030,11 +1030,11 @@
 #if RP_NODE
 
 #if 1
-        int     i_cell, i_fluent_cell, /*i_thread,*/ i_phase, i_phase_fluent;
+        int     i_cell, i_fluent_cell, i_phase, i_phase_fluent;
         int     i_layer = 0;
-        int     i_frame = 0;
-        int     phase_count = rcfd_get_phase_count(rcfd);
-        double  **cell_vof = rcfd_get_cell_vof(rcfd, i_layer, i_frame);
+        int     int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
+        int     phase_count =    rcfd_get_phase_count   (rcfd);
+        double  **cell_vof = NULL;
 
         Domain  *d = Get_Domain(1);
         Thread  *t = NULL, *t_phase = NULL;
@@ -1045,6 +1045,16 @@
             rcfd_report0(rcfd, RCFD_REPORT_WARNING,
                          "fluent_set_vof: only sets first frame's vof (not designed for run mode)");
             return;
+        }
+
+        // alloc cell_vof
+        {
+            cell_vof = malloc(int_cell_count * sizeof(double*));
+
+            for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+                cell_vof[i_cell] = malloc(phase_count * sizeof(double));
+            }
         }
 
         if( !rcfd_is_vof_on(rcfd)) return;
@@ -1076,7 +1086,17 @@
             }
         }}
 
-        rcfd_parallel_map_vof(rcfd, i_layer);
+        rcfd_set_vof(rcfd, i_layer, cell_vof);
+
+        //free local vars
+        {
+            for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+                free(cell_vof[i_cell]);
+            }
+
+            free(cell_vof);
+        }
 #endif
     }
 

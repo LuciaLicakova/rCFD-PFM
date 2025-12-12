@@ -518,6 +518,71 @@ int rcfd_set_local_diffusivity(void *handle)
 }
 
 /**
+ * @brief sets vof field variable
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   current grid layer
+ * @param cell_vof  two-dim array of cell vof values [i_cell][i_phase]
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_set_vof(void *handle, int i_layer, double** cell_vof)
+{
+#if RP_NODE
+
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "[%d] rcfd_set_vof: only available in preparation mode", myid);
+            return -1;
+        }
+
+        int i_cell, i_phase, i_frame = 0;
+
+        int int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
+        int cell_count =     _CELL_DICT(i_layer).number_of_cells;
+        int phase_count =    rcfd->Solver_Dict->number_of_phases;
+
+        for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+            for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+                _C(i_layer).vof[i_frame][i_cell][i_phase] = cell_vof[i_cell][i_phase];
+            }
+        }
+
+        double *tmp = malloc(cell_count * sizeof(double));
+        memset(tmp, 0.0, cell_count * sizeof(double));
+
+        for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+            for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+                tmp[i_cell] = cell_vof[i_cell][i_phase];
+            }
+
+            parallel_communicate(rcfd, tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
+
+            for(i_cell = int_cell_count; i_cell < cell_count; i_cell++){
+
+                _C(i_layer).vof[i_frame][i_cell][i_phase] = tmp[i_cell];
+            }
+        }
+
+        free(tmp);
+
+        return 0;
+    }
+#endif
+
+    return -1;
+}
+
+/**
  * @brief write cell-to-cell shifts to files; only available in preparation mode
  *
  * @param handle    pointer to previously created rCFD instance
@@ -709,71 +774,6 @@ int rcfd_write_fields(void *handle)
     }
 #endif
 
-    return -1;
-}
-
-/**
- * @brief map vof cell data from host to corona
-
- * @param handle    pointer to previously created rCFD instance
- * @param i_layer   index of grid_layer
- * @return 0 or -1 if error
- */
-int rcfd_parallel_map_vof(void *handle, int i_layer)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if((i_layer < 0) && (i_layer >= rcfd->Solver_Dict->number_of_layers)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_map_vof: invalid i_layer %d", myid, i_layer);
-            return -1;
-        }
-
-        int i_phase, i_cell, i_frame;
-
-        int phase_count =     rcfd->Solver_Dict->number_of_phases;
-        int cell_count =      rcfd_get_cell_count(rcfd, i_layer);
-        int int_cell_count =  rcfd_get_int_cell_count(rcfd, i_layer);
-
-        double *tmp = NULL;
-
-        double **cell_vof = NULL;
-
-        if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
-
-            i_frame = 0;
-        }
-        else{
-
-            i_frame = rcfd_get_current_frame(rcfd);
-        }
-
-        cell_vof = rcfd_get_cell_vof(rcfd, i_layer, i_frame);
-
-        tmp = malloc(cell_count * sizeof(double));
-
-        for(i_phase = 0; i_phase < phase_count; i_phase++){
-
-            for(i_cell = 0; i_cell < cell_count; i_cell++){
-
-                tmp[i_cell] = cell_vof[i_cell][i_phase];
-            }
-
-            parallel_communicate(rcfd, tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
-
-            for(i_cell = int_cell_count; i_cell < cell_count; i_cell++){
-
-                cell_vof[i_cell][i_phase] = tmp[i_cell];
-            }
-        }
-
-        return 0;
-    }
-#endif
     return -1;
 }
 

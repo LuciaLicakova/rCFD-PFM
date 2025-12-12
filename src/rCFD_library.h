@@ -163,14 +163,12 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
 int rcfd_create_shifts_from_displacement_fields(void *handle);
 int rcfd_interpolate_shifts(void *handle);
 int rcfd_set_local_diffusivity(void *handle);
+int rcfd_set_vof(void * handle, int i_layer, double** cell_vof);
 int rcfd_write_shifts(void *handle);
 int rcfd_write_recurrence(void *handle);
 int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_diffusion);
 int rcfd_write_fields(void *handle);
 int rcfd_write_topo(void *handle);
-
-// parallel methods
-int rcfd_parallel_map_vof(void *handle, int i_layer);
 
 // getter methods
 // from Solver_Dict_type

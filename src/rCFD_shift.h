@@ -40,6 +40,7 @@ int  shift_write     (rCFD_type* rcfd, int i_state, int i_frame, int i_phase, in
 
 void parallel_shift_data          (rCFD_type* rcfd, int i_state, int i_phase, int i_frame, int i_layer);
 int  parallel_map_phase_data_shift(rCFD_type* rcfd, int i_phase);
+int  parallel_map_phase_data      (rCFD_type* rcfd, int i_phase);
 
 /**
  * @brief Allocates memory for member lists of a specific cell-to-cell shift struct
@@ -906,7 +907,7 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
 
     // map parallel data, init data_shift, data_weight_after_shift, data_shift_updated
     {
-        rcfd_parallel_map_phase_data(rcfd, i_phase);
+        parallel_map_phase_data(rcfd, i_phase);
 
         memset(_C(i_layer).data_shift[0]     , 0.0, cell_count * data_count * sizeof(double));
         memset(_C(i_layer).weight_after_shift, 0.0, cell_count * sizeof(double));

@@ -171,7 +171,6 @@ int rcfd_write_topo(void *handle);
 
 // parallel methods
 int rcfd_parallel_map_vof(void *handle, int i_layer);
-int rcfd_parallel_map_phase_data(void *handle, int i_phase);
 
 // getter methods
 // from Solver_Dict_type

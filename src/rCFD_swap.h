@@ -27,7 +27,7 @@
         memset(_C(i_layer).weight_after_swap, 0.0, cell_count *              sizeof(double));
         memset(_C(i_layer).data_swap[0],      0.0, cell_count * data_count * sizeof(double));
 
-        rcfd_parallel_map_phase_data(rcfd, i_phase);
+        parallel_map_phase_data(rcfd, i_phase);
 #endif
     }
 

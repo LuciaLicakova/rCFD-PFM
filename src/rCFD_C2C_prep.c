@@ -1343,22 +1343,6 @@ double *rCFD_update_norms(rCFD_type* rcfd)
 }
 
 /**
- * @brief Update the rCFD VOF field by the current CFD VOF values
- * @param rcfd  pointer to previously created rCFD instance
- * @return NULL
- */
-double **rCFD_update_vof(rCFD_type* rcfd)
-{
-    if(rcfd_is_vof_on(myrcfd)){
-
-        // vof is set via direct access functions here
-        fluent_set_vof(rcfd);
-    }
-
-    return NULL;
-}
-
-/**
  * @brief Set the CFD-solver_based local diffusion field for the current monitoring interval
  * @param rcfd  pointer to previously created rCFD instance
  * @return pointer to an allocated 2D array ([i_phase][i_cell]) containing the updated local diffusion values for each phase
@@ -1459,7 +1443,7 @@ void rCFD_write_fields(rCFD_type* rcfd)
             norms = rCFD_update_norms(rcfd);
 
             /* set vof */
-            vof = rCFD_update_vof(rcfd);
+            vof = NULL;  // already updated by fluent_set_vof(rcfd);
 
             /* calculate local diffusion */
             diffusion = rCFD_update_local_diffusion(rcfd);

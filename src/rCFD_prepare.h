@@ -1441,8 +1441,8 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
         }
 
         // adapt the weights of all valid shifts with their vof's
-        if((rcfd->Solver_Dict->number_of_phases > 1) &&
-           (rcfd->Prep_Dict  ->interpolation_multiply_shift_weights_with_vof_on)){
+        if(((rcfd->Solver_Dict->number_of_phases > 1) || (rcfd->Solver_Dict->single_phase_vof)) &&
+           (rcfd->Prep_Dict->interpolation_multiply_shift_weights_with_vof_on)){
 
             shift_multiply_weights_with_vof(&new_shifts,
                                             new_shifts_count,

@@ -2207,7 +2207,6 @@ int prep_write_recurrence(rCFD_type *rcfd)
     int     i_norm, i_tmp, i_frame, i_frame2 = 0;
 
     int     i_state = rcfd->Solver->current_state;
-    int     i_island = 0;   // islands are neglected at this point
     int     rec_format = rcfd->Rec_Dict->format;
 
     int     frame_count = rcfd->Solver_Dict->number_of_frames;
@@ -2457,7 +2456,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
         // rec matrix
         {
-            sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->Matrix_filename, i_state, i_state, i_island);
+            sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->Matrix_filename, i_state, i_state, 0);
 
             f_out = fopen(file_name, "w");
 
@@ -2489,7 +2488,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
         // rec path
         {
-            sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state, i_island);
+            sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state, 0);
 
             f_out = fopen(file_name, "w");
 
@@ -2518,7 +2517,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
         // rec path diff
         {
-            sprintf(file_name, "%s_diff_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state, i_island);
+            sprintf(file_name, "%s_diff_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state, 0);
 
             f_out = fopen(file_name, "w");
 

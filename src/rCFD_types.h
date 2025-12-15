@@ -562,7 +562,7 @@
         int     sequence_length;
         short   jumped_at_last_frame;
 
-        int     ****jumps;                  /* [state, state2, island, frame] */
+        int     ***jumps;                  /* [state, state2, frame] */
 
     } Rec_type;
 

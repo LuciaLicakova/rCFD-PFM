@@ -935,9 +935,8 @@ void init_rec(rCFD_type *rcfd)
 
         int state_count = rcfd->Solver_Dict->number_of_states;
         int frame_count = rcfd->Solver_Dict->number_of_frames;
-        int island_count = 1;
 
-        rcfd->Rec->jumps = malloc_i_4d(state_count, state_count, island_count, frame_count);
+        rcfd->Rec->jumps = malloc_i_3d(state_count, state_count, frame_count);
 
         default_Rec(rcfd);
     }

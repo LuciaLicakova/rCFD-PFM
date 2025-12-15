@@ -235,7 +235,7 @@ void free_rec(rCFD_type *rcfd)
 {
     if(rcfd->Rec != NULL){
 
-        free_i_4d(rcfd->Rec->jumps);
+        free_i_3d(rcfd->Rec->jumps);
 
         free(rcfd->Rec);
         rcfd->Rec = NULL;

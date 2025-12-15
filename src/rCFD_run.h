@@ -105,7 +105,7 @@ void run_update_frame(rCFD_type* rcfd)
                 }
                 else{
 
-                    rcfd->Solver->current_frame = rcfd->Rec->jumps[i_state][i_state2][0][(rcfd->Solver_Dict->number_of_frames-1)];
+                    rcfd->Solver->current_frame = rcfd->Rec->jumps[i_state][i_state2][(rcfd->Solver_Dict->number_of_frames-1)];
                 }
             }
             else{ /* new rCFD_seq */
@@ -124,7 +124,7 @@ void run_update_frame(rCFD_type* rcfd)
                 PRF_BCAST_INT(&rcfd->Rec->sequence_length, 1, 0);
 
                 /* set next frame (new sequence) */
-                rcfd->Solver->current_frame = rcfd->Rec->jumps[i_state][i_state2][0][rcfd->Solver->current_frame];
+                rcfd->Solver->current_frame = rcfd->Rec->jumps[i_state][i_state2][rcfd->Solver->current_frame];
             }
         }
     }

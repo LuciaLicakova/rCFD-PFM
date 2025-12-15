@@ -938,7 +938,7 @@
     void default_Rec(rCFD_type* rcfd)
     {
 #if RP_NODE
-        int i_state, i_state2, i_island = 0, i_frame;
+        int i_state, i_state2, i_frame;
 
         int jump_file_count = 0;
         int state_count = rcfd->Solver_Dict->number_of_states;
@@ -958,12 +958,12 @@
 
                 for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                    rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame] = -1;
+                    rcfd->Rec->jumps[i_state][i_state2][i_frame] = -1;
                 }
 
                 if(myid == 0){
 
-                    sprintf(filename,"%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state2, i_island);
+                    sprintf(filename,"%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state2, 0);
 
                     fi = fopen(filename, "r");
 
@@ -971,14 +971,14 @@
 
                         for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                            fscanf(fi, "%d \n", &rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame]);
+                            fscanf(fi, "%d \n", &rcfd->Rec->jumps[i_state][i_state2][i_frame]);
                         }
 
                         fclose(fi);
 
                         for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                            current_frame = rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame];
+                            current_frame = rcfd->Rec->jumps[i_state][i_state2][i_frame];
 
                             if((current_frame < 0) ||
                                (current_frame >= frame_count)){
@@ -993,7 +993,7 @@
                     }
                 }
 
-                PRF_BCAST_INT(&rcfd->Rec->jumps[i_state][i_state2][0][0], frame_count, 0);
+                PRF_BCAST_INT(&rcfd->Rec->jumps[i_state][i_state2][0], frame_count, 0);
             }
         }
 

@@ -1005,11 +1005,8 @@
                             }
 
                         }end_c_loop_int(i_fluent_cell,t)
-
                     }
-
                 }
-
             }}
 
             // map parallel not needed

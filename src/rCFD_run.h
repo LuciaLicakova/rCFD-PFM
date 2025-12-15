@@ -78,14 +78,13 @@
 
         if(rcfd->Solver_Dict->recurrence_process_on){
 
-#if RP_HOST
             // init rand. generator
+            if(rcfd->Solver->global_run_counter == 0){
+#if RP_HOST
 #ifdef RCFD_STANDALONE
-            if(myid == 0)
+                if(myid == 0)
 #endif
-            {
-                if(rcfd->Solver->global_run_counter == 0){
-
+                {
                     unsigned int seed;
 
                     if(rcfd->Rec_Dict->seed < 0){
@@ -105,8 +104,10 @@
                     Message("\n\nInitialized random generator with seed %u", seed);
 #endif
                 }
-            }
 #endif // RP_HOST
+
+                return;
+            }
 
             i_rec_max = 1;
 

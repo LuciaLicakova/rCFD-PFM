@@ -468,7 +468,7 @@ void init_solver(rCFD_type *rcfd)
 
     rcfd->Solver->timestep_width = NULL;
 
-    if (rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
+    if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
 
         rcfd->Solver->timestep_width = malloc(rcfd->Solver_Dict->number_of_layers * sizeof(double));
     }

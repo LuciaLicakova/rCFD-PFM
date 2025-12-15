@@ -566,7 +566,7 @@
 
     } Rec_type;
 
-    enum{ // parallel_communication_formats
+    typedef enum{ // parallel_communication_formats
 
         RCFD_PARALLEL_MAP_HOST_FORMAT,
         RCFD_PARALLEL_SUM_CELLS_FORMAT,

@@ -359,23 +359,14 @@ int shift_copy_sequence_in_list(rCFD_type* rcfd,
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
-        int i_shift, i_dim;
+        memcpy(&dest->c0   [dest_index], &source->c0   [source_index], sequence_len * sizeof(int));
+        memcpy(&dest->node0[dest_index], &source->node0[source_index], sequence_len * sizeof(int));
+        memcpy(&dest->c1   [dest_index], &source->c0   [source_index], sequence_len * sizeof(int));
+        memcpy(&dest->node1[dest_index], &source->node1[source_index], sequence_len * sizeof(int));
+        memcpy(&dest->w0   [dest_index], &source->w0   [source_index], sequence_len * sizeof(double));
 
-        for(i_shift = 0; i_shift < sequence_len; i_shift++){
-
-            dest->c0       [dest_index+i_shift] = source->c0       [source_index+i_shift];
-            dest->node0    [dest_index+i_shift] = source->node0    [source_index+i_shift];
-            dest->c1       [dest_index+i_shift] = source->c1       [source_index+i_shift];
-            dest->node1    [dest_index+i_shift] = source->node1    [source_index+i_shift];
-            dest->w0       [dest_index+i_shift] = source->w0       [source_index+i_shift];
-            dest->dist     [dest_index+i_shift] = source->dist     [source_index+i_shift];
-
-            for(i_dim = 0; i_dim < 3; i_dim++){
-
-                dest->c0_coords[dest_index+i_shift][i_dim] = source->c0_coords[source_index+i_shift][i_dim];
-                dest->displ    [dest_index+i_shift][i_dim] = source->displ    [source_index+i_shift][i_dim];
-            }
-        }
+        memcpy(&dest->c0_coords[dest_index], &source->c0_coords[source_index], 3 * sequence_len * sizeof(double));
+        memcpy(&dest->displ    [dest_index], &source->displ    [source_index], 3 * sequence_len * sizeof(double));
 
     }
 

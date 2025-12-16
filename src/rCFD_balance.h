@@ -180,11 +180,10 @@
      *
      * @param rcfd    pointer to previously created rCFD instance
      * @param i_layer specifies the cell layer
-     * @param i_phase specifies the phase
      * @param i_data  specifies the data
      * @param value   the initialization value
      */
-    void init_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double value)
+    void init_data_swap(rCFD_type* rcfd, int i_layer, int i_data, double value)
     {
 #if RP_NODE
         int i_cell;
@@ -481,7 +480,7 @@
                 while(   (balance_error_exists)
                       && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
 
-                    init_data_swap(rcfd, i_layer, i_phase, i_data, 0.0);
+                    init_data_swap(rcfd, i_layer, i_data, 0.0);
 
                     available_face_exchange = get_available_face_exchange(rcfd, i_layer, i_phase, i_data);
 

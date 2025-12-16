@@ -891,7 +891,7 @@ void init_c2c_prep(rCFD_type *rcfd)
 #if RP_NODE
     rcfd->C2C_Prep = NULL;
 
-    if (rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
+    if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
         int i_phase;
         int i_prep_layer = rcfd_get_current_layer(rcfd);
@@ -1803,7 +1803,7 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
 
                             while(i_child < _C(i_layer + 1).number_of_children[upper_cell]){
 
-                                if (_C(i_layer + 1).child_index[upper_cell][i_child] < 0){
+                                if(_C(i_layer + 1).child_index[upper_cell][i_child] < 0){
 
                                     _C(i_layer + 1).child_index[upper_cell][i_child] = i_cell;
 

@@ -393,7 +393,6 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
  *        calling rcfd_interpolate_shifts()
  *
  * @param handle    pointer to previously created rCFD instance
- * @param i_layer   specifies the layer
  * @retval -1 Error
  * @retval 0 OK
  */

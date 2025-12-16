@@ -411,7 +411,7 @@ int rcfd_create_shifts_from_displacement_fields(void *handle)
             return -1;
         }
 
-        int i_layer = rcfd_get_current_layer(rcfd);
+        int i_layer = rcfd->Solver->current_layer;
 
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers){
 
@@ -603,7 +603,7 @@ int rcfd_write_shifts(void *handle)
             return -1;
         }
 
-        i_frame = rcfd_get_current_frame(rcfd);
+        i_frame = rcfd->Solver->current_frame;
 
         if(i_frame >= rcfd->Solver_Dict->number_of_frames){
 
@@ -617,7 +617,7 @@ int rcfd_write_shifts(void *handle)
         // decide whether to write C2C shifts at this function call
         {
             // tracer based generation of cell-to-cell shifts (old version)
-            if(rcfd_is_shifts_from_displacement_fields_on(rcfd) == 0){
+            if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
 
                 int shifts_ready2write = PRF_GIHIGH1(rcfd->Solver->shifts_ready2write);
                 write_C2C_now = write_C2C_now && shifts_ready2write;

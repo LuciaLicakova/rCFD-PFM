@@ -364,7 +364,6 @@ int shift_copy_sequence_in_list(rCFD_type* rcfd,
         memcpy(&dest->c1   [dest_index], &source->c0   [source_index], sequence_len * sizeof(int));
         memcpy(&dest->node1[dest_index], &source->node1[source_index], sequence_len * sizeof(int));
         memcpy(&dest->w0   [dest_index], &source->w0   [source_index], sequence_len * sizeof(double));
-        memcpy(&dest->dist [dest_index], &source->dist [source_index], sequence_len * sizeof(double));
 
         memcpy(&dest->c0_coords[dest_index], &source->c0_coords[source_index], 3 * sequence_len * sizeof(double));
         memcpy(&dest->displ    [dest_index], &source->displ    [source_index], 3 * sequence_len * sizeof(double));

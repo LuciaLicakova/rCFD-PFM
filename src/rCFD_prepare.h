@@ -923,6 +923,7 @@ void project_vec_c0_displ(const double *vec_c0_cal, C2C_Shift_type *min_new_shif
                           const int *aligned_neigh_list, int len_aligned_neigh_list,
                           double **cell_centers)
 {
+    // in order to increase efficiency, simple cases are handled immediately before a more complec algorithm is used
     if(len_aligned_neigh_list == 0){
 
         min_new_shifts->w0[0] = 1.0;
@@ -1321,7 +1322,7 @@ int valid_new_shifts(C2C_Shift_type *new_shifts, int new_shifts_count)
     return valid_shifts - 1;
 }
 
-#endif	// helper fcts
+#endif  // helper fcts
 
 int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
                                         int i_layer, int i_phase,

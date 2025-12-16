@@ -195,7 +195,7 @@ void free_balance(rCFD_type *rcfd)
 #if RP_NODE
     if(rcfd->Balance != NULL){
 
-        int i_phase, i_data;
+        int i_phase;
 
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 

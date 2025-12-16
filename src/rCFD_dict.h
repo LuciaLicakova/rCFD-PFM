@@ -1287,14 +1287,6 @@ int set_prep_dict_property_r(void *handle, int i_phase, const char *property, do
 
             rcfd->Prep_Dict->interpolation_pruning_weight = value;
         }
-        else if(strcmp(property, "interpolation_small") == 0){
-
-            rcfd->Prep_Dict->interpolation_small = value;
-        }
-        else if(strcmp(property, "interpolation_great") == 0){
-
-            rcfd->Prep_Dict->interpolation_great = value;
-        }
         else{
 
             report_dict_unknown_property(rcfd, "prep", property, "real");

@@ -246,9 +246,6 @@
         rcfd->Prep_Dict->interpolation_pruning_weight =           0.05;
 
         rcfd->Prep_Dict->interpolation_multiply_shift_weights_with_vof_on = 1;
-
-        rcfd->Prep_Dict->interpolation_small = 1.0e-6;
-        rcfd->Prep_Dict->interpolation_great = 1.0e10;
         // ... end interpolation
 
 #endif

@@ -200,7 +200,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
             // check all cells of myid
             if(!prim_shift_found){
 
-                min_dist_sq = rcfd->Prep_Dict->interpolation_great;
+                min_dist_sq = 1.0e10;
 
                 c0_min_dist = -1;
 

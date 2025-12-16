@@ -195,9 +195,6 @@
 
         short   interpolation_multiply_shift_weights_with_vof_on;
 
-        double  interpolation_small;  /**< distances below this value are considered equal 0 */
-        double  interpolation_great;  /**< value greater than any nearest neighbor cell distance */
-
         // end interpolation
 
     } Prep_Dict_type;

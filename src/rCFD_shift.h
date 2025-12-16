@@ -925,7 +925,7 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
 
                 rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0[i_shift] =
 
-                    (double)rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0char[i_shift] / 256.0;
+                    (double)rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0char[i_shift] / 255.0;
             }
         }
     }

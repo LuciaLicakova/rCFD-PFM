@@ -113,38 +113,6 @@
 #endif
     }
 
-    void balance_init_cross_partition_fluxes(rCFD_type* rcfd, const int i_layer, const int i_phase)
-    {
-#if RP_NODE
-
-#if 1   // local vars
-        int     i_data, i_node, i_node2;
-#endif
-
-        // init Balance.node2node_flux
-        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-            if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_LOCAL){
-
-                for(i_node = 0; i_node < compute_node_count; i_node++){
-
-                    for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
-
-                        rcfd->Balance[i_phase][i_data].node2node_flux[i_node][i_node2] = 0.0;
-                        rcfd->Balance[i_phase][i_data].node2node_data_flux[i_node][i_node2] = 0.0;
-                    }
-                }
-            }
-        }
-#endif
-    }
-
-    void balance_update_cross_partition_fluxes(rCFD_type* rcfd, const int i_layer, const int i_phase)
-    {
-#if RP_NODE
-#endif
-    }
-
     void balance_update_error(rCFD_type* rcfd, const int i_layer, const int i_phase)
     {
 #if RP_NODE
@@ -170,7 +138,6 @@
 
         balance_update_mass(rcfd, i_layer, i_phase);
         balance_update_source(rcfd, i_layer, i_phase);
-        balance_update_cross_partition_fluxes(rcfd, i_layer, i_phase);
         balance_update_error(rcfd, i_layer, i_phase);
 #endif
     }

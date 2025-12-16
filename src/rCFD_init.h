@@ -999,25 +999,6 @@ void init_balance(rCFD_type *rcfd)
 
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
-                /* global_balancing */
-                if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_GLOBAL){
-
-                    rcfd->Balance[i_phase][i_data].node2node_flux = NULL;
-                    rcfd->Balance[i_phase][i_data].node2node_data_flux = NULL;
-                }
-
-                /* per node balancing */
-                else if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_LOCAL){
-
-                    int nbytes = compute_node_count * compute_node_count * sizeof(double);
-
-                    rcfd->Balance[i_phase][i_data].node2node_flux      = malloc_r_2d(compute_node_count, compute_node_count);
-                    rcfd->Balance[i_phase][i_data].node2node_data_flux = malloc_r_2d(compute_node_count, compute_node_count);
-
-                    memset(rcfd->Balance[i_phase][i_data].node2node_flux[0],      0, nbytes);
-                    memset(rcfd->Balance[i_phase][i_data].node2node_data_flux[0], 0, nbytes);
-                }
-
                 rcfd->Balance[i_phase][i_data].mass_integral = 0.0;
 
                 rcfd->Balance[i_phase][i_data].mass_integral_target = rcfd->Balance[i_phase][i_data].mass_integral;

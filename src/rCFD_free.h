@@ -201,13 +201,6 @@ void free_balance(rCFD_type *rcfd)
 
             if(rcfd->Balance[i_phase] != NULL){
 
-                for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-                    free_r_2d(rcfd->Balance[i_phase][i_data].node2node_flux);
-
-                    free_r_2d(rcfd->Balance[i_phase][i_data].node2node_data_flux);
-                }
-
                 free(rcfd->Balance[i_phase]);
             }
         }

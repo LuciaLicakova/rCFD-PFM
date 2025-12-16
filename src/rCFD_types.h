@@ -537,8 +537,6 @@
 
         double      mass_source, mass_source_global;
 
-        double      **node2node_flux, **node2node_data_flux;
-
         double      mass_error, mass_error_global;
 
     } Balance_type;

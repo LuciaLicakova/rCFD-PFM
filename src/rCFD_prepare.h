@@ -1220,11 +1220,12 @@ int prune_shifts(C2C_Shift_type *new_shifts, int new_shifts_count,
 /**
  * @brief add valid new_shifts to global list
  *
- * @param shifts             global list of shifts (primary and interolated)
- * @param i_prim_shift       current primary shift index
- * @param new_shifts         list of new shifts
- * @param new_shifts_count   number of new shifts
- * @param added_shifts_count number of added shifts (< new_shifts_count)
+ * @param shifts_to_be_interpolated    global list of shifts (primary and interpolated)
+ * @param i_prim_shift                 current primary shift index
+ * @param i_interpolated_shift         current interpolated shift index
+ * @param new_shifts                   list of new shifts
+ * @param new_shifts_count             number of new shifts
+ * @param added_shifts_count           number of added shifts (< new_shifts_count)
  * @return either 0 or -1 if error
  */
 int add_valid_new_shifts(rCFD_type *rcfd,

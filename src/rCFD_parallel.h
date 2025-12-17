@@ -180,6 +180,16 @@ int  parallel_map_phase_data      (rCFD_type *rcfd, int i_phase);
 
 // parallel gather, broadcast shifts
 
+/**
+ * @brief Gathers source lists of shifts from all nodes into global list of node-zero
+ *        (global list exists on node-zero)
+ *
+ * @param rcfd                pointer to previously created rCFD instance
+ * @param source_shifts       list of shifts to be gathered
+ * @param source_shifts_count length of source_shift lists
+ * @param dest_shifts         global list of gathered shifts of node-zero
+ * @return return_value       length of global list of gathered shifts
+ */
 int parallel_gatherv0_shifts(rCFD_type *rcfd,
                              C2C_Shift_type source_shifts, int  source_shifts_count,
                              C2C_Shift_type *dest_shifts,
@@ -187,10 +197,16 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
 {
 #if RP_NODE
 
+    int dest_shifts_count = PRF_GISUM1(source_shifts_count);
+
+    if(dest_shifts_count < 1){
+
+        return 0;
+    }
+
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
         int i_node;
-        int dest_shifts_count;
         int *recvcounts = NULL, *displs = NULL;
 
         if(source_shifts_count == 0){
@@ -244,13 +260,11 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
         free(recvcounts);
         free(displs);
 
-        dest_shifts_count = PRF_GISUM1(source_shifts_count);
-
         return dest_shifts_count;
     }
 
-    if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
-       (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
+    else if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
+            (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
 
         int i_node;
         int *recvcounts = NULL, *displs = NULL;
@@ -292,6 +306,17 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
 
             PRF_GATHERV_REAL(dest_shifts->w0, source_shifts.w0, recvcounts, source_shifts_count, displs, 0);
         }
+
+        return dest_shifts_count;
+    }
+
+    else{   // other shift_types
+
+        report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN,
+            "parallel_gatherv0_shift: not implemented for shift_type %d",
+            shift_type);
+
+        return 0;
     }
 #endif
     return 0;

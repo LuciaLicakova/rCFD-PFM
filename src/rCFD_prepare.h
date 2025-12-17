@@ -1945,7 +1945,7 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
  * @param timestep_size the time that passed for the first and second moment
  * @return 0 or -1 if error
  */
-int prep_set_artificial_diffusion(rCFD_type *rcfd, double *local_diff, C2C_Shift_type *shifts, double timestep_size)
+int prep_set_artificial_diffusivity(rCFD_type *rcfd, double *local_diff, C2C_Shift_type *shifts, double timestep_size)
 {
 #if RP_NODE
 
@@ -2160,10 +2160,10 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
             diff_artificial_phase = malloc(cell_count * sizeof(double));
             memset(diff_artificial_phase, 0.0, cell_count * sizeof(double));
 
-            prep_set_artificial_diffusion(rcfd,
-                                          diff_artificial_phase,
-                                          &rcfd->C2C_Prep[i_phase],
-                                          timestep_size);
+            prep_set_artificial_diffusivity(rcfd,
+                                            diff_artificial_phase,
+                                            &rcfd->C2C_Prep[i_phase],
+                                            timestep_size);
         }
 
         // C. set local diffusion = lag_diff - num_diff > 0

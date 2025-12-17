@@ -1064,28 +1064,6 @@ void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)
 #endif
 }
 
-/**
- * @brief checks if point is inside process-local bounding box (BB)
- * @param rcfd      pointer to rCFD instance
- * @param i_layer   specifies the layer of the topology data
- * @param x_point   specifies the point coordinates
- * @return 1 if point is inside BB or 0 if not
- */
-int topo_is_point_inside_bounding_box(rCFD_type *rcfd, const short i_layer, double *x_point)
-{
-#if RP_NODE
-
-    if((x_point[0] > _C(i_layer).x_min_node[0]) && (x_point[0] < _C(i_layer).x_max_node[0]) &&
-       (x_point[1] > _C(i_layer).x_min_node[1]) && (x_point[1] < _C(i_layer).x_max_node[1]) &&
-       (x_point[2] > _C(i_layer).x_min_node[2]) && (x_point[2] < _C(i_layer).x_max_node[2])){
-
-           return 1;
-    }
-#endif
-
-    return 0;
-}
-
 /*****************************************************************************/
 
 #if defined(RCFD_LIB_TEST_MODULES)

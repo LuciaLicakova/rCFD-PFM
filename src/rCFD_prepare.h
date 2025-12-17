@@ -289,7 +289,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
                         x_displ[i_dim] = global_prim_shifts_not_found.displ[i_shift][i_dim];
                     }
 
-                    if(topo_is_point_inside_bounding_box(rcfd, i_layer, x_displ)){
+                    if(is_point_inside_box(x_displ, _C(i_layer).x_min_node, _C(i_layer).x_max_node)){
 
                         min_dist_sq = global_prim_shifts_not_found.dist[i_shift];
 

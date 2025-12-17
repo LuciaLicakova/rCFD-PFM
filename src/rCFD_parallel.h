@@ -337,6 +337,13 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
 
     int source_node = 0;
 
+    int dest_shifts_count = PRF_GISUM1(shifts_count);
+
+    if(dest_shifts_count < 1){
+
+        return 0;
+    }
+
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
         PRF_BCAST_INT (shifts->c0,    shifts_count, source_node);
@@ -349,11 +356,11 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
         PRF_BCAST_REAL(shifts->c0_coords[0], 3 * shifts_count, source_node);
         PRF_BCAST_REAL(shifts->displ[0],     3 * shifts_count, source_node);
 
-        return shifts_count;
+        return dest_shifts_count;
     }
 
-    if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
-       (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
+    else if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
+            (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
 
         PRF_BCAST_INT (shifts->c0, shifts_count, source_node);
         PRF_BCAST_INT (shifts->c1, shifts_count, source_node);
@@ -380,8 +387,18 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
 
             PRF_BCAST_REAL(shifts->w0, shifts_count, source_node);
         }
+
+        return dest_shifts_count;
     }
 
+    else{   // other shift_types
+
+        report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN,
+            "parallel_bcast0_shifts: not implemented for shift_type %d",
+            shift_type);
+
+        return 0;
+    }
 #endif
 
     return 0;

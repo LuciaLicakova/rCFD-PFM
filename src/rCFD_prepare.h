@@ -1524,8 +1524,9 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
  * @param rcfd      pointer to rCFD instance
  * @param i_layer   specifies the cell layer
  * @param i_phase   specifies the phase
- * @param shift_to_me   array to be filled with cell-to-cell shifts to this compute node
- * @return the number of cell-to-cell shifts to this compute node
+ * @param shifts_to_my_node        list of shifts to this compute node
+ * @param shifts_to_my_node_count  number of shifts to this compute node
+ * @return 0 is success or -1 if error
  */
 int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase,
                                        C2C_Shift_type *shifts_to_my_node, int *shifts_to_my_node_count,
@@ -1725,7 +1726,7 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
 
 #undef DEBUG_LOCAL
 #endif // RP_NODE
-    return 1;
+    return -1;
 }
 
 /**

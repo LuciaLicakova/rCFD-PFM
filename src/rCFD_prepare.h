@@ -2073,7 +2073,7 @@ int prep_set_artificial_diffusivity(rCFD_type *rcfd, double *local_diff, C2C_Shi
  * @param timestep_size the time that passed for the first and second moment
  * @return 0 or -1 if error
  */
-int prep_set_lagrangian_diff(rCFD_type *rcfd, double *local_diff, double **cfd_displ_diff, double timestep_size)
+int prep_set_lagrangian_diffusivity(rCFD_type *rcfd, double *local_diff, double **cfd_displ_diff, double timestep_size)
 {
 #if RP_NODE
     int    i_dim, i_cell;
@@ -2149,10 +2149,10 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
             diff_lagrangian_phase = malloc(cell_count * sizeof(double));
             memset(diff_lagrangian_phase, 0.0, cell_count * sizeof(double));
 
-            prep_set_lagrangian_diff(rcfd,
-                                     diff_lagrangian_phase,
-                                     cfd_displ_diff,
-                                     timestep_size);
+            prep_set_lagrangian_diffusivity(rcfd,
+                                            diff_lagrangian_phase,
+                                            cfd_displ_diff,
+                                            timestep_size);
         }
 
         // B. estimate artificial (numerical) diffusion based on variance of sending cells' coordinates

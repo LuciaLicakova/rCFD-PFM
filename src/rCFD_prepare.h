@@ -37,10 +37,10 @@ int prep_shift_add_to_list(rCFD_type* rcfd, const int i_layer, const int i_phase
 
     int     i_dim;
 
-    int     i_shift =         rcfd->C2C_Prep[i_phase].valid_shifts_count;
-    int     max_shift_count = rcfd->C2C_Prep[i_phase].shifts_count;
+    int     i_shift =          rcfd->C2C_Prep[i_phase].valid_shifts_count;
+    int     max_shifts_count = rcfd->C2C_Prep[i_phase].shifts_count;
 
-    if((i_shift >= 0) && (i_shift < max_shift_count)){
+    if((i_shift >= 0) && (i_shift < max_shifts_count)){
 
         rcfd->C2C_Prep[i_phase].c0   [i_shift] = c0;
         rcfd->C2C_Prep[i_phase].node0[i_shift] = node0;

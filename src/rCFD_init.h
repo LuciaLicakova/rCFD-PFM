@@ -2094,8 +2094,6 @@ void init_c2c(rCFD_type *rcfd)
 {
 #if RP_NODE
 
-    rcfd->C2C = NULL;
-
     if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
 
         int error = shift_allocate_run(rcfd);

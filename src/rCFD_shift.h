@@ -94,9 +94,6 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
 
         shift_initialize_lists(rcfd, shifts);
 
-        shifts->shifts_count =       0;
-        shifts->valid_shifts_count = 0;
-
         return 0;
     }
 

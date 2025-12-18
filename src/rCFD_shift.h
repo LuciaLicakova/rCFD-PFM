@@ -77,7 +77,7 @@ int shift_initialize_lists(rCFD_type* rcfd, C2C_Shift_type* shifts)
  * @brief Allocates memory for member lists of a specific cell-to-cell shift struct
  *
  * @param rcfd           pointer to previously created rCFD instance
- * @param shifts         pointer to C2C_type
+ * @param shifts         pointer to shifts to be initialized
  * @param shifts_count   length of list of shifts
  * @return 0 is success or -1 if error
  */

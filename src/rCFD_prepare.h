@@ -68,7 +68,7 @@ int prep_shift_add_to_list(rCFD_type* rcfd, const int i_layer, const int i_phase
 }
 
 /**
- * @brief creats per-node lists of primary cell-to-cell shifts from displacement fields (only RCFD_MODE_PREPARATION)
+ * @brief creates per-node lists of primary cell-to-cell shifts from displacement fields (only RCFD_MODE_PREPARATION)
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   current layer index

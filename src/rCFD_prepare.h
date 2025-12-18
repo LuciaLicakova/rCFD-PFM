@@ -2208,8 +2208,7 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
  *        differences to files
  *
  * @param rcfd  pointer to rCFD instance
- * @retval -1 Error
- * @retval 0 OK
+ * @retval 0 if OK or -1 if error or called by host
  */
 int prep_write_recurrence(rCFD_type *rcfd)
 {
@@ -2250,7 +2249,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
                          "[%d] prep_write_recurrence: failed to open: '%s'.",
                          myid, file_name);
 
-            error = 1;
+            error = -1;
         }
         else{
 
@@ -2267,7 +2266,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
             fclose(f_in);
         }
 
-        error = PRF_GIHIGH1(error);
+        error = PRF_GILOW1(error);
 
         if(error){
 
@@ -2478,7 +2477,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                 report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
                              "prep_write_recurrence: failed to open: '%s'.", file_name);
-                error = 1;
+                error = -1;
             }
             else{
 
@@ -2512,7 +2511,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
                              "prep_write_recurrence: failed to open: '%s'.",
                              file_name);
 
-                error = 1;
+                error = -1;
             }
             else{
 
@@ -2541,7 +2540,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
                              "prep_write_recurrence: failed to open: '%s'.",
                              file_name);
 
-                error = 1;
+                error = -1;
             }
             else{
 
@@ -2572,7 +2571,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
         }
     }
 
-    error = PRF_GIHIGH1(error);
+    error = PRF_GILOW1(error);
 
     return error;
 #endif

@@ -876,7 +876,7 @@
     void default_c2c_prep(rCFD_type* rcfd)
     {
 #if RP_NODE
-        int i_phase;
+        int i_phase, i_shift, i_dim;
         int shifts_count;
 
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
@@ -885,15 +885,21 @@
 
             rcfd->C2C_Prep[i_phase].valid_shifts_count = 0;
 
-            memset(rcfd->C2C_Prep[i_phase].c0,    -1, shifts_count * sizeof(int));
-            memset(rcfd->C2C_Prep[i_phase].node0, -1, shifts_count * sizeof(int));
-            memset(rcfd->C2C_Prep[i_phase].c1,    -1, shifts_count * sizeof(int));
-            memset(rcfd->C2C_Prep[i_phase].node1, -1, shifts_count * sizeof(int));
-            memset(rcfd->C2C_Prep[i_phase].w0,   0.0, shifts_count * sizeof(double));
+            for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
-            memset(rcfd->C2C_Prep[i_phase].dist,         0.0,     shifts_count * sizeof(double));
-            memset(rcfd->C2C_Prep[i_phase].c0_coords[0], 0.0, 3 * shifts_count * sizeof(double));
-            memset(rcfd->C2C_Prep[i_phase].displ[0],     0.0, 3 * shifts_count * sizeof(double));
+                rcfd->C2C_Prep[i_phase].c0   [i_shift] = -1;
+                rcfd->C2C_Prep[i_phase].node0[i_shift] = -1;
+                rcfd->C2C_Prep[i_phase].c1   [i_shift] = -1;
+                rcfd->C2C_Prep[i_phase].node1[i_shift] = -1;
+                rcfd->C2C_Prep[i_phase].w0   [i_shift] = 0.0;
+                rcfd->C2C_Prep[i_phase].dist [i_shift] = 0.0;
+
+                for(i_dim = 0; i_dim < 3; i_dim++){
+
+                    rcfd->C2C_Prep[i_phase].c0_coords[i_shift][i_dim] = 0.0;
+                    rcfd->C2C_Prep[i_phase].displ    [i_shift][i_dim] = 0.0;
+                }
+            }
         }
 #endif
     }

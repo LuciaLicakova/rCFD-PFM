@@ -443,10 +443,10 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
  *
  * @param rcfd      pointer to rCFD instance
  * @param i_phase   specifies the phase for which the displacement is tested
- * @param post      flag to indicate whether function is called pre or post
- *                  interpolation of cell-to-cell shifts
+ * @param report_format      flag to indicate whether function is called pre (0) or post (1)
+ *                           interpolation of cell-to-cell shifts
  **/
-void prep_test_displacement(rCFD_type *rcfd, int i_phase, int called_after_interpolation)
+void prep_test_displacement(rCFD_type *rcfd, int i_phase, int report_format)
 {
 #if RP_NODE
 
@@ -525,7 +525,7 @@ void prep_test_displacement(rCFD_type *rcfd, int i_phase, int called_after_inter
 
 #if !defined(RCFD_STANDALONE)
     // write debug information to UDMI
-    fluent_debug_test_displacement(test_displ, called_after_interpolation);
+    fluent_debug_test_displacement(test_displ, report_format);
 #endif // RCFD_STANDALONE
 
     // free local vars
@@ -536,7 +536,7 @@ void prep_test_displacement(rCFD_type *rcfd, int i_phase, int called_after_inter
     report_info0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                  "prep_test_displacement (layer %d phase %d):"
                  " %s interpolation error (intra-process approx.): %e (m/m3)",
-                 i_layer, i_phase, called_after_interpolation?"post":"pre ", total_error);
+                 i_layer, i_phase, report_format?"post":"pre ", total_error);
 #endif // RP_NODE
 }
 
@@ -1747,8 +1747,8 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
 
 #if 1
     enum arg_flags{
-        called_before_interpolation,
-        called_after_interpolation
+        pre_interpolation,
+        post_interpolation
     };
 
     int     error = 0;
@@ -1770,7 +1770,7 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
     for(i_phase = 0; i_phase < phase_count; i_phase++){
 
         // propagate information to get initial displacement pattern (only intra-process)
-        prep_test_displacement(rcfd, i_phase, called_before_interpolation);
+        prep_test_displacement(rcfd, i_phase, pre_interpolation);
 
         // create new c2c shifts by interpolation
         {
@@ -1937,7 +1937,7 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
             }
 
         // propagate information to get final displacement pattern (only intra-process)
-        prep_test_displacement(rcfd, i_phase, called_after_interpolation);
+        prep_test_displacement(rcfd, i_phase, post_interpolation);
 
     }  // phase loop
 #undef DEBUG_LOCAL

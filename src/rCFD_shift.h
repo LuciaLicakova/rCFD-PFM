@@ -482,7 +482,7 @@ int shifts_get_node0(rCFD_type* rcfd, C2C_Shift_type shifts, int i_shift)
 }
 
 /**
- * @brief Reads cell-to-cell shifts from file to one frame shift(_in)
+ * @brief Reads cell-to-cell shifts (i.e frame_shifts and frame_shifts_in) from file to one frame
  *
  * @param rcfd            pointer to previously created rCFD instance
  * @param fi              file pointer

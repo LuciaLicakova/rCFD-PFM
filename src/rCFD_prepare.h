@@ -86,7 +86,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
 {
 #if RP_NODE
 
-#define LOCAL_DEBUG 1
+#define LOCAL_DEBUG 0
 
     if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
@@ -399,12 +399,6 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
             }
         }
 
-        int check_shift_error = shift_check_shift_error(rcfd, &rcfd->C2C_Prep[i_phase], RCFD_SHIFT_TYPE_PREPARATION);
-
-        report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-            "[%d] shift_check_shift of rcfd->C2C_Prep[i_phase] with %d valid shifts gives return value %d",
-            myid, rcfd->C2C_Prep[i_phase].valid_shifts_count, check_shift_error);
-
     }
 
     // free local vars
@@ -417,6 +411,19 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
     }
 
     if(LOCAL_DEBUG){
+
+        if(shift_is_valid(rcfd, &rcfd->C2C_Prep[i_phase], RCFD_SHIFT_TYPE_PREPARATION)){
+
+            report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                "[%d] prep_shift_from_displacement_fields: rcfd->C2C_Prep[%d] - all shifts are valid",
+                myid, i_phase);
+        }
+        else{
+
+            report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                "[%d] prep_shift_from_displacement_fields: rcfd->C2C_Prep[%d] - found invalid shifts",
+                myid, i_phase);
+        }
 
         report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                      "[%d] shift_from_displacement_fields: next_neigh %d, all_cell %d, not_found %d, found_on_other_node %d",
@@ -1336,7 +1343,7 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
         if format == RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS:
             in some cases three c0-nb cells are not enough to reach cal_x (we might need to use more nb cells)
     */
-#define DEBUG_LOCAL 1
+#define DEBUG_LOCAL 0
 
 #if 1
     int     i_shift, i_dim, i_interpolate, n_align_neigh_cells, i_warning = 0;
@@ -1740,6 +1747,8 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
 {
 #if RP_NODE
 
+#define DEBUG_LOCAL 0
+
     if((!rcfd->Solver_Dict->interpolation_on) ||
        (!rcfd->Solver_Dict->shifts_from_displacement_fields_on)) return -1;
 
@@ -1906,13 +1915,6 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                                             RCFD_SHIFT_TYPE_PREPARATION);
 
                 rcfd->C2C_Prep[i_phase].valid_shifts_count = shifts_inside_node_count + shifts_to_my_node_count;
-
-                int check_shift_error = shift_check_shift_error(rcfd, &rcfd->C2C_Prep[i_phase], RCFD_SHIFT_TYPE_PREPARATION);
-
-                report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                    "[%d] shift_check_shift of rcfd->C2C_Prep[i_phase] with %d valid shifts gives return value %d",
-                    myid, rcfd->C2C_Prep[i_phase].valid_shifts_count, check_shift_error);
-
             }
 
             // free shifts_inside_node(_coord), shifts_to_my_node(_coord)
@@ -1924,12 +1926,28 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                 free_r_2d(shifts_to_my_node_coord);
             }
 
-        }
+            // check shifts
+            if(DEBUG_LOCAL){
+
+                if(shift_is_valid(rcfd, &rcfd->C2C_Prep[i_phase], RCFD_SHIFT_TYPE_PREPARATION)){
+
+                    report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                        "[%d] prep_interpolate_shifts: rcfd->C2C_Prep[%d] - all shifts are valid",
+                        myid, i_phase);
+                }
+                else{
+
+                    report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                        "[%d] prep_interpolate_shifts: rcfd->C2C_Prep[%d] - found invalid shifts",
+                        myid, i_phase);
+                }
+            }
 
         // propagate information to get final displacement pattern (only intra-process)
         prep_test_displacement(rcfd, i_phase, called_after_interpolation);
 
     }  // phase loop
+#undef DEBUG_LOCAL
 
 #endif // RP_NODE
 

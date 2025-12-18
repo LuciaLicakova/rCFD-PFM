@@ -372,74 +372,91 @@ int shift_copy_sequence_in_list(rCFD_type* rcfd,
     return -1;
 }
 
-int shift_check_shift_index_error(rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, int shift_type)
+/**
+ * @brief Checks if one shift entry is valid
+ *
+ * @param rcfd          pointer to previously created rCFD instance
+ * @param shift         shift structure to be checked
+ * @param i_shift       index of shift entry to be checked
+ * @param shift_type    shift type
+ * @retval 1 if valid shift or 0 if invalid or called by host
+ */
+int shift_is_index_valid(rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, int shift_type)
 {
 #if RP_NODE
 
-    if(!shift) return 1;
+    if(!shift) return 0;
 
     if( (shift->shifts_count <= 0) ||
         (shift->valid_shifts_count < 0) ||
-        (shift->shifts_count < shift->valid_shifts_count))  return 1;
+        (shift->shifts_count < shift->valid_shifts_count))  return 0;
 
     if( (i_shift < 0) ||
-        (i_shift >= shift->valid_shifts_count)) return 1;
+        (i_shift >= shift->valid_shifts_count)) return 0;
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
         int i_layer = rcfd_get_current_layer(rcfd);
 
-        if((shift->c0   [i_shift] < 0) || (shift->c0   [i_shift] >= _CELL_DICT(i_layer).number_of_cells)) return 1;
-        if((shift->node0[i_shift] < 0) || (shift->node0[i_shift] >= compute_node_count                 )) return 1;
-        if((shift->c1   [i_shift] < 0) || (shift->c1   [i_shift] >= _CELL_DICT(i_layer).number_of_cells)) return 1;
-        if((shift->node1[i_shift] < 0) || (shift->node1[i_shift] >= compute_node_count                 )) return 1;
-        if((shift->c1   [i_shift] < 0) || (shift->c1   [i_shift] >= _CELL_DICT(i_layer).number_of_cells)) return 1;
-        if (shift->w0   [i_shift] < 0.0) return 1;
-        if (shift->dist [i_shift] < 0.0) return 1;
+        if((shift->c0   [i_shift] < 0) || (shift->c0   [i_shift] >= _CELL_DICT(i_layer).number_of_cells)) return 0;
+        if((shift->node0[i_shift] < 0) || (shift->node0[i_shift] >= compute_node_count                 )) return 0;
+        if((shift->c1   [i_shift] < 0) || (shift->c1   [i_shift] >= _CELL_DICT(i_layer).number_of_cells)) return 0;
+        if((shift->node1[i_shift] < 0) || (shift->node1[i_shift] >= compute_node_count                 )) return 0;
+        if((shift->c1   [i_shift] < 0) || (shift->c1   [i_shift] >= _CELL_DICT(i_layer).number_of_cells)) return 0;
+        if (shift->w0   [i_shift] < 0.0) return 0;
+        if (shift->dist [i_shift] < 0.0) return 0;
 
         // no checks for co_coords, displ
 
-        return 0;
+        return 1;
     }
 #endif
-    return 1;
+    return 0;
 }
 
-int shift_check_shift_error(rCFD_type* rcfd, C2C_Shift_type *shift, int shift_type)
+/**
+ * @brief Checks if shift structure is non-zero and has valid entries
+ *
+ * @param rcfd          pointer to previously created rCFD instance
+ * @param shift         shift structure to be checked
+ * @param shift_type    shift type
+ * @retval 1 if valid shift or 0 if invalid or called by host
+ */
+int shift_is_valid(rCFD_type* rcfd, C2C_Shift_type *shift, int shift_type)
 {
 #if RP_NODE
 
-    if(!shift) return -1;
+    if(!shift) return 0;
 
     if( (shift->shifts_count <= 0) ||
         (shift->valid_shifts_count < 0) ||
-        (shift->shifts_count < shift->valid_shifts_count))  return -1;
+        (shift->shifts_count < shift->valid_shifts_count))  return 0;
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
-        if(!shift->c0   ) return -1;
-        if(!shift->node0) return -1;
-        if(!shift->c1   ) return -1;
-        if(!shift->node1) return -1;
-        if(!shift->w0   ) return -1;
-        if(!shift->dist ) return -1;
+        if(!shift->c0   ) return 0;
+        if(!shift->node0) return 0;
+        if(!shift->c1   ) return 0;
+        if(!shift->node1) return 0;
+        if(!shift->w0   ) return 0;
+        if(!shift->dist ) return 0;
 
-        if(!shift->c0_coords    ) return -1;
-        if(!shift->displ        ) return -1;
-        if(!shift->c0_coords[0] ) return -1;
-        if(!shift->displ[0]     ) return -1;
+        if(!shift->c0_coords    ) return 0;
+        if(!shift->displ        ) return 0;
+        if(!shift->c0_coords[0] ) return 0;
+        if(!shift->displ[0]     ) return 0;
 
-        int i_shift, error_count = 0;
+        int i_shift;
 
         for(i_shift = 0; i_shift < shift->valid_shifts_count; i_shift++){
 
-            error_count += shift_check_shift_index_error(rcfd, shift, i_shift, shift_type);
+            if(!shift_is_index_valid(rcfd, shift, i_shift, shift_type)) return 0;
         }
 
-        return error_count;
+        return 1;
     }
 #endif
-    return -1;
+    return 0;
 }
 
 int shifts_get_node0(rCFD_type* rcfd, C2C_Shift_type shifts, int i_shift)

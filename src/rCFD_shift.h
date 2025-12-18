@@ -216,7 +216,14 @@ int shift_allocate_run(rCFD_type *rcfd)
         if((state_count  <= 0) ||
            (phase_count  <= 0) ||
            (frame_count  <= 0) ||
-           (layer_count  <= 0))     return -1;
+           (layer_count  <= 0)){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                "[%d] shift_allocate_run: invalid counters detected",
+                myid); 
+
+            return -1;
+        }
 
         rcfd->C2C = malloc(state_count * sizeof(C2C_type***));
 

@@ -33,7 +33,7 @@ void free_lists_of_shift(rCFD_type *rcfd, C2C_Shift_type *shifts)
 {
 #if RP_NODE
 
-    if((shifts != NULL) && (shifts->shifts_count > 0)){
+    if(shifts != NULL){
 
         free(shifts->c0       );
         free(shifts->node0    );

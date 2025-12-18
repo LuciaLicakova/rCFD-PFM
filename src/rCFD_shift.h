@@ -43,11 +43,10 @@ int  parallel_map_phase_data_shift(rCFD_type* rcfd, int i_phase);
 int  parallel_map_phase_data      (rCFD_type* rcfd, int i_phase);
 
 /**
- * @brief Allocates memory for member lists of a specific cell-to-cell shift struct
+ * @brief Initializes lists of shift structure by NULL ptr
  *
  * @param rcfd           pointer to previously created rCFD instance
- * @param shifts         pointer to C2C_type
- * @param shifts_count   length of list of shifts
+ * @param shifts         pointer to shift structure
  * @return 0 is success or -1 if error
  */
 int shift_initialize_lists(rCFD_type* rcfd, C2C_Shift_type* shifts)

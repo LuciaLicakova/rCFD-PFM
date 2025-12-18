@@ -834,7 +834,7 @@ void shift_read(rCFD_type* rcfd)
                 if(!fi){
 
                     report_error(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
-                                 "[%d] shift_read: could not open %s",
+                                 "[%d] shift_read: failed to open file %s",
                                  myid, filename);
 
                     return;

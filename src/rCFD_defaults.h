@@ -225,10 +225,15 @@
 
         if(rcfd_is_shifts_from_displacement_fields_on(rcfd) == 0){
 
+            int i_phase;
             int phase_count = rcfd->Solver_Dict->number_of_phases;
 
-            memset(rcfd->Prep_Dict->tracer_random_walk_on,               0, phase_count * sizeof(int));
-            memset(rcfd->Prep_Dict->tracer_random_walk_velocity_ratio, 0.1, phase_count * sizeof(double));
+            memset(rcfd->Prep_Dict->tracer_random_walk_on, 0, phase_count * sizeof(int));
+
+            for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+                rcfd->Prep_Dict->tracer_random_walk_velocity_ratio[i_phase] = 0.1;
+            }
         }
 
         rcfd->Prep_Dict->tracer_reverse_direction_on = 0;

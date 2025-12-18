@@ -894,7 +894,7 @@ void init_c2c_prep(rCFD_type *rcfd)
     if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
         int i_phase;
-        int i_prep_layer = rcfd_get_current_layer(rcfd);
+        int i_prep_layer = rcfd->Solver->current_layer;
 
         int phase_count = rcfd->Solver_Dict->number_of_phases;
         int int_cell_count = _CELL_DICT(i_prep_layer).number_of_int_cells;

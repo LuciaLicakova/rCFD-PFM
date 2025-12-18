@@ -40,13 +40,6 @@ int prep_shift_add_to_list(rCFD_type* rcfd, const int i_layer, const int i_phase
     int     i_shift =         rcfd->C2C_Prep[i_phase].valid_shifts_count;
     int     max_shift_count = rcfd->C2C_Prep[i_phase].shifts_count;
 
-    if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
-
-        report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                       "[%d] prep_shift_add_to_list: only available for RCFD_MODE_PREPARATION", myid);
-        return -1;
-    }
-
     if((i_shift >= 0) && (i_shift < max_shift_count)){
 
         rcfd->C2C_Prep[i_phase].c0   [i_shift] = c0;

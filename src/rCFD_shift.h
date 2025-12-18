@@ -94,7 +94,7 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
 
         shift_initialize_lists(rcfd, shifts);
 
-        return 0;
+        // return 0;
     }
 
     shift_initialize_lists(rcfd, shifts); // sets NULL ptrs
@@ -132,21 +132,21 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
                 shifts->node1 = malloc(shifts_count * sizeof(int));
                 shifts->w0 =    malloc(shifts_count * sizeof(double));
 
-                break;
+                return 0;
             }
             case RCFD_SHIFT_C0_N0_C1_W0:
             {
                 shifts->node0 = malloc(shifts_count * sizeof(int));
                 shifts->w0 =    malloc(shifts_count * sizeof(double));
 
-                break;
+                return 0;
             }
             case RCFD_SHIFT_C0_N0_C1_W0CHAR:
             case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
             {
                 shifts->w0char =    malloc(shifts_count * sizeof(unsigned char));
 
-                break;
+                return 0;
             }
         }
     }
@@ -165,28 +165,28 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
                 shifts->node1 = malloc(shifts_count * sizeof(int));
                 shifts->w0 =    malloc(shifts_count * sizeof(double));
 
-                break;
+                return 0;
             }
             case RCFD_SHIFT_C0_N0_C1_W0:
             {
                 shifts->node0 = malloc(shifts_count * sizeof(int));
                 shifts->w0 =    malloc(shifts_count * sizeof(double));
 
-                break;
+                return 0;
             }
             case RCFD_SHIFT_C0_N0_C1_W0CHAR:
             {
                 shifts->node0 =  malloc(shifts_count * sizeof(int));
                 shifts->w0char = malloc(shifts_count * sizeof(unsigned char));
 
-                break;
+                return 0;
             }
             case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
             {
                 shifts->node0char = malloc(shifts_count * sizeof(unsigned char));
                 shifts->w0char =    malloc(shifts_count * sizeof(unsigned char));
 
-                break;
+                return 0;
             }
         }
     }

@@ -1265,7 +1265,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
         if(f_out == NULL){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
-                         "shift_write [%2d], could not open file %s",
+                         "[%2d] shift_write, could not open file %s",
                          myid, file_name);
 
             return -1;

@@ -992,7 +992,7 @@
                                (current_frame >= frame_count)){
 
                                 report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                                    "default_rec [%d]: jump file %s contains invalid frame %d",
+                                    "[%2d] default_rec: jump file %s contains invalid frame %d",
                                     myid, rcfd->File_Dict->Jump_filename, current_frame);
                             }
                         }

@@ -220,7 +220,7 @@ int shift_allocate_run(rCFD_type *rcfd)
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
                 "[%d] shift_allocate_run: invalid counters detected",
-                myid); 
+                myid);
 
             return -1;
         }
@@ -848,7 +848,7 @@ void shift_read(rCFD_type* rcfd)
 
                 if((file_format  == RCFD_FILE_BINARY) &&
                    (shift_format != RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
-                    
+
                     report_error(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
                         "[%2d] shift_read, binary file format is only implemented for shift format RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR",
                         myid);
@@ -1428,7 +1428,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
                                 w0_char = (unsigned char)(w0[i_shift] * (256.0 - 1.0));
 
                                 if(w0_char == 0) w0_char = 1;
-                                
+
                                 node0_char = (unsigned char) node0[i_shift];
 
                                 fwrite(&c0[i_shift], sizeof(c0[i_shift]), 1, f_out);
@@ -1443,7 +1443,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
                         break;
                     }
 
-                    default: 
+                    default:
                     {
                         report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
                                      "shift_write [%2d], binary file format is only implemented for shift format RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR",

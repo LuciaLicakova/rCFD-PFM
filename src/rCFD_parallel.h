@@ -1694,7 +1694,7 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
            (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
             if(shifts_in_count > 0){
-                
+
                 rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0 = malloc(shifts_in_count * sizeof(double));
 
                 for(i_shift = 0; i_shift < shifts_in_count; i_shift++){

@@ -1032,13 +1032,13 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
 
         thread_loop_c(t,d){begin_c_loop(i_fluent_cell, t){
 
-            i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t)); 
+            i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
             if(i_cell > -1){
 
                 C_CENTROID(x, i_fluent_cell, t);
 
-                for(i_dim = 0; i_dim < 3; i_dim++){ 
+                for(i_dim = 0; i_dim < 3; i_dim++){
 
                     _C(i_layer).x[i_cell][i_dim] = x[i_dim];
                 }

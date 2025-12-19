@@ -1564,7 +1564,7 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
 
     // gather shifts_to_my_node on node-zero, bcast global list to all nodes
     {
-        
+
         shift_allocate_lists(rcfd, &global_shifts, 4 * global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
 
         parallel_gatherv0_shifts(rcfd,
@@ -2846,7 +2846,7 @@ int prep_write_rec_user(rCFD_type *rcfd)
         int_cell_count = PRF_GISUM1(int_cell_count);
 
         report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_FIELDS,
-                     "prep_write_rec_user: wrote rec_user frame # %d with %d rec user vars and %d values each", 
+                     "prep_write_rec_user: wrote rec_user frame # %d with %d rec user vars and %d values each",
                      i_frame, rec_user_count, int_cell_count);
     }
 #endif // RP_NODE

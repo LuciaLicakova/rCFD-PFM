@@ -479,11 +479,11 @@ int shifts_get_node0(rCFD_type* rcfd, C2C_Shift_type shifts, int i_shift)
         (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
         (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)){
 
-        return shifts.node0 [i_shift];
+        return shifts.node0[i_shift];
     }
     else{
 
-        return (int)shifts.node0char [i_shift];
+        return (int)shifts.node0char[i_shift];
     }
 #endif
     return -1;

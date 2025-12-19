@@ -280,8 +280,6 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
-        int i_dim;
-
         dest->c0    [dest_index] = source->c0    [source_index];
         dest->node0 [dest_index] = source->node0 [source_index];
         dest->c1    [dest_index] = source->c1    [source_index];
@@ -289,8 +287,8 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
         dest->w0    [dest_index] = source->w0    [source_index];
         dest->dist  [dest_index] = source->dist  [source_index];
 
-        memcpy(dest->c0_coords [dest_index][0], source->c0_coords [source_index][0], 3 * sizeof(double));
-        memcpy(dest->displ     [dest_index][0], source->displ     [source_index][0], 3 * sizeof(double));
+        memcpy(&dest->c0_coords [dest_index][0], &source->c0_coords [source_index][0], 3 * sizeof(double));
+        memcpy(&dest->displ     [dest_index][0], &source->displ     [source_index][0], 3 * sizeof(double));
 
         return 0;
     }

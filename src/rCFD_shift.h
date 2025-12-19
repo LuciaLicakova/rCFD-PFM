@@ -28,9 +28,9 @@ int shift_copy_sequence_in_list(rCFD_type* rcfd,
                                 C2C_Shift_type *source, int source_index, int sequence_len,
                                 int shift_type);
 
-int shift_check_shift_index_error(rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, int shift_type);
-int shift_check_shift_error      (rCFD_type* rcfd, C2C_Shift_type *shift, int shift_type);
-int shifts_get_node0             (rCFD_type* rcfd, C2C_Shift_type shifts, int i_shift);
+int shift_is_index_valid (rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, int shift_type);
+int shift_is_valid       (rCFD_type* rcfd, C2C_Shift_type *shift, int shift_type);
+int shifts_get_node0     (rCFD_type* rcfd, C2C_Shift_type shifts, int i_shift);
 
 void shift_read      (rCFD_type* rcfd);
 void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, int i_layer);
@@ -402,13 +402,13 @@ int shift_is_index_valid(rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, in
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
-        int i_layer = rcfd_get_current_layer(rcfd);
+        int i_layer = rcfd->Solver->current_layer;
+        int cell_count = _CELL_DICT(i_layer).number_of_cells;
 
-        if((shift->c0   [i_shift] < 0) || (shift->c0   [i_shift] >= _CELL_DICT(i_layer).number_of_cells)) return 0;
-        if((shift->node0[i_shift] < 0) || (shift->node0[i_shift] >= compute_node_count                 )) return 0;
-        if((shift->c1   [i_shift] < 0) || (shift->c1   [i_shift] >= _CELL_DICT(i_layer).number_of_cells)) return 0;
-        if((shift->node1[i_shift] < 0) || (shift->node1[i_shift] >= compute_node_count                 )) return 0;
-        if((shift->c1   [i_shift] < 0) || (shift->c1   [i_shift] >= _CELL_DICT(i_layer).number_of_cells)) return 0;
+        if((shift->c0   [i_shift] < 0) || (shift->c0   [i_shift] >= cell_count        )) return 0;
+        if((shift->node0[i_shift] < 0) || (shift->node0[i_shift] >= compute_node_count)) return 0;
+        if((shift->c1   [i_shift] < 0) || (shift->c1   [i_shift] >= cell_count        )) return 0;
+        if((shift->node1[i_shift] < 0) || (shift->node1[i_shift] >= compute_node_count)) return 0;
         if (shift->w0   [i_shift] < 0.0) return 0;
         if (shift->dist [i_shift] < 0.0) return 0;
 

@@ -1245,7 +1245,7 @@ int add_valid_new_shifts(rCFD_type *rcfd,
 
     for(i_new_shift = 0; i_new_shift < new_shifts_count; i_new_shift++){
 
-        if(shift_check_shift_index_error(rcfd, new_shifts, i_new_shift, RCFD_SHIFT_TYPE_PREPARATION)){
+        if(!shift_is_index_valid(rcfd, new_shifts, i_new_shift, RCFD_SHIFT_TYPE_PREPARATION)){
 
             new_shifts->w0[i_new_shift] = -1.0;
         }

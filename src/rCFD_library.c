@@ -933,7 +933,6 @@ void rcfd_report0(void* handle, int priority, const char *format, ...)
     }
 }
 
-
 /**
  * @brief set integer dict property
  *
@@ -2389,7 +2388,6 @@ int rcfd_get_rec_sequence_length(void *handle)
     return -1;
 }
 
-
 // indirect access to Balance_type members
 /**
  * @brief set the mass source for the given phase and data
@@ -2475,7 +2473,6 @@ void rcfd_set_balance_mass_source_each(void *handle, int i_phase, double *ms)
 #endif // RP_NODE
 }
 
-
 /**
  * @brief modify the mass source for the given phase and data
  *
@@ -2559,7 +2556,6 @@ void rcfd_modify_balance_mass_source_each(void *handle, int i_phase, double *dms
     }
 #endif // RP_NODE
 }
-
 
 /**
  * @brief set the (process-local) mass integral for the given phase and data
@@ -2664,7 +2660,6 @@ void rcfd_set_balance_mass_integral_target_global(void *handle, int i_phase, int
     }
 #endif // RP_NODE
 }
-
 
 /**
  * @brief get the (process-local) mass integral for the given phase and data

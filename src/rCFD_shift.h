@@ -291,6 +291,8 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
 
         memcpy(dest->c0_coords [dest_index][0], source->c0_coords [source_index][0], 3 * sizeof(double));
         memcpy(dest->displ     [dest_index][0], source->displ     [source_index][0], 3 * sizeof(double));
+
+        return 0;
     }
 
     if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||

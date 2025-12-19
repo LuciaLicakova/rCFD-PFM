@@ -1935,6 +1935,7 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
                         myid, i_phase);
                 }
             }
+        }
 
         // propagate information to get final displacement pattern (only intra-process)
         prep_test_displacement(rcfd, i_phase, post_interpolation);

@@ -85,7 +85,7 @@
 #if DEBUG_INTERPOLATION
         rCFD_type *rcfd = (rCFD_type*)myrcfd;
         int i_dim, i_cell, i_fluent_cell, i_thread;
-        int i_layer = rcfd_get_current_layer(rcfd);
+        int i_layer = rcfd_get_current_layer(myrcfd);
         Domain  *d = Get_Domain(1);
         Thread  *t;
 
@@ -930,12 +930,12 @@
 
         if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
 
-            rcfd_report0(rcfd, RCFD_REPORT_WARNING,
+            rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
                          "fluent_set_norm: not applicable in run mode");
             return;
         }
 
-        if(rcfd_get_norm_format(rcfd) == RCFD_NORM_DEFAULT){
+        if(rcfd_get_norm_format(myrcfd) == RCFD_NORM_DEFAULT){
 
             int     i_fluent_cell, i_phase_fluent;
             int     i_norm = 0;
@@ -943,7 +943,7 @@
             int     phase_count      = rcfd_get_phase_count(myrcfd);
             int     norm_coarsening  = rcfd_get_norm_coarsening(myrcfd);
             int     single_phase_vof = rcfd->Solver_Dict->single_phase_vof;
-            double  *cell_norm = rcfd_get_norm(rcfd);
+            double  *cell_norm = rcfd_get_norm(myrcfd);
 
             Domain  *d = Get_Domain(1);
             Thread  *t = NULL, *t_phase = NULL;
@@ -1029,8 +1029,8 @@
 #if 1
         int     i_cell, i_fluent_cell, i_phase, i_phase_fluent;
         int     i_layer = 0;
-        int     int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
-        int     phase_count =    rcfd_get_phase_count   (rcfd);
+        int     int_cell_count = rcfd_get_int_cell_count(myrcfd, i_layer);
+        int     phase_count =    rcfd_get_phase_count   (myrcfd);
         double  **cell_vof = NULL;
 
         Domain  *d = Get_Domain(1);
@@ -1039,7 +1039,7 @@
 
         if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
 
-            rcfd_report0(rcfd, RCFD_REPORT_WARNING,
+            rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
                          "fluent_set_vof: only sets first frame's vof (not designed for run mode)");
             return;
         }
@@ -1054,7 +1054,7 @@
             }
         }
 
-        if( !rcfd_is_vof_on(rcfd)) return;
+        if( !rcfd_is_vof_on(myrcfd)) return;
 
         thread_loop_c( t, d){ if(FLUID_CELL_THREAD_P( t)){
 
@@ -1083,7 +1083,7 @@
             }
         }}
 
-        rcfd_set_vof(rcfd, i_layer, cell_vof);
+        rcfd_set_vof(myrcfd, i_layer, cell_vof);
 
         //free local vars
         {
@@ -1111,7 +1111,7 @@
 #if 1
         int     i_cell, i_fluent_cell, i_thread, i_phase, i_phase_fluent;
         int     i_layer = 0;
-        int     phase_count = rcfd_get_phase_count(rcfd);
+        int     phase_count = rcfd_get_phase_count(myrcfd);
         double  *cell_diff = NULL;
 
         Domain  *d = Get_Domain(1);
@@ -1120,7 +1120,7 @@
 
         if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
 
-            rcfd_report0(rcfd, RCFD_REPORT_WARNING,
+            rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
                          "fluent_set_local_diff: not applicable in run mode");
             return;
         }
@@ -1129,7 +1129,7 @@
 
             for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-                cell_diff = rcfd_get_cell_local_diffusion(rcfd, i_layer, i_phase);
+                cell_diff = rcfd_get_cell_local_diffusion(myrcfd, i_layer, i_phase);
 
                 i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
 

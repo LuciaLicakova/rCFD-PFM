@@ -323,9 +323,11 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
 
             dest->w0 [dest_index] = source->w0 [source_index];
         }
+
+        return 0;
     }
 
-    return 0;
+    return -1;  // other shift_type not implemented yet ...
 
 #endif
     return -1;

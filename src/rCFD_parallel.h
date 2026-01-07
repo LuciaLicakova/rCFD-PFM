@@ -1909,7 +1909,7 @@ int parallel_map_phase_data_shift(rCFD_type  *rcfd, int i_phase)
         if(rcfd->Solver_Dict->mode != RCFD_MODE_RUN){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_map_phase_data_shift: only available in run mode", myid);
+                         "[%d] parallel_map_phase_data_shift: only available in run mode", myid);
             return -1;
         }
 
@@ -1918,7 +1918,7 @@ int parallel_map_phase_data_shift(rCFD_type  *rcfd, int i_phase)
         if((i_layer < 0) || (i_layer >= rcfd->Solver_Dict->number_of_layers)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_map_phase_data_shift: invalid i_layer %d", myid, i_layer);
+                         "[%d] parallel_map_phase_data_shift: invalid i_layer %d", myid, i_layer);
             return -1;
         }
 
@@ -1964,7 +1964,7 @@ int parallel_map_phase_data(rCFD_type  *rcfd, int i_phase)
         if(rcfd->Solver_Dict->mode != RCFD_MODE_RUN){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_map_phase_data: only available in run mode", myid);
+                         "[%d] parallel_map_phase_data: only available in run mode", myid);
             return -1;
         }
 
@@ -1973,7 +1973,7 @@ int parallel_map_phase_data(rCFD_type  *rcfd, int i_phase)
         if((i_layer < 0) || (i_layer >= rcfd->Solver_Dict->number_of_layers)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_map_phase: invalid i_layer %d", myid, i_layer);
+                         "[%d] parallel_map_phase_data: invalid i_layer %d", myid, i_layer);
             return -1;
         }
 

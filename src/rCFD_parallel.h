@@ -1915,7 +1915,7 @@ int parallel_map_phase_data_shift(rCFD_type  *rcfd, int i_phase)
 
         int i_layer = rcfd->Solver->current_layer;
 
-        if((i_layer < 0) && (i_layer >= rcfd->Solver_Dict->number_of_layers)){
+        if((i_layer < 0) || (i_layer >= rcfd->Solver_Dict->number_of_layers)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
                          "[%d] rcfd_parallel_map_phase_data_shift: invalid i_layer %d", myid, i_layer);
@@ -1970,7 +1970,7 @@ int parallel_map_phase_data(rCFD_type  *rcfd, int i_phase)
 
         int i_layer = rcfd->Solver->current_layer;
 
-        if((i_layer < 0) && (i_layer >= rcfd->Solver_Dict->number_of_layers)){
+        if((i_layer < 0) || (i_layer >= rcfd->Solver_Dict->number_of_layers)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
                          "[%d] rcfd_parallel_map_phase: invalid i_layer %d", myid, i_layer);

@@ -2032,7 +2032,6 @@ int test_parallel(rCFD_type *rcfd)
     Message0("\nStarting rCFD test 'parallel'\n");
 
     {
-        int ret_val;
         int i_proc;
         int root = 0;
         int count = 2;

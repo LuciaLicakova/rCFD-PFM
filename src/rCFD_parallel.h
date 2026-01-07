@@ -1901,7 +1901,7 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
  * @param i_phase   index of phase
  * @return 0 or -1 if error
  */
-int parallel_map_phase_data_shift(rCFD_type  *rcfd, int i_phase)
+int parallel_map_phase_data_shift(rCFD_type *rcfd, int i_phase)
 {
 #if RP_NODE
     if(rcfd){
@@ -1956,7 +1956,7 @@ int parallel_map_phase_data_shift(rCFD_type  *rcfd, int i_phase)
  * @param i_phase   index of phase
  * @return 0 or -1 if error
  */
-int parallel_map_phase_data(rCFD_type  *rcfd, int i_phase)
+int parallel_map_phase_data(rCFD_type *rcfd, int i_phase)
 {
 #if RP_NODE
     if(rcfd){

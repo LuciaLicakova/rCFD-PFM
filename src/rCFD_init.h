@@ -513,7 +513,7 @@ void init_prep_dict(rCFD_type *rcfd)
     rcfd->Prep_Dict->tracer_random_walk_on = NULL;
     rcfd->Prep_Dict->tracer_random_walk_velocity_ratio = NULL;
 
-    if(rcfd_is_shifts_from_displacement_fields_on(rcfd) == 0){
+    if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
 
         int phase_count = rcfd->Solver_Dict->number_of_phases;
 

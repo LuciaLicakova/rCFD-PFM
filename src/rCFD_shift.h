@@ -904,7 +904,7 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
 
     int     c0, c1;
 
-    int     cell_count =   rcfd_get_cell_count(rcfd, i_layer);
+    int     cell_count   = _CELL_DICT(i_layer).number_of_cells;
     int     shifts_count = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.shifts_count;
     int     data_count   = rcfd->Phase_Dict[i_phase].number_of_data;
     int     shift_format = rcfd->Solver_Dict->C2C_shift_format;

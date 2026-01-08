@@ -1964,10 +1964,10 @@ int prep_set_artificial_diffusivity(rCFD_type *rcfd, double *local_diff, C2C_Shi
 #if 1   // local vars init
     int     i_shift, i_dim, i_cell;
 
-    int     i_layer = rcfd_get_current_layer(rcfd);
+    int     i_layer = rcfd->Solver->current_layer;
 
     int     shifts_count = shifts->valid_shifts_count;
-    int     cell_count = rcfd_get_cell_count(rcfd, i_layer);
+    int     cell_count = _CELL_DICT(i_layer).number_of_cells;
 
     int     c1;
 
@@ -2090,9 +2090,9 @@ int prep_set_lagrangian_diffusivity(rCFD_type *rcfd, double *local_diff, double 
 #if RP_NODE
     int    i_dim, i_cell;
 
-    int    i_layer = rcfd_get_current_layer(rcfd);
+    int    i_layer = rcfd->Solver->current_layer;
 
-    int    cell_count = rcfd_get_cell_count(rcfd, i_layer);
+    int    cell_count = _CELL_DICT(i_layer).number_of_cells;
 
     double diff_const;
 
@@ -2129,8 +2129,8 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
 
     int i_layer = 0;
 
-    int phase_count = rcfd_get_phase_count(rcfd);
-    int cell_count =  rcfd_get_cell_count (rcfd, i_layer);
+    int phase_count = rcfd->Solver_Dict->number_of_phases;
+    int cell_count = _CELL_DICT(i_layer).number_of_cells;
 
     int timestep_size = rcfd->Solver_Dict->global_time_step;
 
@@ -2156,7 +2156,7 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
 
         // A . set Lagrangian diffusion based on convection of x and xx
         {
-            cfd_displ_diff = rcfd_get_cell_cfd_displ_diff(rcfd, i_layer, i_phase); //... get_cfd_displ_diff
+            cfd_displ_diff = _C(i_layer).cfd_displ_diff[i_phase];
 
             diff_lagrangian_phase = malloc(cell_count * sizeof(double));
             memset(diff_lagrangian_phase, 0, cell_count * sizeof(double));
@@ -2653,10 +2653,10 @@ int prep_write_norm(rCFD_type *rcfd)
 #if RP_NODE
     int i_norm;
     int i_layer = 0;
-    int i_frame = rcfd_get_current_frame(rcfd);
+    int i_frame = rcfd->Solver->current_frame;
     int i_state = rcfd->Solver->current_state;
     int total_number_of_norms;
-    int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
+    int int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
     int norm_count = int_cell_count;
     char file_name[80];
     FILE *f_out = NULL;
@@ -2702,8 +2702,8 @@ int prep_write_vof(rCFD_type *rcfd)
 
         int i_phase, i_cell;
         int i_layer = 0;
-        int i_frame = rcfd_get_current_frame(rcfd);
-        int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
+        int i_frame = rcfd->Solver->current_frame;
+        int int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
         int total_number_of_cells;
         int i_state = rcfd->Solver->current_state;
         char file_name[80];
@@ -2757,8 +2757,8 @@ int prep_write_local_diffusion(rCFD_type *rcfd)
         int i_phase, i_cell;
         int total_number_of_cells;
         int i_layer = 0;
-        int i_frame = rcfd_get_current_frame(rcfd);
-        int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
+        int i_frame = rcfd->Solver->current_frame;
+        int int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
         int i_state = rcfd->Solver->current_state;
         char file_name[80];
         FILE *f_out = NULL;
@@ -2813,8 +2813,8 @@ int prep_write_rec_user(rCFD_type *rcfd)
 
         int i_rec_user, i_cell;
         int i_state = rcfd->Solver->current_state;
-        int i_frame = rcfd_get_current_frame(rcfd);
-        int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
+        int i_frame = rcfd->Solver->current_frame;
+        int int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
         char file_name[80];
         FILE *f_out = NULL;
 

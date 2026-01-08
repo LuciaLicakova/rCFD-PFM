@@ -97,16 +97,7 @@
     void post_run_update_frame(rCFD_type* rcfd)
     {
 #if RP_NODE
-
-#if 1   // local vars
-
-#ifdef RCFD_LIB_ISLANDS
-        int     i_island;
-#endif
-
         FILE    *f_out = NULL;
-
-#endif
 
         report_stop_timer(rcfd, RCFD_TIMER_RUN_UPDATE);
 

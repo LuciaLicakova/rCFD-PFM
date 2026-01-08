@@ -18,7 +18,7 @@
 | sequence             | a number of consecutive frames                        |
 | jump                 | the switchover to a new sequence                      |
 | state                | the current flow state, i.e. the current database used |
-| island               | a subregion of the simulation domain with an individual recurrence pattern |
+| island               | a subregion of the simulation domain with an individual recurrence pattern (implementation incomplete) |
 | layer                | cell resolution level, where higher layers mean lower resolution |
 | (cell-to-cell) shift | an operation to mimic the convection process          |
 | (face) swap          | an operation to mimic the diffusion process           |
@@ -434,7 +434,6 @@ to modify the desired entry. Possible options are:
 | `"number_of_frames"`                   | integer  | `1`                 | number of database entries; must be > 0                                |
 | `"number_of_states"`                   | integer  | `1`                 | number of flow states; must be > 0                                     |
 | `"number_of_phases"`                   | integer  | `1`                 | number of phases; must be > 0                                          |
-| `"number_of_islands"`                  | integer  | `1`                 | number of regions with separate recurrence patterns; must be > 0; deactivated by default |
 | `"number_of_layers"`                   | integer  | `1`                 | number of grid resolution layers; implementation incomplete, must be `1` |
 | `"number_of_runs"`                     | integer  | `1`                 | number of time steps to execute in one call to `rcfd_run()`            |
 | **Sub-Model Flags**                    ||||

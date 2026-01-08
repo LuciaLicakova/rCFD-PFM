@@ -30,7 +30,6 @@
         short   number_of_frames;
         short   number_of_states;
         short   number_of_phases;
-        short   number_of_islands;
         short   number_of_layers;
         short   number_of_runs;
 
@@ -404,7 +403,6 @@
         double      **crossing_time;
 
         short       *hit_by_other_cell;
-        short       *island_id;
 
         double      *weight_after_shift;
         double      *weight_after_swap;

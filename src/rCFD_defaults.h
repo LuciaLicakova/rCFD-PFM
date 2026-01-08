@@ -55,7 +55,6 @@
         rcfd->Solver_Dict->number_of_frames =     1;
         rcfd->Solver_Dict->number_of_states =     1;
         rcfd->Solver_Dict->number_of_phases =     1;
-        rcfd->Solver_Dict->number_of_islands =    1;
         rcfd->Solver_Dict->number_of_layers =     1;
         rcfd->Solver_Dict->number_of_runs =       1;
 
@@ -563,7 +562,6 @@
         memset(_C(i_layer).crossing_time   [0], 0, phase_count * cell_count * sizeof(double));
 
         memset(_C(i_layer).hit_by_other_cell, 0, cell_count * sizeof(short));
-        memset(_C(i_layer).island_id,         0, cell_count * sizeof(short));
 
         memset(_C(i_layer).weight_after_shift, 0, cell_count * sizeof(double));
         memset(_C(i_layer).weight_after_swap,  0, cell_count * sizeof(double));

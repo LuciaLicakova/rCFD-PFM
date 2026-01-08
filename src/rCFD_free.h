@@ -280,8 +280,6 @@ void free_topo(rCFD_type *rcfd)
 
                 free(_C(i_layer).hit_by_other_cell);
 
-                free(_C(i_layer).island_id);
-
                 free(_C(i_layer).weight_after_shift);
                 free(_C(i_layer).weight_after_swap );
 

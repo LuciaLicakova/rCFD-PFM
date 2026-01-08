@@ -1960,30 +1960,6 @@ double* rcfd_get_cell_volume(void *handle, int i_layer)
 }
 
 /**
- * @brief get (process-local) cell island id array
- *
- * @param handle    pointer to previously created rCFD instance
- * @param i_layer   specifies the cell layer
- * @return pointer to cell island ids or NULL if handle or i_layer is invalid
- */
-short* rcfd_get_cell_island_id(void *handle, int i_layer)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
-            return NULL;
-
-        return _C(i_layer).island_id;
-    }
-#endif // RP_NODE
-
-    return NULL;
-}
-
-/**
  * @brief get (process-local) cell data array
  *
  * @param handle    pointer to previously created rCFD instance

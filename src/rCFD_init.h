@@ -1314,9 +1314,6 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
                     _C(i_layer + 1).volume[i_cell] = 0.0;
 
                     _C(i_layer + 1).number_of_children[i_cell] = 0;
-
-                    /* TODO account for multiple islands */
-                    _C(i_layer + 1).island_id[i_cell] = 0;
                 }
 
                 for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
@@ -1503,7 +1500,7 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
 
             }
 
-            /* 5.a fill upper layer vof (TODO island id)*/
+            /* 5.a fill upper layer vof */
             {
                 /* init vof((i_layer + 1)) */
                 for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){

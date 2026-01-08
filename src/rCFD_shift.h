@@ -1104,7 +1104,7 @@ void shift_fill(rCFD_type* rcfd, const int i_phase)
 
     if(i_layer > 0) return; // TODO: implement for layer>0
 
-    if( !waterproof_shifts){
+    if(!waterproof_shifts){
 
         parallel_map_phase_data_shift(rcfd, i_phase);
 

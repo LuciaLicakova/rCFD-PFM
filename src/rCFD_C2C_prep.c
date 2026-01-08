@@ -512,10 +512,10 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
             {
                 rand_real = (double)rand()/(double)RAND_MAX;
 
-                if( ((n_time % rcfd_get_monitoring_interval(myrcfd)) != 0) ||                   // not tracer start interval
-                    (CURRENT_TIME < rcfd->Solver_Dict->start_time_for_monitoring) ||            // too early to start tracers
-                    (rcfd_get_current_frame(myrcfd) >= rcfd_get_frame_count(myrcfd)) ||  // shifts database full
-                    (rand_real > (1./(double)rcfd->Prep_Dict->tracer_coarse_graining))){              // kill tracer due to coarse graining
+                if( ((n_time % rcfd_get_monitoring_interval(myrcfd)) != 0) ||               // not tracer start interval
+                    (CURRENT_TIME < rcfd->Solver_Dict->start_time_for_monitoring) ||        // too early to start tracers
+                    (rcfd_get_current_frame(myrcfd) >= rcfd_get_frame_count(myrcfd)) ||     // shifts database full
+                    (rand_real > (1./(double)rcfd->Prep_Dict->tracer_coarse_graining))){    // kill tracer due to coarse graining
 
                     PP_USER_REAL(p, p_invalid) = 1.0;
                     invalid_tracer_count[i_phase]++;
@@ -1117,7 +1117,6 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
                     }
                 }
             }end_c_loop(i_fluent_cell, t)
-
         }
 
         rcfd_report0(myrcfd, RCFD_REPORT_INFO,
@@ -1141,7 +1140,7 @@ void rCFD_update_displacement_fields(rCFD_type *rcfd)
     rCFD_set_displacement_fields(rcfd);
 
     rCFD_reset_displacement_fields(rcfd);
-#endif
+#endif // RP_NODE
 }
 
 /**
@@ -1338,7 +1337,7 @@ double *rCFD_update_norms(rCFD_type* rcfd)
 
         return norms;
     }
-#endif
+#endif // RP_NODE
 
     return NULL;
 }

@@ -157,9 +157,7 @@ void rcfd_read_db(void *handle)
     report_start_timer(rcfd, RCFD_TIMER_READ_DB);
 
     report_start_timer(rcfd, RCFD_TIMER_READ_SHIFT);
-
     shift_read(rcfd);
-
     post_read_shift(rcfd);
 
 #if MULTI_LAYER_IMPLEMENTATION_COMPLETE

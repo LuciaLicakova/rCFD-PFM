@@ -262,7 +262,6 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
 
         return dest_shifts_count;
     }
-
     else if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
             (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
 
@@ -309,7 +308,6 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
 
         return dest_shifts_count;
     }
-
     else{   // other shift_types
 
         report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN,

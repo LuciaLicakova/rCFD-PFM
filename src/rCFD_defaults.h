@@ -559,14 +559,14 @@
             _C(i_layer).grid_spacing[i_cell] = pow(_C(i_layer).volume[i_cell], (1.0/3.0));
         }
 
-        memset(_C(i_layer).average_velocity[0], 0.0, phase_count * cell_count * sizeof(double));
-        memset(_C(i_layer).crossing_time   [0], 0.0, phase_count * cell_count * sizeof(double));
+        memset(_C(i_layer).average_velocity[0], 0, phase_count * cell_count * sizeof(double));
+        memset(_C(i_layer).crossing_time   [0], 0, phase_count * cell_count * sizeof(double));
 
         memset(_C(i_layer).hit_by_other_cell, 0, cell_count * sizeof(short));
         memset(_C(i_layer).island_id,         0, cell_count * sizeof(short));
 
-        memset(_C(i_layer).weight_after_shift, 0.0, cell_count * sizeof(double));
-        memset(_C(i_layer).weight_after_swap,  0.0, cell_count * sizeof(double));
+        memset(_C(i_layer).weight_after_shift, 0, cell_count * sizeof(double));
+        memset(_C(i_layer).weight_after_swap,  0, cell_count * sizeof(double));
 
         if(_C(i_layer).vof != NULL){
 
@@ -686,11 +686,11 @@
 
             data_count = rcfd->Phase_Dict[i_phase].number_of_data;
 
-            memset(_C(i_layer).data[i_phase][0], 0.0, cell_count * data_count * sizeof(double));
+            memset(_C(i_layer).data[i_phase][0], 0, cell_count * data_count * sizeof(double));
         }
 
-        memset(_C(i_layer).data_shift[0], 0.0, cell_count * max_phase_data_count * sizeof(double));
-        memset(_C(i_layer).data_swap [0], 0.0, cell_count * max_phase_data_count * sizeof(double));
+        memset(_C(i_layer).data_shift[0], 0, cell_count * max_phase_data_count * sizeof(double));
+        memset(_C(i_layer).data_swap [0], 0, cell_count * max_phase_data_count * sizeof(double));
 
         memset(_C(i_layer).data_shift_updated, 0, cell_count * sizeof(short));
 
@@ -698,7 +698,7 @@
 
             if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
-                memset(_C(i_layer).local_diff[0][0], 0.0, phase_count * cell_count * sizeof(double));
+                memset(_C(i_layer).local_diff[0][0], 0, phase_count * cell_count * sizeof(double));
             }
             else{   // run mode
 
@@ -762,31 +762,31 @@
 
         if(_C(i_layer).drift_exchange != NULL){
 
-            memset(_C(i_layer).drift_exchange, 0.0, cell_count * sizeof(double));
+            memset(_C(i_layer).drift_exchange, 0, cell_count * sizeof(double));
         }
 
         if(_C(i_layer).cfd_displ != NULL){
 
-            memset(_C(i_layer).cfd_displ[0][0], 0.0, 3 * phase_count * cell_count * sizeof(double));
+            memset(_C(i_layer).cfd_displ[0][0], 0, 3 * phase_count * cell_count * sizeof(double));
         }
 
         if(_C(i_layer).cfd_displ_diff != NULL){
 
-            memset(_C(i_layer).cfd_displ_diff[0][0], 0.0, 6 * phase_count * cell_count * sizeof(double));
+            memset(_C(i_layer).cfd_displ_diff[0][0], 0, 6 * phase_count * cell_count * sizeof(double));
         }
 
-        memset(_C(i_layer).tmp, 0.0, cell_count * sizeof(double));
+        memset(_C(i_layer).tmp, 0, cell_count * sizeof(double));
 
         if(_C(i_layer).user != NULL){
 
-            memset(_C(i_layer).user[0], 0.0, cell_count * user_count * sizeof(double));
+            memset(_C(i_layer).user[0], 0, cell_count * user_count * sizeof(double));
         }
 
         if(_C(i_layer).rec_user != NULL){
 
             if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
-                 memset(_C(i_layer).rec_user[0][0], 0.0, cell_count * rec_user_count * sizeof(double));
+                 memset(_C(i_layer).rec_user[0][0], 0, cell_count * rec_user_count * sizeof(double));
             }
             else{   // run mode
 
@@ -794,7 +794,7 @@
                 char    file_name[80];
 
                 // first initialization
-                memset(_C(i_layer).rec_user[0][0], 0.0, frame_count * cell_count * rec_user_count * sizeof(double));
+                memset(_C(i_layer).rec_user[0][0], 0, frame_count * cell_count * rec_user_count * sizeof(double));
 
                 // open file
                 {

@@ -919,9 +919,9 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
     {
         parallel_map_phase_data(rcfd, i_phase);
 
-        memset(_C(i_layer).data_shift[0]     , 0.0, cell_count * data_count * sizeof(double));
-        memset(_C(i_layer).weight_after_shift, 0.0, cell_count * sizeof(double));
-        memset(_C(i_layer).data_shift_updated, 0  , cell_count * sizeof(short));
+        memset(_C(i_layer).data_shift[0]     , 0, cell_count * data_count * sizeof(double));
+        memset(_C(i_layer).weight_after_shift, 0, cell_count * sizeof(double));
+        memset(_C(i_layer).data_shift_updated, 0, cell_count * sizeof(short));
     }
 
     // event. fill w0 by w0char
@@ -1108,8 +1108,8 @@ void shift_fill(rCFD_type* rcfd, const int i_phase)
 
         parallel_map_phase_data_shift(rcfd, i_phase);
 
-        memset(_C(i_layer).data_swap[0],      0.0, cell_count * data_count * sizeof(double));
-        memset(_C(i_layer).weight_after_swap, 0.0, cell_count * sizeof(double));
+        memset(_C(i_layer).data_swap[0],      0, cell_count * data_count * sizeof(double));
+        memset(_C(i_layer).weight_after_swap, 0, cell_count * sizeof(double));
 
         fill_loop_count =  0;
 

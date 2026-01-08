@@ -464,9 +464,9 @@ void prep_test_displacement(rCFD_type *rcfd, int i_phase, int report_format)
     // alloc test_displ, initializations
     {
         test_displ = malloc_r_2d(cell_count, 3);
-        memset(test_displ[0], 0.0, (3 * cell_count));
+        memset(test_displ[0], 0, (3 * cell_count));
 
-        memset(_C(i_layer).weight_after_shift, 0.0, cell_count * sizeof(double));
+        memset(_C(i_layer).weight_after_shift, 0, cell_count * sizeof(double));
     }
 
     // loop C2Cs and set displacement field
@@ -1590,7 +1590,7 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
             }
 
             global_shifts_coords = malloc_r_2d(global_shifts_count, 3);
-            memset(global_shifts_coords[0], 0.0, 3 * global_shifts_count * sizeof(double));
+            memset(global_shifts_coords[0], 0, 3 * global_shifts_count * sizeof(double));
 
             if(shifts_to_my_node_coords_count > 0){
 
@@ -1630,7 +1630,7 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
             shift_allocate_lists(rcfd, &shifts_from_my_node, 4 * shifts_from_my_node_count, RCFD_SHIFT_TYPE_PREPARATION);
 
             shifts_from_my_node_coords = malloc_r_2d(shifts_from_my_node_count, 3);
-            memset(shifts_from_my_node_coords[0], 0.0, 3 * shifts_from_my_node_count * sizeof(double));
+            memset(shifts_from_my_node_coords[0], 0, 3 * shifts_from_my_node_count * sizeof(double));
 
             i_shift_from_my_node = 0;
 
@@ -1983,8 +1983,8 @@ int prep_set_artificial_diffusivity(rCFD_type *rcfd, double *local_diff, C2C_Shi
     {
         memset(shifts_to_c1_count, 0, cell_count * sizeof(int));
 
-        memset(c0_coord_mean[0], 0.0, 3 * cell_count * sizeof(double));
-        memset(c1_w0_sum,        0.0,     cell_count * sizeof(double));
+        memset(c0_coord_mean[0], 0, 3 * cell_count * sizeof(double));
+        memset(c1_w0_sum,        0,     cell_count * sizeof(double));
 
         for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
@@ -2020,7 +2020,7 @@ int prep_set_artificial_diffusivity(rCFD_type *rcfd, double *local_diff, C2C_Shi
 
     // loop shifts and accumulate c0_coord_diff_sqr
     {
-        memset(c0_coord_diff_sqr, 0.0, cell_count * sizeof(double));
+        memset(c0_coord_diff_sqr, 0, cell_count * sizeof(double));
 
         for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
@@ -2159,7 +2159,7 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
             cfd_displ_diff = rcfd_get_cell_cfd_displ_diff(rcfd, i_layer, i_phase); //... get_cfd_displ_diff
 
             diff_lagrangian_phase = malloc(cell_count * sizeof(double));
-            memset(diff_lagrangian_phase, 0.0, cell_count * sizeof(double));
+            memset(diff_lagrangian_phase, 0, cell_count * sizeof(double));
 
             prep_set_lagrangian_diffusivity(rcfd,
                                             diff_lagrangian_phase,
@@ -2170,7 +2170,7 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
         // B. estimate artificial (numerical) diffusion based on variance of sending cells' coordinates
         {
             diff_artificial_phase = malloc(cell_count * sizeof(double));
-            memset(diff_artificial_phase, 0.0, cell_count * sizeof(double));
+            memset(diff_artificial_phase, 0, cell_count * sizeof(double));
 
             prep_set_artificial_diffusivity(rcfd,
                                             diff_artificial_phase,

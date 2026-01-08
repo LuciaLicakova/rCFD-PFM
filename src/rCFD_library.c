@@ -559,7 +559,7 @@ int rcfd_set_vof(void *handle, int i_layer, double** cell_vof)
         }
 
         double *tmp = malloc(cell_count * sizeof(double));
-        memset(tmp, 0.0, cell_count * sizeof(double));
+        memset(tmp, 0, cell_count * sizeof(double));
 
         for(i_phase = 0; i_phase < phase_count; i_phase++){
 

@@ -850,7 +850,7 @@ void shift_read(rCFD_type* rcfd)
                    (shift_format != RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
                     report_error(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
-                        "[%2d] shift_read, binary file format is only implemented for shift format RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR",
+                        "[%d] shift_read: binary file format is only implemented for shift format RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR",
                         myid);
 
                     return;
@@ -1271,7 +1271,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
         if(f_out == NULL){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
-                         "[%2d] shift_write, could not open file %s",
+                         "[%d] shift_write: failed to open file %s",
                          myid, file_name);
 
             return -1;

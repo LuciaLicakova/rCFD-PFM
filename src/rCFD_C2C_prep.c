@@ -362,7 +362,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
             if(f_out == NULL){
 
                 rcfd_report0(myrcfd, RCFD_REPORT_ERROR,
-                             "rCFD_write_Tracer_Positions, failed to open file %s",
+                             "rCFD_write_Tracer_Positions: failed to open file %s",
                              rcfd->File_Dict->tracer_start_position_filename);
 
                 return;

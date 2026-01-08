@@ -2102,7 +2102,7 @@ void init_c2c(rCFD_type *rcfd)
         else{
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                         "init_c2c [%2d], shift_allocate_run failed",
+                         "[%d] init_c2c: shift_allocate_run failed",
                          myid);
         }
     }

@@ -1488,7 +1488,7 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
     if(i_warning > 0){
 
         report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                       "[%2d] prep_interpolate_shifts_inside_node: find_aligned_neighbors: list is full for %d cells",
+                       "[%d] prep_interpolate_shifts_inside_node: find_aligned_neighbors: list is full for %d cells",
                        myid, i_warning);
     }
 
@@ -1701,7 +1701,7 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
         *shifts_to_my_node_count = i_shift_to_my_node;
 
         report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-             "[%2d] prep_interpolate_parallel_shifts, global_shifts_count %d, i_shift_to_my_node %d",
+             "[%d] prep_interpolate_shifts_to_my_node: global_shifts_count %d, i_shift_to_my_node %d",
              myid, global_shifts_count, i_shift_to_my_node);
     }
 
@@ -1720,7 +1720,7 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
     }
 
     if(DEBUG_LOCAL) report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                                "[%2d] prep_interpolate_parallel_shifts, free", myid);
+                                "[%d] prep_interpolate_shifts_to_my_node: free", myid);
 
     return 0;
 

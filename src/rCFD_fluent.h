@@ -86,6 +86,8 @@
         rCFD_type *rcfd = (rCFD_type*)myrcfd;
         int i_dim, i_cell, i_fluent_cell, i_thread;
         int i_layer = rcfd_get_current_layer(myrcfd);
+        double  **cell_x = rcfd_get_cell_center(myrcfd, i_layer);
+
         Domain  *d = Get_Domain(1);
         Thread  *t;
 
@@ -99,7 +101,7 @@
                 if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
 
                     C_UDMI(i_fluent_cell, t, ((post? u_c2c1_x  : u_c2c0_x ) + i_dim))  = test_displ[i_cell][i_dim];
-                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim))  = _C(i_layer).x[i_cell][i_dim];
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim))  = cell_x[i_cell][i_dim];
                     C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim)) -= test_displ[i_cell][i_dim];
                 }
                 else{

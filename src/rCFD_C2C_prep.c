@@ -1022,13 +1022,14 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
     int     local_diff_on = rcfd_is_local_diffusion_on(myrcfd);
     int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
     double  x[3];
+    double  **cell_x = rcfd_get_cell_center(myrcfd, i_layer);
 
     Domain  *d = Get_Domain(1);
     Thread  *t = NULL, *t_phase = NULL;
 #endif
 
     // in case of moving geom update rCFD cell coords
-    if(rcfd->Solver_Dict->moving_geometry_on){
+    if(rcfd_is_moving_geometry_on(myrcfd)){
 
         thread_loop_c(t,d){begin_c_loop(i_fluent_cell, t){
 
@@ -1040,7 +1041,7 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
 
                 for(i_dim = 0; i_dim < 3; i_dim++){
 
-                    _C(i_layer).x[i_cell][i_dim] = x[i_dim];
+                    cell_x[i_cell][i_dim] = x[i_dim];
                 }
             }
         }end_c_loop(i_fluent_cell, t)}

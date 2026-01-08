@@ -1040,35 +1040,35 @@ void shift_data(rCFD_type* rcfd, const int i_phase)
         if(rcfd->Solver_Dict->mode != RCFD_MODE_RUN){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: only available in run mode", myid);
+                         "[%d] shift_data: only available in run mode", myid);
             return;
         }
 
         if((i_layer < 0) && (i_layer >= rcfd->Solver_Dict->number_of_layers)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: invalid i_layer %d", myid, i_layer);
+                         "[%d] shift_data: invalid i_layer %d", myid, i_layer);
             return;
         }
 
         if((i_frame < 0) && (i_frame >= rcfd->Solver_Dict->number_of_frames)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: invalid i_frame %d", myid, i_frame);
+                         "[%d] shift_data: invalid i_frame %d", myid, i_frame);
             return;
         }
 
         if((i_phase < 0) && (i_phase >= rcfd->Solver_Dict->number_of_phases)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: invalid i_phase %d", myid, i_phase);
+                         "[%d] shift_data: invalid i_phase %d", myid, i_phase);
             return;
         }
 
         if((i_state < 0) && (i_state >= rcfd->Solver_Dict->number_of_states)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: invalid i_state %d", myid, i_state);
+                         "[%d] shift_data: invalid i_state %d", myid, i_state);
             return;
         }
     }

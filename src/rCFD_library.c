@@ -162,7 +162,9 @@ void rcfd_read_db(void *handle)
 
     post_read_shift(rcfd);
 
-    //shift_create_shifts_for_upper_layers(rcfd);
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
+    shift_create_shifts_for_upper_layers(rcfd);
+#endif
 
     parallel_shift_init(rcfd);
 
@@ -191,7 +193,9 @@ void rcfd_run(void *handle)
         {
             run_update_state(rcfd);
 
-            //run_update_layer(rcfd);
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
+            run_update_layer(rcfd);
+#endif
 
             report_start_timer(rcfd, RCFD_TIMER_RUN_UPDATE);
             run_update_frame(rcfd);
@@ -1815,7 +1819,12 @@ void rcfd_map_layer(void *handle, int from, int to)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
         layer_map_from_to(rcfd, from, to);
+#else
+        report_error0(rcfd, RCFD_REPORT_CATEGORY_NOTSET,
+                      "Implementation of multiple cell layers is incomplete.");
+#endif // MULTI_LAYER_IMPLEMENTATION_COMPLETE
     }
 #endif // RP_NODE
 }

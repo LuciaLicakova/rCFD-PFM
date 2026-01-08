@@ -435,7 +435,7 @@ to modify the desired entry. Possible options are:
 | `"number_of_states"`                   | integer  | `1`                 | number of flow states; must be > 0                                     |
 | `"number_of_phases"`                   | integer  | `1`                 | number of phases; must be > 0                                          |
 | `"number_of_islands"`                  | integer  | `1`                 | number of regions with separate recurrence patterns; must be > 0; deactivated by default |
-| `"number_of_layers"`                   | integer  | `1`                 | number of grid resolution layers; must be > 0                          |
+| `"number_of_layers"`                   | integer  | `1`                 | number of grid resolution layers; implementation incomplete, must be `1` |
 | `"number_of_runs"`                     | integer  | `1`                 | number of time steps to execute in one call to `rcfd_run()`            |
 | **Sub-Model Flags**                    ||||
 | `"recurrence_process_on"`              | integer  | `1`                 | switch on/off frame sequences: `0` (off, stay at frame 0), `1` (on)    |
@@ -610,7 +610,7 @@ to modify the desired entry.
 Note that data is phase-specific and thus the `i_phase` parameter must be specified properly.
 Furthermore, since a phase can host multiple data the `i_data` index must be given.
 Finally, global balancing for `generic`, `concentration` and `temperature` data is 
-done by summation over `cell phase volume`, `cell mass` and `cell heat content`.     
+done by summation over `cell phase volume`, `cell mass` and `cell heat content`.
 Possible options are:
 
 | Dictionary Entry          | Type      | Default Value       | Note                                                                  |

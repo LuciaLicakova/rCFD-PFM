@@ -2173,8 +2173,10 @@ void init_all(rCFD_type *rcfd, int mode)
     init_data(rcfd);
 
     /* 17. Initialize layers */
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
     /* only used in run mode (preparation mode uses only base layer) */
-    //init_coarse_grid_layers(rcfd);
+    init_coarse_grid_layers(rcfd);
+#endif
 
     /* 18. Parallel grid communication */
     init_parallel_comm(rcfd);

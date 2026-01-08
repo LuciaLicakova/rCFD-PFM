@@ -26,7 +26,8 @@ void run_update_state(rCFD_type* rcfd)
 
 void run_update_layer(rCFD_type* rcfd)
 {
-#if 0 // RP_NODE
+#if RP_NODE
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
     int prev_layer = rcfd->Solver->current_layer;
 
     rcfd->Solver->current_layer = rcfd->rCFD_UDF->_user_set_layer(rcfd, rcfd->Solver->current_layer);
@@ -35,7 +36,8 @@ void run_update_layer(rCFD_type* rcfd)
 
         layer_map_from_to(rcfd, prev_layer, rcfd->Solver->current_layer);
     }
-#endif
+#endif // MULTI_LAYER_IMPLEMENTATION_COMPLETE
+#endif // RP_NODE
 }
 
 void run_update_frame(rCFD_type* rcfd)
@@ -134,12 +136,14 @@ void run_update_frame(rCFD_type* rcfd)
         rcfd->Solver->current_frame = 0;
     }
 
-    /* eventually, redistribute data on stitched vof fields
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
+    /* eventually, redistribute data on stitched vof fields */
     if(rcfd->Rec_Dict->adapt_vof_stitching_on){
 
         layer_map_data_to_new_vof(rcfd);
-    }*/
-#endif
+    }
+#endif // MULTI_LAYER_IMPLEMENTATION_COMPLETE
+#endif // RP_NODE
 }
 
 void run_update_balance(rCFD_type* rcfd)

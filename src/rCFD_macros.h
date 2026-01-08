@@ -27,6 +27,9 @@
     #define     CLOCKTIME                       clock
     #define     REPORT_BUFFER_SIZE              1024
 
+    // NOTE: implementation of multiple cell layers is currently incomplete
+    #define     MULTI_LAYER_IMPLEMENTATION_COMPLETE 0
+
 #endif
 
 #if 1   /* indices */

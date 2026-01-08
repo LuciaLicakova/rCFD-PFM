@@ -420,11 +420,6 @@ void layer_map_from_to(rCFD_type* rcfd, const short from_layer, const short to_l
 #endif
 }
 
-void layer_read(rCFD_type* rcfd)
-{
-    report_warning0(rcfd, RCFD_REPORT_CATEGORY_READ_DB, "layer_read: Not implemented yet!");
-}
-
 void layer_map_data_to_new_vof(rCFD_type* rcfd)
 {
 #if RP_NODE

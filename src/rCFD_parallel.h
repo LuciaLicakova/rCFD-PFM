@@ -29,7 +29,7 @@ void parallel_init                 (rCFD_type *rcfd, MPI_Comm communicator);
 void parallel_init_topology        (rCFD_type *rcfd, int i_layer);
 void parallel_expand_initial_fields(rCFD_type *rcfd, int i_layer);
 void parallel_shift_init           (rCFD_type *rcfd);
-void init_upper_layer_parallel_c2c (rCFD_type* rcfd);   // not active
+void init_upper_layer_parallel_c2c (rCFD_type* rcfd);
 
 void parallel_communicate         (rCFD_type *rcfd, double *cell_data, int i_layer, short comm_format);
 void parallel_communicate_data    (rCFD_type *rcfd, int i_layer, int i_phase, int i_data, short comm_format);
@@ -1092,7 +1092,8 @@ void parallel_shift_init(rCFD_type *rcfd)
 
 void init_upper_layer_parallel_c2c(rCFD_type* rcfd)
 {
-#if 0 // RP_NODE
+#if RP_NODE
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
     short   debug_this_code = 0;
 
     if(rcfd->Solver_Dict->number_of_layers > 1){
@@ -1380,7 +1381,8 @@ void init_upper_layer_parallel_c2c(rCFD_type* rcfd)
         }
 
     }
-#endif
+#endif // MULTI_LAYER_IMPLEMENTATION_COMPLETE
+#endif // RP_NODE
 }
 
 #endif

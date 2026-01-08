@@ -106,6 +106,16 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
                 return -1;
             }
 
+#if !MULTI_LAYER_IMPLEMENTATION_COMPLETE
+            if(value > 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                              "Implementation of multiple cell layers is incomplete.");
+                return -1;
+            }
+#endif // MULTI_LAYER_IMPLEMENTATION_COMPLETE
+
             rcfd->Solver_Dict->number_of_layers = value;
         }
         else if(strcmp(property, "number_of_runs") == 0){

@@ -1802,8 +1802,7 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
 
     // all nodes shift data depending on shift characteristics
     {
-
-        if( shift_weights_add_to_one && (!invalid_shifts_exist)){  // sum(w0(c1)) = 1 && w0 > 0
+        if(shift_weights_add_to_one && (!invalid_shifts_exist)){  // sum(w0(c1)) = 1 && w0 > 0
 
             for(i_shift = 0; i_shift < shifts_to_my_node_count; i_shift++){
 
@@ -1821,8 +1820,7 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
                 _C(i_layer).data_shift_updated[c1] = 1;
             }
         }
-
-        else if( !invalid_shifts_exist){ // w0 > 0
+        else if(!invalid_shifts_exist){ // w0 > 0
 
             for(i_shift = 0; i_shift < shifts_to_my_node_count; i_shift++){
 

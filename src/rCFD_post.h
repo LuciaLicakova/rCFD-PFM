@@ -177,7 +177,6 @@
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 if( (rcfd->Balance_Dict[i_phase][i_data].write_balance_to_file) &&
-
                     ((rcfd->Solver->global_run_counter % rcfd->Balance_Dict[i_phase][i_data].write_balance_to_file_interval) == 0)){
 
                     // open file

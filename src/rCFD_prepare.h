@@ -2138,7 +2138,7 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
     double **cfd_displ_diff = NULL;
 #endif
 
-    if( !rcfd->Solver_Dict->local_diff_on){
+    if(!rcfd->Solver_Dict->local_diff_on){
 
         return -1;
     }

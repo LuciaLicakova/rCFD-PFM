@@ -942,7 +942,7 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
 
     // shift data depending on shift characteristics
     {
-        if( shift_weights_add_to_one && (!invalid_shifts_exist)){  // sum(w0(c1)) = 1 && w0 > 0
+        if(shift_weights_add_to_one && (!invalid_shifts_exist)){  // sum(w0(c1)) = 1 && w0 > 0
 
             for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
@@ -961,8 +961,7 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
                 _C(i_layer).data_shift_updated[c1] = 1;
             }
         }
-
-        else if( !invalid_shifts_exist){ // w0 > 0
+        else if(!invalid_shifts_exist){ // w0 > 0
 
             for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
@@ -984,7 +983,6 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
                 _C(i_layer).data_shift_updated[c1] = 1;
             }
         }
-
         else{
 
             for(i_shift = 0; i_shift < shifts_count; i_shift++){
@@ -1126,7 +1124,7 @@ void shift_fill(rCFD_type* rcfd, const int i_phase)
                     c = c0; c0 = c1; c1 = c;
                 }
 
-                if( !_C(i_layer).data_shift_updated[c0]){
+                if(!_C(i_layer).data_shift_updated[c0]){
 
                     for(i_data = 0; i_data < data_count; i_data++){
 

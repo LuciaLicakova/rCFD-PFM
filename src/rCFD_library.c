@@ -489,36 +489,6 @@ int rcfd_interpolate_shifts(void *handle)
 }
 
 /**
- * @brief Generate field values of local diffusivity
- *        (accounting for Lagrangian and artificial diffusion)
- *
- * @param handle    pointer to previously created rCFD instance
- * @retval -1 Error
- * @retval 0 OK
- */
-int rcfd_set_local_diffusivity(void *handle)
-{
-#if RP_NODE
-
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                         "[%d] rcfd_set_local_diffusivity: only available in preparation mode", myid);
-            return -1;
-        }
-
-        return prep_set_local_diffusivity(rcfd);
-    }
-#endif
-
-    return -1;
-}
-
-/**
  * @brief sets vof field variable
  *
  * @param handle    pointer to previously created rCFD instance

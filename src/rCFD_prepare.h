@@ -2624,6 +2624,11 @@ int prep_set_fields(rCFD_type *rcfd, double *norm, double **vof, double **local_
                 }
             }
         }
+        else if(rcfd->Solver_Dict->shifts_from_displacement_fields_on &&
+                rcfd->Solver_Dict->local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED){
+
+            prep_set_local_diffusivity(rcfd);
+        }
     }
 
     rcfd->rCFD_UDF->_user_set_rec_vars(rcfd, 0);

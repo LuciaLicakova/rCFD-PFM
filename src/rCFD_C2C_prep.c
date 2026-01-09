@@ -1535,8 +1535,6 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
                 rcfd_create_shifts_from_displacement_fields(myrcfd);
 
                 rcfd_interpolate_shifts(myrcfd);
-
-                rcfd_set_local_diffusivity(myrcfd);
             }
         }
         // else tracer based shifts ...

@@ -489,7 +489,6 @@
     void default_Solver(rCFD_type* rcfd)
     {
 #if RP_NODE
-        rcfd->Solver->current_frame =  0;
         rcfd->Solver->current_state =  0;
         rcfd->Solver->upcoming_state = 0;
         rcfd->Solver->current_layer =  0;

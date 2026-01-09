@@ -78,7 +78,7 @@ DEFINE_ON_DEMAND(rCFD_init_all)
 #endif
 
     rcfd_report0(myrcfd, RCFD_REPORT_INFO,
-        "rCFD_init_all, rcfd initialized for preparation");
+                 "rCFD_init_all: rcfd initialized for preparation");
 }
 
 /*************************************************************************************/
@@ -136,8 +136,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
                 else{
 
                     rcfd_report0(myrcfd, RCFD_REPORT_ERROR,
-                                 "rCFD_analyse_CFD, THREAD_SUB_THREAD(t,i_phase) == NULL");
-
+                                 "rCFD_analyse_CFD: THREAD_SUB_THREAD(t,i_phase) == NULL");
                     return;
                 }
             }
@@ -195,7 +194,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
             }
 
             rcfd_report0(myrcfd, RCFD_REPORT_INFO,
-                         "rCFD_analyse_CFD, cell_crossing_time for phase %d (based on %d time-steps): [%e, %e]",
+                         "rCFD_analyse_CFD: cell_crossing_time for phase %d (based on %d time-steps): [%e, %e]",
                          i_phase, (rcfd->Solver->analyse_CFD_counter + 1), dt_cross_min[i_phase], dt_cross_max[i_phase]);
         }
 
@@ -206,11 +205,11 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
             time_steps_per_monitoring_interval = 1;
 
             rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
-                     "rCFD_analyse_CFD, set monitoring interval = 1");
+                         "rCFD_analyse_CFD: set monitoring interval = 1");
         }
 
         rcfd_report0(myrcfd, RCFD_REPORT_INFO,
-                     "rCFD_analyse_CFD, recommend %d time_steps_per_monitoring_interval (based on %d time-steps)",
+                     "rCFD_analyse_CFD: recommend %d time_steps_per_monitoring_interval (based on %d time-steps)",
                      time_steps_per_monitoring_interval, (rcfd->Solver->analyse_CFD_counter + 1));
     }
 
@@ -261,7 +260,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
         start_position_coords = (double*)malloc( start_position_coords_count * sizeof(double));
 
         rcfd_report0(myrcfd, RCFD_REPORT_DEBUG,
-                     "rCFD_write_Tracer_Positions, start_position_count %d",
+                     "rCFD_write_Tracer_Positions: start_position_count %d",
                      start_position_count);
     }
 
@@ -404,7 +403,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
             fclose(f_out);
 
             rcfd_report0(myrcfd, RCFD_REPORT_INFO,
-                         "rCFD_write_Tracer_Positions, wrote %d positions to file %s",
+                         "rCFD_write_Tracer_Positions: wrote %d positions to file %s",
                          global_start_postions_count, rcfd->File_Dict->tracer_start_position_filename);
         }
     }
@@ -438,7 +437,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
     if(!rcfd_is_initialized(myrcfd)){
 
         rcfd_report0(myrcfd, RCFD_REPORT_ERROR,
-                     "rcfd_init_tracers, rcfd is not yet initialized");
+                     "rcfd_init_tracers: rcfd is not yet initialized");
         return;
     }
 
@@ -467,7 +466,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
             if(C_PART(i_fluent_cell, t) != myid){
 
                 rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
-                     "rcfd_init_tracers, exterior start cell");
+                     "rcfd_init_tracers: exterior start cell");
             }
 
             i_thread = Fluent_Topo->global_cell_thread_id[i_fluent_thread];

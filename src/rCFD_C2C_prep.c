@@ -88,14 +88,14 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 #if RP_NODE
 
 #if 1   /* local vars */
-    int         i_layer, i_phase, i_cell, i_fluent_cell, i_thread;
-    int         phase_count = rcfd_get_phase_count(myrcfd);
-    int         time_steps_per_monitoring_interval, number_of_monitoring_steps;
-    double      v_mag, dt_cross_min_global;
-    double      *dt_cross_min, *dt_cross_max;
+    int     i_layer, i_phase, i_cell, i_fluent_cell, i_thread;
+    int     phase_count = rcfd_get_phase_count(myrcfd);
+    int     time_steps_per_monitoring_interval, number_of_monitoring_steps;
+    double  v_mag, dt_cross_min_global;
+    double  *dt_cross_min, *dt_cross_max;
 
-    Domain      *d = Get_Domain(1);
-    Thread      *t = NULL, *t_phase = NULL;
+    Domain  *d = Get_Domain(1);
+    Thread  *t = NULL, *t_phase = NULL;
 #endif
 
     rCFD_type *rcfd = (rCFD_type*)myrcfd;

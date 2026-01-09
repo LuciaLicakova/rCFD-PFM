@@ -13,6 +13,7 @@
 #ifndef RCFD_PREPARE_H
 #define RCFD_PREPARE_H
 
+#include <float.h>
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
 #include "rCFD_parallel.h"
@@ -193,7 +194,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
             // check all cells of myid
             if(!prim_shift_found){
 
-                min_dist_sq = 1.0e10;
+                min_dist_sq = DBL_MAX;
 
                 c0_min_dist = -1;
 

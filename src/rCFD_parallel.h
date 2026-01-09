@@ -1009,7 +1009,7 @@ void parallel_shift_init(rCFD_type *rcfd)
 
                                 if((node0 > -1) && (node0 == myid)){
 
-                                    shifts_out_count ++;
+                                    shifts_out_count++;
                                 }
                             }
 

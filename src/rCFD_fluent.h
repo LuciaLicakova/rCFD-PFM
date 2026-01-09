@@ -423,7 +423,7 @@
                             number_of_ext_faces++;
                         }
                     }
-                    else if(THREAD_ID(ct0) != THREAD_ID(ct1)) warning_interface_count ++;
+                    else if(THREAD_ID(ct0) != THREAD_ID(ct1)) warning_interface_count++;
 
                 }end_f_loop(i_fluent_face, t)}}
 

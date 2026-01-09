@@ -43,11 +43,11 @@ int  parallel_map_phase_data_shift(rCFD_type* rcfd, int i_phase);
 int  parallel_map_phase_data      (rCFD_type* rcfd, int i_phase);
 
 /**
- * @brief Initializes lists of shift structure by NULL ptr
+ * @brief Initializes all members of shift structure to NULL or 0
  *
- * @param rcfd           pointer to previously created rCFD instance
- * @param shifts         pointer to shift structure
- * @return 0 is success or -1 if error
+ * @param rcfd      pointer to previously created rCFD instance
+ * @param shifts    pointer to shift structure
+ * @return 0 if success or -1 if error
  */
 int shift_initialize_lists(rCFD_type* rcfd, C2C_Shift_type* shifts)
 {
@@ -79,7 +79,7 @@ int shift_initialize_lists(rCFD_type* rcfd, C2C_Shift_type* shifts)
  * @param rcfd           pointer to previously created rCFD instance
  * @param shifts         pointer to shifts to be initialized
  * @param shifts_count   length of list of shifts
- * @return 0 is success or -1 if error
+ * @return 0 if success or -1 if error
  */
 int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_count, int shifts_type)
 {
@@ -154,8 +154,8 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
     if((shifts_type == RCFD_SHIFT_TYPE_INCOMING) ||
        (shifts_type == RCFD_SHIFT_TYPE_OUTGOING)){
 
-        shifts->c0 =    malloc(shifts_count * sizeof(int));
-        shifts->c1 =    malloc(shifts_count * sizeof(int));
+        shifts->c0 = malloc(shifts_count * sizeof(int));
+        shifts->c1 = malloc(shifts_count * sizeof(int));
 
         switch (shift_format){
 

@@ -54,8 +54,6 @@
 
     swap_init(rcfd, i_phase);
 
-
-
     if(rcfd->Solver_Dict->local_diff_on){
 
         for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
@@ -714,7 +712,7 @@
 
                         _C(i_layer).data_swap[c0][i_data] +=   vol_flip
                                                                       * (  _C(i_layer).data[i_phase][c1][i_data]
-                                                                           - _C(i_layer).data[i_phase][c0][i_data])
+                                                                         - _C(i_layer).data[i_phase][c0][i_data])
                                                                       * 0.5;
                     }
                 }

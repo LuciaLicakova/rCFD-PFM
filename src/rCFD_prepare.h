@@ -796,6 +796,7 @@ void set_c0_coords(C2C_Shift_type *shifts, int shifts_count, double **cell_cente
     }
 #endif
 }
+
 /**
  * @brief Try to interpolate the vector vec_c0_cal by using a combination of cell centers.
  *

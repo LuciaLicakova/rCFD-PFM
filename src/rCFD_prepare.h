@@ -1534,8 +1534,6 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
 {
 #if RP_NODE
 
-#define DEBUG_LOCAL 1
-
 #if 1 // local vars
     int error;
 
@@ -1719,12 +1717,8 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
         }
     }
 
-    if(DEBUG_LOCAL) report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                                "[%d] prep_interpolate_shifts_to_my_node: free", myid);
-
     return 0;
 
-#undef DEBUG_LOCAL
 #endif // RP_NODE
     return -1;
 }

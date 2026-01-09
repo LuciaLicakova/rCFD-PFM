@@ -94,7 +94,7 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
 
         shift_initialize_lists(rcfd, shifts);
 
-        // return 0;
+        return 0;
     }
 
     shift_initialize_lists(rcfd, shifts); // sets NULL ptrs

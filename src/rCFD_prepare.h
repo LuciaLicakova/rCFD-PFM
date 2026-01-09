@@ -2129,11 +2129,6 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
 
     int timestep_size = rcfd->Solver_Dict->global_time_step;
 
-    enum arg_flags{
-      called_for_shifts_inside_node,
-      called_for_parallel_shifts
-    };
-
     double diff_local;
 
     double *diff_lagrangian_phase = NULL;

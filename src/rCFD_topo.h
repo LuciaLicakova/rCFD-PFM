@@ -957,7 +957,8 @@ void topo_init_neigh_cells(rCFD_type *rcfd, const short i_layer)
             if(i_warning > 0){
 
                 report_warning0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                                "topo_init_neigh_cells: in %d cells number_of_neigh_cells exceeds double of max_number_of_aligned_neigh_cells (%d)",
+                                "topo_init_neigh_cells: in %d cells number_of_neigh_cells "
+                                "exceeds double of max_number_of_aligned_neigh_cells (%d)",
                                 i_warning, max_neighbors);
             }
         }

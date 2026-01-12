@@ -52,6 +52,9 @@ int  parallel_map_phase_data      (rCFD_type* rcfd, int i_phase);
 int shift_initialize_lists(rCFD_type* rcfd, C2C_Shift_type* shifts)
 {
 #if RP_NODE
+    if(shifts == NULL)
+        return -1;
+
     shifts->c0 =        NULL;
     shifts->node0 =     NULL;
     shifts->node0char = NULL;

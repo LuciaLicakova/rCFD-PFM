@@ -248,7 +248,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
         }
     }
 
-    global_prim_shifts_not_found_count = PRF_GRSUM1(prim_shifts_not_found_count);
+    global_prim_shifts_not_found_count = PRF_GISUM1(prim_shifts_not_found_count);
 
     // try to find remaining prim shifts on other nodes
     if(global_prim_shifts_not_found_count > 0){
@@ -1669,7 +1669,7 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
     {
         free_lists_of_shift(rcfd, &global_shifts );
 
-        global_shifts_count = PRF_GRSUM1(shifts_from_my_node_count);
+        global_shifts_count = PRF_GISUM1(shifts_from_my_node_count);
 
         shift_allocate_lists(rcfd, &global_shifts, global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
 

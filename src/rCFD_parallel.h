@@ -1725,7 +1725,7 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
             }
         }
 
-        transfer_data_count = PRF_GRSUM1(data_from_shifts_out_count);
+        transfer_data_count = PRF_GISUM1(data_from_shifts_out_count);
 
         int *recvcounts = malloc(sizeof(int) * compute_node_count);
         int *displs =     malloc(sizeof(int) * compute_node_count);

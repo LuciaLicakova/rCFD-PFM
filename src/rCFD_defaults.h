@@ -783,7 +783,7 @@
 
             if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
-                 memset(_C(i_layer).rec_user[0][0], 0, cell_count * rec_user_count * sizeof(double));
+                memset(_C(i_layer).rec_user[0][0], 0, cell_count * rec_user_count * sizeof(double));
             }
             else{   // run mode
 

@@ -42,6 +42,8 @@
     #define     _F(i_layer)                     rcfd->Topo->Face[i_layer]
     #define     _N(i_layer)                     rcfd->Topo->Node[i_layer]
 
+    #define     _MPI_Cell                       rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer]
+
 #endif
 
 #if 1   /* macros for rCFD_prep (mostly Fluent - specific) */

@@ -37,11 +37,6 @@ void parallel_shift_data          (rCFD_type *rcfd, int i_state, int i_phase, in
 int  parallel_map_phase_data_shift(rCFD_type *rcfd, int i_phase);
 int  parallel_map_phase_data      (rCFD_type *rcfd, int i_phase);
 
-#if 1 /* macros */
-
-    #define     _MPI_Cell               rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer]
-
-#endif
 
 #if 1 // parallel utilities
 

@@ -17,6 +17,11 @@
 #include "rCFD_fluent.h"
 #include "rCFD_user.h"
 
+#if RP_NODE
+static int g_uds_offset = 0;
+static int g_start_timestep = 0;
+#endif
+
 // case-specific udf extensions
 #if 1
 
@@ -59,6 +64,9 @@
 DEFINE_ON_DEMAND(rCFD_init_all)
 /*************************************************************************************/
 {
+#if RP_NODE
+    g_start_timestep = N_TIME + 1;
+#endif
     fluent_init_topo();
 
     rcfd_open_no_mpi(0, NULL, &myrcfd);
@@ -72,10 +80,6 @@ DEFINE_ON_DEMAND(rCFD_init_all)
     user_register_functions(myrcfd);
 
     rcfd_init(myrcfd, RCFD_MODE_PREPARATION);
-
-#if RP_NODE
-    g_start_timestep = N_TIME + 1;
-#endif
 
     rcfd_report0(myrcfd, RCFD_REPORT_INFO,
                  "rCFD_init_all: rcfd initialized for preparation");

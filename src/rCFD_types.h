@@ -505,7 +505,7 @@
 
         double        *w0;
 
-        double        *dist;                        // only RCFD_MODE_PREPARATION
+        double        *dist_sq;                     // only RCFD_MODE_PREPARATION
 
         double        **c0_coords, **displ;         // only RCFD_MODE_PREPARATION
 

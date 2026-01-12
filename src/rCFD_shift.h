@@ -60,7 +60,7 @@ int shift_initialize_lists(rCFD_type* rcfd, C2C_Shift_type* shifts)
     shifts->w0 =        NULL;
     shifts->w0char =    NULL;
 
-    shifts->dist =      NULL;
+    shifts->dist_sq =   NULL;
     shifts->c0_coords = NULL;
     shifts->displ =     NULL;
 
@@ -103,15 +103,15 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
 
     if(shifts_type == RCFD_SHIFT_TYPE_PREPARATION){
 
-        shifts->c0 =    malloc(shifts_count * sizeof(int));
-        shifts->node0 = malloc(shifts_count * sizeof(int));
-        shifts->c1 =    malloc(shifts_count * sizeof(int));
-        shifts->node1 = malloc(shifts_count * sizeof(int));
-        shifts->w0 =    malloc(shifts_count * sizeof(double));
-        shifts->dist =  malloc(shifts_count * sizeof(double));
+        shifts->c0      = malloc(shifts_count * sizeof(int));
+        shifts->node0   = malloc(shifts_count * sizeof(int));
+        shifts->c1      = malloc(shifts_count * sizeof(int));
+        shifts->node1   = malloc(shifts_count * sizeof(int));
+        shifts->w0      = malloc(shifts_count * sizeof(double));
+        shifts->dist_sq = malloc(shifts_count * sizeof(double));
 
         shifts->c0_coords = malloc_r_2d(shifts_count, 3);
-        shifts->displ =     malloc_r_2d(shifts_count, 3);
+        shifts->displ     = malloc_r_2d(shifts_count, 3);
 
         return 0;
     }
@@ -278,12 +278,12 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
-        dest->c0    [dest_index] = source->c0    [source_index];
-        dest->node0 [dest_index] = source->node0 [source_index];
-        dest->c1    [dest_index] = source->c1    [source_index];
-        dest->node1 [dest_index] = source->node1 [source_index];
-        dest->w0    [dest_index] = source->w0    [source_index];
-        dest->dist  [dest_index] = source->dist  [source_index];
+        dest->c0     [dest_index] = source->c0     [source_index];
+        dest->node0  [dest_index] = source->node0  [source_index];
+        dest->c1     [dest_index] = source->c1     [source_index];
+        dest->node1  [dest_index] = source->node1  [source_index];
+        dest->w0     [dest_index] = source->w0     [source_index];
+        dest->dist_sq[dest_index] = source->dist_sq[source_index];
 
         memcpy(&dest->c0_coords [dest_index][0], &source->c0_coords [source_index][0], 3 * sizeof(double));
         memcpy(&dest->displ     [dest_index][0], &source->displ     [source_index][0], 3 * sizeof(double));
@@ -359,12 +359,12 @@ int shift_copy_sequence_in_list(rCFD_type* rcfd,
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
-        memcpy(&dest->c0   [dest_index], &source->c0   [source_index], sequence_len * sizeof(int));
-        memcpy(&dest->node0[dest_index], &source->node0[source_index], sequence_len * sizeof(int));
-        memcpy(&dest->c1   [dest_index], &source->c1   [source_index], sequence_len * sizeof(int));
-        memcpy(&dest->node1[dest_index], &source->node1[source_index], sequence_len * sizeof(int));
-        memcpy(&dest->w0   [dest_index], &source->w0   [source_index], sequence_len * sizeof(double));
-        memcpy(&dest->dist [dest_index], &source->dist [source_index], sequence_len * sizeof(double));
+        memcpy(&dest->c0     [dest_index], &source->c0     [source_index], sequence_len * sizeof(int));
+        memcpy(&dest->node0  [dest_index], &source->node0  [source_index], sequence_len * sizeof(int));
+        memcpy(&dest->c1     [dest_index], &source->c1     [source_index], sequence_len * sizeof(int));
+        memcpy(&dest->node1  [dest_index], &source->node1  [source_index], sequence_len * sizeof(int));
+        memcpy(&dest->w0     [dest_index], &source->w0     [source_index], sequence_len * sizeof(double));
+        memcpy(&dest->dist_sq[dest_index], &source->dist_sq[source_index], sequence_len * sizeof(double));
 
         memcpy(&dest->c0_coords[dest_index][0], &source->c0_coords[source_index][0], 3 * sequence_len * sizeof(double));
         memcpy(&dest->displ    [dest_index][0], &source->displ    [source_index][0], 3 * sequence_len * sizeof(double));
@@ -403,12 +403,12 @@ int shift_is_index_valid(rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, in
         int i_layer = rcfd->Solver->current_layer;
         int cell_count = _CELL_DICT(i_layer).number_of_cells;
 
-        if((shift->c0   [i_shift] < 0) || (shift->c0   [i_shift] >= cell_count        )) return 0;
-        if((shift->node0[i_shift] < 0) || (shift->node0[i_shift] >= compute_node_count)) return 0;
-        if((shift->c1   [i_shift] < 0) || (shift->c1   [i_shift] >= cell_count        )) return 0;
-        if((shift->node1[i_shift] < 0) || (shift->node1[i_shift] >= compute_node_count)) return 0;
-        if (shift->w0   [i_shift] < 0.0) return 0;
-        if (shift->dist [i_shift] < 0.0) return 0;
+        if((shift->c0     [i_shift] < 0) || (shift->c0   [i_shift] >= cell_count        )) return 0;
+        if((shift->node0  [i_shift] < 0) || (shift->node0[i_shift] >= compute_node_count)) return 0;
+        if((shift->c1     [i_shift] < 0) || (shift->c1   [i_shift] >= cell_count        )) return 0;
+        if((shift->node1  [i_shift] < 0) || (shift->node1[i_shift] >= compute_node_count)) return 0;
+        if (shift->w0     [i_shift] < 0.0) return 0;
+        if (shift->dist_sq[i_shift] < 0.0) return 0;
 
         // no checks for co_coords, displ
 
@@ -438,17 +438,17 @@ int shift_is_valid(rCFD_type* rcfd, C2C_Shift_type *shift, int shift_type)
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
-        if(!shift->c0   ) return 0;
-        if(!shift->node0) return 0;
-        if(!shift->c1   ) return 0;
-        if(!shift->node1) return 0;
-        if(!shift->w0   ) return 0;
-        if(!shift->dist ) return 0;
+        if(!shift->c0     ) return 0;
+        if(!shift->node0  ) return 0;
+        if(!shift->c1     ) return 0;
+        if(!shift->node1  ) return 0;
+        if(!shift->w0     ) return 0;
+        if(!shift->dist_sq) return 0;
 
-        if(!shift->c0_coords    ) return 0;
-        if(!shift->displ        ) return 0;
-        if(!shift->c0_coords[0] ) return 0;
-        if(!shift->displ[0]     ) return 0;
+        if(!shift->c0_coords   ) return 0;
+        if(!shift->displ       ) return 0;
+        if(!shift->c0_coords[0]) return 0;
+        if(!shift->displ[0]    ) return 0;
 
         int i_shift;
 

@@ -230,11 +230,11 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
             // write all other shifts into lists of other nodes
             if(!prim_shift_found){
 
-                prim_shifts_not_found.c0   [prim_shifts_not_found_count] =  c0_min_dist;
-                prim_shifts_not_found.node0[prim_shifts_not_found_count] =  myid;
-                prim_shifts_not_found.c1   [prim_shifts_not_found_count] =  c1;
-                prim_shifts_not_found.node1[prim_shifts_not_found_count] =  myid;
-                prim_shifts_not_found.dist [prim_shifts_not_found_count] =  min_dist_sq;
+                prim_shifts_not_found.c0     [prim_shifts_not_found_count] = c0_min_dist;
+                prim_shifts_not_found.node0  [prim_shifts_not_found_count] = myid;
+                prim_shifts_not_found.c1     [prim_shifts_not_found_count] = c1;
+                prim_shifts_not_found.node1  [prim_shifts_not_found_count] = myid;
+                prim_shifts_not_found.dist_sq[prim_shifts_not_found_count] = min_dist_sq;
 
                 for(i_dim = 0; i_dim < 3; i_dim++){
 
@@ -285,7 +285,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
 
                     if(is_point_inside_box(x_displ, _C(i_layer).x_min_node, _C(i_layer).x_max_node)){
 
-                        min_dist_sq = global_prim_shifts_not_found.dist[i_shift];
+                        min_dist_sq = global_prim_shifts_not_found.dist_sq[i_shift];
 
                         c0_min_dist = -1;
 
@@ -305,9 +305,9 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
 
                         if(c0_min_dist != -1){
 
-                            global_prim_shifts_not_found.c0   [i_shift] =  c0_min_dist;
-                            global_prim_shifts_not_found.node0[i_shift] =  myid;
-                            global_prim_shifts_not_found.dist [i_shift] =  min_dist_sq;
+                            global_prim_shifts_not_found.c0     [i_shift] = c0_min_dist;
+                            global_prim_shifts_not_found.node0  [i_shift] = myid;
+                            global_prim_shifts_not_found.dist_sq[i_shift] = min_dist_sq;
 
                             for(i_dim = 0; i_dim < 3; i_dim++){
 
@@ -338,12 +338,11 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
 
                     for(i_shift = 0; i_shift < global_prim_shifts_not_found_count; i_shift++){
 
-                        if(list_of_dist[i_shift] < global_prim_shifts_not_found.dist[i_shift]){
+                        if(list_of_dist[i_shift] < global_prim_shifts_not_found.dist_sq[i_shift]){
 
-                            global_prim_shifts_not_found.c0   [i_shift] = list_of_c0[i_shift];
-                            global_prim_shifts_not_found.node0[i_shift] = i_node;
-
-                            global_prim_shifts_not_found.dist [i_shift] = list_of_dist[i_shift];
+                            global_prim_shifts_not_found.c0     [i_shift] = list_of_c0[i_shift];
+                            global_prim_shifts_not_found.node0  [i_shift] = i_node;
+                            global_prim_shifts_not_found.dist_sq[i_shift] = list_of_dist[i_shift];
 
                             for(i_dim = 0; i_dim < 3; i_dim++){
 
@@ -361,7 +360,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
             if(myid> 0){
 
                 PRF_CSEND_INT (node_zero, global_prim_shifts_not_found.c0,               global_prim_shifts_not_found_count, myid);
-                PRF_CSEND_REAL(node_zero, global_prim_shifts_not_found.dist,             global_prim_shifts_not_found_count, myid);
+                PRF_CSEND_REAL(node_zero, global_prim_shifts_not_found.dist_sq,          global_prim_shifts_not_found_count, myid);
                 PRF_CSEND_REAL(node_zero, global_prim_shifts_not_found.c0_coords[0], 3 * global_prim_shifts_not_found_count, myid);
             }
 

@@ -884,12 +884,12 @@
 
             for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
-                rcfd->C2C_Prep[i_phase].c0   [i_shift] = -1;
-                rcfd->C2C_Prep[i_phase].node0[i_shift] = -1;
-                rcfd->C2C_Prep[i_phase].c1   [i_shift] = -1;
-                rcfd->C2C_Prep[i_phase].node1[i_shift] = -1;
-                rcfd->C2C_Prep[i_phase].w0   [i_shift] = 0.0;
-                rcfd->C2C_Prep[i_phase].dist [i_shift] = 0.0;
+                rcfd->C2C_Prep[i_phase].c0      [i_shift] = -1;
+                rcfd->C2C_Prep[i_phase].node0   [i_shift] = -1;
+                rcfd->C2C_Prep[i_phase].c1      [i_shift] = -1;
+                rcfd->C2C_Prep[i_phase].node1   [i_shift] = -1;
+                rcfd->C2C_Prep[i_phase].w0      [i_shift] = 0.0;
+                rcfd->C2C_Prep[i_phase].dist_sq [i_shift] = 0.0;
 
                 for(i_dim = 0; i_dim < 3; i_dim++){
 

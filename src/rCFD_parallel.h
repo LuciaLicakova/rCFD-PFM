@@ -226,12 +226,12 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
             displs[i_node] = displs[i_node-1] + recvcounts[i_node-1];
         }
 
-        PRF_GATHERV_INT (dest_shifts->c0,    source_shifts.c0,    recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_INT (dest_shifts->node0, source_shifts.node0, recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_INT (dest_shifts->c1,    source_shifts.c1,    recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_INT (dest_shifts->node1, source_shifts.node1, recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_REAL(dest_shifts->w0,    source_shifts.w0,    recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_REAL(dest_shifts->dist,  source_shifts.dist,  recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT (dest_shifts->c0,       source_shifts.c0,       recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT (dest_shifts->node0,    source_shifts.node0,    recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT (dest_shifts->c1,       source_shifts.c1,       recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT (dest_shifts->node1,    source_shifts.node1,    recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_REAL(dest_shifts->w0,       source_shifts.w0,       recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_REAL(dest_shifts->dist_sq,  source_shifts.dist_sq,  recvcounts, source_shifts_count, displs, 0);
 
         // adapt source_shifts_count, displ and recvcounts for flattened 2-dim arrays
         {
@@ -344,12 +344,12 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
-        PRF_BCAST_INT (shifts->c0,    shifts_count, source_node);
-        PRF_BCAST_INT (shifts->node0, shifts_count, source_node);
-        PRF_BCAST_INT (shifts->c1,    shifts_count, source_node);
-        PRF_BCAST_INT (shifts->node1, shifts_count, source_node);
-        PRF_BCAST_REAL(shifts->w0,    shifts_count, source_node);
-        PRF_BCAST_REAL(shifts->dist,  shifts_count, source_node);
+        PRF_BCAST_INT (shifts->c0,      shifts_count, source_node);
+        PRF_BCAST_INT (shifts->node0,   shifts_count, source_node);
+        PRF_BCAST_INT (shifts->c1,      shifts_count, source_node);
+        PRF_BCAST_INT (shifts->node1,   shifts_count, source_node);
+        PRF_BCAST_REAL(shifts->w0,      shifts_count, source_node);
+        PRF_BCAST_REAL(shifts->dist_sq, shifts_count, source_node);
 
         PRF_BCAST_REAL(shifts->c0_coords[0], 3 * shifts_count, source_node);
         PRF_BCAST_REAL(shifts->displ[0],     3 * shifts_count, source_node);

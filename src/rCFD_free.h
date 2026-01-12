@@ -35,17 +35,17 @@ void free_lists_of_shift(rCFD_type *rcfd, C2C_Shift_type *shifts)
 
     if(shifts != NULL){
 
-        free(shifts->c0       );
-        free(shifts->node0    );
+        free(shifts->c0);
+        free(shifts->node0);
         free(shifts->node0char);
-        free(shifts->c1       );
-        free(shifts->node1    );
-        free(shifts->w0       );
-        free(shifts->w0char   );
-        free(shifts->dist     );
+        free(shifts->c1);
+        free(shifts->node1);
+        free(shifts->w0);
+        free(shifts->w0char);
+        free(shifts->dist_sq);
 
         free_r_2d(shifts->c0_coords);
-        free_r_2d(shifts->displ    );
+        free_r_2d(shifts->displ);
 
         shift_initialize_lists(rcfd, shifts); // sets NULL ptrs
     }

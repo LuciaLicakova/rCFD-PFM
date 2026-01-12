@@ -18,7 +18,6 @@
 void free_report(rCFD_type *rcfd);
 void free_parallel(rCFD_type *rcfd);
 void free_user(rCFD_type *rcfd);
-void free_lists_of_shift(rCFD_type *rcfd, C2C_Shift_type *shifts);
 
 void free_rcfd(rCFD_type *rcfd)
 {
@@ -46,8 +45,6 @@ void free_lists_of_shift(rCFD_type *rcfd, C2C_Shift_type *shifts)
 
         free_r_2d(shifts->c0_coords);
         free_r_2d(shifts->displ);
-
-        shift_initialize_lists(rcfd, shifts); // sets NULL ptrs
     }
 
 #endif

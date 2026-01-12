@@ -85,12 +85,12 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
 {
 #if RP_NODE
 
+    shift_initialize_lists(rcfd, shifts);
+
     if(shifts_count < 0){
 
         return -1;
     }
-
-    shift_initialize_lists(rcfd, shifts);
 
     if(shifts_count == 0){
 

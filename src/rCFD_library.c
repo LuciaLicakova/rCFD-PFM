@@ -584,26 +584,8 @@ int rcfd_write_shifts(void *handle)
             return -1;
         }
 
-        int write_C2C_now = 1;
-
-        // decide whether to write C2C shifts at this function call
         {
-            // tracer based generation of cell-to-cell shifts (old version)
-            if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
-
-                int shifts_ready2write = PRF_GIHIGH1(rcfd->Solver->shifts_ready2write);
-                write_C2C_now = write_C2C_now && shifts_ready2write;
-            }
-            // displacement field based generation of cell-to-cell shifts
-            else{
-
-                write_C2C_now = write_C2C_now && (rcfd->Solver->displ_reset_counter > 1);
-            }
-        }
-
-        if(write_C2C_now){
-
-            int stored_C2C_count, global_stored_C2C_count;
+            int stored_C2C_count;
 
             i_state = rcfd->Solver->current_state;
             i_layer = rcfd->Solver->current_layer;
@@ -611,21 +593,14 @@ int rcfd_write_shifts(void *handle)
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                 stored_C2C_count = shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
-                global_stored_C2C_count = PRF_GISUM1(stored_C2C_count);
+                stored_C2C_count = PRF_GISUM1(stored_C2C_count);
 
                 report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
                              "rcfd_write_shifts: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
-                             global_stored_C2C_count, i_state, i_frame, i_phase, i_layer);
+                             stored_C2C_count, i_state, i_frame, i_phase, i_layer);
             }
 
             rcfd->Solver->current_frame++;
-            rcfd->Solver->shifts_ready2write = 0;
-        }
-        else{
-
-           rcfd_report0(rcfd, RCFD_REPORT_INFO,
-                        "rcfd_write_shifts: no shifts written; already wrote %d frames",
-                        i_frame);
         }
 
         return 0;

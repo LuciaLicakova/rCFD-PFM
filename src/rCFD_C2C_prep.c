@@ -1288,6 +1288,45 @@ DEFINE_PROFILE(rCFD_inlet_bc, t, i_uds)
 }
 
 /**
+ * @brief Write the cell-to-cell shifts of the current monitoring interval to the database
+ * @param rcfd  pointer to previously created rCFD instance
+ */
+void rCFD_write_C2Cs(rCFD_type *rcfd)
+{
+#if RP_NODE
+
+    int write_C2C_now = (rcfd_get_current_frame(myrcfd) < rcfd_get_frame_count(myrcfd));
+
+    // decide whether to write C2C shifts at this function call
+    {
+        // tracer based generation of cell-to-cell shifts (old version)
+        if(rcfd_is_shifts_from_displacement_fields_on(myrcfd) == 0){
+
+            int shifts_ready2write = PRF_GIHIGH1(rcfd->Solver->shifts_ready2write);
+            write_C2C_now = write_C2C_now && shifts_ready2write;
+        }
+        // displacement field based generation of cell-to-cell shifts
+        else{
+
+            write_C2C_now = write_C2C_now && (rcfd->Solver->displ_reset_counter > 1);
+        }
+    }
+
+    if(write_C2C_now){
+
+        rcfd_write_shifts(myrcfd);
+        rcfd->Solver->shifts_ready2write = 0;
+    }
+    else{
+
+       rcfd_report0(myrcfd, RCFD_REPORT_INFO,
+                    "rCFD_write_C2Cs: no shifts written; already wrote %d frames",
+                    rcfd_get_current_frame(myrcfd));
+    }
+#endif // RP_NODE
+}
+
+/**
  * @brief Calculate the recurrence norms for the current monitoring interval
  * @param rcfd  pointer to previously created rCFD instance
  * @return pointer to an allocated array containing the updated norm values
@@ -1543,10 +1582,9 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
         }
         // else tracer based shifts ...
 
-        rCFD_write_fields(rcfd); // has to be after rcfd_create_local_diffusivity and
-                                 // before rcfd_write_shifts, needs solver specific input
+        rCFD_write_fields(rcfd);
 
-        rcfd_write_shifts(myrcfd);
+        rCFD_write_C2Cs(rcfd);
     }
 #endif
 }

@@ -1000,7 +1000,7 @@ void parallel_shift_init(rCFD_type *rcfd)
 
                             for(i_shift = 0; i_shift < transfer_shifts_count; i_shift++){
 
-                                node0 = shifts_get_node0(rcfd, global_shifts, i_shift);
+                                node0 = shifts_get_node0(rcfd, &global_shifts, i_shift);
 
                                 if((node0 > -1) && (node0 == myid)){
 
@@ -1016,7 +1016,7 @@ void parallel_shift_init(rCFD_type *rcfd)
 
                             for(i_shift = 0; i_shift < transfer_shifts_count; i_shift++){
 
-                                node0 = shifts_get_node0(rcfd, global_shifts, i_shift);
+                                node0 = shifts_get_node0(rcfd, &global_shifts, i_shift);
 
                                 if((node0 > -1) && (node0 == myid)){
 
@@ -1043,7 +1043,7 @@ void parallel_shift_init(rCFD_type *rcfd)
 
                                 for(i_shift = 0; i_shift < transfer_shifts_count; i_shift++){
 
-                                    node0 = shifts_get_node0(rcfd, global_shifts, i_shift);
+                                    node0 = shifts_get_node0(rcfd, &global_shifts, i_shift);
 
                                     if((node0 > -1) && (node0 == i_node)){
 

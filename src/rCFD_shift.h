@@ -337,10 +337,13 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
  * @param source        source shift list
  * @param source_index  start index in source shift list
  * @param sequence_len  length of sequence
+ * @retval -1 Error
+ * @retval 0 OK
  */
 int shift_copy_sequence_in_list(rCFD_type* rcfd,
                                 C2C_Shift_type *dest, int dest_index,
-                                C2C_Shift_type *source, int source_index, int sequence_len,
+                                C2C_Shift_type *source, int source_index,
+                                int sequence_len,
                                 int shift_type)
 {
 #if RP_NODE
@@ -370,9 +373,9 @@ int shift_copy_sequence_in_list(rCFD_type* rcfd,
 
         memcpy(&dest->c0_coords[dest_index][0], &source->c0_coords[source_index][0], 3 * sequence_len * sizeof(double));
         memcpy(&dest->displ    [dest_index][0], &source->displ    [source_index][0], 3 * sequence_len * sizeof(double));
-    }
 
-    return 0;
+        return 0;
+    }
 
 #endif
     return -1;

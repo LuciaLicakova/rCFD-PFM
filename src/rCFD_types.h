@@ -480,7 +480,7 @@
         RCFD_SHIFT_C0_N0_C1_W0CHAR,
         RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR,
         RCFD_SHIFT_FORMAT_MAX
-    } rcfd_c2c_shift_type;
+    } rcfd_c2c_shift_format;
 
     /**
      * Cell-to-cell shift type names
@@ -492,7 +492,7 @@
         RCFD_SHIFT_TYPE_OUTGOING,
         RCFD_SHIFT_TYPE_UNKNOWN,
         RCFD_SHIFT_TYPE_MAX
-    } rcfd_c2c_shift_format;
+    } rcfd_c2c_shift_type ;
 
     typedef struct C2C_Shift_struct
     {

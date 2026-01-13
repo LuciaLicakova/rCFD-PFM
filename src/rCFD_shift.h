@@ -104,23 +104,26 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
 
     int shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
-    if(shifts_type == RCFD_SHIFT_TYPE_PREPARATION){
+    if((shifts_type == RCFD_SHIFT_TYPE_PREPARATION) ||
+       (shifts_type == RCFD_SHIFT_TYPE_ANY)){
 
         shifts->c0      = malloc(shifts_count * sizeof(int));
         shifts->node0   = malloc(shifts_count * sizeof(int));
         shifts->c1      = malloc(shifts_count * sizeof(int));
         shifts->node1   = malloc(shifts_count * sizeof(int));
         shifts->w0      = malloc(shifts_count * sizeof(double));
-        shifts->dist_sq = malloc(shifts_count * sizeof(double));
 
-        shifts->c0_coords = malloc_r_2d(shifts_count, 3);
-        shifts->displ     = malloc_r_2d(shifts_count, 3);
+        if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
+
+            shifts->dist_sq     = malloc(shifts_count * sizeof(double));
+            shifts->c0_coords   = malloc_r_2d(shifts_count, 3);
+            shifts->displ       = malloc_r_2d(shifts_count, 3);
+        }
 
         return 0;
     }
 
-    if((shifts_type == RCFD_SHIFT_TYPE_INSIDE ) ||
-       (shifts_type == RCFD_SHIFT_TYPE_UNKNOWN)){
+    if(shifts_type == RCFD_SHIFT_TYPE_INTERIOR){
 
         shifts->c0 = malloc(shifts_count * sizeof(int));
         shifts->c1 = malloc(shifts_count * sizeof(int));
@@ -128,32 +131,23 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
         switch(shift_format){
 
             case RCFD_SHIFT_C0_N0_C1_N1_W0:
-            {
-                shifts->node0 = malloc(shifts_count * sizeof(int));
-                shifts->node1 = malloc(shifts_count * sizeof(int));
-                shifts->w0 =    malloc(shifts_count * sizeof(double));
-
-                return 0;
-            }
             case RCFD_SHIFT_C0_N0_C1_W0:
             {
-                shifts->node0 = malloc(shifts_count * sizeof(int));
-                shifts->w0 =    malloc(shifts_count * sizeof(double));
-
+                shifts->w0 = malloc(shifts_count * sizeof(double));
                 return 0;
             }
             case RCFD_SHIFT_C0_N0_C1_W0CHAR:
             case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
             {
-                shifts->w0char =    malloc(shifts_count * sizeof(unsigned char));
-
+                shifts->w0char = malloc(shifts_count * sizeof(unsigned char));
                 return 0;
             }
+            default:
+                return -1;
         }
     }
 
-    if((shifts_type == RCFD_SHIFT_TYPE_INCOMING) ||
-       (shifts_type == RCFD_SHIFT_TYPE_OUTGOING)){
+    if(shifts_type == RCFD_SHIFT_TYPE_INTER_NODE){
 
         shifts->c0 = malloc(shifts_count * sizeof(int));
         shifts->c1 = malloc(shifts_count * sizeof(int));
@@ -189,6 +183,8 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
 
                 return 0;
             }
+            default:
+                return -1;
         }
     }
 
@@ -295,8 +291,7 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
         return 0;
     }
 
-    if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
-       (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
+    if(shift_type == RCFD_SHIFT_TYPE_INTER_NODE){
 
         int shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
@@ -557,8 +552,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                 case RCFD_SHIFT_C0_N0_C1_N1_W0:
                 {
-                    shift_allocate_lists(rcfd, &tmp_frame_shifts, shifts_count, RCFD_SHIFT_TYPE_UNKNOWN);
-
+                    shift_allocate_lists(rcfd, &tmp_frame_shifts, shifts_count, RCFD_SHIFT_TYPE_ANY);
                     break;
                 }
 
@@ -566,7 +560,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
                 case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                 case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                 {
-                    shift_allocate_lists(rcfd, frame_shifts,    shifts_inside_node_count, RCFD_SHIFT_TYPE_INSIDE  );
+                    shift_allocate_lists(rcfd, frame_shifts,    shifts_inside_node_count, RCFD_SHIFT_TYPE_INTERIOR);
                     shift_allocate_lists(rcfd, frame_shifts_in, shifts_to_node_count    , RCFD_SHIFT_TYPE_INCOMING);
 
                     break;
@@ -615,7 +609,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     // write sorted shifts into frame_shifts and fram_shifts_in
                     {
-                        shift_allocate_lists(rcfd, frame_shifts,    shifts_inside_node_count, RCFD_SHIFT_TYPE_INSIDE  );
+                        shift_allocate_lists(rcfd, frame_shifts,    shifts_inside_node_count, RCFD_SHIFT_TYPE_INTERIOR);
                         shift_allocate_lists(rcfd, frame_shifts_in, shifts_to_node_count    , RCFD_SHIFT_TYPE_INCOMING);
 
                         i_read_inside = 0;
@@ -629,9 +623,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
                             if(node0 == node1){
 
                                 frame_shifts->c0   [i_read_inside] = tmp_frame_shifts.c0   [i_shift];
-                                frame_shifts->node0[i_read_inside] = tmp_frame_shifts.node0[i_shift];
                                 frame_shifts->c1   [i_read_inside] = tmp_frame_shifts.c1   [i_shift];
-                                frame_shifts->node1[i_read_inside] = tmp_frame_shifts.node1[i_shift];
                                 frame_shifts->w0   [i_read_inside] = tmp_frame_shifts.w0   [i_shift];
 
                                 i_read_inside++;
@@ -753,7 +745,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                 case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                 {
-                    shift_allocate_lists(rcfd, frame_shifts,    shifts_inside_node_count, RCFD_SHIFT_TYPE_INSIDE  );
+                    shift_allocate_lists(rcfd, frame_shifts,    shifts_inside_node_count, RCFD_SHIFT_TYPE_INTERIOR);
                     shift_allocate_lists(rcfd, frame_shifts_in, shifts_to_node_count    , RCFD_SHIFT_TYPE_INCOMING);
 
                     break;

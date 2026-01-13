@@ -260,8 +260,7 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
 
         return dest_shifts_count;
     }
-    else if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
-            (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
+    else if(shift_type == RCFD_SHIFT_TYPE_INTER_NODE){
 
         int i_node;
         int *recvcounts = NULL, *displs = NULL;
@@ -355,8 +354,7 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type *shifts, int shifts_c
         return dest_shifts_count;
     }
 
-    else if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
-            (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
+    else if(shift_type == RCFD_SHIFT_TYPE_INTER_NODE){
 
         PRF_BCAST_INT (shifts->c0, shifts_count, source_node);
         PRF_BCAST_INT (shifts->c1, shifts_count, source_node);

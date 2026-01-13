@@ -249,10 +249,8 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
         }
         else{
 
-            double *null_ptr = NULL;
-
-            PRF_GATHERV_REAL(dest_shifts->c0_coords[0], null_ptr, recvcounts, source_shifts_count, displs, 0);
-            PRF_GATHERV_REAL(dest_shifts->displ[0],     null_ptr, recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_REAL(dest_shifts->c0_coords[0], NULL, recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_REAL(dest_shifts->displ[0],     NULL, recvcounts, source_shifts_count, displs, 0);
         }
 
         free(recvcounts);

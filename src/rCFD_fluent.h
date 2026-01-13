@@ -77,8 +77,6 @@
 
     } Fluent_Topo_type;
 
-    void fluent_set_vof(rCFD_type *rcfd);
-
     // write debug information to UDMI
     void fluent_debug_test_displacement(double **test_displ, int post)
     {
@@ -920,104 +918,6 @@
     }
 
     /**
-     * @brief extract the cell norm information from the ANSYS Fluent mesh to
-     *        initialize the corresponding rCFD norm data structures in
-     *        preparation mode
-     *
-     * @param rcfd      pointer to previously created rCFD instance
-     */
-    void fluent_set_norm(rCFD_type *rcfd)
-    {
-#if RP_NODE
-
-        if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
-
-            rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
-                         "fluent_set_norm: not applicable in run mode");
-            return;
-        }
-
-        if(rcfd_get_norm_format(myrcfd) == RCFD_NORM_DEFAULT){
-
-            int     i_fluent_cell, i_phase_fluent;
-            int     i_norm = 0;
-            int     i_phase = 0;
-            int     phase_count      = rcfd_get_phase_count(myrcfd);
-            int     norm_coarsening  = rcfd_get_norm_coarsening(myrcfd);
-            int     single_phase_vof = rcfd->Solver_Dict->single_phase_vof;
-            double  *cell_norm = rcfd_get_norm(myrcfd);
-
-            Domain  *d = Get_Domain(1);
-            Thread  *t = NULL, *t_phase = NULL;
-
-
-            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
-
-                if((phase_count == 1) && (single_phase_vof == 0)){  // velocity of single phase
-
-                    begin_c_loop_int(i_fluent_cell, t){
-
-                        if((i_fluent_cell % norm_coarsening) == 0){
-
-                            cell_norm[i_norm] = sqrt(   C_U(i_fluent_cell,t) * C_U(i_fluent_cell,t)
-                                                      + C_V(i_fluent_cell,t) * C_V(i_fluent_cell,t)
-                                                      + C_W(i_fluent_cell,t) * C_W(i_fluent_cell,t) );
-                        }
-
-                    }end_c_loop_int(i_fluent_cell, t)
-                }
-                else if ((phase_count == 1) && (single_phase_vof)){     // velocity of primary phase
-
-                    i_phase = 0;
-
-                    i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
-
-                    t_phase = THREAD_SUB_THREAD( t, i_phase_fluent);
-
-                    if((t_phase != NULL) && (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {
-
-                        begin_c_loop_int(i_fluent_cell, t){
-
-                            if((i_fluent_cell % norm_coarsening) == 0){
-
-                                cell_norm[i_norm] = sqrt(   C_U(i_fluent_cell,t_phase) * C_U(i_fluent_cell,t_phase)
-                                                          + C_V(i_fluent_cell,t_phase) * C_V(i_fluent_cell,t_phase)
-                                                          + C_W(i_fluent_cell,t_phase) * C_W(i_fluent_cell,t_phase) );
-                            }
-
-                        }end_c_loop_int(i_fluent_cell,t)
-
-                    }
-                }
-                else if (phase_count > 1){      // volume fraction of primary phase
-
-                    i_phase = 0;
-
-                    i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
-
-                    t_phase = THREAD_SUB_THREAD( t, i_phase_fluent);
-
-                    if((t_phase != NULL) && (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {
-
-                        begin_c_loop_int(i_fluent_cell, t){
-
-                            if((i_fluent_cell % norm_coarsening) == 0){
-
-                                cell_norm[i_norm] = C_VOF(i_fluent_cell, t_phase);
-                            }
-
-                        }end_c_loop_int(i_fluent_cell,t)
-                    }
-                }
-            }}
-
-            // map parallel not needed
-        }
-
-#endif
-    }
-
-    /**
      * @brief extract the cell VOF information from the ANSYS Fluent mesh to
      *        initialize the corresponding rCFD VOF data structures in
      *        preparation mode
@@ -1096,66 +996,6 @@
 
             free(cell_vof);
         }
-#endif
-    }
-
-    /**
-     * @brief extract the cell local diffusivity information from the ANSYS Fluent mesh to
-     *        initialize the corresponding rCFD local_diff data structures in
-     *        preparation mode
-     *
-     * @param rcfd      pointer to previously created rCFD instance
-     */
-    void fluent_set_local_diff(rCFD_type *rcfd)
-    {
-#if RP_NODE
-
-#if 1
-        int     i_cell, i_fluent_cell, i_thread, i_phase, i_phase_fluent;
-        int     i_layer = 0;
-        int     phase_count = rcfd_get_phase_count(myrcfd);
-        double  *cell_diff = NULL;
-
-        Domain  *d = Get_Domain(1);
-        Thread  *t = NULL, *t_phase = NULL;
-#endif
-
-        if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
-
-            rcfd_report0(myrcfd, RCFD_REPORT_WARNING,
-                         "fluent_set_local_diff: not applicable in run mode");
-            return;
-        }
-
-        thread_loop_c( t, d){ if(FLUID_CELL_THREAD_P( t)){
-
-            for(i_phase = 0; i_phase < phase_count; i_phase++){
-
-                cell_diff = rcfd_get_cell_local_diffusion(myrcfd, i_layer, i_phase);
-
-                i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
-
-                t_phase = THREAD_SUB_THREAD( t, i_phase_fluent);
-
-                if((t_phase != NULL) &&
-                   (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {    // needed for sliding mesh
-
-                    i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-
-                    begin_c_loop_int(i_fluent_cell, t){  // has to be int bcs of invalid ext cells with sliding mesh
-
-                        i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
-
-                        cell_diff[i_cell] = C_MU_EFF(i_fluent_cell, t_phase) / C_R(i_fluent_cell, t_phase); // (m2/s)
-
-                    }end_c_loop_int(i_fluent_cell, t)
-                }
-
-                t_phase = NULL;
-            }
-        }}
-
-        // map parallel not needed
 #endif
     }
 

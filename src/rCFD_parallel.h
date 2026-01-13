@@ -23,7 +23,8 @@ int  parallel_gatherv0_shifts(rCFD_type *rcfd,
                               C2C_Shift_type *dest_shifts,
                               int shift_type);
 int  parallel_bcast0_shifts  (rCFD_type *rcfd,
-                              C2C_Shift_type  *shifts, int shifts_count,
+                              C2C_Shift_type *shifts,
+                              int shifts_count,
                               int shift_type);
 
 void parallel_init                 (rCFD_type *rcfd, MPI_Comm communicator);
@@ -326,7 +327,7 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
  * @param shift count length of source lists
  * @return return_value is length of broadcasted lists
  */
-int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_count, int shift_type)
+int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type *shifts, int shifts_count, int shift_type)
 {
 #if RP_NODE
 
@@ -1012,7 +1013,8 @@ void parallel_shift_init(rCFD_type *rcfd)
                             }
 
                             shift_allocate_lists(rcfd,
-                                                &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out, shifts_out_count,
+                                                &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out,
+                                                 shifts_out_count,
                                                  RCFD_SHIFT_TYPE_OUTGOING);
 
                             i_shift_out = 0;
@@ -1024,7 +1026,8 @@ void parallel_shift_init(rCFD_type *rcfd)
                                 if((node0 > -1) && (node0 == myid)){
 
                                     shift_copy_one_in_list(rcfd,
-                                                           &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out, i_shift_out,
+                                                           &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out,
+                                                           i_shift_out,
                                                            &global_shifts, i_shift,
                                                            RCFD_SHIFT_TYPE_OUTGOING);
 
@@ -1059,15 +1062,10 @@ void parallel_shift_init(rCFD_type *rcfd)
                                 i_global_list += i_shift_out;
                             }
                         }
-
                     }
-
                 }
-
             }
-
         }
-
     }
 
     // C. Allocate Parallel->transfer_data

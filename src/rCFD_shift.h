@@ -15,8 +15,8 @@
 #include "rCFD_post.h"
 #include "rCFD_utilities.h"
 
-int shift_initialize_lists(rCFD_type* rcfd, C2C_Shift_type* shifts);
-int shift_allocate_lists  (rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_count, int shifts_type);
+int shift_initialize_lists(rCFD_type* rcfd, C2C_Shift_type *shifts);
+int shift_allocate_lists  (rCFD_type* rcfd, C2C_Shift_type *shifts, int shifts_count, int shifts_type);
 int shift_allocate_run    (rCFD_type* rcfd);
 
 int shift_copy_one_in_list     (rCFD_type* rcfd,
@@ -362,7 +362,7 @@ int shift_copy_sequence_in_list(rCFD_type* rcfd,
         return -1;
     }
 
-    if(sequence_len ==  0)   return 0;
+    if(sequence_len == 0)   return 0;
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
@@ -648,7 +648,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
                         }
                     }
 
-                        break;
+                    break;
                 }
 
                 case RCFD_SHIFT_C0_N0_C1_W0:

@@ -490,7 +490,7 @@
         RCFD_SHIFT_TYPE_OUTGOING,
         RCFD_SHIFT_TYPE_UNKNOWN,
         RCFD_SHIFT_TYPE_MAX
-    } rcfd_c2c_shift_type ;
+    } rcfd_c2c_shift_type;
 
     typedef struct C2C_Shift_struct
     {

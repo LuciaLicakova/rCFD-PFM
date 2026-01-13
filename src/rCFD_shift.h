@@ -494,13 +494,14 @@ int shifts_get_node0(rCFD_type* rcfd, C2C_Shift_type *shifts, int i_shift)
 }
 
 /**
- * @brief Reads cell-to-cell shifts (i.e frame_shifts and frame_shifts_in) from file to one frame
+ * @brief Reads cell-to-cell shifts of one frame from the given file and stores
+ *      them in \p frame_shifts and \p frame_shifts_in
  *
  * @param rcfd            pointer to previously created rCFD instance
- * @param fi              file pointer
- * @param frame_shifts    pointer to frame_shifts (of a given format)
- * @param frame_shifts_in pointer to frame_shifts_in (of a given format)
- * @retval number of written shifts or -1 if error or called by host
+ * @param fi              pointer to open c2c file
+ * @param frame_shifts    pointer to intra-node shifts
+ * @param frame_shifts_in pointer to inter-node shifts
+ * @retval number of read shifts or -1 if error or called by host
  */
 int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts, C2C_Shift_type* frame_shifts_in)
 {

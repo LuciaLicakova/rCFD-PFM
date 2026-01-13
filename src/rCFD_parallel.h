@@ -400,7 +400,7 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type *shifts, int shifts_c
     return 0;
 }
 
-#endif
+#endif // parallel utilities
 
 #if 1 /* init */
 

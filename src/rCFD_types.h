@@ -516,9 +516,9 @@
         short shift_weights_add_to_one;
         short c1_is_interior_cell;
 
-        C2C_Shift_type  shifts;
-        C2C_Shift_type  shifts_in;
-        C2C_Shift_type  shifts_out;
+        C2C_Shift_type  shifts;         // interior/intra-node shifts
+        C2C_Shift_type  shifts_in;      // incoming shifts
+        C2C_Shift_type  shifts_out;     // outgoing shifts
 
         int *shifts_to_node_count;      // [i_node],      only used by Node-0
         int *out2in;                    // [i_shift_out], only used by Node-0

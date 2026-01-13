@@ -1488,7 +1488,7 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
     // event. report warnings
     if(i_warning > 0){
 
-        report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+        report_debug(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                        "[%d] prep_interpolate_shifts_inside_node: find_aligned_neighbors: list is full for %d cells",
                        myid, i_warning);
     }

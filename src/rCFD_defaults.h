@@ -71,8 +71,8 @@
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
         rcfd->Solver_Dict->moving_geometry_on =        0;
 
-        rcfd->Solver_Dict->C2C_shift_format = RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR;
-        rcfd->Solver_Dict->C2C_file_format =  RCFD_FILE_BINARY;
+        rcfd->Solver_Dict->c2c_shift_format = RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR;
+        rcfd->Solver_Dict->c2c_file_type =  RCFD_FILE_BINARY;
 
         rcfd->Solver_Dict->max_number_of_cells_per_time_step = 10;
 

@@ -50,8 +50,8 @@
 
         /* sub-model params */
 
-        short   C2C_shift_format;
-        short   C2C_file_format;
+        short   c2c_shift_format;
+        short   c2c_file_type;
 
         short   max_number_of_cells_per_time_step;
 

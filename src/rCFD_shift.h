@@ -102,7 +102,7 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
 
     shifts->shifts_count = shifts_count;
 
-    int shift_format = rcfd->Solver_Dict->C2C_shift_format;
+    int shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
     if(shifts_type == RCFD_SHIFT_TYPE_PREPARATION){
 
@@ -125,7 +125,7 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
         shifts->c0 = malloc(shifts_count * sizeof(int));
         shifts->c1 = malloc(shifts_count * sizeof(int));
 
-        switch (shift_format){
+        switch(shift_format){
 
             case RCFD_SHIFT_C0_N0_C1_N1_W0:
             {
@@ -298,7 +298,7 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
     if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
        (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
 
-        int shift_format = rcfd->Solver_Dict->C2C_shift_format;
+        int shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
         dest->c0 [dest_index] = source->c0 [source_index];
         dest->c1 [dest_index] = source->c1 [source_index];
@@ -477,7 +477,7 @@ int shifts_get_node0(rCFD_type* rcfd, C2C_Shift_type *shifts, int i_shift)
     if(shifts == NULL) return -1;
     if((i_shift < 0) || (i_shift >= shifts->shifts_count)) return -1;
 
-    int shift_format = rcfd->Solver_Dict->C2C_shift_format;
+    int shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
     if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
         (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
@@ -513,8 +513,8 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
     int     c0, node0, c1, node1, w0int;
 
-    int     file_format =  rcfd->Solver_Dict->C2C_file_format;
-    int     shift_format = rcfd->Solver_Dict->C2C_shift_format;
+    int     file_type = rcfd->Solver_Dict->c2c_file_type;
+    int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
     int     shifts_count, shifts_inside_node_count, shifts_to_node_count;
 
@@ -523,13 +523,12 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
     C2C_Shift_type  tmp_frame_shifts;
 #endif
 
-    switch(file_format)
-    {
+    switch(file_type){
 
         case RCFD_FILE_ASCII:
         {
             // read per-frame header line
-            switch (shift_format){
+            switch(shift_format){
 
                 case RCFD_SHIFT_C0_N0_C1_N1_W0:
                 {
@@ -553,7 +552,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
             }
 
             // allocate frame_shifts and init their shifts_count
-            switch (shift_format){
+            switch(shift_format){
 
                 case RCFD_SHIFT_C0_N0_C1_N1_W0:
                 {
@@ -812,8 +811,8 @@ void shift_read(rCFD_type* rcfd)
     int     phase_count = rcfd->Solver_Dict->number_of_phases;
     int     frame_count = rcfd->Solver_Dict->number_of_frames;
 
-    int     file_format  = rcfd->Solver_Dict->C2C_file_format;
-    int     shift_format = rcfd->Solver_Dict->C2C_shift_format;
+    int     file_type = rcfd->Solver_Dict->c2c_file_type;
+    int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
     int     total_shifts_count =  0;
     int     shifts_read_count =   0;
@@ -835,7 +834,7 @@ void shift_read(rCFD_type* rcfd)
             {
                 sprintf(filename,"%s_%d_%d_%d", rcfd->File_Dict->C2C_filename, i_state, i_phase, myid);
 
-                if(file_format == RCFD_FILE_ASCII){
+                if(file_type == RCFD_FILE_ASCII){
 
                     fi = fopen(filename, "r");
                 }
@@ -852,7 +851,7 @@ void shift_read(rCFD_type* rcfd)
                     return;
                 }
 
-                if((file_format  == RCFD_FILE_BINARY) &&
+                if((file_type == RCFD_FILE_BINARY) &&
                    (shift_format != RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
                     report_error(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
@@ -913,7 +912,7 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
     int     cell_count   = _CELL_DICT(i_layer).number_of_cells;
     int     shifts_count = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.shifts_count;
     int     data_count   = rcfd->Phase_Dict[i_phase].number_of_data;
-    int     shift_format = rcfd->Solver_Dict->C2C_shift_format;
+    int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
     int     invalid_shifts_exist     = rcfd->C2C[i_state][i_phase][i_frame][i_layer].invalid_shifts_exist;
     int     shift_weights_add_to_one = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shift_weights_add_to_one;
@@ -1252,8 +1251,8 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 #if 1   /* local vars */
     int     i_shift;
     int     stored_shifts_count = 0, shifts_count, int_shifts_count = 0, ext_shifts_count = 0;
-    int     file_format =  rcfd->Solver_Dict->C2C_file_format;
-    int     shift_format = rcfd->Solver_Dict->C2C_shift_format;
+    int     file_type = rcfd->Solver_Dict->c2c_file_type;
+    int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
     int     *c0 = NULL, *c1 = NULL, *node0 = NULL, *node1 = NULL;
     double  *w0 = NULL;
     FILE    *f_out = NULL;
@@ -1264,7 +1263,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
     {
         sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->C2C_filename, i_state, i_phase, myid);
 
-        if(file_format == RCFD_FILE_ASCII){
+        if(file_type == RCFD_FILE_ASCII){
 
             f_out = fopen(file_name, (i_frame == 0) ? "w" : "a");
         }
@@ -1292,11 +1291,11 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
         shifts_count = rcfd->C2C_Prep[i_phase].valid_shifts_count;
 
-        switch (file_format){
+        switch(file_type){
 
             case RCFD_FILE_ASCII:
             {
-                switch (shift_format){
+                switch(shift_format){
 
                     case RCFD_SHIFT_C0_N0_C1_N1_W0:
                     {

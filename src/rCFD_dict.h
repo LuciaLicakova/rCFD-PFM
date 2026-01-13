@@ -204,16 +204,6 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->number_redist_loops_per_layer = value;
         }
-        else if(strcmp(property, "C2C_loading_reduction") == 0){
-
-            if(value < 1){
-
-                report_dict_invalid_value_i(rcfd, "solver", property, value);
-                return -1;
-            }
-
-            rcfd->Solver_Dict->C2C_loading_reduction = value;
-        }
         else if(strcmp(property, "max_fill_loops") == 0){
 
             rcfd->Solver_Dict->max_fill_loops = value;

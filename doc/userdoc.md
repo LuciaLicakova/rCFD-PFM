@@ -459,7 +459,6 @@ to modify the desired entry. Possible options are:
 | `"max_number_of_faces_per_cell"`       | integer  | `100`               | maximum number of cell faces in coarser cell layers                    |
 | `"max_number_of_children"`             | integer  | `100`               | maximum number of child cells in coarser cell layers                   |
 | `"number_redist_loops_per_layer"`      | integer  | `5`                 | maximum number of iterations for optimizing inter-layer cell mapping   |
-| `"C2C_loading_reduction"`              | integer  | `1`                 | only load every nth frame of cell-to-cell shift patterns; must be > 0  |
 | `"global_time_step"`                   | real     | `1.0`               | rCFD time step size in seconds                                         |
 | `"max_fill_loops"`                     | integer  | `10`                | maximum number of loops to fill holes in imperfect cell-to-cell shift patterns via diffusion |
 | `"face_swap_max_per_loop"`             | real     | `0.125`             | maximum fraction of data to exchange during face swap operation        |

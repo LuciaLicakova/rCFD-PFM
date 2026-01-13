@@ -88,8 +88,6 @@
         rcfd->Solver_Dict->max_number_of_children =            100;
         rcfd->Solver_Dict->number_redist_loops_per_layer =     5;
 
-        rcfd->Solver_Dict->C2C_loading_reduction =    1;
-
         rcfd->Solver_Dict->global_time_step = 1.0;
 
         rcfd->Solver_Dict->max_fill_loops =   10;

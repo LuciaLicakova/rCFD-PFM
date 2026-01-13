@@ -67,8 +67,6 @@
         short   max_number_of_children;
         short   number_redist_loops_per_layer;
 
-        short   C2C_loading_reduction;
-
         double  global_time_step;
 
         short   max_fill_loops;

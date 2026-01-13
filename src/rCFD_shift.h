@@ -270,6 +270,7 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
 #if RP_NODE
 
     if(!dest) return -1;
+    if(!source) return -1;
 
     if( (dest_index   >= dest->   shifts_count) ||
         (source_index >= source-> shifts_count) ||
@@ -348,6 +349,9 @@ int shift_copy_sequence_in_list(rCFD_type* rcfd,
                                 int shift_type)
 {
 #if RP_NODE
+
+    if(!dest) return -1;
+    if(!source) return -1;
 
     if( ((dest_index   + sequence_len) > dest->   shifts_count) ||
         ((source_index + sequence_len) > source-> shifts_count) ||

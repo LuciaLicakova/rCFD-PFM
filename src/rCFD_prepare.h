@@ -261,7 +261,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
                                  RCFD_SHIFT_TYPE_PREPARATION);
 
             parallel_gatherv0_shifts(rcfd,
-                                     prim_shifts_not_found,
+                                    &prim_shifts_not_found,
                                      prim_shifts_not_found_count,
                                     &global_prim_shifts_not_found,
                                      RCFD_SHIFT_TYPE_PREPARATION);
@@ -1567,8 +1567,10 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
         shift_allocate_lists(rcfd, &global_shifts, 4 * global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
 
         parallel_gatherv0_shifts(rcfd,
-                         *shifts_to_my_node, my_shifts_count,
-                         &global_shifts, RCFD_SHIFT_TYPE_PREPARATION);
+                                 shifts_to_my_node,
+                                 my_shifts_count,
+                                 &global_shifts,
+                                 RCFD_SHIFT_TYPE_PREPARATION);
 
         parallel_bcast0_shifts(rcfd, &global_shifts, global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
 
@@ -1674,8 +1676,10 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
         shift_allocate_lists(rcfd, &global_shifts, global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
 
         parallel_gatherv0_shifts(rcfd,
-                         shifts_from_my_node, shifts_from_my_node_count,
-                         &global_shifts, RCFD_SHIFT_TYPE_PREPARATION);
+                                 &shifts_from_my_node,
+                                 shifts_from_my_node_count,
+                                 &global_shifts,
+                                 RCFD_SHIFT_TYPE_PREPARATION);
 
         parallel_bcast0_shifts(rcfd, &global_shifts, global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
     }

@@ -1560,9 +1560,12 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 {
 #if RP_NODE
     int n_time = N_TIME - g_start_timestep;
+    int current_frame = rcfd_get_current_frame(myrcfd);
+    int frame_count =   rcfd_get_frame_count  (myrcfd);
     rCFD_type *rcfd = (rCFD_type*)myrcfd;
 
-    if((n_time % rcfd_get_monitoring_interval(myrcfd)) == 0){
+    if(((n_time % rcfd_get_monitoring_interval(myrcfd)) == 0) &&
+       (current_frame < frame_count)){
 
         if(rcfd_is_vof_on(myrcfd)){
 

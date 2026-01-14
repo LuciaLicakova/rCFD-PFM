@@ -850,8 +850,10 @@ void shift_read(rCFD_type* rcfd)
                 if((file_type == RCFD_FILE_BINARY) &&
                    (shift_format != RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
+                    fclose(fi);
                     report_error(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
-                        "[%d] shift_read: binary file format is only implemented for shift format RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR",
+                        "[%d] shift_read: binary file type only supports "
+                        "shift format RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR",
                         myid);
 
                     return;

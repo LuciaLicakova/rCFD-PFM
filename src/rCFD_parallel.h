@@ -301,6 +301,9 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
             PRF_GATHERV_REAL(dest_shifts->w0, source_shifts->w0, recvcounts, source_shifts_count, displs, 0);
         }
 
+        free(recvcounts);
+        free(displs);
+
         return dest_shifts_count;
     }
     else{   // other shift_types

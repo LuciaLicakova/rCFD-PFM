@@ -22,7 +22,7 @@ int  parallel_gatherv0_shifts(rCFD_type *rcfd,
                               int source_shifts_count,
                               C2C_Shift_type *dest_shifts,
                               int shift_type);
-int  parallel_bcast0_shifts  (rCFD_type *rcfd,
+void parallel_bcast0_shifts  (rCFD_type *rcfd,
                               C2C_Shift_type *shifts,
                               int shifts_count,
                               int shift_type);
@@ -325,19 +325,16 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
  * @param rcfd        pointer to previously created rCFD instance
  * @param shifts      pointer to shifts to be broadcasted
  * @param shift count length of source lists
- * @return return_value is length of broadcasted lists
  */
-int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type *shifts, int shifts_count, int shift_type)
+void parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type *shifts, int shifts_count, int shift_type)
 {
 #if RP_NODE
 
-    int source_node = 0;
+    const int source_node = 0;
 
-    int dest_shifts_count = PRF_GISUM1(shifts_count);
+    if(shifts_count < 1){
 
-    if(dest_shifts_count < 1){
-
-        return 0;
+        return;
     }
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
@@ -351,10 +348,7 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type *shifts, int shifts_c
 
         PRF_BCAST_REAL(shifts->c0_coords[0], 3 * shifts_count, source_node);
         PRF_BCAST_REAL(shifts->displ[0],     3 * shifts_count, source_node);
-
-        return dest_shifts_count;
     }
-
     else if(shift_type == RCFD_SHIFT_TYPE_INTER_NODE){
 
         PRF_BCAST_INT (shifts->c0, shifts_count, source_node);
@@ -382,21 +376,14 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type *shifts, int shifts_c
 
             PRF_BCAST_REAL(shifts->w0, shifts_count, source_node);
         }
-
-        return dest_shifts_count;
     }
-
     else{   // other shift_types
 
         report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN,
             "parallel_bcast0_shifts: not implemented for shift_type %d",
             shift_type);
-
-        return 0;
     }
 #endif
-
-    return 0;
 }
 
 #endif // parallel utilities

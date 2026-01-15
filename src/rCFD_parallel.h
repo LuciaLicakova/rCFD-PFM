@@ -17,7 +17,7 @@
 #include "rCFD_shift.h"
 #include "rCFD_free.h"
 
-int  parallel_gatherv0_shifts(rCFD_type *rcfd,
+void parallel_gatherv0_shifts(rCFD_type *rcfd,
                               C2C_Shift_type *source_shifts,
                               int source_shifts_count,
                               C2C_Shift_type *dest_shifts,
@@ -185,9 +185,8 @@ int  parallel_map_phase_data      (rCFD_type *rcfd, int i_phase);
  * @param source_shifts       list of shifts to be gathered
  * @param source_shifts_count length of source_shift lists
  * @param dest_shifts         global list of gathered shifts of node-zero
- * @return return_value       length of global list of gathered shifts
  */
-int parallel_gatherv0_shifts(rCFD_type *rcfd,
+void parallel_gatherv0_shifts(rCFD_type *rcfd,
                              C2C_Shift_type *source_shifts,
                              int  source_shifts_count,
                              C2C_Shift_type *dest_shifts,
@@ -199,7 +198,7 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
 
     if(dest_shifts_count < 1){
 
-        return 0;
+        return;
     }
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
@@ -255,8 +254,6 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
 
         free(recvcounts);
         free(displs);
-
-        return dest_shifts_count;
     }
     else if(shift_type == RCFD_SHIFT_TYPE_INTER_NODE){
 
@@ -303,19 +300,14 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
 
         free(recvcounts);
         free(displs);
-
-        return dest_shifts_count;
     }
     else{   // other shift_types
 
         report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN,
             "parallel_gatherv0_shift: not implemented for shift_type %d",
             shift_type);
-
-        return 0;
     }
 #endif
-    return 0;
 }
 
 /**

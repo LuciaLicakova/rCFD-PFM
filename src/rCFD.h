@@ -99,10 +99,6 @@ int64_t prf_gi64low1(void *handle, int64_t a);
 #define PRF_GI64HIGH1(a) prf_gi64high1(rcfd, a)
 #define PRF_GI64LOW1(a)  prf_gi64low1(rcfd, a)
 
-// host to all compute nodes (host == node-0 here)
-#define host_to_node_int_1(a) \
-    MPI_Bcast(&a, 1, MPI_INT, node_zero, rcfd->Parallel->world)
-
 #define PRF_GATHER_INT(rarray, sarray, count, root) \
     MPI_Gather(sarray, count, MPI_INT, rarray, count, MPI_INT, root, rcfd->Parallel->world)
 
@@ -166,8 +162,6 @@ int64_t prf_gi64low1(void *handle, int64_t a);
 
 #define PRF_GISUM(a,b,c) memcpy(c, a, b*sizeof(int))
 #define PRF_GRSUM(a,b,c) memcpy(c, a, b*sizeof(double))
-
-#define host_to_node_int_1(a)
 
 #define PRF_GATHER_INT(rarray, sarray, count, root)
 #define PRF_GATHER_REAL(rarray, sarray, count, root)

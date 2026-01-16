@@ -2559,12 +2559,9 @@ int prep_write_recurrence(rCFD_type *rcfd)
     {
         free_r_2d(norm_database);
 
-        if(myid == 0){
-
-            free_r_2d(rec_matrix);
-            free(rec_jump);
-            free(rec_jump_diff);
-        }
+        free_r_2d(rec_matrix);
+        free(rec_jump);
+        free(rec_jump_diff);
     }
 
     error = PRF_GILOW1(error);

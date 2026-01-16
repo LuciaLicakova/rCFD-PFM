@@ -2146,13 +2146,15 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
         return -1;
     }
 
+    diff_lagrangian_phase = malloc(cell_count * sizeof(double));
+    diff_artificial_phase = malloc(cell_count * sizeof(double));
+
     for(i_phase = 0; i_phase < phase_count; i_phase++){
 
         // A . set Lagrangian diffusion based on convection of x and xx
         {
             cfd_displ_diff = _C(i_layer).cfd_displ_diff[i_phase];
 
-            diff_lagrangian_phase = malloc(cell_count * sizeof(double));
             memset(diff_lagrangian_phase, 0, cell_count * sizeof(double));
 
             prep_set_lagrangian_diffusivity(rcfd,
@@ -2163,7 +2165,6 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
 
         // B. estimate artificial (numerical) diffusion based on variance of sending cells' coordinates
         {
-            diff_artificial_phase = malloc(cell_count * sizeof(double));
             memset(diff_artificial_phase, 0, cell_count * sizeof(double));
 
             prep_set_artificial_diffusivity(rcfd,

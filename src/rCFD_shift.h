@@ -1092,7 +1092,7 @@ void shift_fill(rCFD_type* rcfd, const int i_phase)
     int     i_layer = rcfd->Solver->current_layer;
     int     i_frame = rcfd->Solver->current_frame;
 
-    int     unhit_cell_count, fill_loop_count, c0, c1, c;
+    int     unhit_cell_count = 1, fill_loop_count, c0, c1, c;
 
     int     data_count = rcfd->Phase_Dict[i_phase].number_of_data;
     int     int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;

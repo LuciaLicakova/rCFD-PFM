@@ -12,8 +12,6 @@ rCFD 25.06.0
 [debug]   create_directory: failed to create directory ./data/rec - File exists
 [debug]   create_directory: failed to create directory ./data/user - File exists
 [debug]   create_directory: failed to create directory ./post - File exists
-[error]   Failed to set unknown integer property 'adapt_database_on' in solver dict
-[error]   Failed to set unknown integer property 'adapt_database_homogeneous_pruning_fractor' in solver dict
 [error]   [30] topo_read_nodes: unknown cell type '2845' for cell 1026. Cell node information will not be available for dump.
 [error]   [11] topo_read_nodes: unknown cell type '8053' for cell 4459. Cell node information will not be available for dump.
 [error]   [7] topo_read_nodes: unknown cell type '5789' for cell 4301. Cell node information will not be available for dump.

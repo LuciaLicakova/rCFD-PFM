@@ -60,10 +60,6 @@
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "control_conc_sum_on", 0);  // since mix fields do not sum up to one
 
         rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "moving_geometry_on", 1);
-
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "adapt_database_on", 0);
-
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "adapt_database_homogeneous_pruning_fractor", 2);
     }
 
     void user_set_phase_dict(void *handle)

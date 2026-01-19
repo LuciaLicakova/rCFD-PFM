@@ -1156,9 +1156,8 @@ void shift_multiply_weights_with_vof(C2C_Shift_type *new_shifts, int new_shifts_
  * @param new_shifts_count  number of new shifts
  * @param min_shifts_after_pruning sets how many shifts should remain at the very least
  * @param pruning_weight    sets the minimal weight fraction for pruning shifts
- * @return either 0 or -1 if error
  */
-int prune_shifts(C2C_Shift_type *new_shifts, int new_shifts_count,
+void prune_shifts(C2C_Shift_type *new_shifts, int new_shifts_count,
                  int min_shifts_after_pruning, double pruning_weight)
 {
     double sum_of_weights = 0.0, new_sum_of_weights;
@@ -1215,8 +1214,6 @@ int prune_shifts(C2C_Shift_type *new_shifts, int new_shifts_count,
     }
 
     free(sorted_ids);
-
-    return 0;
 }
 
 /**

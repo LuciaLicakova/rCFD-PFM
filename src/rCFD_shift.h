@@ -152,7 +152,7 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
         shifts->c0 = malloc(shifts_count * sizeof(int));
         shifts->c1 = malloc(shifts_count * sizeof(int));
 
-        switch (shift_format){
+        switch(shift_format){
 
             case RCFD_SHIFT_C0_N0_C1_N1_W0:
             {
@@ -203,7 +203,7 @@ int shift_allocate_run(rCFD_type *rcfd)
 #if RP_NODE
     rcfd->C2C = NULL;
 
-    if (rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
+    if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
 
         int state_count =  rcfd->Solver_Dict->number_of_states;
         int phase_count =  rcfd->Solver_Dict->number_of_phases;
@@ -285,8 +285,8 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
         dest->w0     [dest_index] = source->w0     [source_index];
         dest->dist_sq[dest_index] = source->dist_sq[source_index];
 
-        memcpy(&dest->c0_coords [dest_index][0], &source->c0_coords [source_index][0], 3 * sizeof(double));
-        memcpy(&dest->displ     [dest_index][0], &source->displ     [source_index][0], 3 * sizeof(double));
+        memcpy(&dest->c0_coords[dest_index][0], &source->c0_coords[source_index][0], 3 * sizeof(double));
+        memcpy(&dest->displ    [dest_index][0], &source->displ    [source_index][0], 3 * sizeof(double));
 
         return 0;
     }
@@ -295,28 +295,28 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
 
         int shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
-        dest->c0 [dest_index] = source->c0 [source_index];
-        dest->c1 [dest_index] = source->c1 [source_index];
+        dest->c0[dest_index] = source->c0[source_index];
+        dest->c1[dest_index] = source->c1[source_index];
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)){
 
-            dest->node0 [dest_index] = source->node0 [source_index];
+            dest->node0[dest_index] = source->node0[source_index];
         }
         else{
 
-            dest->node0char [dest_index] = source->node0char [source_index];
+            dest->node0char[dest_index] = source->node0char[source_index];
         }
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)     ||
             (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
-            dest->w0char [dest_index] = source->w0char [source_index];
+            dest->w0char[dest_index] = source->w0char[source_index];
         }
         else{
 
-            dest->w0 [dest_index] = source->w0 [source_index];
+            dest->w0[dest_index] = source->w0[source_index];
         }
 
         return 0;
@@ -585,7 +585,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                         for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
-                            fscanf(fi,"%d %d %d %d %le\n", &c0, &node0, &c1, &node1, &w0);
+                            fscanf(fi, "%d %d %d %d %le\n", &c0, &node0, &c1, &node1, &w0);
 
                             tmp_frame_shifts.c0   [i_read] = c0;
                             tmp_frame_shifts.node0[i_read] = node0;
@@ -937,7 +937,6 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
             for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
                 rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0[i_shift] =
-
                     (double)rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0char[i_shift] / 255.0;
             }
         }
@@ -1019,7 +1018,7 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR) ||
             (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
-            free( rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0);
+            free(rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0);
             rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0 = NULL;
         }
     }

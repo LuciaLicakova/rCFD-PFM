@@ -112,7 +112,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
 
     // allocate and init local vars, set valid_shifts_count to zero
     {
-        shift_initialize_lists(rcfd, &prim_shifts_not_found       );
+        shift_initialize_lists(rcfd, &prim_shifts_not_found);
         shift_initialize_lists(rcfd, &global_prim_shifts_not_found);
 
         shift_allocate_lists(rcfd, &prim_shifts_not_found, int_cell_count, RCFD_SHIFT_TYPE_PREPARATION);
@@ -397,9 +397,9 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
     // free local vars
     {
         free(cell_length);
-        free(c0_coords  );
+        free(c0_coords);
 
-        free_lists_of_shift(rcfd, &prim_shifts_not_found       );
+        free_lists_of_shift(rcfd, &prim_shifts_not_found);
         free_lists_of_shift(rcfd, &global_prim_shifts_not_found);
     }
 
@@ -924,7 +924,8 @@ void project_vec_c0_displ(const double *vec_c0_cal, C2C_Shift_type *min_new_shif
                           const int *aligned_neigh_list, int len_aligned_neigh_list,
                           double **cell_centers)
 {
-    // in order to increase efficiency, simple cases are handled immediately before a more complec algorithm is used
+    // in order to increase efficiency, simple cases are handled immediately
+    // before a more complex algorithm is used
     if(len_aligned_neigh_list == 0){
 
         min_new_shifts->w0[0] = 1.0;
@@ -936,7 +937,7 @@ void project_vec_c0_displ(const double *vec_c0_cal, C2C_Shift_type *min_new_shif
         return;
     }
 
-   if(len_aligned_neigh_list == 1){
+    if(len_aligned_neigh_list == 1){
 
         int i_dim;
         int c0_0 = min_new_shifts->c0[0];
@@ -1324,7 +1325,7 @@ int valid_new_shifts(C2C_Shift_type *new_shifts, int new_shifts_count)
     return valid_shifts - 1;
 }
 
-#endif  // helper fcts
+#endif // helper fcts
 
 int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
                                         int i_layer, int i_phase,
@@ -1563,7 +1564,6 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
 
     // gather shifts_to_my_node on node-zero, bcast global list to all nodes
     {
-
         shift_allocate_lists(rcfd, &global_shifts, 4 * global_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
 
         parallel_gatherv0_shifts(rcfd,
@@ -1669,7 +1669,7 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
 
     // gather and bcast new shifts
     {
-        free_lists_of_shift(rcfd, &global_shifts );
+        free_lists_of_shift(rcfd, &global_shifts);
 
         global_shifts_count = PRF_GISUM1(shifts_from_my_node_count);
 
@@ -1710,9 +1710,9 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
 
     // free local vars
     {
-        free_lists_of_shift(rcfd, &global_shifts );
+        free_lists_of_shift(rcfd, &global_shifts);
 
-        free_r_2d(global_shifts_coords      );
+        free_r_2d(global_shifts_coords);
 
         if(shifts_from_my_node_count > 0){
 
@@ -1789,7 +1789,7 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
 
                         i_shift_inside_node++;
                     }
-                    else if (node1 == myid){
+                    else if(node1 == myid){
 
                         i_shift_to_my_node++;
                     }
@@ -2185,10 +2185,8 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
 
                     _C(i_layer).local_diff[0][i_phase][i_cell] = diff_local;
                 }
-
             }
         }
-
     }
 
     free(diff_lagrangian_phase);
@@ -2333,7 +2331,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
         rec_jump =      malloc(frame_count * sizeof(int));
         rec_jump_diff = malloc(frame_count * sizeof(double));
 
-        switch (rec_format){
+        switch(rec_format){
 
             case RCFD_REC_QUARTER_JUMPS:
             {
@@ -2362,7 +2360,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                         for(j_frame = N3_4; j_frame < rcfd->Solver_Dict->number_of_frames; j_frame++){
 
-                            if (rec_matrix[i_frame][j_frame] < diff){
+                            if(rec_matrix[i_frame][j_frame] < diff){
 
                                 diff = rec_matrix[i_frame][j_frame];
                                 j_frame_min = j_frame;
@@ -2373,7 +2371,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                         for(j_frame = 0; j_frame < N1_4; j_frame++){
 
-                            if (rec_matrix[i_frame][j_frame] < diff){
+                            if(rec_matrix[i_frame][j_frame] < diff){
 
                                 diff = rec_matrix[i_frame][j_frame];
                                 j_frame_min = j_frame;
@@ -2384,7 +2382,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                         for(j_frame = N1_4; j_frame < N2_4; j_frame++){
 
-                            if (rec_matrix[i_frame][j_frame] < diff){
+                            if(rec_matrix[i_frame][j_frame] < diff){
 
                                 diff = rec_matrix[i_frame][j_frame];
                                 j_frame_min = j_frame;
@@ -2410,7 +2408,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
                         for(j_frame = 0; j_frame < (i_frame - rcfd->Rec_Dict->off_diagonal_band_width); j_frame++){
 
-                            if (rec_matrix[i_frame][j_frame] < diff){
+                            if(rec_matrix[i_frame][j_frame] < diff){
 
                                 diff = rec_matrix[i_frame][j_frame];
                                 j_frame_min = j_frame;
@@ -2424,7 +2422,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
                             j_frame < rcfd->Solver_Dict->number_of_frames;
                             j_frame++){
 
-                            if (rec_matrix[i_frame][j_frame] < diff){
+                            if(rec_matrix[i_frame][j_frame] < diff){
 
                                 diff = rec_matrix[i_frame][j_frame];
                                 j_frame_min = j_frame;
@@ -2558,7 +2556,6 @@ int prep_write_recurrence(rCFD_type *rcfd)
     // free local vars
     {
         free_r_2d(norm_database);
-
         free_r_2d(rec_matrix);
         free(rec_jump);
         free(rec_jump_diff);

@@ -272,8 +272,8 @@ void parallel_gatherv0_shifts(rCFD_type *rcfd,
             displs[i_node] = displs[i_node-1] + recvcounts[i_node-1];
         }
 
-        PRF_GATHERV_INT (dest_shifts->c0, source_shifts->c0, recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_INT (dest_shifts->c1, source_shifts->c1, recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT(dest_shifts->c0, source_shifts->c0, recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT(dest_shifts->c1, source_shifts->c1, recvcounts, source_shifts_count, displs, 0);
 
         int shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
@@ -281,7 +281,7 @@ void parallel_gatherv0_shifts(rCFD_type *rcfd,
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)){
 
-            PRF_GATHERV_INT (dest_shifts->node0, source_shifts->node0, recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_INT(dest_shifts->node0, source_shifts->node0, recvcounts, source_shifts_count, displs, 0);
         }
         else{
 
@@ -1844,17 +1844,17 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
 
     // free local vars
     {
-        free( data_from_shifts_out);
+        free(data_from_shifts_out);
 
         if(myid > 0){
 
-            free( data_to_my_node);
+            free(data_to_my_node);
         }
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR) ||
             (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
-            free( rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0);
+            free(rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0);
             rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0 = NULL;
         }
     }

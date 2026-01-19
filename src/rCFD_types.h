@@ -200,7 +200,7 @@
     {
         short   format;
 
-        int     coarse_graining;        /* if ((i_cell % coarse_graining) == 0) */
+        int     coarse_graining;        /* if((i_cell % coarse_graining) == 0) */
 
         short   larger_than_mean_norm_only;
 

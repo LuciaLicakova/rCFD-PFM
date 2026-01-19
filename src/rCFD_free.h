@@ -278,7 +278,7 @@ void free_topo(rCFD_type *rcfd)
                 free(_C(i_layer).hit_by_other_cell);
 
                 free(_C(i_layer).weight_after_shift);
-                free(_C(i_layer).weight_after_swap );
+                free(_C(i_layer).weight_after_swap);
 
                 free_r_3d(_C(i_layer).vof);
 
@@ -295,7 +295,7 @@ void free_topo(rCFD_type *rcfd)
                 }
 
                 free_r_2d(_C(i_layer).data_shift);
-                free_r_2d(_C(i_layer).data_swap );
+                free_r_2d(_C(i_layer).data_swap);
 
                 free(_C(i_layer).data_shift_updated);
 
@@ -304,7 +304,7 @@ void free_topo(rCFD_type *rcfd)
                 free(_C(i_layer).drift_exchange);
 
                 free_r_3d(_C(i_layer).cfd_displ);
-                free_r_3d(_C(i_layer).cfd_displ_diff );
+                free_r_3d(_C(i_layer).cfd_displ_diff);
 
                 free(_C(i_layer).tmp);
 

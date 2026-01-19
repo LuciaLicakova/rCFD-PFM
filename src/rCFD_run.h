@@ -58,7 +58,7 @@ void run_update_frame(rCFD_type* rcfd)
 
     rcfd->Solver->prev_frame = rcfd->Solver->current_frame;
 
-    if (rcfd->Solver->current_frame == (rcfd->Solver_Dict->number_of_frames - 1)){
+    if(rcfd->Solver->current_frame == (rcfd->Solver_Dict->number_of_frames - 1)){
 
         rcfd->Rec->jumped_at_last_frame = 1;
     }

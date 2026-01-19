@@ -311,10 +311,10 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
         }
         else if(strcmp(property, "number_of_user_vars") == 0){
 
-            if (rcfd->Phase_Dict[i_phase].number_of_user_vars == value)
+            if(rcfd->Phase_Dict[i_phase].number_of_user_vars == value)
                 return 0;
 
-            if (value < 0){
+            if(value < 0){
 
                 report_dict_invalid_value_i(rcfd, "phase", property, value);
                 return - 1;
@@ -671,10 +671,10 @@ int set_data_dict_property_i(void *handle, int i_phase, int i_data, const char *
         }
         else if(strcmp(property, "number_of_user_vars") == 0){
 
-            if (rcfd->Data_Dict[i_phase][i_data].number_of_user_vars == value)
+            if(rcfd->Data_Dict[i_phase][i_data].number_of_user_vars == value)
                 return 0;
 
-            if (value < 0){
+            if(value < 0){
 
                 report_dict_invalid_value_i(rcfd, "data", property, value);
                 return - 1;

@@ -349,7 +349,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
 
     /* C: communicate to Node-0, which writes to file */
     {
-        if (myid > 0){
+        if(myid > 0){
 
             PRF_CSEND_INT(node_zero, &start_position_coords_count, 1, myid);
             PRF_CSEND_REAL(node_zero, start_position_coords, start_position_coords_count, myid);
@@ -357,7 +357,7 @@ DEFINE_ON_DEMAND(rCFD_write_Tracer_Positions)
             free(start_position_coords);
         }
 
-        if (myid == 0){
+        if(myid == 0){
 
             int     i_node, number_of_lines, i_line;
             FILE    *f_out = fopen(rcfd->File_Dict->tracer_start_position_filename, "w");

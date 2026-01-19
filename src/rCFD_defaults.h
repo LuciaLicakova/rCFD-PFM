@@ -155,7 +155,7 @@
         strcpy(rcfd->File_Dict->rec_user_filename,              "./data/user/rec_user");
         strcpy(rcfd->File_Dict->Jump_filename,                  "./data/rec/jump");
         strcpy(rcfd->File_Dict->Matrix_filename,                "./data/rec/matrix");
-        strcpy(rcfd->File_Dict->Balance_filename,               "./post/balance_monitor.out");
+        strcpy(rcfd->File_Dict->Balance_filename,               "./rCFD_balance.out");
         strcpy(rcfd->File_Dict->Rec_Frames_filename,            "./post/rec_frames_monitor.out");
         strcpy(rcfd->File_Dict->Topo_filename,                  "./data/topo/topo");
         strcpy(rcfd->File_Dict->Dump_filename,                  "./post/dump");

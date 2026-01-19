@@ -82,7 +82,7 @@ void run_update_frame(rCFD_type* rcfd)
 
                 srand(seed);
 
-                report_print0(rcfd, "   --> Initialized random generator with seed %u", seed);
+                report_info0(rcfd, "run_update_frame: initialized random generator with seed %u", seed);
             }
 
             return;

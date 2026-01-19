@@ -185,8 +185,6 @@ void rcfd_run(void *handle)
 
     for(i_run = 0; i_run < rcfd->Solver_Dict->number_of_runs; i_run++){
 
-        report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN, "rcfd_run: i_run = %d", i_run);
-
         /* Update state, layer and frame */
         {
             run_update_state(rcfd);

@@ -79,7 +79,7 @@ is provided in ./reference
     - rCFD_run.trn transcript will be stored into                             ./post/rCFD
     - animation snap-shots will be stored into                                ./post/rCFD  (200 files)
     - example snapshot for time-step 10...
-    ![CFD_mix](./post/rCFD/rCFD_mix_0010_PREVIEW.jpg)
+    ![CFD_mix](./reference/rCFD_mix_0010.jpg)
     - ANSYS/fluent transcript file *fluent_#data_#_#.trn* will be stored into ./post/rCFD
     - rCFD_balance.out will be stored into                                    ./post/rCFD
     - rCFD_mix_ind.out will be stored into                                    ./post/rCFD

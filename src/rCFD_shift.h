@@ -255,13 +255,13 @@ int shift_allocate_run(rCFD_type *rcfd)
 }
 
 /**
- * @brief Copies one cell-to-cell shift from source list to destination list
+ * @brief Copies the values of one cell-to-cell shift entry from the \p source structure to the \p dest structure
  *
  * @param rcfd          pointer to previously created rCFD instance
- * @param destination   destination shift list
- * @param dest_index    index in destination shift list (privious entry will be overwritten)
- * @param source        source shift list
- * @param source_index  index in source shift list
+ * @param dest          pointer to destination shift structure
+ * @param dest_index    index in \p dest shift array members (existing entries will be overwritten)
+ * @param source        pointer to source shift structure
+ * @param source_index  index in \p source shift array members
  */
 int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index, C2C_Shift_type *source, int source_index, int shift_type)
 {
@@ -334,7 +334,7 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
  * @brief Copies sequence cell-to-cell shifts from source list to destination list
  *
  * @param rcfd          pointer to previously created rCFD instance
- * @param destination   destination shift list
+ * @param dest          destination shift list
  * @param dest_index    start index in destination shift list
  * @param source        source shift list
  * @param source_index  start index in source shift list
@@ -1049,12 +1049,11 @@ void shift_read(rCFD_type* rcfd)
 /**
  * @brief Updates shift_update field by local (per-node) cell-to-cell shifts
  *
- * @param rcfd            pointer to previously created rCFD instance
- * @param i_state         index of current state
- * @param i_phase         index of current phase
- * @param i_frame         index of current frame
- * @param i_layer         index of current layer
- * @retval void
+ * @param rcfd      pointer to previously created rCFD instance
+ * @param i_state   index of current state
+ * @param i_phase   index of current phase
+ * @param i_frame   index of current frame
+ * @param i_layer   index of current layer
  */
 void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, int i_layer)
 {
@@ -1392,11 +1391,11 @@ void shift_get_int_ext_count(rCFD_type *rcfd, int i_state, int i_phase, int *int
  * @brief writes cell-to-cell shifts to file (first intra-node shifts then inter-node shifts)
  *        depending on their shift_format
  *
- * @param handle          pointer to previously created rCFD instance
- * @param i_state         current state index
- * @param i_phase         current phase index
- * @param i_frame         current frame index
- * @param i_layer         current layer index
+ * @param rcfd      pointer to previously created rCFD instance
+ * @param i_state   current state index
+ * @param i_phase   current phase index
+ * @param i_frame   current frame index
+ * @param i_layer   current layer index
  * @retval number of written shifts or -1 if error or called by host
  */
 int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_layer)

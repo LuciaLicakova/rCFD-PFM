@@ -230,7 +230,7 @@ void parallel_gatherv0_shifts(rCFD_type *rcfd,
         PRF_GATHERV_REAL(dest_shifts->w0,       source_shifts->w0,      recvcounts, source_shifts_count, displs, 0);
         PRF_GATHERV_REAL(dest_shifts->dist_sq,  source_shifts->dist_sq, recvcounts, source_shifts_count, displs, 0);
 
-        // adapt source_shifts_count, displ and recvcounts for flattened 2-dim arrays
+        // adapt source_shifts_count, displ and recvcounts for 2-dim arrays
         {
             source_shifts_count *= 3;
 

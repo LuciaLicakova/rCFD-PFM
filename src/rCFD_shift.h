@@ -727,6 +727,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
             // read per-frame header line
             switch (shift_format){
 
+                case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                 case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                 {
                     fread(&shifts_inside_node_count, sizeof(int), 1, fi);
@@ -743,6 +744,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
             // allocate frame_shifts and init their shifts_count
             switch (shift_format){
 
+                case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                 case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                 {
                     shift_allocate_lists(rcfd, frame_shifts,    shifts_inside_node_count, RCFD_SHIFT_TYPE_INTERIOR);
@@ -754,9 +756,10 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
                 default: break;
             }
 
-            // fill frame_shifts(_in)
+            // fill interior frame_shifts
             switch (shift_format){
 
+                case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                 case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                 {
                     for(i_shift = 0; i_shift < shifts_inside_node_count; i_shift++){
@@ -766,6 +769,28 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
                         fread(&frame_shifts->w0char [i_shift], sizeof(unsigned char), 1, fi);
                     }
 
+                    break;
+                }
+                default: break;
+            }
+
+            // fill inter-node frame_shifts_in
+            switch (shift_format){
+
+                case RCFD_SHIFT_C0_N0_C1_W0CHAR:
+                {
+                    for(i_shift = 0; i_shift < shifts_to_node_count; i_shift++){
+
+                        fread(&frame_shifts_in->c0    [i_shift], sizeof(int),           1, fi);
+                        fread(&frame_shifts_in->node0 [i_shift], sizeof(int),           1, fi);
+                        fread(&frame_shifts_in->c1    [i_shift], sizeof(int),           1, fi);
+                        fread(&frame_shifts_in->w0char[i_shift], sizeof(unsigned char), 1, fi);
+                    }
+
+                    break;
+                }
+                case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
+                {
                     for(i_shift = 0; i_shift < shifts_to_node_count; i_shift++){
 
                         fread(&frame_shifts_in->c0        [i_shift], sizeof(int),           1, fi);
@@ -1530,6 +1555,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
             {
                 switch (shift_format){
 
+                    case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                     case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                     {
                         unsigned char w0_char =    0;
@@ -1540,6 +1566,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
                         fwrite(&int_shifts_count, sizeof(int_shifts_count), 1, f_out);
                         fwrite(&ext_shifts_count, sizeof(ext_shifts_count), 1, f_out);
 
+                        // write interior shifts (omitting node0)
                         for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
                             if(node0[i_shift] == node1[i_shift]){
@@ -1550,10 +1577,11 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
                                 fwrite(&c0[i_shift], sizeof(c0[i_shift]), 1, f_out);
                                 fwrite(&c1[i_shift], sizeof(c1[i_shift]), 1, f_out);
-                                fwrite(&w0_char,     sizeof(w0_char    ), 1, f_out);
+                                fwrite(&w0_char,     sizeof(w0_char),     1, f_out);
                             }
                         }
 
+                        // write inter-node shifts
                         for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
                             if(node0[i_shift] != node1[i_shift]){
@@ -1562,12 +1590,15 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
                                 if(w0_char == 0) w0_char = 1;
 
-                                node0_char = (unsigned char) node0[i_shift];
-
-                                fwrite(&c0[i_shift], sizeof(c0[i_shift]), 1, f_out);
-                                fwrite(&node0_char,  sizeof(node0_char ), 1, f_out);
-                                fwrite(&c1[i_shift], sizeof(c1[i_shift]), 1, f_out);
-                                fwrite(&w0_char,     sizeof(w0_char    ), 1, f_out);
+                                fwrite(&c0[i_shift],    sizeof(c0[i_shift]),    1, f_out);
+                                if(shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR){
+                                    node0_char = (unsigned char)node0[i_shift];
+                                    fwrite(&node0_char,     sizeof(node0_char),     1, f_out);
+                                }else{
+                                    fwrite(&node0[i_shift], sizeof(node0[i_shift]), 1, f_out);
+                                }
+                                fwrite(&c1[i_shift],    sizeof(c1[i_shift]),    1, f_out);
+                                fwrite(&w0_char,        sizeof(w0_char),        1, f_out);
                             }
                         }
 
@@ -1578,10 +1609,10 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
                     default:
                     {
-                        report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
-                                     "shift_write [%2d], binary file format is only implemented for shift format RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR",
-                                     myid);
-
+                        report_error0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
+                                     "shift_write: binary file format is only implemented"
+                                     " for shift format RCFD_SHIFT_C0_N0_C1_W0CHAR and"
+                                     " RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR");
                         break;
                     }
                 }

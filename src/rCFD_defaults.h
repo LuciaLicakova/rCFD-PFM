@@ -130,6 +130,7 @@
         strcpy(rcfd->File_Dict->user_sub_dir,       "user");
         strcpy(rcfd->File_Dict->post_dir,           "post");
 
+        rcfd->File_Dict->metadata_filename              = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->tracer_start_position_filename = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->C2C_filename                   = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Prep_Transscript_filename      = (char*)malloc(32*sizeof(char));
@@ -146,6 +147,7 @@
         rcfd->File_Dict->Dump_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Probe_filename                 = (char*)malloc(32*sizeof(char));
 
+        strcpy(rcfd->File_Dict->metadata_filename,              "./data/rcfd_db.meta.toml");
         strcpy(rcfd->File_Dict->tracer_start_position_filename, "./data/tmp/tracer_start_pos.inj");
         strcpy(rcfd->File_Dict->C2C_filename,                   "./data/c2c/c2c");
         strcpy(rcfd->File_Dict->Prep_Transscript_filename,      "./rCFD_prep.trn");

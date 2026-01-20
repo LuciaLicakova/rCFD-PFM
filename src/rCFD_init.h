@@ -312,6 +312,9 @@ void update_filenames(rCFD_type *rcfd)
 {
     char *dir_name;
 
+    dir_name = create_dir_name(rcfd->File_Dict->working_dir, rcfd->File_Dict->data_dir);
+    recreate_filename(dir_name, &rcfd->File_Dict->metadata_filename);
+
     dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->tmp_sub_dir);

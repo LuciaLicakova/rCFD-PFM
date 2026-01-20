@@ -554,6 +554,7 @@ void free_file_dict(rCFD_type *rcfd)
         free(rcfd->File_Dict->user_sub_dir);
         free(rcfd->File_Dict->post_dir);
 
+        free(rcfd->File_Dict->metadata_filename);
         free(rcfd->File_Dict->tracer_start_position_filename);
         free(rcfd->File_Dict->C2C_filename);
         free(rcfd->File_Dict->Prep_Transscript_filename);

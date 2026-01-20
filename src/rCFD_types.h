@@ -98,6 +98,7 @@
         char *user_sub_dir;
         char *post_dir;
 
+        char *metadata_filename;
         char *tracer_start_position_filename;
         char *Prep_Transscript_filename;
         char *Run_Transscript_filename;

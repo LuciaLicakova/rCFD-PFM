@@ -2867,5 +2867,90 @@ int prep_write_fields(rCFD_type *rcfd)
     return success;
 }
 
+/**
+ * @brief write metadata file for generated database; the metadata file is a
+ * TOML file structured in the following way
+@verbatim
+metadata_version = 1.0
+
+[general]
+source = "rCFD 26.02.0"
+created_at = 2026-01-01T10:00:00
+
+[[database]]
+partitions = 8
+frames = 100
+[database.files.c2c]
+file_version = 1.0
+file_type = "binary"
+shift_format = 0x00010414
+shift_types = 2
+@endverbatim
+ * @param rcfd  pointer to rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int prep_write_metadata(rCFD_type *rcfd)
+{
+#if RP_NODE
+
+    if(myid == 0){
+
+        FILE *fmeta = NULL;
+        const char *filename = rcfd->File_Dict->metadata_filename;
+
+        fmeta = fopen(filename, "w");
+
+        if(fmeta == NULL){
+
+            report_error0(rcfd, RCFD_REPORT_CATEGORY_NOTSET,
+                         "prep_write_metadata: failed to open file %s", filename);
+            return -1;
+        }
+
+        // metadata file format version
+        fprintf(fmeta, "metadata_version = %d.%d\n",
+                RCFD_METADATA_FILE_VERSION_MAJOR, RCFD_METADATA_FILE_VERSION_MINOR);
+        fprintf(fmeta, "\n");
+
+        // general section
+        {
+            // get timestamp in iso format
+            time_t now;
+            time(&now);
+            char ldt[sizeof "2026-01-01T10:00:00.123456Z"];
+            //strftime(buf, sizeof buf, "%FT%T", gmtime(&now)); // UTC
+            strftime(ldt, sizeof ldt, "%FT%T", localtime(&now));
+
+            fprintf(fmeta, "[general]\n");
+            fprintf(fmeta, "source = \"%s\"\n", RCFD_VERSION_STRING);
+            fprintf(fmeta, "created_at = %s\n", ldt);
+            fprintf(fmeta, "\n");
+        }
+
+        // files section
+        {
+            fprintf(fmeta, "[[database]]\n");
+            fprintf(fmeta, "partitions = %d\n", compute_node_count);
+            fprintf(fmeta, "frames = %d\n", rcfd->Solver->current_frame);
+            // c2c file description
+            fprintf(fmeta, "[database.files.c2c]\n");
+            fprintf(fmeta, "file_version = %d.%d\n",
+                    RCFD_C2C_FILE_VERSION_MAJOR, RCFD_C2C_FILE_VERSION_MINOR);
+            fprintf(fmeta, "file_type = \"%s\"\n",
+                    (rcfd->Solver_Dict->c2c_file_type == RCFD_FILE_ASCII) ? "ascii" : "binary");
+            fprintf(fmeta, "shift_format = %#10x\n", rcfd->Solver_Dict->c2c_shift_format);
+            fprintf(fmeta, "shift_types = %d\n", rcfd->Solver_Dict->c2c_shift_type_count);
+            // add further file descriptions as needed ...
+            fprintf(fmeta, "\n");
+        }
+
+        fclose(fmeta);
+    }
+
+#endif // RP_NODE
+
+    return 0;
+}
 
 #endif // RCFD_PREPARE_H

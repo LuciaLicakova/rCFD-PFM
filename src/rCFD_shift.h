@@ -104,8 +104,6 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
 
     shifts->shifts_count = shifts_count;
 
-    int shift_format = rcfd->Solver_Dict->c2c_shift_format;
-
     if((shifts_type == RCFD_SHIFT_TYPE_PREPARATION) ||
        (shifts_type == RCFD_SHIFT_TYPE_ANY)){
 
@@ -124,6 +122,8 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
 
         return 0;
     }
+
+    int shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
     if(shifts_type == RCFD_SHIFT_TYPE_INTERIOR){
 

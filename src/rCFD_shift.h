@@ -1422,6 +1422,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
             f_out = fopen(file_name, (i_frame == 0) ? "w" : "a");
         }
         else{
+
             f_out = fopen(file_name, (i_frame == 0) ? "wb" : "ab");
         }
 

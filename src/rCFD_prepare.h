@@ -1595,6 +1595,7 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
                 source_double_ptr = shifts_to_my_node_coords[0];
             }
             else{
+
                 source_double_ptr = NULL;
             }
 

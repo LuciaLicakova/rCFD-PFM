@@ -73,6 +73,7 @@
 
         rcfd->Solver_Dict->c2c_shift_format = (compute_node_count > 256) ? RCFD_SHIFT_C0_N0_C1_W0CHAR : RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR;
         rcfd->Solver_Dict->c2c_file_type =  RCFD_FILE_BINARY;
+        rcfd->Solver_Dict->c2c_shift_type_count = 2;
 
         rcfd->Solver_Dict->max_number_of_cells_per_time_step = 10;
 

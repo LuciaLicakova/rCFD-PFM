@@ -52,6 +52,7 @@
 
         int     c2c_shift_format;
         int     c2c_file_type;
+        int     c2c_shift_type_count;
 
         short   max_number_of_cells_per_time_step;
 

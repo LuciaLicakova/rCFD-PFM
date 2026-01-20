@@ -514,6 +514,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
     int     file_type = rcfd->Solver_Dict->c2c_file_type;
     int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
+    int     shift_types = rcfd->Solver_Dict->c2c_shift_type_count;
 
     int     shifts_count, shifts_inside_node_count, shifts_to_node_count;
 
@@ -527,23 +528,17 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
         case RCFD_FILE_ASCII:
         {
             // read per-frame header line
-            switch(shift_format){
+            switch(shift_types){
 
-                case RCFD_SHIFT_C0_N0_C1_N1_W0:
+                case 1:
                 {
-                    fscanf(fi,"%d \n",&shifts_count);
-
+                    fscanf(fi, "%d \n", &shifts_count);
                     break;
                 }
-
-                case RCFD_SHIFT_C0_N0_C1_W0:
-                case RCFD_SHIFT_C0_N0_C1_W0CHAR:
-                case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
+                case 2:
                 {
-                    fscanf(fi,"%d %d\n",&shifts_inside_node_count, &shifts_to_node_count);
-
+                    fscanf(fi, "%d %d\n", &shifts_inside_node_count, &shifts_to_node_count);
                     shifts_count = shifts_inside_node_count + shifts_to_node_count;
-
                     break;
                 }
 
@@ -809,6 +804,7 @@ void shift_read(rCFD_type* rcfd)
 
     int     file_type = rcfd->Solver_Dict->c2c_file_type;
     int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
+    int     shift_types = rcfd->Solver_Dict->c2c_shift_type_count;
 
     int     total_shifts_count =  0;
     int     shifts_read_count =   0;

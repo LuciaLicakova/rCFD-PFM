@@ -541,8 +541,8 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
                     shifts_count = shifts_inside_node_count + shifts_to_node_count;
                     break;
                 }
-
-                default: break;
+                default:
+                    return -1;
             }
 
             // allocate frame_shifts and init their shifts_count
@@ -553,18 +553,16 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
                     shift_allocate_lists(rcfd, &tmp_frame_shifts, shifts_count, RCFD_SHIFT_TYPE_ANY);
                     break;
                 }
-
                 case RCFD_SHIFT_C0_N0_C1_W0:
                 case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                 case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                 {
                     shift_allocate_lists(rcfd, frame_shifts,    shifts_inside_node_count, RCFD_SHIFT_TYPE_INTERIOR);
                     shift_allocate_lists(rcfd, frame_shifts_in, shifts_to_node_count    , RCFD_SHIFT_TYPE_INCOMING);
-
                     break;
                 }
-
-                default: break;
+                default:
+                    return -1;
             }
 
             // fill frame_shifts(_in)
@@ -641,7 +639,6 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
                 case RCFD_SHIFT_C0_N0_C1_W0:
                 {
                     for(i_shift = 0; i_shift < shifts_inside_node_count; i_shift++){
@@ -665,7 +662,6 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
                 case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                 {
                     for(i_shift = 0; i_shift < shifts_inside_node_count; i_shift++){
@@ -689,7 +685,6 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
                 case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                 {
                     for(i_shift = 0; i_shift < shifts_inside_node_count; i_shift++){
@@ -713,13 +708,12 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
-                default: break;
+                default:
+                    return -1;
             }
 
             break;
         }
-
         case RCFD_FILE_BINARY:
         {
             // read per-frame header line
@@ -735,8 +729,8 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
-                default: break;
+                default:
+                    return -1;
             }
 
             // allocate frame_shifts and init their shifts_count
@@ -750,8 +744,8 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
-                default: break;
+                default:
+                    return -1;
             }
 
             // fill interior frame_shifts
@@ -769,7 +763,8 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-                default: break;
+                default:
+                    return -1;
             }
 
             // fill inter-node frame_shifts_in
@@ -799,14 +794,14 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
-                default: break;
+                default:
+                    return -1;
             }
 
             break;
         }
-
-        default: break;
+        default:
+            return -1;
     }
 
     return shifts_count;

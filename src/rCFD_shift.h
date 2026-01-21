@@ -388,7 +388,7 @@ int shift_copy_sequence_in_list(rCFD_type* rcfd,
  * @param shift         shift structure to be checked
  * @param i_shift       index of shift entry to be checked
  * @param shift_type    shift type
- * @retval 1 if valid shift or 0 if invalid or called by host
+ * @return 1 if valid shift or 0 if invalid or called by host
  */
 int shift_is_index_valid(rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, int shift_type)
 {
@@ -429,7 +429,7 @@ int shift_is_index_valid(rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, in
  * @param rcfd          pointer to previously created rCFD instance
  * @param shift         shift structure to be checked
  * @param shift_type    shift type
- * @retval 1 if valid shift or 0 if invalid or called by host
+ * @return 1 if valid shift or 0 if invalid or called by host
  */
 int shift_is_valid(rCFD_type* rcfd, C2C_Shift_type *shift, int shift_type)
 {
@@ -499,7 +499,7 @@ int shifts_get_node0(rCFD_type* rcfd, C2C_Shift_type *shifts, int i_shift)
  * @param fi              pointer to open c2c file
  * @param frame_shifts    pointer to intra-node shifts
  * @param frame_shifts_in pointer to inter-node shifts
- * @retval number of read shifts or -1 if error or called by host
+ * @return number of read shifts or -1 if error or called by host
  */
 int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts, C2C_Shift_type* frame_shifts_in)
 {
@@ -1377,7 +1377,6 @@ void shift_fill(rCFD_type* rcfd, const int i_phase)
  * @param i_frame         current frame index
  * @param int_shift_count number of internal cell-to-cell shifts
  * @param ext_shift_count number of external cell-to-cell shifts
- * @retval void
  */
 void shift_get_int_ext_count(rCFD_type *rcfd, int i_state, int i_phase, int *int_shifts_count, int *ext_shifts_count)
 {
@@ -1420,7 +1419,7 @@ void shift_get_int_ext_count(rCFD_type *rcfd, int i_state, int i_phase, int *int
  * @param i_phase   current phase index
  * @param i_frame   current frame index
  * @param i_layer   current layer index
- * @retval number of written shifts or -1 if error or called by host
+ * @return number of written shifts or -1 if error or called by host
  */
 int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_layer)
 {

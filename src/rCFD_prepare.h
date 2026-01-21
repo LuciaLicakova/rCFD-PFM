@@ -30,7 +30,7 @@ void fluent_debug_test_displacement(double **test_displ, int post);
  * @param i_layer   current layer index
  * @param i_phase   current phase index
  * @param c0, noce0, c1, node1, w0, c0_coords entities of shift (which should be added)
- * @retval 0 is success or -1 if error
+ * @return 0 if success or -1 if error
  */
 int prep_shift_add_to_list(rCFD_type* rcfd, const int i_layer, const int i_phase, int c0, int node0, double w0, int c1, int node1, double *c0_coords)
 {
@@ -74,7 +74,7 @@ int prep_shift_add_to_list(rCFD_type* rcfd, const int i_layer, const int i_phase
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   current layer index
  * @param i_phase   current phase index
- * @retval number of shifts created or -1 if called by host or error
+ * @return number of shifts created or -1 if called by host or error
  */
 int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phase)
 {
@@ -1525,7 +1525,7 @@ int prep_interpolate_shifts_inside_node(rCFD_type *rcfd,
  * @param i_phase   specifies the phase
  * @param shifts_to_my_node        list of shifts to this compute node
  * @param shifts_to_my_node_count  number of shifts to this compute node
- * @return 0 is success or -1 if error
+ * @return 0 if success or -1 if error
  */
 int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase,
                                        C2C_Shift_type *shifts_to_my_node, int *shifts_to_my_node_count,
@@ -1731,7 +1731,7 @@ int prep_interpolate_shifts_to_my_node(rCFD_type *rcfd, int i_layer, int i_phase
  *        accurate shift patterns.
  *
  * @param rcfd  pointer to rCFD instance
- * @retval 0 or -1 if error
+ * @return 0 if success or -1 if error
  */
 int prep_interpolate_shifts(rCFD_type *rcfd)
 {
@@ -2200,7 +2200,7 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
  *        differences to files
  *
  * @param rcfd  pointer to rCFD instance
- * @retval 0 if OK or -1 if error or called by host
+ * @return 0 if OK or -1 if error or called by host
  */
 int prep_write_recurrence(rCFD_type *rcfd)
 {

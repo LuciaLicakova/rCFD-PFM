@@ -825,18 +825,20 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
  *                          shift formats for interior and inter-node shifts (where
  *                          the interior format is the same as the inter-node format
  *                          except that it omits the n0 component)
+ * @return 0 on success, else non-zero error code
  * @todo    replace primitive file parsing in this function by reading metadata
  *          file at startup via toml parser and retrieve values from toml tree
  */
-void shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, int *shift_types)
+int shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, int *shift_types)
 {
+    int error = 0;
     // defaults if there is no metadata file
     *file_type = RCFD_FILE_ASCII;
     *shift_format = RCFD_SHIFT_C0_N0_C1_N1_W0;
     *shift_types = 1;
 
-    if(myid == 0)
-    {
+    if(myid == 0){
+
         FILE *fmeta;
         const char *metadata_filename = rcfd->File_Dict->metadata_filename;
 
@@ -846,7 +848,7 @@ void shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, 
 
             char buffer[READ_BUFFER_SIZE];
 
-            // search for files.c2c table
+            // search for database.files.c2c table
             while(fgets(buffer, READ_BUFFER_SIZE, fmeta)){
 
                 if(strncmp(buffer, "[database.files.c2c]", 11) == 0)
@@ -890,11 +892,20 @@ void shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, 
                 if(value_start_index >= line_len)
                     continue;
 
-
                 // look for key-value pairs
                 if(strncmp(&buffer[key_start_index], "file_version", 12) == 0){
 
-                    ; // TODO check version
+                    double version = strtod(&buffer[value_start_index], NULL);
+                    int version_major = (int)version;
+
+                    // check version and break upon incompatibility
+                    if(version_major > RCFD_C2C_FILE_VERSION_MAJOR){
+
+                        error = -1;
+                        report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                      "shift_get_c2c_metadata: c2c file version not supported");
+                        break;
+                    }
                 }
                 else if(strncmp(&buffer[key_start_index], "file_type", 9) == 0){
 
@@ -908,8 +919,10 @@ void shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, 
                     }
                     else{
 
+                        error = -2;
                         report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
                                      "shift_get_c2c_metadata: unrecognized file type for c2c file");
+                        break;
                     }
                 }
                 else if(strncmp(&buffer[key_start_index], "shift_format", 12) == 0){
@@ -922,20 +935,28 @@ void shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, 
 
                     if((*shift_types < 1) || (*shift_types > 2)){
 
+                        error = -4;
                         report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
                                       "shift_get_c2c_metadata: invalid shift_types value for c2c file");
+                        break;
                     }
                 }
             }
-            // read files.c2c table
 
             fclose(fmeta);
         }
     }
 
+    PRF_BCAST_INT(&error,       1, 0);
+
+    if(error)
+        return error;
+
     PRF_BCAST_INT(file_type,    1, 0);
     PRF_BCAST_INT(shift_format, 1, 0);
     PRF_BCAST_INT(shift_types,  1, 0);
+
+    return 0;
 }
 
 /**
@@ -971,16 +992,27 @@ void shift_read(rCFD_type* rcfd)
     char    filename[40];
 #endif
 
-    shift_get_c2c_metadata(rcfd, &file_type, &shift_format, &shift_types);
+    int retval = shift_get_c2c_metadata(rcfd, &file_type, &shift_format, &shift_types);
 
-    if((file_type == RCFD_FILE_BINARY) &&
-        (shift_format != RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
+    if(retval != 0){
 
-        report_error(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
-                    "[%d] shift_read: binary file type only supports "
-                    "shift format RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR",
-                    myid);
+        report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                      "shift_read: encountered error (%d) while reading c2c metadata",
+                      retval);
         return;
+    }
+
+    if(file_type == RCFD_FILE_BINARY){
+
+        if((shift_format != RCFD_SHIFT_C0_N0_C1_W0CHAR) &&
+           (shift_format != RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
+
+            report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                          "shift_read: binary file type only supports"
+                          " shift format RCFD_SHIFT_C0_N0_C1_W0CHAR and"
+                          " RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR");
+            return;
+        }
     }
 
     rcfd->Solver_Dict->c2c_file_type = file_type;
@@ -1604,8 +1636,8 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
                     default:
                     {
                         report_error0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
-                                     "shift_write: binary file format is only implemented"
-                                     " for shift format RCFD_SHIFT_C0_N0_C1_W0CHAR and"
+                                     "shift_write: binary file type is only supports"
+                                     " shift format RCFD_SHIFT_C0_N0_C1_W0CHAR and"
                                      " RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR");
                         break;
                     }

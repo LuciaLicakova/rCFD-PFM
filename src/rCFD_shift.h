@@ -324,8 +324,6 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
         return 0;
     }
 
-    return -1;  // other shift_type not implemented yet ...
-
 #endif
     return -1;
 }

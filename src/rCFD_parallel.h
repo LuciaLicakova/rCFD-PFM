@@ -469,31 +469,22 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
 {
 #if RP_NODE
 #if 1   // local vars
-        int         i_node, i_cell, i_list, i_host;
-
-        int         size;
-
-        short       local_debug_on = 0;
+        int     i_node, i_cell, i_list, i_host;
+        int     size;
+        short   local_debug_on = 0;
 #endif
 
         // only implemented for base layer !
         if(i_layer > 0){
 
-            _MPI_Cell.total_number_of_ext_cells = 0;
-
-            _MPI_Cell.number_of_ext_cells_per_node = NULL;
-
+            _MPI_Cell.total_number_of_ext_cells     = 0;
+            _MPI_Cell.number_of_ext_cells_per_node  = NULL;
             _MPI_Cell.number_of_host_cells_per_node = NULL;
-
-            _MPI_Cell.host_of_cell = NULL;
-
-            _MPI_Cell.host_of_ext_cells = NULL;
-
-            _MPI_Cell.hosting_cell_index = NULL;
-
-            _MPI_Cell.host2ext_index = NULL;
-
-            _MPI_Cell.data = NULL;
+            _MPI_Cell.host_of_cell                  = NULL;
+            _MPI_Cell.host_of_ext_cells             = NULL;
+            _MPI_Cell.hosting_cell_index            = NULL;
+            _MPI_Cell.host2ext_index                = NULL;
+            _MPI_Cell.data                          = NULL;
 
             return;
         }
@@ -504,24 +495,18 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
             rcfd->Parallel->MPI_Topo->MPI_Cell = (MPI_cells_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(MPI_cells_type));
 
             _MPI_Cell.host_of_cell = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
-
             _MPI_Cell.hosting_cell_index = NULL;
 
             if(myid > 0){
 
                 PRF_CSEND_INT(node_zero, &_CELL_DICT(i_layer).number_of_ext_cells, 1, myid);
 
-                _MPI_Cell.total_number_of_ext_cells = -1;
-
-                _MPI_Cell.number_of_ext_cells_per_node = NULL;
-
+                _MPI_Cell.total_number_of_ext_cells     = -1;
+                _MPI_Cell.number_of_ext_cells_per_node  = NULL;
                 _MPI_Cell.number_of_host_cells_per_node = NULL;
-
-                _MPI_Cell.host_of_ext_cells = NULL;
-
-                _MPI_Cell.host2ext_index = NULL;
-
-                _MPI_Cell.data = NULL;
+                _MPI_Cell.host_of_ext_cells             = NULL;
+                _MPI_Cell.host2ext_index                = NULL;
+                _MPI_Cell.data                          = NULL;
             }
 
             if(myid == 0){
@@ -529,26 +514,20 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
                 // per node and total number corona cells
 
                 _MPI_Cell.number_of_ext_cells_per_node = (int*)malloc(compute_node_count * sizeof(int));
-
                 _MPI_Cell.number_of_ext_cells_per_node[0] = _CELL_DICT(i_layer).number_of_ext_cells;
-
                 _MPI_Cell.total_number_of_ext_cells = _CELL_DICT(i_layer).number_of_ext_cells;
 
                 for(i_node = 1; i_node < compute_node_count; i_node++){
 
                     PRF_CRECV_INT(i_node, &_MPI_Cell.number_of_ext_cells_per_node[i_node], 1, i_node);
-
                     _MPI_Cell.total_number_of_ext_cells += _MPI_Cell.number_of_ext_cells_per_node[i_node];
                 }
 
                 // other node-0 MPI vars allocated, but not set yet
 
                 _MPI_Cell.number_of_host_cells_per_node = (int*)malloc(compute_node_count * sizeof(int));
-
                 _MPI_Cell.host_of_ext_cells = (int*)malloc(_MPI_Cell.total_number_of_ext_cells * sizeof(int));
-
                 _MPI_Cell.host2ext_index = (int*)malloc(_MPI_Cell.total_number_of_ext_cells * sizeof(int));
-
                 _MPI_Cell.data = (double*)malloc(_MPI_Cell.total_number_of_ext_cells * sizeof(double));
             }
         }
@@ -643,7 +622,7 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
 
                     _MPI_Cell.number_of_host_cells = _MPI_Cell.number_of_host_cells_per_node[0];
 
-                    list_of_double = (double*)malloc( 3 * _MPI_Cell.number_of_host_cells_per_node[0] * sizeof(double));
+                    list_of_double = (double*)malloc(3 * _MPI_Cell.number_of_host_cells_per_node[0] * sizeof(double));
 
                     i_list = 0;
 
@@ -722,7 +701,6 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
                     PRF_CRECV_INT(node_zero, &size, 1, node_zero);  /* size = number of host cells for this node */
 
                     _MPI_Cell.number_of_host_cells = size;
-
                     _MPI_Cell.hosting_cell_index = (int*)malloc(size * sizeof(int));
 
                     for(i_host = 0; i_host < _MPI_Cell.number_of_host_cells; i_host++){
@@ -736,10 +714,7 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
 
                     for(i_list = 0; i_list < size; i_list++){
 
-                        //loop_int_cells
                         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
-
-                            //i_cell = _F(i_layer).c0[i_face];     // potential host cell
 
                             if( (_C(i_layer).x[i_cell][0] == list_of_double[(3 * i_list + 0)]) &&
                                 (_C(i_layer).x[i_cell][1] == list_of_double[(3 * i_list + 1)]) &&
@@ -766,7 +741,6 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
                     }
                 }
             }
-
         }
 
         if(local_debug_on){

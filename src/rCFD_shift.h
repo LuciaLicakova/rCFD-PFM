@@ -853,12 +853,6 @@ void shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, 
                     break;
             }
 
-            if(feof(fmeta)){
-
-                fclose(fmeta);
-                return;
-            }
-
             while(!feof(fmeta) && fgets(buffer, READ_BUFFER_SIZE, fmeta)){
 
                 // skip any leading space

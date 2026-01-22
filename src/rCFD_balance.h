@@ -29,14 +29,10 @@
             rcfd->Balance[i_phase][i_data].mass_integral = 0.0;
         }
 
-        i_frame = rcfd->Rec->global_frame;
+        i_frame = rcfd->Solver->current_frame;
 
         // accumulate Balance.mass_integral
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
-
-#ifdef RCFD_LIB_ISLANDS
-            i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
-#endif
 
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
@@ -117,38 +113,6 @@
 #endif
     }
 
-    void balance_init_cross_partition_fluxes(rCFD_type* rcfd, const int i_layer, const int i_phase)
-    {
-#if RP_NODE
-
-#if 1   // local vars
-        int     i_data, i_node, i_node2;
-#endif
-
-        // init Balance.node2node_flux
-        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-            if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_LOCAL){
-
-                for(i_node = 0; i_node < compute_node_count; i_node++){
-
-                    for(i_node2 = 0; i_node2 < compute_node_count; i_node2++){
-
-                        rcfd->Balance[i_phase][i_data].node2node_flux[i_node][i_node2] = 0.0;
-                        rcfd->Balance[i_phase][i_data].node2node_data_flux[i_node][i_node2] = 0.0;
-                    }
-                }
-            }
-        }
-#endif
-    }
-
-    void balance_update_cross_partition_fluxes(rCFD_type* rcfd, const int i_layer, const int i_phase)
-    {
-#if RP_NODE
-#endif
-    }
-
     void balance_update_error(rCFD_type* rcfd, const int i_layer, const int i_phase)
     {
 #if RP_NODE
@@ -174,7 +138,6 @@
 
         balance_update_mass(rcfd, i_layer, i_phase);
         balance_update_source(rcfd, i_layer, i_phase);
-        balance_update_cross_partition_fluxes(rcfd, i_layer, i_phase);
         balance_update_error(rcfd, i_layer, i_phase);
 #endif
     }
@@ -184,18 +147,17 @@
      *
      * @param rcfd    pointer to previously created rCFD instance
      * @param i_layer specifies the cell layer
-     * @param i_phase specifies the phase
      * @param i_data  specifies the data
      * @param value   the initialization value
      */
-    void init_data_swap(rCFD_type* rcfd, int i_layer, int i_phase, int i_data, double value)
+    void init_data_swap(rCFD_type* rcfd, int i_layer, int i_data, double value)
     {
 #if RP_NODE
         int i_cell;
 
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
 
-            _C(i_layer).data_swap[i_phase][i_cell][i_data] = value;
+            _C(i_layer).data_swap[i_cell][i_data] = value;
         }
 #endif
     }
@@ -217,13 +179,8 @@
 
 #if RP_NODE
 
-        int     i_frame_c0 = rcfd->Rec->global_frame;
-        int     i_frame_c1 = rcfd->Rec->global_frame;
-
-#ifdef RCFD_LIB_ISLANDS
-        i_frame_c0 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c0]];
-        i_frame_c1 = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[c1]];
-#endif
+        int     i_frame_c0 = rcfd->Solver->current_frame;
+        int     i_frame_c1 = rcfd->Solver->current_frame;
 
         double  vol_flip = 0.0;
 
@@ -371,7 +328,7 @@
 
                 if(rcfd->Balance[i_phase][i_data].mass_error_global > 0.0){
 
-                    _C(i_layer).data_swap[i_phase][c0][i_data] += 0.5
+                    _C(i_layer).data_swap[c0][i_data] += 0.5
                                                                 * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
                                                                 * face_exchange_ratio
                                                                 * face_exchange;
@@ -379,7 +336,7 @@
 
                 if(rcfd->Balance[i_phase][i_data].mass_error_global < 0.0){
 
-                    _C(i_layer).data_swap[i_phase][c1][i_data] -= 0.5
+                    _C(i_layer).data_swap[c1][i_data] -= 0.5
                                                                 * (_C(i_layer).data[i_phase][c1][i_data] - _C(i_layer).data[i_phase][c0][i_data])
                                                                 * face_exchange_ratio
                                                                 * face_exchange;
@@ -402,15 +359,11 @@
 #if RP_NODE
 
         int i_cell;
-        int i_frame = rcfd->Rec->global_frame;
+        int i_frame = rcfd->Solver->current_frame;
 
         rcfd->Balance[i_phase][i_data].mass_integral = 0.0;
 
         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
-
-#ifdef RCFD_LIB_ISLANDS
-            i_frame = rcfd->Rec->global_frame_of_island[_C(i_layer).island_id[i_cell]];
-#endif
 
             double cell_phase_mass = _C(i_layer).volume[i_cell]
                                    * _C(i_layer).vof[i_frame][i_cell][i_phase];
@@ -430,7 +383,7 @@
 
                 _C(i_layer).data[i_phase][i_cell][i_data] = (   _C(i_layer).data[i_phase][i_cell][i_data]
                                                               * cell_phase_mass
-                                                              + _C(i_layer).data_swap[i_phase][i_cell][i_data]
+                                                              + _C(i_layer).data_swap[i_cell][i_data]
                                                             )
                                                             / cell_phase_mass;
             }
@@ -494,7 +447,7 @@
                 while(   (balance_error_exists)
                       && (i_while < rcfd->Balance_Dict[i_phase][i_data].max_correction_loops)){
 
-                    init_data_swap(rcfd, i_layer, i_phase, i_data, 0.0);
+                    init_data_swap(rcfd, i_layer, i_data, 0.0);
 
                     available_face_exchange = get_available_face_exchange(rcfd, i_layer, i_phase, i_data);
 

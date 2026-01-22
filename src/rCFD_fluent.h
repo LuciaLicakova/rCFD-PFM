@@ -69,12 +69,13 @@
 
         int     number_of_nodes;
 
+        int     max_fluent_cell_thread_id, max_fluent_cell_id;
+
         int     *global_cell_thread_id;
 
         int     **global_cell_id;
 
     } Fluent_Topo_type;
-
 
     // write debug information to UDMI
     void fluent_debug_test_displacement(double **test_displ, int post)
@@ -83,6 +84,8 @@
         rCFD_type *rcfd = (rCFD_type*)myrcfd;
         int i_dim, i_cell, i_fluent_cell, i_thread;
         int i_layer = rcfd_get_current_layer(myrcfd);
+        double  **cell_x = rcfd_get_cell_center(myrcfd, i_layer);
+
         Domain  *d = Get_Domain(1);
         Thread  *t;
 
@@ -96,7 +99,7 @@
                 if(_C(i_layer).weight_after_shift[i_cell] > 0.0){
 
                     C_UDMI(i_fluent_cell, t, ((post? u_c2c1_x  : u_c2c0_x ) + i_dim))  = test_displ[i_cell][i_dim];
-                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim))  = _C(i_layer).x[i_cell][i_dim];
+                    C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim))  = cell_x[i_cell][i_dim];
                     C_UDMI(i_fluent_cell, t, ((post? u_c2c1_dx : u_c2c0_dx) + i_dim)) -= test_displ[i_cell][i_dim];
                 }
                 else{
@@ -122,7 +125,7 @@
 
 #if 1   // local vars
 
-        int     i_thread, i_fluent_cell, i_cell_int, i_cell_ext, i_node;
+        int     i_thread, i_fluent_cell, i_cell, i_cell_int, i_cell_ext, i_node;
 
         int     max_fluent_cell_threads_id, number_of_fluent_cell_threads, max_fluent_cell_id;
 
@@ -151,6 +154,8 @@
                 number_of_fluent_cell_threads++;
 
             }}
+
+            Fluent_Topo->max_fluent_cell_thread_id = max_fluent_cell_threads_id;
 
             Fluent_Topo->global_cell_thread_id = (int*)malloc((max_fluent_cell_threads_id + 1) * sizeof(int));
 
@@ -197,9 +202,8 @@
             }}
 
             {
-#if 0
-                Fluent_Topo->global_cell_id = malloc_i_2d(number_of_fluent_cell_threads, (max_fluent_cell_id + 1));
-#else
+                Fluent_Topo->max_fluent_cell_id = max_fluent_cell_id;
+
                 int n = 0;
 
                 int *data = (int*)malloc(sizeof(int) * number_of_fluent_cell_threads * (max_fluent_cell_id + 1));
@@ -212,7 +216,14 @@
 
                     n += (max_fluent_cell_id + 1);
                 }
-#endif
+
+                for(i_thread = 0; i_thread < number_of_fluent_cell_threads; i_thread++){
+
+                    for(i_cell = 0; i_cell < (max_fluent_cell_id + 1); i_cell++){
+
+                        Fluent_Topo->global_cell_id[i_thread][i_cell] = -1;
+                    }
+                }
             }
 
             i_cell_int = 0;
@@ -378,6 +389,8 @@
 
             int     c0, c1;
 
+            int     warning_interface_count = 0;
+
             Domain  *d = Get_Domain(1);
 
             Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
@@ -397,7 +410,7 @@
 
                     ct1 = F_C1_THREAD(i_fluent_face, t);
 
-                    if((c0 >= 0)&&(c1 >= 0)){
+                    if((c0 >= 0) && (c1 >= 0) && (THREAD_ID(ct0) == THREAD_ID(ct1))){
 
                         if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
 
@@ -408,8 +421,16 @@
                             number_of_ext_faces++;
                         }
                     }
+                    else if(THREAD_ID(ct0) != THREAD_ID(ct1)) warning_interface_count++;
 
                 }end_f_loop(i_fluent_face, t)}}
+
+                if(PRF_GISUM1(warning_interface_count) > 0){
+
+                    rcfd_report0(handle, RCFD_REPORT_ERROR,
+                                    "fluent_set_face_dict: grid interfaces detected - "
+                                    "please create interfaces only after rCFD initialization");
+                }
 
                 rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_int_faces", number_of_int_faces);
                 rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_ext_faces", number_of_ext_faces);
@@ -546,7 +567,7 @@
 
                     ct1 = F_C1_THREAD(i_fluent_face, t);
 
-                    if((c0 >= 0) && (c1 >= 0)){
+                    if((c0 >= 0) && (c1 >= 0) && (THREAD_ID(ct0) == THREAD_ID(ct1))){
 
                         if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
 
@@ -875,21 +896,44 @@
     }
 
     /**
+     * @brief get the rCFD partition cell id
+     *
+     * @param fluent_cell_id     ANSYS Fluent cell id
+     * @param fluent_thread_id   ANSYS Fluent cell thread id
+     * @return the rCFD partition cell id or -1 for host or error
+     */
+    int fluent_get_partition_cell_id(int fluent_cell_id, int fluent_thread_id)
+    {
+#if RP_NODE
+        if((fluent_thread_id < 0) || (fluent_thread_id > Fluent_Topo->max_fluent_cell_thread_id)) return -1;
+
+        if((fluent_cell_id < 0) || (fluent_cell_id > Fluent_Topo->max_fluent_cell_id)) return -1;
+
+        int i_thread    = Fluent_Topo->global_cell_thread_id[fluent_thread_id];
+        int i_cell      = Fluent_Topo->global_cell_id[i_thread][fluent_cell_id];
+
+        return i_cell;
+#endif
+        return -1;
+    }
+
+    /**
      * @brief extract the cell VOF information from the ANSYS Fluent mesh to
      *        initialize the corresponding rCFD VOF data structures in
      *        preparation mode
      *
      * @param rcfd      pointer to previously created rCFD instance
-     * @param i_layer   specifies the cell layer
      */
-    void fluent_set_vof(rCFD_type *rcfd, const short i_layer)
+    void fluent_set_vof(rCFD_type *rcfd)
     {
 #if RP_NODE
 
 #if 1
-        int     i_cell, i_fluent_cell, i_thread, i_phase, i_phase_fluent;
-        int     phase_count = rcfd_get_phase_count(myrcfd);
-        double  **cell_vof = rcfd_get_cell_vof(myrcfd, i_layer, 0);
+        int     i_cell, i_fluent_cell, i_phase, i_phase_fluent;
+        int     i_layer = 0;
+        int     int_cell_count = rcfd_get_int_cell_count(myrcfd, i_layer);
+        int     phase_count =    rcfd_get_phase_count   (myrcfd);
+        double  **cell_vof = NULL;
 
         Domain  *d = Get_Domain(1);
         Thread  *t = NULL, *t_phase = NULL;
@@ -902,24 +946,56 @@
             return;
         }
 
-        thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
+        // alloc cell_vof
+        {
+            cell_vof = malloc(int_cell_count * sizeof(double*));
 
-            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
+            for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
-            begin_c_loop_all(i_fluent_cell,t){
+                cell_vof[i_cell] = malloc(phase_count * sizeof(double));
+            }
+        }
 
-                i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+        if( !rcfd_is_vof_on(myrcfd)) return;
 
-                for(i_phase = 0; i_phase < phase_count; i_phase++){
+        thread_loop_c( t, d){ if(FLUID_CELL_THREAD_P( t)){
 
-                    i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
+            for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-                    t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
+                i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
 
-                    cell_vof[i_cell][i_phase] = C_VOF(i_fluent_cell, t_phase);
+                t_phase = THREAD_SUB_THREAD( t, i_phase_fluent);
+
+                if((t_phase != NULL) &&
+                   (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {    // needed for sliding mesh
+
+                    begin_c_loop_int(i_fluent_cell, t){             // int bcs of invalid ext cells with sliding mesh
+
+                        i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
+
+                        if(i_cell > -1){
+
+                            cell_vof[i_cell][i_phase] = C_VOF(i_fluent_cell, t_phase);
+                        }
+
+                    }end_c_loop_int(i_fluent_cell, t)
                 }
-            }end_c_loop_all(i_fluent_cell,t)
+
+                t_phase = NULL;
+            }
         }}
+
+        rcfd_set_vof(myrcfd, i_layer, cell_vof);
+
+        //free local vars
+        {
+            for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+                free(cell_vof[i_cell]);
+            }
+
+            free(cell_vof);
+        }
 #endif
     }
 

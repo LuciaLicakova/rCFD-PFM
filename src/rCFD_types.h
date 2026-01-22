@@ -30,7 +30,6 @@
         short   number_of_frames;
         short   number_of_states;
         short   number_of_phases;
-        short   number_of_islands;
         short   number_of_layers;
         short   number_of_runs;
 
@@ -47,6 +46,7 @@
         short   on_the_fly_post_on;
         short   interpolation_on;
         short   shifts_from_displacement_fields_on;
+        short   moving_geometry_on;
 
         /* sub-model params */
 
@@ -64,8 +64,6 @@
         short   max_number_of_children;
         short   number_redist_loops_per_layer;
 
-        short   C2C_loading_reduction;
-
         double  global_time_step;
 
         short   max_fill_loops;
@@ -80,6 +78,7 @@
         short   balance_correction_update;
         short   control_conc_sum_on;
 
+        short   max_phase_data_count;  // set by init_phase_dict
     } Solver_Dict_type;
 
     typedef struct File_Dict_struct
@@ -95,6 +94,7 @@
         char *user_sub_dir;
         char *post_dir;
 
+        char *metadata_filename;
         char *tracer_start_position_filename;
         char *Prep_Transscript_filename;
         char *Run_Transscript_filename;
@@ -145,39 +145,6 @@
 
     } Phase_Dict_type;
 
-    typedef struct Tracer_Dict_struct
-    {
-        short   format;
-
-        int     number_of_Tracers_per_cell;
-
-        short   region_of_interest_exists;
-
-        double  ROI_x_min;
-        double  ROI_x_max;
-        double  ROI_y_min;
-        double  ROI_y_max;
-        double  ROI_z_min;
-        double  ROI_z_max;
-
-        int     coarse_graining;        /* 1: take every Tracer, 2: take every second Tracer, .... */
-
-        short   *random_walk;           /* [i_phase] */
-
-        double  *random_walk_velocity_ratio;
-
-        short   C2C_format;
-
-        short   reverse_direction_on;
-
-        short   splitting_on;
-
-        short   avoid_information_lock_cells_on;
-
-        short   conservative_cross_partition_shifts_on;
-
-    } Tracer_Dict_type;
-
     /**
      * Cell-to-cell shift interpolation formats
      */
@@ -186,30 +153,52 @@
         RCFD_INTERP_MAX
     } rcfd_interpolation_format;
 
-    typedef struct Calibration_Dict_struct
+    typedef struct Prep_Dict_struct
     {
-        short   format;
+        // start tracers
+        int     tracer_format;
+        int     tracers_per_cell_count;
+        int     tracer_coarse_graining;     // 1: take every Tracer, 2: take every second Tracer, ....
 
-        short   calibration_parallel_on;
+        short   tracer_reverse_direction_on;
+        short   tracer_splitting_on;
+        short   tracer_avoid_information_lock_cells_on;
+        short   tracer_conservative_cross_partition_shifts_on;
 
-        short   max_number_of_aligned_neigh_cells;
+        short   tracer_region_of_interest_exists;
+        double  tracer_ROI_x_min;
+        double  tracer_ROI_x_max;
+        double  tracer_ROI_y_min;
+        double  tracer_ROI_y_max;
+        double  tracer_ROI_z_min;
+        double  tracer_ROI_z_max;
 
-        short   calibration_pruning_on;
-        short   calibration_min_shifts_after_pruning;
-        double  calibration_pruning_weight;
+        short   *tracer_random_walk_on; // [i_phase]
+        double  *tracer_random_walk_velocity_ratio;
 
-        short   multiply_shift_weights_with_vof_on;
+        // end tracers
 
-        double  small;  /**< distances below this value are considered equal 0 */
-        double  great;  /**< value greater than any nearest neighbor cell distance */
+        // start interpolation
 
-    } Calibration_Dict_type;
+        short   interpolation_format;
+
+        short   interpolation_max_number_of_aligned_neigh_cells;
+
+        short   interpolation_pruning_on;
+        short   interpolation_min_shifts_after_pruning;
+        double  interpolation_pruning_weight;
+
+        short   interpolation_multiply_shift_weights_with_vof_on;
+
+        // end interpolation
+
+    } Prep_Dict_type;
 
     typedef struct Norm_Dict_struct
     {
         short   format;
 
-        int     coarse_graining;        /* if ((i_cell % coarse_graining) == 0) */
+        int     coarse_graining;        /* if((i_cell % coarse_graining) == 0) */
 
         short   larger_than_mean_norm_only;
 
@@ -368,24 +357,28 @@
     typedef struct Solver_struct
     {
         int         current_state, upcoming_state;
-
         int         current_layer;
+        int         current_frame;
+        int         prev_frame;
 
+        // start only in RCFD_MODE_PREPARATION
         int         analyse_CFD_counter;
-
+        int         shifts_ready2write;
+        int         tracer_monitoring_started;
         int         displ_reset_counter;
+        // ... end only in RCFD_MODE_PREPARATION
+
+        int         c2c_shift_format;
+        int         c2c_file_type;
+        int         c2c_shift_type_count;
+        int         total_shift_read_count;
 
         int         global_run_counter;
+        double      global_time;
+        double      *timestep_width;
 
         short       balance_file_opened;
-
         short       rec_frames_monitor_file_opened;
-
-        int         total_number_of_C2Cs_read;
-
-        double      global_time;
-
-        double      *timestep_width;
 
     } Solver_type;
 
@@ -409,7 +402,6 @@
         double      **crossing_time;
 
         short       *hit_by_other_cell;
-        short       *island_id;
 
         double      *weight_after_shift;
         double      *weight_after_swap;
@@ -419,15 +411,16 @@
         double      **vof_changed;      /* [i_phase][i_cell] */
 
         double      ***data;            /* [i_phase][i_cell][i_data] */
-        double      ***data_shift;
-        double      ***data_swap;
+        double      **data_shift;       // [i_cell][i_data]
+        double      **data_swap;
+        short       *data_shift_updated;// [i_cell]
 
         double      ***local_diff;      /* [i_frame][i_phase][i_cell] */
 
         double      *drift_exchange;    /* [i_cell] */
 
         double      ***cfd_displ;       /**< displacement vector field */ /* [i_phase][i_cell][i_dim] */
-        double      ***cfd_diff;        /* [i_phase][i_cell][i_dim] ; i_dim == {xx, yy, zz, xy, yz, zx} */
+        double      ***cfd_displ_diff;  /* [i_phase][i_cell][i_dim] ; i_dim == {x, y, z, xx, yy, zz} */
 
         double      *tmp;               /* [i_cell] */
 
@@ -478,68 +471,64 @@
     } Topo_type;
 
     /**
-     * Cell-to-cell shift formats
+     * Cell-to-cell shift format names
+     * The actual enum values are composed of the sizes of the format components in bytes,
+     * i.e. each hexadecimal digit represents the type size of a format component.
+     * The components are in the order c0,n0,c1,n1,w0 with the first component (c0)
+     * corresponding to the least significant (rightmost) bits.
      */
     typedef enum {
-        RCFD_SHIFT_C0_N0_C1_N1_W0,
-        RCFD_SHIFT_MAX
-    } rcfd_shift_format;
+        RCFD_SHIFT_C0_N0_C1_N1_W0       = 0x00084444,
+        RCFD_SHIFT_C0_N0_C1_W0          = 0x00080444,
+        RCFD_SHIFT_C0_N0_C1_W0CHAR      = 0x00010444,
+        RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR  = 0x00010414
+    } rcfd_c2c_shift_format;
 
-    typedef struct C2C_shift_struct
+    /**
+     * Cell-to-cell shift type names
+     */
+    typedef enum {
+        RCFD_SHIFT_TYPE_PREPARATION,
+        RCFD_SHIFT_TYPE_ANY,
+        RCFD_SHIFT_TYPE_INTERIOR,
+        RCFD_SHIFT_TYPE_INCOMING,
+        RCFD_SHIFT_TYPE_OUTGOING    = RCFD_SHIFT_TYPE_INCOMING,
+        RCFD_SHIFT_TYPE_INTER_NODE  = RCFD_SHIFT_TYPE_INCOMING,
+        RCFD_SHIFT_TYPE_MAX
+    } rcfd_c2c_shift_type;
+
+    typedef struct C2C_Shift_struct
     {
-      int           c0,node0;
-      int           c1,node1;
-      double        w0;
+        int           shifts_count;                 // max number of shifts as allocated
+        int           valid_shifts_count;           // < shift_count
 
-    } C2C_shift_type;
+        int           *c0, *node0, *c1, *node1;     // [i_shift]
+
+        unsigned char *node0char, *w0char;
+
+        double        *w0;
+
+        double        *dist_sq;                     // only RCFD_MODE_PREPARATION
+
+        double        **c0_coords, **displ;         // only RCFD_MODE_PREPARATION
+
+    } C2C_Shift_type;
 
     typedef struct C2C_struct
     {
-        short               format;
+        short waterproof_shifts;
+        short invalid_shifts_exist;
+        short shift_weights_add_to_one;
+        short c1_is_interior_cell;
 
-        int                 *number_of_shifts;      /* [i_layer] */
-        int                 *number_of_shifts_in;
-        int                 *number_of_shifts_out;
+        C2C_Shift_type  shifts;         // interior/intra-node shifts
+        C2C_Shift_type  shifts_in;      // incoming shifts
+        C2C_Shift_type  shifts_out;     // outgoing shifts
 
-        C2C_shift_type      **shifts;               /* [i_layer][i_shift] */
-        C2C_shift_type      **shifts_in;
-        C2C_shift_type      **shifts_out;
-
-        int                 **island_offsets;       /* [i_layer][i_island] */
-        int                 **island_offsets_in;
-
-        /* MPI variables, only used by Node-0 */
-
-        int                 **number_of_shifts_to_node_zero;        /* [i_layer][i_node] */
-        int                 **number_of_shifts_from_node_zero;
-        int                 ***in2out;                              /* [i_layer][i_node][i_node] */
+        int *shifts_to_node_count;      // [i_node],      only used by Node-0
+        int *out2in;                    // [i_shift_out], only used by Node-0
 
     } C2C_type;
-
-    typedef struct tmp_C2C_struct
-    {
-        /* same as C2C_type, but only for one layer */
-        short               format;
-
-        int                 number_of_shifts;
-        int                 number_of_shifts_in;
-        int                 number_of_shifts_out;
-
-        C2C_shift_type      *shifts;
-        C2C_shift_type      *shifts_in;
-        C2C_shift_type      *shifts_out;
-
-        int                 *island_offsets;
-        int                 *island_offsets_in;
-
-        /* MPI variables, only used by Node-0 */
-
-        int                 *number_of_shifts_to_node_zero;
-        int                 *number_of_shifts_from_node_zero;
-        int                 **in2out;
-
-    } tmp_C2C_type;
-
 
     typedef struct Balance_struct
     {
@@ -549,28 +538,9 @@
 
         double      mass_source, mass_source_global;
 
-        double      **node2node_flux, **node2node_data_flux;
-
         double      mass_error, mass_error_global;
 
     } Balance_type;
-
-    typedef struct Tracer_struct
-    {
-        short   allocated;
-        short   initialized;
-        short   ready2write;
-        short   monitoring_started;
-
-        int     *monitor_counter;       /* Tracers per Frame [i_phase] */
-
-        int     frame_counter;
-
-        int     *number_of_shifts;      /* [i_phase] */
-
-        C2C_shift_type  **shifts;
-
-    } Tracer_type;
 
     typedef struct Norm_struct
     {
@@ -584,26 +554,49 @@
 
     typedef struct Rec_struct
     {
-        int     global_frame;
-
-        int     prev_global_frame;
-
-#ifdef RCFD_LIB_ISLANDS
-        int     *global_frame_of_island;     /* [i_island] */
-
-        int     *prev_global_frame_of_island;
-#endif
-
         int     frame_in_sequence;
-
+        int     sequence_length;
         short   jumped_at_last_frame;
 
-        int     sequence_length;
-
-        int     ****jumps;                  /* [state, state2, island, frame] */
+        int     ***jumps;                  /* [state, state2, frame] */
 
     } Rec_type;
 
+    typedef enum{ // parallel_communication_formats
+
+        RCFD_PARALLEL_MAP_HOST_FORMAT,
+        RCFD_PARALLEL_SUM_CELLS_FORMAT,
+        RCFD_PARALLEL_FORMAT_MAX
+
+    } rcfd_parallel_format_names;
+
+    typedef struct MPI_cells_struct
+    {
+        int     total_number_of_ext_cells;          // node-0
+
+        int     number_of_host_cells;
+
+        int     *number_of_ext_cells_per_node;
+
+        int     *number_of_host_cells_per_node;
+
+        int     *host_of_cell;                      /* all nodes: list of host of all cells */
+
+        int     *host_of_ext_cells;                 /* node-0: total list of all ext. cells */
+
+        int     *hosting_cell_index;                /* all nodes: list of cells, which host ext. cells of other nodes */
+
+        int     *host2ext_index;
+
+        double  *data;                              // all nodes: cell_data of corona cells
+
+    } MPI_cells_type;
+
+    typedef struct MPI_topo_struct
+    {
+        MPI_cells_type  *MPI_Cell;
+
+    } MPI_topo_type;
 
     typedef struct Parallel_struct{
 
@@ -614,20 +607,18 @@
 
         int     finalize;
 
-        struct MPI_topo_struct *MPI_Topo;
+        struct  MPI_topo_struct *MPI_Topo;
 
-        struct C2C_MPI_struct  *C2Cs_MPI;
+        double  *transfer_data_in, *transfer_data_out;
 
     } Parallel_type;
-
 
     typedef struct rCFD_UDF_struct
     {
         void (*_user_set_solver_dict)   (void *handle);
         void (*_user_set_file_dict)     (void *handle);
         void (*_user_set_phase_dict)    (void *handle);
-        void (*_user_set_tracer_dict)   (void *handle);
-        void (*_user_set_calibration_dict)(void *handle);
+        void (*_user_set_prep_dict)     (void *handle);
         void (*_user_set_norm_dict)     (void *handle);
         void (*_user_set_rec_dict)      (void *handle);
         void (*_user_set_data_dict)     (void *handle);
@@ -713,6 +704,7 @@
         RCFD_REPORT_CATEGORY_RUN_SHIFT,
         RCFD_REPORT_CATEGORY_RUN_SWAP,
         RCFD_REPORT_CATEGORY_RUN_BALANCE,
+        RCFD_REPORT_CATEGORY_RUN,
         RCFD_REPORT_CATEGORY_POSTPROCESS,
         RCFD_REPORT_CATEGORY_USER,
         RCFD_REPORT_CATEGORY_UNKNOWN,
@@ -771,10 +763,6 @@
 #if RP_NODE
         Phase_Dict_type     *Phase_Dict;
 
-        Tracer_Dict_type    *Tracer_Dict;
-
-        Calibration_Dict_type *Calibration_Dict;
-
         Norm_Dict_type      *Norm_Dict;
 
         Data_Dict_type      **Data_Dict;
@@ -783,13 +771,15 @@
 
         Dump_Dict_type      *Dump_Dict;
 
+        Prep_Dict_type      *Prep_Dict;
+
+        C2C_Shift_type      *C2C_Prep;          // only RCFD_MODE_PREPARATION, [i_phase]
+
+        C2C_type            ****C2C;            // only RCFD_MODE_RUN, [i_state, i_phase, i_frame, i_layer]
+
         Topo_type           *Topo;
 
-        Tracer_type         *Tracer;
-
         Norm_type           *Norms;
-
-        C2C_type            ***C2Cs;             /* [states, phases, frames] */
 
         Balance_type        **Balance;
 #endif

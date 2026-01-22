@@ -11,6 +11,27 @@
 #ifndef RCFD_UTILITIES_H
 #define RCFD_UTILITIES_H
 
+/**
+ * @brief checks if point is inside bounding box (BB)
+ * @param x_point   pointer to be checked
+ * @param x_min     min point of BB
+ * @param x_max     max point of BB
+ * @return 1 if point is inside BB or 0 if not
+ */
+int is_point_inside_box(double *x_point, double *x_min, double *x_max)
+{
+#if RP_NODE
+
+    if((x_point[0] > x_min[0]) && (x_point[0] < x_max[0]) &&
+       (x_point[1] > x_min[1]) && (x_point[1] < x_max[1]) &&
+       (x_point[2] > x_min[2]) && (x_point[2] < x_max[2])){
+
+           return 1;
+    }
+#endif
+
+    return 0;
+}
 
 /**
  * @brief calculate squared distance between point and cell center
@@ -270,7 +291,7 @@ int* selectionArgsort(const double *arr, int n, short ascending)
         // Find the minimum element in unsorted array
         max_idx = i;
 
-        for (j = i + 1; j < n; j++){
+        for(j = i + 1; j < n; j++){
 
             if(( ascending && arr[ids[j]] < arr[ids[max_idx]]) ||
                (!ascending && arr[ids[j]] > arr[ids[max_idx]])){

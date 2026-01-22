@@ -25,6 +25,7 @@ static const char* file_dict_property_s[] =
     "rec_sub_dir",
     "user_sub_dir",
     "post_dir",
+    "metadata_filename",
     "tracer_start_position_filename",
     "Prep_Transscript_filename",
     "Run_Transscript_filename",
@@ -55,9 +56,6 @@ static const char* solver_dict_property_i[] =
     "number_of_frames",
     "number_of_states",
     "number_of_phases",
-#ifdef RCFD_LIB_ISLANDS
-    "number_of_islands",
-#endif
     "number_of_layers",
     "number_of_runs",
     "recurrence_process_on",
@@ -70,6 +68,7 @@ static const char* solver_dict_property_i[] =
     "balance_correction_on",
     "interpolation_on",
     "shifts_from_displacement_fields_on",
+    "moving_geometry_on",
     "max_number_of_cells_per_time_step",
     "time_steps_per_monitoring_interval",
     "single_phase_vof",
@@ -78,7 +77,6 @@ static const char* solver_dict_property_i[] =
     "max_number_of_faces_per_cell",
     "max_number_of_children",
     "number_redist_loops_per_layer",
-    "C2C_loading_reduction",
     "max_fill_loops",
     "face_swap_max_loops",
     "number_of_drift_loops",
@@ -115,54 +113,38 @@ static const char* phase_dict_property_r[] =
     "d32_diam"
 };
 
-static const char* tracer_dict_property_i_or_s[] =
+static const char* prep_dict_property_i_or_s[] =
 {
-    "format"
+    "tracer_format",
+    "interpolation_format"
 };
 
-static const char* tracer_dict_property_i[] =
+static const char* prep_dict_property_i[] =
 {
-    "number_of_Tracers_per_cell",
-    "region_of_interest_exists",
-    "coarse_graining",
-    //"random_walk", // int array, special treatment
-    "C2C_format",
-    "splitting_on",
-    "reverse_direction_on",
-    "avoid_information_lock_cells_on",
-    "conservative_cross_partition_shifts_on"
+    "tracers_per_cell_count",
+    "tracer_coarse_graining",
+    "tracer_reverse_direction_on",
+    "tracer_splitting_on",
+    "tracer_avoid_information_lock_cells_on",
+    "tracer_conservative_cross_partition_shifts_on",
+    "tracer_region_of_interest_exists",
+    //"tracer_random_walk_on", // int array, special treatment
+    "interpolation_max_number_of_aligned_neigh_cells",
+    "interpolation_pruning_on",
+    "interpolation_min_shifts_after_pruning",
+    "interpolation_multiply_shift_weights_with_vof_on"
 };
 
-static const char* tracer_dict_property_r[] =
+static const char* prep_dict_property_r[] =
 {
-    "ROI_x_min",
-    "ROI_x_max",
-    "ROI_y_min",
-    "ROI_y_max",
-    "ROI_z_min",
-    "ROI_z_max",
-    //"random_walk_velocity_ratio" // real array, special treatment
-};
-
-static const char* calibration_dict_property_i_or_s[] =
-{
-    "format"
-};
-
-static const char* calibration_dict_property_i[] =
-{
-    "calibration_parallel_on",
-    "max_number_of_aligned_neigh_cells",
-    "calibration_pruning_on",
-    "calibration_min_shifts_after_pruning",
-    "multiply_shift_weights_with_vof_on"
-};
-
-static const char* calibration_dict_property_r[] =
-{
-    "calibration_pruning_weight",
-    "small",
-    "great"
+    "tracer_ROI_x_min",
+    "tracer_ROI_x_max",
+    "tracer_ROI_y_min",
+    "tracer_ROI_y_max",
+    "tracer_ROI_z_min",
+    "tracer_ROI_z_max",
+    //"tracer_random_walk_velocity_ratio" // real array, special treatment
+    "interpolation_pruning_weight"
 };
 
 static const char* norm_dict_property_i_or_s[] =
@@ -607,19 +589,19 @@ void read_phase_dict_toml(rCFD_type *rcfd)
 }
 
 /**
- * @brief read tracer dict properties from toml structure into rCFD dictionary
+ * @brief read prep dict properties from toml structure into rCFD dictionary
  * @param rcfd  pointer to rCFD instance
  */
-void read_tracer_dict_toml(rCFD_type *rcfd)
+void read_prep_dict_toml(rCFD_type *rcfd)
 {
     if(!rcfd || !rcfd->config)
         return;
 
-    const char* dict = "tracer";
+    const char* dict = "prep";
     toml_result_t* config = (toml_result_t*)rcfd->config;
-    toml_datum_t tracer = toml_get(config->toptab, dict);
+    toml_datum_t prep = toml_get(config->toptab, dict);
 
-    if(tracer.type != TOML_TABLE){
+    if(prep.type != TOML_TABLE){
 
         report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                       "'%s' dict does not exist or is not a table in config file",
@@ -628,20 +610,20 @@ void read_tracer_dict_toml(rCFD_type *rcfd)
     }
 
     // integer properties
-    int property_count = sizeof(tracer_dict_property_i)/sizeof(tracer_dict_property_i[0]);
+    int property_count = sizeof(prep_dict_property_i)/sizeof(prep_dict_property_i[0]);
 
     for(int i_property = 0; i_property < property_count; ++i_property){
 
-        toml_datum_t property = toml_get(tracer, tracer_dict_property_i[i_property]);
+        toml_datum_t property = toml_get(prep, prep_dict_property_i[i_property]);
 
         if(property.type == TOML_INT64 || property.type == TOML_BOOLEAN){
 
-            if(set_tracer_dict_property_i(rcfd, -1, tracer_dict_property_i[i_property], property.u.int64) != 0){
+            if(set_prep_dict_property_i(rcfd, -1, prep_dict_property_i[i_property], property.u.int64) != 0){
 
                 report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                               "Failed to set integer property '%s'"
                               " in %s dict from config file",
-                              tracer_dict_property_i[i_property], dict);
+                              prep_dict_property_i[i_property], dict);
             }
         }
         else{
@@ -649,35 +631,35 @@ void read_tracer_dict_toml(rCFD_type *rcfd)
             report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                           "Config file: '%s' does not exist in %s dict"
                           " or is neither an integer nor a boolean",
-                          tracer_dict_property_i[i_property], dict);
+                          prep_dict_property_i[i_property], dict);
         }
     }
 
     // integer or string properties
-    property_count = sizeof(tracer_dict_property_i_or_s)/sizeof(tracer_dict_property_i_or_s[0]);
+    property_count = sizeof(prep_dict_property_i_or_s)/sizeof(prep_dict_property_i_or_s[0]);
 
     for(int i_property = 0; i_property < property_count; ++i_property){
 
-        toml_datum_t property = toml_get(tracer, tracer_dict_property_i_or_s[i_property]);
+        toml_datum_t property = toml_get(prep, prep_dict_property_i_or_s[i_property]);
 
         if(property.type == TOML_INT64){
 
-            if(set_tracer_dict_property_i(rcfd, -1, tracer_dict_property_i_or_s[i_property], property.u.int64) != 0){
+            if(set_prep_dict_property_i(rcfd, -1, prep_dict_property_i_or_s[i_property], property.u.int64) != 0){
 
                 report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                               "Failed to set integer property '%s'"
                               " in %s dict from config file",
-                              tracer_dict_property_i_or_s[i_property], dict);
+                              prep_dict_property_i_or_s[i_property], dict);
             }
         }
         else if(property.type == TOML_STRING){
 
-            if(set_tracer_dict_property_s(rcfd, tracer_dict_property_i_or_s[i_property], property.u.str.ptr) != 0){
+            if(set_prep_dict_property_s(rcfd, prep_dict_property_i_or_s[i_property], property.u.str.ptr) != 0){
 
                 report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                               "Failed to set string property '%s'"
                               " in %s dict from config file",
-                              tracer_dict_property_i_or_s[i_property], dict);
+                              prep_dict_property_i_or_s[i_property], dict);
             }
         }
         else{
@@ -685,54 +667,54 @@ void read_tracer_dict_toml(rCFD_type *rcfd)
             report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                           "'%s.%s' does not exist"
                           " or is neither an integer nor a string in config file",
-                          dict, tracer_dict_property_i_or_s[i_property]);
+                          dict, prep_dict_property_i_or_s[i_property]);
         }
     }
 
     // real properties
-    property_count = sizeof(tracer_dict_property_r)/sizeof(tracer_dict_property_r[0]);
+    property_count = sizeof(prep_dict_property_r)/sizeof(prep_dict_property_r[0]);
 
     for(int i_property = 0; i_property < property_count; ++i_property){
 
-        toml_datum_t property = toml_get(tracer, tracer_dict_property_r[i_property]);
+        toml_datum_t property = toml_get(prep, prep_dict_property_r[i_property]);
 
         if(property.type == TOML_INT64){
 
-            if(set_tracer_dict_property_r(rcfd, -1, tracer_dict_property_r[i_property], property.u.int64) != 0){
+            if(set_prep_dict_property_r(rcfd, -1, prep_dict_property_r[i_property], property.u.int64) != 0){
 
                 report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                               "Failed to set real property '%s'"
                               " in %s dict from config file",
-                              tracer_dict_property_r[i_property], dict);
+                              prep_dict_property_r[i_property], dict);
             }
         }
         else if(property.type == TOML_FP64){
 
-            if(set_tracer_dict_property_r(rcfd, -1, tracer_dict_property_r[i_property], property.u.fp64) != 0){
+            if(set_prep_dict_property_r(rcfd, -1, prep_dict_property_r[i_property], property.u.fp64) != 0){
 
                 report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                               "Failed to set real property '%s'"
                               " in %s dict from config file",
-                              tracer_dict_property_r[i_property], dict);
+                              prep_dict_property_r[i_property], dict);
             }
         }
         else{
 
             report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                           "'%s.%s' does not exist or is not a real in config file",
-                          dict, tracer_dict_property_r[i_property]);
+                          dict, prep_dict_property_r[i_property]);
         }
     }
 
     // per phase integer/real properties
-    if(rcfd->Tracer_Dict->random_walk){
+    if(rcfd->Prep_Dict->tracer_random_walk_on){
 
-        toml_datum_t property = toml_get(tracer, "random_walk");
+        toml_datum_t property = toml_get(prep, "tracer_random_walk_on");
 
         if(property.type != TOML_ARRAY){
 
             report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                          "%s.random_walk does not exist"
+                          "%s.tracer_random_walk_on does not exist"
                           " or is not an array in config file",
                           dict);
         }
@@ -764,10 +746,10 @@ void read_tracer_dict_toml(rCFD_type *rcfd)
 
                 if(phase_property.type == TOML_INT64 || phase_property.type == TOML_BOOLEAN){
 
-                    if(set_tracer_dict_property_i(rcfd, i_phase, "random_walk", phase_property.u.int64) != 0){
+                    if(set_prep_dict_property_i(rcfd, i_phase, "tracer_random_walk_on", phase_property.u.int64) != 0){
 
                         report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                                      "Failed to set integer property 'random_walk'"
+                                      "Failed to set integer property 'tracer_random_walk_on'"
                                       " in %s dict for phase %d from config file",
                                       dict, i_phase);
                     }
@@ -775,21 +757,21 @@ void read_tracer_dict_toml(rCFD_type *rcfd)
                 else{
 
                     report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                                  "'%s.random_walk[%d]' is not an integer/boolean in config file",
+                                  "'%s.tracer_random_walk_on[%d]' is not an integer/boolean in config file",
                                   dict, i_phase);
                 }
             }
         }
     }
 
-    if(rcfd->Tracer_Dict->random_walk_velocity_ratio){
+    if(rcfd->Prep_Dict->tracer_random_walk_velocity_ratio){
 
-        toml_datum_t property = toml_get(tracer, "random_walk_velocity_ratio");
+        toml_datum_t property = toml_get(prep, "tracer_random_walk_velocity_ratio");
 
         if(property.type != TOML_ARRAY){
 
             report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                          "%s.random_walk_velocity_ratio does not exist"
+                          "%s.tracer_random_walk_velocity_ratio does not exist"
                           " or is not an array in config file",
                           dict);
         }
@@ -802,7 +784,7 @@ void read_tracer_dict_toml(rCFD_type *rcfd)
 
                 report_warning0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                                 "Only %d values for %d phases are defined"
-                                " for %s.random_walk_velocity_ratio in config file",
+                                " for %s.tracer_random_walk_velocity_ratio in config file",
                                 phase_count_toml, phase_count, dict);
                 phase_count = phase_count_toml;
             }
@@ -810,7 +792,7 @@ void read_tracer_dict_toml(rCFD_type *rcfd)
 
                 report_warning0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                                 "More values than phases are defined"
-                                " for %s.random_walk_velocity_ratio in config file"
+                                " for %s.tracer_random_walk_velocity_ratio in config file"
                                 " - ignoring %d elements",
                                 dict, phase_count_toml - phase_count, dict);
             }
@@ -821,20 +803,20 @@ void read_tracer_dict_toml(rCFD_type *rcfd)
 
                 if(phase_property.type == TOML_INT64){
 
-                    if(set_tracer_dict_property_r(rcfd, i_phase, "random_walk_velocity_ratio", phase_property.u.int64) != 0){
+                    if(set_prep_dict_property_r(rcfd, i_phase, "tracer_random_walk_velocity_ratio", phase_property.u.int64) != 0){
 
                         report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                                      "Failed to set real property 'random_walk_velocity_ratio'"
+                                      "Failed to set real property 'tracer_random_walk_velocity_ratio'"
                                       " in %s dict for phase %d from config file",
                                       dict, i_phase);
                     }
                 }
                 else if(phase_property.type == TOML_FP64){
 
-                    if(set_tracer_dict_property_r(rcfd, i_phase, "random_walk_velocity_ratio", phase_property.u.fp64) != 0){
+                    if(set_prep_dict_property_r(rcfd, i_phase, "tracer_random_walk_velocity_ratio", phase_property.u.fp64) != 0){
 
                         report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                                      "Failed to set real property 'random_walk_velocity_ratio'"
+                                      "Failed to set real property 'tracer_random_walk_velocity_ratio'"
                                       " in %s dict for phase %d from config file",
                                       dict, i_phase);
                     }
@@ -842,131 +824,11 @@ void read_tracer_dict_toml(rCFD_type *rcfd)
                 else{
 
                     report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                                  "'%s.random_walk_velocity_ratio[%d]'"
+                                  "'%s.tracer_random_walk_velocity_ratio[%d]'"
                                   " is not a real in config file",
                                   dict, i_phase);
                 }
             }
-        }
-    }
-}
-
-/**
- * @brief read calibration dict properties from toml structure into rCFD dictionary
- * @param rcfd  pointer to rCFD instance
- */
-void read_calibration_dict_toml(rCFD_type *rcfd)
-{
-    if(!rcfd || !rcfd->config)
-        return;
-
-    const char* dict = "calibration";
-    toml_result_t* config = (toml_result_t*)rcfd->config;
-    toml_datum_t calibration = toml_get(config->toptab, dict);
-
-    if(calibration.type != TOML_TABLE){
-
-        report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                      "'%s' dict does not exist or is not a table in config file",
-                      dict);
-        return;
-    }
-
-    // integer properties
-    int property_count = sizeof(calibration_dict_property_i)/sizeof(calibration_dict_property_i[0]);
-
-    for(int i_property = 0; i_property < property_count; ++i_property){
-
-        toml_datum_t property = toml_get(calibration, calibration_dict_property_i[i_property]);
-
-        if(property.type == TOML_INT64 || property.type == TOML_BOOLEAN){
-
-            if(set_calibration_dict_property_i(rcfd, calibration_dict_property_i[i_property], property.u.int64) != 0){
-
-                report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                              "Failed to set integer property '%s'"
-                              " in %s dict from config file",
-                              calibration_dict_property_i[i_property], dict);
-            }
-        }
-        else{
-
-            report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                          "Config file: '%s' does not exist in %s dict"
-                          " or is neither an integer nor a boolean",
-                          calibration_dict_property_i[i_property], dict);
-        }
-    }
-
-    // integer or string properties
-    property_count = sizeof(calibration_dict_property_i_or_s)/sizeof(calibration_dict_property_i_or_s[0]);
-
-    for(int i_property = 0; i_property < property_count; ++i_property){
-
-        toml_datum_t property = toml_get(calibration, calibration_dict_property_i_or_s[i_property]);
-
-        if(property.type == TOML_INT64){
-
-            if(set_calibration_dict_property_i(rcfd, calibration_dict_property_i_or_s[i_property], property.u.int64) != 0){
-
-                report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                              "Failed to set integer property '%s'"
-                              " in %s dict from config file",
-                              calibration_dict_property_i_or_s[i_property], dict);
-            }
-        }
-        else if(property.type == TOML_STRING){
-
-            if(set_calibration_dict_property_s(rcfd, calibration_dict_property_i_or_s[i_property], property.u.str.ptr) != 0){
-
-                report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                              "Failed to set string property '%s'"
-                              " in %s dict from config file",
-                              calibration_dict_property_i_or_s[i_property], dict);
-            }
-        }
-        else{
-
-            report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                          "'%s.%s' does not exist"
-                          " or is neither an integer nor a string in config file",
-                          dict, calibration_dict_property_i_or_s[i_property]);
-        }
-    }
-
-    // real properties
-    property_count = sizeof(calibration_dict_property_r)/sizeof(calibration_dict_property_r[0]);
-
-    for(int i_property = 0; i_property < property_count; ++i_property){
-
-        toml_datum_t property = toml_get(calibration, calibration_dict_property_r[i_property]);
-
-        if(property.type == TOML_INT64){
-
-            if(set_calibration_dict_property_r(rcfd, calibration_dict_property_r[i_property], property.u.int64) != 0){
-
-                report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                              "Failed to set real property '%s'"
-                              " in %s dict from config file",
-                              calibration_dict_property_r[i_property], dict);
-            }
-        }
-        else if(property.type == TOML_FP64){
-
-            if(set_calibration_dict_property_r(rcfd, calibration_dict_property_r[i_property], property.u.fp64) != 0){
-
-                report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                              "Failed to set real property '%s'"
-                              " in %s dict from config file",
-                              calibration_dict_property_r[i_property], dict);
-            }
-        }
-        else{
-
-            report_debug0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                          "'%s.%s' does not exist"
-                          " or is not a real in config file",
-                          dict, calibration_dict_property_r[i_property]);
         }
     }
 }

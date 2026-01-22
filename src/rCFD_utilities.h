@@ -289,7 +289,7 @@ int* selectionArgsort(const double *arr, int n, short ascending)
         // Find the minimum element in unsorted array
         max_idx = i;
 
-        for (j = i + 1; j < n; j++){
+        for(j = i + 1; j < n; j++){
 
             if(( ascending && arr[ids[j]] < arr[ids[max_idx]]) ||
                (!ascending && arr[ids[j]] > arr[ids[max_idx]])){

@@ -50,8 +50,9 @@
 
         /* sub-model params */
 
-        short   c2c_shift_format;
-        short   c2c_file_type;
+        int     c2c_shift_format;
+        int     c2c_file_type;
+        int     c2c_shift_type_count;
 
         short   max_number_of_cells_per_time_step;
 
@@ -97,6 +98,7 @@
         char *user_sub_dir;
         char *post_dir;
 
+        char *metadata_filename;
         char *tracer_start_position_filename;
         char *Prep_Transscript_filename;
         char *Run_Transscript_filename;
@@ -200,7 +202,7 @@
     {
         short   format;
 
-        int     coarse_graining;        /* if ((i_cell % coarse_graining) == 0) */
+        int     coarse_graining;        /* if((i_cell % coarse_graining) == 0) */
 
         short   larger_than_mean_norm_only;
 
@@ -471,13 +473,16 @@
 
     /**
      * Cell-to-cell shift format names
+     * The actual enum values are composed of the sizes of the format components in bytes,
+     * i.e. each hexadecimal digit represents the type size of a format component.
+     * The components are in the order c0,n0,c1,n1,w0 with the first component (c0)
+     * corresponding to the least significant (rightmost) bits.
      */
     typedef enum {
-        RCFD_SHIFT_C0_N0_C1_N1_W0,
-        RCFD_SHIFT_C0_N0_C1_W0,
-        RCFD_SHIFT_C0_N0_C1_W0CHAR,
-        RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR,
-        RCFD_SHIFT_FORMAT_MAX
+        RCFD_SHIFT_C0_N0_C1_N1_W0       = 0x00084444,
+        RCFD_SHIFT_C0_N0_C1_W0          = 0x00080444,
+        RCFD_SHIFT_C0_N0_C1_W0CHAR      = 0x00010444,
+        RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR  = 0x00010414
     } rcfd_c2c_shift_format;
 
     /**

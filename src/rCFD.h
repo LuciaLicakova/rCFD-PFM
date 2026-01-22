@@ -22,7 +22,7 @@
 
 // Fluent functions
 #define Message  printf
-#define Message0 if (myid == 0) printf
+#define Message0 if(myid == 0) printf
 
 // compute node-0 to the host (host == node-0 here)
 #define node_to_host_int_1(a)

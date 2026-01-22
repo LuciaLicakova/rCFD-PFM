@@ -12,6 +12,8 @@
 #define RCFD_SHIFT
 
 #include <stdio.h>
+#include <stdlib.h> // strtol()
+#include <ctype.h> // isspace()
 #include "rCFD_post.h"
 #include "rCFD_utilities.h"
 
@@ -102,8 +104,6 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
 
     shifts->shifts_count = shifts_count;
 
-    int shift_format = rcfd->Solver_Dict->c2c_shift_format;
-
     if((shifts_type == RCFD_SHIFT_TYPE_PREPARATION) ||
        (shifts_type == RCFD_SHIFT_TYPE_ANY)){
 
@@ -122,6 +122,8 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
 
         return 0;
     }
+
+    int shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
     if(shifts_type == RCFD_SHIFT_TYPE_INTERIOR){
 
@@ -152,7 +154,7 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
         shifts->c0 = malloc(shifts_count * sizeof(int));
         shifts->c1 = malloc(shifts_count * sizeof(int));
 
-        switch (shift_format){
+        switch(shift_format){
 
             case RCFD_SHIFT_C0_N0_C1_N1_W0:
             {
@@ -203,7 +205,7 @@ int shift_allocate_run(rCFD_type *rcfd)
 #if RP_NODE
     rcfd->C2C = NULL;
 
-    if (rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
+    if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
 
         int state_count =  rcfd->Solver_Dict->number_of_states;
         int phase_count =  rcfd->Solver_Dict->number_of_phases;
@@ -253,13 +255,13 @@ int shift_allocate_run(rCFD_type *rcfd)
 }
 
 /**
- * @brief Copies one cell-to-cell shift from source list to destination list
+ * @brief Copies the values of one cell-to-cell shift entry from the \p source structure to the \p dest structure
  *
  * @param rcfd          pointer to previously created rCFD instance
- * @param destination   destination shift list
- * @param dest_index    index in destination shift list (privious entry will be overwritten)
- * @param source        source shift list
- * @param source_index  index in source shift list
+ * @param dest          pointer to destination shift structure
+ * @param dest_index    index in \p dest shift array members (existing entries will be overwritten)
+ * @param source        pointer to source shift structure
+ * @param source_index  index in \p source shift array members
  */
 int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index, C2C_Shift_type *source, int source_index, int shift_type)
 {
@@ -285,8 +287,8 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
         dest->w0     [dest_index] = source->w0     [source_index];
         dest->dist_sq[dest_index] = source->dist_sq[source_index];
 
-        memcpy(&dest->c0_coords [dest_index][0], &source->c0_coords [source_index][0], 3 * sizeof(double));
-        memcpy(&dest->displ     [dest_index][0], &source->displ     [source_index][0], 3 * sizeof(double));
+        memcpy(&dest->c0_coords[dest_index][0], &source->c0_coords[source_index][0], 3 * sizeof(double));
+        memcpy(&dest->displ    [dest_index][0], &source->displ    [source_index][0], 3 * sizeof(double));
 
         return 0;
     }
@@ -295,34 +297,32 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
 
         int shift_format = rcfd->Solver_Dict->c2c_shift_format;
 
-        dest->c0 [dest_index] = source->c0 [source_index];
-        dest->c1 [dest_index] = source->c1 [source_index];
+        dest->c0[dest_index] = source->c0[source_index];
+        dest->c1[dest_index] = source->c1[source_index];
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)){
 
-            dest->node0 [dest_index] = source->node0 [source_index];
+            dest->node0[dest_index] = source->node0[source_index];
         }
         else{
 
-            dest->node0char [dest_index] = source->node0char [source_index];
+            dest->node0char[dest_index] = source->node0char[source_index];
         }
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)     ||
             (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
-            dest->w0char [dest_index] = source->w0char [source_index];
+            dest->w0char[dest_index] = source->w0char[source_index];
         }
         else{
 
-            dest->w0 [dest_index] = source->w0 [source_index];
+            dest->w0[dest_index] = source->w0[source_index];
         }
 
         return 0;
     }
-
-    return -1;  // other shift_type not implemented yet ...
 
 #endif
     return -1;
@@ -332,7 +332,7 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
  * @brief Copies sequence cell-to-cell shifts from source list to destination list
  *
  * @param rcfd          pointer to previously created rCFD instance
- * @param destination   destination shift list
+ * @param dest          destination shift list
  * @param dest_index    start index in destination shift list
  * @param source        source shift list
  * @param source_index  start index in source shift list
@@ -388,7 +388,7 @@ int shift_copy_sequence_in_list(rCFD_type* rcfd,
  * @param shift         shift structure to be checked
  * @param i_shift       index of shift entry to be checked
  * @param shift_type    shift type
- * @retval 1 if valid shift or 0 if invalid or called by host
+ * @return 1 if valid shift or 0 if invalid or called by host
  */
 int shift_is_index_valid(rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, int shift_type)
 {
@@ -429,7 +429,7 @@ int shift_is_index_valid(rCFD_type* rcfd, C2C_Shift_type *shift, int i_shift, in
  * @param rcfd          pointer to previously created rCFD instance
  * @param shift         shift structure to be checked
  * @param shift_type    shift type
- * @retval 1 if valid shift or 0 if invalid or called by host
+ * @return 1 if valid shift or 0 if invalid or called by host
  */
 int shift_is_valid(rCFD_type* rcfd, C2C_Shift_type *shift, int shift_type)
 {
@@ -499,7 +499,7 @@ int shifts_get_node0(rCFD_type* rcfd, C2C_Shift_type *shifts, int i_shift)
  * @param fi              pointer to open c2c file
  * @param frame_shifts    pointer to intra-node shifts
  * @param frame_shifts_in pointer to inter-node shifts
- * @retval number of read shifts or -1 if error or called by host
+ * @return number of read shifts or -1 if error or called by host
  */
 int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts, C2C_Shift_type* frame_shifts_in)
 {
@@ -514,6 +514,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
     int     file_type = rcfd->Solver_Dict->c2c_file_type;
     int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
+    int     shift_types = rcfd->Solver_Dict->c2c_shift_type_count;
 
     int     shifts_count, shifts_inside_node_count, shifts_to_node_count;
 
@@ -527,27 +528,21 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
         case RCFD_FILE_ASCII:
         {
             // read per-frame header line
-            switch(shift_format){
+            switch(shift_types){
 
-                case RCFD_SHIFT_C0_N0_C1_N1_W0:
+                case 1:
                 {
-                    fscanf(fi,"%d \n",&shifts_count);
-
+                    fscanf(fi, "%d \n", &shifts_count);
                     break;
                 }
-
-                case RCFD_SHIFT_C0_N0_C1_W0:
-                case RCFD_SHIFT_C0_N0_C1_W0CHAR:
-                case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
+                case 2:
                 {
-                    fscanf(fi,"%d %d\n",&shifts_inside_node_count, &shifts_to_node_count);
-
+                    fscanf(fi, "%d %d\n", &shifts_inside_node_count, &shifts_to_node_count);
                     shifts_count = shifts_inside_node_count + shifts_to_node_count;
-
                     break;
                 }
-
-                default: break;
+                default:
+                    return -1;
             }
 
             // allocate frame_shifts and init their shifts_count
@@ -558,18 +553,16 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
                     shift_allocate_lists(rcfd, &tmp_frame_shifts, shifts_count, RCFD_SHIFT_TYPE_ANY);
                     break;
                 }
-
                 case RCFD_SHIFT_C0_N0_C1_W0:
                 case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                 case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                 {
                     shift_allocate_lists(rcfd, frame_shifts,    shifts_inside_node_count, RCFD_SHIFT_TYPE_INTERIOR);
                     shift_allocate_lists(rcfd, frame_shifts_in, shifts_to_node_count    , RCFD_SHIFT_TYPE_INCOMING);
-
                     break;
                 }
-
-                default: break;
+                default:
+                    return -1;
             }
 
             // fill frame_shifts(_in)
@@ -585,7 +578,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                         for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
-                            fscanf(fi,"%d %d %d %d %le\n", &c0, &node0, &c1, &node1, &w0);
+                            fscanf(fi, "%d %d %d %d %le\n", &c0, &node0, &c1, &node1, &w0);
 
                             tmp_frame_shifts.c0   [i_read] = c0;
                             tmp_frame_shifts.node0[i_read] = node0;
@@ -646,7 +639,6 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
                 case RCFD_SHIFT_C0_N0_C1_W0:
                 {
                     for(i_shift = 0; i_shift < shifts_inside_node_count; i_shift++){
@@ -670,7 +662,6 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
                 case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                 {
                     for(i_shift = 0; i_shift < shifts_inside_node_count; i_shift++){
@@ -694,7 +685,6 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
                 case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                 {
                     for(i_shift = 0; i_shift < shifts_inside_node_count; i_shift++){
@@ -718,18 +708,18 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
-                default: break;
+                default:
+                    return -1;
             }
 
             break;
         }
-
         case RCFD_FILE_BINARY:
         {
             // read per-frame header line
             switch (shift_format){
 
+                case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                 case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                 {
                     fread(&shifts_inside_node_count, sizeof(int), 1, fi);
@@ -739,13 +729,14 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
-                default: break;
+                default:
+                    return -1;
             }
 
             // allocate frame_shifts and init their shifts_count
             switch (shift_format){
 
+                case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                 case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                 {
                     shift_allocate_lists(rcfd, frame_shifts,    shifts_inside_node_count, RCFD_SHIFT_TYPE_INTERIOR);
@@ -753,13 +744,14 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
-                default: break;
+                default:
+                    return -1;
             }
 
-            // fill frame_shifts(_in)
+            // fill interior frame_shifts
             switch (shift_format){
 
+                case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                 case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                 {
                     for(i_shift = 0; i_shift < shifts_inside_node_count; i_shift++){
@@ -769,6 +761,29 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
                         fread(&frame_shifts->w0char [i_shift], sizeof(unsigned char), 1, fi);
                     }
 
+                    break;
+                }
+                default:
+                    return -1;
+            }
+
+            // fill inter-node frame_shifts_in
+            switch (shift_format){
+
+                case RCFD_SHIFT_C0_N0_C1_W0CHAR:
+                {
+                    for(i_shift = 0; i_shift < shifts_to_node_count; i_shift++){
+
+                        fread(&frame_shifts_in->c0    [i_shift], sizeof(int),           1, fi);
+                        fread(&frame_shifts_in->node0 [i_shift], sizeof(int),           1, fi);
+                        fread(&frame_shifts_in->c1    [i_shift], sizeof(int),           1, fi);
+                        fread(&frame_shifts_in->w0char[i_shift], sizeof(unsigned char), 1, fi);
+                    }
+
+                    break;
+                }
+                case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
+                {
                     for(i_shift = 0; i_shift < shifts_to_node_count; i_shift++){
 
                         fread(&frame_shifts_in->c0        [i_shift], sizeof(int),           1, fi);
@@ -779,14 +794,14 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
                     break;
                 }
-
-                default: break;
+                default:
+                    return -1;
             }
 
             break;
         }
-
-        default: break;
+        default:
+            return -1;
     }
 
     return shifts_count;
@@ -794,6 +809,153 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
     return -1;
 }
 
+/**
+ * @brief get metadata information for c2c shift files
+ * @param rcfd          pointer to previously created rCFD instance
+ * @param[out] file_type    receives file type (ascii or binary)
+ * @param[out] shift_format receives shift format used in file
+ * @param[out] shift_types  receives shift type count, i.e. 1 common or 2 separate
+ *                          shift formats for interior and inter-node shifts (where
+ *                          the interior format is the same as the inter-node format
+ *                          except that it omits the n0 component)
+ * @return 0 on success, else non-zero error code
+ * @todo    replace primitive file parsing in this function by reading metadata
+ *          file at startup via toml parser and retrieve values from toml tree
+ */
+int shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, int *shift_types)
+{
+    int error = 0;
+    // defaults if there is no metadata file
+    *file_type = RCFD_FILE_ASCII;
+    *shift_format = RCFD_SHIFT_C0_N0_C1_N1_W0;
+    *shift_types = 1;
+
+    if(myid == 0){
+
+        FILE *fmeta;
+        const char *metadata_filename = rcfd->File_Dict->metadata_filename;
+
+        fmeta = fopen(metadata_filename, "r");
+
+        if(fmeta){
+
+            char buffer[READ_BUFFER_SIZE];
+
+            // search for database.files.c2c table
+            while(fgets(buffer, READ_BUFFER_SIZE, fmeta)){
+
+                if(strncmp(buffer, "[database.files.c2c]", 11) == 0)
+                    break;
+            }
+
+            while(!feof(fmeta) && fgets(buffer, READ_BUFFER_SIZE, fmeta)){
+
+                // skip any leading space
+                int line_len = strlen(buffer) - 1;
+                int key_start_index = 0;
+                while(isspace(buffer[key_start_index])){
+
+                    ++key_start_index;
+                }
+
+                // stop if we find next table
+                if(buffer[key_start_index] == '['){
+
+                    break;
+                }
+
+                int value_start_index = key_start_index;
+
+                // search for '='
+                while(value_start_index < line_len &&
+                      buffer[value_start_index] != '='){
+
+                    ++value_start_index;
+                }
+
+                ++value_start_index;
+
+                // skip spaces between '=' and value
+                while(value_start_index < line_len &&
+                      isspace(buffer[value_start_index])){
+
+                    ++value_start_index;
+                }
+
+                if(value_start_index >= line_len)
+                    continue;
+
+                // look for key-value pairs
+                if(strncmp(&buffer[key_start_index], "file_version", 12) == 0){
+
+                    double version = strtod(&buffer[value_start_index], NULL);
+                    int version_major = (int)version;
+
+                    // check version and break upon incompatibility
+                    if(version_major > RCFD_C2C_FILE_VERSION_MAJOR){
+
+                        error = -1;
+                        report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                      "shift_get_c2c_metadata: c2c file version not supported");
+                        break;
+                    }
+                }
+                else if(strncmp(&buffer[key_start_index], "file_type", 9) == 0){
+
+                    if(strncmp(&buffer[value_start_index], "\"ascii\"", 7) == 0){
+
+                        *file_type = RCFD_FILE_ASCII;
+                    }
+                    else if(strncmp(&buffer[value_start_index], "\"binary\"", 8) == 0){
+
+                        *file_type = RCFD_FILE_BINARY;
+                    }
+                    else{
+
+                        error = -2;
+                        report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                     "shift_get_c2c_metadata: unrecognized file type for c2c file");
+                        break;
+                    }
+                }
+                else if(strncmp(&buffer[key_start_index], "shift_format", 12) == 0){
+
+                    *shift_format = strtol(&buffer[value_start_index], NULL, 16);
+                }
+                else if(strncmp(&buffer[key_start_index], "shift_types", 11) == 0){
+
+                    *shift_types = strtol(&buffer[value_start_index], NULL, 10);
+
+                    if((*shift_types < 1) || (*shift_types > 2)){
+
+                        error = -4;
+                        report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                      "shift_get_c2c_metadata: invalid shift_types value for c2c file");
+                        break;
+                    }
+                }
+            }
+
+            fclose(fmeta);
+        }
+    }
+
+    PRF_BCAST_INT(&error,       1, 0);
+
+    if(error)
+        return error;
+
+    PRF_BCAST_INT(file_type,    1, 0);
+    PRF_BCAST_INT(shift_format, 1, 0);
+    PRF_BCAST_INT(shift_types,  1, 0);
+
+    return 0;
+}
+
+/**
+ * @brief read cell-to-cell shift database from files
+ * @param rcfd  pointer to previously created rCFD instance
+ */
 void shift_read(rCFD_type* rcfd)
 {
 #if RP_NODE
@@ -809,6 +971,7 @@ void shift_read(rCFD_type* rcfd)
 
     int     file_type = rcfd->Solver_Dict->c2c_file_type;
     int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
+    int     shift_types = rcfd->Solver_Dict->c2c_shift_type_count;
 
     int     total_shifts_count =  0;
     int     shifts_read_count =   0;
@@ -821,6 +984,33 @@ void shift_read(rCFD_type* rcfd)
     FILE    *fi = NULL;
     char    filename[40];
 #endif
+
+    int retval = shift_get_c2c_metadata(rcfd, &file_type, &shift_format, &shift_types);
+
+    if(retval != 0){
+
+        report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                      "shift_read: encountered error (%d) while reading c2c metadata",
+                      retval);
+        return;
+    }
+
+    if(file_type == RCFD_FILE_BINARY){
+
+        if((shift_format != RCFD_SHIFT_C0_N0_C1_W0CHAR) &&
+           (shift_format != RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
+
+            report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                          "shift_read: binary file type only supports"
+                          " shift format RCFD_SHIFT_C0_N0_C1_W0CHAR and"
+                          " RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR");
+            return;
+        }
+    }
+
+    rcfd->Solver_Dict->c2c_file_type = file_type;
+    rcfd->Solver_Dict->c2c_shift_format = shift_format;
+    rcfd->Solver_Dict->c2c_shift_type_count = shift_types;
 
     for(i_state = 0; i_state < state_count; i_state++){
 
@@ -843,19 +1033,6 @@ void shift_read(rCFD_type* rcfd)
                     report_error(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
                                  "[%d] shift_read: failed to open file %s",
                                  myid, filename);
-
-                    return;
-                }
-
-                if((file_type == RCFD_FILE_BINARY) &&
-                   (shift_format != RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
-
-                    fclose(fi);
-                    report_error(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
-                        "[%d] shift_read: binary file type only supports "
-                        "shift format RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR",
-                        myid);
-
                     return;
                 }
             }
@@ -891,12 +1068,11 @@ void shift_read(rCFD_type* rcfd)
 /**
  * @brief Updates shift_update field by local (per-node) cell-to-cell shifts
  *
- * @param rcfd            pointer to previously created rCFD instance
- * @param i_state         index of current state
- * @param i_phase         index of current phase
- * @param i_frame         index of current frame
- * @param i_layer         index of current layer
- * @retval void
+ * @param rcfd      pointer to previously created rCFD instance
+ * @param i_state   index of current state
+ * @param i_phase   index of current phase
+ * @param i_frame   index of current frame
+ * @param i_layer   index of current layer
  */
 void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, int i_layer)
 {
@@ -937,7 +1113,6 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
             for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
                 rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0[i_shift] =
-
                     (double)rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0char[i_shift] / 255.0;
             }
         }
@@ -1019,7 +1194,7 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR) ||
             (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
-            free( rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0);
+            free(rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0);
             rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.w0 = NULL;
         }
     }
@@ -1197,7 +1372,6 @@ void shift_fill(rCFD_type* rcfd, const int i_phase)
  * @param i_frame         current frame index
  * @param int_shift_count number of internal cell-to-cell shifts
  * @param ext_shift_count number of external cell-to-cell shifts
- * @retval void
  */
 void shift_get_int_ext_count(rCFD_type *rcfd, int i_state, int i_phase, int *int_shifts_count, int *ext_shifts_count)
 {
@@ -1235,12 +1409,12 @@ void shift_get_int_ext_count(rCFD_type *rcfd, int i_state, int i_phase, int *int
  * @brief writes cell-to-cell shifts to file (first intra-node shifts then inter-node shifts)
  *        depending on their shift_format
  *
- * @param handle          pointer to previously created rCFD instance
- * @param i_state         current state index
- * @param i_phase         current phase index
- * @param i_frame         current frame index
- * @param i_layer         current layer index
- * @retval number of written shifts or -1 if error or called by host
+ * @param rcfd      pointer to previously created rCFD instance
+ * @param i_state   current state index
+ * @param i_phase   current phase index
+ * @param i_frame   current frame index
+ * @param i_layer   current layer index
+ * @return number of written shifts or -1 if error or called by host
  */
 int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_layer)
 {
@@ -1266,6 +1440,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
             f_out = fopen(file_name, (i_frame == 0) ? "w" : "a");
         }
         else{
+
             f_out = fopen(file_name, (i_frame == 0) ? "wb" : "ab");
         }
 
@@ -1398,6 +1573,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
             {
                 switch (shift_format){
 
+                    case RCFD_SHIFT_C0_N0_C1_W0CHAR:
                     case RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR:
                     {
                         unsigned char w0_char =    0;
@@ -1408,6 +1584,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
                         fwrite(&int_shifts_count, sizeof(int_shifts_count), 1, f_out);
                         fwrite(&ext_shifts_count, sizeof(ext_shifts_count), 1, f_out);
 
+                        // write interior shifts (omitting node0)
                         for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
                             if(node0[i_shift] == node1[i_shift]){
@@ -1418,10 +1595,11 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
                                 fwrite(&c0[i_shift], sizeof(c0[i_shift]), 1, f_out);
                                 fwrite(&c1[i_shift], sizeof(c1[i_shift]), 1, f_out);
-                                fwrite(&w0_char,     sizeof(w0_char    ), 1, f_out);
+                                fwrite(&w0_char,     sizeof(w0_char),     1, f_out);
                             }
                         }
 
+                        // write inter-node shifts
                         for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
                             if(node0[i_shift] != node1[i_shift]){
@@ -1430,12 +1608,15 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
                                 if(w0_char == 0) w0_char = 1;
 
-                                node0_char = (unsigned char) node0[i_shift];
-
-                                fwrite(&c0[i_shift], sizeof(c0[i_shift]), 1, f_out);
-                                fwrite(&node0_char,  sizeof(node0_char ), 1, f_out);
-                                fwrite(&c1[i_shift], sizeof(c1[i_shift]), 1, f_out);
-                                fwrite(&w0_char,     sizeof(w0_char    ), 1, f_out);
+                                fwrite(&c0[i_shift],    sizeof(c0[i_shift]),    1, f_out);
+                                if(shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR){
+                                    node0_char = (unsigned char)node0[i_shift];
+                                    fwrite(&node0_char,     sizeof(node0_char),     1, f_out);
+                                }else{
+                                    fwrite(&node0[i_shift], sizeof(node0[i_shift]), 1, f_out);
+                                }
+                                fwrite(&c1[i_shift],    sizeof(c1[i_shift]),    1, f_out);
+                                fwrite(&w0_char,        sizeof(w0_char),        1, f_out);
                             }
                         }
 
@@ -1446,10 +1627,10 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
                     default:
                     {
-                        report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
-                                     "shift_write [%2d], binary file format is only implemented for shift format RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR",
-                                     myid);
-
+                        report_error0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
+                                     "shift_write: binary file type is only supports"
+                                     " shift format RCFD_SHIFT_C0_N0_C1_W0CHAR and"
+                                     " RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR");
                         break;
                     }
                 }

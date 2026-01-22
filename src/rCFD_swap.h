@@ -134,7 +134,7 @@
 
                         for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
-                            if (active_swap_face[i_face]){
+                            if(active_swap_face[i_face]){
 
                                 // get neighboring cells, vof's, max vol_flip
                                 {

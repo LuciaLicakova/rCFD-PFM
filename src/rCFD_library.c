@@ -309,6 +309,11 @@ void rcfd_close(void *handle)
 
         int mode =  rcfd->Solver_Dict->mode;
 
+        if(mode == RCFD_MODE_PREPARATION){
+
+            prep_write_metadata(rcfd);
+        }
+
         free_all(rcfd);
 
         post_free(rcfd, mode);

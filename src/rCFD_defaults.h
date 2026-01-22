@@ -71,8 +71,9 @@
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
         rcfd->Solver_Dict->moving_geometry_on =        0;
 
-        rcfd->Solver_Dict->c2c_shift_format = RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR;
+        rcfd->Solver_Dict->c2c_shift_format = (compute_node_count > 256) ? RCFD_SHIFT_C0_N0_C1_W0CHAR : RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR;
         rcfd->Solver_Dict->c2c_file_type =  RCFD_FILE_BINARY;
+        rcfd->Solver_Dict->c2c_shift_type_count = 2;
 
         rcfd->Solver_Dict->max_number_of_cells_per_time_step = 10;
 
@@ -129,6 +130,7 @@
         strcpy(rcfd->File_Dict->user_sub_dir,       "user");
         strcpy(rcfd->File_Dict->post_dir,           "post");
 
+        rcfd->File_Dict->metadata_filename              = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->tracer_start_position_filename = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->C2C_filename                   = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Prep_Transscript_filename      = (char*)malloc(32*sizeof(char));
@@ -145,6 +147,7 @@
         rcfd->File_Dict->Dump_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Probe_filename                 = (char*)malloc(32*sizeof(char));
 
+        strcpy(rcfd->File_Dict->metadata_filename,              "./data/rcfd_db.meta.toml");
         strcpy(rcfd->File_Dict->tracer_start_position_filename, "./data/tmp/tracer_start_pos.inj");
         strcpy(rcfd->File_Dict->C2C_filename,                   "./data/c2c/c2c");
         strcpy(rcfd->File_Dict->Prep_Transscript_filename,      "./rCFD_prep.trn");

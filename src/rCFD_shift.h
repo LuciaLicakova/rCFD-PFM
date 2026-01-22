@@ -1538,7 +1538,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
                             if(node0[i_shift] == node1[i_shift]){
 
-                                w0_char = (unsigned char)(w0[i_shift] * (256.0 - 1.0));
+                                w0_char = (unsigned char)(w0[i_shift] * 255.0);
 
                                 if(w0_char == 0) w0_char = 1;
 
@@ -1550,7 +1550,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
                             if(node0[i_shift] != node1[i_shift]){
 
-                                w0_char = (unsigned char)(w0[i_shift] * (256.0 - 1.0));
+                                w0_char = (unsigned char)(w0[i_shift] * 255.0);
 
                                 if(w0_char == 0) w0_char = 1;
 
@@ -1589,7 +1589,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
                             if(node0[i_shift] == node1[i_shift]){
 
-                                w0_char = (unsigned char)(w0[i_shift] * (256.0 - 1.0));
+                                w0_char = (unsigned char)(w0[i_shift] * 255.0);
 
                                 if(w0_char == 0) w0_char = 1;
 
@@ -1604,7 +1604,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
                             if(node0[i_shift] != node1[i_shift]){
 
-                                w0_char = (unsigned char)(w0[i_shift] * (256.0 - 1.0));
+                                w0_char = (unsigned char)(w0[i_shift] * 255.0);
 
                                 if(w0_char == 0) w0_char = 1;
 

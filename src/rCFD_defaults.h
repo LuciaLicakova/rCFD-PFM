@@ -66,7 +66,6 @@
         rcfd->Solver_Dict->data_binarization_on =      0;
         rcfd->Solver_Dict->data_drifting_on =          0;
         rcfd->Solver_Dict->balance_correction_on =     1;
-        rcfd->Solver_Dict->on_the_fly_post_on =        1;
         rcfd->Solver_Dict->interpolation_on =          0;
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
         rcfd->Solver_Dict->moving_geometry_on =        0;

@@ -43,7 +43,6 @@
         short   data_binarization_on;
         short   data_drifting_on;
         short   balance_correction_on;
-        short   on_the_fly_post_on;
         short   interpolation_on;
         short   shifts_from_displacement_fields_on;
         short   moving_geometry_on;

@@ -275,7 +275,7 @@ void parallel_gatherv0_shifts(rCFD_type *rcfd,
         PRF_GATHERV_INT(dest_shifts->c0, source_shifts->c0, recvcounts, source_shifts_count, displs, 0);
         PRF_GATHERV_INT(dest_shifts->c1, source_shifts->c1, recvcounts, source_shifts_count, displs, 0);
 
-        int shift_format = rcfd->Solver_Dict->c2c_shift_format;
+        int shift_format = rcfd->Solver->c2c_shift_format;
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
@@ -346,7 +346,7 @@ void parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type *shifts, int shifts_
         PRF_BCAST_INT (shifts->c0, shifts_count, source_node);
         PRF_BCAST_INT (shifts->c1, shifts_count, source_node);
 
-        int shift_format = rcfd->Solver_Dict->c2c_shift_format;
+        int shift_format = rcfd->Solver->c2c_shift_format;
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
@@ -1506,7 +1506,7 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
     int     transfer_shifts_count;
     int     shifts_to_my_node_count;
 
-    int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
+    int     shift_format = rcfd->Solver->c2c_shift_format;
 
     int     invalid_shifts_exist     = rcfd->C2C[i_state][i_phase][i_frame][i_layer].invalid_shifts_exist;
     int     shift_weights_add_to_one = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shift_weights_add_to_one;

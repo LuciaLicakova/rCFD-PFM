@@ -123,7 +123,7 @@ int shift_allocate_lists(rCFD_type* rcfd, C2C_Shift_type* shifts, int shifts_cou
         return 0;
     }
 
-    int shift_format = rcfd->Solver_Dict->c2c_shift_format;
+    int shift_format = rcfd->Solver->c2c_shift_format;
 
     if(shifts_type == RCFD_SHIFT_TYPE_INTERIOR){
 
@@ -295,7 +295,7 @@ int shift_copy_one_in_list(rCFD_type* rcfd, C2C_Shift_type *dest, int dest_index
 
     if(shift_type == RCFD_SHIFT_TYPE_INTER_NODE){
 
-        int shift_format = rcfd->Solver_Dict->c2c_shift_format;
+        int shift_format = rcfd->Solver->c2c_shift_format;
 
         dest->c0[dest_index] = source->c0[source_index];
         dest->c1[dest_index] = source->c1[source_index];
@@ -475,7 +475,7 @@ int shifts_get_node0(rCFD_type* rcfd, C2C_Shift_type *shifts, int i_shift)
     if(shifts == NULL) return -1;
     if((i_shift < 0) || (i_shift >= shifts->shifts_count)) return -1;
 
-    int shift_format = rcfd->Solver_Dict->c2c_shift_format;
+    int shift_format = rcfd->Solver->c2c_shift_format;
 
     if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
         (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
@@ -512,9 +512,9 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
     int     c0, node0, c1, node1, w0int;
 
-    int     file_type = rcfd->Solver_Dict->c2c_file_type;
-    int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
-    int     shift_types = rcfd->Solver_Dict->c2c_shift_type_count;
+    int     file_type = rcfd->Solver->c2c_file_type;
+    int     shift_format = rcfd->Solver->c2c_shift_format;
+    int     shift_types = rcfd->Solver->c2c_shift_type_count;
 
     int     shifts_count, shifts_inside_node_count, shifts_to_node_count;
 
@@ -969,9 +969,9 @@ void shift_read(rCFD_type* rcfd)
     int     phase_count = rcfd->Solver_Dict->number_of_phases;
     int     frame_count = rcfd->Solver_Dict->number_of_frames;
 
-    int     file_type = rcfd->Solver_Dict->c2c_file_type;
-    int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
-    int     shift_types = rcfd->Solver_Dict->c2c_shift_type_count;
+    int     file_type = rcfd->Solver->c2c_file_type;
+    int     shift_format = rcfd->Solver->c2c_shift_format;
+    int     shift_types = rcfd->Solver->c2c_shift_type_count;
 
     int     total_shifts_count =  0;
     int     shifts_read_count =   0;
@@ -1008,9 +1008,9 @@ void shift_read(rCFD_type* rcfd)
         }
     }
 
-    rcfd->Solver_Dict->c2c_file_type = file_type;
-    rcfd->Solver_Dict->c2c_shift_format = shift_format;
-    rcfd->Solver_Dict->c2c_shift_type_count = shift_types;
+    rcfd->Solver->c2c_file_type = file_type;
+    rcfd->Solver->c2c_shift_format = shift_format;
+    rcfd->Solver->c2c_shift_type_count = shift_types;
 
     for(i_state = 0; i_state < state_count; i_state++){
 
@@ -1086,7 +1086,7 @@ void shift_local_data(rCFD_type* rcfd, int i_state, int i_phase, int i_frame, in
     int     cell_count   = _CELL_DICT(i_layer).number_of_cells;
     int     shifts_count = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts.shifts_count;
     int     data_count   = rcfd->Phase_Dict[i_phase].number_of_data;
-    int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
+    int     shift_format = rcfd->Solver->c2c_shift_format;
 
     int     invalid_shifts_exist     = rcfd->C2C[i_state][i_phase][i_frame][i_layer].invalid_shifts_exist;
     int     shift_weights_add_to_one = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shift_weights_add_to_one;
@@ -1423,8 +1423,8 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 #if 1   /* local vars */
     int     i_shift;
     int     stored_shifts_count = 0, shifts_count, int_shifts_count = 0, ext_shifts_count = 0;
-    int     file_type = rcfd->Solver_Dict->c2c_file_type;
-    int     shift_format = rcfd->Solver_Dict->c2c_shift_format;
+    int     file_type = rcfd->Solver->c2c_file_type;
+    int     shift_format = rcfd->Solver->c2c_shift_format;
     int     *c0 = NULL, *c1 = NULL, *node0 = NULL, *node1 = NULL;
     double  *w0 = NULL;
     FILE    *f_out = NULL;

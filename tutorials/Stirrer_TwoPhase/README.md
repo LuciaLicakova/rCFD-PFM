@@ -22,8 +22,8 @@
 
 - post-process the CFD spin-up by running the Matlab code **./post/CFD_start_post.m**
 
-    - you should get two figures like this ...
-    ![start-up energies](./reference/CFD_start_energies.jpg)
+    - you should get two figures like this ...  
+    ![start-up energies](./reference/CFD_start_energies.jpg)  
     ![start-up energies](./reference/CFD_start_gas_volume.jpg)
 
 - close **ANSYS/fluent**
@@ -39,14 +39,15 @@ is provided in ./reference
 
     - dissolved oxygen mass *CFD_Oxy.out* will be stored into             ./post/CFD
     - animation snap-shots will be stored into                         ./post/CFD (200 files)
-    - example snapshot for time-step 10...
+    - example snapshot for time-step 10...  
     ![CFD_Oxy](./reference/CFD_Oxy_0010.jpg)
     - ANSYS/fluent transcript file *fluent_#data_#_#.trn* will be stored into ./post/CFD
     - two new files *Stirrer_TwoPhase_END_CFD_RUN.cas/dat.h5* will be stored into ./anysys_fluent
 
 - post-process the CFD oxygen dissolution simulation by running the Matlab code **./post/CFD_post.m**
 
-    - you should get a figure like this ...![CFD_Oxy](./reference/CFD_Oxy.jpg)
+    - you should get a figure like this ...  
+    ![CFD_Oxy](./reference/CFD_Oxy.jpg)
 
 - close **Ansys/fluent**
 - for your convenience, sample output (i.e. CFD_Oxy.out, CFD_Oxy.jpg as well as one snap-shot CFD_Oxy_0010.jpg) 
@@ -83,7 +84,7 @@ which significantly accelerates the subsequent rCFD simulations
     - rCFD code will be sompiled into ./libudf_rcfd_run
     - rCFD_run.trn transcript will be stored into                             ./post/rCFD
     - for post_on = 1, animation snap-shots will be stored into               ./post/rCFD  (200 files)
-    - example snapshot for time-step 10...
+    - example snapshot for time-step 10...  
     ![rCFD_Oxy](./reference/rCFD_Oxy_0010.jpg)
     - ANSYS/fluent transcript file *fluent_#data_#_#.trn* will be stored into ./post/rCFD
     - rCFD_balance.out will be stored into                                    ./post/rCFD
@@ -92,9 +93,9 @@ which significantly accelerates the subsequent rCFD simulations
 
 - post-process the rCFD gas dissolution simulation by running the Matlab code **./post/rCFD_post.m** or **./post/ALL_post.m**
 
-    - you should get a figure like this ...
+    - you should get a figure like this ...  
     ![rCFD_Oxy](./reference/rCFD_Oxy.jpg)
-    - for ALL_post.m you should get a figure like this ...
+    - for ALL_post.m you should get a figure like this ...  
     ![ALL](./reference/ALL.jpg)
 
 

@@ -23,8 +23,8 @@
 
 - post-process the CFD spin-up by running the Matlab code **./post/CFD_start_post.m**
 
-    - you should get a figure like this ...!  
-    [start-up energies](./reference/CFD_start_energy.jpg)
+    - you should get a figure like this ...  
+    ![start-up energies](./reference/CFD_start_energy.jpg)
 
 - close **ANSYS/fluent**
 - for your convenience, sample output (i.e. CFD_start_energy.out and the corresponding figure CFD_start_energy.jpg) 

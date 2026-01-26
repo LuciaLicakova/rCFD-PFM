@@ -17,13 +17,14 @@
 - type into fluent console (cfd_1), followed by (cfd_2), ..., (cfd_7); or simply **(cfd_run)**
 
     - CFD user code will be compiled into **./libudf_cfd**
-    - spin-up energy monitor **CFD_startup_energy.out** will be stored into      ./post/CFD_start
+    - spin-up energy monitor **CFD_start_energy.out** will be stored into        ./post/CFD_start
     - ANSYS/fluent transcript file **fluent_#date_#_#.trn** will be stored into  ./post/CFD_start
     - two new files **Stirrer_SinglePhase_START.cas/dat.h5** will be stored into ./anysys_fluent
 
 - post-process the CFD spin-up by running the Matlab code **./post/CFD_start_post.m**
 
-    - you should get a figure like this ...![start-up energies](./reference/CFD_start_energy.jpg)
+    - you should get a figure like this ...!  
+    [start-up energies](./reference/CFD_start_energy.jpg)
 
 - close **ANSYS/fluent**
 - for your convenience, sample output (i.e. CFD_start_energy.out and the corresponding figure CFD_start_energy.jpg) 
@@ -37,14 +38,15 @@ is provided in ./reference
 
     - mixing indices *CFD_mix_ind.out* will be stored into             ./post/CFD
     - animation snap-shots will be stored into                         ./post/CFD (200 files)
-    - example snapshot for time-step 10...
+    - example snapshot for time-step 10...  
     ![CFD_mix](./reference/CFD_mix_0010.jpg)
     - ANSYS/fluent transcript file *fluent_#data_#_#.trn* will be stored into ./post/CFD
     - two new files *Stirrer_SinglePhase_END_CFD_RUN.cas/dat.h5* will be stored into ./anysys_fluent
 
 - post-process the CFD mixing simulation by running the Matlab code **./post/CFD_post.m**
 
-    - you should get a figure like this ...![CFD_mix](./reference/CFD_mix_ind.jpg)
+    - you should get a figure like this ...  
+![CFD_mix](./reference/CFD_mix_ind.jpg)
 
 - close **Ansys/fluent**
 - for your convenience, sample output (i.e. CFD_mix_ind.out, CFD_mix_ind.jpg as well as one snap-shot CFD_mix_0010.jpg) 

@@ -89,7 +89,8 @@ is provided in ./reference
 
 - post-process the rCFD mixing simulation by running the Matlab code **./post/rCFD_post.m**
 
-    - you should get a figure like this ...![CFD_mix](./reference/rCFD_mix_ind.jpg)
+    - you should get a figure like this ...  
+    ![CFD_mix](./reference/rCFD_mix_ind.jpg)
 
 - close **Ansys/fluent**
 - for your convenience, sample output (i.e. rCFD_mix_ind.out, rCFD_mix_ind.jpg, rCFD_balance.out as well as one snap-shot rCFD_mix_0010.jpg) 

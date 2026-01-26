@@ -361,9 +361,6 @@ void update_filenames(rCFD_type *rcfd)
     recreate_filename(dir_name, &rcfd->File_Dict->Matrix_filename);
 
     dir_name = create_dir_name(rcfd->File_Dict->working_dir, rcfd->File_Dict->post_dir);
-    recreate_filename(dir_name, &rcfd->File_Dict->Balance_filename);
-
-    dir_name = create_dir_name(rcfd->File_Dict->working_dir, rcfd->File_Dict->post_dir);
     recreate_filename(dir_name, &rcfd->File_Dict->Rec_Frames_filename);
 
     dir_name = create_dir_name(rcfd->File_Dict->working_dir, rcfd->File_Dict->post_dir);

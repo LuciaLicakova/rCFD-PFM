@@ -953,11 +953,12 @@ void topo_init_neigh_cells(rCFD_type *rcfd, const short i_layer)
         // report on incomplete neighbor lists
         {
             i_warning = PRF_GISUM1(i_warning);
-            
+
             if(i_warning > 0){
 
                 report_warning0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                                "topo_init_neigh_cells: in %d cells number_of_neigh_cells exceeds double of max_number_of_aligned_neigh_cells (%d)",
+                                "topo_init_neigh_cells: in %d cells number_of_neigh_cells "
+                                "exceeds double of max_number_of_aligned_neigh_cells (%d)",
                                 i_warning, max_neighbors);
             }
         }
@@ -1062,28 +1063,6 @@ void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)
                  x_min_node[0], x_min_node[1], x_min_node[2],
                  x_max_node[0], x_max_node[1], x_max_node[2]);
 #endif
-}
-
-/**
- * @brief checks if point is inside process-local bounding box (BB)
- * @param rcfd      pointer to rCFD instance
- * @param i_layer   specifies the layer of the topology data
- * @param x_point   specifies the point coordinates
- * @return 1 if point is inside BB or 0 if not
- */
-int topo_is_point_inside_bounding_box(rCFD_type *rcfd, const short i_layer, double *x_point)
-{
-#if RP_NODE
-
-    if((x_point[0] > _C(i_layer).x_min_node[0]) && (x_point[0] < _C(i_layer).x_max_node[0]) &&
-       (x_point[1] > _C(i_layer).x_min_node[1]) && (x_point[1] < _C(i_layer).x_max_node[1]) &&
-       (x_point[2] > _C(i_layer).x_min_node[2]) && (x_point[2] < _C(i_layer).x_max_node[2])){
-
-           return 1;
-    }
-#endif
-
-    return 0;
 }
 
 /*****************************************************************************/
@@ -1360,12 +1339,17 @@ int test_topo(rCFD_type *rcfd)
     Message0("Test creating and writing topology via user functions\n");
 
     // test setting topo via functions
-    strcpy(rcfd->File_Dict->Topo_filename, "./data/topo/topo_test_func");
+    rcfd->File_Dict->Topo_filename = (char*)malloc(64*sizeof(char));
+    strcpy(rcfd->File_Dict->Topo_filename, rcfd->File_Dict->working_dir);
+    strcat(rcfd->File_Dict->Topo_filename, "/");
+    strcat(rcfd->File_Dict->Topo_filename, rcfd->File_Dict->data_dir);
+    strcat(rcfd->File_Dict->Topo_filename, "/");
+    strcat(rcfd->File_Dict->Topo_filename, rcfd->File_Dict->topo_sub_dir);
+    strcat(rcfd->File_Dict->Topo_filename, "/topo_test_func");
     snprintf(filename, 80, "%s_%d", rcfd->File_Dict->Topo_filename, myid);
 
     // remove any old test file such that we do not read from it upon init
-    if(myid == 0)
-        remove(filename);
+    remove(filename);
     PRF_GSYNC();
 
     // store old function pointers

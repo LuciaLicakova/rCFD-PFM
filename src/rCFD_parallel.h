@@ -17,29 +17,28 @@
 #include "rCFD_shift.h"
 #include "rCFD_free.h"
 
-int  parallel_gatherv0_shifts(rCFD_type *rcfd,
-                              C2C_Shift_type source_shifts, int  source_shifts_count,
+void parallel_gatherv0_shifts(rCFD_type *rcfd,
+                              C2C_Shift_type *source_shifts,
+                              int source_shifts_count,
                               C2C_Shift_type *dest_shifts,
                               int shift_type);
-int  parallel_bcast0_shifts  (rCFD_type *rcfd,
-                              C2C_Shift_type  *shifts, int shifts_count,
+void parallel_bcast0_shifts  (rCFD_type *rcfd,
+                              C2C_Shift_type *shifts,
+                              int shifts_count,
                               int shift_type);
 
 void parallel_init                 (rCFD_type *rcfd, MPI_Comm communicator);
 void parallel_init_topology        (rCFD_type *rcfd, int i_layer);
 void parallel_expand_initial_fields(rCFD_type *rcfd, int i_layer);
 void parallel_shift_init           (rCFD_type *rcfd);
-void init_upper_layer_parallel_c2c (rCFD_type* rcfd);   // not active
+void init_upper_layer_parallel_c2c (rCFD_type* rcfd);
 
-void parallel_communicate       (rCFD_type *rcfd, double *cell_data, int i_layer, short comm_format);
-void parallel_communicate_data  (rCFD_type *rcfd, int i_layer, int i_phase, int i_data, short comm_format);
-void parallel_shift_data        (rCFD_type *rcfd, int i_state, int i_phase, int i_frame, int i_layer);
+void parallel_communicate         (rCFD_type *rcfd, double *cell_data, int i_layer, short comm_format);
+void parallel_communicate_data    (rCFD_type *rcfd, int i_layer, int i_phase, int i_data, short comm_format);
+void parallel_shift_data          (rCFD_type *rcfd, int i_state, int i_phase, int i_frame, int i_layer);
+int  parallel_map_phase_data_shift(rCFD_type *rcfd, int i_phase);
+int  parallel_map_phase_data      (rCFD_type *rcfd, int i_phase);
 
-#if 1 /* macros */
-
-    #define     _MPI_Cell               rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer]
-
-#endif
 
 #if 1 // parallel utilities
 
@@ -178,22 +177,38 @@ void parallel_shift_data        (rCFD_type *rcfd, int i_state, int i_phase, int 
 
 // parallel gather, broadcast shifts
 
-int parallel_gatherv0_shifts(rCFD_type *rcfd,
-                             C2C_Shift_type source_shifts, int  source_shifts_count,
+/**
+ * @brief Gathers source lists of shifts from all nodes into global list of node-zero
+ *        (global list exists on node-zero)
+ *
+ * @param rcfd                pointer to previously created rCFD instance
+ * @param source_shifts       list of shifts to be gathered
+ * @param source_shifts_count length of source_shift lists
+ * @param dest_shifts         global list of gathered shifts of node-zero
+ */
+void parallel_gatherv0_shifts(rCFD_type *rcfd,
+                             C2C_Shift_type *source_shifts,
+                             int  source_shifts_count,
                              C2C_Shift_type *dest_shifts,
                              int shift_type)
 {
 #if RP_NODE
 
+    int dest_shifts_count = PRF_GISUM1(source_shifts_count);
+
+    if(dest_shifts_count < 1){
+
+        return;
+    }
+
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
         int i_node;
-        int dest_shifts_count;
         int *recvcounts = NULL, *displs = NULL;
 
         if(source_shifts_count == 0){
 
-            shift_initialize_lists(rcfd, &source_shifts);    // make sure all lists are NULL
+            shift_initialize_lists(rcfd, source_shifts);    // make sure all pointer members are NULL
         }
 
         recvcounts = malloc(sizeof(int) * compute_node_count);
@@ -208,14 +223,14 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
             displs[i_node] = displs[i_node-1] + recvcounts[i_node-1];
         }
 
-        PRF_GATHERV_INT (dest_shifts->c0,    source_shifts.c0,    recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_INT (dest_shifts->node0, source_shifts.node0, recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_INT (dest_shifts->c1,    source_shifts.c1,    recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_INT (dest_shifts->node1, source_shifts.node1, recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_REAL(dest_shifts->w0,    source_shifts.w0,    recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_REAL(dest_shifts->dist,  source_shifts.dist,  recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT (dest_shifts->c0,       source_shifts->c0,      recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT (dest_shifts->node0,    source_shifts->node0,   recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT (dest_shifts->c1,       source_shifts->c1,      recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT (dest_shifts->node1,    source_shifts->node1,   recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_REAL(dest_shifts->w0,       source_shifts->w0,      recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_REAL(dest_shifts->dist_sq,  source_shifts->dist_sq, recvcounts, source_shifts_count, displs, 0);
 
-        // adapt source_shifts_count, displ and recvcounts for flattened 2-dim arrays
+        // adapt source_shifts_count, displ and recvcounts for 2-dim arrays
         {
             source_shifts_count *= 3;
 
@@ -228,27 +243,19 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
 
         if(source_shifts_count > 0){
 
-            PRF_GATHERV_REAL(dest_shifts->c0_coords[0], source_shifts.c0_coords[0], recvcounts, source_shifts_count, displs, 0);
-            PRF_GATHERV_REAL(dest_shifts->displ[0],     source_shifts.displ[0],     recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_REAL(dest_shifts->c0_coords[0], source_shifts->c0_coords[0], recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_REAL(dest_shifts->displ[0],     source_shifts->displ[0],     recvcounts, source_shifts_count, displs, 0);
         }
         else{
 
-            double *null_ptr = NULL;
-
-            PRF_GATHERV_REAL(dest_shifts->c0_coords[0], null_ptr, recvcounts, source_shifts_count, displs, 0);
-            PRF_GATHERV_REAL(dest_shifts->displ[0],     null_ptr, recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_REAL(dest_shifts->c0_coords[0], NULL, recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_REAL(dest_shifts->displ[0],     NULL, recvcounts, source_shifts_count, displs, 0);
         }
 
         free(recvcounts);
         free(displs);
-
-        dest_shifts_count = PRF_GISUM1(source_shifts_count);
-
-        return dest_shifts_count;
     }
-
-    if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
-       (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
+    else if(shift_type == RCFD_SHIFT_TYPE_INTER_NODE){
 
         int i_node;
         int *recvcounts = NULL, *displs = NULL;
@@ -265,34 +272,42 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
             displs[i_node] = displs[i_node-1] + recvcounts[i_node-1];
         }
 
-        PRF_GATHERV_INT (dest_shifts->c0, source_shifts.c0, recvcounts, source_shifts_count, displs, 0);
-        PRF_GATHERV_INT (dest_shifts->c1, source_shifts.c1, recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT(dest_shifts->c0, source_shifts->c0, recvcounts, source_shifts_count, displs, 0);
+        PRF_GATHERV_INT(dest_shifts->c1, source_shifts->c1, recvcounts, source_shifts_count, displs, 0);
 
-        int shift_format = rcfd->Solver_Dict->C2C_shift_format;
+        int shift_format = rcfd->Solver->c2c_shift_format;
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)){
 
-            PRF_GATHERV_INT (dest_shifts->node0,     source_shifts.node0,     recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_INT(dest_shifts->node0, source_shifts->node0, recvcounts, source_shifts_count, displs, 0);
         }
         else{
 
-            PRF_GATHERV_CHAR((char*)dest_shifts->node0char, (char*)source_shifts.node0char, recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_CHAR((char*)dest_shifts->node0char, (char*)source_shifts->node0char, recvcounts, source_shifts_count, displs, 0);
         }
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR)     ||
             (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
-            PRF_GATHERV_CHAR((char*)dest_shifts->w0char, (char*)source_shifts.w0char, recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_CHAR((char*)dest_shifts->w0char, (char*)source_shifts->w0char, recvcounts, source_shifts_count, displs, 0);
         }
         else{
 
-            PRF_GATHERV_REAL(dest_shifts->w0, source_shifts.w0, recvcounts, source_shifts_count, displs, 0);
+            PRF_GATHERV_REAL(dest_shifts->w0, source_shifts->w0, recvcounts, source_shifts_count, displs, 0);
         }
+
+        free(recvcounts);
+        free(displs);
+    }
+    else{   // other shift_types
+
+        report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN,
+            "parallel_gatherv0_shift: not implemented for shift_type %d",
+            shift_type);
     }
 #endif
-    return 0;
 }
 
 /**
@@ -302,36 +317,36 @@ int parallel_gatherv0_shifts(rCFD_type *rcfd,
  * @param rcfd        pointer to previously created rCFD instance
  * @param shifts      pointer to shifts to be broadcasted
  * @param shift count length of source lists
- * @return return_value is length of broadcasted lists
  */
-int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_count, int shift_type)
+void parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type *shifts, int shifts_count, int shift_type)
 {
 #if RP_NODE
 
-    int source_node = 0;
+    const int source_node = 0;
+
+    if(shifts_count < 1){
+
+        return;
+    }
 
     if(shift_type == RCFD_SHIFT_TYPE_PREPARATION){
 
-        PRF_BCAST_INT (shifts->c0,    shifts_count, source_node);
-        PRF_BCAST_INT (shifts->node0, shifts_count, source_node);
-        PRF_BCAST_INT (shifts->c1,    shifts_count, source_node);
-        PRF_BCAST_INT (shifts->node1, shifts_count, source_node);
-        PRF_BCAST_REAL(shifts->w0,    shifts_count, source_node);
-        PRF_BCAST_REAL(shifts->dist,  shifts_count, source_node);
+        PRF_BCAST_INT (shifts->c0,      shifts_count, source_node);
+        PRF_BCAST_INT (shifts->node0,   shifts_count, source_node);
+        PRF_BCAST_INT (shifts->c1,      shifts_count, source_node);
+        PRF_BCAST_INT (shifts->node1,   shifts_count, source_node);
+        PRF_BCAST_REAL(shifts->w0,      shifts_count, source_node);
+        PRF_BCAST_REAL(shifts->dist_sq, shifts_count, source_node);
 
         PRF_BCAST_REAL(shifts->c0_coords[0], 3 * shifts_count, source_node);
         PRF_BCAST_REAL(shifts->displ[0],     3 * shifts_count, source_node);
-
-        return shifts_count;
     }
-
-    if((shift_type == RCFD_SHIFT_TYPE_INCOMING) ||
-       (shift_type == RCFD_SHIFT_TYPE_OUTGOING)){
+    else if(shift_type == RCFD_SHIFT_TYPE_INTER_NODE){
 
         PRF_BCAST_INT (shifts->c0, shifts_count, source_node);
         PRF_BCAST_INT (shifts->c1, shifts_count, source_node);
 
-        int shift_format = rcfd->Solver_Dict->C2C_shift_format;
+        int shift_format = rcfd->Solver->c2c_shift_format;
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_N1_W0)  ||
             (shift_format == RCFD_SHIFT_C0_N0_C1_W0)     ||
@@ -354,13 +369,16 @@ int parallel_bcast0_shifts(rCFD_type *rcfd, C2C_Shift_type  *shifts, int shifts_
             PRF_BCAST_REAL(shifts->w0, shifts_count, source_node);
         }
     }
+    else{   // other shift_types
 
+        report_warning0(rcfd, RCFD_REPORT_CATEGORY_RUN,
+            "parallel_bcast0_shifts: not implemented for shift_type %d",
+            shift_type);
+    }
 #endif
-
-    return 0;
 }
 
-#endif
+#endif // parallel utilities
 
 #if 1 /* init */
 
@@ -451,35 +469,22 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
 {
 #if RP_NODE
 #if 1   // local vars
-        int         i_node, i_cell, i_list, i_host;
-
-        int         size;
-
-        short       local_debug_on = 0;
-
-        int         *list_of_int = NULL;
-
-        double      *list_of_double = NULL;
+        int     i_node, i_cell, i_list, i_host;
+        int     size;
+        short   local_debug_on = 0;
 #endif
 
         // only implemented for base layer !
         if(i_layer > 0){
 
-            _MPI_Cell.total_number_of_ext_cells = 0;
-
-            _MPI_Cell.number_of_ext_cells_per_node = NULL;
-
+            _MPI_Cell.total_number_of_ext_cells     = 0;
+            _MPI_Cell.number_of_ext_cells_per_node  = NULL;
             _MPI_Cell.number_of_host_cells_per_node = NULL;
-
-            _MPI_Cell.host_of_cell = NULL;
-
-            _MPI_Cell.host_of_ext_cells = NULL;
-
-            _MPI_Cell.hosting_cell_index = NULL;
-
-            _MPI_Cell.host2ext_index = NULL;
-
-            _MPI_Cell.data = NULL;
+            _MPI_Cell.host_of_cell                  = NULL;
+            _MPI_Cell.host_of_ext_cells             = NULL;
+            _MPI_Cell.hosting_cell_index            = NULL;
+            _MPI_Cell.host2ext_index                = NULL;
+            _MPI_Cell.data                          = NULL;
 
             return;
         }
@@ -490,24 +495,18 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
             rcfd->Parallel->MPI_Topo->MPI_Cell = (MPI_cells_type*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(MPI_cells_type));
 
             _MPI_Cell.host_of_cell = (int*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(int));
-
             _MPI_Cell.hosting_cell_index = NULL;
 
             if(myid > 0){
 
                 PRF_CSEND_INT(node_zero, &_CELL_DICT(i_layer).number_of_ext_cells, 1, myid);
 
-                _MPI_Cell.total_number_of_ext_cells = -1;
-
-                _MPI_Cell.number_of_ext_cells_per_node = NULL;
-
+                _MPI_Cell.total_number_of_ext_cells     = -1;
+                _MPI_Cell.number_of_ext_cells_per_node  = NULL;
                 _MPI_Cell.number_of_host_cells_per_node = NULL;
-
-                _MPI_Cell.host_of_ext_cells = NULL;
-
-                _MPI_Cell.host2ext_index = NULL;
-
-                _MPI_Cell.data = NULL;
+                _MPI_Cell.host_of_ext_cells             = NULL;
+                _MPI_Cell.host2ext_index                = NULL;
+                _MPI_Cell.data                          = NULL;
             }
 
             if(myid == 0){
@@ -515,26 +514,20 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
                 // per node and total number corona cells
 
                 _MPI_Cell.number_of_ext_cells_per_node = (int*)malloc(compute_node_count * sizeof(int));
-
                 _MPI_Cell.number_of_ext_cells_per_node[0] = _CELL_DICT(i_layer).number_of_ext_cells;
-
                 _MPI_Cell.total_number_of_ext_cells = _CELL_DICT(i_layer).number_of_ext_cells;
 
                 for(i_node = 1; i_node < compute_node_count; i_node++){
 
                     PRF_CRECV_INT(i_node, &_MPI_Cell.number_of_ext_cells_per_node[i_node], 1, i_node);
-
                     _MPI_Cell.total_number_of_ext_cells += _MPI_Cell.number_of_ext_cells_per_node[i_node];
                 }
 
                 // other node-0 MPI vars allocated, but not set yet
 
                 _MPI_Cell.number_of_host_cells_per_node = (int*)malloc(compute_node_count * sizeof(int));
-
                 _MPI_Cell.host_of_ext_cells = (int*)malloc(_MPI_Cell.total_number_of_ext_cells * sizeof(int));
-
                 _MPI_Cell.host2ext_index = (int*)malloc(_MPI_Cell.total_number_of_ext_cells * sizeof(int));
-
                 _MPI_Cell.data = (double*)malloc(_MPI_Cell.total_number_of_ext_cells * sizeof(double));
             }
         }
@@ -547,36 +540,17 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
         /* P.3  set up MPI_cell communication */
         {
             double *tmp_x;
+            double *list_of_double = NULL;
 
             /* P3.1 node-0 fills _MPI_Cell.host_of_ext_cells, tmp_x */
             {
+                int int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
+                int ext_cell_count = _CELL_DICT(i_layer).number_of_ext_cells;
+
                 if(myid > 0){
 
-                    list_of_int = (int*)malloc( _CELL_DICT(i_layer).number_of_ext_cells * sizeof(int));
-
-                    list_of_double = (double*)malloc( 3 * _CELL_DICT(i_layer).number_of_ext_cells * sizeof(double));
-
-                    i_list = 0;
-
-                    //loop_ext_cells
-                    for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                        list_of_int[i_list] = _MPI_Cell.host_of_cell[i_cell];
-
-                        list_of_double[(3 * i_list)] =      _C(i_layer).x[i_cell][0];
-                        list_of_double[(3 * i_list + 1)] =  _C(i_layer).x[i_cell][1];
-                        list_of_double[(3 * i_list + 2)] =  _C(i_layer).x[i_cell][2];
-
-                        i_list++;
-                    }
-
-                    PRF_CSEND_INT(node_zero, list_of_int, _CELL_DICT(i_layer).number_of_ext_cells, myid);
-
-                    PRF_CSEND_REAL(node_zero, list_of_double, (3 * _CELL_DICT(i_layer).number_of_ext_cells), myid);
-
-                    free(list_of_int);
-
-                    free(list_of_double);
+                    PRF_CSEND_INT(node_zero, &_MPI_Cell.host_of_cell[int_cell_count], ext_cell_count, myid);
+                    PRF_CSEND_REAL(node_zero, &_C(i_layer).x[int_cell_count][0], 3 * ext_cell_count, myid);
                 }
 
                 if(myid == 0){
@@ -585,43 +559,19 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
 
                     i_list = 0;
 
-                    //loop_ext_cells
-                    for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+                    // get ext cell info from node 0
+                    memcpy(&_MPI_Cell.host_of_ext_cells[i_list], &_MPI_Cell.host_of_cell[int_cell_count], sizeof(int)    * ext_cell_count);
+                    memcpy(&tmp_x[(3 * i_list)],                 &_C(i_layer).x[int_cell_count][0],       sizeof(double) * ext_cell_count * 3);
+                    i_list += ext_cell_count;
 
-                        _MPI_Cell.host_of_ext_cells[i_list] = _MPI_Cell.host_of_cell[i_cell];
-
-                        tmp_x[(3 * i_list)] =       _C(i_layer).x[i_cell][0];
-                        tmp_x[(3 * i_list + 1)] =   _C(i_layer).x[i_cell][1];
-                        tmp_x[(3 * i_list + 2)] =   _C(i_layer).x[i_cell][2];
-
-                        i_list++;
-                    }
-
-                    /* get ext cell info from Nodes */
+                    // get ext cell info from other nodes
                     for(i_node = 1; i_node < compute_node_count; i_node++){
 
-                        list_of_int = (int*)malloc(_MPI_Cell.number_of_ext_cells_per_node[i_node] * sizeof(int));
+                        int ext_cell_count_node = _MPI_Cell.number_of_ext_cells_per_node[i_node];
 
-                        list_of_double = (double*)malloc( 3 * _MPI_Cell.number_of_ext_cells_per_node[i_node] * sizeof(double));
-
-                        PRF_CRECV_INT(i_node, list_of_int, _MPI_Cell.number_of_ext_cells_per_node[i_node], i_node);
-
-                        PRF_CRECV_REAL(i_node, list_of_double, (3 * _MPI_Cell.number_of_ext_cells_per_node[i_node]), i_node);
-
-                        for(i_cell = 0; i_cell < _MPI_Cell.number_of_ext_cells_per_node[i_node]; i_cell++){
-
-                            _MPI_Cell.host_of_ext_cells[i_list] = list_of_int[i_cell];
-
-                            tmp_x[(3 * i_list)] =       list_of_double[(3 * i_cell)];
-                            tmp_x[(3 * i_list + 1)] =   list_of_double[(3 * i_cell + 1)];
-                            tmp_x[(3 * i_list + 2)] =   list_of_double[(3 * i_cell + 2)];
-
-                            i_list++;
-                        }
-
-                        free(list_of_int);
-
-                        free(list_of_double);
+                        PRF_CRECV_INT(i_node, &_MPI_Cell.host_of_ext_cells[i_list], ext_cell_count_node, i_node);
+                        PRF_CRECV_REAL(i_node, &tmp_x[(3 * i_list)], (3 * ext_cell_count_node), i_node);
+                        i_list += ext_cell_count_node;
                     }
                 }
             }
@@ -630,10 +580,7 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
             {
                 if(myid == 0){
 
-                    for(i_host = 0; i_host < compute_node_count; i_host++){
-
-                        _MPI_Cell.number_of_host_cells_per_node[i_host] = 0;
-                    }
+                    memset(_MPI_Cell.number_of_host_cells_per_node, 0, sizeof(int) * compute_node_count);
 
                     // set number of host cells per node
                     for(i_cell = 0; i_cell < _MPI_Cell.total_number_of_ext_cells; i_cell++){
@@ -675,7 +622,7 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
 
                     _MPI_Cell.number_of_host_cells = _MPI_Cell.number_of_host_cells_per_node[0];
 
-                    list_of_double = (double*)malloc( 3 * _MPI_Cell.number_of_host_cells_per_node[0] * sizeof(double));
+                    list_of_double = (double*)malloc(3 * _MPI_Cell.number_of_host_cells_per_node[0] * sizeof(double));
 
                     i_list = 0;
 
@@ -754,7 +701,6 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
                     PRF_CRECV_INT(node_zero, &size, 1, node_zero);  /* size = number of host cells for this node */
 
                     _MPI_Cell.number_of_host_cells = size;
-
                     _MPI_Cell.hosting_cell_index = (int*)malloc(size * sizeof(int));
 
                     for(i_host = 0; i_host < _MPI_Cell.number_of_host_cells; i_host++){
@@ -768,10 +714,7 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
 
                     for(i_list = 0; i_list < size; i_list++){
 
-                        //loop_int_cells
                         for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
-
-                            //i_cell = _F(i_layer).c0[i_face];     // potential host cell
 
                             if( (_C(i_layer).x[i_cell][0] == list_of_double[(3 * i_list + 0)]) &&
                                 (_C(i_layer).x[i_cell][1] == list_of_double[(3 * i_list + 1)]) &&
@@ -798,7 +741,6 @@ void parallel_init_topology(rCFD_type *rcfd, int i_layer)
                     }
                 }
             }
-
         }
 
         if(local_debug_on){
@@ -949,9 +891,10 @@ void parallel_shift_init(rCFD_type *rcfd)
                                            &shifts_in_count, 1, 0);
 
                             parallel_gatherv0_shifts(rcfd,
-                                             rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in,
-                                             shifts_in_count,
-                                             &global_shifts, RCFD_SHIFT_TYPE_INCOMING);
+                                                    &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in,
+                                                    shifts_in_count,
+                                                    &global_shifts,
+                                                    RCFD_SHIFT_TYPE_INCOMING);
 
                             parallel_bcast0_shifts(rcfd, &global_shifts, transfer_shifts_count, RCFD_SHIFT_TYPE_INCOMING);
 
@@ -963,28 +906,30 @@ void parallel_shift_init(rCFD_type *rcfd)
 
                             for(i_shift = 0; i_shift < transfer_shifts_count; i_shift++){
 
-                                node0 = shifts_get_node0(rcfd, global_shifts, i_shift);
+                                node0 = shifts_get_node0(rcfd, &global_shifts, i_shift);
 
                                 if((node0 > -1) && (node0 == myid)){
 
-                                    shifts_out_count ++;
+                                    shifts_out_count++;
                                 }
                             }
 
                             shift_allocate_lists(rcfd,
-                                                &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out, shifts_out_count,
+                                                &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out,
+                                                 shifts_out_count,
                                                  RCFD_SHIFT_TYPE_OUTGOING);
 
                             i_shift_out = 0;
 
                             for(i_shift = 0; i_shift < transfer_shifts_count; i_shift++){
 
-                                node0 = shifts_get_node0(rcfd, global_shifts, i_shift);
+                                node0 = shifts_get_node0(rcfd, &global_shifts, i_shift);
 
                                 if((node0 > -1) && (node0 == myid)){
 
                                     shift_copy_one_in_list(rcfd,
-                                                           &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out, i_shift_out,
+                                                           &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out,
+                                                           i_shift_out,
                                                            &global_shifts, i_shift,
                                                            RCFD_SHIFT_TYPE_OUTGOING);
 
@@ -1006,7 +951,7 @@ void parallel_shift_init(rCFD_type *rcfd)
 
                                 for(i_shift = 0; i_shift < transfer_shifts_count; i_shift++){
 
-                                    node0 = shifts_get_node0(rcfd, global_shifts, i_shift);
+                                    node0 = shifts_get_node0(rcfd, &global_shifts, i_shift);
 
                                     if((node0 > -1) && (node0 == i_node)){
 
@@ -1019,15 +964,10 @@ void parallel_shift_init(rCFD_type *rcfd)
                                 i_global_list += i_shift_out;
                             }
                         }
-
                     }
-
                 }
-
             }
-
         }
-
     }
 
     // C. Allocate Parallel->transfer_data
@@ -1048,7 +988,8 @@ void parallel_shift_init(rCFD_type *rcfd)
 
 void init_upper_layer_parallel_c2c(rCFD_type* rcfd)
 {
-#if 0 // RP_NODE
+#if RP_NODE
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
     short   debug_this_code = 0;
 
     if(rcfd->Solver_Dict->number_of_layers > 1){
@@ -1134,10 +1075,6 @@ void init_upper_layer_parallel_c2c(rCFD_type* rcfd)
                         number_of_shifts_in_upper_layer = number_of_shifts;
 
                         rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in[(i_layer + 1)] = number_of_shifts;
-
-                        /* TODO: account for multiple islands */
-                        rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[(i_layer + 1)][0] = 0;
-                        rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in[(i_layer + 1)][1] = number_of_shifts;
 
                         rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[(i_layer + 1)] = (C2C_shift_type*)malloc(number_of_shifts_in_upper_layer * sizeof(C2C_shift_type));
 
@@ -1336,7 +1273,8 @@ void init_upper_layer_parallel_c2c(rCFD_type* rcfd)
         }
 
     }
-#endif
+#endif // MULTI_LAYER_IMPLEMENTATION_COMPLETE
+#endif // RP_NODE
 }
 
 #endif
@@ -1347,8 +1285,9 @@ void parallel_communicate(rCFD_type *rcfd, double *cell_data, int i_layer, short
 {
 #if RP_NODE
     int     i_cell, i_list, i_node;
-
     int     size = 0;
+    int     int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
+    int     ext_cell_count = _CELL_DICT(i_layer).number_of_ext_cells;
 
     double  *list_of_double;
 
@@ -1356,53 +1295,21 @@ void parallel_communicate(rCFD_type *rcfd, double *cell_data, int i_layer, short
     {
         if(myid > 0){
 
-            list_of_double = (double*)malloc(_CELL_DICT(i_layer).number_of_ext_cells * sizeof(double));
-
-            i_list = 0;
-
-            //loop_ext_cells
-            for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                list_of_double[i_list] = cell_data[i_cell];
-
-                i_list++;
-            }
-
-            PRF_CSEND_INT(node_zero, &_CELL_DICT(i_layer).number_of_ext_cells, 1, myid);
-
-            PRF_CSEND_REAL(node_zero, list_of_double, _CELL_DICT(i_layer).number_of_ext_cells, myid);
-
-            free(list_of_double);
+            PRF_CSEND_INT(node_zero, &ext_cell_count, 1, myid);
+            PRF_CSEND_REAL(node_zero, &cell_data[int_cell_count], ext_cell_count, myid);
         }
 
         if(myid == 0){
 
             i_list = 0;
-
-            //loop_ext_cells
-            for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                _MPI_Cell.data[i_list] = cell_data[i_cell];
-
-                i_list++;
-            }
+            memcpy(&_MPI_Cell.data[i_list], &cell_data[int_cell_count], sizeof(double) * ext_cell_count);
+            i_list += ext_cell_count;
 
             for(i_node = 1; i_node < compute_node_count; i_node++){
 
                 PRF_CRECV_INT(i_node, &size, 1, i_node);
-
-                list_of_double = (double*)malloc(size * sizeof(double));
-
-                PRF_CRECV_REAL(i_node, list_of_double, size, i_node);
-
-                for(i_cell = 0; i_cell < size; i_cell++){
-
-                    _MPI_Cell.data[i_list] = list_of_double[i_cell];
-
-                    i_list++;
-                }
-
-                free(list_of_double);
+                PRF_CRECV_REAL(i_node, &_MPI_Cell.data[i_list], size, i_node);
+                i_list += size;
             }
         }
     }
@@ -1531,35 +1438,19 @@ void parallel_communicate(rCFD_type *rcfd, double *cell_data, int i_layer, short
 
     /* MPI.4 Node-0 sends updated data to nodes */
     {
-
         if(myid == 0){
 
             i_list = 0;
-
-            //loop_ext_cells
-            for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                cell_data[i_cell] = _MPI_Cell.data[i_list];
-
-                i_list++;
-            }
+            memcpy(&cell_data[int_cell_count],  &_MPI_Cell.data[i_list], sizeof(double) * ext_cell_count);
+            i_list += ext_cell_count;
 
             for(i_node = 1; i_node < compute_node_count; i_node++){
 
-                PRF_CSEND_INT(i_node, &_MPI_Cell.number_of_ext_cells_per_node[i_node], 1, node_zero);
+                int ext_cell_count_node = _MPI_Cell.number_of_ext_cells_per_node[i_node];
 
-                list_of_double = (double*)malloc(_MPI_Cell.number_of_ext_cells_per_node[i_node] * sizeof(double));
-
-                for(i_cell = 0; i_cell < _MPI_Cell.number_of_ext_cells_per_node[i_node]; i_cell++){
-
-                    list_of_double[i_cell] = _MPI_Cell.data[i_list];
-
-                    i_list++;
-                }
-
-                PRF_CSEND_REAL(i_node, list_of_double, _MPI_Cell.number_of_ext_cells_per_node[i_node], node_zero);
-
-                free(list_of_double);
+                PRF_CSEND_INT(i_node, &ext_cell_count_node, 1, node_zero);
+                PRF_CSEND_REAL(i_node, &_MPI_Cell.data[i_list], ext_cell_count_node, node_zero);
+                i_list += ext_cell_count_node;
             }
 
         }
@@ -1567,22 +1458,7 @@ void parallel_communicate(rCFD_type *rcfd, double *cell_data, int i_layer, short
         if(myid > 0){
 
             PRF_CRECV_INT(node_zero, &size, 1, node_zero);
-
-            list_of_double = (double*)malloc(size * sizeof(double));
-
-            PRF_CRECV_REAL(node_zero, list_of_double, size, node_zero);
-
-            i_list = 0;
-
-            //loop_ext_cells
-            for(i_cell = _CELL_DICT(i_layer).number_of_int_cells; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                cell_data[i_cell] = list_of_double[i_list];
-
-                i_list++;
-            }
-
-            free(list_of_double);
+            PRF_CRECV_REAL(node_zero, &cell_data[int_cell_count], size, node_zero);
         }
     }
 #endif
@@ -1630,7 +1506,7 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
     int     transfer_shifts_count;
     int     shifts_to_my_node_count;
 
-    int     shift_format = rcfd->Solver_Dict->C2C_shift_format;
+    int     shift_format = rcfd->Solver->c2c_shift_format;
 
     int     invalid_shifts_exist     = rcfd->C2C[i_state][i_phase][i_frame][i_layer].invalid_shifts_exist;
     int     shift_weights_add_to_one = rcfd->C2C[i_state][i_phase][i_frame][i_layer].shift_weights_add_to_one;
@@ -1650,14 +1526,14 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
            (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
             if(shifts_in_count > 0){
-                
+
                 rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0 = malloc(shifts_in_count * sizeof(double));
 
                 for(i_shift = 0; i_shift < shifts_in_count; i_shift++){
 
                     rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0[i_shift] =
 
-                        (double)rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0char[i_shift] / 256.0;
+                        (double)rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0char[i_shift] / 255.0;
                 }
             }
             else{
@@ -1685,7 +1561,7 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
             }
         }
 
-        transfer_data_count = PRF_GRSUM1(data_from_shifts_out_count);
+        transfer_data_count = PRF_GISUM1(data_from_shifts_out_count);
 
         int *recvcounts = malloc(sizeof(int) * compute_node_count);
         int *displs =     malloc(sizeof(int) * compute_node_count);
@@ -1762,8 +1638,7 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
 
     // all nodes shift data depending on shift characteristics
     {
-
-        if( shift_weights_add_to_one && (!invalid_shifts_exist)){  // sum(w0(c1)) = 1 && w0 > 0
+        if(shift_weights_add_to_one && (!invalid_shifts_exist)){  // sum(w0(c1)) = 1 && w0 > 0
 
             for(i_shift = 0; i_shift < shifts_to_my_node_count; i_shift++){
 
@@ -1781,8 +1656,7 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
                 _C(i_layer).data_shift_updated[c1] = 1;
             }
         }
-
-        else if( !invalid_shifts_exist){ // w0 > 0
+        else if(!invalid_shifts_exist){ // w0 > 0
 
             for(i_shift = 0; i_shift < shifts_to_my_node_count; i_shift++){
 
@@ -1832,22 +1706,132 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
 
     // free local vars
     {
-        free( data_from_shifts_out);
+        free(data_from_shifts_out);
 
         if(myid > 0){
 
-            free( data_to_my_node);
+            free(data_to_my_node);
         }
 
         if( (shift_format == RCFD_SHIFT_C0_N0_C1_W0CHAR) ||
             (shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR)){
 
-            free( rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0);
+            free(rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0);
             rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0 = NULL;
         }
     }
 
 #endif
+}
+
+/**
+ * @brief map phase cell data_shift from host to corona
+
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   index of phase
+ * @return 0 or -1 if error
+ */
+int parallel_map_phase_data_shift(rCFD_type *rcfd, int i_phase)
+{
+#if RP_NODE
+    if(rcfd){
+
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_RUN){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                         "[%d] parallel_map_phase_data_shift: only available in run mode", myid);
+            return -1;
+        }
+
+        int i_layer = rcfd->Solver->current_layer;
+
+        if((i_layer < 0) || (i_layer >= rcfd->Solver_Dict->number_of_layers)){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                         "[%d] parallel_map_phase_data_shift: invalid i_layer %d", myid, i_layer);
+            return -1;
+        }
+
+        int i_data, i_cell;
+
+        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+
+            for(i_cell = 0;
+                i_cell < _CELL_DICT(i_layer).number_of_cells;
+                i_cell++){
+
+                _C(i_layer).tmp[i_cell] = _C(i_layer).data_shift[i_cell][i_data];
+            }
+
+            parallel_communicate(rcfd, _C(i_layer).tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
+
+            for(i_cell = _CELL_DICT(i_layer).number_of_int_cells;
+                i_cell < _CELL_DICT(i_layer).number_of_cells;
+                i_cell++){
+
+                _C(i_layer).data_shift[i_cell][i_data] = _C(i_layer).tmp[i_cell];
+            }
+        }
+
+        return 0;
+    }
+#endif
+    return -1;
+}
+
+/**
+ * @brief map phase cell data from host to corona
+
+ * @param handle    pointer to previously created rCFD instance
+ * @param i_phase   index of phase
+ * @return 0 or -1 if error
+ */
+int parallel_map_phase_data(rCFD_type *rcfd, int i_phase)
+{
+#if RP_NODE
+    if(rcfd){
+
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_RUN){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                         "[%d] parallel_map_phase_data: only available in run mode", myid);
+            return -1;
+        }
+
+        int i_layer = rcfd->Solver->current_layer;
+
+        if((i_layer < 0) || (i_layer >= rcfd->Solver_Dict->number_of_layers)){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                         "[%d] parallel_map_phase_data: invalid i_layer %d", myid, i_layer);
+            return -1;
+        }
+
+        int i_data, i_cell;
+
+        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
+
+            for(i_cell = 0;
+                i_cell < _CELL_DICT(i_layer).number_of_cells;
+                i_cell++){
+
+                _C(i_layer).tmp[i_cell] = _C(i_layer).data[i_phase][i_cell][i_data];
+            }
+
+            parallel_communicate(rcfd, _C(i_layer).tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
+
+            for(i_cell = _CELL_DICT(i_layer).number_of_int_cells;
+                i_cell < _CELL_DICT(i_layer).number_of_cells;
+                i_cell++){
+
+                _C(i_layer).data[i_phase][i_cell][i_data] = _C(i_layer).tmp[i_cell];
+            }
+        }
+
+        return 0;
+    }
+#endif
+    return -1;
 }
 
 #endif
@@ -1878,7 +1862,6 @@ int test_parallel(rCFD_type *rcfd)
     Message0("\nStarting rCFD test 'parallel'\n");
 
     {
-        int ret_val;
         int i_proc;
         int root = 0;
         int count = 2;
@@ -1956,49 +1939,6 @@ int test_parallel(rCFD_type *rcfd)
                 }
             }
             Message("Test PRF_GATHERV_INT from proc %d received [%s]\n", myid, message);
-
-            free(message);
-            free(expected_rarray);
-        }
-        free(rarray0_i); rarray0_i = NULL;
-        PRF_GSYNC();
-
-
-        srcounts[0] = srcounts[1] = 2;
-        total_count = 0;
-        for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-            total_count += srcounts[i_proc];
-        }
-        ret_val = PRF_CREATE_GATHERV0_INT(&rarray0_i, sarray_i, srcounts[myid]);
-        if(ret_val != total_count){
-            success |= 4;
-            Message("Test PRF_CREATE_GATHERV0_INT from proc %d expected %d\n", myid, total_count);
-            Message("Test PRF_CREATE_GATHERV0_INT from proc %d obtained %d\n", myid, ret_val);
-        }
-        else if(myid == 0){
-            int chars = 3;
-            char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
-            int *expected_rarray = (int*)malloc(sizeof(int) * compute_node_count * count);
-            int i_recv;
-            int index;
-            for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
-                for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
-                    expected_rarray[index] = 3 * (i_proc) + i_recv;
-                    sprintf(&message[index*chars], "%2d ", expected_rarray[index]);
-                    if(expected_rarray[index] != rarray0_i[index]){
-                        success |= 4;
-                    }
-                    ++index;
-                }
-            }
-            Message("Test PRF_CREATE_GATHERV0_INT from proc %d expected [%s]\n", myid, message);
-            for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
-                for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
-                    sprintf(&message[index*chars], "%2d ", rarray0_i[index]);
-                    ++index;
-                }
-            }
-            Message("Test PRF_CREATE_GATHERV0_INT from proc %d received [%s]\n", myid, message);
 
             free(message);
             free(expected_rarray);
@@ -2087,48 +2027,6 @@ int test_parallel(rCFD_type *rcfd)
         free(rarray0_r); rarray0_r = NULL;
         PRF_GSYNC();
 
-
-        srcounts[0] = srcounts[1] = 2;
-        total_count = 0;
-        for(i_proc = 0; i_proc < compute_node_count; ++i_proc){
-            total_count += srcounts[i_proc];
-        }
-        ret_val = PRF_CREATE_GATHERV0_REAL(&rarray0_r, sarray_r, srcounts[myid]);
-        if(ret_val != total_count){
-            success |= 4;
-            Message("Test PRF_CREATE_GATHERV0_REAL from proc %d expected %d\n", myid, total_count);
-            Message("Test PRF_CREATE_GATHERV0_REAL from proc %d obtained %d\n", myid, ret_val);
-        }
-        else if(myid == 0){
-            int chars = 6;
-            char *message = (char*)malloc(sizeof(char) * compute_node_count * count * chars + 1);
-            double *expected_rarray = (double*)malloc(sizeof(double) * compute_node_count * count);
-            int i_recv;
-            int index;
-            for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
-                for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
-                    expected_rarray[index] = 3.0 * (i_proc) + i_recv + 0.5;
-                    sprintf(&message[index*chars], "%5.2f ", expected_rarray[index]);
-                    if(expected_rarray[index] != rarray0_r[index]){
-                        success |= 4;
-                    }
-                    ++index;
-                }
-            }
-            Message("Test PRF_CREATE_GATHERV0_REAL from proc %d expected [%s]\n", myid, message);
-            for(i_proc = 0, index = 0; i_proc < compute_node_count; ++i_proc){
-                for(i_recv = 0; i_recv < srcounts[i_proc]; ++i_recv){
-                    sprintf(&message[index*chars], "%5.2f ", rarray0_r[index]);
-                    ++index;
-                }
-            }
-            Message("Test PRF_CREATE_GATHERV0_REAL from proc %d received [%s]\n", myid, message);
-
-            free(message);
-            free(expected_rarray);
-        }
-        free(rarray0_r); rarray0_r = NULL;
-        PRF_GSYNC();
 
         free(srcounts);
         free(displs);

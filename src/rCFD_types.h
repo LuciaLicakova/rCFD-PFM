@@ -30,7 +30,6 @@
         short   number_of_frames;
         short   number_of_states;
         short   number_of_phases;
-        short   number_of_islands;
         short   number_of_layers;
         short   number_of_runs;
 
@@ -52,9 +51,6 @@
 
         /* sub-model params */
 
-        short   C2C_shift_format;
-        short   C2C_file_format;
-
         short   max_number_of_cells_per_time_step;
 
         int     time_steps_per_monitoring_interval;
@@ -68,8 +64,6 @@
         short   max_number_of_faces_per_cell;
         short   max_number_of_children;
         short   number_redist_loops_per_layer;
-
-        short   C2C_loading_reduction;
 
         double  global_time_step;
 
@@ -101,6 +95,7 @@
         char *user_sub_dir;
         char *post_dir;
 
+        char *metadata_filename;
         char *tracer_start_position_filename;
         char *Prep_Transscript_filename;
         char *Run_Transscript_filename;
@@ -161,7 +156,7 @@
 
     typedef struct Prep_Dict_struct
     {
-        // start tracers ...
+        // start tracers
         int     tracer_format;
         int     tracers_per_cell_count;
         int     tracer_coarse_graining;     // 1: take every Tracer, 2: take every second Tracer, ....
@@ -182,9 +177,9 @@
         short   *tracer_random_walk_on; // [i_phase]
         double  *tracer_random_walk_velocity_ratio;
 
-        // ... end tracers
+        // end tracers
 
-        // start interpolation ...
+        // start interpolation
 
         short   interpolation_format;
 
@@ -196,9 +191,6 @@
 
         short   interpolation_multiply_shift_weights_with_vof_on;
 
-        double  interpolation_small;  /**< distances below this value are considered equal 0 */
-        double  interpolation_great;  /**< value greater than any nearest neighbor cell distance */
-
         // end interpolation
 
     } Prep_Dict_type;
@@ -207,7 +199,7 @@
     {
         short   format;
 
-        int     coarse_graining;        /* if ((i_cell % coarse_graining) == 0) */
+        int     coarse_graining;        /* if((i_cell % coarse_graining) == 0) */
 
         short   larger_than_mean_norm_only;
 
@@ -377,6 +369,9 @@
         int         displ_reset_counter;
         // ... end only in RCFD_MODE_PREPARATION
 
+        int         c2c_shift_format;
+        int         c2c_file_type;
+        int         c2c_shift_type_count;
         int         total_shift_read_count;
 
         int         global_run_counter;
@@ -408,7 +403,6 @@
         double      **crossing_time;
 
         short       *hit_by_other_cell;
-        short       *island_id;
 
         double      *weight_after_shift;
         double      *weight_after_swap;
@@ -484,26 +478,30 @@
 
     /**
      * Cell-to-cell shift format names
+     * The actual enum values are composed of the sizes of the format components in bytes,
+     * i.e. each hexadecimal digit represents the type size of a format component.
+     * The components are in the order c0,n0,c1,n1,w0 with the first component (c0)
+     * corresponding to the least significant (rightmost) bits.
      */
     typedef enum {
-        RCFD_SHIFT_C0_N0_C1_N1_W0,
-        RCFD_SHIFT_C0_N0_C1_W0,
-        RCFD_SHIFT_C0_N0_C1_W0CHAR,
-        RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR,
-        RCFD_SHIFT_FORMAT_MAX
-    } rcfd_C2C_shift_type_names;
+        RCFD_SHIFT_C0_N0_C1_N1_W0       = 0x00084444,
+        RCFD_SHIFT_C0_N0_C1_W0          = 0x00080444,
+        RCFD_SHIFT_C0_N0_C1_W0CHAR      = 0x00010444,
+        RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR  = 0x00010414
+    } rcfd_c2c_shift_format;
 
     /**
      * Cell-to-cell shift type names
      */
     typedef enum {
         RCFD_SHIFT_TYPE_PREPARATION,
-        RCFD_SHIFT_TYPE_INSIDE,
+        RCFD_SHIFT_TYPE_ANY,
+        RCFD_SHIFT_TYPE_INTERIOR,
         RCFD_SHIFT_TYPE_INCOMING,
-        RCFD_SHIFT_TYPE_OUTGOING,
-        RCFD_SHIFT_TYPE_UNKNOWN,
+        RCFD_SHIFT_TYPE_OUTGOING    = RCFD_SHIFT_TYPE_INCOMING,
+        RCFD_SHIFT_TYPE_INTER_NODE  = RCFD_SHIFT_TYPE_INCOMING,
         RCFD_SHIFT_TYPE_MAX
-    } rcfd_C2C_shift_format_names;
+    } rcfd_c2c_shift_type;
 
     typedef struct C2C_Shift_struct
     {
@@ -516,7 +514,7 @@
 
         double        *w0;
 
-        double        *dist;                        // only RCFD_MODE_PREPARATION
+        double        *dist_sq;                     // only RCFD_MODE_PREPARATION
 
         double        **c0_coords, **displ;         // only RCFD_MODE_PREPARATION
 
@@ -529,9 +527,9 @@
         short shift_weights_add_to_one;
         short c1_is_interior_cell;
 
-        C2C_Shift_type  shifts;
-        C2C_Shift_type  shifts_in;
-        C2C_Shift_type  shifts_out;
+        C2C_Shift_type  shifts;         // interior/intra-node shifts
+        C2C_Shift_type  shifts_in;      // incoming shifts
+        C2C_Shift_type  shifts_out;     // outgoing shifts
 
         int *shifts_to_node_count;      // [i_node],      only used by Node-0
         int *out2in;                    // [i_shift_out], only used by Node-0
@@ -545,8 +543,6 @@
         double      mass_integral_global, mass_integral_target_global;
 
         double      mass_source, mass_source_global;
-
-        double      **node2node_flux, **node2node_data_flux;
 
         double      mass_error, mass_error_global;
 
@@ -568,11 +564,11 @@
         int     sequence_length;
         short   jumped_at_last_frame;
 
-        int     ****jumps;                  /* [state, state2, island, frame] */
+        int     ***jumps;                  /* [state, state2, frame] */
 
     } Rec_type;
 
-    enum{ // parallel_communication_formats
+    typedef enum{ // parallel_communication_formats
 
         RCFD_PARALLEL_MAP_HOST_FORMAT,
         RCFD_PARALLEL_SUM_CELLS_FORMAT,

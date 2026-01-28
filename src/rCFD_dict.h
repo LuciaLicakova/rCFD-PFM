@@ -86,18 +86,6 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->number_of_phases = value;
         }
-#ifdef RCFD_LIB_ISLANDS
-        else if(strcmp(property, "number_of_islands") == 0){
-
-            if(value < 1){
-
-                report_dict_invalid_value_i(rcfd, "solver", property, value);
-                return -1;
-            }
-
-            rcfd->Solver_Dict->number_of_islands = value;
-        }
-#endif
         else if(strcmp(property, "number_of_layers") == 0){
 
             if(value < 1){
@@ -105,6 +93,16 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
                 report_dict_invalid_value_i(rcfd, "solver", property, value);
                 return -1;
             }
+
+#if !MULTI_LAYER_IMPLEMENTATION_COMPLETE
+            if(value > 1){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                              "Implementation of multiple cell layers is incomplete.");
+                return -1;
+            }
+#endif // MULTI_LAYER_IMPLEMENTATION_COMPLETE
 
             rcfd->Solver_Dict->number_of_layers = value;
         }
@@ -205,16 +203,6 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         else if(strcmp(property, "number_redist_loops_per_layer") == 0){
 
             rcfd->Solver_Dict->number_redist_loops_per_layer = value;
-        }
-        else if(strcmp(property, "C2C_loading_reduction") == 0){
-
-            if(value < 1){
-
-                report_dict_invalid_value_i(rcfd, "solver", property, value);
-                return -1;
-            }
-
-            rcfd->Solver_Dict->C2C_loading_reduction = value;
         }
         else if(strcmp(property, "max_fill_loops") == 0){
 
@@ -323,10 +311,10 @@ int set_phase_dict_property_i(void *handle, int i_phase, const char *property, i
         }
         else if(strcmp(property, "number_of_user_vars") == 0){
 
-            if (rcfd->Phase_Dict[i_phase].number_of_user_vars == value)
+            if(rcfd->Phase_Dict[i_phase].number_of_user_vars == value)
                 return 0;
 
-            if (value < 0){
+            if(value < 0){
 
                 report_dict_invalid_value_i(rcfd, "phase", property, value);
                 return - 1;
@@ -683,10 +671,10 @@ int set_data_dict_property_i(void *handle, int i_phase, int i_data, const char *
         }
         else if(strcmp(property, "number_of_user_vars") == 0){
 
-            if (rcfd->Data_Dict[i_phase][i_data].number_of_user_vars == value)
+            if(rcfd->Data_Dict[i_phase][i_data].number_of_user_vars == value)
                 return 0;
 
-            if (value < 0){
+            if(value < 0){
 
                 report_dict_invalid_value_i(rcfd, "data", property, value);
                 return - 1;
@@ -1287,14 +1275,6 @@ int set_prep_dict_property_r(void *handle, int i_phase, const char *property, do
 
             rcfd->Prep_Dict->interpolation_pruning_weight = value;
         }
-        else if(strcmp(property, "interpolation_small") == 0){
-
-            rcfd->Prep_Dict->interpolation_small = value;
-        }
-        else if(strcmp(property, "interpolation_great") == 0){
-
-            rcfd->Prep_Dict->interpolation_great = value;
-        }
         else{
 
             report_dict_unknown_property(rcfd, "prep", property, "real");
@@ -1745,6 +1725,7 @@ int set_solver_dict_property_s(void *handle, const char *property, const char *v
             else{
 
                 report_dict_invalid_value_s(rcfd, "solver", property, value);
+                return -1;
             }
         }
         else if(strcmp(property, "local_diff_format") == 0){
@@ -1762,14 +1743,14 @@ int set_solver_dict_property_s(void *handle, const char *property, const char *v
                 report_dict_invalid_value_s(rcfd, "solver", property, value);
                 return -1;
             }
-
-            return 0;
         }
         else{
 
             report_dict_unknown_property(rcfd, "solver", property, "string");
             return -1;
         }
+
+        return 0;
     }
 
     return -1;
@@ -1855,6 +1836,12 @@ int set_file_dict_property_s(void *handle, const char *property, const char *val
             free(rcfd->File_Dict->post_dir);
             rcfd->File_Dict->post_dir = (char*)malloc((strlen(value)+1)*sizeof(char));
             strcpy(rcfd->File_Dict->post_dir, value);
+        }
+        else if(strcmp(property, "metadata_filename") == 0){
+
+            free(rcfd->File_Dict->metadata_filename);
+            rcfd->File_Dict->metadata_filename              = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->metadata_filename, value);
         }
         else if(strcmp(property, "tracer_start_position_filename") == 0){
 

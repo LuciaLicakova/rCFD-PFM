@@ -97,16 +97,7 @@
     void post_run_update_frame(rCFD_type* rcfd)
     {
 #if RP_NODE
-
-#if 1   // local vars
-
-#ifdef RCFD_LIB_ISLANDS
-        int     i_island;
-#endif
-
         FILE    *f_out = NULL;
-
-#endif
 
         report_stop_timer(rcfd, RCFD_TIMER_RUN_UPDATE);
 
@@ -186,7 +177,6 @@
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 if( (rcfd->Balance_Dict[i_phase][i_data].write_balance_to_file) &&
-
                     ((rcfd->Solver->global_run_counter % rcfd->Balance_Dict[i_phase][i_data].write_balance_to_file_interval) == 0)){
 
                     // open file

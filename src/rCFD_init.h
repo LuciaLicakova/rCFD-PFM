@@ -312,6 +312,9 @@ void update_filenames(rCFD_type *rcfd)
 {
     char *dir_name;
 
+    dir_name = create_dir_name(rcfd->File_Dict->working_dir, rcfd->File_Dict->data_dir);
+    recreate_filename(dir_name, &rcfd->File_Dict->metadata_filename);
+
     dir_name = create_sub_dir_name(rcfd->File_Dict->working_dir,
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->tmp_sub_dir);
@@ -356,9 +359,6 @@ void update_filenames(rCFD_type *rcfd)
                                    rcfd->File_Dict->data_dir,
                                    rcfd->File_Dict->rec_sub_dir);
     recreate_filename(dir_name, &rcfd->File_Dict->Matrix_filename);
-
-    dir_name = create_dir_name(rcfd->File_Dict->working_dir, rcfd->File_Dict->post_dir);
-    recreate_filename(dir_name, &rcfd->File_Dict->Balance_filename);
 
     dir_name = create_dir_name(rcfd->File_Dict->working_dir, rcfd->File_Dict->post_dir);
     recreate_filename(dir_name, &rcfd->File_Dict->Rec_Frames_filename);
@@ -468,7 +468,7 @@ void init_solver(rCFD_type *rcfd)
 
     rcfd->Solver->timestep_width = NULL;
 
-    if (rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
+    if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
 
         rcfd->Solver->timestep_width = malloc(rcfd->Solver_Dict->number_of_layers * sizeof(double));
     }
@@ -513,7 +513,7 @@ void init_prep_dict(rCFD_type *rcfd)
     rcfd->Prep_Dict->tracer_random_walk_on = NULL;
     rcfd->Prep_Dict->tracer_random_walk_velocity_ratio = NULL;
 
-    if(rcfd_is_shifts_from_displacement_fields_on(rcfd) == 0){
+    if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
 
         int phase_count = rcfd->Solver_Dict->number_of_phases;
 
@@ -891,10 +891,10 @@ void init_c2c_prep(rCFD_type *rcfd)
 #if RP_NODE
     rcfd->C2C_Prep = NULL;
 
-    if (rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
+    if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
         int i_phase;
-        int i_prep_layer = rcfd_get_current_layer(rcfd);
+        int i_prep_layer = rcfd->Solver->current_layer;
 
         int phase_count = rcfd->Solver_Dict->number_of_phases;
         int int_cell_count = _CELL_DICT(i_prep_layer).number_of_int_cells;
@@ -935,9 +935,8 @@ void init_rec(rCFD_type *rcfd)
 
         int state_count = rcfd->Solver_Dict->number_of_states;
         int frame_count = rcfd->Solver_Dict->number_of_frames;
-        int island_count = 1;
 
-        rcfd->Rec->jumps = malloc_i_4d(state_count, state_count, island_count, frame_count);
+        rcfd->Rec->jumps = malloc_i_3d(state_count, state_count, frame_count);
 
         default_Rec(rcfd);
     }
@@ -999,25 +998,6 @@ void init_balance(rCFD_type *rcfd)
             rcfd->Balance[i_phase] = (Balance_type*)malloc(rcfd->Phase_Dict[i_phase].number_of_data * sizeof(Balance_type));
 
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-                /* global_balancing */
-                if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_GLOBAL){
-
-                    rcfd->Balance[i_phase][i_data].node2node_flux = NULL;
-                    rcfd->Balance[i_phase][i_data].node2node_data_flux = NULL;
-                }
-
-                /* per node balancing */
-                else if(rcfd->Balance_Dict[i_phase][i_data].type == RCFD_BALANCE_LOCAL){
-
-                    int nbytes = compute_node_count * compute_node_count * sizeof(double);
-
-                    rcfd->Balance[i_phase][i_data].node2node_flux      = malloc_r_2d(compute_node_count, compute_node_count);
-                    rcfd->Balance[i_phase][i_data].node2node_data_flux = malloc_r_2d(compute_node_count, compute_node_count);
-
-                    memset(rcfd->Balance[i_phase][i_data].node2node_flux[0],      0, nbytes);
-                    memset(rcfd->Balance[i_phase][i_data].node2node_data_flux[0], 0, nbytes);
-                }
 
                 rcfd->Balance[i_phase][i_data].mass_integral = 0.0;
 
@@ -1334,9 +1314,6 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
                     _C(i_layer + 1).volume[i_cell] = 0.0;
 
                     _C(i_layer + 1).number_of_children[i_cell] = 0;
-
-                    /* TODO account for multiple islands */
-                    _C(i_layer + 1).island_id[i_cell] = 0;
                 }
 
                 for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
@@ -1523,7 +1500,7 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
 
             }
 
-            /* 5.a fill upper layer vof (TODO island id)*/
+            /* 5.a fill upper layer vof */
             {
                 /* init vof((i_layer + 1)) */
                 for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
@@ -1804,7 +1781,7 @@ void init_coarse_grid_layers(rCFD_type *rcfd)
 
                             while(i_child < _C(i_layer + 1).number_of_children[upper_cell]){
 
-                                if (_C(i_layer + 1).child_index[upper_cell][i_child] < 0){
+                                if(_C(i_layer + 1).child_index[upper_cell][i_child] < 0){
 
                                     _C(i_layer + 1).child_index[upper_cell][i_child] = i_cell;
 
@@ -2114,8 +2091,6 @@ void init_c2c(rCFD_type *rcfd)
 {
 #if RP_NODE
 
-    rcfd->C2C = NULL;
-
     if(rcfd->Solver_Dict->mode == RCFD_MODE_RUN){
 
         int error = shift_allocate_run(rcfd);
@@ -2127,7 +2102,7 @@ void init_c2c(rCFD_type *rcfd)
         else{
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                         "init_c2c [%2d], shift_allocate_run failed",
+                         "[%d] init_c2c: shift_allocate_run failed",
                          myid);
         }
     }
@@ -2195,8 +2170,10 @@ void init_all(rCFD_type *rcfd, int mode)
     init_data(rcfd);
 
     /* 17. Initialize layers */
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
     /* only used in run mode (preparation mode uses only base layer) */
-    //init_coarse_grid_layers(rcfd);
+    init_coarse_grid_layers(rcfd);
+#endif
 
     /* 18. Parallel grid communication */
     init_parallel_comm(rcfd);

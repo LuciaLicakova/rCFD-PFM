@@ -24,8 +24,25 @@
     #define     RCFD_VERSION_PATCH  0
     #define     RCFD_VERSION_STRING "rCFD " STR(RCFD_VERSION_MAJOR) "." STR(RCFD_VERSION_MINOR) "." STR(RCFD_VERSION_PATCH)
 
+    /*
+     * Note: File version numbers describe reader compatibility.
+     * if an older reader cannot correctly read newer formats (breaks backward compatibility)
+     *  -> increase major version
+     * if an older reader can safely interpret newer formats (e.g. by ignore additional content)
+     *  -> increase minor version
+     */
+    #define     RCFD_METADATA_FILE_VERSION_MAJOR    1
+    #define     RCFD_METADATA_FILE_VERSION_MINOR    0
+
+    #define     RCFD_C2C_FILE_VERSION_MAJOR     1
+    #define     RCFD_C2C_FILE_VERSION_MINOR     0
+
     #define     CLOCKTIME                       clock
     #define     REPORT_BUFFER_SIZE              1024
+    #define     READ_BUFFER_SIZE                256
+
+    // NOTE: implementation of multiple cell layers is currently incomplete
+    #define     MULTI_LAYER_IMPLEMENTATION_COMPLETE 0
 
 #endif
 
@@ -38,6 +55,8 @@
     #define     _C(i_layer)                     rcfd->Topo->Cell[i_layer]
     #define     _F(i_layer)                     rcfd->Topo->Face[i_layer]
     #define     _N(i_layer)                     rcfd->Topo->Node[i_layer]
+
+    #define     _MPI_Cell                       rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer]
 
 #endif
 
@@ -70,16 +89,15 @@
     #define     WRITE_FILE_DICT         (1<<0)
     #define     WRITE_SOLVER_DICT       (1<<1)
     #define     WRITE_PHASE_DICT        (1<<2)
-    #define     WRITE_C2C_DICT          (1<<3)
-    #define     WRITE_PREP_DICT         (1<<4)
-    #define     WRITE_NORM_DICT         (1<<5)
-    #define     WRITE_REC_DICT          (1<<6)
-    #define     WRITE_DATA_DICT         (1<<7)
-    #define     WRITE_BALANCE_DICT      (1<<8)
-    #define     WRITE_CELL_DICT         (1<<9)
-    #define     WRITE_FACE_DICT         (1<<10)
-    #define     WRITE_NODE_DICT         (1<<11)
-    #define     WRITE_TOPO_DICT         (1<<12)
-    #define     WRITE_DUMP_DICT         (1<<13)
+    #define     WRITE_PREP_DICT         (1<<3)
+    #define     WRITE_NORM_DICT         (1<<4)
+    #define     WRITE_REC_DICT          (1<<5)
+    #define     WRITE_DATA_DICT         (1<<6)
+    #define     WRITE_BALANCE_DICT      (1<<7)
+    #define     WRITE_CELL_DICT         (1<<8)
+    #define     WRITE_FACE_DICT         (1<<9)
+    #define     WRITE_NODE_DICT         (1<<10)
+    #define     WRITE_TOPO_DICT         (1<<11)
+    #define     WRITE_DUMP_DICT         (1<<12)
 
 #endif

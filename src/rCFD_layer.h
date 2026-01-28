@@ -37,7 +37,6 @@ void layer_default(rCFD_type* rcfd, const short i_layer)
     _C(i_layer).crossing_time               = NULL;
 
     _C(i_layer).hit_by_other_cell           = NULL;
-    _C(i_layer).island_id                   = NULL;
 
     _C(i_layer).weight_after_shift          = NULL;
     _C(i_layer).weight_after_swap           = NULL;
@@ -96,8 +95,6 @@ void layer_allocate(rCFD_type* rcfd, const short i_layer)
     _C(i_layer).crossing_time    = malloc_r_2d(rcfd->Solver_Dict->number_of_phases, _CELL_DICT(i_layer).number_of_cells);
 
     _C(i_layer).hit_by_other_cell =   (short*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(short));
-
-    _C(i_layer).island_id =           (short*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(short));
 
     _C(i_layer).weight_after_shift =  (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
     _C(i_layer).weight_after_swap =   (double*)malloc(_CELL_DICT(i_layer).number_of_cells * sizeof(double));
@@ -420,21 +417,11 @@ void layer_map_from_to(rCFD_type* rcfd, const short from_layer, const short to_l
 #endif
 }
 
-void layer_read(rCFD_type* rcfd)
-{
-    report_warning0(rcfd, RCFD_REPORT_CATEGORY_READ_DB, "layer_read: Not implemented yet!");
-}
-
 void layer_map_data_to_new_vof(rCFD_type* rcfd)
 {
 #if RP_NODE
 
 #define LOCAL_DEBUG_ON  0
-
-#ifdef RCFD_LIB_ISLANDS
-        Message0("\nWARNING: layer_map_data_to_new_vof: not yet implemented for rec islands");
-        return;
-#endif
 
 #if 1   // local vars
     int     i_layer, i_phase, i_cell, i_frame, i_frame_prev, i_data, i_adapt, i_face;

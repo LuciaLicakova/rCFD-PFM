@@ -159,23 +159,15 @@ int rcfd_set_dict_property_r_3d (void *handle, const char *dict, int layer, int 
 int rcfd_set_dict_property_s    (void *handle, const char *dict, int layer, int phase, int data, const char *key, const char *value);
 
 // preparation methods
-int rcfd_allocate_prep_shifts(void *handle, int i_phase, int phase_shifts_count);
 int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double *cfd_displ, double *cfd_displ_diff);
 int rcfd_create_shifts_from_displacement_fields(void *handle);
 int rcfd_interpolate_shifts(void *handle);
-int rcfd_set_local_diffusivity(void *handle);
+int rcfd_set_vof(void * handle, int i_layer, double** cell_vof);
 int rcfd_write_shifts(void *handle);
 int rcfd_write_recurrence(void *handle);
 int rcfd_set_fields(void *handle, double *norm, double **vof, double **local_diffusion);
 int rcfd_write_fields(void *handle);
 int rcfd_write_topo(void *handle);
-int rcfd_get_current_frame(void *handle);
-
-// parallel methods
-int rcfd_parallel_map_vof(void *handle, int i_layer);
-int rcfd_parallel_map_phase_data(void *handle, int i_phase);
-int rcfd_parallel_map_phase_data_shift(void *handle, int i_phase);
-int rcfd_parallel_shift_data(void *handle, int i_state, int i_phase, int i_frame, int i_layer);
 
 // getter methods
 // from Solver_Dict_type
@@ -186,6 +178,7 @@ int     rcfd_get_phase_count    (void *handle);
 // for preparation mode
 int     rcfd_is_vof_on(void *handle);
 int     rcfd_is_shifts_from_displacement_fields_on(void *handle);
+int     rcfd_is_moving_geometry_on(void *handle);
 int     rcfd_is_local_diffusion_on(void *handle);
 int     rcfd_get_local_diffusion_format(void *handle);
 int     rcfd_get_monitoring_interval(void *handle);
@@ -211,6 +204,7 @@ int     rcfd_get_phase_user_count   (void *handle, int i_phase);
 int     rcfd_get_current_state  (void *handle);
 int     rcfd_get_next_state     (void *handle);
 int     rcfd_get_current_layer  (void *handle);
+int     rcfd_get_current_frame  (void *handle);
 int     rcfd_get_run_counter    (void *handle);
 double  rcfd_get_time           (void *handle);
 double  rcfd_get_timestep       (void *handle, int i_layer);
@@ -222,9 +216,6 @@ void    rcfd_map_layer          (void *handle, int from, int to);
 int*     rcfd_get_cell_host         (void *handle, int i_layer); // [i_cell]
 double** rcfd_get_cell_center       (void *handle, int i_layer); // [i_cell][i_dim]
 double*  rcfd_get_cell_volume       (void *handle, int i_layer); // [i_cell]
-#if defined(RCFD_LIB_ISLANDS)
-short*   rcfd_get_cell_island_id    (void *handle, int i_layer); // [i_cell]
-#endif
 double** rcfd_get_cell_data         (void *handle, int i_layer, int i_phase); // [i_cell][i_data]
 double** rcfd_get_cell_vof          (void *handle, int i_layer, int i_frame); // [i_cell][i_phase]
 double** rcfd_get_cell_user         (void *handle, int i_layer);              // [i_cell][i_user]

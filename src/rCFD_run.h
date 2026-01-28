@@ -26,7 +26,8 @@ void run_update_state(rCFD_type* rcfd)
 
 void run_update_layer(rCFD_type* rcfd)
 {
-#if 0 // RP_NODE
+#if RP_NODE
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
     int prev_layer = rcfd->Solver->current_layer;
 
     rcfd->Solver->current_layer = rcfd->rCFD_UDF->_user_set_layer(rcfd, rcfd->Solver->current_layer);
@@ -35,15 +36,13 @@ void run_update_layer(rCFD_type* rcfd)
 
         layer_map_from_to(rcfd, prev_layer, rcfd->Solver->current_layer);
     }
-#endif
+#endif // MULTI_LAYER_IMPLEMENTATION_COMPLETE
+#endif // RP_NODE
 }
 
 void run_update_frame(rCFD_type* rcfd)
 {
 #if RP_NODE
-
-    if(rcfd->Solver->global_run_counter == 0) return;
-
 #if 1   // local vars
     int     i_state, i_state2, i_layer, i_rec;
     int     i_rec_max;
@@ -59,14 +58,14 @@ void run_update_frame(rCFD_type* rcfd)
 
     rcfd->Solver->prev_frame = rcfd->Solver->current_frame;
 
-    if (rcfd->Solver->current_frame == (rcfd->Solver_Dict->number_of_frames - 1)){
+    if(rcfd->Solver->current_frame == (rcfd->Solver_Dict->number_of_frames - 1)){
 
         rcfd->Rec->jumped_at_last_frame = 1;
     }
 
     if(rcfd->Solver_Dict->recurrence_process_on){
 
-        if(rcfd->Solver->global_run_counter == 1){
+        if(rcfd->Solver->global_run_counter == 0){
 
             if(myid == 0){
 
@@ -82,7 +81,12 @@ void run_update_frame(rCFD_type* rcfd)
                 }
 
                 srand(seed);
+
+                report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN_UPDATE,
+                             "run_update_frame: initialized random generator with seed %u", seed);
             }
+
+            return;
         }
 
         i_rec_max = 1;
@@ -105,7 +109,7 @@ void run_update_frame(rCFD_type* rcfd)
                 }
                 else{
 
-                    rcfd->Solver->current_frame = rcfd->Rec->jumps[i_state][i_state2][0][(rcfd->Solver_Dict->number_of_frames-1)];
+                    rcfd->Solver->current_frame = rcfd->Rec->jumps[i_state][i_state2][(rcfd->Solver_Dict->number_of_frames-1)];
                 }
             }
             else{ /* new rCFD_seq */
@@ -124,7 +128,7 @@ void run_update_frame(rCFD_type* rcfd)
                 PRF_BCAST_INT(&rcfd->Rec->sequence_length, 1, 0);
 
                 /* set next frame (new sequence) */
-                rcfd->Solver->current_frame = rcfd->Rec->jumps[i_state][i_state2][0][rcfd->Solver->current_frame];
+                rcfd->Solver->current_frame = rcfd->Rec->jumps[i_state][i_state2][rcfd->Solver->current_frame];
             }
         }
     }
@@ -133,12 +137,14 @@ void run_update_frame(rCFD_type* rcfd)
         rcfd->Solver->current_frame = 0;
     }
 
-    /* eventually, redistribute data on stitched vof fields
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
+    /* eventually, redistribute data on stitched vof fields */
     if(rcfd->Rec_Dict->adapt_vof_stitching_on){
 
         layer_map_data_to_new_vof(rcfd);
-    }*/
-#endif
+    }
+#endif // MULTI_LAYER_IMPLEMENTATION_COMPLETE
+#endif // RP_NODE
 }
 
 void run_update_balance(rCFD_type* rcfd)

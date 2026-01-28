@@ -18,7 +18,7 @@
 | sequence             | a number of consecutive frames                        |
 | jump                 | the switchover to a new sequence                      |
 | state                | the current flow state, i.e. the current database used |
-| island               | a subregion of the simulation domain with an individual recurrence pattern |
+| island               | a subregion of the simulation domain with an individual recurrence pattern (implementation incomplete) |
 | layer                | cell resolution level, where higher layers mean lower resolution |
 | (cell-to-cell) shift | an operation to mimic the convection process          |
 | (face) swap          | an operation to mimic the diffusion process           |
@@ -434,8 +434,7 @@ to modify the desired entry. Possible options are:
 | `"number_of_frames"`                   | integer  | `1`                 | number of database entries; must be > 0                                |
 | `"number_of_states"`                   | integer  | `1`                 | number of flow states; must be > 0                                     |
 | `"number_of_phases"`                   | integer  | `1`                 | number of phases; must be > 0                                          |
-| `"number_of_islands"`                  | integer  | `1`                 | number of regions with separate recurrence patterns; must be > 0; deactivated by default |
-| `"number_of_layers"`                   | integer  | `1`                 | number of grid resolution layers; must be > 0                          |
+| `"number_of_layers"`                   | integer  | `1`                 | number of grid resolution layers; implementation incomplete, must be `1` |
 | `"number_of_runs"`                     | integer  | `1`                 | number of time steps to execute in one call to `rcfd_run()`            |
 | **Sub-Model Flags**                    ||||
 | `"recurrence_process_on"`              | integer  | `1`                 | switch on/off frame sequences: `0` (off, stay at frame 0), `1` (on)    |
@@ -460,7 +459,6 @@ to modify the desired entry. Possible options are:
 | `"max_number_of_faces_per_cell"`       | integer  | `100`               | maximum number of cell faces in coarser cell layers                    |
 | `"max_number_of_children"`             | integer  | `100`               | maximum number of child cells in coarser cell layers                   |
 | `"number_redist_loops_per_layer"`      | integer  | `5`                 | maximum number of iterations for optimizing inter-layer cell mapping   |
-| `"C2C_loading_reduction"`              | integer  | `1`                 | only load every nth frame of cell-to-cell shift patterns; must be > 0  |
 | `"global_time_step"`                   | real     | `1.0`               | rCFD time step size in seconds                                         |
 | `"max_fill_loops"`                     | integer  | `10`                | maximum number of loops to fill holes in imperfect cell-to-cell shift patterns via diffusion |
 | `"face_swap_max_per_loop"`             | real     | `0.125`             | maximum fraction of data to exchange during face swap operation        |
@@ -610,7 +608,7 @@ to modify the desired entry.
 Note that data is phase-specific and thus the `i_phase` parameter must be specified properly.
 Furthermore, since a phase can host multiple data the `i_data` index must be given.
 Finally, global balancing for `generic`, `concentration` and `temperature` data is 
-done by summation over `cell phase volume`, `cell mass` and `cell heat content`.     
+done by summation over `cell phase volume`, `cell mass` and `cell heat content`.
 Possible options are:
 
 | Dictionary Entry          | Type      | Default Value       | Note                                                                  |

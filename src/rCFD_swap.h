@@ -24,10 +24,10 @@
         int cell_count = _CELL_DICT(i_layer).number_of_cells;
         int data_count = rcfd->Phase_Dict[i_phase].number_of_data;
 
-        memset(_C(i_layer).weight_after_swap, 0.0, cell_count *              sizeof(double));
-        memset(_C(i_layer).data_swap[0],      0.0, cell_count * data_count * sizeof(double));
+        memset(_C(i_layer).weight_after_swap, 0, cell_count *              sizeof(double));
+        memset(_C(i_layer).data_swap[0],      0, cell_count * data_count * sizeof(double));
 
-        rcfd_parallel_map_phase_data(rcfd, i_phase);
+        parallel_map_phase_data(rcfd, i_phase);
 #endif
     }
 
@@ -53,8 +53,6 @@
     i_frame_c1 = i_frame;
 
     swap_init(rcfd, i_phase);
-
-
 
     if(rcfd->Solver_Dict->local_diff_on){
 
@@ -136,7 +134,7 @@
 
                         for(i_face = 0; i_face < _FACE_DICT(i_layer).number_of_faces; i_face++){
 
-                            if (active_swap_face[i_face]){
+                            if(active_swap_face[i_face]){
 
                                 // get neighboring cells, vof's, max vol_flip
                                 {
@@ -714,7 +712,7 @@
 
                         _C(i_layer).data_swap[c0][i_data] +=   vol_flip
                                                                       * (  _C(i_layer).data[i_phase][c1][i_data]
-                                                                           - _C(i_layer).data[i_phase][c0][i_data])
+                                                                         - _C(i_layer).data[i_phase][c0][i_data])
                                                                       * 0.5;
                     }
                 }

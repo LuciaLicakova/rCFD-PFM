@@ -1,0 +1,1717 @@
+rCFD 25.06.0
+
+...rCFD_prep started at Fri Jan 16 10:56:23 2026
+
+[debug]   create_directory: failed to create directory . - File exists
+[debug]   create_directory: created directory ./data
+[debug]   create_directory: created directory ./data/tmp
+[debug]   create_directory: created directory ./data/vof
+[debug]   create_directory: created directory ./data/topo
+[debug]   create_directory: created directory ./data/local_diff
+[debug]   create_directory: created directory ./data/c2c
+[debug]   create_directory: created directory ./data/rec
+[debug]   create_directory: created directory ./data/user
+[debug]   create_directory: failed to create directory ./post - File exists
+[warning] topo_init_neigh_cells: in 2352 cells number_of_neigh_cells exceeds double of max_number_of_aligned_neigh_cells (400)
+[info]    [11] parallel_read_hosts: failed to open './data/topo/topo_11'. Expecting topology to be set via user functions
+[info]    [22] parallel_read_hosts: failed to open './data/topo/topo_22'. Expecting topology to be set via user functions
+[info]    [1] parallel_read_hosts: failed to open './data/topo/topo_1'. Expecting topology to be set via user functions
+[info]    [10] parallel_read_hosts: failed to open './data/topo/topo_10'. Expecting topology to be set via user functions
+[info]    [6] parallel_read_hosts: failed to open './data/topo/topo_6'. Expecting topology to be set via user functions
+[info]    [7] parallel_read_hosts: failed to open './data/topo/topo_7'. Expecting topology to be set via user functions
+[info]    [9] parallel_read_hosts: failed to open './data/topo/topo_9'. Expecting topology to be set via user functions
+[info]    [8] parallel_read_hosts: failed to open './data/topo/topo_8'. Expecting topology to be set via user functions
+[info]    [2] parallel_read_hosts: failed to open './data/topo/topo_2'. Expecting topology to be set via user functions
+[info]    [3] parallel_read_hosts: failed to open './data/topo/topo_3'. Expecting topology to be set via user functions
+[info]    [12] parallel_read_hosts: failed to open './data/topo/topo_12'. Expecting topology to be set via user functions
+[info]    [14] parallel_read_hosts: failed to open './data/topo/topo_14'. Expecting topology to be set via user functions
+[info]    [15] parallel_read_hosts: failed to open './data/topo/topo_15'. Expecting topology to be set via user functions
+[info]    [13] parallel_read_hosts: failed to open './data/topo/topo_13'. Expecting topology to be set via user functions
+[info]    [30] parallel_read_hosts: failed to open './data/topo/topo_30'. Expecting topology to be set via user functions
+[info]    [31] parallel_read_hosts: failed to open './data/topo/topo_31'. Expecting topology to be set via user functions
+[info]    [29] parallel_read_hosts: failed to open './data/topo/topo_29'. Expecting topology to be set via user functions
+[info]    [28] parallel_read_hosts: failed to open './data/topo/topo_28'. Expecting topology to be set via user functions
+[info]    [17] parallel_read_hosts: failed to open './data/topo/topo_17'. Expecting topology to be set via user functions
+[info]    [20] parallel_read_hosts: failed to open './data/topo/topo_20'. Expecting topology to be set via user functions
+[info]    [16] parallel_read_hosts: failed to open './data/topo/topo_16'. Expecting topology to be set via user functions
+[info]    [19] parallel_read_hosts: failed to open './data/topo/topo_19'. Expecting topology to be set via user functions
+[info]    [18] parallel_read_hosts: failed to open './data/topo/topo_18'. Expecting topology to be set via user functions
+[info]    [21] parallel_read_hosts: failed to open './data/topo/topo_21'. Expecting topology to be set via user functions
+[info]    [5] parallel_read_hosts: failed to open './data/topo/topo_5'. Expecting topology to be set via user functions
+[info]    [4] parallel_read_hosts: failed to open './data/topo/topo_4'. Expecting topology to be set via user functions
+[info]    [27] parallel_read_hosts: failed to open './data/topo/topo_27'. Expecting topology to be set via user functions
+[info]    [26] parallel_read_hosts: failed to open './data/topo/topo_26'. Expecting topology to be set via user functions
+[info]    [24] parallel_read_hosts: failed to open './data/topo/topo_24'. Expecting topology to be set via user functions
+[info]    [25] parallel_read_hosts: failed to open './data/topo/topo_25'. Expecting topology to be set via user functions
+[info]    [23] parallel_read_hosts: failed to open './data/topo/topo_23'. Expecting topology to be set via user functions
+[info]    [0] parallel_read_hosts: failed to open './data/topo/topo_0'. Expecting topology to be set via user functions
+[info]    created MPI-grid topology
+[info]    rCFD_init_all: rcfd initialized for preparation
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 0
+[info]    rCFD_write_fields: no field frame written; already wrote 0 frames
+[info]    rCFD_write_C2Cs: no shifts written; already wrote 0 frames
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 1
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.697336e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.438466e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 0 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 0 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 796313 (i_state 0 i_frame 0, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 2
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.687083e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.442783e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 1 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 1 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795427 (i_state 0 i_frame 1, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 3
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.687299e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.445595e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 2 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 2 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795384 (i_state 0 i_frame 2, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 4
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.693189e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.458405e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 3 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 3 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795612 (i_state 0 i_frame 3, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 5
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.686930e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.456852e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 4 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 4 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794902 (i_state 0 i_frame 4, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 6
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.689746e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.498340e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 5 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 5 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794905 (i_state 0 i_frame 5, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 7
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.696141e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.492178e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 6 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 6 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794967 (i_state 0 i_frame 6, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 8
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.686946e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.556939e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 7 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 7 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793801 (i_state 0 i_frame 7, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 9
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.688282e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.578862e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 8 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 8 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793883 (i_state 0 i_frame 8, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 10
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.690974e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.534515e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 9 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 9 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793891 (i_state 0 i_frame 9, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 11
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.679300e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.641669e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 10 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 10 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792925 (i_state 0 i_frame 10, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 12
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.681322e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.634205e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 11 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 11 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793181 (i_state 0 i_frame 11, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 13
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.686680e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.571417e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 12 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 12 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793352 (i_state 0 i_frame 12, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 14
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.675626e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.680174e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 13 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 13 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792923 (i_state 0 i_frame 13, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 15
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.677509e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.620416e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 14 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 14 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793302 (i_state 0 i_frame 14, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 16
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.680639e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.563025e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 15 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 15 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793672 (i_state 0 i_frame 15, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 17
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.667457e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.637284e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 16 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 16 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792915 (i_state 0 i_frame 16, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 18
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.666656e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.579558e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 17 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 17 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793551 (i_state 0 i_frame 17, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 19
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.670521e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.530762e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 18 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 18 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794194 (i_state 0 i_frame 18, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 20
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.659997e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.543423e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 19 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 19 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794008 (i_state 0 i_frame 19, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 21
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.657305e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.512985e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 20 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 20 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794703 (i_state 0 i_frame 20, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 22
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.656725e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.481575e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 21 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 21 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795436 (i_state 0 i_frame 21, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 23
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.644568e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.465598e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 22 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 22 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794882 (i_state 0 i_frame 22, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 24
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.643669e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.464983e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 23 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 23 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795531 (i_state 0 i_frame 23, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 25
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.643127e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.460469e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 24 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 24 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 796142 (i_state 0 i_frame 24, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 26
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.627848e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.443869e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 25 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 25 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795578 (i_state 0 i_frame 25, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 27
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.627446e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.450386e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 26 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 26 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 796131 (i_state 0 i_frame 26, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 28
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.628810e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.453593e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 27 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 27 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 796428 (i_state 0 i_frame 27, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 29
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.618063e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.427660e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 28 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 28 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795755 (i_state 0 i_frame 28, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 30
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.620548e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.429351e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 29 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 29 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 796080 (i_state 0 i_frame 29, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 31
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.625284e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.437420e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 30 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 30 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 796307 (i_state 0 i_frame 30, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 32
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.614366e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.442439e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 31 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 31 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795486 (i_state 0 i_frame 31, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 33
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.615203e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.459880e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 32 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 32 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795926 (i_state 0 i_frame 32, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 34
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.618601e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.473418e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 33 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 33 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795920 (i_state 0 i_frame 33, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 35
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.609585e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.461200e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 34 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 34 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794957 (i_state 0 i_frame 34, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 36
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.610869e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.488250e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 35 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 35 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794907 (i_state 0 i_frame 35, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 37
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.616065e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.475131e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 36 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 36 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794819 (i_state 0 i_frame 36, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 38
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.608110e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.531666e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 37 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 37 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793671 (i_state 0 i_frame 37, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 39
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.610521e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.519717e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 38 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 38 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793931 (i_state 0 i_frame 38, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 40
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.610888e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.534858e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 39 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 39 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793602 (i_state 0 i_frame 39, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 41
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.599900e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.633239e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 40 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 40 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792482 (i_state 0 i_frame 40, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 42
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.601135e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.600331e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 41 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 41 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792480 (i_state 0 i_frame 41, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 43
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.602471e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.562489e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 42 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 42 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792653 (i_state 0 i_frame 42, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 44
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.591152e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.695786e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 43 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 43 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792226 (i_state 0 i_frame 43, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 45
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.593993e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.603692e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 44 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 44 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793048 (i_state 0 i_frame 44, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 46
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.594733e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.560002e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 45 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 45 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792950 (i_state 0 i_frame 45, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 47
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.583416e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.639962e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 46 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 46 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792277 (i_state 0 i_frame 46, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 48
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.584201e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.559333e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 47 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 47 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793103 (i_state 0 i_frame 47, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 49
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.583961e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.520927e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 48 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 48 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793844 (i_state 0 i_frame 48, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 50
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.570195e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.544525e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 49 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 49 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793388 (i_state 0 i_frame 49, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 51
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.568094e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.472388e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 50 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 50 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794388 (i_state 0 i_frame 50, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 52
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.565901e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.476991e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 51 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 51 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794825 (i_state 0 i_frame 51, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 53
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.554503e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.450694e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 52 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 52 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794380 (i_state 0 i_frame 52, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 54
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.555002e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.431171e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 53 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 53 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795227 (i_state 0 i_frame 53, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 55
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.551597e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.418009e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 54 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 54 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795797 (i_state 0 i_frame 54, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 56
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.537641e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.397073e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 55 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 55 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795253 (i_state 0 i_frame 55, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 57
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.538042e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.397624e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 56 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 56 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 796055 (i_state 0 i_frame 56, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 58
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.536277e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.405909e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 57 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 57 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 796074 (i_state 0 i_frame 57, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 59
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.522379e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.379806e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 58 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 58 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795405 (i_state 0 i_frame 58, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 60
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.524766e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.401695e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 59 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 59 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 796107 (i_state 0 i_frame 59, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 61
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.526269e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.404102e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 60 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 60 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 796312 (i_state 0 i_frame 60, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 62
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.516750e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.401496e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 61 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 61 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795334 (i_state 0 i_frame 61, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 63
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.521652e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.407176e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 62 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 62 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795972 (i_state 0 i_frame 62, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 64
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.524436e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.429419e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 63 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 63 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795654 (i_state 0 i_frame 63, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 65
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.515707e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.434038e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 64 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 64 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795006 (i_state 0 i_frame 64, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 66
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.520385e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.448098e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 65 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 65 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795294 (i_state 0 i_frame 65, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 67
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.524461e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.463257e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 66 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 66 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794942 (i_state 0 i_frame 66, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 68
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.516621e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.501743e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 67 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 67 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794109 (i_state 0 i_frame 67, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 69
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.523548e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.486795e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 68 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 68 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794386 (i_state 0 i_frame 68, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 70
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.525802e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.468342e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 69 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 69 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794040 (i_state 0 i_frame 69, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 71
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.516390e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.550331e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 70 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 70 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793106 (i_state 0 i_frame 70, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 72
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.520623e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.508791e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 71 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 71 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793371 (i_state 0 i_frame 71, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 73
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.522271e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.514535e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 72 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 72 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793135 (i_state 0 i_frame 72, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 74
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.514041e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.624048e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 73 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 73 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792819 (i_state 0 i_frame 73, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 75
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.518272e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.531729e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 74 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 74 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793423 (i_state 0 i_frame 74, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 76
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.521989e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.512879e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 75 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 75 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793500 (i_state 0 i_frame 75, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 77
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.514445e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.578279e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 76 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 76 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793015 (i_state 0 i_frame 76, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 78
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.521183e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.505696e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 77 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 77 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793559 (i_state 0 i_frame 77, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 79
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.522988e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.489940e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 78 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 78 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794008 (i_state 0 i_frame 78, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 80
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.513254e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.510761e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 79 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 79 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793907 (i_state 0 i_frame 79, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 81
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.517838e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.474034e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 80 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 80 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794924 (i_state 0 i_frame 80, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 82
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.518188e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.453539e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 81 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 81 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795150 (i_state 0 i_frame 81, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 83
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.511077e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.458142e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 82 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 82 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794885 (i_state 0 i_frame 82, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 84
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.515755e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.423474e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 83 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 83 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795432 (i_state 0 i_frame 83, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 85
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.515602e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.405058e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 84 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 84 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 796042 (i_state 0 i_frame 84, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 86
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.507536e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.384003e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 85 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 85 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795307 (i_state 0 i_frame 85, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 87
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.513689e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.388959e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 86 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 86 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795849 (i_state 0 i_frame 86, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 88
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.516504e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.381737e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 87 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 87 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795813 (i_state 0 i_frame 87, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 89
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.511243e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.379748e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 88 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 88 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795220 (i_state 0 i_frame 88, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 90
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.519230e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.390591e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 89 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 89 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795760 (i_state 0 i_frame 89, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 91
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.521823e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.386754e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 90 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 90 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795583 (i_state 0 i_frame 90, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 92
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.516156e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.392615e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 91 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 91 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795054 (i_state 0 i_frame 91, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 93
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.524766e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.403722e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 92 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 92 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795252 (i_state 0 i_frame 92, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 94
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.528776e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.413347e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 93 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 93 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794981 (i_state 0 i_frame 93, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 95
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.524275e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.426292e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 94 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 94 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794193 (i_state 0 i_frame 94, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 96
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.535106e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.448096e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 95 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 95 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794453 (i_state 0 i_frame 95, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 97
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.540915e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.452164e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 96 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 96 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794186 (i_state 0 i_frame 96, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 98
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.537539e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.504465e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 97 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 97 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793172 (i_state 0 i_frame 97, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 99
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.549470e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.498172e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 98 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 98 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793577 (i_state 0 i_frame 98, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 100
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.552787e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.495389e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 99 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 99 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793338 (i_state 0 i_frame 99, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 101
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.545871e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.580732e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 100 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 100 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 791861 (i_state 0 i_frame 100, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 102
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.557225e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.541316e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 101 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 101 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792133 (i_state 0 i_frame 101, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 103
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.562511e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.546283e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 102 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 102 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792177 (i_state 0 i_frame 102, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 104
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.556896e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.670332e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 103 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 103 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 791605 (i_state 0 i_frame 103, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 105
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.564473e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.583460e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 104 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 104 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792736 (i_state 0 i_frame 104, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 106
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.566032e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.605506e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 105 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 105 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792890 (i_state 0 i_frame 105, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 107
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.557946e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.680776e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 106 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 106 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792096 (i_state 0 i_frame 106, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 108
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.564554e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.573427e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 107 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 107 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792750 (i_state 0 i_frame 107, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 109
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.566211e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.569092e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 108 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 108 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792843 (i_state 0 i_frame 108, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 110
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.557389e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.584539e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 109 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 109 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792699 (i_state 0 i_frame 109, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 111
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.565752e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.538647e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 110 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 110 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793894 (i_state 0 i_frame 110, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 112
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.565507e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.510319e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 111 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 111 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794382 (i_state 0 i_frame 111, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 113
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.559978e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.511992e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 112 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 112 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794325 (i_state 0 i_frame 112, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 114
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.568955e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.493236e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 113 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 113 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795116 (i_state 0 i_frame 113, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 115
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.566490e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.465840e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 114 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 114 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795403 (i_state 0 i_frame 114, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 116
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.560187e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.469939e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 115 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 115 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794673 (i_state 0 i_frame 115, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 117
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.566726e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.455959e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 116 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 116 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795511 (i_state 0 i_frame 116, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 118
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.565975e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.450437e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 117 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 117 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795582 (i_state 0 i_frame 117, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 119
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.562019e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.443919e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 118 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 118 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795028 (i_state 0 i_frame 118, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 120
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.571435e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.461640e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 119 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 119 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795627 (i_state 0 i_frame 119, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 121
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.571712e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.473494e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 120 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 120 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795731 (i_state 0 i_frame 120, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 122
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.568108e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.483048e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 121 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 121 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794923 (i_state 0 i_frame 121, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 123
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.578210e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.495255e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 122 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 122 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795321 (i_state 0 i_frame 122, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 124
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.578247e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.504410e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 123 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 123 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794879 (i_state 0 i_frame 123, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 125
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.575458e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.516802e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 124 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 124 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794153 (i_state 0 i_frame 124, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 126
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.587838e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.523746e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 125 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 125 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794730 (i_state 0 i_frame 125, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 127
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.590183e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.540073e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 126 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 126 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794242 (i_state 0 i_frame 126, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 128
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.588549e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.582653e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 127 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 127 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793082 (i_state 0 i_frame 127, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 129
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.602716e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.577879e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 128 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 128 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793554 (i_state 0 i_frame 128, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 130
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.605060e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.622399e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 129 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 129 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793405 (i_state 0 i_frame 129, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 131
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.602900e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.679151e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 130 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 130 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792356 (i_state 0 i_frame 130, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 132
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.616540e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.638738e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 131 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 131 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792698 (i_state 0 i_frame 131, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 133
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.618159e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.686591e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 132 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 132 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792390 (i_state 0 i_frame 132, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 134
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.616134e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.788723e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 133 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 133 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 791571 (i_state 0 i_frame 133, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 135
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.627069e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.651685e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 134 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 134 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792681 (i_state 0 i_frame 134, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 136
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.627759e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.677257e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 135 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 135 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792340 (i_state 0 i_frame 135, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 137
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.624676e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.742600e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 136 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 136 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 791851 (i_state 0 i_frame 136, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 138
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.634135e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.631638e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 137 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 137 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793208 (i_state 0 i_frame 137, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 139
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.633095e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.636788e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 138 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 138 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793613 (i_state 0 i_frame 138, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 140
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.628856e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.671681e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 139 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 139 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793060 (i_state 0 i_frame 139, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 141
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.636630e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.628007e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 140 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 140 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793961 (i_state 0 i_frame 140, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 142
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.634576e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.622180e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 141 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 141 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794348 (i_state 0 i_frame 141, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 143
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.630802e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.641189e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 142 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 142 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793772 (i_state 0 i_frame 142, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 144
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.640973e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.608370e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 143 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 143 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794141 (i_state 0 i_frame 143, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 145
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.637826e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.601131e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 144 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 144 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794733 (i_state 0 i_frame 144, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 146
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.633136e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.589801e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 145 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 145 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794383 (i_state 0 i_frame 145, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 147
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.642620e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.593662e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 146 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 146 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795625 (i_state 0 i_frame 146, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 148
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.640886e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.593788e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 147 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 147 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795142 (i_state 0 i_frame 147, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 149
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.637961e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.621002e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 148 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 148 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794486 (i_state 0 i_frame 148, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 150
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.649937e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.639077e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 149 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 149 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795574 (i_state 0 i_frame 149, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 151
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.648937e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.620093e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 150 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 150 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795328 (i_state 0 i_frame 150, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 152
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.647287e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.618555e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 151 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 151 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794638 (i_state 0 i_frame 151, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 153
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.660489e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.654373e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 152 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 152 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794933 (i_state 0 i_frame 152, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 154
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.660106e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.657809e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 153 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 153 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794411 (i_state 0 i_frame 153, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 155
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.661244e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.668471e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 154 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 154 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794129 (i_state 0 i_frame 154, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 156
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.675821e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.686076e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 155 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 155 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794372 (i_state 0 i_frame 155, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 157
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.678406e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.684682e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 156 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 156 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793722 (i_state 0 i_frame 156, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 158
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.679967e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.742510e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 157 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 157 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792490 (i_state 0 i_frame 157, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 159
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.691801e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.708114e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 158 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 158 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793504 (i_state 0 i_frame 158, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 160
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.689966e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.727901e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 159 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 159 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792968 (i_state 0 i_frame 159, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 161
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.686469e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.796465e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 160 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 160 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 791800 (i_state 0 i_frame 160, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 162
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.701131e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.760781e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 161 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 161 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792112 (i_state 0 i_frame 161, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 163
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.703970e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.838045e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 162 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 162 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 791942 (i_state 0 i_frame 162, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 164
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.706279e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.915165e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 163 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 163 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 791606 (i_state 0 i_frame 163, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 165
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.720943e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.814645e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 164 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 164 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792263 (i_state 0 i_frame 164, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 166
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.722227e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.863069e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 165 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 165 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 791887 (i_state 0 i_frame 165, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 167
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.719431e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.856765e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 166 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 166 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 791716 (i_state 0 i_frame 166, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 168
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.728216e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.753764e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 167 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 167 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792682 (i_state 0 i_frame 167, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 169
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.723011e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.781048e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 168 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 168 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792893 (i_state 0 i_frame 168, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 170
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.717237e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.785304e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 169 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 169 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792999 (i_state 0 i_frame 169, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 171
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.725586e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.740842e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 170 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 170 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793851 (i_state 0 i_frame 170, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 172
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.723162e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.757756e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 171 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 171 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794127 (i_state 0 i_frame 171, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 173
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.720343e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.720595e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 172 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 172 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793838 (i_state 0 i_frame 172, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 174
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.728219e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.694951e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 173 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 173 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794587 (i_state 0 i_frame 173, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 175
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.719247e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.672722e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 174 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 174 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795040 (i_state 0 i_frame 174, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 176
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.713992e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.643694e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 175 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 175 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794944 (i_state 0 i_frame 175, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 177
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.718990e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.637939e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 176 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 176 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795808 (i_state 0 i_frame 176, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 178
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.714623e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.636024e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 177 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 177 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795551 (i_state 0 i_frame 177, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 179
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.712802e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.649508e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 178 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 178 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795490 (i_state 0 i_frame 178, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 180
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.722487e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.647518e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 179 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 179 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795883 (i_state 0 i_frame 179, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 181
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.720365e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.625946e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 180 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 180 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795602 (i_state 0 i_frame 180, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 182
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.721340e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.647578e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 181 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 181 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795206 (i_state 0 i_frame 181, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 183
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.730615e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.662835e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 182 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 182 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795493 (i_state 0 i_frame 182, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 184
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.727432e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.671154e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 183 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 183 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795389 (i_state 0 i_frame 183, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 185
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.727728e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.682152e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 184 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 184 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795041 (i_state 0 i_frame 184, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 186
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.734924e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.691864e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 185 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 185 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 795126 (i_state 0 i_frame 185, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 187
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.733283e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.722933e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 186 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 186 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794588 (i_state 0 i_frame 186, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 188
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.732571e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.753647e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 187 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 187 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793803 (i_state 0 i_frame 187, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 189
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.741171e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.710358e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 188 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 188 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793638 (i_state 0 i_frame 188, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 190
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.739122e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.761103e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 189 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 189 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792865 (i_state 0 i_frame 189, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 191
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.738410e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.792048e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 190 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 190 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792238 (i_state 0 i_frame 190, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 192
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.748308e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.740996e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 191 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 191 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792857 (i_state 0 i_frame 191, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 193
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.747556e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.819684e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 192 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 192 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792428 (i_state 0 i_frame 192, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 194
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.746959e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.857159e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 193 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 193 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792439 (i_state 0 i_frame 193, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 195
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.756372e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.764469e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 194 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 194 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793253 (i_state 0 i_frame 194, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 196
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.754658e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.834311e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 195 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 195 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793020 (i_state 0 i_frame 195, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 197
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.751865e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.813138e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 196 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 196 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792446 (i_state 0 i_frame 196, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 198
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.759440e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.748387e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 197 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 197 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 792942 (i_state 0 i_frame 197, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 199
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.755098e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.769331e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 198 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 198 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 793462 (i_state 0 i_frame 198, i_phase 0 i_layer 0)
+[info]    rCFD_set_displacement_fields: set displacement field for i_phase 0
+[info]    rCFD_reset_displacement_fields: reset displacement patterns for i_phase 0, reset_counter 200
+[info]    rcfd_create_shifts_from_displacement_fields (layer 0, phase 0): number of primary shifts: 218633
+[info]    prep_test_displacement (layer 0 phase 0): pre  interpolation error (intra-process approx.): 6.748658e-03 (m/m3)
+[info]    prep_test_displacement (layer 0 phase 0): post interpolation error (intra-process approx.): 1.745676e-04 (m/m3)
+[info]    prep_write_norm: wrote norm frame # 199 with 218633 values
+[info]    prep_write_local_diffusion: wrote local_diff frame # 199 of phase 0 with 218633 values
+[info]    rcfd_write_shifts: total number of shifts 794001 (i_state 0 i_frame 199, i_phase 0 i_layer 0)
+[info]    prep_write_recurrence: wrote 200x200 recurrence matrix to './data/rec/matrix_0_0_0'
+[info]    prep_write_recurrence: wrote 200 path entries to './data/rec/jump_0_0_0'
+[info]    prep_write_recurrence: wrote 200 path diff entries to './data/rec/jump_diff_0_0_0'
+=== rCFD report summary ===
+category \ priority | [unknown] | [fatal]   | [error]   | [warning] | [info]    | [debug]   | [generic]
+--------------------+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+(generic)           |         0 |         0 |         0 |         0 |         0 |         0 |         5
+(initialize)        |         0 |         0 |         0 |         1 |        33 |        42 |         0
+(create_shift)      |         0 |         0 |         0 |         0 |       600 |     14294 |         0
+(write_shift)       |         0 |         0 |         0 |         0 |       200 |         0 |         0
+(write_fields)      |         0 |         0 |         0 |         0 |       400 |         0 |         0
+(write_recurrence)  |         0 |         0 |         0 |         0 |         3 |         0 |         0
+(write_topology)    |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(read_topology)     |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(read_database)     |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(run_update)        |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(convection)        |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(diffusion)         |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(balance)           |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(run)(postprocess)  |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(user)              |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(unknown)           |         0 |         0 |         0 |         0 |     12928 |         0 |         0
+(global)            |         0 |         0 |         0 |         0 |         0 |         0 |         0
+
+=== rCFD timing summary ===
+node \ timer | (global)    | (init)      | (read_db)   | (read_shift) | (run)       | (run_upd.)  | (run_shift) | (run_swap)  | (run_bal.)  | (user)      
+-------------+-------------+-------------+-------------+-------------+-------------+-------------+-------------+-------------+-------------+-------------
+node   0     |  5.848e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node   1     |  6.906e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node   2     |  6.912e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node   3     |  6.912e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node   4     |  6.903e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node   5     |  6.902e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node   6     |  6.904e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node   7     |  6.920e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node   8     |  6.911e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node   9     |  6.914e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  10     |  6.911e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  11     |  6.915e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  12     |  6.903e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  13     |  6.905e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  14     |  6.901e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  15     |  6.896e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  16     |  6.897e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  17     |  6.898e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  18     |  6.889e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  19     |  6.897e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  20     |  6.885e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  21     |  6.891e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  22     |  6.893e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  23     |  6.895e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  24     |  6.884e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  25     |  6.891e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  26     |  6.888e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  27     |  6.894e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  28     |  6.882e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  29     |  6.887e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  30     |  6.882e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node  31     |  6.890e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node min     |  5.848e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node max     |  6.920e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+node ave     |  6.866e+03  |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      |      -      
+
+...rCFD_prep finished at Fri Jan 16 12:51:25 2026
+

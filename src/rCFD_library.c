@@ -157,12 +157,12 @@ void rcfd_read_db(void *handle)
     report_start_timer(rcfd, RCFD_TIMER_READ_DB);
 
     report_start_timer(rcfd, RCFD_TIMER_READ_SHIFT);
-
     shift_read(rcfd);
-
     post_read_shift(rcfd);
 
-    //shift_create_shifts_for_upper_layers(rcfd);
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
+    shift_create_shifts_for_upper_layers(rcfd);
+#endif
 
     parallel_shift_init(rcfd);
 
@@ -185,13 +185,13 @@ void rcfd_run(void *handle)
 
     for(i_run = 0; i_run < rcfd->Solver_Dict->number_of_runs; i_run++){
 
-        report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN, "rcfd_run: i_run = %d", i_run);
-
         /* Update state, layer and frame */
         {
             run_update_state(rcfd);
 
-            //run_update_layer(rcfd);
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
+            run_update_layer(rcfd);
+#endif
 
             report_start_timer(rcfd, RCFD_TIMER_RUN_UPDATE);
             run_update_frame(rcfd);
@@ -314,6 +314,11 @@ void rcfd_close(void *handle)
 
         int mode =  rcfd->Solver_Dict->mode;
 
+        if(mode == RCFD_MODE_PREPARATION){
+
+            prep_write_metadata(rcfd);
+        }
+
         free_all(rcfd);
 
         post_free(rcfd, mode);
@@ -339,38 +344,6 @@ void rcfd_close(void *handle)
 #endif
 
     free_rcfd(rcfd);
-}
-
-/**
- * @brief allocates per-phase shifts for preparation
- *
- * @param handle       pointer to previously created rCFD instance
- * @param i_phase      specifies the phase
- * @param shifts_count number of shifts to be allocated
- * @retval -1 Error
- * @retval 0 OK
- */
-int rcfd_allocate_prep_shifts(void *handle, int i_phase, int phase_shifts_count)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
-                         "[%d] rcfd_allocate_shifts_prep: only available in preparation mode", myid);
-            return -1;
-        }
-
-        shift_allocate_lists(rcfd, &rcfd->C2C_Prep[i_phase], phase_shifts_count, RCFD_SHIFT_TYPE_PREPARATION);
-
-        return 0;
-    }
-#endif
-
-    return -1;
 }
 
 /**
@@ -430,7 +403,6 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
  *        calling rcfd_interpolate_shifts()
  *
  * @param handle    pointer to previously created rCFD instance
- * @param i_layer   specifies the layer
  * @retval -1 Error
  * @retval 0 OK
  */
@@ -449,7 +421,7 @@ int rcfd_create_shifts_from_displacement_fields(void *handle)
             return -1;
         }
 
-        int i_layer = rcfd_get_current_layer(rcfd);
+        int i_layer = rcfd->Solver->current_layer;
 
         if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers){
 
@@ -525,14 +497,15 @@ int rcfd_interpolate_shifts(void *handle)
 }
 
 /**
- * @brief Generate field values of local diffusivity
- *        (accounting for Lagrangian and artificial diffusion)
+ * @brief sets vof field variable
  *
  * @param handle    pointer to previously created rCFD instance
+ * @param i_layer   current grid layer
+ * @param cell_vof  two-dim array of cell vof values [i_cell][i_phase]
  * @retval -1 Error
  * @retval 0 OK
  */
-int rcfd_set_local_diffusivity(void *handle)
+int rcfd_set_vof(void *handle, int i_layer, double** cell_vof)
 {
 #if RP_NODE
 
@@ -543,11 +516,45 @@ int rcfd_set_local_diffusivity(void *handle)
         if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                         "[%d] rcfd_set_local_diffusivity: only available in preparation mode", myid);
+                         "[%d] rcfd_set_vof: only available in preparation mode", myid);
             return -1;
         }
 
-        return prep_set_local_diffusivity(rcfd);
+        int i_cell, i_phase, i_frame = 0;
+
+        int int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
+        int cell_count =     _CELL_DICT(i_layer).number_of_cells;
+        int phase_count =    rcfd->Solver_Dict->number_of_phases;
+
+        for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+            for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+                _C(i_layer).vof[i_frame][i_cell][i_phase] = cell_vof[i_cell][i_phase];
+            }
+        }
+
+        double *tmp = malloc(cell_count * sizeof(double));
+        memset(tmp, 0, cell_count * sizeof(double));
+
+        for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+            for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+                tmp[i_cell] = cell_vof[i_cell][i_phase];
+            }
+
+            parallel_communicate(rcfd, tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
+
+            for(i_cell = int_cell_count; i_cell < cell_count; i_cell++){
+
+                _C(i_layer).vof[i_frame][i_cell][i_phase] = tmp[i_cell];
+            }
+        }
+
+        free(tmp);
+
+        return 0;
     }
 #endif
 
@@ -576,7 +583,7 @@ int rcfd_write_shifts(void *handle)
             return -1;
         }
 
-        i_frame = rcfd_get_current_frame(rcfd);
+        i_frame = rcfd->Solver->current_frame;
 
         if(i_frame >= rcfd->Solver_Dict->number_of_frames){
 
@@ -585,26 +592,8 @@ int rcfd_write_shifts(void *handle)
             return -1;
         }
 
-        int write_C2C_now = 1;
-
-        // decide whether to write C2C shifts at this function call
         {
-            // tracer based generation of cell-to-cell shifts (old version)
-            if(rcfd_is_shifts_from_displacement_fields_on(rcfd) == 0){
-
-                int shifts_ready2write = PRF_GIHIGH1(rcfd->Solver->shifts_ready2write);
-                write_C2C_now = write_C2C_now && shifts_ready2write;
-            }
-            // displacement field based generation of cell-to-cell shifts
-            else{
-
-                write_C2C_now = write_C2C_now && (rcfd->Solver->displ_reset_counter > 1);
-            }
-        }
-
-        if(write_C2C_now){
-
-            int stored_C2C_count, global_stored_C2C_count;
+            int stored_C2C_count;
 
             i_state = rcfd->Solver->current_state;
             i_layer = rcfd->Solver->current_layer;
@@ -612,21 +601,14 @@ int rcfd_write_shifts(void *handle)
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
                 stored_C2C_count = shift_write(rcfd, i_state, i_frame, i_phase, i_layer);
-                global_stored_C2C_count = PRF_GISUM1(stored_C2C_count);
+                stored_C2C_count = PRF_GISUM1(stored_C2C_count);
 
                 report_info0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
                              "rcfd_write_shifts: total number of shifts %d (i_state %d i_frame %d, i_phase %d i_layer %d)",
-                             global_stored_C2C_count, i_state, i_frame, i_phase, i_layer);
+                             stored_C2C_count, i_state, i_frame, i_phase, i_layer);
             }
 
             rcfd->Solver->current_frame++;
-            rcfd->Solver->shifts_ready2write = 0;
-        }
-        else{
-
-           rcfd_report0(rcfd, RCFD_REPORT_INFO,
-                        "rcfd_write_shifts: no shifts written; already wrote %d frames",
-                        i_frame);
         }
 
         return 0;
@@ -746,248 +728,6 @@ int rcfd_write_fields(void *handle)
     }
 #endif
 
-    return -1;
-}
-
-/**
- * @brief get number of cell-to-cell shift frames (i.e. database entries) already written
-
- * @param handle    pointer to previously created rCFD instance
- * @return number of already written cell-to-cell shift frames or -1 if handle is invalid or not in preparation mode
- */
-int rcfd_get_current_frame(void *handle)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        return rcfd->Solver->current_frame;
-    }
-#endif
-
-    return -1;
-}
-
-/**
- * @brief map vof cell data from host to corona
-
- * @param handle    pointer to previously created rCFD instance
- * @param i_layer   index of grid_layer
- * @return 0 or -1 if error
- */
-int rcfd_parallel_map_vof(void *handle, int i_layer)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if((i_layer < 0) && (i_layer >= rcfd->Solver_Dict->number_of_layers)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_map_phase_data: invalid i_layer %d", myid, i_layer);
-            return -1;
-        }
-
-        int i_phase, i_cell, i_frame;
-
-        int phase_count =     rcfd->Solver_Dict->number_of_phases;
-        int cell_count =      rcfd_get_cell_count(rcfd, i_layer);
-        int int_cell_count =  rcfd_get_int_cell_count(rcfd, i_layer);
-
-        double *tmp = NULL;
-
-        double **cell_vof = NULL;
-
-        if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
-
-            i_frame = 0;
-        }
-        else{
-
-            i_frame = rcfd_get_current_frame(rcfd);
-        }
-
-        cell_vof = rcfd_get_cell_vof(rcfd, i_layer, i_frame);
-
-        tmp = malloc(cell_count * sizeof(double));
-
-        for(i_phase = 0; i_phase < phase_count; i_phase++){
-
-            for(i_cell = 0; i_cell < cell_count; i_cell++){
-
-                tmp[i_cell] = cell_vof[i_cell][i_phase];
-            }
-
-            parallel_communicate(rcfd, tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
-
-            for(i_cell = int_cell_count; i_cell < cell_count; i_cell++){
-
-                cell_vof[i_cell][i_phase] = tmp[i_cell];
-            }
-        }
-
-        return 0;
-    }
-#endif
-    return -1;
-}
-
-/**
- * @brief map phase cell data from host to corona
-
- * @param handle    pointer to previously created rCFD instance
- * @param i_phase   index of phase
- * @return 0 or -1 if error
- */
-int rcfd_parallel_map_phase_data(void *handle, int i_phase)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(rcfd->Solver_Dict->mode != RCFD_MODE_RUN){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_map_phase_data: only available in run mode", myid);
-            return -1;
-        }
-
-        int i_layer = rcfd->Solver->current_layer;
-
-        if((i_layer < 0) && (i_layer >= rcfd->Solver_Dict->number_of_layers)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_map_phase_data: invalid i_layer %d", myid, i_layer);
-            return -1;
-        }
-
-        int i_data;
-
-        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-            parallel_communicate_data(rcfd, i_layer, i_phase, i_data, RCFD_PARALLEL_MAP_HOST_FORMAT);
-        }
-
-        return 0;
-    }
-#endif
-    return -1;
-}
-
-/**
- * @brief map phase cell data_shift from host to corona
-
- * @param handle    pointer to previously created rCFD instance
- * @param i_phase   index of phase
- * @return 0 or -1 if error
- */
-int rcfd_parallel_map_phase_data_shift(void *handle, int i_phase)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(rcfd->Solver_Dict->mode != RCFD_MODE_RUN){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_map_phase_data_shift: only available in run mode", myid);
-            return -1;
-        }
-
-        int i_layer = rcfd->Solver->current_layer;
-
-        if((i_layer < 0) && (i_layer >= rcfd->Solver_Dict->number_of_layers)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_map_phase_data: invalid i_layer %d", myid, i_layer);
-            return -1;
-        }
-
-        int i_data, i_cell;
-
-        for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-            for(i_cell = 0;
-                i_cell < _CELL_DICT(i_layer).number_of_cells;
-                i_cell++){
-
-                _C(i_layer).tmp[i_cell] = _C(i_layer).data_shift[i_cell][i_data];
-            }
-
-            parallel_communicate(rcfd, _C(i_layer).tmp, i_layer, RCFD_PARALLEL_MAP_HOST_FORMAT);
-
-            for(i_cell = _CELL_DICT(i_layer).number_of_int_cells;
-                i_cell < _CELL_DICT(i_layer).number_of_cells;
-                i_cell++){
-
-                _C(i_layer).data_shift[i_cell][i_data] = _C(i_layer).tmp[i_cell];
-            }
-        }
-
-        return 0;
-    }
-#endif
-    return -1;
-}
-
-/**
- * @brief map phase cell data_shift from host to corona
-
- * @param handle    pointer to previously created rCFD instance
- * @param i_phase   index of phase
- * @return 0 or -1 if error
- */
-int rcfd_parallel_shift_data(void *handle, int i_state, int i_phase, int i_frame, int i_layer)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(rcfd->Solver_Dict->mode != RCFD_MODE_RUN){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: only available in run mode", myid);
-            return -1;
-        }
-
-        if((i_layer < 0) && (i_layer >= rcfd->Solver_Dict->number_of_layers)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: invalid i_layer %d", myid, i_layer);
-            return -1;
-        }
-
-        if((i_frame < 0) && (i_frame >= rcfd->Solver_Dict->number_of_frames)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: invalid i_frame %d", myid, i_frame);
-            return -1;
-        }
-
-        if((i_phase < 0) && (i_phase >= rcfd->Solver_Dict->number_of_phases)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: invalid i_phase %d", myid, i_phase);
-            return -1;
-        }
-
-        if((i_state < 0) && (i_state >= rcfd->Solver_Dict->number_of_states)){
-
-            report_error(rcfd, RCFD_REPORT_CATEGORY_RUN,
-                         "[%d] rcfd_parallel_shift_data: invalid i_state %d", myid, i_state);
-            return -1;
-        }
-
-        parallel_shift_data(rcfd, i_state, i_phase, i_frame, i_layer);
-
-        return 0;
-    }
-#endif
     return -1;
 }
 
@@ -1147,7 +887,6 @@ void rcfd_report0(void* handle, int priority, const char *format, ...)
         va_end(args);
     }
 }
-
 
 /**
  * @brief set integer dict property
@@ -1584,6 +1323,24 @@ int rcfd_is_shifts_from_displacement_fields_on(void *handle)
 }
 
 /**
+ * @brief check if geometry is moving
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @return on/off status of setting or 0 if handle is invalid
+ */
+int rcfd_is_moving_geometry_on(void *handle)
+{
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Solver_Dict->moving_geometry_on;
+    }
+
+    return 0;
+}
+
+/**
  * @brief check if local diffusion is turned on
  *
  * @param handle    pointer to previously created rCFD instance
@@ -1939,6 +1696,26 @@ int rcfd_get_current_layer(void *handle)
 }
 
 /**
+ * @brief get number of cell-to-cell shift frames (i.e. database entries) already written
+
+ * @param handle    pointer to previously created rCFD instance
+ * @return number of already written cell-to-cell shift frames or -1 if handle is invalid or not in preparation mode
+ */
+int rcfd_get_current_frame(void *handle)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        return rcfd->Solver->current_frame;
+    }
+#endif
+
+    return -1;
+}
+
+/**
  * @brief get global run counter
  *
  * @param handle    pointer to previously created rCFD instance
@@ -2011,7 +1788,12 @@ void rcfd_map_layer(void *handle, int from, int to)
 
         rCFD_type *rcfd = (rCFD_type*)handle;
 
+#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
         layer_map_from_to(rcfd, from, to);
+#else
+        report_error0(rcfd, RCFD_REPORT_CATEGORY_NOTSET,
+                      "Implementation of multiple cell layers is incomplete.");
+#endif // MULTI_LAYER_IMPLEMENTATION_COMPLETE
     }
 #endif // RP_NODE
 }
@@ -2122,30 +1904,6 @@ double* rcfd_get_cell_volume(void *handle, int i_layer)
             return NULL;
 
         return _C(i_layer).volume;
-    }
-#endif // RP_NODE
-
-    return NULL;
-}
-
-/**
- * @brief get (process-local) cell island id array
- *
- * @param handle    pointer to previously created rCFD instance
- * @param i_layer   specifies the cell layer
- * @return pointer to cell island ids or NULL if handle or i_layer is invalid
- */
-short* rcfd_get_cell_island_id(void *handle, int i_layer)
-{
-#if RP_NODE
-    if(handle){
-
-        rCFD_type *rcfd = (rCFD_type*)handle;
-
-        if(i_layer < 0 || i_layer >= rcfd->Solver_Dict->number_of_layers)
-            return NULL;
-
-        return _C(i_layer).island_id;
     }
 #endif // RP_NODE
 
@@ -2584,7 +2342,6 @@ int rcfd_get_rec_sequence_length(void *handle)
     return -1;
 }
 
-
 // indirect access to Balance_type members
 /**
  * @brief set the mass source for the given phase and data
@@ -2670,7 +2427,6 @@ void rcfd_set_balance_mass_source_each(void *handle, int i_phase, double *ms)
 #endif // RP_NODE
 }
 
-
 /**
  * @brief modify the mass source for the given phase and data
  *
@@ -2754,7 +2510,6 @@ void rcfd_modify_balance_mass_source_each(void *handle, int i_phase, double *dms
     }
 #endif // RP_NODE
 }
-
 
 /**
  * @brief set the (process-local) mass integral for the given phase and data
@@ -2859,7 +2614,6 @@ void rcfd_set_balance_mass_integral_target_global(void *handle, int i_phase, int
     }
 #endif // RP_NODE
 }
-
 
 /**
  * @brief get the (process-local) mass integral for the given phase and data

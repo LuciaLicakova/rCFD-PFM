@@ -2939,9 +2939,9 @@ int prep_write_metadata(rCFD_type *rcfd)
             fprintf(fmeta, "file_version = %d.%d\n",
                     RCFD_C2C_FILE_VERSION_MAJOR, RCFD_C2C_FILE_VERSION_MINOR);
             fprintf(fmeta, "file_type = \"%s\"\n",
-                    (rcfd->Solver_Dict->c2c_file_type == RCFD_FILE_ASCII) ? "ascii" : "binary");
-            fprintf(fmeta, "shift_format = %#010x\n", rcfd->Solver_Dict->c2c_shift_format);
-            fprintf(fmeta, "shift_types = %d\n", rcfd->Solver_Dict->c2c_shift_type_count);
+                    (rcfd->Solver->c2c_file_type == RCFD_FILE_ASCII) ? "ascii" : "binary");
+            fprintf(fmeta, "shift_format = %#010x\n", rcfd->Solver->c2c_shift_format);
+            fprintf(fmeta, "shift_types = %d\n", rcfd->Solver->c2c_shift_type_count);
             // add further file descriptions as needed ...
             fprintf(fmeta, "\n");
         }

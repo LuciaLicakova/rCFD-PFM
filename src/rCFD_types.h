@@ -50,10 +50,6 @@
 
         /* sub-model params */
 
-        int     c2c_shift_format;
-        int     c2c_file_type;
-        int     c2c_shift_type_count;
-
         short   max_number_of_cells_per_time_step;
 
         int     time_steps_per_monitoring_interval;
@@ -372,6 +368,9 @@
         int         displ_reset_counter;
         // ... end only in RCFD_MODE_PREPARATION
 
+        int         c2c_shift_format;
+        int         c2c_file_type;
+        int         c2c_shift_type_count;
         int         total_shift_read_count;
 
         int         global_run_counter;

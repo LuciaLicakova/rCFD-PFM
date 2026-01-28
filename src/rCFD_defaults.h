@@ -71,10 +71,6 @@
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
         rcfd->Solver_Dict->moving_geometry_on =        0;
 
-        rcfd->Solver_Dict->c2c_shift_format = (compute_node_count > 256) ? RCFD_SHIFT_C0_N0_C1_W0CHAR : RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR;
-        rcfd->Solver_Dict->c2c_file_type =  RCFD_FILE_BINARY;
-        rcfd->Solver_Dict->c2c_shift_type_count = 2;
-
         rcfd->Solver_Dict->max_number_of_cells_per_time_step = 10;
 
         rcfd->Solver_Dict->time_steps_per_monitoring_interval =   10;
@@ -501,6 +497,9 @@
         rcfd->Solver->tracer_monitoring_started = 0;
         rcfd->Solver->displ_reset_counter =       0;
 
+        rcfd->Solver->c2c_shift_format = (compute_node_count > 256) ? RCFD_SHIFT_C0_N0_C1_W0CHAR : RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR;
+        rcfd->Solver->c2c_file_type =  RCFD_FILE_BINARY;
+        rcfd->Solver->c2c_shift_type_count = 2;
         rcfd->Solver->total_shift_read_count = 0;
 
         rcfd->Solver->global_run_counter = 0;

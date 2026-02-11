@@ -136,13 +136,13 @@ void run_update_frame(rCFD_type* rcfd)
         rcfd->Solver->current_frame = 0;
     }
 
-#if MULTI_LAYER_IMPLEMENTATION_COMPLETE
+#if VOF_STITCHING_IMPLEMENTATION_COMPLETE
     /* eventually, redistribute data on stitched vof fields */
     if(rcfd->Rec_Dict->adapt_vof_stitching_on){
 
         layer_map_data_to_new_vof(rcfd);
     }
-#endif // MULTI_LAYER_IMPLEMENTATION_COMPLETE
+#endif // VOF_STITCHING_IMPLEMENTATION_COMPLETE
 #endif // RP_NODE
 }
 

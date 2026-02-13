@@ -1969,7 +1969,6 @@ void read_dump_dict_toml(rCFD_type *rcfd)
                             " or is not an integer/boolean array"
                             " for phase %d in config file",
                             dict, "dump_cell_data", i_phase);
-            continue;
         }
         else{
 

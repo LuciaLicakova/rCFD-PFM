@@ -195,7 +195,7 @@ void write_prep_dict_toml(rCFD_type *rcfd, FILE *out)
 
         int i_phase;
 
-        fprintf(out, "[tracer]\n");
+        fprintf(out, "[prep]\n");
         WRITE_DICT_PROPERTY_I(out, Prep_Dict, tracer_format);
         WRITE_DICT_PROPERTY_I(out, Prep_Dict, tracers_per_cell_count);
         WRITE_DICT_PROPERTY_I(out, Prep_Dict, tracer_coarse_graining);
@@ -677,7 +677,7 @@ void write_dump_dict_toml(rCFD_type *rcfd, FILE *out)
 }
 
 /**
- * @brief write currentconfig_toml
+ * @brief write current config_toml
  * @param rcfd  pointer to rCFD instance
  * @param filename
  * @return

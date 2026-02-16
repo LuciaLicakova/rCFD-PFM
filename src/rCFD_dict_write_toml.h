@@ -39,6 +39,7 @@ void write_property_r(FILE* out, const char *property_name, double property_valu
     fprintf(out, "%s = %g\n", property_name, property_value);
 }
 
+#if RP_NODE
 /**
  * @brief write file dict settings to given FILE or stdout
  * @param rcfd  pointer to rCFD instance
@@ -675,6 +676,7 @@ void write_dump_dict_toml(rCFD_type *rcfd, FILE *out)
         fprintf(out, "\n");
     }
 }
+#endif
 
 /**
  * @brief write current config_toml
@@ -684,6 +686,7 @@ void write_dump_dict_toml(rCFD_type *rcfd, FILE *out)
  */
 int write_config_toml(rCFD_type *rcfd, const char *filename)
 {
+#if RP_NODE
     FILE *out = NULL;
     int file_is_open = 0;
     int mode = rcfd->Solver_Dict->mode;
@@ -733,6 +736,8 @@ int write_config_toml(rCFD_type *rcfd, const char *filename)
 
         fclose(out);
     }
+
+#endif
 
     return  0;
 }

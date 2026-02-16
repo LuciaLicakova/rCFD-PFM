@@ -478,6 +478,7 @@ void read_solver_dict_toml(rCFD_type *rcfd)
  */
 void read_phase_dict_toml(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(!rcfd || !rcfd->config)
         return;
 
@@ -586,6 +587,7 @@ void read_phase_dict_toml(rCFD_type *rcfd)
             }
         }
     }
+#endif
 }
 
 /**
@@ -594,6 +596,7 @@ void read_phase_dict_toml(rCFD_type *rcfd)
  */
 void read_prep_dict_toml(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(!rcfd || !rcfd->config)
         return;
 
@@ -831,6 +834,7 @@ void read_prep_dict_toml(rCFD_type *rcfd)
             }
         }
     }
+#endif
 }
 
 /**
@@ -839,6 +843,7 @@ void read_prep_dict_toml(rCFD_type *rcfd)
  */
 void read_norm_dict_toml(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(!rcfd || !rcfd->config)
         return;
 
@@ -916,6 +921,7 @@ void read_norm_dict_toml(rCFD_type *rcfd)
                           dict, norm_dict_property_i_or_s[i_property]);
         }
     }
+#endif
 }
 
 /**
@@ -1009,6 +1015,7 @@ void read_rec_dict_toml(rCFD_type *rcfd)
  */
 void read_data_dict_toml(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(!rcfd || !rcfd->config)
         return;
 
@@ -1248,6 +1255,7 @@ void read_data_dict_toml(rCFD_type *rcfd)
             }
         }
     }
+#endif
 }
 
 /**
@@ -1256,6 +1264,7 @@ void read_data_dict_toml(rCFD_type *rcfd)
  */
 void read_balance_dict_toml(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(!rcfd || !rcfd->config)
         return;
 
@@ -1459,6 +1468,7 @@ void read_balance_dict_toml(rCFD_type *rcfd)
             }
         }
     }
+#endif
 }
 
 /**
@@ -1467,6 +1477,7 @@ void read_balance_dict_toml(rCFD_type *rcfd)
  */
 void read_cell_dict_toml(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(!rcfd || !rcfd->config)
         return;
 
@@ -1589,6 +1600,7 @@ void read_cell_dict_toml(rCFD_type *rcfd)
                           dict, cell_dict_property_r[i_property]);
         }
     }
+#endif
 }
 
 /**
@@ -1597,6 +1609,7 @@ void read_cell_dict_toml(rCFD_type *rcfd)
  */
 void read_face_dict_toml(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(!rcfd || !rcfd->config)
         return;
 
@@ -1656,6 +1669,7 @@ void read_face_dict_toml(rCFD_type *rcfd)
                           face_dict_property_i_part[i_property], dict);
         }
     }
+#endif
 }
 
 /**
@@ -1664,6 +1678,7 @@ void read_face_dict_toml(rCFD_type *rcfd)
  */
 void read_node_dict_toml(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(!rcfd || !rcfd->config)
         return;
 
@@ -1724,6 +1739,7 @@ void read_node_dict_toml(rCFD_type *rcfd)
                           node_dict_property_i_part[i_property], dict);
         }
     }
+#endif
 }
 
 /**
@@ -1732,6 +1748,7 @@ void read_node_dict_toml(rCFD_type *rcfd)
  */
 void read_dump_dict_toml(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(!rcfd || !rcfd->config)
         return;
 
@@ -2168,6 +2185,7 @@ void read_dump_dict_toml(rCFD_type *rcfd)
             }
         }
     }
+#endif
 }
 
 #endif // RCFD_DICT_READ_TOML_H

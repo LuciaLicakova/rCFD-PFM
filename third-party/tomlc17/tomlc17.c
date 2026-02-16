@@ -1,4 +1,4 @@
-/* Copyright (c) 2024-2025, CK Tan.
+/* Copyright (c) 2024-2026, CK Tan.
  * https://github.com/cktan/tomlc17/blob/main/LICENSE
  */
 #include "tomlc17.h"
@@ -25,7 +25,8 @@ static toml_option_t toml_option = {0, realloc, free};
   if (x)                                                                       \
     return -1;                                                                 \
   else                                                                         \
-    (void)0;
+    (void)0
+
 /*
  *  Error buffer
  */
@@ -119,6 +120,11 @@ static int ucs_to_utf8(uint32_t code, char buf[4]);
 #define FLAG_STDEXPR 2
 #define FLAG_EXPLICIT 4
 
+// Maximum levels of brackets and braces to prevent
+// stack overflow during recursive descent of the parser.
+#define BRACKET_LEVEL_MAX 30
+#define BRACE_LEVEL_MAX 30
+
 static inline size_t align8(size_t x) { return (((x) + 7) & ~7); }
 
 enum toktyp_t {
@@ -185,6 +191,9 @@ struct scanner_t {
   int lineno;       // line number of current char
   char *errmsg;     // point to errbuf if there was an error
   ebuf_t ebuf;
+
+  int bracket_level; // count depth of [ ]
+  int brace_level;   // count depth of { }
 };
 static void scan_init(scanner_t *sp, const char *src, int len, char *errbuf,
                       int errbufsz);
@@ -204,6 +213,8 @@ struct parser_t {
   ebuf_t ebuf;
 };
 
+// Put key into tab dictionary. Return a place to
+// the datum for the key on success, or NULL otherwise.
 static toml_datum_t *tab_emplace(toml_datum_t *tab, span_t key,
                                  const char **reason) {
   assert(tab->type == TOML_TABLE);
@@ -219,7 +230,6 @@ static toml_datum_t *tab_emplace(toml_datum_t *tab, span_t key,
     char **pkey = REALLOC(tab->u.tab.key, sizeof(*pkey) * align8(N + 1));
     if (!pkey) {
       *reason = "out of memory";
-      FREE(pkey);
       return NULL;
     }
     tab->u.tab.key = (const char **)pkey;
@@ -229,7 +239,6 @@ static toml_datum_t *tab_emplace(toml_datum_t *tab, span_t key,
     int *plen = REALLOC(tab->u.tab.len, sizeof(*plen) * align8(N + 1));
     if (!plen) {
       *reason = "out of memory";
-      FREE(plen);
       return NULL;
     }
     tab->u.tab.len = plen;
@@ -240,7 +249,6 @@ static toml_datum_t *tab_emplace(toml_datum_t *tab, span_t key,
         REALLOC(tab->u.tab.value, sizeof(*value) * align8(N + 1));
     if (!value) {
       *reason = "out of memory";
-      FREE(value);
       return NULL;
     }
     tab->u.tab.value = value;
@@ -267,7 +275,7 @@ static int tab_find(toml_datum_t *tab, span_t key) {
 }
 
 // Add a new key in tab. Return 0 on success, -1 otherwise.
-// On error, reason will point to an error message.
+// On error, *reason will point to an error message.
 static int tab_add(toml_datum_t *tab, span_t newkey, toml_datum_t newvalue,
                    const char **reason) {
   assert(tab->type == TOML_TABLE);
@@ -284,7 +292,7 @@ static int tab_add(toml_datum_t *tab, span_t newkey, toml_datum_t newvalue,
 }
 
 // Add a new element into an array. Return 0 on success, -1 otherwise.
-// On error, reason will point to an error message.
+// On error, *reason will point to an error message.
 static toml_datum_t *arr_emplace(toml_datum_t *arr, const char **reason) {
   assert(arr->type == TOML_ARRAY);
   int n = arr->u.arr.size;
@@ -342,6 +350,8 @@ static void datum_free(toml_datum_t *datum) {
   *datum = DATUM_ZERO;
 }
 
+// Make a deep copy of src to dst.
+// Return 0 on success, -1 otherwise.
 static int datum_copy(toml_datum_t *dst, toml_datum_t src, pool_t *pool,
                       const char **reason) {
   *dst = mkdatum(src.type);
@@ -390,6 +400,7 @@ bail:
   return -1;
 }
 
+// Check if datum is an array of tables.
 static inline bool is_array_of_tables(toml_datum_t datum) {
   bool ret = (datum.type == TOML_ARRAY);
   for (int i = 0; ret && i < datum.u.arr.size; i++) {
@@ -398,6 +409,7 @@ static inline bool is_array_of_tables(toml_datum_t datum) {
   return ret;
 }
 
+// Merge src into dst. Return 0 on success, -1 otherwise.
 static int datum_merge(toml_datum_t *dst, toml_datum_t src, pool_t *pool,
                        const char **reason) {
   if (dst->type != src.type) {
@@ -444,6 +456,7 @@ static int datum_merge(toml_datum_t *dst, toml_datum_t src, pool_t *pool,
   return datum_copy(dst, src, pool, reason);
 }
 
+// Compare the content of a and b.
 static bool datum_equiv(toml_datum_t a, toml_datum_t b) {
   if (a.type != b.type) {
     return false;
@@ -551,9 +564,12 @@ toml_result_t toml_merge(const toml_result_t *r1, const toml_result_t *r2) {
     }
   }
 
+  // Make a copy of r1
   if (datum_copy(&ret.toptab, r1->toptab, pool, &reason)) {
     goto bail;
   }
+
+  // Merge r2 into the result
   if (datum_merge(&ret.toptab, r2->toptab, pool, &reason)) {
     goto bail;
   }
@@ -613,6 +629,7 @@ toml_datum_t toml_seek(toml_datum_t table, const char *multipart_key) {
   }
   memcpy(buf, multipart_key, bufsz);
 
+  // go through the multipart name part by part.
   char *p = buf;
   char *q = strchr(p, '.');
   toml_datum_t datum = table;
@@ -1130,8 +1147,12 @@ static int parse_inline_table(parser_t *pp, token_t tok,
     // Got an RBRACE: done!
     if (tok.toktyp == TOK_RBRACE) {
       if (was_comma) {
+        /*
         return RETERROR(pp->ebuf, tok.lineno,
                         "extra comma before closing brace");
+        */
+        // extra comma before RBRACE is allowed for v1.1
+        (void)0;
       }
       break;
     }
@@ -1145,14 +1166,16 @@ static int parse_inline_table(parser_t *pp, token_t tok,
       return RETERROR(pp->ebuf, tok.lineno, "unexpected comma");
     }
 
+    // Newline not allowed in inline table.
+    // newline is allowed in v1.1
+    if (tok.toktyp == TOK_ENDL) {
+      // return RETERROR(pp->ebuf, tok.lineno, "unexpected newline");
+      continue;
+    }
+
     // Not a comma, but need a comma: error!
     if (need_comma) {
       return RETERROR(pp->ebuf, tok.lineno, "missing comma");
-    }
-
-    // Newline not allowed in inline table.
-    if (tok.toktyp == TOK_ENDL) {
-      return RETERROR(pp->ebuf, tok.lineno, "unexpected newline");
     }
 
     // Get the keyparts
@@ -1551,22 +1574,40 @@ static int parse_norm(parser_t *pp, token_t tok, span_t *ret_span) {
       *dst++ = '\b';
       p += 2;
       continue;
-    case 'f':
-      *dst++ = '\f';
-      p += 2;
-      continue;
     case 't':
       *dst++ = '\t';
-      p += 2;
-      continue;
-    case 'r':
-      *dst++ = '\r';
       p += 2;
       continue;
     case 'n':
       *dst++ = '\n';
       p += 2;
       continue;
+    case 'f':
+      *dst++ = '\f';
+      p += 2;
+      continue;
+    case 'r':
+      *dst++ = '\r';
+      p += 2;
+      continue;
+    case 'e':
+      *dst++ = '\e';
+      p += 2;
+      continue;
+    case 'x': {
+      char buf[3];
+      memcpy(buf, p + 2, 2);
+      buf[2] = 0;
+      int32_t ucs = strtol(buf, 0, 16);
+      int n = ucs_to_utf8(ucs, dst);
+      if (n < 0) {
+        return RETERROR(pp->ebuf, tok.lineno, "error converting UCS %s to UTF8",
+                        buf);
+      }
+      dst += n;
+      p += 4;
+      continue;
+    }
     case 'u':
     case 'U': {
       char buf[9];
@@ -1585,7 +1626,8 @@ static int parse_norm(parser_t *pp, token_t tok, span_t *ret_span) {
       }
       dst += n;
       p += 2 + sz;
-    } break;
+      continue;
+    }
 
     case ' ':
     case '\t':
@@ -1606,7 +1648,7 @@ static int parse_norm(parser_t *pp, token_t tok, span_t *ret_span) {
       continue;
     default:
       *dst++ = *p++;
-      break;
+      continue;
     }
   }
   *dst = 0;
@@ -1743,12 +1785,25 @@ static int scan_multiline_string(scanner_t *sp, token_t *tok) {
     }
     // ch is backslash; handle escape char
     ch = S_GET();
-    if (ch && strchr("\"\\bfnrt", ch)) {
+    if (ch && strchr("btnfre\"\\", ch)) {
       // skip \", \\, \b, \f, \n, \r, \t
       continue;
     }
-    if (ch == 'u' || ch == 'U') {
-      int top = (ch == 'u' ? 4 : 8);
+    int top = 0;
+    switch (ch) {
+    case 'x':
+      top = 2;
+      break;
+    case 'u':
+      top = 4;
+      break;
+    case 'U':
+      top = 8;
+      break;
+    default:
+      break;
+    }
+    if (top) {
       for (int i = 0; i < top; i++) {
         if (!is_hex_char(S_GET())) {
           return RETERROR(sp->ebuf, sp->lineno,
@@ -1757,6 +1812,7 @@ static int scan_multiline_string(scanner_t *sp, token_t *tok) {
       }
       continue;
     }
+    // handle line-ending backslash
     if (ch == ' ' || ch == '\t') {
       // Although the spec does not allow for whitespace following a
       // line-ending backslash, some standard tests expect it.
@@ -1765,7 +1821,8 @@ static int scan_multiline_string(scanner_t *sp, token_t *tok) {
         ch = S_GET();
       }
       if (ch != '\n') {
-        // Got a backslash followed by whitespace
+        // Got a backslash followed by whitespace, followed by some char
+	// before newline
         return RETERROR(sp->ebuf, sp->lineno, "bad escape char in string");
       }
       // fallthru
@@ -1810,21 +1867,30 @@ static int scan_string(scanner_t *sp, token_t *tok) {
     }
     // ch is backslash; handle escape char
     ch = S_GET();
-    if (ch && strchr("\"\\bfnrt", ch)) {
-      // skip \", \\, \b, \f, \n, \r, \t
+    if (ch && strchr("btnfre\"\\", ch)) {
+      // skip \b, \t, \n, \f, \r, \e, \", \\  .
       continue;
     }
-    if (ch == 'u' || ch == 'U') {
-      int top = (ch == 'u' ? 4 : 8);
-      for (int i = 0; i < top; i++) {
-        if (!is_hex_char(S_GET())) {
-          return RETERROR(sp->ebuf, sp->lineno,
-                          "expect %d hex digits after \\%c", top, ch);
-        }
+    int top = 0;
+    switch (ch) {
+    case 'x':
+      top = 2;
+      break;
+    case 'u':
+      top = 4;
+      break;
+    case 'U':
+      top = 8;
+      break;
+    default:
+      return RETERROR(sp->ebuf, sp->lineno, "bad escape char in string");
+    }
+    for (int i = 0; i < top; i++) {
+      if (!is_hex_char(S_GET())) {
+        return RETERROR(sp->ebuf, sp->lineno, "expect %d hex digits after \\%c",
+                        top, ch);
       }
-      continue;
     }
-    return RETERROR(sp->ebuf, sp->lineno, "bad escape char in string");
   }
   tok->str.len = sp->cur - tok->str.ptr;
 
@@ -1946,7 +2012,7 @@ static int read_int(const char *p, int *ret) {
   const char *pp = p;
   int val = 0;
   for (; isdigit(*p); p++) {
-    val = val * 10 + (*p - '0');
+    val = val * 10u + (*p - '0');
     if (val < 0) {
       return 0; // overflowed
     }
@@ -1982,23 +2048,40 @@ static int read_time(const char *p, int *hour, int *minute, int *second,
   const char *pp = p;
   int n;
   *hour = *minute = *second = *usec = 0;
+  // scan hours
   n = read_int(p, hour);
   if (n != 2 || p[2] != ':') {
     return 0;
   }
-  n = read_int(p += 3, minute);
-  if (n != 2 || p[2] != ':') {
+  p += 3;
+
+  // scan minutes
+  n = read_int(p, minute);
+  if (n != 2) {
     return 0;
   }
-  n = read_int(p += 3, second);
+  if (p[2] != ':') {
+    // seconds are optional in v1.1
+    p += 2;
+    return p - pp;
+  }
+  p += 3;
+
+  // scan seconds
+  n = read_int(p, second);
   if (n != 2) {
     return 0;
   }
   p += 2;
+
   if (*p != '.') {
     return p - pp;
   }
   p++; // skip the period
+  if (!isdigit(*p)) {
+    // trailing period
+    return 0;
+  }
   int micro_factor = 100000;
   while (isdigit(*p) && micro_factor) {
     *usec += (*p - '0') * micro_factor;
@@ -2123,7 +2206,7 @@ static int scan_timestamp(scanner_t *sp, token_t *tok) {
   }
   toktyp = TOK_DATETIMETZ;
   p += n;
-  if (!(0 <= tzminute && tzminute <= 60)) {
+  if (!(0 <= tzminute && tzminute < 60)) {
     return RETERROR(sp->ebuf, lineno, "invalid timezone");
   }
   tz = (tzhour * 60 + tzminute) * (tzsign == '-' ? -1 : 1);
@@ -2562,12 +2645,42 @@ again:
   return 0;
 }
 
+static int check_overflow(scanner_t *sp, token_t *tok) {
+  switch (tok->toktyp) {
+  case TOK_LBRACK:
+    sp->bracket_level++;
+    if (sp->bracket_level > BRACKET_LEVEL_MAX) {
+      return RETERROR(sp->ebuf, sp->lineno, "stack overflow");
+    }
+    break;
+  case TOK_RBRACK:
+    sp->bracket_level--;
+    break;
+  case TOK_LBRACE:
+    sp->brace_level++;
+    if (sp->brace_level > BRACE_LEVEL_MAX) {
+      return RETERROR(sp->ebuf, sp->lineno, "stack overflow");
+    }
+    break;
+  case TOK_RBRACE:
+    sp->brace_level--;
+    break;
+  default:
+    break;
+  }
+  return 0;
+}
+
 static int scan_key(scanner_t *sp, token_t *tok) {
-  return scan_next(sp, true, tok);
+  DO(scan_next(sp, true, tok));
+  DO(check_overflow(sp, tok));
+  return 0;
 }
 
 static int scan_value(scanner_t *sp, token_t *tok) {
-  return scan_next(sp, false, tok);
+  DO(scan_next(sp, false, tok));
+  DO(check_overflow(sp, tok));
+  return 0;
 }
 
 /**

@@ -14,6 +14,7 @@
         yes ~a
         rCFD_library.c
         rCFD_C2C_prep.c
+        tomlc17.c
         \"\" ~a
         rCFD.h
         rCFD_balance.h
@@ -40,6 +41,7 @@
         rCFD_user.h
         rCFD_user_defaults.h
         rCFD_utilities.h
+        tomlc17.h
         \"\" " tui_compilation_argument tui_compilation_argument_headers) )
 
 (set! fluent_has_compiled #t)

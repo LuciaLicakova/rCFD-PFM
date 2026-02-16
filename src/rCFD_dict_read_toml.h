@@ -1275,6 +1275,20 @@ void read_balance_dict_toml(rCFD_type *rcfd)
     int phase_count = rcfd->Solver_Dict->number_of_phases;
     int phase_count_toml = balances.u.arr.size;
 
+    // check if table array only consists of any empty table
+    if(phase_count_toml == 1){
+
+        toml_datum_t table0 = balances.u.arr.elem[0];
+
+        if(table0.u.tab.size == 0){
+
+            report_warning0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                            "'%s' dict is an empty (table) array",
+                            dict);
+            return;
+        }
+    }
+
     if(phase_count > phase_count_toml){
 
         report_warning0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,

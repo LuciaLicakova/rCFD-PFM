@@ -93,6 +93,7 @@ static const char* solver_dict_property_r[] =
     "face_swap_min"
 };
 
+#if RP_NODE
 static const char* phase_dict_property_i[] =
 {
     "number_of_data",
@@ -157,6 +158,7 @@ static const char* norm_dict_property_i[] =
     "coarse_graining",
     "larger_than_mean_norm_only"
 };
+#endif
 
 static const char* rec_dict_property_i_or_s[] =
 {
@@ -174,6 +176,7 @@ static const char* rec_dict_property_i[] =
     "seed"
 };
 
+#if RP_NODE
 static const char* data_dict_property_i_or_s[] =
 {
     "type"
@@ -264,6 +267,7 @@ static const char* dump_dict_property_i_arr[] =
 
 // NOTE: special treatment for dump_cell_data flags and dump dict probes,
 // cf. read_dump_dict_toml()
+#endif
 
 /**
  * @brief parse and store complete toml config file

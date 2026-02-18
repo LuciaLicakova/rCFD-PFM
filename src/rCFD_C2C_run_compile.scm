@@ -20,6 +20,8 @@
         rCFD_balance.h
         rCFD_defaults.h
         rCFD_dict.h
+        rCFD_dict_read_toml.h
+        rCFD_dict_write_toml.h
         rCFD_dump.h
         rCFD_fluent.h
         rCFD_free.h

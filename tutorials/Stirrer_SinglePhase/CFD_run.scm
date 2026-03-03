@@ -136,7 +136,7 @@
     (ti-menu-load-string "/display/open-window 1")
     (ti-menu-load-string "/display/set-window 1")
 
-    (ti-menu-load-string "/display/set/picture/driver tiff")
+    (ti-menu-load-string "/display/set/picture/driver jpeg")
     (ti-menu-load-string "/display/set/picture/color-mode color")
     (ti-menu-load-string "/display/set/picture/invert-background? no")
     (ti-menu-load-string "/display/set/picture/invert-background? no")
@@ -288,10 +288,10 @@
         (ti-menu-load-string "/display/update-scene/select-geometry no yes cont-mix-r-17")
         
         (ti-menu-load-string "/display/views/restore-view view-2x")
-        
-        (ti-menu-load-string "!rm temp1.tif")
-        (ti-menu-load-string "display/hardcopy temp1.tif")
-        (ti-menu-load-string (format #f "! convert temp1.tif ~a~04d.jpg &" img-1 i))
+
+        (ti-menu-load-string "!rm temp1.jpg")
+        (ti-menu-load-string "display/hardcopy temp1.jpg")
+        (ti-menu-load-string (format #f "! mv temp1.jpg ~a~04d.jpg &" img-1 i))
     )
 )
 

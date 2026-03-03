@@ -4,9 +4,9 @@
 ## Contents
 
 1. Spin-up CFD simulation until flow reaches pseudo steady-state
-2. (optional) Run CFD reference simulation of oxygen dissolution
+2. (optional) Run CFD reference simulation of species transport
 3. Create rCFD database
-4. Run rCFD simulation of oxygen dissolution
+4. Run rCFD simulation of species transport
 
 
 ## 1. Spin-up CFD simulation

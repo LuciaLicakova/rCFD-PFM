@@ -260,9 +260,7 @@
 
         (ti-menu-load-string "/display/views/restore-view view-2x")
 
-        (ti-menu-load-string "!rm temp1.jpg")
-        (ti-menu-load-string "display/hardcopy temp1.jpg")
-        (ti-menu-load-string (format #f "! mv temp1.jpg ~a~04d.jpg &" img-1 i))
+        (ti-menu-load-string (format #f "display/hardcopy ~a~04d.jpg" img-1 i))
     )
 )
 

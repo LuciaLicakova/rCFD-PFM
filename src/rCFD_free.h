@@ -78,9 +78,9 @@ void free_c2c_interface(rCFD_type *rcfd)
 
         free_lists_of_shift(rcfd, rcfd->C2C_Interface);
 
-        free(rcfd->C2C_Prep);
+        free(rcfd->C2C_Interface);
 
-        rcfd->C2C_Prep = NULL;
+        rcfd->C2C_Interface = NULL;
     }
 #endif
 }

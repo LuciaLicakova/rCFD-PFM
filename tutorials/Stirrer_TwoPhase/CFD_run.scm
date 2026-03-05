@@ -117,18 +117,18 @@
     (ti-menu-load-string "/solve/dual-time-iterate 1 60")
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"CFD_init_Oxy::libudf_cfd\"")
 
+    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
+                        \"CFD_write_energy::libudf_cfd\"
+                        \"CFD_write_gas_vol::libudf_cfd\"
+                        \"CFD_write_Oxy_mass::libudf_cfd\"
+                        \"\"")
+
     (ti-menu-load-string (format #f "/file/write-case-data ./~a_START_CFD_RUN.cas.h5 OK" ANSYS_Fluent_file))
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (CFD_5)     ;; run simulation w/o post-proc
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
-                        \"CFD_write_energy::libudf_cfd\"
-                        \"CFD_write_gas_vol::libudf_cfd\"
-                        \"CFD_write_Oxy_mass::libudf_cfd\"
-                        \"\"")
 
     (do  ((i  0 (+ i  1)))
         ((= i  number_of_CFD_episodes))
@@ -141,12 +141,6 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (CFD_5_post)     ;; run simulation with post-proc
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
-                        \"CFD_write_energy::libudf_cfd\"
-                        \"CFD_write_gas_vol::libudf_cfd\"
-                        \"CFD_write_Oxy_mass::libudf_cfd\"
-                        \"\"")
 
     ;; graphics setting
     (ti-menu-load-string "/display/open-window 1")

@@ -1440,11 +1440,12 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 #if 1   /* local vars */
     int     i_shift;
     int     stored_shifts_count = 0, shifts_count, int_shifts_count = 0, ext_shifts_count = 0;
-	int     interface_shifts_count, global_interface_shifts_count;
+    int     interface_shifts_count, global_interface_shifts_count;
     int     file_type = rcfd->Solver->c2c_file_type;
     int     shift_format = rcfd->Solver->c2c_shift_format;
     int     *c0 = NULL, *c1 = NULL, *node0 = NULL, *node1 = NULL;
-    double  *w0 = NULL;
+    int     *c0_interface = NULL, *c1_interface = NULL, *node0_interface = NULL, *node1_interface = NULL;
+    double  *w0 = NULL, *w0_interface = NULL;
     FILE    *f_out = NULL;
     char    file_name[80];
 #endif
@@ -1482,14 +1483,14 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
         shifts_count = rcfd->C2C_Prep[i_phase].valid_shifts_count;
 
-        c0_interface =    rcfd->Interface->c0;     // c0 points to array of int
-        node0_interface = rcfd->Interface->node0;
-        c1_interface =    rcfd->Interface->c1;
-        node1_interface = rcfd->Interface->node1;
-        w0_interface =    rcfd->Interface->w0;
+        c0_interface =    rcfd->C2C_Interface->c0;     // c0 points to array of int
+        node0_interface = rcfd->C2C_Interface->node0;
+        c1_interface =    rcfd->C2C_Interface->c1;
+        node1_interface = rcfd->C2C_Interface->node1;
+        w0_interface =    rcfd->C2C_Interface->w0;
 
-		interface_shifts_count = rcfd->C2C_Interface->valid_shifts_count;
-		global_interface_shifts_count = PRF_GISUM1(interface_shifts_count);
+        interface_shifts_count = rcfd->C2C_Interface->valid_shifts_count;
+        global_interface_shifts_count = PRF_GISUM1(interface_shifts_count);
 
         switch(file_type){
 
@@ -1497,13 +1498,13 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
             {
                 if(global_interface_shifts_count > 0){
 
-					report_warning0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
-								    "shift_write: interface shifts are only supported for binary files");
+                    report_warning0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
+                                    "shift_write: interface shifts are only supported for binary files");
 
-					rcfd->C2C_Interface->valid_shift_count = 0;
-				}
+                    rcfd->C2C_Interface->valid_shifts_count = 0;
+                }
 
-				switch(shift_format){
+                switch(shift_format){
 
                     case RCFD_SHIFT_C0_N0_C1_N1_W0:
                     {

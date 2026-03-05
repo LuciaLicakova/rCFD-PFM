@@ -91,7 +91,7 @@ int prep_shift_add_to_interface_list(rCFD_type* rcfd, int c0, int node0, double 
         rcfd->C2C_Interface->node1  [i_shift] = node1;
         rcfd->C2C_Interface->dist_sq[i_shift] = dist_sq;
 
-        rcfd->C2C_Prep[i_phase]->valid_shifts_count = i_shift + 1;
+        rcfd->C2C_Interface->valid_shifts_count = i_shift + 1;
 
         return 0;
     }
@@ -136,7 +136,7 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
     int     shifts_not_found_count, global_shifts_not_found_count;
     int     int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
 
-    int     prim_shift_found, c0, node0, c1, node1, c0_nnb_min_dist, c0_nnb, c0_min_dist;
+    int     shift_found, c0, node0, c1, node1, c0_min_dist;
 
     int     *list_of_c0 = NULL;
 
@@ -205,7 +205,7 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
 
                 if(i_cell_id2 != i_cell_id){
 
-                    i_cell2 = interface_cell_id[i_cell_id2]
+                    i_cell2 = interface_cell_id[i_cell_id2];
 
                     dist_sq = cell2point_distance_sq(rcfd, i_layer, i_cell2, x_displ);
 
@@ -336,7 +336,6 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
 
                 free(list_of_c0);
                 free(list_of_dist);
-                free(list_of_c0_coords);
             }
 
             if(myid> 0){

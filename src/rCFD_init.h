@@ -923,7 +923,7 @@ void init_c2c_prep(rCFD_type *rcfd)
 #endif
 }
 
-void init_c2c_prep(rCFD_type *rcfd)
+void init_c2c_interface(rCFD_type *rcfd)
 {
 #if RP_NODE
     rcfd->C2C_Interface = NULL;

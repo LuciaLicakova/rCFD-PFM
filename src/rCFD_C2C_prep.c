@@ -915,39 +915,6 @@ void rCFD_set_displacement_fields(rCFD_type *rcfd)
         Thread  *t = NULL, *t_phase = NULL;
 #endif
 
-        // in case grid interfaces exist, set up grid connectivity
-        if(rcfd->Solver_Dict->swap_interface_on){
-
-            interface_cell_count = fluent_interface_cell_count(rcfd);
-
-            if(interface_cell_count > 0){
-
-                interface_my_cell =   malloc(interface_cell_count * sizeof(int));
-                interface_your_cell = malloc(interface_cell_count * sizeof(int));
-                interface_your_node = malloc(interface_cell_count * sizeof(int));
-                interface_your_cell_coords = malloc(3 * interface_cell_count * sizeof(double));
-            }
-
-            fluent_set_interface_my_cells        (rcfd, interface_my_cell, interface_cell_count);
-            fluent_set_interface_your_cell_coords(rcfd, interface_your_cell_coords, interface_cell_count);
-
-            rcfd_connect_interface_cells(rcfd, 
-                interface_my_cell, 
-                interface_your_cell, interface_your_node, interface_your_cell_coords, 
-                interface_cell_count);
-
-            rcfd_set_interface_connectivity(rcfd, 
-                interface_my_cell, interface_your_cell, interface_your_node, 
-                interface_cell_count);
-
-            rcfd_write_interface_connectivity(rcfd);
-
-            free(interface_my_cell  );
-            free(interface_your_cell);
-            free(interface_your_node);
-            free(interface_your_cell_coords);
-        }
-
         if((local_diff_on) &&
            (local_diff_format == RCFD_LOCAL_DIFF_FIELD_BASED)){
 

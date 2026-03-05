@@ -250,11 +250,6 @@ void rcfd_run(void *handle)
                     swap_binarize_data(rcfd, i_phase);
                 }
 
-                if(rcfd->Solver_Dict->swap_interface_on){
-
-                    swap_data_at_interface(rcfd, i_phase);
-                }
-
                 post_run_swap(rcfd, i_phase);
             }
 

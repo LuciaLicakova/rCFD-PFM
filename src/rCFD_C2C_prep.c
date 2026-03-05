@@ -1180,6 +1180,36 @@ void rCFD_update_displacement_fields(rCFD_type *rcfd)
 }
 
 /**
+ * @brief darns grid interfaces by connecting interfaces cells by cell-to-cell shifts
+ * @param rcfd  pointer to previously created rCFD instance
+ */
+void rCFD_create_shifts_from_grid_interfaces(void* myrcfd)
+{
+#if RP_NODE
+    int interface_cell_count = fluent_get_interface_cell_count();
+    int global_interface_cell_count = PRF_GISUM1(interface_cell_count);
+
+    if(global_interface_cell_count == 0) return;
+
+    int     *interface_cell_id = malloc(interface_cell_count * sizeof(int));
+    double  *interface_ghost_cell_coords_flattened = malloc(3 * interface_cell_count * sizeof(double));
+
+    fluent_set_grid_interfaces(interface_cell_count,
+                               interface_cell_id,
+                               interface_ghost_cell_coords_flattened);
+
+    // will be forwarded to prep_shift_from_interfaces
+    rcfd_shift_from_interfaces(myrcfd,
+                               interface_cell_count,
+                               interface_cell_id,
+                               interface_ghost_cell_coords_flattened);
+
+    free(interface_cell_id);
+    free(interface_ghost_cell_coords_flattened);
+#endif
+}
+
+/**
  * @brief Define the boundary condition as a fixed gradient by using the boundary
  *          cell C0 for each boundary face.
  */
@@ -1614,6 +1644,8 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
                 rcfd_create_shifts_from_displacement_fields(myrcfd);
 
                 rcfd_interpolate_shifts(myrcfd);
+
+                rCFD_create_shifts_from_grid_interfaces(myrcfd);
             }
         }
         // else tracer based shifts ...

@@ -923,6 +923,21 @@ void init_c2c_prep(rCFD_type *rcfd)
 #endif
 }
 
+void init_c2c_prep(rCFD_type *rcfd)
+{
+#if RP_NODE
+    rcfd->C2C_Interface = NULL;
+
+    if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
+
+        rcfd->C2C_Interface = malloc(sizeof(C2C_Shift_type));
+
+        shift_initialize_lists(rcfd, rcfd->C2C_Interface);
+    }
+
+#endif
+}
+
 void init_rec(rCFD_type *rcfd)
 {
 #if RP_NODE
@@ -2154,6 +2169,7 @@ void init_all(rCFD_type *rcfd, int mode)
     /* 12. C2Cs */
     /* only used in preparation mode */
     init_c2c_prep(rcfd);
+    init_c2c_interface(rcfd);
 
     /* 13. Rec */
     init_rec(rcfd);

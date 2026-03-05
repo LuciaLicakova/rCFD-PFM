@@ -24,7 +24,7 @@ void fluent_debug_test_displacement(double **test_displ, int post);
 #endif
 
 /**
- * @brief adds single cell-to-cell shift to global Tracer shift list (helper fct for prep_shift_from_displacement_fields)
+ * @brief adds single cell-to-cell shift to global C2C shift list (helper fct for prep_shift_from_displacement_fields)
  *
  * @param handle    pointer to previously created rCFD instance
  * @param i_layer   current layer index
@@ -65,6 +65,327 @@ int prep_shift_add_to_list(rCFD_type* rcfd, const int i_layer, const int i_phase
                        myid, i_shift, i_phase);
     }
 #endif
+    return -1;
+}
+
+/**
+ * @brief adds single cell-to-cell shift to global C2C_Interface list (helper fct for prep_shift_from_interfaces)
+ *
+ * @param rcfd    pointer to previously created rCFD instance
+ * @param c0, noce0, c1, node1, w0, dist_sq entities of shift (which should be added)
+ * @return 0 if success or -1 if error
+ */
+int prep_shift_add_to_interface_list(rCFD_type* rcfd, int c0, int node0, double w0, int c1, int node1, double dist_sq)
+{
+#if RP_NODE
+
+    int     i_shift =          rcfd->C2C_Interface->valid_shifts_count;
+    int     max_shifts_count = rcfd->C2C_Interface->shifts_count;
+
+    if((i_shift >= 0) && (i_shift < max_shifts_count)){
+
+        rcfd->C2C_Interface->c0     [i_shift] = c0;
+        rcfd->C2C_Interface->node0  [i_shift] = node0;
+        rcfd->C2C_Interface->w0     [i_shift] = w0;
+        rcfd->C2C_Interface->c1     [i_shift] = c1;
+        rcfd->C2C_Interface->node1  [i_shift] = node1;
+        rcfd->C2C_Interface->dist_sq[i_shift] = dist_sq;
+
+        rcfd->C2C_Prep[i_phase]->valid_shifts_count = i_shift + 1;
+
+        return 0;
+    }
+    else{
+
+        report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                       "[%d] prep_shift_add_to_interface_list: current_shift_index %d out of range",
+                       myid, i_shift);
+    }
+#endif
+    return -1;
+}
+
+/**
+ * @brief creates per-node lists of cell-to-cell shifts across grid interfaces (only RCFD_MODE_PREPARATION)
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param interface_cell_count the (already known) number of interface cells on local node
+ * @param interface_cell_id the (to be filled) array of interface cell ids on local node
+ * @param interface_ghost_cell_coords_flattened the (to be filled, flattened) interface ghost cell coords 
+ * @return number of shifts created or -1 if called by host or error
+ */
+int prep_shift_from_interfaces(rCFD_type* rcfd,
+                               int     interface_cell_count,
+                               int    *interface_cell_id,
+                               double *interface_ghost_cell_coords_flattened)
+{
+#if RP_NODE
+
+#define LOCAL_DEBUG 0
+
+    if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
+
+        report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                       "[%d] prep_shift_from_interfaces: only available for RCFD_MODE_PREPARATION", myid);
+        return -1;
+    }
+
+#if 1
+    int     i_dim, i_cell_id, i_cell_id2, i_cell, i_cell2, i_node, i_shift, i_layer = 0;
+
+    int     shifts_not_found_count, global_shifts_not_found_count;
+    int     int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
+
+    int     prim_shift_found, c0, node0, c1, node1, c0_nnb_min_dist, c0_nnb, c0_min_dist;
+
+    int     *list_of_c0 = NULL;
+
+    double  dist_sq, min_dist_sq, w0;
+    double  x_displ[3];
+
+    double  *cell_length = NULL, *list_of_dist = NULL;
+
+    C2C_Shift_type shifts_not_found, global_shifts_not_found;
+
+#endif
+
+    // allocate and init local vars, set valid_shifts_count to zero
+    {
+        free_lists_of_shift (rcfd, rcfd->C2C_Interface);
+        shift_allocate_lists(rcfd, rcfd->C2C_Interface, 2 * interface_cell_count, RCFD_SHIFT_TYPE_PREPARATION);
+
+        for(i_cell_id = 0; i_cell_id < interface_cell_count; i_cell_id++){
+
+            c0 = interface_cell_id[i_cell_id];
+            c1 = interface_cell_id[i_cell_id];
+            w0 =      0.5;
+            dist_sq = 0.0;
+
+            prep_shift_add_to_interface_list(rcfd, c0, myid, c1, myid, w0, dist_sq);
+        }
+
+        shift_initialize_lists(rcfd, &shifts_not_found);
+        shift_initialize_lists(rcfd, &global_shifts_not_found);
+
+        shift_allocate_lists(rcfd, &shifts_not_found, interface_cell_count, RCFD_SHIFT_TYPE_PREPARATION);
+
+        cell_length = malloc(int_cell_count * sizeof(double));
+
+        for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+            cell_length[i_cell] = pow((3.0 / (4.0 * 3.14) * _C(i_layer).volume[i_cell]), (1./3.));   // radius of equivalent sphere
+        }
+
+        shifts_not_found_count = 0;
+    }
+
+    // look for interface ghost cells on myid
+    for(i_cell_id = 0; i_cell_id < interface_cell_count; i_cell_id++){
+
+        // init loop vars
+        {
+            shift_found = 0;
+
+            for(i_dim = 0; i_dim < 3; i_dim++){
+
+                x_displ[i_dim] = interface_ghost_cell_coords_flattened[3 * i_cell_id + i_dim];
+            }
+
+            c1 = interface_cell_id[i_cell_id];
+            w0 = 0.5;
+        }
+
+        // check all interface cells of myid
+        {
+            min_dist_sq = DBL_MAX;
+
+            c0_min_dist = -1;
+
+            for(i_cell_id2 = 0; i_cell_id2 < interface_cell_count; i_cell_id2++){
+
+                if(i_cell_id2 != i_cell_id){
+
+                    i_cell2 = interface_cell_id[i_cell_id2]
+
+                    dist_sq = cell2point_distance_sq(rcfd, i_layer, i_cell2, x_displ);
+
+                    if(dist_sq < min_dist_sq){
+
+                        min_dist_sq = dist_sq;
+                        c0_min_dist = i_cell2;
+                    }
+                }
+            }
+
+            if((c0_min_dist != -1) && 
+               (min_dist_sq < cell_length[c0_min_dist] * cell_length[c0_min_dist])){
+
+                prep_shift_add_to_interface_list(rcfd, c0_min_dist, myid, c1, myid, w0, min_dist_sq);
+
+                shift_found = 1;
+            }
+        }
+
+        // write all other shifts into lists of other nodes
+        if(!shift_found){
+
+            shifts_not_found.c0     [shifts_not_found_count] = c0_min_dist;
+            shifts_not_found.node0  [shifts_not_found_count] = myid;
+            shifts_not_found.c1     [shifts_not_found_count] = c1;
+            shifts_not_found.node1  [shifts_not_found_count] = myid;
+            shifts_not_found.dist_sq[shifts_not_found_count] = min_dist_sq;
+
+            for(i_dim = 0; i_dim < 3; i_dim++){
+
+                shifts_not_found.displ[shifts_not_found_count][i_dim] = x_displ[i_dim];
+            }
+
+            shifts_not_found_count++;
+        }
+
+    }
+
+    global_shifts_not_found_count = PRF_GISUM1(shifts_not_found_count);
+
+    // try to find remaining prim shifts on other nodes
+    if(global_shifts_not_found_count > 0){
+
+        // provide global_shifts_not_found lists for all nodes
+        {
+            shift_allocate_lists(rcfd,
+                                &global_shifts_not_found,
+                                 global_shifts_not_found_count,
+                                 RCFD_SHIFT_TYPE_PREPARATION);
+
+            parallel_gatherv0_shifts(rcfd,
+                                    &shifts_not_found,
+                                     shifts_not_found_count,
+                                    &global_shifts_not_found,
+                                     RCFD_SHIFT_TYPE_PREPARATION);
+
+            parallel_bcast0_shifts(rcfd,
+                                  &global_shifts_not_found,
+                                   global_shifts_not_found_count,
+                                   RCFD_SHIFT_TYPE_PREPARATION);
+        }
+
+        // loop all cells and try to find min_dist
+        {
+            for(i_shift = 0; i_shift < global_shifts_not_found_count; i_shift++){
+
+                if(global_shifts_not_found.node1[i_shift] != myid){   // inter-node shift
+
+                    for(i_dim = 0; i_dim < 3; i_dim++){
+
+                        x_displ[i_dim] = global_shifts_not_found.displ[i_shift][i_dim];
+                    }
+
+                    if(is_point_inside_box(x_displ, _C(i_layer).x_min_node, _C(i_layer).x_max_node)){
+
+                        min_dist_sq = global_shifts_not_found.dist_sq[i_shift];
+
+                        c0_min_dist = -1;
+
+                        for(i_cell_id = 0; i_cell_id < interface_cell_count; i_cell_id++){
+
+                            i_cell = interface_cell_id[i_cell_id];
+
+                            dist_sq = cell2point_distance_sq(rcfd, i_layer, i_cell, x_displ);
+
+                            if(dist_sq < min_dist_sq){
+
+                                min_dist_sq = dist_sq;
+                                c0_min_dist = i_cell;
+                            }
+                        }
+
+                        if(c0_min_dist != -1){
+
+                            global_shifts_not_found.c0     [i_shift] = c0_min_dist;
+                            global_shifts_not_found.node0  [i_shift] = myid;
+                            global_shifts_not_found.dist_sq[i_shift] = min_dist_sq;
+                        }
+                    }
+                }
+            }
+        }
+
+        // node-zero adapts global list and broadcasts it to all nodes
+        {
+
+            if(myid == 0){
+
+                list_of_c0 =        (int*)malloc   (    global_shifts_not_found_count * sizeof(int));
+                list_of_dist =      (double*)malloc(    global_shifts_not_found_count * sizeof(double));
+
+                for(i_node = 1; i_node < compute_node_count; i_node++){
+
+                    PRF_CRECV_INT (i_node, list_of_c0,   global_shifts_not_found_count, i_node);
+                    PRF_CRECV_REAL(i_node, list_of_dist, global_shifts_not_found_count, i_node);
+
+                    for(i_shift = 0; i_shift < global_shifts_not_found_count; i_shift++){
+
+                        if(list_of_dist[i_shift] < global_shifts_not_found.dist_sq[i_shift]){
+
+                            global_shifts_not_found.c0     [i_shift] = list_of_c0[i_shift];
+                            global_shifts_not_found.node0  [i_shift] = i_node;
+                            global_shifts_not_found.dist_sq[i_shift] = list_of_dist[i_shift];
+                        }
+                    }
+                }
+
+                free(list_of_c0);
+                free(list_of_dist);
+                free(list_of_c0_coords);
+            }
+
+            if(myid> 0){
+
+                PRF_CSEND_INT (node_zero, global_shifts_not_found.c0,      global_shifts_not_found_count, myid);
+                PRF_CSEND_REAL(node_zero, global_shifts_not_found.dist_sq, global_shifts_not_found_count, myid);
+            }
+
+            parallel_bcast0_shifts(rcfd,
+                                  &global_shifts_not_found,
+                                   global_shifts_not_found_count,
+                                   RCFD_SHIFT_TYPE_PREPARATION);
+
+        }
+
+        // add shifts
+        {
+            for(i_shift = 0; i_shift < global_shifts_not_found_count; i_shift++){
+
+                if(global_shifts_not_found.node1[i_shift] == myid){
+
+                    c0 =      global_shifts_not_found.c0     [i_shift];
+                    node0 =   global_shifts_not_found.node0  [i_shift];
+                    c1 =      global_shifts_not_found.c1     [i_shift];
+                    dist_sq = global_shifts_not_found.dist_sq[i_shift];
+                    node1 =   myid;
+                    w0    =   0.5;
+
+                    prep_shift_add_to_interface_list(rcfd, c0, node0, c1, node1, w0, dist_sq);
+                }
+            }
+        }
+
+    }
+
+    // free local vars
+    {
+        free(cell_length);
+
+        free_lists_of_shift(rcfd, &shifts_not_found);
+        free_lists_of_shift(rcfd, &global_shifts_not_found);
+    }
+
+    return rcfd->C2C_Interface->valid_shifts_count;
+
+#undef LOCAL_DEBUG
+
+#endif
+
     return -1;
 }
 

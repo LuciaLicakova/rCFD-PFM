@@ -47,7 +47,6 @@
         short   interpolation_on;
         short   shifts_from_displacement_fields_on;
         short   moving_geometry_on;
-        short   swap_interface_on;
 
         /* sub-model params */
 
@@ -433,11 +432,6 @@
         short       *number_of_children;
         int         **child_index;
 
-        int         *interface_cell_count;  // [i_frame]
-        int         **interface_my_cell;    // [i_frame][i_cell]
-        int         **interface_your_cell;  // [i_frame][i_cell]
-        int         **interface_your_node;  // [i_frame][i_cell]
-
         int         *type;              /**< VTK cell type */
         int         *number_of_nodes;   /**< number of cell nodes */
         int         **nodes;            /**< indices into cell node array [i_cell][i_node] */
@@ -779,6 +773,8 @@
         Prep_Dict_type      *Prep_Dict;
 
         C2C_Shift_type      *C2C_Prep;          // only RCFD_MODE_PREPARATION, [i_phase]
+
+        C2C_Shift_type      *C2C_Interface;     // only RCFD_MODE_PREPARATION
 
         C2C_type            ****C2C;            // only RCFD_MODE_RUN, [i_state, i_phase, i_frame, i_layer]
 

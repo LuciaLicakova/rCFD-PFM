@@ -70,6 +70,21 @@ void free_c2c_prep(rCFD_type *rcfd)
 #endif
 }
 
+void free_c2c_interface(rCFD_type *rcfd)
+{
+#if RP_NODE
+
+    if(rcfd->C2C_Interface != NULL){
+
+        free_lists_of_shift(rcfd, rcfd->C2C_Interface);
+
+        free(rcfd->C2C_Prep);
+
+        rcfd->C2C_Prep = NULL;
+    }
+#endif
+}
+
 void free_c2c(rCFD_type *rcfd)
 {
 #if RP_NODE
@@ -640,6 +655,8 @@ void free_all(rCFD_type *rcfd)
     free_rec(rcfd);
 
     free_c2c_prep(rcfd);
+
+    free_c2c_interface(rcfd);
 
     free_dump_dict(rcfd);
 

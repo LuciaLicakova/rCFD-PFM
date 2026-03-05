@@ -463,6 +463,65 @@ int rcfd_create_shifts_from_displacement_fields(void *handle)
 }
 
 /**
+ * @brief create cell-to-cell shifts for grid interfaces (in order to prevent information locks)
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param interface_cell_count the number of (per partition) interface cells
+ * @param interface_cell_id an array of indices for interface cells on local partition
+ * @param interface_ghost_cell_coords_flattened an array of coords for interface ghost cells on local partition 
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_shift_from_interfaces(void   *handle, 
+                               int     interface_cell_count, 
+                               int    *interface_cell_id, 
+                               double *interface_ghost_cell_coords_flattened)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "[%d] rcfd_shift_from_interfaces:"
+                         "creating shifts only possible in preparation mode", myid);
+            return -1;
+        }
+
+        int interface_shift_count = prep_shift_from_interfaces(rcfd,
+                                                               interface_cell_count, 
+                                                               interface_cell_id, 
+                                                               interface_ghost_cell_coords_flattened);
+
+        int error_flag = PRF_GILOW1(interface_shift_count);
+
+        if(error_flag < 0){
+
+            report_error0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "rcfd_shift_from_interfaces: prep_shift_from_interfaces failed");
+        }
+        else{
+
+            int global_interface_shift_count = PRF_GISUM1(interface_shift_count);
+
+            if(global_interface_shift_count > 0){
+
+                report_info0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                             "rcfd_shift_from_interfaces: created %d interface shifts", 
+                             global_interface_shift_count);
+            }
+        }
+
+        return 0;
+    }
+#endif // RP_NODE
+
+    return -1;
+}
+
+/**
  * @brief Generate additional cell-to-cell shifts via interpolation for more
  *        accurate shift patterns; only available in preparation mode
  *

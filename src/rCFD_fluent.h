@@ -1018,8 +1018,7 @@
             ct0 = F_C0_THREAD(i_fluent_face, t);
             ct1 = F_C1_THREAD(i_fluent_face, t);
 
-            if((THREAD_ID  (ct0) != THREAD_ID  (ct1)) ||
-               (THREAD_TYPE(ct0) != THREAD_TYPE(ct1))){
+            if(THREAD_ID(ct0) != THREAD_ID(ct1)){ // also true for interior face patches
 
                 interface_cell_count ++;
             }

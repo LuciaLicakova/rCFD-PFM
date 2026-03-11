@@ -70,6 +70,7 @@
         rcfd->Solver_Dict->interpolation_on =          0;
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
         rcfd->Solver_Dict->moving_geometry_on =        0;
+        rcfd->Solver_Dict->grid_interface_shifts_on =  1;
 
         rcfd->Solver_Dict->max_number_of_cells_per_time_step = 10;
 

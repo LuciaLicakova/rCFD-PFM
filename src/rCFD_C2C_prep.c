@@ -1048,6 +1048,8 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
                 }
             }
         }end_c_loop(i_fluent_cell, t)}
+
+        rcfd_update_partition_bounding_box(myrcfd, i_layer);
     }
 
     if((local_diff_on) &&
@@ -1153,26 +1155,61 @@ void rCFD_update_displacement_fields(rCFD_type *rcfd)
 void rCFD_create_shifts_from_grid_interfaces(void* myrcfd)
 {
 #if RP_NODE
-    int interface_cell_count = fluent_get_interface_cell_count();
-    int global_interface_cell_count = PRF_GISUM1(interface_cell_count);
+#define DEBUG_LOCAL 1
 
-    if(global_interface_cell_count == 0) return;
+    int interface_face_count = fluent_get_interface_face_count(myrcfd);
+    int global_interface_face_count = PRF_GISUM1(interface_face_count);
 
-    int     *interface_cell_id = malloc(interface_cell_count * sizeof(int));
-    double  *interface_ghost_cell_coords_flattened = malloc(3 * interface_cell_count * sizeof(double));
+    if(global_interface_face_count == 0) return;
 
-    fluent_set_grid_interfaces(interface_cell_count,
-                               interface_cell_id,
-                               interface_ghost_cell_coords_flattened);
+    double  *interface_face_coords_flattened = NULL;
+
+    if(interface_face_count > 0){
+
+        interface_face_coords_flattened = malloc(3 * interface_face_count * sizeof(double));
+    }
+
+    fluent_get_interface_face_coords(myrcfd,
+                                     interface_face_count,
+                                     interface_face_coords_flattened);
+
+    if(DEBUG_LOCAL){
+
+        Message("\n[%2d] rCFD_create_shifts_from_grid_interfaces: interface face node/global %d/%d",
+            myid, interface_face_count, global_interface_face_count);
+    }
 
     // will be forwarded to prep_shift_from_interfaces
     rcfd_shift_from_interfaces(myrcfd,
-                               interface_cell_count,
-                               interface_cell_id,
-                               interface_ghost_cell_coords_flattened);
+                               interface_face_count,
+                               interface_face_coords_flattened);
 
-    free(interface_cell_id);
-    free(interface_ghost_cell_coords_flattened);
+    free(interface_face_coords_flattened);
+
+int i_fluent_cell, i_cell, i_layer = 0;
+double **cell_user = rcfd_get_cell_user(myrcfd, i_layer);
+Domain  *d = Get_Domain(1);
+Thread  *t = NULL;
+
+thread_loop_c( t, d){ if(FLUID_CELL_THREAD_P( t)){
+
+	begin_c_loop_int(i_fluent_cell, t){
+
+		i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
+
+		if(i_cell > -1){
+
+			C_UDMI(i_fluent_cell, t, 0) = cell_user[i_cell][0];
+			C_UDMI(i_fluent_cell, t, 1) = cell_user[i_cell][1];
+			C_UDMI(i_fluent_cell, t, 2) = cell_user[i_cell][2];
+		}
+		else
+			Message("\n [%2d] rCFD_create_shifts_from_grid_interfaces, i_cell <= -1", myid);
+
+	}end_c_loop_int(i_fluent_cell, t)
+}}
+
+#undef DEBUG_LOCAL
 #endif
 }
 

@@ -905,9 +905,9 @@
     int fluent_get_partition_cell_id(int fluent_cell_id, int fluent_thread_id)
     {
 #if RP_NODE
-        if((fluent_thread_id < 0) || (fluent_thread_id > Fluent_Topo->max_fluent_cell_thread_id)) return -1;
+        if((fluent_thread_id < 0) || (fluent_thread_id > Fluent_Topo->max_fluent_cell_thread_id)) return -2;
 
-        if((fluent_cell_id < 0) || (fluent_cell_id > Fluent_Topo->max_fluent_cell_id)) return -1;
+        if((fluent_cell_id < 0) || (fluent_cell_id > Fluent_Topo->max_fluent_cell_id)) return -3;
 
         int i_thread    = Fluent_Topo->global_cell_thread_id[fluent_thread_id];
         int i_cell      = Fluent_Topo->global_cell_id[i_thread][fluent_cell_id];
@@ -1000,13 +1000,14 @@
     }
 
     /**
-     * @brief gets number of (per partition) fluent grid interface cells
+     * @brief gets number of (per partition) fluent grid interface faces (each one connecting a pair of interface cells)
      *
-     * @param interface cell count
+     * @param handle    pointer to previously created rCFD instance
+     * @return the number of interface faces
      */
-    int fluent_get_interface_cell_count(void)
+    int fluent_get_interface_face_count(void* handle)
     {
-        int interface_cell_count = 0;
+        int interface_face_count = 0;
 #if RP_NODE
         int i_fluent_face;
 
@@ -1020,32 +1021,34 @@
 
             if(THREAD_ID(ct0) != THREAD_ID(ct1)){ // also true for interior face patches
 
-                interface_cell_count ++;
+                interface_face_count ++;
             }
 
         }end_f_loop_int(i_fluent_face, t)}}
 #endif
-        return interface_cell_count;
+        return interface_face_count;
     }
 
     /**
      * @brief fills arrays of (per partition) interface cell ids and coords
      *
+     * @param handle    pointer to previously created rCFD instance
      * @param interface_cell_count the (already known) number of interface cells on local node
      * @param interface_cell_id the (to be filled) array of interface cell ids on local node
      * @param interface_ghost_cell_coords_flattened the (to be filled, flattened) interface ghost cell coords 
      on local node
      */
-    void fluent_set_grid_interfaces(int     interface_cell_count, 
-                                    int    *interface_cell_id, 
-                                    double *interface_ghost_cell_coords_flattened)
+    void fluent_get_interface_face_coords(void   *handle,
+                                          int     interface_face_count, 
+                                          double *interface_face_coords_flattened)
     {
 #if RP_NODE
-        if(interface_cell_count <= 0) return;
+        if(interface_face_count <= 0) return;
 
-        int    i_fluent_face, i_interface_cell = 0, i_dim;
-        int    c0;
-        double xc[3], xf[3];
+        int    i_fluent_face, i_interface_face = 0, i_dim;
+
+        double xf[3];
+
         Domain *d = Get_Domain(1);
         Thread *t = NULL, *ct0 = NULL, *ct1 = NULL;
 
@@ -1054,24 +1057,16 @@
             ct0 = F_C0_THREAD(i_fluent_face, t);
             ct1 = F_C1_THREAD(i_fluent_face, t);
 
-            if((THREAD_ID  (ct0) != THREAD_ID  (ct1)) ||
-               (THREAD_TYPE(ct0) != THREAD_TYPE(ct1))){
+            if(THREAD_ID(ct0) != THREAD_ID(ct1)){
 
-                c0 = F_C0(i_fluent_face, t);
-
-                interface_cell_id[i_interface_cell] = fluent_get_partition_cell_id(c0, THREAD_ID(ct0));
-
-                C_CENTROID(xc, c0, ct0);
                 F_CENTROID(xf, i_fluent_face, t);
 
                 for(i_dim = 0; i_dim < 3; i_dim++){
 
-                    interface_ghost_cell_coords_flattened[3 * i_interface_cell + i_dim] =
-
-                        xc[i_dim] + 2.0 * (xf[i_dim] - xc[i_dim]);
+                    interface_face_coords_flattened[3 * i_interface_face + i_dim] = xf[i_dim];
                 }
 
-                i_interface_cell++;
+                i_interface_face++;
             }
 
         }end_f_loop_int(i_fluent_face, t)}}

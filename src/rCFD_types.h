@@ -47,6 +47,7 @@
         short   interpolation_on;
         short   shifts_from_displacement_fields_on;
         short   moving_geometry_on;
+        short   grid_interface_shifts_on;
 
         /* sub-model params */
 

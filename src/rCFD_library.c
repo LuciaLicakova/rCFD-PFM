@@ -393,6 +393,26 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
 }
 
 /**
+ * @brief updates per-partition bounding box coords (needed for moving_geometry_on)
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_update_partition_bounding_box(void *handle, int i_layer)
+{
+#if RP_NODE
+    if(!handle) return -1;
+
+    rCFD_type *rcfd = (rCFD_type*)handle;
+
+    topo_init_bounding_box(rcfd, i_layer);
+
+    return 0;
+#endif
+    return -1;
+}
+/**
  * @brief generate primary cell-to-cell shifts from continuous displacement fields,
  *        additional shifts may be generated after this function has succeeded by
  *        calling rcfd_interpolate_shifts()
@@ -461,16 +481,15 @@ int rcfd_create_shifts_from_displacement_fields(void *handle)
  * @brief create cell-to-cell shifts for grid interfaces (in order to prevent information locks)
  *
  * @param handle    pointer to previously created rCFD instance
- * @param interface_cell_count the number of (per partition) interface cells
+ * @param interface_face_count the number of (per partition) interface cells
  * @param interface_cell_id an array of indices for interface cells on local partition
- * @param interface_ghost_cell_coords_flattened an array of coords for interface ghost cells on local partition 
+ * @param interface_face_coords_flattened an array of coords for interface ghost cells on local partition 
  * @retval -1 Error
  * @retval 0 OK
  */
 int rcfd_shift_from_interfaces(void   *handle, 
-                               int     interface_cell_count, 
-                               int    *interface_cell_id, 
-                               double *interface_ghost_cell_coords_flattened)
+                               int     interface_face_count, 
+                               double *interface_face_coords_flattened)
 {
 #if RP_NODE
     if(handle){
@@ -486,9 +505,8 @@ int rcfd_shift_from_interfaces(void   *handle,
         }
 
         int interface_shift_count = prep_shift_from_interfaces(rcfd,
-                                                               interface_cell_count, 
-                                                               interface_cell_id, 
-                                                               interface_ghost_cell_coords_flattened);
+                                                               interface_face_count, 
+                                                               interface_face_coords_flattened);
 
         int error_flag = PRF_GILOW1(interface_shift_count);
 

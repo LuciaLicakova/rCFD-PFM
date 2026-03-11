@@ -1450,6 +1450,68 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
     char    file_name[80];
 #endif
 
+    /* adjust w0's such that they sum up to one for each cell */
+	{
+		int i_cell, i_layer = 0;
+		int c1_id;
+		int int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
+
+		double *cell_w0 = malloc(int_cell_count * sizeof(double));
+
+		for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+			cell_w0[i_cell] = 0.0;
+		}
+
+		shifts_count = rcfd->C2C_Prep[i_phase].valid_shifts_count;
+
+		for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+			c1_id = rcfd->C2C_Prep[i_phase].c1[i_shift];
+
+			if((c1_id > -1) &&(c1_id < int_cell_count)){
+
+				cell_w0[c1_id]+= rcfd->C2C_Prep[i_phase].w0[i_shift];
+			}
+		}
+
+		interface_shifts_count = rcfd->C2C_Interface->valid_shifts_count;
+
+		for(i_shift = 0; i_shift < interface_shifts_count; i_shift++){
+
+			c1_id = rcfd->C2C_Interface->c1[i_shift];
+
+			if((c1_id > -1) &&(c1_id < int_cell_count)){
+
+				cell_w0[c1_id]+= rcfd->C2C_Interface->w0[i_shift];
+			}
+		}
+
+		for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+			c1_id = rcfd->C2C_Prep[i_phase].c1[i_shift];
+
+			if((c1_id > -1) &&(c1_id < int_cell_count)&&
+			   (cell_w0[c1_id] > 0.0)){
+
+				rcfd->C2C_Prep[i_phase].w0[i_shift] /= cell_w0[c1_id];
+			}
+		}
+
+		for(i_shift = 0; i_shift < interface_shifts_count; i_shift++){
+
+			c1_id = rcfd->C2C_Interface->c1[i_shift];
+
+			if((c1_id > -1) &&(c1_id < int_cell_count)&&
+			   (cell_w0[c1_id] > 0.0)){
+
+				rcfd->C2C_Interface->w0[i_shift] /= cell_w0[c1_id];
+			}
+		}
+
+		free(cell_w0);
+	}
+
     /* open f_out */
     {
         sprintf(file_name, "%s_%d_%d_%d", rcfd->File_Dict->C2C_filename, i_state, i_phase, myid);

@@ -417,14 +417,6 @@ int set_prep_dict_property_i(void *handle, int i_phase, const char *property, in
 
             rcfd->Prep_Dict->tracer_reverse_direction_on = value;
         }
-        else if(strcmp(property, "tracer_avoid_information_lock_cells_on") == 0){
-
-            rcfd->Prep_Dict->tracer_avoid_information_lock_cells_on = value;
-        }
-        else if(strcmp(property, "tracer_conservative_cross_partition_shifts_on") == 0){
-
-            rcfd->Prep_Dict->tracer_conservative_cross_partition_shifts_on = value;
-        }
         else if(strcmp(property, "interpolation_format") == 0){
 
             if(value < 0 || value >= RCFD_INTERP_MAX){

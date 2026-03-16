@@ -162,8 +162,6 @@
 
         short   tracer_reverse_direction_on;
         short   tracer_splitting_on;
-        short   tracer_avoid_information_lock_cells_on;
-        short   tracer_conservative_cross_partition_shifts_on;
 
         short   tracer_region_of_interest_exists;
         double  tracer_ROI_x_min;

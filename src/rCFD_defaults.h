@@ -234,7 +234,6 @@
 
         rcfd->Prep_Dict->tracer_reverse_direction_on = 0;
         rcfd->Prep_Dict->tracer_splitting_on = 1;
-        rcfd->Prep_Dict->tracer_avoid_information_lock_cells_on = 0;
         // ... end tracers
 
         // start interpolation_on

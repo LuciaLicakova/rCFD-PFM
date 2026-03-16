@@ -45,6 +45,7 @@
 
     // NOTE: implementation of multiple cell layers is currently incomplete
     #define     MULTI_LAYER_IMPLEMENTATION_COMPLETE 0
+    #define     VOF_STITCHING_IMPLEMENTATION_COMPLETE 0
 
 #endif
 

@@ -1435,28 +1435,28 @@ void shift_data(rCFD_type* rcfd, const int i_phase)
             return;
         }
 
-        if((i_layer < 0) && (i_layer >= rcfd->Solver_Dict->number_of_layers)){
+        if((i_layer < 0) || (i_layer >= rcfd->Solver_Dict->number_of_layers)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN_SHIFT,
                          "[%d] shift_data: invalid i_layer %d", myid, i_layer);
             return;
         }
 
-        if((i_frame < 0) && (i_frame >= rcfd->Solver_Dict->number_of_frames)){
+        if((i_frame < 0) || (i_frame >= rcfd->Solver_Dict->number_of_frames)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN_SHIFT,
                          "[%d] shift_data: invalid i_frame %d", myid, i_frame);
             return;
         }
 
-        if((i_phase < 0) && (i_phase >= rcfd->Solver_Dict->number_of_phases)){
+        if((i_phase < 0) || (i_phase >= rcfd->Solver_Dict->number_of_phases)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN_SHIFT,
                          "[%d] shift_data: invalid i_phase %d", myid, i_phase);
             return;
         }
 
-        if((i_state < 0) && (i_state >= rcfd->Solver_Dict->number_of_states)){
+        if((i_state < 0) || (i_state >= rcfd->Solver_Dict->number_of_states)){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_RUN_SHIFT,
                          "[%d] shift_data: invalid i_state %d", myid, i_state);

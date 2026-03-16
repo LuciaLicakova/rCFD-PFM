@@ -541,14 +541,14 @@ typedef struct Dump_Dict_struct
     int     dump_interval;          /**< write interval for dump files (`<1` means off) */
     int     overwrite_interval;     /**< overwrite interval for dump files (`<1` means off) */
     int     dump_file_type;         /**< flag indicating [dump file type](@ref rcfd_file_type) */
-    short   multifile_output_on;    /**< flag indicating on/off status of multifile dump output */
-    short   dump_vof;
+    short   multifile_output_on;    /**< switch on/off per-partition dump files: `0` (off), `1` (on) */
+    short   dump_vof;               /**< switch on/off writing of vof information: `0` (off), `1` (on) */
 
-    short   **dump_cell_data;       // [i_phase][i_data]
-    short   *dump_user_data;        // [i_user]
-    short   *dump_rec_user_data;
+    short   **dump_cell_data;       /**< switch on/off writing of each cell data of each phase: `0` (off), `1` (on) */ // [i_phase][i_data]
+    short   *dump_user_data;        /**< switch on/off writing of each user cell data: `0` (off), `1` (on) */ // [i_user]
+    short   *dump_rec_user_data;    /**< switch on/off writing of each recurrence user cell data: `0` (off), `1` (on) */ // [i_rec_user]
 
-    int     probe_interval;         /**< write interval for probe file */
+    int     probe_interval;         /**< write interval for probe file (`<1` means off) */
     int     probe_count;            /**< global number of data probes */
 
     int     *probe_layer;           /**< array of probed cell layers */ // [i_probe]
@@ -561,7 +561,6 @@ typedef struct Dump_Dict_struct
 
 } Dump_Dict_type;
 
-/* B. Global Vars */
 
 typedef struct Solver_struct
 {

@@ -6,7 +6,6 @@ blacklist = {
     "max_phase_data_count",
     "mode",
     "number_of_concentration_data",
-    "shift_probability",
     "d2_diam",
     "d3_diam",
     "user",

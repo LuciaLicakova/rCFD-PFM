@@ -11,6 +11,7 @@ blacklist = {
     "d3_diam",
     "user",
     "adapt_vof_stitching_on",
+    "number_of_adapt_vof_loops",
     "number_of_cells",
     "number_of_faces",
     "number_of_int_node_references",

@@ -15,130 +15,215 @@
 #include "rCFD.h"
 #include <time.h>
 
-/* A. Global Dicts */
-
+/**
+ * To modify [Solver_Dict](@ref Solver_Dict_type) options register the user-
+ * defined function `"user_set_solver_dict"` (cf. [Registering User-Defined
+ * Functions](userdoc.html#register_user_defined_functions)) via the
+ * `rcfd_register_user_function()` function.
+ * Within that user-defined function call one of the `rcfd_set_dict_property_*`
+ * functions, i.e.:
+ * - `rcfd_set_dict_property_i()`
+ * - `rcfd_set_dict_property_r()`
+ * - `rcfd_set_dict_property_s()`
+ *
+ * to modify the desired entry.
+ * Possible options are:
+ */
 typedef struct Solver_Dict_struct
 {
-    short   report_priority;
-    short   profiling_on;
-    short   multifile_output_on;            /**< flag indicating on/off status of multifile output */
+    /* reporting options */
+
+    short   report_priority;        /**< [report priority](@ref rcfd_report_priority)
+                                         of log output; only messages with equal
+                                         or higher priority get logged */
+    short   profiling_on;           /**< switch on/off timing: `0` (off), `1` (on) */
+
+    short   multifile_output_on;    /**< flag indicating on/off status of multifile output */
 
     /* main characteristics */
 
     short   mode;
 
-    short   number_of_frames;
-    short   number_of_states;
-    short   number_of_phases;
-    short   number_of_layers;
-    short   number_of_runs;
+    short   number_of_frames;   /**< number of database entries; must be > 0 */
+    short   number_of_states;   /**< number of flow states; must be > 0 */
+    short   number_of_phases;   /**< number of phases; must be > 0 */
+    short   number_of_layers;   /**< number of grid resolution layers; must be > 0 */
+    short   number_of_runs;     /**< number of time steps to execute in one call to `rcfd_run()` */
 
     /* sub-model flags */
 
-    short   recurrence_process_on;
-    short   data_convection_on;
-    short   face_swap_diffusion_on;
-    short   local_diff_on;
-    short   parallel_diffusion_on;
-    short   data_binarization_on;
-    short   data_drifting_on;
-    short   balance_correction_on;
-    short   interpolation_on;
-    short   shifts_from_displacement_fields_on;
+    short   recurrence_process_on;  /**< switch on/off frame sequences:
+                                         `0` (off, stay at frame 0), `1` (on) */
+    short   data_convection_on;     /**< switch on/off cell shift operation:
+                                         `0` (off), `1` (on) */
+    short   face_swap_diffusion_on; /**< switch on/off face swap operation:
+                                         `0` (off), `1` (on) */
+    short   local_diff_on;          /**< switch between global/local diffusion:
+                                         `0` (global), `1` (local) */
+    short   parallel_diffusion_on;  /**< switch on/off diffusion across process
+                                         boundaries: `0` (off), `1` (on) */
+    short   data_binarization_on;   /**< switch on/off binarization of binary
+                                         data after diffusion operation:
+                                         `0` (off), `1` (on) */
+    short   data_drifting_on;       /**< switch on/off drifting of generic and
+                                         concentration data after diffusion
+                                         operation: `0` (off), `1` (on) */
+    short   balance_correction_on;  /**< currently unused (always on) */
+    short   interpolation_on;       /**< switch on/off interpolation of
+                                         cell-to-cell shifts (only used in
+                                         preparation mode): `0` (off), `1` (on) */
+    short   shifts_from_displacement_fields_on; /**< switch on/off cell-to-cell
+                                                     shift generation via displacement
+                                                     fields (instead of tracers;
+                                                     only used in preparation mode):
+                                                     `0` (off), `1` (on) */
     short   moving_geometry_on;
 
     /* sub-model params */
 
-    short   max_number_of_cells_per_time_step;
+    short   max_number_of_cells_per_time_step;  /**< only used in (ANSYS Fluent)
+                                                     preparation mode */
 
-    int     time_steps_per_monitoring_interval;
-    double  start_time_for_monitoring;
+    int     time_steps_per_monitoring_interval; /**< number of CFD time steps
+                                                     giving one rCFD time step;
+                                                     only used in preparation mode */
+    double  start_time_for_monitoring;          /**< only used in (ANSYS Fluent)
+                                                     preparation mode */
 
-    short   single_phase_vof;
-    short   single_phase_vof_id;
-    double  vof_cutoff_limit;
+    short   single_phase_vof;       /**< switch to indicate single-phase-VOF
+                                         (tow-fluid model) simulation:
+                                         `0` (off), `1` (on) */
+    short   single_phase_vof_id;    /**< ID of VOF phase in a single-phase-VOF
+                                         simulation; only used in (ANSYS Fluent)
+                                         preparation mode */
+    double  vof_cutoff_limit;       /**< volume fractions below the cutoff limit are ignored */
 
-    int     min_number_of_cells_per_layer;
-    short   max_number_of_faces_per_cell;
-    short   max_number_of_children;
-    short   number_redist_loops_per_layer;
+    /* cell layers */
 
-    double  global_time_step;
+    int     min_number_of_cells_per_layer;  /**< minimum number of cells in coarser cell layers */
+    short   max_number_of_faces_per_cell;   /**< maximum number of cell faces in coarser cell layers */
+    short   max_number_of_children;         /**< maximum number of child cells in coarser cell layers */
+    short   number_redist_loops_per_layer;  /**< maximum number of iterations for optimizing inter-layer cell mapping */
 
-    short   max_fill_loops;
+    double  global_time_step;       /**< rCFD time step size in seconds */
 
-    double  face_swap_max_per_loop;
-    double  face_swap_min;
-    short   face_swap_max_loops;
-    short   local_diff_format;
+    short   max_fill_loops;         /**< maximum number of loops to fill holes
+                                         in imperfect cell-to-cell shift patterns
+                                         via diffusion */
 
-    short   number_of_drift_loops;
+    double  face_swap_max_per_loop; /**< maximum fraction of data to exchange
+                                         during face swap operation */
+    double  face_swap_min;          /**< currently unused */
+    short   face_swap_max_loops;    /**< maximum number of loops for face swap operations */
+    short   local_diff_format;      /**< [local diffusion format](@ref rcfd_local_diffusion_format):
+                                         use either the viscosity of the carrier fluid or the
+                                         diffusion of the transported scalar */
 
-    short   balance_correction_update;
-    short   control_conc_sum_on;
+    short   number_of_drift_loops;  /**< number of loops for applying data drifting */
+
+    short   balance_correction_update;  /**< every how many time steps balance corrections are applied */
+    short   control_conc_sum_on;    /**< adjust concentration data such that their sum is one:
+                                         `0` (off), `1` (on) */
 
     short   max_phase_data_count;  // set by init_phase_dict
 } Solver_Dict_type;
 
+/**
+ * To modify [File_Dict](@ref File_Dict_type) options register the user-defined
+ * function`"user_set_file_dict"` (cf. [Registering User-Defined Functions]
+ * (userdoc.html#register_user_defined_functions)) via the
+ * `rcfd_register_user_function()` function and use the
+ * `rcfd_set_dict_property_s()` function to modify the desired entry.
+ * Possible options are:
+ */
 typedef struct File_Dict_struct
 {
-    char *working_dir;
-    char *data_dir;
-    char *tmp_sub_dir;
-    char *vof_sub_dir;
-    char *topo_sub_dir;
-    char *local_diff_sub_dir;
-    char *c2c_sub_dir;
-    char *rec_sub_dir;
-    char *user_sub_dir;
-    char *post_dir;
+    /* directory names */
+    char *working_dir;          /**< path to rCFD working directory */
+    char *data_dir;             /**< data directory inside `working_dir` */
+    char *tmp_sub_dir;          /**< folder for temporary files inside `data_dir` directory */
+    char *vof_sub_dir;          /**< folder for vof files inside `data_dir` directory */
+    char *topo_sub_dir;         /**< folder for topology files inside `data_dir` directory */
+    char *local_diff_sub_dir;   /**< folder for local diffusion files inside `data_dir` directory */
+    char *c2c_sub_dir;          /**< folder for cell-to-cell shift database files inside `data_dir` directory */
+    char *rec_sub_dir;          /**< folder for recurrence property files inside `data_dir` directory */
+    char *user_sub_dir;         /**< folder for user-defined recurrence data inside `data_dir` directory */
+    char *post_dir;             /**< post folder inside `working_dir` */
 
-    char *metadata_filename;
-    char *tracer_start_position_filename;
-    char *Prep_Transscript_filename;
-    char *Run_Transscript_filename;
-    char *C2C_filename;
-    char *Norm_filename;
-    char *vof_filename;
-    char *local_diff_filename;
-    char *rec_user_filename;
-    char *Jump_filename;
-    char *Matrix_filename;
-    char *Balance_filename;
-    char *Rec_Frames_filename;
-    char *Topo_filename;
-    char *Dump_filename;
-    char *Probe_filename;
+    /* filenames */
+    char *metadata_filename;                /**< file containing description of database */
+    char *tracer_start_position_filename;   /**< file containing start positions of tracers; only used in (ANSYS Fluent) preparation mode */
+    char *Prep_Transscript_filename;        /**< report filename; only used in preparation mode  */
+    char *Run_Transscript_filename;         /**< report filename; only used in run mode */
+    char *C2C_filename;         /**< base name; state, phase and partition IDs are appended  */
+    char *Norm_filename;        /**< base name; state and partition IDs are appended; only used in preparation mode */
+    char *vof_filename;         /**< base name; state, phase and partition IDs are appended */
+    char *local_diff_filename;  /**< base name; state, phase and partition IDs are appended */
+    char *rec_user_filename;    /**< base name; state and partition IDs are appended */
+    char *Jump_filename;        /**< base name; states and island IDs are appended */
+    char *Matrix_filename;      /**< base name; states and island IDs are appended; only used in preparation mode */
+    char *Balance_filename;     /**< only used in run mode if `write_balance_to_file` is set in `Balance_Dict` */
+    char *Rec_Frames_filename;  /**< only used in run mode if `monitor_rec_frames_on` is set in `Rec_Dict` */
+    char *Topo_filename;        /**< base name; partition IDs are appended */
+    char *Dump_filename;        /**< base name; partition IDs (in multifile mode) and timestep are appended */
+    char *Probe_filename;       /**< only used if any probes are defined  */
 
 } File_Dict_type;
 
+/**
+ * Each phase in an rCFD simulation can be characterized by the options defined
+ * in the [Phase_Dict](@ref Phase_Dict_type).
+ * To modify Phase_Dict options register the user-defined function
+ * `"user_set_phase_dict"` (cf. [Registering User-Defined Functions]
+ * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
+ * function.
+ * Within that user-defined function call one of the `rcfd_set_dict_property_*`
+ * functions, i.e.:
+ * - `rcfd_set_dict_property_i()`
+ * - `rcfd_set_dict_property_r()`
+ *
+ * to modify the desired entry.
+ * Note that each phase has its own properties and thus the `i_phase`
+ * parameter must be specified properly.
+ * Possible options are:
+ */
 typedef struct Phase_Dict_struct
 {
-    int         number_of_data;
+    int     number_of_data;         /**< the number of data transported in this phase;
+                                         each data is describe by a corresponding
+                                         [Data_Dict](#data_dict) */
 
-    int         number_of_concentration_data;
+    int     number_of_concentration_data;
 
-    double      time_step;
+    double  time_step;              /**< phase-specific time step; only used in
+                                         (ANSYS Fluent) preparation mode */
 
-    double      shift_probability;
+    double  shift_probability;      // unused
 
-    double      density;
+    double  density;                /**< phase density */
 
-    double      heat_capacity;
+    double  heat_capacity;          /**< heat capacity of phase */
 
-    double      reference_temperature;
+    double  reference_temperature;  /**< zero offset of temperature data */
 
-    double      vof_max;
+    double  vof_max;                /**< maximum volume fraction of phase;
+                                         e.g. used to calculate hindering factor */
 
-    short       hindered_drift_on;
+    short   hindered_drift_on;      /**< switch on/off drift hindrance
+                                         (based on volume fraction):
+                                         `0` (off), `1` (on) */
 
-    short       local_drift_on;
+    short   local_drift_on;         /**< switch on/off drift adaption based on
+                                         local concentration (concentration data only):
+                                         `0` (off), `1` (on) */
 
-    short       drift_control_conc_sum_on;
+    short   drift_control_conc_sum_on;  /**< switch on/off conservation of concentration
+                                             upon drift (concentration data only):
+                                             `0` (off), `1` (on) */
 
-    double      d32_diam;
+    double  d32_diam;               /**< Sauter mean diameter of bulk used in local drift adaption */
 
-    int         number_of_user_vars;
+    int     number_of_user_vars;    /**< number of user-defined variables related to a specific phase */
 
     double      *user;
 
@@ -152,143 +237,268 @@ typedef enum {
     RCFD_INTERP_MAX
 } rcfd_interpolation_format;
 
+/**
+ * Tracers can be used as an alternative to displacements fields in the (ANSYS
+ * Fluent) preparation mode to obtain shift patterns from the fluid flow.
+ * Interpolation may be used to enhance cell-to-cell shift patterns in
+ * preparation mode.
+ * The [Prep_Dict](@ref Prep_Dict_type) allows to adjust certain aspects of
+ * the tracking procedure and the creation of additional cell-to-cell shifts.
+ * To modify these options register the user-defined function
+ * `"user_set_calibration_dict"` (cf. [Registering User-Defined Functions]
+ * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
+ * function.
+ * Within that user-defined function call one of the `rcfd_set_dict_property_*`
+ * functions, i.e.:
+ * - `rcfd_set_dict_property_i()`
+ * - `rcfd_set_dict_property_r()`
+ * - `rcfd_set_dict_property_s()`
+ *
+ * to modify the desired entry.
+ * Possible options are:
+ */
 typedef struct Prep_Dict_struct
 {
     // start tracers
-    int     tracer_format;
-    int     tracers_per_cell_count;
-    int     tracer_coarse_graining;     // 1: take every Tracer, 2: take every second Tracer, ....
+    int     tracer_format;              /**< [tracer guiding format](@ref rcfd_tracer_format)
+                                             for tracer-based cell-to-cell shift generation;
+                                             determines how tracers are advanced in time */
+    int     tracers_per_cell_count;     /**< number of initial tracer positions per cell */
+    int     tracer_coarse_graining;     /**< consider every n-th tracer only */
 
-    short   tracer_reverse_direction_on;
-    short   tracer_splitting_on;
-    short   tracer_avoid_information_lock_cells_on;
-    short   tracer_conservative_cross_partition_shifts_on;
+    short   tracer_reverse_direction_on;/**< switch on/off reversing of tracer direction:
+                                             `0` off (forward), `1` on (backward) */
+    short   tracer_splitting_on;        /**< switch on/off splitting of tracers in slow
+                                             transport cells: `0` off, `1` on */
+    short   tracer_avoid_information_lock_cells_on; /**< switch on/off cell-to-cell shifts with
+                                                         c0 = c1: `0` off, `1` on */
+    short   tracer_conservative_cross_partition_shifts_on; /**< switch on/off mass conservation across
+                                                                partitions: `0` off, `1` on */
 
-    short   tracer_region_of_interest_exists;
-    double  tracer_ROI_x_min;
-    double  tracer_ROI_x_max;
-    double  tracer_ROI_y_min;
-    double  tracer_ROI_y_max;
-    double  tracer_ROI_z_min;
-    double  tracer_ROI_z_max;
+    short   tracer_region_of_interest_exists;   /**< switch on/off region of interest:
+                                                     `0` off, `1` on */
+    double  tracer_ROI_x_min;      /**< minimum x-coordinate of region of interest */
+    double  tracer_ROI_x_max;      /**< maximum x-coordinate of region of interest */
+    double  tracer_ROI_y_min;      /**< minimum y-coordinate of region of interest */
+    double  tracer_ROI_y_max;      /**< maximum y-coordinate of region of interest */
+    double  tracer_ROI_z_min;      /**< minimum z-coordinate of region of interest */
+    double  tracer_ROI_z_max;      /**< maximum z-coordinate of region of interest */
 
-    short   *tracer_random_walk_on; // [i_phase]
-    double  *tracer_random_walk_velocity_ratio;
+    short   *tracer_random_walk_on; /**< switch on/off (phase-specific!) random
+                                         component of tracer propagation:
+                                         `0` (off), `1` (on) */ /* [i_phase] */
+    double  *tracer_random_walk_velocity_ratio; /**< fraction of tracer velocity to be used
+                                                     for random walk velocity (phase-specific!) */
 
     // end tracers
 
     // start interpolation
 
-    short   interpolation_format;
+    short   interpolation_format; /**< `0` (interpolate nearest aligned neighbor cells) */
 
-    short   interpolation_max_number_of_aligned_neigh_cells;
+    short   interpolation_max_number_of_aligned_neigh_cells;    /**< maximum number of neighbor cells to consider for interpolation */
 
-    short   interpolation_pruning_on;
-    short   interpolation_min_shifts_after_pruning;
-    double  interpolation_pruning_weight;
+    short   interpolation_pruning_on;               /**< switch on/off pruning of negligible cell-to-cell shifts:
+                                                         `0` off, `1` on. If turned on all shifts with a weight
+                                                        below a certain pruning weight will be deleted. */
+    short   interpolation_min_shifts_after_pruning; /**< minimal number of cell-to-cell shifts
+                                                         to each destination cell after pruning. */
+    double  interpolation_pruning_weight;           /**< maximal weight of pruned shifts (weights of
+                                                         shifts to a specific cell sum up to `1.0`) */
 
-    short   interpolation_multiply_shift_weights_with_vof_on;
-
+    short   interpolation_multiply_shift_weights_with_vof_on;   /**< switch on/off whether to adapt shift weights
+                                                                     with the vof of the originating cell:
+                                                                     `0` off, `1` on */
     // end interpolation
 
 } Prep_Dict_type;
 
+/**
+ * The recurrence norm determining the similarity of two frames is calculated in
+ * the preparation mode.
+ * Certain aspects of this calculation can be defined in the [Norm_Dict]
+ * (@ref Norm_Dict_type).
+ * To modify Norm_Dict options register the user-defined function
+ * `"user_set_norm_dict"` (cf. [Registering User-Defined Functions]
+ * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
+ * function and use the `rcfd_set_dict_property_i()` function to modify the
+ * desired entry.
+ * Possible options are:
+ */
 typedef struct Norm_Dict_struct
 {
-    short   format;
+    short   format;                     /**< [recurrence norm format](@ref rcfd_norm_format) */
 
-    int     coarse_graining;        /* if((i_cell % coarse_graining) == 0) */
+    int     coarse_graining;            /**< consider every n-th cell only for the
+                                             calculation of the recurrence norm */
 
-    short   larger_than_mean_norm_only;
+    short   larger_than_mean_norm_only; /**< for the similarity of two frames consider
+                                             all cell values (`0`) or only cell values,
+                                             the difference of which between two frames
+                                             is larger than the mean cell value (`1`) */
 
 } Norm_Dict_type;
 
+/**
+ * The way rCFD eventually navigates through the recurrence matrix is largely
+ * determined by the jump vector files.
+ * What these files contain and how individual frames are finally connected to
+ * form a time series is defined by the [Rec_Dict](@ref Rec_Dict_type) settings.
+ * To modify Rec_Dict options register the user-defined function
+ * `"user_set_rec_dict"`(cf. [Registering User-Defined Functions]
+ * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
+ * function.
+ * Within that user-defined function call one of the `rcfd_set_dict_property_*`
+ * functions, i.e.:
+ * - `rcfd_set_dict_property_i()`
+ * - `rcfd_set_dict_property_s()`
+ *
+ * to modify the desired entry.
+ * Possible options are:
+ */
 typedef struct Rec_Dict_struct
 {
-    short   format;
+    short   format;                 /**< [recurrence path format](@ref rcfd_rec_format) determines
+                                         how frame sequences are selected from the database */
 
-    short   monitor_rec_frames_on;
-    short   adapt_vof_stitching_on;
+    short   monitor_rec_frames_on;  /**< switch on/off logging the sequence of frames: `0` off, `1` on */
 
-    short   min_seq_length;
-    short   max_seq_length;
+    short   adapt_vof_stitching_on; /**< on/off switch; on if multiple phases or single_phase_vof is set in Phase_Dict */
 
-    short   off_diagonal_band_width;
+    short   min_seq_length;         /**< minimum length of frame sequence */
+    short   max_seq_length;         /**< maximum length of frame sequence */
 
-    short   number_of_adapt_vof_loops;
+    short   off_diagonal_band_width;/**< band width in case of off diagonal band format */
 
-    int     seed;
+    short   number_of_adapt_vof_loops;  /**< if `adapt_vof_stitching_on` is on, defines the maximum
+                                             number of iterations when adapting data to a new vof field */
+
+    int     seed;                   /**< value to initialize pseudo-random number generator (must be >= 0) */
 
 } Rec_Dict_type;
 
+/**
+ * The [Data_Dict](@ref Data_Dict_type) can be used to define the details of a
+ * single datum in a specific phase.
+ * To modify Data_Dict options register the user-defined function
+ * `"user_set_data_dict"` (cf. [Registering User-Defined Functions]
+ * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
+ * function.
+ * Within that user-defined function call one of the `rcfd_set_dict_property_*`
+ * functions, i.e.:
+ * - `rcfd_set_dict_property_i()`
+ * - `rcfd_set_dict_property_r()`
+ * - `rcfd_set_dict_property_r_3d()`
+ * - `rcfd_set_dict_property_s()`
+ *
+ * to modify the desired entry.
+ * Note that data is phase-specific and thus the `i_phase` parameter must be
+ * specified properly.
+ * Furthermore, since a phase can host multiple data the `i_data` index must be
+ * given.
+ * Finally, global balancing for `generic`, `concentration` and `temperature`
+ * data is done by summation over `cell phase volume`, `cell mass` and
+ * `cell heat content`.
+ * Possible options are:
+ */
 typedef struct Data_Dict_struct
 {
-    short       type;
+    short   type;                   /**< [type of transported data](@ref rcfd_data_type) */
 
-    double      face_swap_diffusion;
+    double  face_swap_diffusion;    /**< amount of data exchange between cells during a
+                                         face swap operation (only for global diffusion,
+                                         ignored if local diffusion is on) */
 
-    double      binarization_art_diff;
+    double  binarization_art_diff;  /**< amount of artificial diffusion for binary data transport  */
 
-    short       drifting_data;
+    short   drifting_data;          /**< switch on/off applying drift velocity: `0` off, `1` on */
 
-    double*     drift_velocity;
+    double* drift_velocity;         /**< additional velocity applied to transport of data */
 
-    double      d1_diam, d2_diam, d3_diam;
+    double  d1_diam;                /**< diameter used for calculating local Sauter mean diameter */
+    double  d2_diam;
+    double  d3_diam;
 
-    int         number_of_user_vars;
-
-    double*     user;
+    int     number_of_user_vars;    /**< number of user-defined variables related to a single datum of a specific phase */
+    double* user;
 
 } Data_Dict_type;
 
 
+/**
+ * To modify [Balance_Dict](@ref Balance_Dict_type) options register the
+ * user-defined function `"user_set_balance_dict"` (cf.
+ * [Registering User-Defined Functions](#register_user_defined_functions)) via
+ * the `rcfd_register_user_function()` function.
+ * Within that user-defined function call one of the `rcfd_set_dict_property_*`
+ * functions, i.e.:
+ * - `rcfd_set_dict_property_i()`
+ * - `rcfd_set_dict_property_r()`
+ * - `rcfd_set_dict_property_s()`
+ *
+ * to modify the desired entry.
+ * Possible options are:
+ */
 typedef struct Balance_Dict_struct
 {
-    short       type;
-
-    short       max_correction_loops;
-
-    double      accuracy_level;
-
-    short       write_balance_to_file;
-
-    int         write_balance_to_file_interval;
+    short       type;                   /**< [balancing type](@ref rcfd_balance_mode) */
+    short       max_correction_loops;   /**< maximum number of iterations for balance correction */
+    double      accuracy_level;         /**< accepted deviation from target value */
+    short       write_balance_to_file;  /**< switch on/off writing balance file: `0` off, `1` on */
+    int         write_balance_to_file_interval; /**< every how many time steps to write to balance file */
 
 } Balance_Dict_type;
 
+/**
+ * To modify [Cell_Dict](@ref Cell_Dict_type) options register the user-defined
+ * function `"user_set_cell_dict"` (cf. [Registering User-Defined Functions]
+ * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
+ * function and use the `rcfd_set_dict_property_i()` function to modify the
+ * desired entry.
+ * Possible options are:
+ */
 typedef struct Cell_Dict_struct
 {
-    int     number_of_cells;
-
-    int     number_of_int_cells;
-
-    int     number_of_ext_cells;
-
-    int     number_of_user_vars;
-
-    int     number_of_rec_user_vars;
-
-    double  next_neigh_cell_skin_factor;
+    int     number_of_cells;        /**< sum of internal and external cells */
+    int     number_of_int_cells;    /**< number of cells hosted on partition */
+    int     number_of_ext_cells;    /**< number of boundary cells hosted by neighboring partitions */
+    int     number_of_user_vars;    /**< number of user-defined cell-variables */
+    int     number_of_rec_user_vars;/**< number of recurrence-specific user-defined cell-variables */
+    double  next_neigh_cell_skin_factor; /**< multiplication factor for neighbor cell cutoff distance */
 
 } Cell_Dict_type;
 
+/**
+ * To modify [Face_Dict](@ref Face_Dict_type) options register the user-defined
+ * function `"user_set_face_dict"` (cf. [Registering User-Defined Functions]
+ * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
+ * function and use the `rcfd_set_dict_property_i()` function to modify the
+ * desired entry.
+ * Possible options are:
+ */
 typedef struct Face_Dict_struct
 {
-    int     number_of_int_faces;
-
-    int     number_of_ext_faces;
-
-    int     number_of_faces;
+    int number_of_int_faces;    /**< number of faces between internal cells */
+    int number_of_ext_faces;    /**< number of faces between internal and external cells */
+    int number_of_faces;        /**< sum of internal and external faces */
 
 } Face_Dict_type;
 
+/**
+ * To modify [Node_Dict](@ref Node_Dict_type) options register the user-defined
+ * function `"user_set_node_dict"` (cf. [Registering User-Defined Functions]
+ * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
+ * function and use the `rcfd_set_dict_property_i()` function to modify the
+ * desired entry.
+ * Possible options are:
+ */
 typedef struct Node_Dict_struct
 {
-    int     number_of_nodes;                /**< total number of unique nodes */
-
-    int     number_of_int_node_references;  /**< number of nodes referenced by internal cells (includes multiple counting) */
-
-    int     number_of_ext_node_references;  /**< number of nodes referenced by external cells (includes multiple counting) */
+    int number_of_nodes;                /**< number of unique cell nodes */
+    int number_of_int_node_references;  /**< number of nodes referenced by internal cells
+                                             (includes multiple counting) */
+    int number_of_ext_node_references;  /**< number of nodes referenced by external cells
+                                             (includes multiple counting) */
 
 } Node_Dict_type;
 
@@ -313,40 +523,40 @@ typedef enum {
     RCFD_PROBE_MAX
 } rcfd_probe_type;
 
+/**
+ * To modify [Dump_Dict](@ref Dump_Dict_type) options register the user-defined
+ * function `"user_set_dump_dict"` (cf. [Registering User-Defined Functions]
+ * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
+ * function.
+ * Within that user-defined function call one of the `rcfd_set_dict_property_*`
+ * functions, i.e.:
+ * - `rcfd_set_dict_property_i()`
+ * - `rcfd_set_dict_property_r_3d()`
+ *
+ * to modify the desired entry.
+ * Possible options are:
+ */
 typedef struct Dump_Dict_struct
 {
-    int     dump_interval;          /**< write interval for dump files */
-
-    int     overwrite_interval;     /**< overwrite interval for dump files */
-
-    int     dump_file_type;         /**< flag indicating dump file type */
-
+    int     dump_interval;          /**< write interval for dump files (`<1` means off) */
+    int     overwrite_interval;     /**< overwrite interval for dump files (`<1` means off) */
+    int     dump_file_type;         /**< flag indicating [dump file type](@ref rcfd_file_type) */
     short   multifile_output_on;    /**< flag indicating on/off status of multifile dump output */
-
     short   dump_vof;
 
-    short   **dump_cell_data; // [i_phase][i_data]
-
-    short   *dump_user_data;  // [i_user]
-
+    short   **dump_cell_data;       // [i_phase][i_data]
+    short   *dump_user_data;        // [i_user]
     short   *dump_rec_user_data;
 
     int     probe_interval;         /**< write interval for probe file */
-
     int     probe_count;            /**< global number of data probes */
 
     int     *probe_layer;           /**< array of probed cell layers */ // [i_probe]
-
     int     *probe_cell;            /**< array of probed cells */ // [i_probe]
-
     int     *probe_type;            /**< array of probe types (one of PROBE_TYPE) */ // [i_probe]
-
     int     *probe_phase;           /**< array of phase indices */ // [i_probe]
-
     int     *probe_data;            /**< array of data indices */ // [i_probe]
-
     double  *probe_value;           /**< value at probe coordinates */ // [i_probe]
-
     double  **probe_x;              /**< probe coordinates */ // [i_probe][i_dim]
 
 } Dump_Dict_type;

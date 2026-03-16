@@ -127,7 +127,6 @@ void write_solver_dict_toml(rCFD_type *rcfd, FILE *out)
         WRITE_DICT_PROPERTY_R(out, Solver_Dict, global_time_step);
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, max_fill_loops);
         WRITE_DICT_PROPERTY_R(out, Solver_Dict, face_swap_max_per_loop);
-        WRITE_DICT_PROPERTY_R(out, Solver_Dict, face_swap_min);
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, face_swap_max_loops);
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, local_diff_format);
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, number_of_drift_loops);
@@ -154,7 +153,6 @@ void write_phase_dict_toml(rCFD_type *rcfd, FILE *out)
             fprintf(out, "[[phases]]\n");
             WRITE_ARRAY_DICT_PROPERTY_I(out, Phase_Dict[i_phase], number_of_data);
             WRITE_ARRAY_DICT_PROPERTY_R(out, Phase_Dict[i_phase], time_step);
-            WRITE_ARRAY_DICT_PROPERTY_R(out, Phase_Dict[i_phase], shift_probability);
             WRITE_ARRAY_DICT_PROPERTY_R(out, Phase_Dict[i_phase], density);
             WRITE_ARRAY_DICT_PROPERTY_R(out, Phase_Dict[i_phase], heat_capacity);
             WRITE_ARRAY_DICT_PROPERTY_R(out, Phase_Dict[i_phase], reference_temperature);
@@ -203,8 +201,6 @@ void write_prep_dict_toml(rCFD_type *rcfd, FILE *out)
 
         WRITE_DICT_PROPERTY_B(out, Prep_Dict, tracer_reverse_direction_on);
         WRITE_DICT_PROPERTY_B(out, Prep_Dict, tracer_splitting_on);
-        WRITE_DICT_PROPERTY_B(out, Prep_Dict, tracer_avoid_information_lock_cells_on);
-        WRITE_DICT_PROPERTY_B(out, Prep_Dict, tracer_conservative_cross_partition_shifts_on);
 
         WRITE_DICT_PROPERTY_I(out, Prep_Dict, tracer_region_of_interest_exists);
         WRITE_DICT_PROPERTY_R(out, Prep_Dict, tracer_ROI_x_min);

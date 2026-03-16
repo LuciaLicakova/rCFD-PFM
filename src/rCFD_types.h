@@ -113,7 +113,6 @@ typedef struct Solver_Dict_struct
 
     double  face_swap_max_per_loop; /**< maximum fraction of data to exchange
                                          during face swap operation */
-    double  face_swap_min;          /**< currently unused */
     short   face_swap_max_loops;    /**< maximum number of loops for face swap operations */
     short   local_diff_format;      /**< [local diffusion format](@ref rcfd_local_diffusion_format):
                                          use either the viscosity of the carrier fluid or the
@@ -198,8 +197,6 @@ typedef struct Phase_Dict_struct
     double  time_step;              /**< phase-specific time step; only used in
                                          (ANSYS Fluent) preparation mode */
 
-    double  shift_probability;      // unused
-
     double  density;                /**< phase density */
 
     double  heat_capacity;          /**< heat capacity of phase */
@@ -270,10 +267,6 @@ typedef struct Prep_Dict_struct
                                              `0` off (forward), `1` on (backward) */
     short   tracer_splitting_on;        /**< switch on/off splitting of tracers in slow
                                              transport cells: `0` off, `1` on */
-    short   tracer_avoid_information_lock_cells_on; /**< switch on/off cell-to-cell shifts with
-                                                         c0 = c1: `0` off, `1` on */
-    short   tracer_conservative_cross_partition_shifts_on; /**< switch on/off mass conservation across
-                                                                partitions: `0` off, `1` on */
 
     short   tracer_region_of_interest_exists;   /**< switch on/off region of interest:
                                                      `0` off, `1` on */

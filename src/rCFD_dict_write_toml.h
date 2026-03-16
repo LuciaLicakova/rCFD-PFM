@@ -295,7 +295,7 @@ void write_rec_dict_toml(rCFD_type *rcfd, FILE *out)
  */
 void write_data_dict_toml(rCFD_type *rcfd, FILE *out)
 {
-    if(rcfd && out && myid == 0){
+    if(rcfd && out && myid == 0 && rcfd->Data_Dict){
 
         int i_phase, i_data, i_user;
 
@@ -352,7 +352,7 @@ void write_data_dict_toml(rCFD_type *rcfd, FILE *out)
  */
 void write_balance_dict_toml(rCFD_type *rcfd, FILE *out)
 {
-    if(rcfd && out && myid == 0){
+    if(rcfd && out && myid == 0 && rcfd->Balance_Dict){
 
         int i_phase, i_data;
 

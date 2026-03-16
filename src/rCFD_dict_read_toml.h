@@ -90,7 +90,6 @@ static const char* solver_dict_property_r[] =
     "vof_cutoff_limit",
     "global_time_step",
     "face_swap_max_per_loop",
-    "face_swap_min"
 };
 
 #if RP_NODE
@@ -106,7 +105,6 @@ static const char* phase_dict_property_i[] =
 static const char* phase_dict_property_r[] =
 {
     "time_step",
-    "shift_probability",
     "density",
     "heat_capacity",
     "reference_temperature",
@@ -126,8 +124,6 @@ static const char* prep_dict_property_i[] =
     "tracer_coarse_graining",
     "tracer_reverse_direction_on",
     "tracer_splitting_on",
-    "tracer_avoid_information_lock_cells_on",
-    "tracer_conservative_cross_partition_shifts_on",
     "tracer_region_of_interest_exists",
     //"tracer_random_walk_on", // int array, special treatment
     "interpolation_max_number_of_aligned_neigh_cells",

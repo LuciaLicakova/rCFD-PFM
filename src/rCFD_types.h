@@ -68,7 +68,6 @@
         short   max_fill_loops;
 
         double  face_swap_max_per_loop;
-        double  face_swap_min;
         short   face_swap_max_loops;
         short   local_diff_format;
 
@@ -120,8 +119,6 @@
 
         double      time_step;
 
-        double      shift_probability;
-
         double      density;
 
         double      heat_capacity;
@@ -161,8 +158,6 @@
 
         short   tracer_reverse_direction_on;
         short   tracer_splitting_on;
-        short   tracer_avoid_information_lock_cells_on;
-        short   tracer_conservative_cross_partition_shifts_on;
 
         short   tracer_region_of_interest_exists;
         double  tracer_ROI_x_min;

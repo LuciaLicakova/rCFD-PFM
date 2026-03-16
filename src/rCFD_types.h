@@ -77,7 +77,7 @@ typedef struct Solver_Dict_struct
                                                      fields (instead of tracers;
                                                      only used in preparation mode):
                                                      `0` (off), `1` (on) */
-    short   moving_geometry_on;
+    short   moving_geometry_on;     /**< switch on/off moving geometries: 0 (off), 1 (on) */
 
     /* sub-model params */
 

@@ -19,7 +19,7 @@
 | jump                 | the switchover to a new sequence                      |
 | state                | the current flow state, i.e. the current database used |
 | island               | a subregion of the simulation domain with an individual recurrence pattern (implementation incomplete) |
-| layer                | cell resolution level, where higher layers mean lower resolution |
+| layer                | cell resolution level, where higher layers mean lower resolution (implementation incomplete) |
 | (cell-to-cell) shift | an operation to mimic the convection process          |
 | (face) swap          | an operation to mimic the diffusion process           |
 
@@ -120,8 +120,7 @@ in order to easily access the correct per-layer or per-phase properties, respect
 | `"user_set_file_dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [File_Dict](file_dict.html) properties      |
 | `"user_set_solver_dict"`               | `void udf(void*)`              | in `rcfd_init()`; allows to set [Solver_Dict](solver_dict.html) properties  |
 | `"user_set_phase_dict"`                | `void udf(void*)`              | in `rcfd_init()`; allows to set [Phase_Dict](phase_dict.html) properties    |
-| `"user_set_tracer_dict"`               | `void udf(void*)`              | in `rcfd_init()`; allows to set [Tracer_Dict](tracer_dict.html) properties; only used in (ANSYS Fluent) preparation mode |
-| `"user_set_calibration_dict"`          | `void udf(void*)`              | in `rcfd_init()`; allows to set [Calibration_Dict](calibration_dict.html) properties; only used in preparation mode |
+| `"user_set_prep_dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [Prep_Dict](prep_dict.html) properties; only used in preparation mode |
 | `"user_set_norm_dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [Norm_Dict](norm_dict.html) properties; only used in preparation mode |
 | `"user_set_rec_dict"`                  | `void udf(void*)`              | in `rcfd_init()`; allows to set [Rec_Dict](rec_dict.html) properties        |
 | `"user_set_data_dict"`                 | `void udf(void*)`              | in `rcfd_init()`; allows to set [Data_Dict](data_dict.html) properties; only used in run mode |
@@ -162,11 +161,9 @@ can be set by using the various `rcfd_set_dict_property_*()` functions.
   and parameters.
 - For each phase, a [Phase_Dict](phase_dict.html) dictionary handles phase-specific
   settings, e.g. density and heat capacity.
-- The [Tracer_Dict](tracer_dict.html) dictionary allows to specify how tracers are
-  updated during database generation. These settings are only applicable in the
-  (ANSYS Fluent) preparation mode.
-- The [Calibration_Dict](calibration_dict.html) dictionary allows to specify how neighbor cells
-  are detected for creating additional cell-to-cell shifts during database generation.
+- The [Prep_Dict](prep_dict.html) dictionary allows to specify how tracers are updated
+  during database generation and how neighbor cells are detected for creating additional
+  cell-to-cell shifts during database generation.
   These settings are only applicable in preparation mode.
 - The [Norm_Dict](norm_dict.html) dictionary offers some options for the calculation
   of the recurrence norm. These settings are only applicable in preparation mode.
@@ -218,7 +215,7 @@ for direct access to the rCFD data.
 
 ## File Formats {#file_formats}
 
-All files are written in plain text format.
+All files except the cell-to-cell shift patterns are written in plain text format.
 Floating point numbers are stored in scientific notation.
 The base names of the files can be customized via the File dictionary
 
@@ -238,9 +235,9 @@ The naming scheme for these files is as follows:
 The content of these files is structured as follows:
 
 - for each frame:
-    - tracer count
-    - for each tracer:
-        - the list of cell-to-cell shift properties (cf. `C2C_format` in [Tracer_Dict](tracer_dict.html)),
+    - internal shift count, external shift count
+    - for each shift:
+        - the list of cell-to-cell shift properties,
           e.g.: start cell, start partition, end cell, end partition, weight
 
 

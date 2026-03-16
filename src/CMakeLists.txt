@@ -18,7 +18,6 @@ IF(MSVC)
     SET(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
 endif()
 
-#ADD_LIBRARY(rcfd_transport_lib SHARED rCFD_library.c)
 ADD_LIBRARY(rcfd_transport_lib SHARED ${SOURCE})
 SET_TARGET_PROPERTIES(rcfd_transport_lib PROPERTIES OUTPUT_NAME rcfd)
 

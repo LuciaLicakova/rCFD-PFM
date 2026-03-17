@@ -149,10 +149,14 @@ in order to easily access the correct per-layer or per-phase properties, respect
 
 Dictionary options, grid topology, and initial data values can be set during the
 initialization of rCFD (i.e. upon calling `rcfd_init()`) by registering corresponding
-user-defined functions.
+user-defined functions or setting up a [TOML](https://toml.io) configuration file.
 
-In each of the `user_set_*_dict()` functions, properties of the respective dictionary
-can be set by using the various `rcfd_set_dict_property_*()` functions.
+In case of using user-defind functions, each of the `user_set_*_dict()` functions
+allows to set properties of the respective dictionary by using the various
+`rcfd_set_dict_property_*()` functions.
+In case of using a configuration file, these dictionary properties can be specified
+as key/value pairs in corresponding tables in a TOML configuration file
+(cf. [Dictionaries](#dictionaries)).
 
 - The [File_Dict](file_dict.html) dictionary allows to use custom names for the various
   files read and written by the rCFD library.
@@ -371,6 +375,16 @@ The data is stored in csv format.
 Dictionary entries can be set by registering user-defined functions after
 creating an instance of rCFD via `rcfd_open()` or `rcfd_open_no_mpi()` and prior to
 initializing rCFD via `rcfd_init()`.
+Alternatively, dictionary entries can also be specified as key/value pairs in
+corresponding tables in a [TOML](https://toml.io) configuration file.
+By default, rCFD is looking for a file named *config.toml* in the root directory
+of a case setup and tries to read the dictionary entries from it.
+(A different file name can be passed to the library in the `argv` parameter of
+the rCFD open functions, e.g. `--config myconfig.toml`.)
+If in addition to the configuration file a user-defined function is setting the
+same dictionary property, the setting from the configuration file gets overwritten.
+If a property is neither specified in the configuration file nor in a user-defined
+function, a default value is used.
 
 - @subpage file_dict
 - @subpage solver_dict

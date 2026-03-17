@@ -52,25 +52,43 @@ extra_dict_props = {
         {
             'name': 'probe_cell_data',
             'type': 'vector',
-            'comment': 'add a probe location for phase-specific cell data',
+            'comment': 'add a probe location for phase-specific cell data (user-defined function only)',
             'default': 'none'
         },
         {
             'name': "probe_vof",
             'type': "vector",
-            'comment': "add a probe location for phase-specific vof",
+            'comment': "add a probe location for phase-specific vof (user-defined function only)",
             'default': 'none'
         },
         {
             'name': "probe_user",
             'type': "vector",
-            'comment': "add a probe location for user-defined data",
+            'comment': "add a probe location for user-defined data (user-defined function only)",
             'default': 'none'
         },
         {
             'name': "probe_rec_user",
             'type': "vector",
-            'comment': "add a probe location for recurrence-specific user-defined data",
+            'comment': "add a probe location for recurrence-specific user-defined data (user-defined function only)",
+            'default': 'none'
+        },
+        {
+            'name': "probe_type",
+            'type': "string",
+            'comment': "define probe type (`\"cell\"`, `\"vof\"`, `\"user\"` or `\"rec_user\"`) (TOML file only)",
+            'default': 'none'
+        },
+        {
+            'name': "probe_data",
+            'type': "int",
+            'comment': "define probe data index (for all probe types except `\"vof\"`) (TOML file only)",
+            'default': 'none'
+        },
+        {
+            'name': "probe_position",
+            'type': "vector",
+            'comment': "define probe position (TOML file only)",
             'default': 'none'
         }
     ]
@@ -221,7 +239,7 @@ def extract_dict_type_members_grouped(filename):
         # This handles multi-line comments by allowing any characters
         # (including newlines) within the comment block.
         member_pattern = re.compile(
-            r'(\w[\w\s\*]+)\s+(\*?\w[\w\d_]+)\s*;(\s*(/\*\*<[\s\S]*?\*/|///<[\s\S]*?)\s*)?'
+            r'(\w[\w\s\*]+)\s+(\**\w[\w\d_]+)\s*;(\s*(/\*\*<[\s\S]*?\*/|///<[\s\S]*?)\s*)?'
         )
 
         matches = member_pattern.findall(struct_body)

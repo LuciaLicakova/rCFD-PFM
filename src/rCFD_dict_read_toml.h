@@ -2090,6 +2090,9 @@ void read_dump_dict_toml(rCFD_type *rcfd)
 
                 property = toml_get(dump_phase_probe, "probe_type");
 
+                // Note: user and rec_user probes are not phase-specific and
+                // should be defined under [[dump.probes]] instead, but for now
+                // we allow them to be defined here as well.
                 if(property.type == TOML_INT64){
 
                     if(property.u.int64 < 0 || property.u.int64 >= RCFD_PROBE_MAX){

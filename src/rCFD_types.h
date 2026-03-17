@@ -27,6 +27,8 @@
  * - `rcfd_set_dict_property_s()`
  *
  * to modify the desired entry.
+ * Alternatively, Solver_Dict options may be specified in the TOML configuration
+ * file using a table with the header `[solver]`.
  * Possible options are:
  */
 typedef struct Solver_Dict_struct
@@ -133,6 +135,8 @@ typedef struct Solver_Dict_struct
  * (userdoc.html#register_user_defined_functions)) via the
  * `rcfd_register_user_function()` function and use the
  * `rcfd_set_dict_property_s()` function to modify the desired entry.
+ * Alternatively, File_Dict options may be specified in the TOML configuration
+ * file using a table with the header `[files]`.
  * Possible options are:
  */
 typedef struct File_Dict_struct
@@ -184,6 +188,8 @@ typedef struct File_Dict_struct
  * to modify the desired entry.
  * Note that each phase has its own properties and thus the `i_phase`
  * parameter must be specified properly.
+ * Alternatively, Phase_Dict options may be specified in the TOML configuration
+ * file using an array of tables with the header `[[phases]]`.
  * Possible options are:
  */
 typedef struct Phase_Dict_struct
@@ -252,6 +258,8 @@ typedef enum {
  * - `rcfd_set_dict_property_s()`
  *
  * to modify the desired entry.
+ * Alternatively, Prep_Dict options may be specified in the TOML configuration
+ * file using a table with the header `[prep]`.
  * Possible options are:
  */
 typedef struct Prep_Dict_struct
@@ -316,6 +324,8 @@ typedef struct Prep_Dict_struct
  * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
  * function and use the `rcfd_set_dict_property_i()` function to modify the
  * desired entry.
+ * Alternatively, Norm_Dict options may be specified in the TOML configuration
+ * file using a table with the header `[norm]`.
  * Possible options are:
  */
 typedef struct Norm_Dict_struct
@@ -347,6 +357,8 @@ typedef struct Norm_Dict_struct
  * - `rcfd_set_dict_property_s()`
  *
  * to modify the desired entry.
+ * Alternatively, Rec_Dict options may be specified in the TOML configuration
+ * file using a table with the header `[rec]`.
  * Possible options are:
  */
 typedef struct Rec_Dict_struct
@@ -392,6 +404,11 @@ typedef struct Rec_Dict_struct
  * Finally, global balancing for `generic`, `concentration` and `temperature`
  * data is done by summation over `cell phase volume`, `cell mass` and
  * `cell heat content`.
+ * Alternatively, Data_Dict options may be specified in the TOML configuration
+ * file using an array of tables with the header `[[data]]`, where each table
+ * in the array refers to a phase.
+ * All data items of a phase are specified via an array of sub-tables with the
+ * header `[[data.items]]`.
  * Possible options are:
  */
 typedef struct Data_Dict_struct
@@ -430,6 +447,12 @@ typedef struct Data_Dict_struct
  * - `rcfd_set_dict_property_s()`
  *
  * to modify the desired entry.
+ * Balance options are phase- and data-specific.
+ * Alternatively, Balance_Dict options may be specified in the TOML configuration
+ * file using an array of tables with the header `[[balances]]`, where each table
+ * in the array refers to a phase.
+ * All options for data items of a phase are specified via an array of sub-tables
+ * with the header `[[balances.items]]`.
  * Possible options are:
  */
 typedef struct Balance_Dict_struct
@@ -448,6 +471,10 @@ typedef struct Balance_Dict_struct
  * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
  * function and use the `rcfd_set_dict_property_i()` function to modify the
  * desired entry.
+ * Alternatively, Cell_Dict options may be specified in the TOML configuration
+ * file using a table with the header `[cells]`.
+ * Note that the number of int/ext cells must be given as an array containing a
+ * value for each compute node.
  * Possible options are:
  */
 typedef struct Cell_Dict_struct
@@ -467,6 +494,10 @@ typedef struct Cell_Dict_struct
  * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
  * function and use the `rcfd_set_dict_property_i()` function to modify the
  * desired entry.
+ * Alternatively, Face_Dict options may be specified in the TOML configuration
+ * file using a table with the header `[faces]`.
+ * Note that the number of int/ext faces must be given as an array containing a
+ * value for each compute node.
  * Possible options are:
  */
 typedef struct Face_Dict_struct
@@ -483,6 +514,10 @@ typedef struct Face_Dict_struct
  * (#register_user_defined_functions)) via the `rcfd_register_user_function()`
  * function and use the `rcfd_set_dict_property_i()` function to modify the
  * desired entry.
+ * Alternatively, Node_Dict options may be specified in the TOML configuration
+ * file using a table with the header `[nodes]`.
+ * Note that the number of nodes must be given as an array containing a value
+ * for each compute node.
  * Possible options are:
  */
 typedef struct Node_Dict_struct
@@ -527,6 +562,19 @@ typedef enum {
  * - `rcfd_set_dict_property_r_3d()`
  *
  * to modify the desired entry.
+ * Alternatively, Dump_Dict options may be specified in the TOML configuration
+ * file using a table with the header `[dump]`.
+ * Phase-specific settings are to be given via an array of sub-tables with the
+ * header `[[dump.phases]]`.
+ * Data-specific settings in a phase are to be given as an array (e.g.
+ * `dump_cell_data`).
+ * Phase-independent probes (user or rec_user as defined in Cell_Dict) can be
+ * defined via an array of sub-tables with the header `[[dump.probes]]`.
+ * Phase-specifc probes (cell data as defined in Data_Dict or vof) can be
+ * defined via an array of sub-tables with the header `[[dump.phases.probes]]`
+ * in the corresponding phase table.
+ * Data-specific probes (user, rec_user or cell data) require a data index to be
+ * defined.
  * Possible options are:
  */
 typedef struct Dump_Dict_struct
@@ -535,7 +583,7 @@ typedef struct Dump_Dict_struct
     int     overwrite_interval;     /**< overwrite interval for dump files (`<1` means off) */
     int     dump_file_type;         /**< flag indicating [dump file type](@ref rcfd_file_type) */
     short   multifile_output_on;    /**< switch on/off per-partition dump files: `0` (off), `1` (on) */
-    short   dump_vof;               /**< switch on/off writing of vof information: `0` (off), `1` (on) */
+    short   dump_vof;               /**< switch on/off writing of vof information (for all phases): `0` (off), `1` (on) */
 
     short   **dump_cell_data;       /**< switch on/off writing of each cell data of each phase: `0` (off), `1` (on) */ // [i_phase][i_data]
     short   *dump_user_data;        /**< switch on/off writing of each user cell data: `0` (off), `1` (on) */ // [i_user]

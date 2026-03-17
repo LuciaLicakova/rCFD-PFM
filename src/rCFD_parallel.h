@@ -1532,7 +1532,6 @@ void parallel_shift_data(rCFD_type *rcfd, int i_state, int i_phase, int i_frame,
                 for(i_shift = 0; i_shift < shifts_in_count; i_shift++){
 
                     rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0[i_shift] =
-
                         (double)rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in.w0char[i_shift] / 255.0;
                 }
             }

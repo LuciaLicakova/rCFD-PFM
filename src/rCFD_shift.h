@@ -811,7 +811,7 @@ int read_shifts_of_frame(rCFD_type* rcfd, FILE *fi, C2C_Shift_type* frame_shifts
 
 /**
  * @brief get metadata information for c2c shift files
- * @param rcfd          pointer to previously created rCFD instance
+ * @param rcfd              pointer to previously created rCFD instance
  * @param[out] file_type    receives file type (ascii or binary)
  * @param[out] shift_format receives shift format used in file
  * @param[out] shift_types  receives shift type count, i.e. 1 common or 2 separate

@@ -1681,9 +1681,9 @@ int set_solver_dict_property_s(void *handle, const char *property, const char *v
 
         if(strcmp(property, "report_priority") == 0){
 
-            if(strcmp(value, "notset") == 0){
+            if(strcmp(value, "trace") == 0){
 
-                rcfd->Solver_Dict->report_priority = RCFD_REPORT_NOTSET;
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_TRACE;
             }
             else if(strcmp(value, "debug") == 0){
 

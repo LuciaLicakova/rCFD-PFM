@@ -567,10 +567,10 @@ void report_log(rCFD_type* rcfd, int category, int priority, const char *format,
 void report_print0(rCFD_type* rcfd, const char *format, ...)
 {
     if (myid != 0) return;
-    rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_NOTSET][RCFD_REPORT_NOTSET]++;
+    rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_NOTSET][RCFD_REPORT_TRACE]++;
     va_list args;
     va_start(args, format);
-    report_write_line0(rcfd, RCFD_REPORT_NOTSET, vform(format, args));
+    report_write_line0(rcfd, RCFD_REPORT_TRACE, vform(format, args));
     va_end(args);
 }
 
@@ -583,10 +583,10 @@ void report_print0(rCFD_type* rcfd, const char *format, ...)
  */
 void report_print(rCFD_type* rcfd, const char *format, ...)
 {
-    rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_NOTSET][RCFD_REPORT_NOTSET]++;
+    rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_NOTSET][RCFD_REPORT_TRACE]++;
     va_list args;
     va_start(args, format);
-    report_write_line(rcfd, RCFD_REPORT_NOTSET, vform(format, args));
+    report_write_line(rcfd, RCFD_REPORT_TRACE, vform(format, args));
     va_end(args);
 }
 
@@ -879,7 +879,7 @@ void report_summary(rCFD_type* rcfd)
                             rcfd->Report->number_of_reports[i][RCFD_REPORT_UNKNOWN], rcfd->Report->number_of_reports[i][RCFD_REPORT_FATAL],
                             rcfd->Report->number_of_reports[i][RCFD_REPORT_ERROR],   rcfd->Report->number_of_reports[i][RCFD_REPORT_WARNING],
                             rcfd->Report->number_of_reports[i][RCFD_REPORT_INFO],    rcfd->Report->number_of_reports[i][RCFD_REPORT_DEBUG],
-                            rcfd->Report->number_of_reports[i][RCFD_REPORT_NOTSET]);
+                            rcfd->Report->number_of_reports[i][RCFD_REPORT_TRACE]);
     }
 
     if (!rcfd->Report->timing_on) return;

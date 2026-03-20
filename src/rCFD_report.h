@@ -472,7 +472,7 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
 
         if (lock_success != -1){
             fprintf(rcfd->Report->report_file0, "%s%s\n", report_get_priority_name(priority), message);
-            if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG || lock_required) fflush(rcfd->Report->report_file0);
+            if (rcfd->Report->fflush_on || priority <= RCFD_REPORT_DEBUG || lock_required) fflush(rcfd->Report->report_file0);
 
             if (lock_required)
                 report_unlock_file(rcfd->Report->report_file0);
@@ -482,7 +482,7 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
 
     if (rcfd->Report->console_output_on){
         Message0("%s%s\n", report_get_priority_name(priority), message);
-        if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG) fflush(stdout);
+        if (rcfd->Report->fflush_on || priority <= RCFD_REPORT_DEBUG) fflush(stdout);
     }
 #endif
 }
@@ -503,7 +503,7 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
 
         if (rcfd->Report->file_is_open){
             fprintf(rcfd->Report->report_file, "%s%s\n", report_get_priority_name(priority), message);
-            if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG) fflush(rcfd->Report->report_file);
+            if (rcfd->Report->fflush_on || priority <= RCFD_REPORT_DEBUG) fflush(rcfd->Report->report_file);
         }
         else if (rcfd->Report->file0_is_open){
 
@@ -521,7 +521,7 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
             }
             else{
                 Message("[%d] failed to lock report file for writing\n", myid);
-                if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG) fflush(stdout);
+                if (rcfd->Report->fflush_on || priority <= RCFD_REPORT_DEBUG) fflush(stdout);
             }
 #endif
         }
@@ -529,7 +529,7 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
 
     if (rcfd->Report->console_output_on){
         Message("%s%s\n", report_get_priority_name(priority), message);
-        if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG) fflush(stdout);
+        if (rcfd->Report->fflush_on || priority <= RCFD_REPORT_DEBUG) fflush(stdout);
     }
 #endif
 }

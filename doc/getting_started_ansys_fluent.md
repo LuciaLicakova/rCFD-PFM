@@ -20,14 +20,15 @@ Let's start with a quick examination of the files and folders in the rCFD projec
 - /third-party
 - /tutorials
 
-While **/doc** contains documentation, **/src** comprises the rCFD source code and **/tutorials** hosts a set of example cases (/tests and /third-party are not important at this point).
-For instance, **/tutorials/LidDrivenCavity_2D** serves as working directory for all associated (CFD and rCFD based) lid driven cavity simulations.
+While **doc** contains documentation, **src** comprises the rCFD source code and **tutorials** hosts a set of example cases
+(/tests and /third-party are not important at this point).
+For instance, **tutorials/LidDrivenCavity_2D** serves as working directory for all associated (CFD and rCFD based) lid driven cavity simulations.
 In the frame of this tutorial we will use the commercial software ANSYS Fluent to run all the conventional CFD simulations.
 
 
 ### 1. CFD Start-up Simulation {#tutorial1}
 
-We now take a closer look at the **/tutorials/LidDrivenCavity_2D** folder which containes four sub-folders 
+We now take a closer look at the **tutorials/LidDrivenCavity_2D** folder which contains four sub-folders
 (note that this folder structure is common to all tutorials)
 
 - /ansys_fluent
@@ -35,15 +36,15 @@ We now take a closer look at the **/tutorials/LidDrivenCavity_2D** folder which 
 - /post
 - /user_src
 
-In the first **/ansys_fluent** sub-directory the conventional CFD case setup is 
-provided (in our  case **LidDrivenCavity_2D_INIT.cas.h5**, with the capital letter kyeword **_INIT**
+In the first **ansys_fluent** sub-directory the conventional CFD case setup is
+provided (in our  case **LidDrivenCavity_2D_INIT.cas.h5**, with the capital letter suffix `_INIT`
 indicating the initial set-up file).
 
-Secondly, **/user_src** contains all user-defined functions for the CFD and rCFD simulations.
+Secondly, **user_src** contains all user-defined functions for the CFD and rCFD simulations.
 In case of conventional CFD simulations, post-processing monitors are defined in **CFD_user.c**.
 
-Finally, in the **/post** folder post_processing routines are provided for optional use and **/reference** 
-containes example output files for comparison.
+Finally, in the **post** folder post_processing routines are provided for optional use and **reference**
+contains example output files for comparison.
 
 Back in the tutorial's working directory, we find another **README.md** file together with four scheme
 files which serve as high-level control for the execution of CFD and rCFD simulations.
@@ -88,14 +89,13 @@ After some variable definitions a first set of scheme commands is collected into
 
     (ti-menu-load-string (format  #f "!cp ~a/~a_INIT.cas.h5 ." ANSYS_Fluent_dir ANSYS_Fluent_file))
     (ti-menu-load-string (format  #f "!cp ~a/CFD_user.c ." CFD_user_src_dir))
-
 )
 
 ```
 
 Essentially, `(CFD_1)` loads the ANSYS Fluent set-up file as well as the **CFD_user.c** file into the working directory of our tutorial.
 These scheme commands are executed by simply entering `(CFD_1)` into the console of ANSYS Fluent.
-In a second step, `(CFD_2)` compiles any user-defined functions into an ANSYS Fluent useable C library.
+In a second step, `(CFD_2)` compiles any user-defined functions into an ANSYS Fluent usable C library.
 
 ```
 (define (CFD_2)     ;; compile everything into libudf_cfd
@@ -145,13 +145,12 @@ Next, we define any additional setting, we want to consider during conventional 
     (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
                         \"CFD_write_energy::libudf_cfd\"
                          \"\"")
-
 )
 ```
 
-In this example, we just hook our user-defined monitor function to the CFD run 
-(Note, that our user function **CFD_write_energy** has been defined in **CFD_user.c** and 
-further that it has been compiled into **/libudf_cfd** by the **(CFD_2)** command.
+In this example, we just hook our user-defined monitor function to the CFD run
+(Note, that our user function **CFD_write_energy** has been defined in **CFD_user.c** and
+further that it has been compiled into **libudf_cfd** by the `(CFD_2)` command.
 
 At this point we are ready to start the CFD simulation by
 
@@ -161,14 +160,13 @@ At this point we are ready to start the CFD simulation by
     (do  ((i  0 (+ i  1)))
         ((= i  number_of_CFD_episodes))
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width))
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" timesteps_per_CFD_episode))
-
     )
 )
 ```
 Here, we essentially simulate **number_of_CFD_episodes** times **timesteps_per_CFD_episode** CFD timesteps of timestep width
-**simulation_timestep_width** (note that these quantities are defined on top of **rCFD_start.scm**.
+**simulation_timestep_width** (note that these quantities are defined at the top of **rCFD_start.scm**.
 
 
 After completing our CFD simulation, the resulting ANSYS Fluent case and data files are stored into the working directory by
@@ -179,7 +177,7 @@ After completing our CFD simulation, the resulting ANSYS Fluent case and data fi
     (ti-menu-load-string (format #f "/file/write-case-data ./~a_START.cas.h5 OK" ANSYS_Fluent_file))
 )
 ```
-Note the file name convention with the sub_name **_START** indicating that this instance of flow 
+Note the file name convention with the suffix `_START` indicating that this instance of flow
 represents a valid starting point for the generation of a database.
 
 In a last step, the working directory is cleaned up by
@@ -200,13 +198,13 @@ In a last step, the working directory is cleaned up by
 )
 ```
 
-Note that any monitors (in our case **CFD_start_energy.out**) will be stored into **/post/CFD_start**.
-Finally, this monitor can be visualized by the MATLAB post-processing script **/post/CFD_start_post.m** yielding a figure like this  
+Note that any monitors (in our case **CFD_start_energy.out**) will be stored into **post/CFD_start**.
+Finally, this monitor can be visualized by the MATLAB post-processing script **post/CFD_start_post.m** yielding a figure like this  
     ![start-up energies](../tutorials/LidDrivenCavity_2D/reference/CFD_start_energy.jpg)  
-For the sake of comparison, a corresponding pre-calculated sample monitor file is provided in **/reference**.
+For the sake of comparison, a corresponding pre-calculated sample monitor file is provided in **reference**.
 
 Instead of executing the scheme commands step by step, we could also run all of them by making use
-of the collective scheme command **(CFD_start)** defined in the scheme file.
+of the collective scheme command `(CFD_start)` defined in the scheme file.
 
 As a result, the folder structure is extended to
 
@@ -218,41 +216,41 @@ As a result, the folder structure is extended to
         - /CFD_start
     - /user_src
 
-At this point you can savely close ANSYS/Fluent.
+At this point you can safely close ANSYS Fluent.
 
-## 2. Run CFD reference simulation (optional)
+### 2. Run CFD reference simulation (optional) {#tutorial2}
 
-- start Ansys/fluent e.g. by **fluent 3ddp -t2 &** from this folder (with -t2 indicating the number of compute nodes)
-- from the file menu read the scheme file **cfd_run.scm**
-- type into fluent console (cfd_1), followed by (cfd_2), ..., (cfd_7); or simply **(cfd_run)**
+- start ANSYS Fluent e.g. by **fluent 3ddp -t2 &** from this folder (with -t2 indicating the number of compute nodes)
+- from the file menu read the scheme file **CFD_run.scm**
+- type into the ANSYS Fluent console `(CFD_1)`, followed by `(CFD_2)`, ..., `(CFD_7)`; or simply `(CFD_run)`
 
     - mixing indices *CFD_mix_ind.out* will be stored into             ./post/CFD
-    - center of gravity coords *CFD_CoG.out* will be stored into       ./post/CFD
+    - center of gravity coordinates *CFD_CoG.out* will be stored into  ./post/CFD
     - animation snap-shots will be stored into                         ./post/CFD (200 files),  
       example snapshot for time-step 10...  
     ![CFD_mix_snap](../tutorials/LidDrivenCavity_2D/reference/CFD_mix_0010.jpg)
-    - ANSYS/fluent transcript file *fluent_#data_#_#.trn* will be stored into ./post/CFD
+    - ANSYS Fluent transcript file *fluent_#data_#_#.trn* will be stored into ./post/CFD
     - two new files **LidDrivenCavity_2D_END_CFD_RUN.cas/dat.h5** will be stored into ./anysys_fluent
 
-- post-process the CFD mixing simulation by running the Matlab code **./post/CFD_reference.m**
+- post-process the CFD mixing simulation by running the Matlab code **CFD_reference.m** in the **post** folder
 
     - you should get two figures like this ...  
     ![CFD_CoG](../tutorials/LidDrivenCavity_2D/reference/CFD_CoG.jpg)  
     ![CFD_mix](../tutorials/LidDrivenCavity_2D/reference/CFD_mix_ind.jpg)  
 
-- close **Ansys/fluent**
-- for your convenience, sample output (i.e. CFD_mix_ind.out, CFD_CoG.out, CFD_mix_ind.out, CFD_mix_ind.jpg as well as one snap-shot CFD_mix_0010.jpg) 
-is provided in ./reference
+- close **ANSYS Fluent**
+- for your convenience, sample output (i.e. CFD_mix_ind.out, CFD_CoG.out, CFD_mix_ind.out, CFD_mix_ind.jpg as well as one snap-shot CFD_mix_0010.jpg)
+is provided in **reference**.
 
-### 3. Creating an rCFD Database {#tutorial2}
+### 3. Creating an rCFD Database {#tutorial3}
 
 As by now, we are able to run a conventional CFD simulation of lid driven cavity flow.
 Furthermore, we have extended the existing pure flow simulation by passive species propagation,
 which will serve as numerical validation base for subsequent rCFD simulations.
-In this sub-section, we will run conventional CFD simulations in order to generate a database for rCFD simulations.  
+In this sub-section, we will run conventional CFD simulations in order to generate a database for rCFD simulations.
 
 For this purpose, we restart ANSYS Fluent in our working directory and load the control file **rCFD_prep.scm**.
-This scheme file essentially has the same structure as the control file for the pure CFD simulations.  
+This scheme file essentially has the same structure as the control file for the pure CFD simulations.
 
 Upon loading a set of scheme variables is defined.
 Then `(rCFD_p1)` loads all necessary files into the working directory. Note that by
@@ -266,7 +264,7 @@ Then `(rCFD_p1)` loads all necessary files into the working directory. Note that
 all source files of the rCFD core code are temporarily loaded into our working directory.
 While the core code essentially contains all functionalities of the rCFD methodology,
 the very realization (i.e. which rCFD functions are chosen) is controlled by **rCFD_user_prep.h**
-which is located in the sub-folder **user_src** of our working directory (cf. [Section 4](#tutorial4)).
+which is located in the sub-folder **user_src** of our working directory (cf. [Section 5](#tutorial5)).
 
 ```
 (define (rCFD_p2)       ;; compile everything into libudf_rcfd_prep
@@ -284,7 +282,7 @@ which is located in the sub-folder **user_src** of our working directory (cf. [S
 ```
 
 Similar to the pure CFD simulations, `(rCFD_p2)` compiles all the provided rCFD source files into the new library **libudf_rcfd_prep**
-and `(rCFD_p3)` loads both – the ANSYS Fluent files with the **_START** extension and the two libraries (for pure CFD and for rCFD preparation).
+and `(rCFD_p3)` loads both – the ANSYS Fluent files with the `_START` suffix and the two libraries (for pure CFD and for rCFD preparation).
 
 ```
 (define (rCFD_p3)       ;; load start file, allocate UDMI's, load libudf_rcfd_prep and init rCFD vars
@@ -300,16 +298,16 @@ and `(rCFD_p3)` loads both – the ANSYS Fluent files with the **_START** extens
 
     (ti-menu-load-string (format #f "/file/read-data ./~a_START.dat.h5 OK" ANSYS_Fluent_file))
 
-    (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_init_all::libudf_rcfd_prep\"") 
+    (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_init_all::libudf_rcfd_prep\"")
 
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_write_Topo::libudf_rcfd_prep\"")
 )
 ```
 
 Note that with the last scheme command all rCFD functions will be initialized for the purpose of database generation 
-and the grid topology will be written into a new **/data/topo** folder.
+and the grid topology will be written into a new **data/topo** folder.
 
-The next command `(rCFD_p4)` defines any fluent settings which are additionally needed for the database generation.  
+The next command `(rCFD_p4)` defines any fluent settings which are additionally needed for the database generation.
 Essentially, three scalar transport equations are defined which will trace convective displacement fields.
 
 ```
@@ -339,17 +337,16 @@ Essentially, three scalar transport equations are defined which will trace conve
     (ti-menu-load-string "/define/boundary-conditions/set/wall
         1 6 7 11 12 13 14 16 17 18 ()
         phase-1
-        uds 
+        uds
             yes yes \"udf\" \"rCFD_wall_bc::libudf_rcfd_prep\"
             yes yes \"udf\" \"rCFD_wall_bc::libudf_rcfd_prep\"
             yes yes \"udf\" \"rCFD_wall_bc::libudf_rcfd_prep\"
-        uds-bc 
+        uds-bc
             no yes
             no yes
             no yes
         q"
     )
-
 
     (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
         \"CFD_write_gas_vol::libudf_cfd\"
@@ -370,17 +367,16 @@ Finally, we run a CFD simulation with on-the-fly database generation.
     (do  ((i  0 (+ i  1)))
             ((= i  number_of_monitoring_episodes))
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width))
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" monitoring_timesteps_per_episode))
     )
-
 )
 ```
 
-After completion of the database, fluent files **LidDrivenCavity_2D_END_rCFD_PREP.cas/dat.h5** are written by **(rCFD_p6)** 
-before the recurrence path and the recurrence matrix are written by **(rCFD_p7)**.
+After completion of the database, the ANSYS Fluent files **LidDrivenCavity_2D_END_rCFD_PREP.cas/dat.h5**
+are written by `(rCFD_p6)` before the recurrence path and the recurrence matrix are written by `(rCFD_p7)`.
 
-Finally, all rCFD variable are freed by **(rCFD_p8)** and the working directory is cleaned up by **(rCFD_p9)**.  
+Finally, all rCFD variable are freed by `(rCFD_p8)` and the working directory is cleaned up by `(rCFD_p9)`.
 At this point the resulting folder structure reads
 
 - /tutorials/LidDrivenCavity_2D
@@ -401,10 +397,10 @@ At this point the resulting folder structure reads
     - /user_src
 
 
-### 4. Running an rCFD Simulation {#tutorial3}
+### 4. Running an rCFD Simulation {#tutorial4}
 
 By now, we have successfully built a database for an rCFD simulation of lid driven cavity flow.
-In this section, we will actually run a rCFD simulation of species mixing.
+In this section, we will actually run an rCFD simulation of species mixing.
 For this purpose, we load the control file **rCFD_run.scm**.
 This scheme file essentially has the same structure as the two control files we have presented above.
 Upon loading, a set of scheme variables is defined.
@@ -430,11 +426,11 @@ As with pure CFD simulations, additional post-processing can be considered by `(
 Similar to the rCFD preparation step, the three remaining scheme commands `(rCFD_r6)`, `(rCFD_r7)` and `(rCFD_r8)` write
 the resulting ANSYS Fluent files, free all rCFD memory and clean up the working directory.
 
-Finally, all results of the rCFD simulation run are stored into **/post/rCFD** and can be post-processed by **rCFD_post.m**. 
+Finally, all results of the rCFD simulation run are stored into **post/rCFD** and can be post-processed by **rCFD_post.m**.
 Sample output include  
-    ![CFD_CoG](../tutorials/LidDrivenCavity_2D/reference/rCFD_mix_0010.jpg)  
-    ![CFD_CoG](../tutorials/LidDrivenCavity_2D/reference/rCFD_CoG.jpg)  
-    ![CFD_mix](../tutorials/LidDrivenCavity_2D/reference/rCFD_mix_ind.jpg)  
+    ![rCFD_mix_snap](../tutorials/LidDrivenCavity_2D/reference/rCFD_mix_0010.jpg)  
+    ![rCFD_CoG](../tutorials/LidDrivenCavity_2D/reference/rCFD_CoG.jpg)  
+    ![rCFD_mix](../tutorials/LidDrivenCavity_2D/reference/rCFD_mix_ind.jpg)  
 
 
 The final folder structure reads
@@ -458,17 +454,17 @@ The final folder structure reads
         - /rCFD
     - /user_src
 
-### 5. Customizing an rCFD Simulation {#tutorial4}
+### 5. Customizing an rCFD Simulation {#tutorial5}
 
 In the last three sections we have seen how CFD and rCFD simulations are controlled by scheme files.
 At some point, we mentioned that while **src** hosts the whole rCFD source code with all functionalities,
-the actual realization can be customized by user input through **rCFD_user_prep.h** and  **rCFD_user_run.h** 
+the actual realization can be customized by user input through **rCFD_user_prep.h** and  **rCFD_user_run.h**
 which are located in the **user_src** sub-folder.
 
-At this point we will just focus on the more complex **rCFD_user_run.h** file which has a very similar structure 
+At this point we will just focus on the more complex **rCFD_user_run.h** file which has a very similar structure
 as the **rCFD_user_prep** file.
 
-On top level, **rCFD_user.h** is organized into five sections, namely
+On top level, **rCFD_user_run.h** is organized into five sections, namely
 
 1. user definitions,
 2. user dictionaries,
@@ -510,33 +506,33 @@ After a couple of other definitions,
 #endif
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-defines and initializes a global variable that indicates whether the CoG monitor file should be opend in write mode or append mode.
+defines and initializes a global variable that indicates whether the CoG monitor file should be opened in write mode or append mode.
 The `#if` directive surrounding this section ensures that it is used only by compute nodes (cf. ANSYS Fluent Customization Manual).
 
 
-#### 4.2. User Dictionaries
+#### 5.2. User Dictionaries
 
 In the second section, the main user settings are communicated to the rCFD core code via dictionary entries.
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
 
-    void user_set_solver_dict(void *handle)
-    {
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "report_priority", RCFD_REPORT_INFO);
-        rcfd_set_dict_property_r(handle, "Solver_Dict", -1, -1, -1, "global_time_step", 0.025);
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 5);
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_frames", 200);
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "local_diff_on", 0);
-        rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "control_conc_sum_on", 0);  // since mix fields do not sum up to one
-    }
+void user_set_solver_dict(void *handle)
+{
+    rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "report_priority", RCFD_REPORT_INFO);
+    rcfd_set_dict_property_r(handle, "Solver_Dict", -1, -1, -1, "global_time_step", 0.025);
+    rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "time_steps_per_monitoring_interval", 5);
+    rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "number_of_frames", 200);
+    rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "local_diff_on", 0);
+    rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "control_conc_sum_on", 0);  // since mix fields do not sum up to one
+}
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 By means of the function `user_set_solver_dict()`, we overwrite default values for general solver settings
 (default values are given [here](userdoc.html#solver_dict)).
-The first line sets the reporting mode which in our case is set to just informations 
+The first line sets the reporting mode which in our case is set to just informational output
 (as opposed to e.g. **RCFD_REPORT_DEBUG**, which would result in way more output).
-in the second line the global recurrence timestep is set to 0.025 seconds (thus overwriting the default value of 1 s).
+In the second line the global recurrence timestep is set to 0.025 seconds (thus overwriting the default value of 1 s).
 The next line defines the number of pure CFD time-steps within an rCFD monitoring interval,
 the fourth defines the number of frames stored in the database (which, in turn, defines the size of the database)
 while the last entry just sets a flag to consider just global diffusion.
@@ -544,9 +540,9 @@ Note that depending on the type of value we want to set, the `rcfd_set_dict_prop
 i.e. `_r` for real (floating point) values, `_i` for integer numbers or `_s` for character strings.
 
 The next code sections consider the definition of [phases](userdoc.html#phase_dict)
-(in rCFD each phase is associated with its own cell-to-cell shift patterns) and 
-[data](userdoc.html#data_dict) fields. In the first two phase settings, the water phase 
-is linked to two data fields and the phase density is set to 1000.0 (kg/m3). In the following 
+(in rCFD each phase is associated with its own cell-to-cell shift patterns) and
+[data](userdoc.html#data_dict) fields. In the first two phase settings, the water phase
+is linked to two data fields and the phase density is set to 1000.0 (kg/m3). In the following
 settings the data field's types are set to concentration (as opposed to e.g. temperature data)
 and two diffusivities are defined.
 
@@ -583,12 +579,12 @@ void user_set_rec_dict(void *handle)
 
 A complete list of configurable dictionary entries can be found in the [User Documentation](userdoc.html#dictionaries) section of this manual.
 
-#### 4.3. User Initialization
+#### 5.3. User Initialization
 
-In the third section of **rCFD_user.h**, we define initial values for the data fields under consideration.
+In the third section of **rCFD_user_run.h**, we define initial values for the data fields under consideration.
 After accessing the corresponding rCFD variables `cell_centers` and `cell_data`, we
 just loop over all interior cells and depending on the cell's spatial position we define the water phase as being 'marked'.
-Note that these markers don't have to sum up to one although we defined the data as `concentration` since we switched off the 
+Note that these markers don't have to sum up to one although we defined the data as `concentration` since we switched off the
 `control_conc_sum_on` option in the solver dictionary.
 
 Note that many internal rCFD variables (like the cell center positions or the data fields) can be accessed via getter and
@@ -650,14 +646,15 @@ void user_init_data(void *handle, const short i_layer)
 
 Finally, the `rcfd_report0()` command writes an information to the output stream of compute node-0.
 
-#### 4.4. User Data Access
+#### 5.4. User Data Access
 
-In the present case, the next section of **rCFD_user.h** contains only one function defining the case-specific post-processing.
-Additional data access functions might control in- and outflow conditions 
+In the present case, the next section of **rCFD_user_run.h** contains only one function
+defining the case-specific post-processing.
+Additional data access functions might control in- and outflow conditions
 (feel free to stroll through other tutorials for an exploration of that).
 
-In our case, the `user_post` function is structured into five main parts. Witout diving into every detail their 
-main functionality is as follows.
+In our case, the `user_post` function is structured into five main parts.
+Without diving into every detail their main functionality is as follows.
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
 void user_post(void *handle)
@@ -667,7 +664,7 @@ void user_post(void *handle)
 #if 1   /* local vars */
 #endif
 
-    // assess data
+    // access data
     {
         ...
     }
@@ -699,10 +696,10 @@ void user_post(void *handle)
 }
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-In a first part, the rCFD variables of interest are accessed, by 
+In a first part, the rCFD variables of interest are accessed, by
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
-    // assess data
+    // access data
     {
         i_layer = rcfd_get_current_layer(handle);
 
@@ -755,12 +752,13 @@ befor in the next two sections, e.g. mean concentration values are deduced from 
     }
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 In this code section we loop over all interior cells of a given compute node and accumulate
-the variables `mass` and `mass_mix1`. After that we calculate the global sum of all compute node values by 
-`PRF_GRSUM1` before calculating the global mean.
+the variables `mass` and `mass_mix1`.
+After that we calculate the global sum of all compute node values by`PRF_GRSUM1` before
+calculating the global mean.
 
-In the next code section, we write these mean values to specific files (not detailed here, since this code 
-section represents just normal C-code). Finally, we transfer rCFD data fields to ANSYS fluent for 
-subsequent post-processing.
+In the next code section, we write these mean values to specific files (not detailed here,
+since this code section represents just normal C-code).
+Finally, we transfer rCFD data fields to ANSYS Fluent for subsequent post-processing.
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
     // nodes write data to UDMI 
@@ -787,9 +785,9 @@ subsequent post-processing.
 Here, we loop over ANSYS Fluent's cell thread and assign each ANSYS Fluent cell a corresponding rCFD data value.
 
 
-#### 4.5. User Function Registration
+#### 5.5. User Function Registration
 
-In the remaining section of **rCFD_user.h** we have to register the functions, we used in order to control our rCFD simulation.
+In the remaining section of **rCFD_user_run.h** we have to register the functions, we used in order to control our rCFD simulation.
 In our case this reads
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.c}
@@ -810,14 +808,14 @@ For further details on registering user-defined functions and a complete list of
 the corresponding section in the [User Documentation](userdoc.html#register_user_defined_functions) part of this manual.
 
 
-### 5. Conclusion {#tutorial5}
+### 6. Conclusion {#tutorial6}
 
 In order to run rCFD simulations, pure (conventional) CFD simulations have to be performed first to establish a database.
 In this user tutorial, we presented four high-level scheme files, which control
 
 1. spin-up CFD simulation until a valid start flow configuration is reached
 2. pure CFD reference simulations for the purpose of producing numerical validation data,
-3. CFD simulation with additional scalar transport equations for the generation of a rCFD database, as well as
+3. CFD simulation with additional scalar transport equations for the generation of an rCFD database, as well as
 4. rCFD simulation runs.
 
 Furthermore, we presented a code-level user input file, which controls rCFD simulations by
@@ -828,7 +826,7 @@ Furthermore, we presented a code-level user input file, which controls rCFD simu
 4. user data access (boundary conditions and soft sensing)
 5. user function registration
 
-While we presented this step-by-step approach just for the example of lid driven cavity flow, the methodical approach remains the same
-for all other examples given in this repository.  
-  
+While we presented this step-by-step approach just for the example of lid driven cavity flow,
+the methodical approach remains the same for all other examples given in this repository.
+
 **Congratulations – you just cleared the first hurdle on the way to mastering rCFD!**

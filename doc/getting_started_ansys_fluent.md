@@ -199,9 +199,11 @@ In a last step, the working directory is cleaned up by
 ```
 
 Note that any monitors (in our case **CFD_start_energy.out**) will be stored into **post/CFD_start**.
-Finally, this monitor can be visualized by the MATLAB post-processing script **post/CFD_start_post.m** yielding a figure like this  
-    ![start-up energies](../tutorials/LidDrivenCavity_2D/reference/CFD_start_energy.jpg)  
-For the sake of comparison, a corresponding pre-calculated sample monitor file is provided in **reference**.
+Finally, this monitor can be visualized by the MATLAB post-processing script **post/CFD_start_post.m** yielding a figure like this
+
+<img src="../tutorials/LidDrivenCavity_2D/reference/CFD_start_energy.jpg" width="600" onerror="this.onerror=null; this.src='CFD_start_energy.jpg';">
+
+For the sake of comparison, a corresponding pre-calculated sample monitor file is provided in the **reference** folder.
 
 Instead of executing the scheme commands step by step, we could also run all of them by making use
 of the collective scheme command `(CFD_start)` defined in the scheme file.
@@ -228,15 +230,15 @@ At this point you can safely close ANSYS Fluent.
     - center of gravity coordinates *CFD_CoG.out* will be stored into  ./post/CFD
     - animation snap-shots will be stored into                         ./post/CFD (200 files),  
       example snapshot for time-step 10...  
-    ![CFD_mix_snap](../tutorials/LidDrivenCavity_2D/reference/CFD_mix_0010.jpg)
+    <img src="../tutorials/LidDrivenCavity_2D/reference/CFD_mix_0010.jpg" width="600" onerror="this.onerror=null; this.src='CFD_mix_0010.jpg';">
     - ANSYS Fluent transcript file *fluent_#data_#_#.trn* will be stored into ./post/CFD
     - two new files **LidDrivenCavity_2D_END_CFD_RUN.cas/dat.h5** will be stored into ./anysys_fluent
 
 - post-process the CFD mixing simulation by running the Matlab code **CFD_reference.m** in the **post** folder
 
     - you should get two figures like this ...  
-    ![CFD_CoG](../tutorials/LidDrivenCavity_2D/reference/CFD_CoG.jpg)  
-    ![CFD_mix](../tutorials/LidDrivenCavity_2D/reference/CFD_mix_ind.jpg)  
+    <img src="../tutorials/LidDrivenCavity_2D/reference/CFD_CoG.jpg" width="600" onerror="this.onerror=null; this.src='CFD_CoG.jpg';">
+    <img src="../tutorials/LidDrivenCavity_2D/reference/CFD_mix_ind.jpg" width="600" onerror="this.onerror=null; this.src='CFD_mix_ind.jpg';">
 
 - close **ANSYS Fluent**
 - for your convenience, sample output (i.e. CFD_mix_ind.out, CFD_CoG.out, CFD_mix_ind.out, CFD_mix_ind.jpg as well as one snap-shot CFD_mix_0010.jpg)
@@ -427,11 +429,13 @@ Similar to the rCFD preparation step, the three remaining scheme commands `(rCFD
 the resulting ANSYS Fluent files, free all rCFD memory and clean up the working directory.
 
 Finally, all results of the rCFD simulation run are stored into **post/rCFD** and can be post-processed by **rCFD_post.m**.
-Sample output include  
-    ![rCFD_mix_snap](../tutorials/LidDrivenCavity_2D/reference/rCFD_mix_0010.jpg)  
-    ![rCFD_CoG](../tutorials/LidDrivenCavity_2D/reference/rCFD_CoG.jpg)  
-    ![rCFD_mix](../tutorials/LidDrivenCavity_2D/reference/rCFD_mix_ind.jpg)  
+Sample output include
 
+<img src="../tutorials/LidDrivenCavity_2D/reference/rCFD_mix_0010.jpg" width="600" onerror="this.onerror=null; this.src='rCFD_mix_0010.jpg';">
+
+<img src="../tutorials/LidDrivenCavity_2D/reference/rCFD_CoG.jpg" width="600" onerror="this.onerror=null; this.src='rCFD_CoG.jpg';">
+
+<img src="../tutorials/LidDrivenCavity_2D/reference/rCFD_mix_ind.jpg" width="600" onerror="this.onerror=null; this.src='rCFD_mix_ind.jpg';">
 
 The final folder structure reads
  

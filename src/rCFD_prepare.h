@@ -126,7 +126,7 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
 
     int     moving_geometry_on = rcfd->Solver_Dict->moving_geometry_on;
 
-    int     shifts_on_node_count, shifts_from_oher_node_count, global_shifts_count, c2c_interface_shifts_count;
+    int     shifts_on_node_count, shifts_from_oher_node_count, global_shifts_count;
     int     int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
 
     int     c0, node0, c1, node1, c0_min_dist;
@@ -134,7 +134,7 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
     int     *list_of_c0 = NULL;
 
     double  dist_sq, min_dist_sq, w0;
-double  interface_face_swap_diffusivity = 0.5;
+    double  interface_face_swap_diffusivity = rcfd->Solver_Dict->grid_interface_shift_weight;
     double  face_coords[3], c0_coords[3];
 
     double  *list_of_dist_sq = NULL;
@@ -372,11 +372,9 @@ double  interface_face_swap_diffusivity = 0.5;
 
                 free_lists_of_shift  (rcfd, rcfd->C2C_Interface);
 
-				c2c_interface_shifts_count = 1 * global_shifts_count;	// i.e., c0 -> c1 ( c1 -> c0 )
-
                 shift_allocate_lists (rcfd,
                                       rcfd->C2C_Interface,
-                                      c2c_interface_shifts_count,
+                                      global_shifts_count,
                                       RCFD_SHIFT_TYPE_PREPARATION);
 
                 for(i_shift = 0; i_shift < global_shifts_count; i_shift++){
@@ -390,13 +388,6 @@ double  interface_face_swap_diffusivity = 0.5;
                     if(node1 == myid){
 
                         prep_shift_add_to_interface_list(rcfd, c0, node0, c1, node1, w0);
-                        //prep_shift_add_to_interface_list(rcfd, c1, node1, c1, node1, (1.0 - w0));
-                    }
-
-                    if(node0 == myid){
-
-                        //prep_shift_add_to_interface_list(rcfd, c1, node1, c0, node0, w0);
-                        //prep_shift_add_to_interface_list(rcfd, c0, node0, c0, node0, (1.0 - w0));
                     }
                 }
             }
@@ -743,6 +734,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
                 }
             }
         }
+
     }
 
     // free local vars
@@ -1244,7 +1236,7 @@ double calc_projection_accuracy(const double *vec_c0_cal,
     double proj_pos[3] = {0.0, 0.0, 0.0};
     double weight;
 
-    // assume the weights sum up to 1, otherwise we would have to divide by weight
+    //assume the weights sum up to 1, otherwise we would have to divide by weight
     for(i_shift = 0; i_shift < new_shifts_count; i_shift++){
 
         for(i_dim = 0; i_dim < 3; i_dim++){
@@ -2262,11 +2254,9 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
             {
                 free_lists_of_shift(rcfd, &shifts_inside_node);
                 free_r_2d(shifts_inside_node_coord);
-                shifts_inside_node_coord = NULL;
 
                 free_lists_of_shift(rcfd, &shifts_to_my_node);
                 free_r_2d(shifts_to_my_node_coord);
-                shifts_to_my_node_coord = NULL;
             }
 
             // check shifts
@@ -3180,8 +3170,8 @@ int prep_write_rec_user(rCFD_type *rcfd)
 
             for(i_rec_user = 0; i_rec_user < rec_user_count; i_rec_user++){
 
-                fprintf(f_out, "%e ", _C(i_layer).rec_user[0][i_cell][i_rec_user]);
-            }
+                 fprintf(f_out, "%e ", _C(i_layer).rec_user[0][i_cell][i_rec_user]);
+             }
 
             fprintf(f_out, "\n");
         }

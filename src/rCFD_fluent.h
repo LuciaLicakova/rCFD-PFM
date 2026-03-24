@@ -155,6 +155,8 @@
 
             }}
 
+//max_fluent_cell_threads_id = PRF_GIHIGH1(max_fluent_cell_threads_id); // needed for sliding msh
+
             Fluent_Topo->max_fluent_cell_thread_id = max_fluent_cell_threads_id;
 
             Fluent_Topo->global_cell_thread_id = (int*)malloc((max_fluent_cell_threads_id + 1) * sizeof(int));
@@ -287,7 +289,8 @@
 
                 ct1 = F_C1_THREAD(i_fluent_face, t);
 
-                if((c0 >= 0)&&(c1 >= 0)){
+if((c0 >= 0)&&(c1 >= 0)&&
+   (THREAD_ID(ct0) == THREAD_ID(ct1))){ // otherwise interface face
 
                     if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
 
@@ -427,9 +430,8 @@
 
                 if(PRF_GISUM1(warning_interface_count) > 0){
 
-                    rcfd_report0(handle, RCFD_REPORT_ERROR,
-                                    "fluent_set_face_dict: grid interfaces detected - "
-                                    "please create interfaces only after rCFD initialization");
+                    rcfd_report0(handle, RCFD_REPORT_INFO,
+                                 "fluent_set_face_dict: grid interfaces detected");
                 }
 
                 rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_int_faces", number_of_int_faces);
@@ -1030,13 +1032,11 @@
     }
 
     /**
-     * @brief fills arrays of (per partition) interface cell ids and coords
+     * @brief fills array of (per partition) interface face coords
      *
      * @param handle    pointer to previously created rCFD instance
-     * @param interface_cell_count the (already known) number of interface cells on local node
-     * @param interface_cell_id the (to be filled) array of interface cell ids on local node
-     * @param interface_ghost_cell_coords_flattened the (to be filled, flattened) interface ghost cell coords 
-     on local node
+     * @param interface_face_count the (already known) number of interface faces on local node
+     * @param interface_face_coords_flattened the (to be filled, flattened) interface face coords on local node
      */
     void fluent_get_interface_face_coords(void   *handle,
                                           int     interface_face_count, 

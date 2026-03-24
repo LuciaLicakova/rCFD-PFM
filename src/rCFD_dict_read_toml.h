@@ -274,12 +274,22 @@ static const char* dump_dict_property_i_arr[] =
  */
 int read_config_toml(rCFD_type *rcfd, const char *filename)
 {
-    toml_result_t result = toml_parse_file_ex(filename);
+    FILE *fp = fopen(filename, "r");
+
+    if(!fp){
+
+        report_info(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                    "[%d] Failed to open config file: %s", myid, filename);
+        return -1;
+    }
+
+    toml_result_t result = toml_parse_file(fp);
+    fclose(fp);
 
     if(!result.ok){
 
         report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                     "[%d] %s", myid, result.errmsg);
+                     "[%d] Failed to parse config file: %s", myid, result.errmsg);
         return -1;
     }
 

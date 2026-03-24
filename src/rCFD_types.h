@@ -228,7 +228,7 @@ typedef struct Phase_Dict_struct
 
     int     number_of_user_vars;    /**< number of user-defined variables related to a specific phase */
 
-    double      *user;
+    double  *user;
 
 } Phase_Dict_type;
 
@@ -378,7 +378,8 @@ typedef struct Rec_Dict_struct
     short   number_of_adapt_vof_loops;  /**< if `adapt_vof_stitching_on` is on, defines the maximum
                                              number of iterations when adapting data to a new vof field */
 
-    int     seed;                   /**< value to initialize pseudo-random number generator (must be >= 0) */
+    int     seed;                   /**< value to initialize pseudo-random number generator (must be >= 0 or -1 if current
+                                         time should be used for initialization) */
 
 } Rec_Dict_type;
 

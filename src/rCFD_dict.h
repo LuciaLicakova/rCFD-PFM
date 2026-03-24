@@ -590,7 +590,7 @@ int set_rec_dict_property_i(void *handle, const char *property, int value)
         }
         else if(strcmp(property, "seed") == 0){
 
-            if(value < 0){
+            if(value < -1){
 
                 report_dict_invalid_value_i(rcfd, "rec", property, value);
                 return -1;

@@ -1155,7 +1155,7 @@ void rCFD_update_displacement_fields(rCFD_type *rcfd)
 void rCFD_create_shifts_from_grid_interfaces(void* myrcfd)
 {
 #if RP_NODE
-#define DEBUG_LOCAL 1
+#define DEBUG_LOCAL 0
 
     int interface_face_count = fluent_get_interface_face_count(myrcfd);
     int global_interface_face_count = PRF_GISUM1(interface_face_count);
@@ -1185,29 +1185,6 @@ void rCFD_create_shifts_from_grid_interfaces(void* myrcfd)
                                interface_face_coords_flattened);
 
     free(interface_face_coords_flattened);
-
-int i_fluent_cell, i_cell, i_layer = 0;
-double **cell_user = rcfd_get_cell_user(myrcfd, i_layer);
-Domain  *d = Get_Domain(1);
-Thread  *t = NULL;
-
-thread_loop_c( t, d){ if(FLUID_CELL_THREAD_P( t)){
-
-	begin_c_loop_int(i_fluent_cell, t){
-
-		i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
-
-		if(i_cell > -1){
-
-			C_UDMI(i_fluent_cell, t, 0) = cell_user[i_cell][0];
-			C_UDMI(i_fluent_cell, t, 1) = cell_user[i_cell][1];
-			C_UDMI(i_fluent_cell, t, 2) = cell_user[i_cell][2];
-		}
-		else
-			Message("\n [%2d] rCFD_create_shifts_from_grid_interfaces, i_cell <= -1", myid);
-
-	}end_c_loop_int(i_fluent_cell, t)
-}}
 
 #undef DEBUG_LOCAL
 #endif

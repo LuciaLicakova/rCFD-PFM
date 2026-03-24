@@ -1126,6 +1126,16 @@ int set_solver_dict_property_r(void *handle, const char *property, double value)
 
             rcfd->Solver_Dict->face_swap_max_per_loop = value;
         }
+        else if(strcmp(property, "grid_interface_shift_weight") == 0){
+
+            if((value <= 0) || (value > 1.0)){
+
+                report_dict_invalid_value_r(rcfd, "solver", property, value);
+                return -1;
+            }
+
+            rcfd->Solver_Dict->grid_interface_shift_weight = value;
+        }
         else{
 
             report_dict_unknown_property(rcfd, "solver", property, "real");

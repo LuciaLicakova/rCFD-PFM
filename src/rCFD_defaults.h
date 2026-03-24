@@ -89,9 +89,11 @@
 
         rcfd->Solver_Dict->max_fill_loops =   10;
 
-        rcfd->Solver_Dict->face_swap_max_per_loop =   (1./8.);
-        rcfd->Solver_Dict->face_swap_max_loops =      4;
-        rcfd->Solver_Dict->local_diff_format =        RCFD_LOCAL_DIFF_VISCOSITY_BASED;
+        rcfd->Solver_Dict->face_swap_max_per_loop =      (1./8.);
+        rcfd->Solver_Dict->face_swap_min =               (1./64.);
+        rcfd->Solver_Dict->face_swap_max_loops =         4;
+        rcfd->Solver_Dict->local_diff_format =           RCFD_LOCAL_DIFF_VISCOSITY_BASED;
+        rcfd->Solver_Dict->grid_interface_shift_weight = 0.5;
 
         rcfd->Solver_Dict->number_of_drift_loops =    1;
 

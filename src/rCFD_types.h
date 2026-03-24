@@ -46,7 +46,7 @@
         short   interpolation_on;
         short   shifts_from_displacement_fields_on;
         short   moving_geometry_on;
-        short   grid_interface_shifts_on;
+        short   grid_interface_shifts_on;           /**< switch on/off create shifts at grid interfaces: 0 (off), 1 (on) */
 
         /* sub-model params */
 
@@ -71,6 +71,7 @@
         double  face_swap_max_per_loop;
         short   face_swap_max_loops;
         short   local_diff_format;
+        double  grid_interface_shift_weight; /**< weight associated to shifts at grid interfaces: range ]0..1] */
 
         short   number_of_drift_loops;
 

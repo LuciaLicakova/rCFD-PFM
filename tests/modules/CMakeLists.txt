@@ -17,7 +17,7 @@ endif()
 
 SET(SOURCES main.c ${CMAKE_CURRENT_SOURCE_DIR}/../../src/rCFD_library.h)
 ADD_EXECUTABLE(rcfd_module_test ${SOURCES})
-SET_TARGET_PROPERTIES(rcfd_module_test PROPERTIES OUTPUT_NAME rcfd_test)
+SET_TARGET_PROPERTIES(rcfd_module_test PROPERTIES OUTPUT_NAME rcfd_module_test)
 
 IF(WIN32)
     TARGET_LINK_LIBRARIES(rcfd_module_test rcfd_transport_lib)

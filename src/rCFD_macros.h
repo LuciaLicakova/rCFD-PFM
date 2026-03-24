@@ -39,6 +39,8 @@
 
     #define     CLOCKTIME                       clock
     #define     REPORT_BUFFER_SIZE              1024
+    #define     RCFD_FILENAME_MAX               1024
+    #define     RCFD_DEFAULT_CONFIG_FILENAME    "config.toml"
     #define     READ_BUFFER_SIZE                256
 
     // NOTE: implementation of multiple cell layers is currently incomplete

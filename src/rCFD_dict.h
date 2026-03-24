@@ -590,7 +590,7 @@ int set_rec_dict_property_i(void *handle, const char *property, int value)
         }
         else if(strcmp(property, "seed") == 0){
 
-            if(value < 0){
+            if(value < -1){
 
                 report_dict_invalid_value_i(rcfd, "rec", property, value);
                 return -1;
@@ -1244,8 +1244,11 @@ int set_prep_dict_property_r(void *handle, int i_phase, const char *property, do
                 return -1;
             }
 
-            if(!rcfd->Prep_Dict->tracer_random_walk_velocity_ratio)
+            if(!rcfd->Prep_Dict->tracer_random_walk_velocity_ratio){
+
+                report_dict_invalid_memory(rcfd, "prep", property, "real");
                 return -1;
+            }
 
             rcfd->Prep_Dict->tracer_random_walk_velocity_ratio[i_phase] = value;
         }
@@ -1678,9 +1681,9 @@ int set_solver_dict_property_s(void *handle, const char *property, const char *v
 
         if(strcmp(property, "report_priority") == 0){
 
-            if(strcmp(value, "notset") == 0){
+            if(strcmp(value, "trace") == 0){
 
-                rcfd->Solver_Dict->report_priority = RCFD_REPORT_NOTSET;
+                rcfd->Solver_Dict->report_priority = RCFD_REPORT_TRACE;
             }
             else if(strcmp(value, "debug") == 0){
 
@@ -1868,6 +1871,12 @@ int set_file_dict_property_s(void *handle, const char *property, const char *val
             free(rcfd->File_Dict->local_diff_filename);
             rcfd->File_Dict->local_diff_filename            = (char*)malloc((strlen(value)+1)*sizeof(char));
             strcpy(rcfd->File_Dict->local_diff_filename, value);
+        }
+        else if(strcmp(property, "rec_user_filename") == 0){
+
+            free(rcfd->File_Dict->rec_user_filename);
+            rcfd->File_Dict->rec_user_filename            = (char*)malloc((strlen(value)+1)*sizeof(char));
+            strcpy(rcfd->File_Dict->rec_user_filename, value);
         }
         else if(strcmp(property, "Jump_filename") == 0){
 

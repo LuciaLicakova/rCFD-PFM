@@ -472,7 +472,7 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
 
         if (lock_success != -1){
             fprintf(rcfd->Report->report_file0, "%s%s\n", report_get_priority_name(priority), message);
-            if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG || lock_required) fflush(rcfd->Report->report_file0);
+            if (rcfd->Report->fflush_on || priority <= RCFD_REPORT_DEBUG || lock_required) fflush(rcfd->Report->report_file0);
 
             if (lock_required)
                 report_unlock_file(rcfd->Report->report_file0);
@@ -482,7 +482,7 @@ void report_write_line0(rCFD_type* rcfd, int priority, const char *message)
 
     if (rcfd->Report->console_output_on){
         Message0("%s%s\n", report_get_priority_name(priority), message);
-        if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG) fflush(stdout);
+        if (rcfd->Report->fflush_on || priority <= RCFD_REPORT_DEBUG) fflush(stdout);
     }
 #endif
 }
@@ -503,7 +503,7 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
 
         if (rcfd->Report->file_is_open){
             fprintf(rcfd->Report->report_file, "%s%s\n", report_get_priority_name(priority), message);
-            if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG) fflush(rcfd->Report->report_file);
+            if (rcfd->Report->fflush_on || priority <= RCFD_REPORT_DEBUG) fflush(rcfd->Report->report_file);
         }
         else if (rcfd->Report->file0_is_open){
 
@@ -521,7 +521,7 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
             }
             else{
                 Message("[%d] failed to lock report file for writing\n", myid);
-                if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG) fflush(stdout);
+                if (rcfd->Report->fflush_on || priority <= RCFD_REPORT_DEBUG) fflush(stdout);
             }
 #endif
         }
@@ -529,7 +529,7 @@ void report_write_line(rCFD_type* rcfd, int priority, const char *message)
 
     if (rcfd->Report->console_output_on){
         Message("%s%s\n", report_get_priority_name(priority), message);
-        if (rcfd->Report->fflush_on || priority == RCFD_REPORT_DEBUG) fflush(stdout);
+        if (rcfd->Report->fflush_on || priority <= RCFD_REPORT_DEBUG) fflush(stdout);
     }
 #endif
 }
@@ -567,10 +567,10 @@ void report_log(rCFD_type* rcfd, int category, int priority, const char *format,
 void report_print0(rCFD_type* rcfd, const char *format, ...)
 {
     if (myid != 0) return;
-    rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_NOTSET][RCFD_REPORT_NOTSET]++;
+    rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_NOTSET][RCFD_REPORT_TRACE]++;
     va_list args;
     va_start(args, format);
-    report_write_line0(rcfd, RCFD_REPORT_NOTSET, vform(format, args));
+    report_write_line0(rcfd, RCFD_REPORT_TRACE, vform(format, args));
     va_end(args);
 }
 
@@ -583,10 +583,10 @@ void report_print0(rCFD_type* rcfd, const char *format, ...)
  */
 void report_print(rCFD_type* rcfd, const char *format, ...)
 {
-    rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_NOTSET][RCFD_REPORT_NOTSET]++;
+    rcfd->Report->number_of_reports[RCFD_REPORT_CATEGORY_NOTSET][RCFD_REPORT_TRACE]++;
     va_list args;
     va_start(args, format);
-    report_write_line(rcfd, RCFD_REPORT_NOTSET, vform(format, args));
+    report_write_line(rcfd, RCFD_REPORT_TRACE, vform(format, args));
     va_end(args);
 }
 
@@ -805,8 +805,8 @@ void report_dict_invalid_data(rCFD_type *rcfd, const char *dict, const char *pro
 void report_dict_invalid_memory(rCFD_type *rcfd, const char *dict, const char *property, const char *property_type)
 {
     report_error (rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                  "Failed to set %s property '%s' in %s dict - memory not allocated",
-                  property_type, property, dict);
+                  "Failed to set %s property '%s' in %s dict - memory not allocated on proc %d",
+                  property_type, property, dict, myid);
 }
 void report_dict_invalid_value_i(rCFD_type *rcfd, const char *dict, const char *property, int value)
 {
@@ -879,7 +879,7 @@ void report_summary(rCFD_type* rcfd)
                             rcfd->Report->number_of_reports[i][RCFD_REPORT_UNKNOWN], rcfd->Report->number_of_reports[i][RCFD_REPORT_FATAL],
                             rcfd->Report->number_of_reports[i][RCFD_REPORT_ERROR],   rcfd->Report->number_of_reports[i][RCFD_REPORT_WARNING],
                             rcfd->Report->number_of_reports[i][RCFD_REPORT_INFO],    rcfd->Report->number_of_reports[i][RCFD_REPORT_DEBUG],
-                            rcfd->Report->number_of_reports[i][RCFD_REPORT_NOTSET]);
+                            rcfd->Report->number_of_reports[i][RCFD_REPORT_TRACE]);
     }
 
     if (!rcfd->Report->timing_on) return;

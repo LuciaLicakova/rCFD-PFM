@@ -117,11 +117,10 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
                                double *interface_face_coords_flattened)
 {
 #if RP_NODE
-#define DEBUG_LOCAL 1
+#define DEBUG_LOCAL 0
 
     if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION) return -1;
 
-    if(!rcfd->Solver_Dict->grid_interface_shifts_on) return -1;
 #if 1
     int     i_dim, i_face, i_cell, i_node, i_shift, i_layer = 0;
 
@@ -134,8 +133,8 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
 
     int     *list_of_c0 = NULL;
 
-    double  dist_sq, min_dist_sq, w0, tmp;
-	double  interface_face_swap_diffusivity = 0.2;
+    double  dist_sq, min_dist_sq, w0;
+double  interface_face_swap_diffusivity = 0.5;
     double  face_coords[3], c0_coords[3];
 
     double  *list_of_dist_sq = NULL;
@@ -147,14 +146,14 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
     // allocate and init local vars, set valid_shifts_count to zero
     {
         shift_initialize_lists(rcfd, &shifts_on_node);
-        shift_initialize_lists(rcfd, &global_shifts      );
+        shift_initialize_lists(rcfd, &global_shifts );
 
         if(interface_face_count > 0){
 
             shift_allocate_lists(rcfd, &shifts_on_node, interface_face_count, RCFD_SHIFT_TYPE_PREPARATION);
         }
 
-        shifts_on_node_count =     0;
+        shifts_on_node_count = 0;
 
         if(DEBUG_LOCAL){
 
@@ -187,8 +186,6 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
                     c1 = i_cell;
                 }
             }
-
-            if((c1 != -1) && myid == 9) _C(i_layer).user[c1][1] = 1.0;
         }
 
         // adapt c1_coords to (ghost cell's) c0_coords
@@ -234,8 +231,6 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
                 }
 
                 shifts_on_node_count++;
-
-                if(myid == 9) _C(i_layer).user[c0_min_dist][0] = 1.0;
             }
             else{
 
@@ -294,7 +289,7 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
                        (is_point_inside_box(c0_coords, _C(i_layer).x_min_node, _C(i_layer).x_max_node))){
 
                         min_dist_sq = global_shifts.dist_sq[i_shift];
-						tmp = min_dist_sq;
+
                         c0_min_dist = -1;
 
                         for(i_cell = 0; i_cell < int_cell_count; i_cell++){
@@ -314,33 +309,10 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
                             global_shifts.dist_sq[i_shift] = min_dist_sq;
 
                             shifts_on_node_count++;
-
-							if((myid == 9) && (shifts_on_node_count == 100)){
-
-								report_info(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-											"[%2d] prep_shift_from_interfaces - loop all cells c0_coords %e %e %e",
-											myid, c0_coords[0], c0_coords[1], c0_coords[2]);
-
-								report_info(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-											"[%2d] prep_shift_from_interfaces - loop all cells global_shifts.dist_sq[i_shift] %e",
-											myid, tmp);
-
-								report_info(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-											"[%2d] prep_shift_from_interfaces - loop all cells c0_min_dist %d node1 %d min_dist_sq %e",
-											myid, c0_min_dist, global_shifts.node1[i_shift], min_dist_sq);
-							}
-
-			                if(myid == 9) _C(i_layer).user[c0_min_dist][2] = 1.0;
-
                         }
                     }
                 }
             }
-
-            report_info(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                        "[%2d] prep_shift_from_interfaces - adapted %d shifts on other node",
-                        myid, shifts_on_node_count);
-
         }
 
         // node-zero adapts global list and broadcasts it to all nodes
@@ -348,8 +320,8 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
 
             if(myid == 0){
 
-                list_of_c0 =        (int*)malloc   (global_shifts_count * sizeof(int));
-                list_of_dist_sq =   (double*)malloc(global_shifts_count * sizeof(double));
+                list_of_c0 =      (int*)malloc   (global_shifts_count * sizeof(int));
+                list_of_dist_sq = (double*)malloc(global_shifts_count * sizeof(double));
 
                 shifts_from_oher_node_count = 0;
 
@@ -400,7 +372,7 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
 
                 free_lists_of_shift  (rcfd, rcfd->C2C_Interface);
 
-				c2c_interface_shifts_count = 4 * global_shifts_count;	// i.e., c0 -> c1 | c1 -> c0 | c0 -> c0 | c1 -> c1
+				c2c_interface_shifts_count = 1 * global_shifts_count;	// i.e., c0 -> c1 ( c1 -> c0 )
 
                 shift_allocate_lists (rcfd,
                                       rcfd->C2C_Interface,
@@ -418,13 +390,13 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
                     if(node1 == myid){
 
                         prep_shift_add_to_interface_list(rcfd, c0, node0, c1, node1, w0);
-                        prep_shift_add_to_interface_list(rcfd, c1, node1, c1, node1, (1.0 - w0));
+                        //prep_shift_add_to_interface_list(rcfd, c1, node1, c1, node1, (1.0 - w0));
                     }
 
                     if(node0 == myid){
 
-                        prep_shift_add_to_interface_list(rcfd, c1, node1, c0, node0, w0);
-                        prep_shift_add_to_interface_list(rcfd, c0, node0, c0, node0, (1.0 - w0));
+                        //prep_shift_add_to_interface_list(rcfd, c1, node1, c0, node0, w0);
+                        //prep_shift_add_to_interface_list(rcfd, c0, node0, c0, node0, (1.0 - w0));
                     }
                 }
             }

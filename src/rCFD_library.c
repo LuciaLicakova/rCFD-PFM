@@ -393,6 +393,26 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
 }
 
 /**
+ * @brief updates per-partition bounding box coords (needed for moving_geometry_on)
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_update_partition_bounding_box(void *handle, int i_layer)
+{
+#if RP_NODE
+    if(!handle) return -1;
+
+    rCFD_type *rcfd = (rCFD_type*)handle;
+
+    topo_init_bounding_box(rcfd, i_layer);
+
+    return 0;
+#endif
+    return -1;
+}
+/**
  * @brief generate primary cell-to-cell shifts from continuous displacement fields,
  *        additional shifts may be generated after this function has succeeded by
  *        calling rcfd_interpolate_shifts()
@@ -448,6 +468,65 @@ int rcfd_create_shifts_from_displacement_fields(void *handle)
                 report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
                              "rcfd_create_shifts_from_displacement_fields: shifts_from_displacement_fields_on is turned off");
             return -1;
+        }
+
+        return 0;
+    }
+#endif // RP_NODE
+
+    return -1;
+}
+
+/**
+ * @brief create cell-to-cell shifts for grid interfaces (in order to prevent information locks)
+ *
+ * @param handle    pointer to previously created rCFD instance
+ * @param interface_face_count the number of (per partition) interface cells
+ * @param interface_cell_id an array of indices for interface cells on local partition
+ * @param interface_face_coords_flattened an array of coords for interface ghost cells on local partition 
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_shift_from_interfaces(void   *handle, 
+                               int     interface_face_count, 
+                               double *interface_face_coords_flattened)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "[%d] rcfd_shift_from_interfaces:"
+                         "creating shifts only possible in preparation mode", myid);
+            return -1;
+        }
+
+        if(!rcfd->Solver_Dict->grid_interface_shifts_on) return 0;
+
+        int interface_shift_count = prep_shift_from_interfaces(rcfd,
+                                                               interface_face_count, 
+                                                               interface_face_coords_flattened);
+
+        int error_flag = PRF_GILOW1(interface_shift_count);
+
+        if(error_flag < 0){
+
+            report_error0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "rcfd_shift_from_interfaces: prep_shift_from_interfaces failed");
+        }
+        else{
+
+            int global_interface_shift_count = PRF_GISUM1(interface_shift_count);
+
+            if(global_interface_shift_count > 0){
+
+                report_info0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                             "rcfd_shift_from_interfaces: created %d interface shifts", 
+                             global_interface_shift_count);
+            }
         }
 
         return 0;

@@ -1048,6 +1048,8 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
                 }
             }
         }end_c_loop(i_fluent_cell, t)}
+
+        rcfd_update_partition_bounding_box(myrcfd, i_layer);
     }
 
     if((local_diff_on) &&
@@ -1144,6 +1146,48 @@ void rCFD_update_displacement_fields(rCFD_type *rcfd)
 
     rCFD_reset_displacement_fields(rcfd);
 #endif // RP_NODE
+}
+
+/**
+ * @brief darns grid interfaces by connecting interfaces cells by cell-to-cell shifts
+ * @param rcfd  pointer to previously created rCFD instance
+ */
+void rCFD_create_shifts_from_grid_interfaces(void* myrcfd)
+{
+#if RP_NODE
+#define DEBUG_LOCAL 0
+
+    int interface_face_count = fluent_get_interface_face_count(myrcfd);
+    int global_interface_face_count = PRF_GISUM1(interface_face_count);
+
+    if(global_interface_face_count == 0) return;
+
+    double  *interface_face_coords_flattened = NULL;
+
+    if(interface_face_count > 0){
+
+        interface_face_coords_flattened = malloc(3 * interface_face_count * sizeof(double));
+    }
+
+    fluent_get_interface_face_coords(myrcfd,
+                                     interface_face_count,
+                                     interface_face_coords_flattened);
+
+    if(DEBUG_LOCAL){
+
+        Message("\n[%2d] rCFD_create_shifts_from_grid_interfaces: interface face node/global %d/%d",
+            myid, interface_face_count, global_interface_face_count);
+    }
+
+    // will be forwarded to prep_shift_from_interfaces
+    rcfd_shift_from_interfaces(myrcfd,
+                               interface_face_count,
+                               interface_face_coords_flattened);
+
+    free(interface_face_coords_flattened);
+
+#undef DEBUG_LOCAL
+#endif
 }
 
 /**
@@ -1581,6 +1625,8 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
                 rcfd_create_shifts_from_displacement_fields(myrcfd);
 
                 rcfd_interpolate_shifts(myrcfd);
+
+                rCFD_create_shifts_from_grid_interfaces(myrcfd);
             }
         }
         // else tracer based shifts ...

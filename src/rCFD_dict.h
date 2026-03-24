@@ -152,7 +152,23 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         }
         else if(strcmp(property, "moving_geometry_on") == 0){
 
+            if(!((value == 0) || (value == 1))){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
+
             rcfd->Solver_Dict->moving_geometry_on = value;
+        }
+        else if(strcmp(property, "grid_interface_shifts_on") == 0){
+
+            if(!((value == 0) || (value == 1))){
+
+                report_dict_invalid_value_i(rcfd, "solver", property, value);
+                return -1;
+            }
+
+            rcfd->Solver_Dict->grid_interface_shifts_on = value;
         }
         else if(strcmp(property, "max_number_of_cells_per_time_step") == 0){
 
@@ -416,14 +432,6 @@ int set_prep_dict_property_i(void *handle, int i_phase, const char *property, in
         else if(strcmp(property, "tracer_reverse_direction_on") == 0){
 
             rcfd->Prep_Dict->tracer_reverse_direction_on = value;
-        }
-        else if(strcmp(property, "tracer_avoid_information_lock_cells_on") == 0){
-
-            rcfd->Prep_Dict->tracer_avoid_information_lock_cells_on = value;
-        }
-        else if(strcmp(property, "tracer_conservative_cross_partition_shifts_on") == 0){
-
-            rcfd->Prep_Dict->tracer_conservative_cross_partition_shifts_on = value;
         }
         else if(strcmp(property, "interpolation_format") == 0){
 
@@ -1118,9 +1126,15 @@ int set_solver_dict_property_r(void *handle, const char *property, double value)
 
             rcfd->Solver_Dict->face_swap_max_per_loop = value;
         }
-        else if(strcmp(property, "face_swap_min") == 0){
+        else if(strcmp(property, "grid_interface_shift_weight") == 0){
 
-            rcfd->Solver_Dict->face_swap_min = value;
+            if((value <= 0) || (value > 1.0)){
+
+                report_dict_invalid_value_r(rcfd, "solver", property, value);
+                return -1;
+            }
+
+            rcfd->Solver_Dict->grid_interface_shift_weight = value;
         }
         else{
 
@@ -1167,10 +1181,6 @@ int set_phase_dict_property_r(void *handle, int i_phase, const char *property, d
         if(strcmp(property, "time_step") == 0){
 
             rcfd->Phase_Dict[i_phase].time_step = value;
-        }
-        else if(strcmp(property, "shift_probability") == 0){
-
-            rcfd->Phase_Dict[i_phase].shift_probability = value;
         }
         else if(strcmp(property, "density") == 0){
 

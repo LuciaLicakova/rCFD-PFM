@@ -66,10 +66,10 @@
         rcfd->Solver_Dict->data_binarization_on =      0;
         rcfd->Solver_Dict->data_drifting_on =          0;
         rcfd->Solver_Dict->balance_correction_on =     1;
-        rcfd->Solver_Dict->on_the_fly_post_on =        1;
         rcfd->Solver_Dict->interpolation_on =          0;
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
         rcfd->Solver_Dict->moving_geometry_on =        0;
+        rcfd->Solver_Dict->grid_interface_shifts_on =  1;
 
         rcfd->Solver_Dict->max_number_of_cells_per_time_step = 10;
 
@@ -89,10 +89,11 @@
 
         rcfd->Solver_Dict->max_fill_loops =   10;
 
-        rcfd->Solver_Dict->face_swap_max_per_loop =   (1./8.);
-        rcfd->Solver_Dict->face_swap_min =            (1./64.);
-        rcfd->Solver_Dict->face_swap_max_loops =      4;
-        rcfd->Solver_Dict->local_diff_format =        RCFD_LOCAL_DIFF_VISCOSITY_BASED;
+        rcfd->Solver_Dict->face_swap_max_per_loop =      (1./8.);
+        rcfd->Solver_Dict->face_swap_min =               (1./64.);
+        rcfd->Solver_Dict->face_swap_max_loops =         4;
+        rcfd->Solver_Dict->local_diff_format =           RCFD_LOCAL_DIFF_VISCOSITY_BASED;
+        rcfd->Solver_Dict->grid_interface_shift_weight = 0.5;
 
         rcfd->Solver_Dict->number_of_drift_loops =    1;
 
@@ -174,8 +175,6 @@
 
             rcfd->Phase_Dict[i_phase].time_step = rcfd->Solver_Dict->global_time_step;
 
-            rcfd->Phase_Dict[i_phase].shift_probability = 1.0;
-
             rcfd->Phase_Dict[i_phase].density = 1.0;
 
             rcfd->Phase_Dict[i_phase].heat_capacity = 1.0;
@@ -234,7 +233,6 @@
 
         rcfd->Prep_Dict->tracer_reverse_direction_on = 0;
         rcfd->Prep_Dict->tracer_splitting_on = 1;
-        rcfd->Prep_Dict->tracer_avoid_information_lock_cells_on = 0;
         // ... end tracers
 
         // start interpolation_on

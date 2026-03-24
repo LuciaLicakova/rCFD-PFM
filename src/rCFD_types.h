@@ -43,10 +43,10 @@
         short   data_binarization_on;
         short   data_drifting_on;
         short   balance_correction_on;
-        short   on_the_fly_post_on;
         short   interpolation_on;
         short   shifts_from_displacement_fields_on;
         short   moving_geometry_on;
+        short   grid_interface_shifts_on;           /**< switch on/off create shifts at grid interfaces: 0 (off), 1 (on) */
 
         /* sub-model params */
 
@@ -69,9 +69,9 @@
         short   max_fill_loops;
 
         double  face_swap_max_per_loop;
-        double  face_swap_min;
         short   face_swap_max_loops;
         short   local_diff_format;
+        double  grid_interface_shift_weight; /**< weight associated to shifts at grid interfaces: range ]0..1] */
 
         short   number_of_drift_loops;
 
@@ -121,8 +121,6 @@
 
         double      time_step;
 
-        double      shift_probability;
-
         double      density;
 
         double      heat_capacity;
@@ -162,8 +160,6 @@
 
         short   tracer_reverse_direction_on;
         short   tracer_splitting_on;
-        short   tracer_avoid_information_lock_cells_on;
-        short   tracer_conservative_cross_partition_shifts_on;
 
         short   tracer_region_of_interest_exists;
         double  tracer_ROI_x_min;
@@ -773,6 +769,8 @@
         Prep_Dict_type      *Prep_Dict;
 
         C2C_Shift_type      *C2C_Prep;          // only RCFD_MODE_PREPARATION, [i_phase]
+
+        C2C_Shift_type      *C2C_Interface;     // only RCFD_MODE_PREPARATION
 
         C2C_type            ****C2C;            // only RCFD_MODE_RUN, [i_state, i_phase, i_frame, i_layer]
 

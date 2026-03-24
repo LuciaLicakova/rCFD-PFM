@@ -2254,9 +2254,11 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
             {
                 free_lists_of_shift(rcfd, &shifts_inside_node);
                 free_r_2d(shifts_inside_node_coord);
+                shifts_inside_node_coord = NULL;
 
                 free_lists_of_shift(rcfd, &shifts_to_my_node);
                 free_r_2d(shifts_to_my_node_coord);
+                shifts_to_my_node_coord = NULL;
             }
 
             // check shifts

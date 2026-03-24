@@ -1,25 +1,17 @@
-;; (C)  2023
-;;  Stefan Pirker
-;;  Particulate Flow Modelling
-;;  Johannes Kepler University, Linz, Austria
-;;  www.particulate-flow.at
+;; (C) 2026
+;; Stefan Pirker
+;; Particulate Flow Modelling
+;; Johannes Kepler University, Linz, Austria
+;; www.particulate-flow.at
 
-(define ANSYS_Fluent_dir   "./ansys_fluent")
-
-(define ANSYS_Fluent_file   "LidDrivenCavity_2D")    ; w/o _START
-
-(define rCFD_src_dir  "../../src")
-
+(define ANSYS_Fluent_dir    "./ansys_fluent")
+(define ANSYS_Fluent_file   "LidDrivenCavity_2D")   ; w/o _START
+(define rCFD_src_dir        "../../src")
 (define rCFD_user_src_dir   "./user_src")
-
-(define rCFD_post_dir   "./post/rCFD")
-
+(define rCFD_post_dir       "./post/rCFD")
 (define number_of_rCFD_episodes 200)
-
 (define i 0)
-
 (define img-1 "rCFD_mix_")
-
 (define post_on 1)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -73,14 +65,14 @@
     (ti-menu-load-string (format #f "/file/read-data ./~a_START.dat.h5 OK" ANSYS_Fluent_file))
 
     (ti-menu-load-string "/define/user-defined/user-defined-memory 10 q" )
-    (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )  
+    (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
 
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_init_all::libudf_rcfd_run\"")
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_r4)     ;; read database
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;    
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_read_DB::libudf_rcfd_run\"")
 )
@@ -94,8 +86,8 @@
 
         (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_run::libudf_rcfd_run\"")
     )
-
 )
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_r5_post)     ;; run simulation
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -164,7 +156,7 @@
         (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_run::libudf_rcfd_run\"")
 
         (ti-menu-load-string "/display/set/overlays no")
- 
+
         (ti-menu-load-string "/display/objects/display cont-mix")
         (ti-menu-load-string "/display/update-scene/select-geometry yes cont-mix-4 no no")
         (ti-menu-load-string "/display/update-scene/display yes no yes yes no no no no no 0 0 0 0")
@@ -172,7 +164,7 @@
         (ti-menu-load-string "/display/update-scene/select-geometry no yes cont-mix-4")
 
         (ti-menu-load-string "/display/set/overlays yes")
- 
+
         (ti-menu-load-string "/display/objects/display cont-mix2")
         (ti-menu-load-string "/display/update-scene/select-geometry yes cont-mix2-4 no no")
         (ti-menu-load-string "/display/update-scene/display yes no yes yes no no no no no 0 0 0 0")
@@ -198,6 +190,7 @@
 
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_free_all::libudf_rcfd_run\"")
 )
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_r8)       ;; run.7: clean-up folder
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -222,7 +215,6 @@
     (ti-menu-load-string "!rm  ./log")
 )
 
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_run)          ;; run.1-8
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -231,9 +223,7 @@
     (rCFD_r2)
     (rCFD_r3)
     (rCFD_r4)
-
     (if (= post_on 1) (rCFD_r5_post) (rCFD_r5))
-
     (rCFD_r6)
     (rCFD_r7)
     (rCFD_r8)

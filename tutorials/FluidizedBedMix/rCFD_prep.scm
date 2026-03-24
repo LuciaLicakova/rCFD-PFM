@@ -1,28 +1,18 @@
-;; (C)  2023 
-;;  Stefan Pirker
-;;  Particulate Flow Modelling
-;;  Johannes Kepler University, Linz, Austria
-;;  www.particulate-flow.at 
-
+;; (C) 2026
+;; Stefan Pirker
+;; Particulate Flow Modelling
+;; Johannes Kepler University, Linz, Austria
+;; www.particulate-flow.at
 
 (define ANSYS_Fluent_dir    "./ansys_fluent")
-
-(define ANSYS_Fluent_file   "FB_Mix")    ; w/o _START
-
-(define rCFD_src_dir  "../../src")
-
+(define ANSYS_Fluent_file   "FB_Mix")   ; w/o _START
+(define rCFD_src_dir        "../../src")
 (define rCFD_user_src_dir   "./user_src")
-
 (define number_of_monitoring_episodes     502)     ; sums up to 5 s
-
 (define simulation_timestep_width         0.001)
-
 (define monitoring_timesteps_per_episode  10)
-
 (define i 0)
-
 (define post_on 0)
-
 (define img-1 "CFD_")
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -51,7 +41,7 @@
 (define (rCFD_p2)       ;; compile everything into libudf_rcfd_prep
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string "!rm -r libudf_rcfd_prep") 
+    (ti-menu-load-string "!rm -r libudf_rcfd_prep")
 
     (ti-menu-load-string "!mv  ./rCFD_user_prep.h ./rCFD_user.h")
 
@@ -67,19 +57,19 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     (ti-menu-load-string (format #f "/file/read-case ./~a_START.cas.h5 OK" ANSYS_Fluent_file))
-    
+
     (ti-menu-load-string "/define/user-defined/user-defined-memory 10 q" )
-    
+
     (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
-    
+
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_cfd\"")
-    
+
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rcfd_prep\"")
-    
+
     (ti-menu-load-string (format #f "/file/read-data ./~a_START.dat.h5 OK" ANSYS_Fluent_file))
 
-    (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_init_all::libudf_rcfd_prep\"") 
-    
+    (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_init_all::libudf_rcfd_prep\"")
+
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"rCFD_write_Topo::libudf_rcfd_prep\"")
 )
 
@@ -87,7 +77,7 @@
 (define (rCFD_p4)      ;; settings database creation
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string "/define/user-defined/user-defined-scalars 
+    (ti-menu-load-string "/define/user-defined/user-defined-scalars
         6 no no
         air     yes \"mass flow rate\" \"default\"
         air     yes \"mass flow rate\" \"default\"
@@ -125,11 +115,11 @@
     (ti-menu-load-string "/define/boundary-conditions/set/wall
         wall-9 wall ()
         solids
-        uds 
+        uds
             yes yes \"udf\" \"rCFD_wall_bc::libudf_rcfd_prep\"
             yes yes \"udf\" \"rCFD_wall_bc::libudf_rcfd_prep\"
             yes yes \"udf\" \"rCFD_wall_bc::libudf_rcfd_prep\"
-        uds-bc 
+        uds-bc
             no yes
             no yes
             no yes
@@ -140,11 +130,11 @@
     (ti-menu-load-string "/define/boundary-conditions/set/velocity-inlet
         v_in_prim v_in_sec 7 ()
         solids
-        uds 
+        uds
             yes yes \"udf\" \"rCFD_wall_bc::libudf_rcfd_prep\"
             yes yes \"udf\" \"rCFD_wall_bc::libudf_rcfd_prep\"
             yes yes \"udf\" \"rCFD_wall_bc::libudf_rcfd_prep\"
-        uds-bc 
+        uds-bc
             no yes
             no yes
             no yes
@@ -154,11 +144,11 @@
     (ti-menu-load-string "/define/boundary-conditions/set/wall
         wall-9 wall ()
         air
-        uds 
+        uds
             yes yes \"udf\" \"rCFD_wall_bc::libudf_rcfd_prep\"
             yes yes \"udf\" \"rCFD_wall_bc::libudf_rcfd_prep\"
             yes yes \"udf\" \"rCFD_wall_bc::libudf_rcfd_prep\"
-        uds-bc 
+        uds-bc
             no yes
             no yes
             no yes
@@ -168,11 +158,11 @@
     (ti-menu-load-string "/define/boundary-conditions/set/velocity-inlet
         v_in_prim v_in_sec ()
         air
-        uds 
+        uds
             yes yes \"udf\" \"rCFD_inlet_bc::libudf_rcfd_prep\"
             yes yes \"udf\" \"rCFD_inlet_bc::libudf_rcfd_prep\"
             yes yes \"udf\" \"rCFD_inlet_bc::libudf_rcfd_prep\"
-        uds-bc 
+        uds-bc
             no yes
             no yes
             no yes
@@ -188,19 +178,16 @@
     (ti-menu-load-string (format #f "/file/write-case-data ./~a_START_rCFD_PREP.cas.h5 OK" ANSYS_Fluent_file))
 )
 
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_p5)       ;; run CFD for monitoring
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-
     (do  ((i  0 (+ i  1)))
-            ((= i  number_of_monitoring_episodes))
+        ((= i  number_of_monitoring_episodes))
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width))
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" monitoring_timesteps_per_episode))
     )
-
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -209,6 +196,7 @@
 
     (ti-menu-load-string (format #f "/file/write-case-data ./~a_END_rCFD_PREP.cas.h5 OK" ANSYS_Fluent_file))
 )
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (rCFD_p7)       ;; analyze and write recurrence path,
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

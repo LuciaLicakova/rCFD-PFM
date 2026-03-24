@@ -504,6 +504,8 @@ int rcfd_shift_from_interfaces(void   *handle,
             return -1;
         }
 
+        if(!rcfd->Solver_Dict->grid_interface_shifts_on) return 0;
+
         int interface_shift_count = prep_shift_from_interfaces(rcfd,
                                                                interface_face_count, 
                                                                interface_face_coords_flattened);

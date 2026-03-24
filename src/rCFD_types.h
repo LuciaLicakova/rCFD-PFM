@@ -43,7 +43,6 @@
         short   data_binarization_on;
         short   data_drifting_on;
         short   balance_correction_on;
-        short   on_the_fly_post_on;
         short   interpolation_on;
         short   shifts_from_displacement_fields_on;
         short   moving_geometry_on;
@@ -70,7 +69,6 @@
         short   max_fill_loops;
 
         double  face_swap_max_per_loop;
-        double  face_swap_min;
         short   face_swap_max_loops;
         short   local_diff_format;
 
@@ -122,8 +120,6 @@
 
         double      time_step;
 
-        double      shift_probability;
-
         double      density;
 
         double      heat_capacity;
@@ -163,8 +159,6 @@
 
         short   tracer_reverse_direction_on;
         short   tracer_splitting_on;
-        short   tracer_avoid_information_lock_cells_on;
-        short   tracer_conservative_cross_partition_shifts_on;
 
         short   tracer_region_of_interest_exists;
         double  tracer_ROI_x_min;

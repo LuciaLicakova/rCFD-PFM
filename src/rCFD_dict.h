@@ -433,14 +433,6 @@ int set_prep_dict_property_i(void *handle, int i_phase, const char *property, in
 
             rcfd->Prep_Dict->tracer_reverse_direction_on = value;
         }
-        else if(strcmp(property, "tracer_avoid_information_lock_cells_on") == 0){
-
-            rcfd->Prep_Dict->tracer_avoid_information_lock_cells_on = value;
-        }
-        else if(strcmp(property, "tracer_conservative_cross_partition_shifts_on") == 0){
-
-            rcfd->Prep_Dict->tracer_conservative_cross_partition_shifts_on = value;
-        }
         else if(strcmp(property, "interpolation_format") == 0){
 
             if(value < 0 || value >= RCFD_INTERP_MAX){
@@ -1134,10 +1126,6 @@ int set_solver_dict_property_r(void *handle, const char *property, double value)
 
             rcfd->Solver_Dict->face_swap_max_per_loop = value;
         }
-        else if(strcmp(property, "face_swap_min") == 0){
-
-            rcfd->Solver_Dict->face_swap_min = value;
-        }
         else{
 
             report_dict_unknown_property(rcfd, "solver", property, "real");
@@ -1183,10 +1171,6 @@ int set_phase_dict_property_r(void *handle, int i_phase, const char *property, d
         if(strcmp(property, "time_step") == 0){
 
             rcfd->Phase_Dict[i_phase].time_step = value;
-        }
-        else if(strcmp(property, "shift_probability") == 0){
-
-            rcfd->Phase_Dict[i_phase].shift_probability = value;
         }
         else if(strcmp(property, "density") == 0){
 

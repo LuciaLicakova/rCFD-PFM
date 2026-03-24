@@ -743,7 +743,6 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
                 }
             }
         }
-
     }
 
     // free local vars
@@ -1245,7 +1244,7 @@ double calc_projection_accuracy(const double *vec_c0_cal,
     double proj_pos[3] = {0.0, 0.0, 0.0};
     double weight;
 
-    //assume the weights sum up to 1, otherwise we would have to divide by weight
+    // assume the weights sum up to 1, otherwise we would have to divide by weight
     for(i_shift = 0; i_shift < new_shifts_count; i_shift++){
 
         for(i_dim = 0; i_dim < 3; i_dim++){
@@ -2263,9 +2262,11 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
             {
                 free_lists_of_shift(rcfd, &shifts_inside_node);
                 free_r_2d(shifts_inside_node_coord);
+                shifts_inside_node_coord = NULL;
 
                 free_lists_of_shift(rcfd, &shifts_to_my_node);
                 free_r_2d(shifts_to_my_node_coord);
+                shifts_to_my_node_coord = NULL;
             }
 
             // check shifts
@@ -3179,8 +3180,8 @@ int prep_write_rec_user(rCFD_type *rcfd)
 
             for(i_rec_user = 0; i_rec_user < rec_user_count; i_rec_user++){
 
-                 fprintf(f_out, "%e ", _C(i_layer).rec_user[0][i_cell][i_rec_user]);
-             }
+                fprintf(f_out, "%e ", _C(i_layer).rec_user[0][i_cell][i_rec_user]);
+            }
 
             fprintf(f_out, "\n");
         }

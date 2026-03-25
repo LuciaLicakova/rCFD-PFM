@@ -2228,12 +2228,21 @@ int prep_write_recurrence(rCFD_type *rcfd)
     FILE    *f_in = NULL, *f_out = NULL;
 #endif
 
-    if(frame_count != rcfd->Solver_Dict->number_of_frames){
+    if(frame_count == 0){
 
-        report_warning(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
-                       "[%d] prep_write_recurrence: Mismatch between desired frames (%d)"
-                       " and calculated frames (%d) in database.",
-                       myid, rcfd->Solver_Dict->number_of_frames, frame_count);
+        report_warning0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
+                        "[%d] prep_write_recurrence: No current frame calculations found."
+                        " Assuming a posteriori calculation of recurrence properties"
+                        " for %d databse entries.",
+                        myid, rcfd->Solver_Dict->number_of_frames);
+        frame_count = rcfd->Solver_Dict->number_of_frames;
+    }
+    else if(frame_count != rcfd->Solver_Dict->number_of_frames){
+
+        report_warning0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
+                        "[%d] prep_write_recurrence: Mismatch between desired frames (%d)"
+                        " and calculated frames (%d) in database.",
+                        myid, rcfd->Solver_Dict->number_of_frames, frame_count);
     }
 
     // read norm values into norm_database

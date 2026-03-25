@@ -90,7 +90,7 @@ which significantly accelerates the subsequent rCFD simulations
     - ANSYS/fluent transcript file *fluent_#data_#_#.trn* will be stored into ./post/rCFD
     - rCFD_balance.out will be stored into                                    ./post/rCFD
     - rCFD_mix_ind.out will be stored into                                    ./post/rCFD
-    - rCFD_CoG.out will be stored into                                    ./post/rCFD
+    - rCFD_CoG.out will be stored into                                        ./post/rCFD
     - two new files *LidDrivenCavity_2D_END_rCFD_RUN.cas/dat.h5* will be stored into ./anysys_fluent
 
 - post-process the rCFD gas dissolution simulation by running the Matlab code **./post/rCFD_post.m**

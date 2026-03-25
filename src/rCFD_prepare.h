@@ -391,7 +391,6 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
                 }
             }
         }
-
     }
 
     // free local vars
@@ -893,7 +892,7 @@ double calc_projection_accuracy(const double *vec_c0_cal,
     double proj_pos[3] = {0.0, 0.0, 0.0};
     double weight;
 
-    //assume the weights sum up to 1, otherwise we would have to divide by weight
+    // assume the weights sum up to 1, otherwise we would have to divide by weight
     for(i_shift = 0; i_shift < new_shifts_count; i_shift++){
 
         for(i_dim = 0; i_dim < 3; i_dim++){
@@ -1911,9 +1910,11 @@ int prep_interpolate_shifts(rCFD_type *rcfd)
             {
                 free_lists_of_shift(rcfd, &shifts_inside_node);
                 free_r_2d(shifts_inside_node_coord);
+                shifts_inside_node_coord = NULL;
 
                 free_lists_of_shift(rcfd, &shifts_to_my_node);
                 free_r_2d(shifts_to_my_node_coord);
+                shifts_to_my_node_coord = NULL;
             }
 
             // check shifts
@@ -2214,7 +2215,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
     int     i_state = rcfd->Solver->current_state;
     int     rec_format = rcfd->Rec_Dict->format;
 
-    int     frame_count = rcfd->Solver_Dict->number_of_frames;
+    int     frame_count = rcfd->Solver->current_frame;
     int     norm_count =  rcfd->Norms->number_of_norms;
 
     int     *rec_jump = NULL;
@@ -2226,6 +2227,23 @@ int prep_write_recurrence(rCFD_type *rcfd)
     char    file_name[80];
     FILE    *f_in = NULL, *f_out = NULL;
 #endif
+
+    if(frame_count == 0){
+
+        report_warning0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
+                        "[%d] prep_write_recurrence: No current frame calculations found."
+                        " Assuming a posteriori calculation of recurrence properties"
+                        " for %d databse entries.",
+                        myid, rcfd->Solver_Dict->number_of_frames);
+        frame_count = rcfd->Solver_Dict->number_of_frames;
+    }
+    else if(frame_count != rcfd->Solver_Dict->number_of_frames){
+
+        report_warning0(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
+                        "[%d] prep_write_recurrence: Mismatch between desired frames (%d)"
+                        " and calculated frames (%d) in database.",
+                        myid, rcfd->Solver_Dict->number_of_frames, frame_count);
+    }
 
     // read norm values into norm_database
     {
@@ -2247,11 +2265,26 @@ int prep_write_recurrence(rCFD_type *rcfd)
 
             for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                fscanf(f_in, "%d \n", &i_tmp);
+                if(fscanf(f_in, "%d \n", &i_tmp) != 1){ // read norm_count
+
+                    report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
+                                 "[%d] prep_write_recurrence: failed to read norm for frame %d",
+                                 myid, i_frame);
+                    error = -1;
+                    break;
+                }
 
                 for(i_norm = 0; i_norm < norm_count; i_norm++){
 
-                    fscanf(f_in, "%le \n", &norm_database[i_frame][i_norm]);
+                    if(fscanf(f_in, "%le \n", &norm_database[i_frame][i_norm]) != 1){
+
+                        report_error(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
+                                     "[%d] prep_write_recurrence: failed to read norm %d for frame %d",
+                                     myid, i_norm, i_frame);
+                        error = -1;
+                        i_frame = frame_count;
+                        break;
+                    }
                 }
             }
 
@@ -2356,7 +2389,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
                     }
                     else if(i_frame <= N2_4){
 
-                        for(j_frame = N3_4; j_frame < rcfd->Solver_Dict->number_of_frames; j_frame++){
+                        for(j_frame = N3_4; j_frame < frame_count; j_frame++){
 
                             if(rec_matrix[i_frame][j_frame] < diff){
 
@@ -2414,10 +2447,10 @@ int prep_write_recurrence(rCFD_type *rcfd)
                         }
                     }
 
-                    if(i_frame < (rcfd->Solver_Dict->number_of_frames - rcfd->Rec_Dict->off_diagonal_band_width)){
+                    if(i_frame < (frame_count - rcfd->Rec_Dict->off_diagonal_band_width)){
 
                         for(j_frame = (i_frame + rcfd->Rec_Dict->off_diagonal_band_width);
-                            j_frame < rcfd->Solver_Dict->number_of_frames;
+                            j_frame < frame_count;
                             j_frame++){
 
                             if(rec_matrix[i_frame][j_frame] < diff){
@@ -2438,7 +2471,7 @@ int prep_write_recurrence(rCFD_type *rcfd)
             {
                 for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                    if(i_frame < (rcfd->Solver_Dict->number_of_frames - 1)){
+                    if(i_frame < (frame_count - 1)){
 
                         rec_jump[i_frame] = i_frame + 1;
                         rec_jump_diff[i_frame] = rec_matrix[i_frame][(i_frame + 1)];
@@ -2827,8 +2860,8 @@ int prep_write_rec_user(rCFD_type *rcfd)
 
             for(i_rec_user = 0; i_rec_user < rec_user_count; i_rec_user++){
 
-                 fprintf(f_out, "%e ", _C(i_layer).rec_user[0][i_cell][i_rec_user]);
-             }
+                fprintf(f_out, "%e ", _C(i_layer).rec_user[0][i_cell][i_rec_user]);
+            }
 
             fprintf(f_out, "\n");
         }
@@ -2931,6 +2964,14 @@ int prep_write_metadata(rCFD_type *rcfd)
 
         // files section
         {
+            if(rcfd->Solver->current_frame != rcfd->Solver_Dict->number_of_frames){
+
+                report_warning(rcfd, RCFD_REPORT_CATEGORY_WRITE_RECURRENCE,
+                               "[%d] prep_write_metadata: Mismatch between desired frames (%d)"
+                               " and calculated frames (%d) in database.",
+                               myid, rcfd->Solver_Dict->number_of_frames, rcfd->Solver->current_frame);
+            }
+
             fprintf(fmeta, "[[database]]\n");
             fprintf(fmeta, "partitions = %d\n", compute_node_count);
             fprintf(fmeta, "frames = %d\n", rcfd->Solver->current_frame);

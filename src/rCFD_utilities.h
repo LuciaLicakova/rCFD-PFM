@@ -127,7 +127,9 @@ double cell2cell_distance(rCFD_type *rcfd, int i_layer, int c0, int c1)
 
     for(i_dim = 0; i_dim < 3; i_dim++){
 
-        cell_distance += (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]) * (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]);
+        cell_distance +=
+            (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim])
+          * (_C(i_layer).x[c0][i_dim] - _C(i_layer).x[c1][i_dim]);
     }
 
     cell_distance = sqrt(cell_distance);

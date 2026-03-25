@@ -7,6 +7,7 @@
 (define ANSYS_Fluent_dir    "./ansys_fluent")
 (define ANSYS_Fluent_file   "Stirrer_SinglePhase")  ; w/o _START
 (define rCFD_src_dir        "../../src")
+(define rCFD_third_party_dir  "../../third-party")
 (define rCFD_user_src_dir   "./user_src")
 (define number_of_monitoring_episodes     203)
 (define simulation_timestep_width         0.01)
@@ -24,6 +25,9 @@
 
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_src_dir))
+
+    (ti-menu-load-string (format  #f "!cp ~a/tomlc17/*.c ." rCFD_third_party_dir))
+    (ti-menu-load-string (format  #f "!cp ~a/tomlc17/*.h ." rCFD_third_party_dir))
 
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_user_src_dir))

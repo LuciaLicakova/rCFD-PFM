@@ -1074,6 +1074,8 @@ void init_topo_dict(rCFD_type *rcfd);
 void init_topo(rCFD_type *rcfd);
 void free_topo_dict(rCFD_type *rcfd);
 void free_topo(rCFD_type *rcfd);
+char* create_sub_dir_name(const char *working_dir, const char *base_dir, const char *sub_dir);
+void recreate_filename(char *dir_name, char **filename);
 
 #define MY_GRID_SPACING         0.01
 #define MY_CELL_HEIGHT          0.05

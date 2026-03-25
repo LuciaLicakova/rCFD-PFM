@@ -4,11 +4,12 @@
 ;; Johannes Kepler University, Linz, Austria
 ;; www.particulate-flow.at
 
-(define ANSYS_Fluent_dir    "./ansys_fluent")
-(define ANSYS_Fluent_file   "FB_Mix")   ; w/o _START
-(define rCFD_src_dir        "../../src")
-(define rCFD_user_src_dir   "./user_src")
-(define rCFD_post_dir       "./post/rCFD")
+(define ANSYS_Fluent_dir        "./ansys_fluent")
+(define ANSYS_Fluent_file       "FB_Mix")   ; w/o _START
+(define rCFD_src_dir            "../../src")
+(define rCFD_third_party_dir    "../../third-party")
+(define rCFD_user_src_dir       "./user_src")
+(define rCFD_post_dir           "./post/rCFD")
 (define number_of_rCFD_episodes 500)
 (define i 0)
 (define img-1 "rCFD_mix_")
@@ -25,6 +26,9 @@
 
     (ti-menu-load-string (format  #f "!cp ~a/*.c ." rCFD_src_dir))
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_src_dir))
+
+    (ti-menu-load-string (format  #f "!cp ~a/tomlc17/*.c ." rCFD_third_party_dir))
+    (ti-menu-load-string (format  #f "!cp ~a/tomlc17/*.h ." rCFD_third_party_dir))
 
     (ti-menu-load-string (format  #f "!cp ~a/*.h ." rCFD_user_src_dir))
 

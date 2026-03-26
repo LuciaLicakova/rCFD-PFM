@@ -137,6 +137,8 @@ int fluent_get_partition_cell_id(int fluent_cell_id, int fluent_thread_id);
 
         int     max_fluent_cell_thread_id, number_of_fluent_cell_threads, max_fluent_cell_id;
 
+        int     c0, c1, i_fluent_face, i_thread_ct0, i_thread_ct1;
+
         int     **cell_valid = NULL;
 
         Domain  *d = Get_Domain(1);
@@ -240,19 +242,15 @@ int fluent_get_partition_cell_id(int fluent_cell_id, int fluent_thread_id);
 
         // get number of int. faces and ext. faces, fill cell_valid
         {
-            int c0, c1, i_fluent_face;
-
             Fluent_Topo->number_of_int_faces = 0;
             Fluent_Topo->number_of_ext_faces = 0;
 
             thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){begin_f_loop(i_fluent_face, t){
 
                 c0 = (int)F_C0(i_fluent_face, t);
-
                 c1 = (int)F_C1(i_fluent_face, t);
 
                 ct0 = F_C0_THREAD(i_fluent_face, t);
-
                 ct1 = F_C1_THREAD(i_fluent_face, t);
 
                 if((c0 >= 0)&&(c1 >= 0)&&
@@ -267,10 +265,11 @@ int fluent_get_partition_cell_id(int fluent_cell_id, int fluent_thread_id);
                         Fluent_Topo->number_of_ext_faces++;
                     }
 
-                    i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(ct0)];
-                    cell_valid[i_thread][c0] = 1;
-                    i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(ct1)];
-                    cell_valid[i_thread][c1] = 1;
+                    i_thread_ct0 = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(ct0)];
+                    i_thread_ct1 = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(ct1)];
+
+                    cell_valid[i_thread_ct0][c0] = 1;
+                    cell_valid[i_thread_ct1][c1] = 1;
                 }
             }end_f_loop(i_fluent_face, t)}}
         }

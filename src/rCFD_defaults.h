@@ -29,7 +29,7 @@
         rcfd->Report->fflush_on         = 1;
         rcfd->Report->file_is_open      = 0;
         rcfd->Report->file0_is_open     = 0;
-        rcfd->Report->priority          = RCFD_REPORT_NOTSET;
+        rcfd->Report->priority          = RCFD_REPORT_INFO;
         rcfd->Report->report_file       = NULL;
 #if !defined(RCFD_LIB_MPI)
         rcfd->Report->report_file0      = NULL;

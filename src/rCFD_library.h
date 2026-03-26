@@ -49,7 +49,7 @@ void rcfd_close(void *handle);
  * Log priorities for reporting module in increasing order of severity
  */
 typedef enum {
-    RCFD_REPORT_NOTSET = 0, /**< most detailed information */
+    RCFD_REPORT_TRACE = 0,  /**< most detailed information */
     RCFD_REPORT_DEBUG,      /**< for detailed information on the flow through the system */
     RCFD_REPORT_INFO,       /**< important runtime events (startup, shutdown, ...) */
     RCFD_REPORT_WARNING,    /**< use of deprecated functions, poor use of functions, 'almost' errors,

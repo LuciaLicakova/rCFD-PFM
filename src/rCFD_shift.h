@@ -16,6 +16,7 @@
 #include <ctype.h> // isspace()
 #include "rCFD_post.h"
 #include "rCFD_utilities.h"
+#include "tomlc17.h"
 
 int shift_initialize_lists(rCFD_type* rcfd, C2C_Shift_type *shifts);
 int shift_allocate_lists  (rCFD_type* rcfd, C2C_Shift_type *shifts, int shifts_count, int shifts_type);
@@ -832,10 +833,222 @@ int shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, i
 
     if(myid == 0){
 
-        FILE *fmeta;
         const char *metadata_filename = rcfd->File_Dict->metadata_filename;
 
-        fmeta = fopen(metadata_filename, "r");
+#ifdef TOMLC17_H
+        do{
+            // if we need metadata from this file not related to c2c shifts
+            // read in the file at a more central place and keep it in the
+            // rCFD_struct object like the config file data
+            FILE *fmeta = fopen(metadata_filename, "r");
+
+            if(!fmeta){
+
+                break; // assuming legacy case
+            }
+
+            toml_result_t metadata = toml_parse_file_ex(metadata_filename);
+
+            fclose(fmeta);
+
+            if(!metadata.ok){
+
+                report_error(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                             "[%d] %s", myid, metadata.errmsg);
+                toml_free(metadata);
+                error =  -1;
+                break;
+            }
+
+            const char* dict = "database";
+            toml_datum_t database = toml_get(metadata.toptab, dict);
+
+            if(database.type == TOML_ARRAY){
+
+                database = database.u.arr.elem[0];
+            }
+
+            if(database.type != TOML_TABLE){
+
+                report_debug0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                              "'%s' dict does not exist"
+                              " or is not a table in metadata file",
+                              dict);
+                toml_free(metadata);
+                error = -1;
+                break;
+            }
+
+            toml_datum_t property = toml_get(database, "partitions");
+
+            if(property.type == TOML_INT64){
+
+                if(compute_node_count != property.u.int64){
+
+                    report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                  "shift_get_c2c_metadata: database was prepared with different partitions");
+                    toml_free(metadata);
+                    error = -1;
+                    break;
+                }
+            }
+            else{
+
+                report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                              "shift_get_c2c_metadata: missing or invalid partitions entry for database");
+                toml_free(metadata);
+                error = -1;
+                break;
+            }
+
+            property = toml_get(database, "frames");
+
+            if(property.type == TOML_INT64){
+
+                if(rcfd->Solver_Dict->number_of_frames > property.u.int64){
+
+                    report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                  "shift_get_c2c_metadata: solver dict request more frames than stored in database");
+                    toml_free(metadata);
+                    error = -1;
+                    break;
+                }
+            }
+            else{
+
+                report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                              "shift_get_c2c_metadata: missing or invalid frames entry for database");
+                toml_free(metadata);
+                error = -1;
+                break;
+            }
+
+            toml_datum_t files = toml_get(database, "files");
+
+            if(files.type == TOML_TABLE){
+
+                toml_datum_t c2c = toml_get(files, "c2c");
+
+                if(c2c.type == TOML_TABLE){
+
+                    property = toml_get(c2c, "file_version");
+
+                    if(property.type == TOML_FP64){
+
+                        int version_major = (int)property.u.fp64;
+
+                        // check version and break upon incompatibility
+                        if(version_major > RCFD_C2C_FILE_VERSION_MAJOR){
+
+                            report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                          "shift_get_c2c_metadata: c2c file version not supported");
+                            toml_free(metadata);
+                            error = -8;
+                            break;
+                        }
+                    }
+                    else{
+
+                        report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                      "shift_get_c2c_metadata: missing or invalid file version for c2c file");
+                        toml_free(metadata);
+                        error = -8;
+                        break;
+                    }
+
+                    property = toml_get(c2c, "file_type");
+
+                    if(property.type == TOML_STRING){
+
+                        if(strncmp(property.u.str.ptr, "ascii", 5) == 0){
+
+                            *file_type = RCFD_FILE_ASCII;
+                        }
+                        else if(strncmp(property.u.str.ptr, "binary", 6) == 0){
+
+                            *file_type = RCFD_FILE_BINARY;
+                        }
+                        else{
+
+                            report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                         "shift_get_c2c_metadata: unrecognized file type for c2c file");
+                            toml_free(metadata);
+                            error = -16;
+                            break;
+                        }
+                    }
+                    else{
+
+                        report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                      "shift_get_c2c_metadata: missing or invalid file_type for c2c file");
+                        toml_free(metadata);
+                        error = -16;
+                        break;
+                    }
+
+                    property = toml_get(c2c, "shift_format");
+
+                    if(property.type == TOML_INT64){
+
+                        *shift_format = property.u.int64;
+                    }
+                    else{
+
+                        report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                      "shift_get_c2c_metadata: missing or invalid shift_format for c2c file");
+                        toml_free(metadata);
+                        error = -32;
+                        break;
+                    }
+
+                    property = toml_get(c2c, "shift_types");
+
+                    if(property.type == TOML_INT64){
+
+                        *shift_types = property.u.int64;
+
+                        if((*shift_types < 1) || (*shift_types > 2)){
+
+                            report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                          "shift_get_c2c_metadata: invalid shift_types value for c2c file");
+                            toml_free(metadata);
+                            error = -64;
+                            break;
+                        }
+                    }
+                    else{
+
+                        report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                      "shift_get_c2c_metadata: missing or invalid shift_types for c2c file");
+                        toml_free(metadata);
+                        error = -64;
+                        break;
+                    }
+                }
+                else{
+
+                    report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                                  "shift_get_c2c_metadata: missing or invalid c2c table for database");
+                    toml_free(metadata);
+                    error = -4;
+                    break;
+                }
+            }
+            else{
+
+                report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                              "shift_get_c2c_metadata: missing or invalid files table for database");
+                toml_free(metadata);
+                error = -2;
+                break;
+            }
+
+            toml_free(metadata);
+
+        } while(0);
+#else
+        // primitive file parsing
+        FILE *fmeta = fopen(metadata_filename, "r");
 
         if(fmeta){
 
@@ -894,9 +1107,9 @@ int shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, i
                     // check version and break upon incompatibility
                     if(version_major > RCFD_C2C_FILE_VERSION_MAJOR){
 
-                        error = -1;
                         report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
                                       "shift_get_c2c_metadata: c2c file version not supported");
+                        error = -8;
                         break;
                     }
                 }
@@ -912,9 +1125,9 @@ int shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, i
                     }
                     else{
 
-                        error = -2;
                         report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
                                      "shift_get_c2c_metadata: unrecognized file type for c2c file");
+                        error = -16;
                         break;
                     }
                 }
@@ -928,9 +1141,9 @@ int shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, i
 
                     if((*shift_types < 1) || (*shift_types > 2)){
 
-                        error = -4;
                         report_error0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
                                       "shift_get_c2c_metadata: invalid shift_types value for c2c file");
+                        error = -64;
                         break;
                     }
                 }
@@ -938,6 +1151,7 @@ int shift_get_c2c_metadata(rCFD_type *rcfd, int *file_type, int *shift_format, i
 
             fclose(fmeta);
         }
+#endif
     }
 
     PRF_BCAST_INT(&error,       1, 0);
@@ -1025,6 +1239,7 @@ void shift_read(rCFD_type* rcfd)
                     fi = fopen(filename, "r");
                 }
                 else{
+
                     fi = fopen(filename, "rb");
                 }
 

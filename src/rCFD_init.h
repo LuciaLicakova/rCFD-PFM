@@ -67,6 +67,7 @@ rCFD_type* init_rcfd(MPI_Comm comm)
     rcfd->Dump_Dict     = NULL;
     rcfd->Prep_Dict     = NULL;
     rcfd->C2C_Prep      = NULL;
+    rcfd->C2C_Interface = NULL;
     rcfd->C2C           = NULL;
     rcfd->Topo          = NULL;
     rcfd->Norms         = NULL;

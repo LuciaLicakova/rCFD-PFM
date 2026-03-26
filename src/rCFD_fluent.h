@@ -56,6 +56,8 @@
 
 #endif // DEBUG_INTERPOLATION
 
+int fluent_get_partition_cell_id(int fluent_cell_id, int fluent_thread_id);
+
     enum {
         NODE_VSITED = 0,
         NODE_LOCAL_ID
@@ -117,7 +119,13 @@
 
     /**
      * @brief allocate and initialize the global Fluent_Topo structure with the
-     *        ANSYS Fluent mesh information
+     *        ANSYS Fluent mesh information, used to translate Fluent grid cells to
+     *        rCFD grid cells (used in prep and run mode) by
+     *        rCFD_cell_id = Fluent_Topo->rcfd_cell_id[fluent_cell_thread_id][fluent_cell_id]
+     *        - multiple Fluent cell threads are collected into one global rCFD cell thread with 
+     *          continuous counting [0, ..., (cell_count - 1)]
+     *        - interface ghost cells are omitted (in that case 
+     *          global_cell_id[fluent_cell_thread_id][fluent_cell_id] = -1)
      */
     void fluent_init_topo()
     {
@@ -129,14 +137,24 @@
 
         int     max_fluent_cell_thread_id, number_of_fluent_cell_threads, max_fluent_cell_id;
 
+        int     **cell_valid = NULL;
+
         Domain  *d = Get_Domain(1);
 
         Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
 
         Node    *node;
-
 #endif
+
         Fluent_Topo = (Fluent_Topo_type*)malloc(sizeof(Fluent_Topo_type));
+
+        /* strategy: 
+        
+            (1) create data struct Fluent_Topo->rcfd_cell_id[fluent_cell_thread_id][fluent_cell_id] 
+                and cell_valid[fluent_cell_thread_id][fluent_cell_id]
+            (2) fill cell_valid by face loop
+            (3) correct rcfd_cell_id
+        */
 
         // get max_fluent_cell_thread_id, set Fluent_Topo->rcfd_cell_thread_id
         {
@@ -155,11 +173,9 @@
 
             }}
 
-//max_fluent_cell_thread_id = PRF_GIHIGH1(max_fluent_cell_thread_id); // needed for sliding msh
-
             Fluent_Topo->max_fluent_cell_thread_id = max_fluent_cell_thread_id;
 
-            Fluent_Topo->rcfd_cell_thread_id = (int*)malloc((max_fluent_cell_thread_id + 1) * sizeof(int));
+            Fluent_Topo->rcfd_cell_thread_id = malloc((max_fluent_cell_thread_id + 1) * sizeof(int));
 
             i_thread = 0;
 
@@ -174,47 +190,38 @@
 
         // get number of int. cells and max. of i_fluent_cell, set Fluent_Topo->rcfd_cell_id
         {
-            Fluent_Topo->number_of_int_cells = 0;
-
             max_fluent_cell_id = -1;
 
+            // get max_fluent_cell_id
             thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
 
                 begin_c_loop_all(i_fluent_cell, t){
-
-                    if(C_PART(i_fluent_cell, t) == myid){
-
-                        Fluent_Topo->number_of_int_cells++;
-                    }
 
                     if(max_fluent_cell_id < i_fluent_cell){
 
                         max_fluent_cell_id = i_fluent_cell;
                     }
 
-                    c_node_loop(i_fluent_cell, t, i_node){
-
-                        node = C_NODE(i_fluent_cell, t, i_node);
-
-                        N_UDMI(node, NODE_VSITED) = 0.0; // not yet visited
-                    }
-
                 }end_c_loop_all(i_fluent_cell, t)
 
             }}
 
+            // alloc and init Fluent_Topo->rcfd_cell_id and cell_valid
             {
                 Fluent_Topo->max_fluent_cell_id = max_fluent_cell_id;
 
                 int n = 0;
 
-                int *data = (int*)malloc(sizeof(int) * number_of_fluent_cell_threads * (max_fluent_cell_id + 1));
+                int *data  = malloc(sizeof(int) * number_of_fluent_cell_threads * (max_fluent_cell_id + 1));
+                int *data2 = malloc(sizeof(int) * number_of_fluent_cell_threads * (max_fluent_cell_id + 1));
 
-                Fluent_Topo->rcfd_cell_id = (int**)malloc(sizeof(int*) * number_of_fluent_cell_threads);
+                Fluent_Topo->rcfd_cell_id = malloc(sizeof(int*) * number_of_fluent_cell_threads);
+                cell_valid =                malloc(sizeof(int*) * number_of_fluent_cell_threads);
 
                 for(i_thread = 0; i_thread < number_of_fluent_cell_threads; ++i_thread){
 
-                    Fluent_Topo->rcfd_cell_id[i_thread] = &data[n];
+                    Fluent_Topo->rcfd_cell_id[i_thread] = &data [n];
+                    cell_valid[i_thread] =                &data2[n];
 
                     n += (max_fluent_cell_id + 1);
                 }
@@ -224,55 +231,14 @@
                     for(i_cell = 0; i_cell < (max_fluent_cell_id + 1); i_cell++){
 
                         Fluent_Topo->rcfd_cell_id[i_thread][i_cell] = -1;
+                        cell_valid[i_thread][i_cell] =                 0;
                     }
                 }
             }
 
-            i_cell_int = 0;
-
-            i_cell_ext = 0;
-
-            Fluent_Topo->number_of_nodes = 0;
-
-            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
-
-                i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(t)];
-
-                begin_c_loop_all(i_fluent_cell, t){
-
-                    if(C_PART(i_fluent_cell, t) == myid){
-
-                        Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell] = i_cell_int;
-
-                        i_cell_int++;
-                    }
-                    else{
-
-                        Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell] = Fluent_Topo->number_of_int_cells + i_cell_ext;
-
-                        i_cell_ext++;
-                    }
-
-                    c_node_loop(i_fluent_cell, t, i_node){
-
-                        node = C_NODE(i_fluent_cell, t, i_node);
-
-                        if(N_UDMI(node, NODE_VSITED) == 0.0){
-
-                            N_UDMI(node, NODE_VSITED) = 1.0; // visited
-
-                            Fluent_Topo->number_of_nodes++;
-                        }
-                    }
-
-                }end_c_loop_all(i_fluent_cell, t)
-
-            }}
-
-            Fluent_Topo->number_of_ext_cells = i_cell_ext;
         }
 
-        // get number of int. faces and ext. faces
+        // get number of int. faces and ext. faces, fill cell_valid
         {
             int c0, c1, i_fluent_face;
 
@@ -289,8 +255,8 @@
 
                 ct1 = F_C1_THREAD(i_fluent_face, t);
 
-if((c0 >= 0)&&(c1 >= 0)&&
-   (THREAD_ID(ct0) == THREAD_ID(ct1))){ // otherwise interface face
+                if((c0 >= 0)&&(c1 >= 0)&&
+                   (THREAD_ID(ct0) == THREAD_ID(ct1))){ // otherwise interface face
 
                     if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
 
@@ -300,8 +266,113 @@ if((c0 >= 0)&&(c1 >= 0)&&
 
                         Fluent_Topo->number_of_ext_faces++;
                     }
+
+                    i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(ct0)];
+                    cell_valid[i_thread][c0] = 1;
+                    i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(ct1)];
+                    cell_valid[i_thread][c1] = 1;
                 }
             }end_f_loop(i_fluent_face, t)}}
+        }
+
+        // set Fluent_Topo->rcfd_cell_id (avoid interface ghost cells)
+        {
+            i_cell_int = 0;
+
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
+
+                i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(t)];
+
+                begin_c_loop_all(i_fluent_cell, t){
+                    
+                    if(cell_valid[i_thread][i_fluent_cell]){
+
+                        if(C_PART(i_fluent_cell, t) == myid){
+
+                            Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell] = i_cell_int;
+
+                            i_cell_int++;
+                        }
+                    }
+                    else{
+                        Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell] = -1; // interface ghost cell
+                    }
+
+                }end_c_loop_all(i_fluent_cell, t)
+            }}
+
+            Fluent_Topo->number_of_int_cells = i_cell_int;
+
+            i_cell_ext = 0;
+
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
+
+                i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(t)];
+
+                begin_c_loop_all(i_fluent_cell, t){
+                    
+                    if(cell_valid[i_thread][i_fluent_cell]){
+
+                        if(C_PART(i_fluent_cell, t) != myid){
+
+                            Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell] = Fluent_Topo->number_of_int_cells + i_cell_ext;
+
+                            i_cell_ext++;
+                        }
+                    }
+
+                }end_c_loop_all(i_fluent_cell, t)
+            }}
+
+            Fluent_Topo->number_of_ext_cells = i_cell_ext;
+        }
+
+        // set number_of_nodes
+        {
+            Fluent_Topo->number_of_nodes = 0;
+
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
+
+                begin_c_loop_all(i_fluent_cell, t){
+
+                    c_node_loop(i_fluent_cell, t, i_node){
+
+                        node = C_NODE(i_fluent_cell, t, i_node);
+
+                        N_UDMI(node, NODE_VSITED) = 0.0; // not yet visited
+                    }
+                }end_c_loop_all(i_fluent_cell, t)
+            }}
+
+            thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
+
+                i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(t)];
+
+                begin_c_loop_all(i_fluent_cell, t){
+
+                    if(cell_valid[i_thread][i_fluent_cell]){
+
+                        c_node_loop(i_fluent_cell, t, i_node){
+
+                            node = C_NODE(i_fluent_cell, t, i_node);
+
+                            if(N_UDMI(node, NODE_VSITED) == 0.0){
+
+                                N_UDMI(node, NODE_VSITED) = 1.0; // visited
+
+                                Fluent_Topo->number_of_nodes++;
+                            }
+                        }
+                    }
+
+                }end_c_loop_all(i_fluent_cell, t)
+            }}
+        }
+
+        // free local vars
+        {
+            free(cell_valid[0]);
+            free(cell_valid   );
         }
 #endif // RP_NODE
     }
@@ -422,7 +493,7 @@ if((c0 >= 0)&&(c1 >= 0)&&
 
 #if 1   // local vars
 
-            int     i_thread, i_cell, i_fluent_cell, i_dim;
+            int     i_cell, i_fluent_cell, i_dim;
 
             double  x[3];
 
@@ -439,22 +510,23 @@ if((c0 >= 0)&&(c1 >= 0)&&
             {
                 thread_loop_c(t, d){if(FLUID_CELL_THREAD_P(t)){
 
-                    i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(t)];
-
                     begin_c_loop_all(i_fluent_cell, t){
 
                         // set _C(i_layer).x, _C(i_layer).volume
                         {
-                            i_cell = Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell];
+                            i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
-                            C_CENTROID(x, i_fluent_cell, t);
+                            if(i_cell > -1){
+                                
+                                C_CENTROID(x, i_fluent_cell, t);
 
-                            for(i_dim = 0; i_dim < 3; ++i_dim){
+                                for(i_dim = 0; i_dim < 3; ++i_dim){
 
-                                cell_x[i_cell][i_dim] = x[i_dim];
+                                    cell_x[i_cell][i_dim] = x[i_dim];
+                                }
+
+                                cell_volume[i_cell] = C_VOLUME(i_fluent_cell, t);
                             }
-
-                            cell_volume[i_cell] = C_VOLUME(i_fluent_cell, t);
                         }
 
                     }end_c_loop_all(i_fluent_cell,t)
@@ -502,17 +574,14 @@ if((c0 >= 0)&&(c1 >= 0)&&
             // set _F(i_layer).c0/c1 and _F(i_layer).A
             {
                 i_face_int = 0;
-
                 i_face_ext = 0;
 
                 thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){begin_f_loop(i_fluent_face, t){
 
                     c0 = (int)F_C0(i_fluent_face, t);
-
                     c1 = (int)F_C1(i_fluent_face, t);
 
                     ct0 = F_C0_THREAD(i_fluent_face, t);
-
                     ct1 = F_C1_THREAD(i_fluent_face, t);
 
                     if((c0 >= 0) && (c1 >= 0) && (THREAD_ID(ct0) == THREAD_ID(ct1))){
@@ -526,8 +595,6 @@ if((c0 >= 0)&&(c1 >= 0)&&
                             i_cell = Fluent_Topo->rcfd_cell_id[i_thread][c0];
 
                             face_c0[i_face] = i_cell;
-
-                            i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(ct1)];
 
                             i_cell = Fluent_Topo->rcfd_cell_id[i_thread][c1];
 
@@ -552,8 +619,6 @@ if((c0 >= 0)&&(c1 >= 0)&&
                             i_cell = Fluent_Topo->rcfd_cell_id[i_thread][c0];
 
                             face_c0[i_face] = i_cell;
-
-                            i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(ct1)];
 
                             i_cell = Fluent_Topo->rcfd_cell_id[i_thread][c1];
 
@@ -582,6 +647,7 @@ if((c0 >= 0)&&(c1 >= 0)&&
 
                 }end_f_loop(i_fluent_face, t)}}
             }
+
         }
 #endif // RP_NODE
     }
@@ -601,7 +667,7 @@ if((c0 >= 0)&&(c1 >= 0)&&
 
 #if 1   // local vars
 
-            int     i_cell, i_fluent_cell, i_thread;
+            int     i_cell, i_fluent_cell;
 
             int     *cell_host = rcfd_get_cell_host(handle, i_layer);
 
@@ -612,13 +678,14 @@ if((c0 >= 0)&&(c1 >= 0)&&
 
             thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
 
-                i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(t)];
-
                 begin_c_loop_all(i_fluent_cell,t){
 
-                    i_cell = Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell];
+                    i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
-                    cell_host[i_cell] = C_PART(i_fluent_cell,t);
+                    if(i_cell > -1){
+
+                        cell_host[i_cell] = C_PART(i_fluent_cell,t);
+                    }
 
                 }end_c_loop_all(i_fluent_cell,t)
 
@@ -724,19 +791,22 @@ if((c0 >= 0)&&(c1 >= 0)&&
 
                 begin_c_loop_all(i_fluent_cell, t){
 
-                    c_node_loop(i_fluent_cell,t,i_node){
+                    if(fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t)) > -1){
 
-                        node = C_NODE(i_fluent_cell,t,i_node);
+                        c_node_loop(i_fluent_cell,t,i_node){
 
-                        if(N_UDMI(node, NODE_VSITED) == 0.0){
+                            node = C_NODE(i_fluent_cell,t,i_node);
 
-                            node_x[node_local_id][0] = NODE_X(node);
-                            node_x[node_local_id][1] = NODE_Y(node);
-                            node_x[node_local_id][2] = NODE_Z(node);
+                            if(N_UDMI(node, NODE_VSITED) == 0.0){
 
-                            N_UDMI(node, NODE_VSITED)   = 1.0;
-                            N_UDMI(node, NODE_LOCAL_ID) = node_local_id;
-                            node_local_id++;
+                                node_x[node_local_id][0] = NODE_X(node);
+                                node_x[node_local_id][1] = NODE_Y(node);
+                                node_x[node_local_id][2] = NODE_Z(node);
+
+                                N_UDMI(node, NODE_VSITED)   = 1.0;
+                                N_UDMI(node, NODE_LOCAL_ID) = node_local_id;
+                                node_local_id++;
+                            }
                         }
                     }
                 }end_c_loop_all(i_fluent_cell,t)
@@ -752,69 +822,72 @@ if((c0 >= 0)&&(c1 >= 0)&&
 
                 begin_c_loop_all(i_fluent_cell, t){
 
-                    int *poly_face_nodes = NULL; // contains number of poly faces followed by number of face nodes
-                    int *cell_node_ids = NULL; // contains number of nodes followed by node IDs
+                    if(fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t)) > -1){
 
-                    i_cell = Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell];
+                        int *poly_face_nodes = NULL; // contains number of poly faces followed by number of face nodes
+                        int *cell_node_ids = NULL; // contains number of nodes followed by node IDs
 
-                    cell_type = C_TYPE(i_fluent_cell, t);
+                        i_cell = Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell];
 
-                    number_of_cell_faces = C_NFACES(i_fluent_cell, t); // cell face count
+                        cell_type = C_TYPE(i_fluent_cell, t);
 
-                    if(number_of_cell_faces > RCFD_MAX_FACES_PER_POLY_CELL){
+                        number_of_cell_faces = C_NFACES(i_fluent_cell, t); // cell face count
 
-                        Message("\n... WARNING: [%d] rCFD supports max. %d faces per polyhedron, %d were detected in mesh\n",
-                                myid, RCFD_MAX_FACES_PER_POLY_CELL, number_of_cell_faces);
-                    }
+                        if(number_of_cell_faces > RCFD_MAX_FACES_PER_POLY_CELL){
 
-                    if(cell_type == POLY_CELL){
+                            Message("\n... WARNING: [%d] rCFD supports max. %d faces per polyhedron, %d were detected in mesh\n",
+                                    myid, RCFD_MAX_FACES_PER_POLY_CELL, number_of_cell_faces);
+                        }
 
-                        poly_face_nodes = malloc(sizeof(int) * (1 + number_of_cell_faces));
-                        poly_face_nodes[0] = number_of_cell_faces;
-                        // Note that C_NNODES(i_fluent_cell, t) is different from the sum of all face nodes F_NNODES(i_fluent_face, tf)
-                        cell_node_ids = (int*)malloc(sizeof(int) * 1);
-                        cell_node_ids[0] = 0;
+                        if(cell_type == POLY_CELL){
 
-                        c_face_loop(i_fluent_cell,t,i_face){
+                            poly_face_nodes = malloc(sizeof(int) * (1 + number_of_cell_faces));
+                            poly_face_nodes[0] = number_of_cell_faces;
+                            // Note that C_NNODES(i_fluent_cell, t) is different from the sum of all face nodes F_NNODES(i_fluent_face, tf)
+                            cell_node_ids = (int*)malloc(sizeof(int) * 1);
+                            cell_node_ids[0] = 0;
 
-                            int i_fluent_face = C_FACE(i_fluent_cell, t, i_face);
-                            Thread *tf = C_FACE_THREAD(i_fluent_cell, t, i_face);
-                            int number_of_face_nodes = F_NNODES(i_fluent_face, tf);
+                            c_face_loop(i_fluent_cell,t,i_face){
 
-                            poly_face_nodes[i_face+1] = number_of_face_nodes;
-                            cell_node_ids = realloc(cell_node_ids, sizeof(int) * (1 + cell_node_ids[0] + number_of_face_nodes));
+                                int i_fluent_face = C_FACE(i_fluent_cell, t, i_face);
+                                Thread *tf = C_FACE_THREAD(i_fluent_cell, t, i_face);
+                                int number_of_face_nodes = F_NNODES(i_fluent_face, tf);
 
-                            f_node_loop(i_fluent_face, tf, i_node){
+                                poly_face_nodes[i_face+1] = number_of_face_nodes;
+                                cell_node_ids = realloc(cell_node_ids, sizeof(int) * (1 + cell_node_ids[0] + number_of_face_nodes));
 
-                                node = F_NODE(i_fluent_face, tf, i_node);
-                                cell_node_ids[1+cell_node_ids[0]+i_node] = N_UDMI(node, NODE_LOCAL_ID);
+                                f_node_loop(i_fluent_face, tf, i_node){
+
+                                    node = F_NODE(i_fluent_face, tf, i_node);
+                                    cell_node_ids[1+cell_node_ids[0]+i_node] = N_UDMI(node, NODE_LOCAL_ID);
+                                }
+                                cell_node_ids[0] += number_of_face_nodes;
                             }
-                            cell_node_ids[0] += number_of_face_nodes;
                         }
-                    }
-                    else{
+                        else{
 
-                        cell_node_ids = malloc(sizeof(int) * (1 + C_NNODES(i_fluent_cell, t)));
-                        cell_node_ids[0] = C_NNODES(i_fluent_cell, t); // cell node count
+                            cell_node_ids = malloc(sizeof(int) * (1 + C_NNODES(i_fluent_cell, t)));
+                            cell_node_ids[0] = C_NNODES(i_fluent_cell, t); // cell node count
 
-                        c_node_loop(i_fluent_cell,t,i_node){
+                            c_node_loop(i_fluent_cell,t,i_node){
 
-                            if(i_node == RCFD_MAX_NODES_PER_CELL) break;
+                                if(i_node == RCFD_MAX_NODES_PER_CELL) break;
 
-                            node = C_NODE(i_fluent_cell,t,i_node);
+                                node = C_NODE(i_fluent_cell,t,i_node);
 
-                            cell_node_ids[i_node+1] = N_UDMI(node, NODE_LOCAL_ID);
+                                cell_node_ids[i_node+1] = N_UDMI(node, NODE_LOCAL_ID);
+                            }
                         }
-                    }
 
-                    cell_type = fluent_to_vtk_cell_type(cell_type, cell_node_ids);
+                        cell_type = fluent_to_vtk_cell_type(cell_type, cell_node_ids);
 
-                    rcfd_set_cell_shape(handle, i_layer, i_cell, cell_type, cell_node_ids, poly_face_nodes);
+                        rcfd_set_cell_shape(handle, i_layer, i_cell, cell_type, cell_node_ids, poly_face_nodes);
 
-                    free(poly_face_nodes);
-                    free(cell_node_ids);
+                        free(poly_face_nodes);
+                        free(cell_node_ids);
 
-                }end_c_loop_all(i_fluent_cell,t)
+                    }end_c_loop_all(i_fluent_cell,t)
+                }
             }}
         }
 

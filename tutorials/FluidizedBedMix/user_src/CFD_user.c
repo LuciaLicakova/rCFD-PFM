@@ -76,7 +76,7 @@ DEFINE_EXECUTE_AT_END(CFD_write_energy)
                 NV_D(vel, =, C_U(i_cell, t_solid), C_V(i_cell, t_solid), C_W(i_cell, t_solid));
                 vel_mag = NV_MAG(vel);
 
-                resolved_energy[solid] += C_VOLUME(i_cell, t)
+                resolved_energy[SOLID] += C_VOLUME(i_cell, t)
                                         * C_R(i_cell, t_solid)
                                         * C_VOF(i_cell, t_gas)
                                         * vel_mag * vel_mag / 2.0;

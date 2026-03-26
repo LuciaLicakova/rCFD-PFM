@@ -339,36 +339,18 @@ if((c0 >= 0)&&(c1 >= 0)&&
     void fluent_set_cell_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
-        if(i_layer == 0){
+        if(i_layer > 0) return;
 
-            int     number_of_int_cells, number_of_ext_cells;
+        if(!Fluent_Topo){
 
-            int     i_fluent_cell;
-
-            Domain  *d = Get_Domain(1);
-
-            Thread  *t = NULL;
-
-            number_of_int_cells = 0;
-
-            number_of_ext_cells = 0;
-
-            thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){begin_c_loop_all(i_fluent_cell, t){
-
-                if(C_PART(i_fluent_cell, t) == myid){
-
-                    number_of_int_cells++;
-                }
-                else{
-
-                    number_of_ext_cells++;
-                }
-
-            }end_c_loop_all(i_fluent_cell, t)}}
-
-            rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_int_cells", number_of_int_cells);
-            rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_ext_cells", number_of_ext_cells);
+            rcfd_report0(handle, RCFD_REPORT_ERROR,
+                         "fluent_set_cell_dict: Fluent_Topo == NULL");
+            return;
         }
+
+        rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_int_cells", Fluent_Topo->number_of_int_cells);
+        rcfd_set_dict_property_i(handle, "Cell_Dict", i_layer, -1, -1, "number_of_ext_cells", Fluent_Topo->number_of_ext_cells);
+
 #endif // RP_NODE
     }
 
@@ -384,60 +366,18 @@ if((c0 >= 0)&&(c1 >= 0)&&
     void fluent_set_face_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
-        if(i_layer == 0){
+        if(i_layer > 0) return;
 
-            int     number_of_int_faces, number_of_ext_faces;
+        if(!Fluent_Topo){
 
-            int     i_fluent_face;
-
-            int     c0, c1;
-
-            int     warning_interface_count = 0;
-
-            Domain  *d = Get_Domain(1);
-
-            Thread  *t = NULL, *ct0 = NULL, *ct1 = NULL;
-
-            {
-                number_of_int_faces = 0;
-
-                number_of_ext_faces = 0;
-
-                thread_loop_f(t,d){if(THREAD_TYPE(t)==THREAD_F_INTERIOR){begin_f_loop(i_fluent_face, t){
-
-                    c0 = (int)F_C0(i_fluent_face, t);
-
-                    c1 = (int)F_C1(i_fluent_face, t);
-
-                    ct0 = F_C0_THREAD(i_fluent_face, t);
-
-                    ct1 = F_C1_THREAD(i_fluent_face, t);
-
-                    if((c0 >= 0) && (c1 >= 0) && (THREAD_ID(ct0) == THREAD_ID(ct1))){
-
-                        if((C_PART(c0, ct0) == myid) && (C_PART(c1, ct1) == myid)){
-
-                            number_of_int_faces++;
-                        }
-                        else if((C_PART(c0, ct0) == myid) || (C_PART(c1, ct1) == myid)){
-
-                            number_of_ext_faces++;
-                        }
-                    }
-                    else if(THREAD_ID(ct0) != THREAD_ID(ct1)) warning_interface_count++;
-
-                }end_f_loop(i_fluent_face, t)}}
-
-                if(PRF_GISUM1(warning_interface_count) > 0){
-
-                    rcfd_report0(handle, RCFD_REPORT_INFO,
-                                 "fluent_set_face_dict: grid interfaces detected");
-                }
-
-                rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_int_faces", number_of_int_faces);
-                rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_ext_faces", number_of_ext_faces);
-            }
+            rcfd_report0(handle, RCFD_REPORT_ERROR,
+                         "fluent_set_face_dict: Fluent_Topo == NULL");
+            return;
         }
+
+        rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_int_faces", Fluent_Topo->number_of_int_faces);
+        rcfd_set_dict_property_i(handle, "Face_Dict", i_layer, -1, -1, "number_of_ext_faces", Fluent_Topo->number_of_ext_faces);
+
 #endif // RP_NODE
     }
 
@@ -452,10 +392,16 @@ if((c0 >= 0)&&(c1 >= 0)&&
     void fluent_set_node_dict(void *handle, const short i_layer)
     {
 #if RP_NODE
-        if(i_layer == 0){
+        if(i_layer > 0) return;
 
-            rcfd_set_dict_property_i(handle, "Node_Dict", i_layer, -1, -1, "number_of_nodes", Fluent_Topo->number_of_nodes);
+        if(!Fluent_Topo){
+
+            rcfd_report0(handle, RCFD_REPORT_ERROR,
+                         "fluent_set_node_dict: Fluent_Topo == NULL");
+            return;
         }
+
+        rcfd_set_dict_property_i(handle, "Node_Dict", i_layer, -1, -1, "number_of_nodes", Fluent_Topo->number_of_nodes);
 #endif // RP_NODE
     }
 

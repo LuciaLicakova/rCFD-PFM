@@ -589,7 +589,7 @@ int fluent_get_partition_cell_id(int fluent_cell_id, int fluent_thread_id);
 
                             i_face = i_face_int;
 
-                            i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(ct0)];
+                            i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(ct0)]; // same for ct1
 
                             i_cell = Fluent_Topo->rcfd_cell_id[i_thread][c0];
 

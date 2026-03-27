@@ -496,9 +496,9 @@ int rcfd_create_shifts_from_displacement_fields(void *handle)
         }
         else{
 
-            if(myid == 0)
-                report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                             "rcfd_create_shifts_from_displacement_fields: shifts_from_displacement_fields_on is turned off");
+            report_error0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                          "rcfd_create_shifts_from_displacement_fields:"
+                          " shifts_from_displacement_fields_on is turned off");
             return -1;
         }
 

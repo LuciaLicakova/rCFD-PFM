@@ -1116,7 +1116,7 @@ int set_solver_dict_property_r(void *handle, const char *property, double value)
         }
         else if(strcmp(property, "grid_interface_shift_weight") == 0){
 
-            if((value <= 0) || (value > 1.0)){
+            if((value <= 0.0) || (value > 1.0)){
 
                 report_dict_invalid_value_r(rcfd, "solver", property, value);
                 return -1;

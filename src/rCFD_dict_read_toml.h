@@ -69,6 +69,7 @@ static const char* solver_dict_property_i[] =
     "interpolation_on",
     "shifts_from_displacement_fields_on",
     "moving_geometry_on",
+    "grid_interface_shifts_on",
     "max_number_of_cells_per_time_step",
     "time_steps_per_monitoring_interval",
     "single_phase_vof",
@@ -90,6 +91,7 @@ static const char* solver_dict_property_r[] =
     "vof_cutoff_limit",
     "global_time_step",
     "face_swap_max_per_loop",
+    "grid_interface_shift_weight"
 };
 
 #if RP_NODE

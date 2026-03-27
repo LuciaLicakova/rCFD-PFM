@@ -1152,7 +1152,7 @@ void rCFD_update_displacement_fields(rCFD_type *rcfd)
  * @brief darns grid interfaces by connecting interfaces cells by cell-to-cell shifts
  * @param rcfd  pointer to previously created rCFD instance
  */
-void rCFD_create_shifts_from_grid_interfaces(void* myrcfd)
+void rCFD_create_shifts_from_grid_interfaces()
 {
 #if RP_NODE
 #define DEBUG_LOCAL 0
@@ -1628,7 +1628,7 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
 
                 rcfd_interpolate_shifts(myrcfd);
 
-                rCFD_create_shifts_from_grid_interfaces(myrcfd);
+                rCFD_create_shifts_from_grid_interfaces();
             }
         }
         // else tracer based shifts ...

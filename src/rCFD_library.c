@@ -432,14 +432,16 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
 int rcfd_update_partition_bounding_box(void *handle, int i_layer)
 {
 #if RP_NODE
-    if(!handle) return -1;
+    if(handle){
 
-    rCFD_type *rcfd = (rCFD_type*)handle;
+        rCFD_type *rcfd = (rCFD_type*)handle;
 
-    topo_init_bounding_box(rcfd, i_layer);
+        topo_init_bounding_box(rcfd, i_layer);
 
-    return 0;
-#endif
+        return 0;
+    }
+#endif // RP_NODE
+
     return -1;
 }
 /**

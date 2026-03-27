@@ -1157,22 +1157,20 @@ void rCFD_create_shifts_from_grid_interfaces()
 #if RP_NODE
 #define DEBUG_LOCAL 0
 
-    int interface_face_count = fluent_get_interface_face_count(myrcfd);
+    int interface_face_count = fluent_get_interface_face_count();
     int global_interface_face_count = PRF_GISUM1(interface_face_count);
 
     if(global_interface_face_count == 0)
         return;
 
-    double  *interface_face_coords_flattened = NULL;
+    double  *interface_face_centers = NULL;
 
     if(interface_face_count > 0){
 
-        interface_face_coords_flattened = malloc(3 * interface_face_count * sizeof(double));
+        interface_face_centers = malloc(3 * interface_face_count * sizeof(double));
     }
 
-    fluent_get_interface_face_coords(myrcfd,
-                                     interface_face_count,
-                                     interface_face_coords_flattened);
+    fluent_get_interface_face_centers(interface_face_centers, interface_face_count);
 
     if(DEBUG_LOCAL){
 
@@ -1180,12 +1178,11 @@ void rCFD_create_shifts_from_grid_interfaces()
             myid, interface_face_count, global_interface_face_count);
     }
 
-    // will be forwarded to prep_shift_from_interfaces
-    rcfd_shift_from_interfaces(myrcfd,
-                               interface_face_count,
-                               interface_face_coords_flattened);
+    rcfd_create_shifts_from_interfaces(myrcfd,
+                                       interface_face_centers,
+                                       interface_face_count);
 
-    free(interface_face_coords_flattened);
+    free(interface_face_centers);
 
 #undef DEBUG_LOCAL
 #endif

@@ -75,10 +75,9 @@ int fluent_to_vtk_cell_type(int fluent_cell_type, int *cell_node_ids);
 short fluent_get_phase_id(rCFD_type *rcfd, const short i_phase);
 void  fluent_set_vof     (rCFD_type *rcfd);
 
-int  fluent_get_interface_face_count (void   *handle);
-void fluent_get_interface_face_coords(void   *handle,
-                                      int     interface_face_count,
-                                      double *interface_face_coords_flattened);
+int  fluent_get_interface_face_count();
+void fluent_get_interface_face_centers(double *interface_face_centers,
+                                       int     interface_face_count);
 
 void fluent_debug_test_displacement(double **test_displ, int post);
 
@@ -1046,10 +1045,9 @@ void fluent_set_vof(rCFD_type *rcfd)
 /**
  * @brief gets number of (per partition) fluent grid interface faces (each one connecting a pair of interface cells)
  *
- * @param handle    pointer to previously created rCFD instance
  * @return the number of interface faces
  */
-int fluent_get_interface_face_count(void* handle)
+int fluent_get_interface_face_count()
 {
     int interface_face_count = 0;
 #if RP_NODE
@@ -1074,15 +1072,13 @@ int fluent_get_interface_face_count(void* handle)
 }
 
 /**
- * @brief fills array of (per partition) interface face coords
+ * @brief fills array of (process-local) interface face center coordinates
  *
- * @param handle    pointer to previously created rCFD instance
- * @param interface_face_count the (already known) number of interface faces on local node
- * @param interface_face_coords_flattened the (to be filled, flattened) interface face coords on local node
+ * @param interface_face_centers    (flattened) array of interface (process-local) face coords to be filled
+ * @param interface_face_count      (process-local) number of interface faces
  */
-void fluent_get_interface_face_coords(void   *handle,
-                                      int     interface_face_count,
-                                      double *interface_face_coords_flattened)
+void fluent_get_interface_face_centers(double *interface_face_centers,
+                                       int     interface_face_count)
 {
 #if RP_NODE
     if(interface_face_count <= 0) return;
@@ -1105,7 +1101,7 @@ void fluent_get_interface_face_coords(void   *handle,
 
             for(i_dim = 0; i_dim < 3; i_dim++){
 
-                interface_face_coords_flattened[3 * i_interface_face + i_dim] = xf[i_dim];
+                interface_face_centers[3 * i_interface_face + i_dim] = xf[i_dim];
             }
 
             i_interface_face++;

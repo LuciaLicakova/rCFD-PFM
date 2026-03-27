@@ -107,14 +107,14 @@ int prep_shift_add_to_interface_list(rCFD_type* rcfd, int c0, int node0, int c1,
 /**
  * @brief creates per-node lists of cell-to-cell shifts across grid interfaces (only RCFD_MODE_PREPARATION)
  *
- * @param handle    pointer to previously created rCFD instance
- * @param interface_face_count the (already known) number of interface cells on local node
- * @param interface_face_coords_flattened the (to be filled, flattened) interface ghost cell coords
+ * @param handle                    pointer to previously created rCFD instance
+ * @param interface_face_centers    (flattened) array of (process-local) interface face center coordinates
+ * @param interface_face_count      number of (process-local) interface faces
  * @return number of shifts created or -1 if called by host or error
  */
 int prep_shift_from_interfaces(rCFD_type* rcfd,
-                               int     interface_face_count,
-                               double *interface_face_coords_flattened)
+                               double *interface_face_centers,
+                               int     interface_face_count)
 {
 #if RP_NODE
 #define DEBUG_LOCAL 0
@@ -168,7 +168,7 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
         {
             for(i_dim = 0; i_dim < 3; i_dim++){
 
-                face_coords[i_dim] = interface_face_coords_flattened[3 * i_face + i_dim];
+                face_coords[i_dim] = interface_face_centers[3 * i_face + i_dim];
             }
 
             min_dist_sq = 1e10;

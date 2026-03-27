@@ -512,15 +512,15 @@ int rcfd_create_shifts_from_displacement_fields(void *handle)
 /**
  * @brief create cell-to-cell shifts for grid interfaces (in order to prevent information locks)
  *
- * @param handle    pointer to previously created rCFD instance
- * @param interface_face_count the number of (per partition) interface cells
- * @param interface_face_coords_flattened an array of coords for interface ghost cells on local partition
+ * @param handle                    pointer to previously created rCFD instance
+ * @param interface_face_centers    (flattened) array of (process-local) coordinates for interface face centers
+ * @param interface_face_count      (process-local) number of interface face centers
  * @retval -1 Error
  * @retval 0 OK
  */
-int rcfd_shift_from_interfaces(void   *handle,
-                               int     interface_face_count,
-                               double *interface_face_coords_flattened)
+int rcfd_create_shifts_from_interfaces(void   *handle,
+                                       double *interface_face_centers,
+                                       int     interface_face_count)
 {
 #if RP_NODE
     if(handle){
@@ -530,23 +530,29 @@ int rcfd_shift_from_interfaces(void   *handle,
         if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
 
             report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                         "[%d] rcfd_shift_from_interfaces:"
-                         "creating shifts only possible in preparation mode", myid);
+                         "[%d] rcfd_create_shifts_from_interfaces:"
+                         " creation of shifts only possible in preparation mode", myid);
             return -1;
         }
 
-        if(!rcfd->Solver_Dict->grid_interface_shifts_on) return 0;
+        if(!rcfd->Solver_Dict->grid_interface_shifts_on){
+
+            report_error0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                          "rcfd_create_shifts_from_interfaces:"
+                          " grid_interface_shifts_on is turned off");
+            return -1;
+        }
 
         int interface_shift_count = prep_shift_from_interfaces(rcfd,
-                                                               interface_face_count,
-                                                               interface_face_coords_flattened);
+                                                               interface_face_centers,
+                                                               interface_face_count);
 
         int error_flag = PRF_GILOW1(interface_shift_count);
 
         if(error_flag < 0){
 
             report_error0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                         "rcfd_shift_from_interfaces: prep_shift_from_interfaces failed");
+                         "rcfd_create_shifts_from_interfaces: failed to create interface shifts");
         }
         else{
 
@@ -555,7 +561,7 @@ int rcfd_shift_from_interfaces(void   *handle,
             if(global_interface_shift_count > 0){
 
                 report_info0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                             "rcfd_shift_from_interfaces: created %d interface shifts",
+                             "rcfd_create_shifts_from_interfaces: created %d interface shifts",
                              global_interface_shift_count);
             }
         }

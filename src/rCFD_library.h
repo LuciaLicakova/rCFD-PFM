@@ -163,7 +163,7 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
 int rcfd_update_partition_bounding_box(void *handle, int i_layer);
 int rcfd_create_shifts_from_displacement_fields(void *handle);
 int rcfd_interpolate_shifts(void *handle);
-int rcfd_shift_from_interfaces(void *handle, int interface_face_count, double *interface_face_coords_flattened);
+int rcfd_create_shifts_from_interfaces(void *handle, double *interface_face_centers, int interface_face_count);
 int rcfd_set_vof(void * handle, int i_layer, double** cell_vof);
 int rcfd_write_shifts(void *handle);
 int rcfd_write_recurrence(void *handle);

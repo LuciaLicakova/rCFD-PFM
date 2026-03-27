@@ -91,13 +91,10 @@ which significantly accelerates the subsequent rCFD simulations
     - rCFD_Oxy.out will be stored into                                    ./post/rCFD
     - two new files *Stirrer_TwoPhase_END_rCFD_RUN.cas/dat.h5* will be stored into ./anysys_fluent
 
-- post-process the rCFD gas dissolution simulation by running the Matlab code **./post/rCFD_post.m** or **./post/ALL_post.m**
+- post-process the rCFD gas dissolution simulation by running the Matlab code **./post/rCFD_post.m**
 
     - you should get a figure like this ...  
     ![rCFD_Oxy](./reference/rCFD_Oxy.jpg)
-    - for ALL_post.m you should get a figure like this ...  
-    ![ALL](./reference/ALL.jpg)
-
 
 - close **Ansys/fluent**
 - for your convenience, sample output (i.e. rCFD_Oxy.out, rCFD_Oxy.jpg, rCFD_balance.out as well as one snap-shot rCFD_Oxy_0010.jpg) 

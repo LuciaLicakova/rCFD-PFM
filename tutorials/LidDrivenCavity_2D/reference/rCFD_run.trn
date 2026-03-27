@@ -1,0 +1,1655 @@
+rCFD 25.06.0
+
+...rCFD_run started at Thu Feb 12 08:17:05 2026
+
+[debug]   create_directory: failed to create directory . - File exists
+[debug]   create_directory: failed to create directory ./data - File exists
+[debug]   create_directory: failed to create directory ./data/tmp - File exists
+[debug]   create_directory: failed to create directory ./data/vof - File exists
+[debug]   create_directory: failed to create directory ./data/topo - File exists
+[debug]   create_directory: failed to create directory ./data/local_diff - File exists
+[debug]   create_directory: failed to create directory ./data/c2c - File exists
+[debug]   create_directory: failed to create directory ./data/rec - File exists
+[debug]   create_directory: failed to create directory ./data/user - File exists
+[debug]   create_directory: failed to create directory ./post - File exists
+[info]    default_rec: read 1 jump files from ./data/rec/jump
+[info]    user_init_data: initialized marker fields
+[info]    user_post: initialized rCFD_mix_ind.out
+[info]    user_post: initialized rCFD_CoG.out
+[info]    user_post: set Fluent UDMI fields
+[info]    created MPI-grid topology
+[info]    post_init_all in 2.000e-02 s
+[info]    post_read_shift: read 1499991 C2Cs from ./data/c2c/c2c in 6.000e-02 s
+[info]    run_update_frame: initialized random generator with seed 1770880626
+[info]    post_run_update_frame: global_run_counter 0, i_frame 0, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 0, i_phase 0
+[info]    post_run_swap: global_run_counter 0, i_phase 0
+[info]    post_run_balance: global_run_counter 0, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 1 (of 1), global time 2.500000e-02 and global compute time 9.400e-01 s
+[info]    post_run_update_frame: global_run_counter 1, i_frame 1, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 1, i_phase 0
+[info]    post_run_swap: global_run_counter 1, i_phase 0
+[info]    post_run_balance: global_run_counter 1, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 2 (of 1), global time 5.000000e-02 and global compute time 5.350e+00 s
+[info]    post_run_update_frame: global_run_counter 2, i_frame 2, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 2, i_phase 0
+[info]    post_run_swap: global_run_counter 2, i_phase 0
+[info]    post_run_balance: global_run_counter 2, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 3 (of 1), global time 7.500000e-02 and global compute time 6.850e+00 s
+[info]    post_run_update_frame: global_run_counter 3, i_frame 3, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 3, i_phase 0
+[info]    post_run_swap: global_run_counter 3, i_phase 0
+[info]    post_run_balance: global_run_counter 3, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 4 (of 1), global time 1.000000e-01 and global compute time 8.930e+00 s
+[info]    post_run_update_frame: global_run_counter 4, i_frame 4, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 4, i_phase 0
+[info]    post_run_swap: global_run_counter 4, i_phase 0
+[info]    post_run_balance: global_run_counter 4, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 5 (of 1), global time 1.250000e-01 and global compute time 1.027e+01 s
+[info]    post_run_update_frame: global_run_counter 5, i_frame 5, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 5, i_phase 0
+[info]    post_run_swap: global_run_counter 5, i_phase 0
+[info]    post_run_balance: global_run_counter 5, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 6 (of 1), global time 1.500000e-01 and global compute time 1.188e+01 s
+[info]    post_run_update_frame: global_run_counter 6, i_frame 6, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 6, i_phase 0
+[info]    post_run_swap: global_run_counter 6, i_phase 0
+[info]    post_run_balance: global_run_counter 6, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 7 (of 1), global time 1.750000e-01 and global compute time 1.352e+01 s
+[info]    post_run_update_frame: global_run_counter 7, i_frame 7, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 7, i_phase 0
+[info]    post_run_swap: global_run_counter 7, i_phase 0
+[info]    post_run_balance: global_run_counter 7, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 8 (of 1), global time 2.000000e-01 and global compute time 1.497e+01 s
+[info]    post_run_update_frame: global_run_counter 8, i_frame 8, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 8, i_phase 0
+[info]    post_run_swap: global_run_counter 8, i_phase 0
+[info]    post_run_balance: global_run_counter 8, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 9 (of 1), global time 2.250000e-01 and global compute time 1.679e+01 s
+[info]    post_run_update_frame: global_run_counter 9, i_frame 9, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 9, i_phase 0
+[info]    post_run_swap: global_run_counter 9, i_phase 0
+[info]    post_run_balance: global_run_counter 9, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 10 (of 1), global time 2.500000e-01 and global compute time 1.818e+01 s
+[info]    post_run_update_frame: global_run_counter 10, i_frame 10, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 10, i_phase 0
+[info]    post_run_swap: global_run_counter 10, i_phase 0
+[info]    post_run_balance: global_run_counter 10, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 11 (of 1), global time 2.750000e-01 and global compute time 1.967e+01 s
+[info]    post_run_update_frame: global_run_counter 11, i_frame 11, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 11, i_phase 0
+[info]    post_run_swap: global_run_counter 11, i_phase 0
+[info]    post_run_balance: global_run_counter 11, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 12 (of 1), global time 3.000000e-01 and global compute time 2.107e+01 s
+[info]    post_run_update_frame: global_run_counter 12, i_frame 12, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 12, i_phase 0
+[info]    post_run_swap: global_run_counter 12, i_phase 0
+[info]    post_run_balance: global_run_counter 12, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 13 (of 1), global time 3.250000e-01 and global compute time 2.247e+01 s
+[info]    post_run_update_frame: global_run_counter 13, i_frame 13, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 13, i_phase 0
+[info]    post_run_swap: global_run_counter 13, i_phase 0
+[info]    post_run_balance: global_run_counter 13, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 14 (of 1), global time 3.500000e-01 and global compute time 2.387e+01 s
+[info]    post_run_update_frame: global_run_counter 14, i_frame 14, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 14, i_phase 0
+[info]    post_run_swap: global_run_counter 14, i_phase 0
+[info]    post_run_balance: global_run_counter 14, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 15 (of 1), global time 3.750000e-01 and global compute time 2.558e+01 s
+[info]    post_run_update_frame: global_run_counter 15, i_frame 15, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 15, i_phase 0
+[info]    post_run_swap: global_run_counter 15, i_phase 0
+[info]    post_run_balance: global_run_counter 15, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 16 (of 1), global time 4.000000e-01 and global compute time 2.700e+01 s
+[info]    post_run_update_frame: global_run_counter 16, i_frame 16, i_state 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 16, i_phase 0
+[info]    post_run_swap: global_run_counter 16, i_phase 0
+[info]    post_run_balance: global_run_counter 16, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 17 (of 1), global time 4.250000e-01 and global compute time 2.863e+01 s
+[info]    post_run_update_frame: global_run_counter 17, i_frame 17, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 17, i_phase 0
+[info]    post_run_swap: global_run_counter 17, i_phase 0
+[info]    post_run_balance: global_run_counter 17, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 18 (of 1), global time 4.500000e-01 and global compute time 3.005e+01 s
+[info]    post_run_update_frame: global_run_counter 18, i_frame 18, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 18, i_phase 0
+[info]    post_run_swap: global_run_counter 18, i_phase 0
+[info]    post_run_balance: global_run_counter 18, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 19 (of 1), global time 4.750000e-01 and global compute time 3.184e+01 s
+[info]    post_run_update_frame: global_run_counter 19, i_frame 19, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 19, i_phase 0
+[info]    post_run_swap: global_run_counter 19, i_phase 0
+[info]    post_run_balance: global_run_counter 19, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 20 (of 1), global time 5.000000e-01 and global compute time 3.414e+01 s
+[info]    post_run_update_frame: global_run_counter 20, i_frame 20, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 20, i_phase 0
+[info]    post_run_swap: global_run_counter 20, i_phase 0
+[info]    post_run_balance: global_run_counter 20, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 21 (of 1), global time 5.250000e-01 and global compute time 3.632e+01 s
+[info]    post_run_update_frame: global_run_counter 21, i_frame 21, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 21, i_phase 0
+[info]    post_run_swap: global_run_counter 21, i_phase 0
+[info]    post_run_balance: global_run_counter 21, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 22 (of 1), global time 5.500000e-01 and global compute time 3.837e+01 s
+[info]    post_run_update_frame: global_run_counter 22, i_frame 22, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 22, i_phase 0
+[info]    post_run_swap: global_run_counter 22, i_phase 0
+[info]    post_run_balance: global_run_counter 22, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 23 (of 1), global time 5.750000e-01 and global compute time 3.988e+01 s
+[info]    post_run_update_frame: global_run_counter 23, i_frame 23, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 23, i_phase 0
+[info]    post_run_swap: global_run_counter 23, i_phase 0
+[info]    post_run_balance: global_run_counter 23, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 24 (of 1), global time 6.000000e-01 and global compute time 4.160e+01 s
+[info]    post_run_update_frame: global_run_counter 24, i_frame 24, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 24, i_phase 0
+[info]    post_run_swap: global_run_counter 24, i_phase 0
+[info]    post_run_balance: global_run_counter 24, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 25 (of 1), global time 6.250000e-01 and global compute time 4.315e+01 s
+[info]    post_run_update_frame: global_run_counter 25, i_frame 25, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 25, i_phase 0
+[info]    post_run_swap: global_run_counter 25, i_phase 0
+[info]    post_run_balance: global_run_counter 25, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 26 (of 1), global time 6.500000e-01 and global compute time 4.528e+01 s
+[info]    post_run_update_frame: global_run_counter 26, i_frame 26, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 26, i_phase 0
+[info]    post_run_swap: global_run_counter 26, i_phase 0
+[info]    post_run_balance: global_run_counter 26, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 27 (of 1), global time 6.750000e-01 and global compute time 4.665e+01 s
+[info]    post_run_update_frame: global_run_counter 27, i_frame 27, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 27, i_phase 0
+[info]    post_run_swap: global_run_counter 27, i_phase 0
+[info]    post_run_balance: global_run_counter 27, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 28 (of 1), global time 7.000000e-01 and global compute time 4.827e+01 s
+[info]    post_run_update_frame: global_run_counter 28, i_frame 28, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 28, i_phase 0
+[info]    post_run_swap: global_run_counter 28, i_phase 0
+[info]    post_run_balance: global_run_counter 28, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 29 (of 1), global time 7.250000e-01 and global compute time 4.971e+01 s
+[info]    post_run_update_frame: global_run_counter 29, i_frame 29, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 29, i_phase 0
+[info]    post_run_swap: global_run_counter 29, i_phase 0
+[info]    post_run_balance: global_run_counter 29, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 30 (of 1), global time 7.500000e-01 and global compute time 5.106e+01 s
+[info]    post_run_update_frame: global_run_counter 30, i_frame 30, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 30, i_phase 0
+[info]    post_run_swap: global_run_counter 30, i_phase 0
+[info]    post_run_balance: global_run_counter 30, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 31 (of 1), global time 7.750000e-01 and global compute time 5.243e+01 s
+[info]    post_run_update_frame: global_run_counter 31, i_frame 31, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 31, i_phase 0
+[info]    post_run_swap: global_run_counter 31, i_phase 0
+[info]    post_run_balance: global_run_counter 31, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 32 (of 1), global time 8.000000e-01 and global compute time 5.444e+01 s
+[info]    post_run_update_frame: global_run_counter 32, i_frame 32, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 32, i_phase 0
+[info]    post_run_swap: global_run_counter 32, i_phase 0
+[info]    post_run_balance: global_run_counter 32, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 33 (of 1), global time 8.250000e-01 and global compute time 5.585e+01 s
+[info]    post_run_update_frame: global_run_counter 33, i_frame 33, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 33, i_phase 0
+[info]    post_run_swap: global_run_counter 33, i_phase 0
+[info]    post_run_balance: global_run_counter 33, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 34 (of 1), global time 8.500000e-01 and global compute time 5.728e+01 s
+[info]    post_run_update_frame: global_run_counter 34, i_frame 34, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 34, i_phase 0
+[info]    post_run_swap: global_run_counter 34, i_phase 0
+[info]    post_run_balance: global_run_counter 34, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 35 (of 1), global time 8.750000e-01 and global compute time 5.914e+01 s
+[info]    post_run_update_frame: global_run_counter 35, i_frame 35, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 35, i_phase 0
+[info]    post_run_swap: global_run_counter 35, i_phase 0
+[info]    post_run_balance: global_run_counter 35, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 36 (of 1), global time 9.000000e-01 and global compute time 6.058e+01 s
+[info]    post_run_update_frame: global_run_counter 36, i_frame 36, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 36, i_phase 0
+[info]    post_run_swap: global_run_counter 36, i_phase 0
+[info]    post_run_balance: global_run_counter 36, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 37 (of 1), global time 9.250000e-01 and global compute time 6.201e+01 s
+[info]    post_run_update_frame: global_run_counter 37, i_frame 37, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 37, i_phase 0
+[info]    post_run_swap: global_run_counter 37, i_phase 0
+[info]    post_run_balance: global_run_counter 37, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 38 (of 1), global time 9.500000e-01 and global compute time 6.404e+01 s
+[info]    post_run_update_frame: global_run_counter 38, i_frame 38, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 38, i_phase 0
+[info]    post_run_swap: global_run_counter 38, i_phase 0
+[info]    post_run_balance: global_run_counter 38, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 39 (of 1), global time 9.750000e-01 and global compute time 6.539e+01 s
+[info]    post_run_update_frame: global_run_counter 39, i_frame 39, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 39, i_phase 0
+[info]    post_run_swap: global_run_counter 39, i_phase 0
+[info]    post_run_balance: global_run_counter 39, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 40 (of 1), global time 1.000000e+00 and global compute time 6.684e+01 s
+[info]    post_run_update_frame: global_run_counter 40, i_frame 40, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 40, i_phase 0
+[info]    post_run_swap: global_run_counter 40, i_phase 0
+[info]    post_run_balance: global_run_counter 40, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 41 (of 1), global time 1.025000e+00 and global compute time 6.829e+01 s
+[info]    post_run_update_frame: global_run_counter 41, i_frame 41, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 41, i_phase 0
+[info]    post_run_swap: global_run_counter 41, i_phase 0
+[info]    post_run_balance: global_run_counter 41, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 42 (of 1), global time 1.050000e+00 and global compute time 6.971e+01 s
+[info]    post_run_update_frame: global_run_counter 42, i_frame 42, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 42, i_phase 0
+[info]    post_run_swap: global_run_counter 42, i_phase 0
+[info]    post_run_balance: global_run_counter 42, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 43 (of 1), global time 1.075000e+00 and global compute time 7.168e+01 s
+[info]    post_run_update_frame: global_run_counter 43, i_frame 43, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 43, i_phase 0
+[info]    post_run_swap: global_run_counter 43, i_phase 0
+[info]    post_run_balance: global_run_counter 43, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 44 (of 1), global time 1.100000e+00 and global compute time 7.309e+01 s
+[info]    post_run_update_frame: global_run_counter 44, i_frame 44, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 44, i_phase 0
+[info]    post_run_swap: global_run_counter 44, i_phase 0
+[info]    post_run_balance: global_run_counter 44, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 45 (of 1), global time 1.125000e+00 and global compute time 7.449e+01 s
+[info]    post_run_update_frame: global_run_counter 45, i_frame 45, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 45, i_phase 0
+[info]    post_run_swap: global_run_counter 45, i_phase 0
+[info]    post_run_balance: global_run_counter 45, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 46 (of 1), global time 1.150000e+00 and global compute time 7.610e+01 s
+[info]    post_run_update_frame: global_run_counter 46, i_frame 46, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 46, i_phase 0
+[info]    post_run_swap: global_run_counter 46, i_phase 0
+[info]    post_run_balance: global_run_counter 46, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 47 (of 1), global time 1.175000e+00 and global compute time 7.748e+01 s
+[info]    post_run_update_frame: global_run_counter 47, i_frame 47, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 47, i_phase 0
+[info]    post_run_swap: global_run_counter 47, i_phase 0
+[info]    post_run_balance: global_run_counter 47, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 48 (of 1), global time 1.200000e+00 and global compute time 7.898e+01 s
+[info]    post_run_update_frame: global_run_counter 48, i_frame 48, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 48, i_phase 0
+[info]    post_run_swap: global_run_counter 48, i_phase 0
+[info]    post_run_balance: global_run_counter 48, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 49 (of 1), global time 1.225000e+00 and global compute time 8.070e+01 s
+[info]    post_run_update_frame: global_run_counter 49, i_frame 49, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 49, i_phase 0
+[info]    post_run_swap: global_run_counter 49, i_phase 0
+[info]    post_run_balance: global_run_counter 49, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 50 (of 1), global time 1.250000e+00 and global compute time 8.219e+01 s
+[info]    post_run_update_frame: global_run_counter 50, i_frame 50, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 50, i_phase 0
+[info]    post_run_swap: global_run_counter 50, i_phase 0
+[info]    post_run_balance: global_run_counter 50, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 51 (of 1), global time 1.275000e+00 and global compute time 8.366e+01 s
+[info]    post_run_update_frame: global_run_counter 51, i_frame 51, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 51, i_phase 0
+[info]    post_run_swap: global_run_counter 51, i_phase 0
+[info]    post_run_balance: global_run_counter 51, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 52 (of 1), global time 1.300000e+00 and global compute time 8.497e+01 s
+[info]    post_run_update_frame: global_run_counter 52, i_frame 52, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 52, i_phase 0
+[info]    post_run_swap: global_run_counter 52, i_phase 0
+[info]    post_run_balance: global_run_counter 52, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 53 (of 1), global time 1.325000e+00 and global compute time 8.644e+01 s
+[info]    post_run_update_frame: global_run_counter 53, i_frame 53, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 53, i_phase 0
+[info]    post_run_swap: global_run_counter 53, i_phase 0
+[info]    post_run_balance: global_run_counter 53, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 54 (of 1), global time 1.350000e+00 and global compute time 8.799e+01 s
+[info]    post_run_update_frame: global_run_counter 54, i_frame 54, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 54, i_phase 0
+[info]    post_run_swap: global_run_counter 54, i_phase 0
+[info]    post_run_balance: global_run_counter 54, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 55 (of 1), global time 1.375000e+00 and global compute time 8.985e+01 s
+[info]    post_run_update_frame: global_run_counter 55, i_frame 55, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 55, i_phase 0
+[info]    post_run_swap: global_run_counter 55, i_phase 0
+[info]    post_run_balance: global_run_counter 55, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 56 (of 1), global time 1.400000e+00 and global compute time 9.153e+01 s
+[info]    post_run_update_frame: global_run_counter 56, i_frame 56, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 56, i_phase 0
+[info]    post_run_swap: global_run_counter 56, i_phase 0
+[info]    post_run_balance: global_run_counter 56, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 57 (of 1), global time 1.425000e+00 and global compute time 9.298e+01 s
+[info]    post_run_update_frame: global_run_counter 57, i_frame 57, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 57, i_phase 0
+[info]    post_run_swap: global_run_counter 57, i_phase 0
+[info]    post_run_balance: global_run_counter 57, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 58 (of 1), global time 1.450000e+00 and global compute time 9.441e+01 s
+[info]    post_run_update_frame: global_run_counter 58, i_frame 58, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 58, i_phase 0
+[info]    post_run_swap: global_run_counter 58, i_phase 0
+[info]    post_run_balance: global_run_counter 58, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 59 (of 1), global time 1.475000e+00 and global compute time 9.614e+01 s
+[info]    post_run_update_frame: global_run_counter 59, i_frame 59, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 59, i_phase 0
+[info]    post_run_swap: global_run_counter 59, i_phase 0
+[info]    post_run_balance: global_run_counter 59, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 60 (of 1), global time 1.500000e+00 and global compute time 9.874e+01 s
+[info]    post_run_update_frame: global_run_counter 60, i_frame 60, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 60, i_phase 0
+[info]    post_run_swap: global_run_counter 60, i_phase 0
+[info]    post_run_balance: global_run_counter 60, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 61 (of 1), global time 1.525000e+00 and global compute time 1.012e+02 s
+[info]    post_run_update_frame: global_run_counter 61, i_frame 61, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 61, i_phase 0
+[info]    post_run_swap: global_run_counter 61, i_phase 0
+[info]    post_run_balance: global_run_counter 61, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 62 (of 1), global time 1.550000e+00 and global compute time 1.027e+02 s
+[info]    post_run_update_frame: global_run_counter 62, i_frame 62, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 62, i_phase 0
+[info]    post_run_swap: global_run_counter 62, i_phase 0
+[info]    post_run_balance: global_run_counter 62, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 63 (of 1), global time 1.575000e+00 and global compute time 1.047e+02 s
+[info]    post_run_update_frame: global_run_counter 63, i_frame 63, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 63, i_phase 0
+[info]    post_run_swap: global_run_counter 63, i_phase 0
+[info]    post_run_balance: global_run_counter 63, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 64 (of 1), global time 1.600000e+00 and global compute time 1.061e+02 s
+[info]    post_run_update_frame: global_run_counter 64, i_frame 64, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 64, i_phase 0
+[info]    post_run_swap: global_run_counter 64, i_phase 0
+[info]    post_run_balance: global_run_counter 64, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 65 (of 1), global time 1.625000e+00 and global compute time 1.077e+02 s
+[info]    post_run_update_frame: global_run_counter 65, i_frame 65, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 65, i_phase 0
+[info]    post_run_swap: global_run_counter 65, i_phase 0
+[info]    post_run_balance: global_run_counter 65, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 66 (of 1), global time 1.650000e+00 and global compute time 1.094e+02 s
+[info]    post_run_update_frame: global_run_counter 66, i_frame 66, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 66, i_phase 0
+[info]    post_run_swap: global_run_counter 66, i_phase 0
+[info]    post_run_balance: global_run_counter 66, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 67 (of 1), global time 1.675000e+00 and global compute time 1.109e+02 s
+[info]    post_run_update_frame: global_run_counter 67, i_frame 67, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 67, i_phase 0
+[info]    post_run_swap: global_run_counter 67, i_phase 0
+[info]    post_run_balance: global_run_counter 67, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 68 (of 1), global time 1.700000e+00 and global compute time 1.127e+02 s
+[info]    post_run_update_frame: global_run_counter 68, i_frame 68, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 68, i_phase 0
+[info]    post_run_swap: global_run_counter 68, i_phase 0
+[info]    post_run_balance: global_run_counter 68, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 69 (of 1), global time 1.725000e+00 and global compute time 1.141e+02 s
+[info]    post_run_update_frame: global_run_counter 69, i_frame 69, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 69, i_phase 0
+[info]    post_run_swap: global_run_counter 69, i_phase 0
+[info]    post_run_balance: global_run_counter 69, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 70 (of 1), global time 1.750000e+00 and global compute time 1.156e+02 s
+[info]    post_run_update_frame: global_run_counter 70, i_frame 70, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 70, i_phase 0
+[info]    post_run_swap: global_run_counter 70, i_phase 0
+[info]    post_run_balance: global_run_counter 70, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 71 (of 1), global time 1.775000e+00 and global compute time 1.170e+02 s
+[info]    post_run_update_frame: global_run_counter 71, i_frame 71, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 71, i_phase 0
+[info]    post_run_swap: global_run_counter 71, i_phase 0
+[info]    post_run_balance: global_run_counter 71, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 72 (of 1), global time 1.800000e+00 and global compute time 1.191e+02 s
+[info]    post_run_update_frame: global_run_counter 72, i_frame 72, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 72, i_phase 0
+[info]    post_run_swap: global_run_counter 72, i_phase 0
+[info]    post_run_balance: global_run_counter 72, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 73 (of 1), global time 1.825000e+00 and global compute time 1.206e+02 s
+[info]    post_run_update_frame: global_run_counter 73, i_frame 73, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 73, i_phase 0
+[info]    post_run_swap: global_run_counter 73, i_phase 0
+[info]    post_run_balance: global_run_counter 73, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 74 (of 1), global time 1.850000e+00 and global compute time 1.220e+02 s
+[info]    post_run_update_frame: global_run_counter 74, i_frame 74, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 74, i_phase 0
+[info]    post_run_swap: global_run_counter 74, i_phase 0
+[info]    post_run_balance: global_run_counter 74, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 75 (of 1), global time 1.875000e+00 and global compute time 1.234e+02 s
+[info]    post_run_update_frame: global_run_counter 75, i_frame 75, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 75, i_phase 0
+[info]    post_run_swap: global_run_counter 75, i_phase 0
+[info]    post_run_balance: global_run_counter 75, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 76 (of 1), global time 1.900000e+00 and global compute time 1.252e+02 s
+[info]    post_run_update_frame: global_run_counter 76, i_frame 76, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 76, i_phase 0
+[info]    post_run_swap: global_run_counter 76, i_phase 0
+[info]    post_run_balance: global_run_counter 76, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 77 (of 1), global time 1.925000e+00 and global compute time 1.267e+02 s
+[info]    post_run_update_frame: global_run_counter 77, i_frame 77, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 77, i_phase 0
+[info]    post_run_swap: global_run_counter 77, i_phase 0
+[info]    post_run_balance: global_run_counter 77, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 78 (of 1), global time 1.950000e+00 and global compute time 1.285e+02 s
+[info]    post_run_update_frame: global_run_counter 78, i_frame 78, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 78, i_phase 0
+[info]    post_run_swap: global_run_counter 78, i_phase 0
+[info]    post_run_balance: global_run_counter 78, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 79 (of 1), global time 1.975000e+00 and global compute time 1.302e+02 s
+[info]    post_run_update_frame: global_run_counter 79, i_frame 79, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 79, i_phase 0
+[info]    post_run_swap: global_run_counter 79, i_phase 0
+[info]    post_run_balance: global_run_counter 79, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 80 (of 1), global time 2.000000e+00 and global compute time 1.316e+02 s
+[info]    post_run_update_frame: global_run_counter 80, i_frame 80, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 80, i_phase 0
+[info]    post_run_swap: global_run_counter 80, i_phase 0
+[info]    post_run_balance: global_run_counter 80, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 81 (of 1), global time 2.025000e+00 and global compute time 1.331e+02 s
+[info]    post_run_update_frame: global_run_counter 81, i_frame 81, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 81, i_phase 0
+[info]    post_run_swap: global_run_counter 81, i_phase 0
+[info]    post_run_balance: global_run_counter 81, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 82 (of 1), global time 2.050000e+00 and global compute time 1.345e+02 s
+[info]    post_run_update_frame: global_run_counter 82, i_frame 82, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 82, i_phase 0
+[info]    post_run_swap: global_run_counter 82, i_phase 0
+[info]    post_run_balance: global_run_counter 82, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 83 (of 1), global time 2.075000e+00 and global compute time 1.363e+02 s
+[info]    post_run_update_frame: global_run_counter 83, i_frame 83, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 83, i_phase 0
+[info]    post_run_swap: global_run_counter 83, i_phase 0
+[info]    post_run_balance: global_run_counter 83, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 84 (of 1), global time 2.100000e+00 and global compute time 1.378e+02 s
+[info]    post_run_update_frame: global_run_counter 84, i_frame 84, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 84, i_phase 0
+[info]    post_run_swap: global_run_counter 84, i_phase 0
+[info]    post_run_balance: global_run_counter 84, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 85 (of 1), global time 2.125000e+00 and global compute time 1.391e+02 s
+[info]    post_run_update_frame: global_run_counter 85, i_frame 85, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 85, i_phase 0
+[info]    post_run_swap: global_run_counter 85, i_phase 0
+[info]    post_run_balance: global_run_counter 85, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 86 (of 1), global time 2.150000e+00 and global compute time 1.406e+02 s
+[info]    post_run_update_frame: global_run_counter 86, i_frame 86, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 86, i_phase 0
+[info]    post_run_swap: global_run_counter 86, i_phase 0
+[info]    post_run_balance: global_run_counter 86, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 87 (of 1), global time 2.175000e+00 and global compute time 1.420e+02 s
+[info]    post_run_update_frame: global_run_counter 87, i_frame 87, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 87, i_phase 0
+[info]    post_run_swap: global_run_counter 87, i_phase 0
+[info]    post_run_balance: global_run_counter 87, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 88 (of 1), global time 2.200000e+00 and global compute time 1.434e+02 s
+[info]    post_run_update_frame: global_run_counter 88, i_frame 88, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 88, i_phase 0
+[info]    post_run_swap: global_run_counter 88, i_phase 0
+[info]    post_run_balance: global_run_counter 88, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 89 (of 1), global time 2.225000e+00 and global compute time 1.452e+02 s
+[info]    post_run_update_frame: global_run_counter 89, i_frame 89, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 89, i_phase 0
+[info]    post_run_swap: global_run_counter 89, i_phase 0
+[info]    post_run_balance: global_run_counter 89, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 90 (of 1), global time 2.250000e+00 and global compute time 1.466e+02 s
+[info]    post_run_update_frame: global_run_counter 90, i_frame 90, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 90, i_phase 0
+[info]    post_run_swap: global_run_counter 90, i_phase 0
+[info]    post_run_balance: global_run_counter 90, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 91 (of 1), global time 2.275000e+00 and global compute time 1.480e+02 s
+[info]    post_run_update_frame: global_run_counter 91, i_frame 91, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 91, i_phase 0
+[info]    post_run_swap: global_run_counter 91, i_phase 0
+[info]    post_run_balance: global_run_counter 91, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 92 (of 1), global time 2.300000e+00 and global compute time 1.497e+02 s
+[info]    post_run_update_frame: global_run_counter 92, i_frame 92, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 92, i_phase 0
+[info]    post_run_swap: global_run_counter 92, i_phase 0
+[info]    post_run_balance: global_run_counter 92, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 93 (of 1), global time 2.325000e+00 and global compute time 1.510e+02 s
+[info]    post_run_update_frame: global_run_counter 93, i_frame 93, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 93, i_phase 0
+[info]    post_run_swap: global_run_counter 93, i_phase 0
+[info]    post_run_balance: global_run_counter 93, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 94 (of 1), global time 2.350000e+00 and global compute time 1.525e+02 s
+[info]    post_run_update_frame: global_run_counter 94, i_frame 94, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 94, i_phase 0
+[info]    post_run_swap: global_run_counter 94, i_phase 0
+[info]    post_run_balance: global_run_counter 94, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 95 (of 1), global time 2.375000e+00 and global compute time 1.545e+02 s
+[info]    post_run_update_frame: global_run_counter 95, i_frame 95, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 95, i_phase 0
+[info]    post_run_swap: global_run_counter 95, i_phase 0
+[info]    post_run_balance: global_run_counter 95, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 96 (of 1), global time 2.400000e+00 and global compute time 1.565e+02 s
+[info]    post_run_update_frame: global_run_counter 96, i_frame 96, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 96, i_phase 0
+[info]    post_run_swap: global_run_counter 96, i_phase 0
+[info]    post_run_balance: global_run_counter 96, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 97 (of 1), global time 2.425000e+00 and global compute time 1.582e+02 s
+[info]    post_run_update_frame: global_run_counter 97, i_frame 97, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 97, i_phase 0
+[info]    post_run_swap: global_run_counter 97, i_phase 0
+[info]    post_run_balance: global_run_counter 97, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 98 (of 1), global time 2.450000e+00 and global compute time 1.598e+02 s
+[info]    post_run_update_frame: global_run_counter 98, i_frame 98, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 98, i_phase 0
+[info]    post_run_swap: global_run_counter 98, i_phase 0
+[info]    post_run_balance: global_run_counter 98, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 99 (of 1), global time 2.475000e+00 and global compute time 1.612e+02 s
+[info]    post_run_update_frame: global_run_counter 99, i_frame 99, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 99, i_phase 0
+[info]    post_run_swap: global_run_counter 99, i_phase 0
+[info]    post_run_balance: global_run_counter 99, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 100 (of 1), global time 2.500000e+00 and global compute time 1.629e+02 s
+[info]    post_run_update_frame: global_run_counter 100, i_frame 100, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 100, i_phase 0
+[info]    post_run_swap: global_run_counter 100, i_phase 0
+[info]    post_run_balance: global_run_counter 100, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 101 (of 1), global time 2.525000e+00 and global compute time 1.643e+02 s
+[info]    post_run_update_frame: global_run_counter 101, i_frame 101, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 101, i_phase 0
+[info]    post_run_swap: global_run_counter 101, i_phase 0
+[info]    post_run_balance: global_run_counter 101, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 102 (of 1), global time 2.550000e+00 and global compute time 1.660e+02 s
+[info]    post_run_update_frame: global_run_counter 102, i_frame 102, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 102, i_phase 0
+[info]    post_run_swap: global_run_counter 102, i_phase 0
+[info]    post_run_balance: global_run_counter 102, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 103 (of 1), global time 2.575000e+00 and global compute time 1.685e+02 s
+[info]    post_run_update_frame: global_run_counter 103, i_frame 103, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 103, i_phase 0
+[info]    post_run_swap: global_run_counter 103, i_phase 0
+[info]    post_run_balance: global_run_counter 103, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 104 (of 1), global time 2.600000e+00 and global compute time 1.703e+02 s
+[info]    post_run_update_frame: global_run_counter 104, i_frame 104, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 104, i_phase 0
+[info]    post_run_swap: global_run_counter 104, i_phase 0
+[info]    post_run_balance: global_run_counter 104, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 105 (of 1), global time 2.625000e+00 and global compute time 1.718e+02 s
+[info]    post_run_update_frame: global_run_counter 105, i_frame 105, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 105, i_phase 0
+[info]    post_run_swap: global_run_counter 105, i_phase 0
+[info]    post_run_balance: global_run_counter 105, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 106 (of 1), global time 2.650000e+00 and global compute time 1.742e+02 s
+[info]    post_run_update_frame: global_run_counter 106, i_frame 106, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 106, i_phase 0
+[info]    post_run_swap: global_run_counter 106, i_phase 0
+[info]    post_run_balance: global_run_counter 106, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 107 (of 1), global time 2.675000e+00 and global compute time 1.764e+02 s
+[info]    post_run_update_frame: global_run_counter 107, i_frame 107, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 107, i_phase 0
+[info]    post_run_swap: global_run_counter 107, i_phase 0
+[info]    post_run_balance: global_run_counter 107, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 108 (of 1), global time 2.700000e+00 and global compute time 1.785e+02 s
+[info]    post_run_update_frame: global_run_counter 108, i_frame 108, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 108, i_phase 0
+[info]    post_run_swap: global_run_counter 108, i_phase 0
+[info]    post_run_balance: global_run_counter 108, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 109 (of 1), global time 2.725000e+00 and global compute time 1.800e+02 s
+[info]    post_run_update_frame: global_run_counter 109, i_frame 109, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 109, i_phase 0
+[info]    post_run_swap: global_run_counter 109, i_phase 0
+[info]    post_run_balance: global_run_counter 109, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 110 (of 1), global time 2.750000e+00 and global compute time 1.821e+02 s
+[info]    post_run_update_frame: global_run_counter 110, i_frame 110, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 110, i_phase 0
+[info]    post_run_swap: global_run_counter 110, i_phase 0
+[info]    post_run_balance: global_run_counter 110, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 111 (of 1), global time 2.775000e+00 and global compute time 1.843e+02 s
+[info]    post_run_update_frame: global_run_counter 111, i_frame 111, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 111, i_phase 0
+[info]    post_run_swap: global_run_counter 111, i_phase 0
+[info]    post_run_balance: global_run_counter 111, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 112 (of 1), global time 2.800000e+00 and global compute time 1.862e+02 s
+[info]    post_run_update_frame: global_run_counter 112, i_frame 112, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 112, i_phase 0
+[info]    post_run_swap: global_run_counter 112, i_phase 0
+[info]    post_run_balance: global_run_counter 112, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 113 (of 1), global time 2.825000e+00 and global compute time 1.879e+02 s
+[info]    post_run_update_frame: global_run_counter 113, i_frame 113, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 113, i_phase 0
+[info]    post_run_swap: global_run_counter 113, i_phase 0
+[info]    post_run_balance: global_run_counter 113, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 114 (of 1), global time 2.850000e+00 and global compute time 1.896e+02 s
+[info]    post_run_update_frame: global_run_counter 114, i_frame 114, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 114, i_phase 0
+[info]    post_run_swap: global_run_counter 114, i_phase 0
+[info]    post_run_balance: global_run_counter 114, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 115 (of 1), global time 2.875000e+00 and global compute time 1.911e+02 s
+[info]    post_run_update_frame: global_run_counter 115, i_frame 115, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 115, i_phase 0
+[info]    post_run_swap: global_run_counter 115, i_phase 0
+[info]    post_run_balance: global_run_counter 115, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 116 (of 1), global time 2.900000e+00 and global compute time 1.927e+02 s
+[info]    post_run_update_frame: global_run_counter 116, i_frame 116, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 116, i_phase 0
+[info]    post_run_swap: global_run_counter 116, i_phase 0
+[info]    post_run_balance: global_run_counter 116, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 117 (of 1), global time 2.925000e+00 and global compute time 1.947e+02 s
+[info]    post_run_update_frame: global_run_counter 117, i_frame 117, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 117, i_phase 0
+[info]    post_run_swap: global_run_counter 117, i_phase 0
+[info]    post_run_balance: global_run_counter 117, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 118 (of 1), global time 2.950000e+00 and global compute time 1.963e+02 s
+[info]    post_run_update_frame: global_run_counter 118, i_frame 118, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 118, i_phase 0
+[info]    post_run_swap: global_run_counter 118, i_phase 0
+[info]    post_run_balance: global_run_counter 118, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 119 (of 1), global time 2.975000e+00 and global compute time 1.978e+02 s
+[info]    post_run_update_frame: global_run_counter 119, i_frame 119, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 119, i_phase 0
+[info]    post_run_swap: global_run_counter 119, i_phase 0
+[info]    post_run_balance: global_run_counter 119, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 120 (of 1), global time 3.000000e+00 and global compute time 1.995e+02 s
+[info]    post_run_update_frame: global_run_counter 120, i_frame 120, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 120, i_phase 0
+[info]    post_run_swap: global_run_counter 120, i_phase 0
+[info]    post_run_balance: global_run_counter 120, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 121 (of 1), global time 3.025000e+00 and global compute time 2.009e+02 s
+[info]    post_run_update_frame: global_run_counter 121, i_frame 121, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 121, i_phase 0
+[info]    post_run_swap: global_run_counter 121, i_phase 0
+[info]    post_run_balance: global_run_counter 121, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 122 (of 1), global time 3.050000e+00 and global compute time 2.024e+02 s
+[info]    post_run_update_frame: global_run_counter 122, i_frame 122, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 122, i_phase 0
+[info]    post_run_swap: global_run_counter 122, i_phase 0
+[info]    post_run_balance: global_run_counter 122, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 123 (of 1), global time 3.075000e+00 and global compute time 2.043e+02 s
+[info]    post_run_update_frame: global_run_counter 123, i_frame 123, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 123, i_phase 0
+[info]    post_run_swap: global_run_counter 123, i_phase 0
+[info]    post_run_balance: global_run_counter 123, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 124 (of 1), global time 3.100000e+00 and global compute time 2.058e+02 s
+[info]    post_run_update_frame: global_run_counter 124, i_frame 124, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 124, i_phase 0
+[info]    post_run_swap: global_run_counter 124, i_phase 0
+[info]    post_run_balance: global_run_counter 124, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 125 (of 1), global time 3.125000e+00 and global compute time 2.075e+02 s
+[info]    post_run_update_frame: global_run_counter 125, i_frame 125, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 125, i_phase 0
+[info]    post_run_swap: global_run_counter 125, i_phase 0
+[info]    post_run_balance: global_run_counter 125, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 126 (of 1), global time 3.150000e+00 and global compute time 2.100e+02 s
+[info]    post_run_update_frame: global_run_counter 126, i_frame 126, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 126, i_phase 0
+[info]    post_run_swap: global_run_counter 126, i_phase 0
+[info]    post_run_balance: global_run_counter 126, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 127 (of 1), global time 3.175000e+00 and global compute time 2.121e+02 s
+[info]    post_run_update_frame: global_run_counter 127, i_frame 127, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 127, i_phase 0
+[info]    post_run_swap: global_run_counter 127, i_phase 0
+[info]    post_run_balance: global_run_counter 127, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 128 (of 1), global time 3.200000e+00 and global compute time 2.142e+02 s
+[info]    post_run_update_frame: global_run_counter 128, i_frame 128, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 128, i_phase 0
+[info]    post_run_swap: global_run_counter 128, i_phase 0
+[info]    post_run_balance: global_run_counter 128, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 129 (of 1), global time 3.225000e+00 and global compute time 2.166e+02 s
+[info]    post_run_update_frame: global_run_counter 129, i_frame 129, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 129, i_phase 0
+[info]    post_run_swap: global_run_counter 129, i_phase 0
+[info]    post_run_balance: global_run_counter 129, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 130 (of 1), global time 3.250000e+00 and global compute time 2.186e+02 s
+[info]    post_run_update_frame: global_run_counter 130, i_frame 130, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 130, i_phase 0
+[info]    post_run_swap: global_run_counter 130, i_phase 0
+[info]    post_run_balance: global_run_counter 130, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 131 (of 1), global time 3.275000e+00 and global compute time 2.209e+02 s
+[info]    post_run_update_frame: global_run_counter 131, i_frame 131, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 131, i_phase 0
+[info]    post_run_swap: global_run_counter 131, i_phase 0
+[info]    post_run_balance: global_run_counter 131, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 132 (of 1), global time 3.300000e+00 and global compute time 2.236e+02 s
+[info]    post_run_update_frame: global_run_counter 132, i_frame 132, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 132, i_phase 0
+[info]    post_run_swap: global_run_counter 132, i_phase 0
+[info]    post_run_balance: global_run_counter 132, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 133 (of 1), global time 3.325000e+00 and global compute time 2.269e+02 s
+[info]    post_run_update_frame: global_run_counter 133, i_frame 133, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 133, i_phase 0
+[info]    post_run_swap: global_run_counter 133, i_phase 0
+[info]    post_run_balance: global_run_counter 133, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 134 (of 1), global time 3.350000e+00 and global compute time 2.297e+02 s
+[info]    post_run_update_frame: global_run_counter 134, i_frame 134, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 134, i_phase 0
+[info]    post_run_swap: global_run_counter 134, i_phase 0
+[info]    post_run_balance: global_run_counter 134, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 135 (of 1), global time 3.375000e+00 and global compute time 2.338e+02 s
+[info]    post_run_update_frame: global_run_counter 135, i_frame 135, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 135, i_phase 0
+[info]    post_run_swap: global_run_counter 135, i_phase 0
+[info]    post_run_balance: global_run_counter 135, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 136 (of 1), global time 3.400000e+00 and global compute time 2.380e+02 s
+[info]    post_run_update_frame: global_run_counter 136, i_frame 136, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 136, i_phase 0
+[info]    post_run_swap: global_run_counter 136, i_phase 0
+[info]    post_run_balance: global_run_counter 136, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 137 (of 1), global time 3.425000e+00 and global compute time 2.415e+02 s
+[info]    post_run_update_frame: global_run_counter 137, i_frame 137, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 137, i_phase 0
+[info]    post_run_swap: global_run_counter 137, i_phase 0
+[info]    post_run_balance: global_run_counter 137, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 138 (of 1), global time 3.450000e+00 and global compute time 2.459e+02 s
+[info]    post_run_update_frame: global_run_counter 138, i_frame 138, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 138, i_phase 0
+[info]    post_run_swap: global_run_counter 138, i_phase 0
+[info]    post_run_balance: global_run_counter 138, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 139 (of 1), global time 3.475000e+00 and global compute time 2.498e+02 s
+[info]    post_run_update_frame: global_run_counter 139, i_frame 139, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 139, i_phase 0
+[info]    post_run_swap: global_run_counter 139, i_phase 0
+[info]    post_run_balance: global_run_counter 139, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 140 (of 1), global time 3.500000e+00 and global compute time 2.544e+02 s
+[info]    post_run_update_frame: global_run_counter 140, i_frame 140, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 140, i_phase 0
+[info]    post_run_swap: global_run_counter 140, i_phase 0
+[info]    post_run_balance: global_run_counter 140, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 141 (of 1), global time 3.525000e+00 and global compute time 2.585e+02 s
+[info]    post_run_update_frame: global_run_counter 141, i_frame 141, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 141, i_phase 0
+[info]    post_run_swap: global_run_counter 141, i_phase 0
+[info]    post_run_balance: global_run_counter 141, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 142 (of 1), global time 3.550000e+00 and global compute time 2.626e+02 s
+[info]    post_run_update_frame: global_run_counter 142, i_frame 142, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 142, i_phase 0
+[info]    post_run_swap: global_run_counter 142, i_phase 0
+[info]    post_run_balance: global_run_counter 142, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 143 (of 1), global time 3.575000e+00 and global compute time 2.667e+02 s
+[info]    post_run_update_frame: global_run_counter 143, i_frame 143, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 143, i_phase 0
+[info]    post_run_swap: global_run_counter 143, i_phase 0
+[info]    post_run_balance: global_run_counter 143, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 144 (of 1), global time 3.600000e+00 and global compute time 2.710e+02 s
+[info]    post_run_update_frame: global_run_counter 144, i_frame 144, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 144, i_phase 0
+[info]    post_run_swap: global_run_counter 144, i_phase 0
+[info]    post_run_balance: global_run_counter 144, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 145 (of 1), global time 3.625000e+00 and global compute time 2.750e+02 s
+[info]    post_run_update_frame: global_run_counter 145, i_frame 145, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 145, i_phase 0
+[info]    post_run_swap: global_run_counter 145, i_phase 0
+[info]    post_run_balance: global_run_counter 145, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 146 (of 1), global time 3.650000e+00 and global compute time 2.795e+02 s
+[info]    post_run_update_frame: global_run_counter 146, i_frame 146, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 146, i_phase 0
+[info]    post_run_swap: global_run_counter 146, i_phase 0
+[info]    post_run_balance: global_run_counter 146, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 147 (of 1), global time 3.675000e+00 and global compute time 2.826e+02 s
+[info]    post_run_update_frame: global_run_counter 147, i_frame 147, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 147, i_phase 0
+[info]    post_run_swap: global_run_counter 147, i_phase 0
+[info]    post_run_balance: global_run_counter 147, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 148 (of 1), global time 3.700000e+00 and global compute time 2.856e+02 s
+[info]    post_run_update_frame: global_run_counter 148, i_frame 148, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 148, i_phase 0
+[info]    post_run_swap: global_run_counter 148, i_phase 0
+[info]    post_run_balance: global_run_counter 148, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 149 (of 1), global time 3.725000e+00 and global compute time 2.893e+02 s
+[info]    post_run_update_frame: global_run_counter 149, i_frame 149, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 149, i_phase 0
+[info]    post_run_swap: global_run_counter 149, i_phase 0
+[info]    post_run_balance: global_run_counter 149, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 150 (of 1), global time 3.750000e+00 and global compute time 2.927e+02 s
+[info]    post_run_update_frame: global_run_counter 150, i_frame 150, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 150, i_phase 0
+[info]    post_run_swap: global_run_counter 150, i_phase 0
+[info]    post_run_balance: global_run_counter 150, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 151 (of 1), global time 3.775000e+00 and global compute time 2.965e+02 s
+[info]    post_run_update_frame: global_run_counter 151, i_frame 151, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 151, i_phase 0
+[info]    post_run_swap: global_run_counter 151, i_phase 0
+[info]    post_run_balance: global_run_counter 151, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 152 (of 1), global time 3.800000e+00 and global compute time 2.995e+02 s
+[info]    post_run_update_frame: global_run_counter 152, i_frame 152, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 152, i_phase 0
+[info]    post_run_swap: global_run_counter 152, i_phase 0
+[info]    post_run_balance: global_run_counter 152, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 153 (of 1), global time 3.825000e+00 and global compute time 3.023e+02 s
+[info]    post_run_update_frame: global_run_counter 153, i_frame 153, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 153, i_phase 0
+[info]    post_run_swap: global_run_counter 153, i_phase 0
+[info]    post_run_balance: global_run_counter 153, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 154 (of 1), global time 3.850000e+00 and global compute time 3.053e+02 s
+[info]    post_run_update_frame: global_run_counter 154, i_frame 154, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 154, i_phase 0
+[info]    post_run_swap: global_run_counter 154, i_phase 0
+[info]    post_run_balance: global_run_counter 154, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 155 (of 1), global time 3.875000e+00 and global compute time 3.084e+02 s
+[info]    post_run_update_frame: global_run_counter 155, i_frame 155, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 155, i_phase 0
+[info]    post_run_swap: global_run_counter 155, i_phase 0
+[info]    post_run_balance: global_run_counter 155, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 156 (of 1), global time 3.900000e+00 and global compute time 3.115e+02 s
+[info]    post_run_update_frame: global_run_counter 156, i_frame 156, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 156, i_phase 0
+[info]    post_run_swap: global_run_counter 156, i_phase 0
+[info]    post_run_balance: global_run_counter 156, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 157 (of 1), global time 3.925000e+00 and global compute time 3.151e+02 s
+[info]    post_run_update_frame: global_run_counter 157, i_frame 157, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 157, i_phase 0
+[info]    post_run_swap: global_run_counter 157, i_phase 0
+[info]    post_run_balance: global_run_counter 157, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 158 (of 1), global time 3.950000e+00 and global compute time 3.191e+02 s
+[info]    post_run_update_frame: global_run_counter 158, i_frame 158, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 158, i_phase 0
+[info]    post_run_swap: global_run_counter 158, i_phase 0
+[info]    post_run_balance: global_run_counter 158, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 159 (of 1), global time 3.975000e+00 and global compute time 3.230e+02 s
+[info]    post_run_update_frame: global_run_counter 159, i_frame 159, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 159, i_phase 0
+[info]    post_run_swap: global_run_counter 159, i_phase 0
+[info]    post_run_balance: global_run_counter 159, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 160 (of 1), global time 4.000000e+00 and global compute time 3.262e+02 s
+[info]    post_run_update_frame: global_run_counter 160, i_frame 160, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 160, i_phase 0
+[info]    post_run_swap: global_run_counter 160, i_phase 0
+[info]    post_run_balance: global_run_counter 160, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 161 (of 1), global time 4.025000e+00 and global compute time 3.298e+02 s
+[info]    post_run_update_frame: global_run_counter 161, i_frame 161, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 161, i_phase 0
+[info]    post_run_swap: global_run_counter 161, i_phase 0
+[info]    post_run_balance: global_run_counter 161, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 162 (of 1), global time 4.050000e+00 and global compute time 3.330e+02 s
+[info]    post_run_update_frame: global_run_counter 162, i_frame 162, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 162, i_phase 0
+[info]    post_run_swap: global_run_counter 162, i_phase 0
+[info]    post_run_balance: global_run_counter 162, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 163 (of 1), global time 4.075000e+00 and global compute time 3.368e+02 s
+[info]    post_run_update_frame: global_run_counter 163, i_frame 163, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 163, i_phase 0
+[info]    post_run_swap: global_run_counter 163, i_phase 0
+[info]    post_run_balance: global_run_counter 163, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 164 (of 1), global time 4.100000e+00 and global compute time 3.397e+02 s
+[info]    post_run_update_frame: global_run_counter 164, i_frame 164, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 164, i_phase 0
+[info]    post_run_swap: global_run_counter 164, i_phase 0
+[info]    post_run_balance: global_run_counter 164, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 165 (of 1), global time 4.125000e+00 and global compute time 3.426e+02 s
+[info]    post_run_update_frame: global_run_counter 165, i_frame 165, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 165, i_phase 0
+[info]    post_run_swap: global_run_counter 165, i_phase 0
+[info]    post_run_balance: global_run_counter 165, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 166 (of 1), global time 4.150000e+00 and global compute time 3.457e+02 s
+[info]    post_run_update_frame: global_run_counter 166, i_frame 166, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 166, i_phase 0
+[info]    post_run_swap: global_run_counter 166, i_phase 0
+[info]    post_run_balance: global_run_counter 166, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 167 (of 1), global time 4.175000e+00 and global compute time 3.486e+02 s
+[info]    post_run_update_frame: global_run_counter 167, i_frame 167, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 167, i_phase 0
+[info]    post_run_swap: global_run_counter 167, i_phase 0
+[info]    post_run_balance: global_run_counter 167, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 168 (of 1), global time 4.200000e+00 and global compute time 3.516e+02 s
+[info]    post_run_update_frame: global_run_counter 168, i_frame 168, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 168, i_phase 0
+[info]    post_run_swap: global_run_counter 168, i_phase 0
+[info]    post_run_balance: global_run_counter 168, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 169 (of 1), global time 4.225000e+00 and global compute time 3.550e+02 s
+[info]    post_run_update_frame: global_run_counter 169, i_frame 169, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 169, i_phase 0
+[info]    post_run_swap: global_run_counter 169, i_phase 0
+[info]    post_run_balance: global_run_counter 169, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 170 (of 1), global time 4.250000e+00 and global compute time 3.582e+02 s
+[info]    post_run_update_frame: global_run_counter 170, i_frame 170, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 170, i_phase 0
+[info]    post_run_swap: global_run_counter 170, i_phase 0
+[info]    post_run_balance: global_run_counter 170, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 171 (of 1), global time 4.275000e+00 and global compute time 3.617e+02 s
+[info]    post_run_update_frame: global_run_counter 171, i_frame 171, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 171, i_phase 0
+[info]    post_run_swap: global_run_counter 171, i_phase 0
+[info]    post_run_balance: global_run_counter 171, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 172 (of 1), global time 4.300000e+00 and global compute time 3.648e+02 s
+[info]    post_run_update_frame: global_run_counter 172, i_frame 172, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 172, i_phase 0
+[info]    post_run_swap: global_run_counter 172, i_phase 0
+[info]    post_run_balance: global_run_counter 172, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 173 (of 1), global time 4.325000e+00 and global compute time 3.679e+02 s
+[info]    post_run_update_frame: global_run_counter 173, i_frame 173, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 173, i_phase 0
+[info]    post_run_swap: global_run_counter 173, i_phase 0
+[info]    post_run_balance: global_run_counter 173, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 174 (of 1), global time 4.350000e+00 and global compute time 3.712e+02 s
+[info]    post_run_update_frame: global_run_counter 174, i_frame 174, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 174, i_phase 0
+[info]    post_run_swap: global_run_counter 174, i_phase 0
+[info]    post_run_balance: global_run_counter 174, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 175 (of 1), global time 4.375000e+00 and global compute time 3.745e+02 s
+[info]    post_run_update_frame: global_run_counter 175, i_frame 175, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 175, i_phase 0
+[info]    post_run_swap: global_run_counter 175, i_phase 0
+[info]    post_run_balance: global_run_counter 175, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 176 (of 1), global time 4.400000e+00 and global compute time 3.778e+02 s
+[info]    post_run_update_frame: global_run_counter 176, i_frame 176, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 176, i_phase 0
+[info]    post_run_swap: global_run_counter 176, i_phase 0
+[info]    post_run_balance: global_run_counter 176, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 177 (of 1), global time 4.425000e+00 and global compute time 3.809e+02 s
+[info]    post_run_update_frame: global_run_counter 177, i_frame 177, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 177, i_phase 0
+[info]    post_run_swap: global_run_counter 177, i_phase 0
+[info]    post_run_balance: global_run_counter 177, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 178 (of 1), global time 4.450000e+00 and global compute time 3.836e+02 s
+[info]    post_run_update_frame: global_run_counter 178, i_frame 178, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 178, i_phase 0
+[info]    post_run_swap: global_run_counter 178, i_phase 0
+[info]    post_run_balance: global_run_counter 178, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 179 (of 1), global time 4.475000e+00 and global compute time 3.859e+02 s
+[info]    post_run_update_frame: global_run_counter 179, i_frame 179, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 179, i_phase 0
+[info]    post_run_swap: global_run_counter 179, i_phase 0
+[info]    post_run_balance: global_run_counter 179, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 180 (of 1), global time 4.500000e+00 and global compute time 3.891e+02 s
+[info]    post_run_update_frame: global_run_counter 180, i_frame 180, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 180, i_phase 0
+[info]    post_run_swap: global_run_counter 180, i_phase 0
+[info]    post_run_balance: global_run_counter 180, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 181 (of 1), global time 4.525000e+00 and global compute time 3.918e+02 s
+[info]    post_run_update_frame: global_run_counter 181, i_frame 181, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 181, i_phase 0
+[info]    post_run_swap: global_run_counter 181, i_phase 0
+[info]    post_run_balance: global_run_counter 181, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 182 (of 1), global time 4.550000e+00 and global compute time 3.938e+02 s
+[info]    post_run_update_frame: global_run_counter 182, i_frame 182, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 182, i_phase 0
+[info]    post_run_swap: global_run_counter 182, i_phase 0
+[info]    post_run_balance: global_run_counter 182, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 183 (of 1), global time 4.575000e+00 and global compute time 3.963e+02 s
+[info]    post_run_update_frame: global_run_counter 183, i_frame 183, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 183, i_phase 0
+[info]    post_run_swap: global_run_counter 183, i_phase 0
+[info]    post_run_balance: global_run_counter 183, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 184 (of 1), global time 4.600000e+00 and global compute time 3.983e+02 s
+[info]    post_run_update_frame: global_run_counter 184, i_frame 184, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 184, i_phase 0
+[info]    post_run_swap: global_run_counter 184, i_phase 0
+[info]    post_run_balance: global_run_counter 184, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 185 (of 1), global time 4.625000e+00 and global compute time 4.006e+02 s
+[info]    post_run_update_frame: global_run_counter 185, i_frame 185, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 185, i_phase 0
+[info]    post_run_swap: global_run_counter 185, i_phase 0
+[info]    post_run_balance: global_run_counter 185, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 186 (of 1), global time 4.650000e+00 and global compute time 4.027e+02 s
+[info]    post_run_update_frame: global_run_counter 186, i_frame 186, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 186, i_phase 0
+[info]    post_run_swap: global_run_counter 186, i_phase 0
+[info]    post_run_balance: global_run_counter 186, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 187 (of 1), global time 4.675000e+00 and global compute time 4.047e+02 s
+[info]    post_run_update_frame: global_run_counter 187, i_frame 187, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 187, i_phase 0
+[info]    post_run_swap: global_run_counter 187, i_phase 0
+[info]    post_run_balance: global_run_counter 187, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 188 (of 1), global time 4.700000e+00 and global compute time 4.068e+02 s
+[info]    post_run_update_frame: global_run_counter 188, i_frame 188, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 188, i_phase 0
+[info]    post_run_swap: global_run_counter 188, i_phase 0
+[info]    post_run_balance: global_run_counter 188, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 189 (of 1), global time 4.725000e+00 and global compute time 4.090e+02 s
+[info]    post_run_update_frame: global_run_counter 189, i_frame 189, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 189, i_phase 0
+[info]    post_run_swap: global_run_counter 189, i_phase 0
+[info]    post_run_balance: global_run_counter 189, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 190 (of 1), global time 4.750000e+00 and global compute time 4.110e+02 s
+[info]    post_run_update_frame: global_run_counter 190, i_frame 190, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 190, i_phase 0
+[info]    post_run_swap: global_run_counter 190, i_phase 0
+[info]    post_run_balance: global_run_counter 190, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 191 (of 1), global time 4.775000e+00 and global compute time 4.133e+02 s
+[info]    post_run_update_frame: global_run_counter 191, i_frame 191, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 191, i_phase 0
+[info]    post_run_swap: global_run_counter 191, i_phase 0
+[info]    post_run_balance: global_run_counter 191, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 192 (of 1), global time 4.800000e+00 and global compute time 4.154e+02 s
+[info]    post_run_update_frame: global_run_counter 192, i_frame 192, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 192, i_phase 0
+[info]    post_run_swap: global_run_counter 192, i_phase 0
+[info]    post_run_balance: global_run_counter 192, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 193 (of 1), global time 4.825000e+00 and global compute time 4.175e+02 s
+[info]    post_run_update_frame: global_run_counter 193, i_frame 193, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 193, i_phase 0
+[info]    post_run_swap: global_run_counter 193, i_phase 0
+[info]    post_run_balance: global_run_counter 193, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 194 (of 1), global time 4.850000e+00 and global compute time 4.194e+02 s
+[info]    post_run_update_frame: global_run_counter 194, i_frame 194, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 194, i_phase 0
+[info]    post_run_swap: global_run_counter 194, i_phase 0
+[info]    post_run_balance: global_run_counter 194, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 195 (of 1), global time 4.875000e+00 and global compute time 4.214e+02 s
+[info]    post_run_update_frame: global_run_counter 195, i_frame 195, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 195, i_phase 0
+[info]    post_run_swap: global_run_counter 195, i_phase 0
+[info]    post_run_balance: global_run_counter 195, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 196 (of 1), global time 4.900000e+00 and global compute time 4.234e+02 s
+[info]    post_run_update_frame: global_run_counter 196, i_frame 196, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 196, i_phase 0
+[info]    post_run_swap: global_run_counter 196, i_phase 0
+[info]    post_run_balance: global_run_counter 196, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 197 (of 1), global time 4.925000e+00 and global compute time 4.268e+02 s
+[info]    post_run_update_frame: global_run_counter 197, i_frame 197, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 197, i_phase 0
+[info]    post_run_swap: global_run_counter 197, i_phase 0
+[info]    post_run_balance: global_run_counter 197, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 198 (of 1), global time 4.950000e+00 and global compute time 4.288e+02 s
+[info]    post_run_update_frame: global_run_counter 198, i_frame 198, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 198, i_phase 0
+[info]    post_run_swap: global_run_counter 198, i_phase 0
+[info]    post_run_balance: global_run_counter 198, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 199 (of 1), global time 4.975000e+00 and global compute time 4.309e+02 s
+[info]    post_run_update_frame: global_run_counter 199, i_frame 199, i_state 0
+[info]    [0] shift_fill: before while loop, unhit_cell_count 0
+[info]    [1] shift_fill: before while loop, unhit_cell_count 0
+[info]    post_run_shift: global_run_counter 199, i_phase 0
+[info]    post_run_swap: global_run_counter 199, i_phase 0
+[info]    post_run_balance: global_run_counter 199, i_phase 0
+[info]    user_post: set Fluent UDMI fields
+[info]    post_run: global run counter 200 (of 1), global time 5.000000e+00 and global compute time 4.328e+02 s
+=== rCFD report summary ===
+category \ priority | [unknown] | [fatal]   | [error]   | [warning] | [info]    | [debug]   | [generic]
+--------------------+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+(generic)           |         0 |         0 |         0 |         0 |         0 |         0 |         5
+(initialize)        |         0 |         0 |         0 |         0 |         3 |        12 |         0
+(create_shift)      |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(write_shift)       |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(write_fields)      |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(write_recurrence)  |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(write_topology)    |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(read_topology)     |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(read_database)     |         0 |         0 |         0 |         0 |         1 |         0 |         0
+(run_update)        |         0 |         0 |         0 |         0 |       201 |         0 |         0
+(convection)        |         0 |         0 |         0 |         0 |       600 |         0 |         0
+(diffusion)         |         0 |         0 |         0 |         0 |       200 |         0 |         0
+(balance)           |         0 |         0 |         0 |         0 |       200 |         0 |         0
+(run)(postprocess)  |         0 |         0 |         0 |         0 |       200 |         0 |         0
+(user)              |         0 |         0 |         0 |         0 |         0 |         0 |         0
+(unknown)           |         0 |         0 |         0 |         0 |       406 |         0 |         0
+(global)            |         0 |         0 |         0 |         0 |         0 |         0 |         0
+
+=== rCFD timing summary ===
+node \ timer | (global)    | (init)      | (read_db)   | (read_shift) | (run)       | (run_upd.)  | (run_shift) | (run_swap)  | (run_bal.)  | (user)      
+-------------+-------------+-------------+-------------+-------------+-------------+-------------+-------------+-------------+-------------+-------------
+node   0     |  4.450e+00  |  2.000e-02  |  9.000e-02  |  6.000e-02  |  6.700e-01  |  0.000e+00  |  1.700e-01  |  1.300e-01  |  9.000e-02  |  1.000e-01  
+node   1     |  4.359e+02  |  3.000e-01  |  9.000e-02  |  6.000e-02  |  2.330e+00  |  0.000e+00  |  1.000e+00  |  3.100e-01  |  4.400e-01  |  5.800e-01  
+node min     |  4.450e+00  |  2.000e-02  |  9.000e-02  |  6.000e-02  |  6.700e-01  |  0.000e+00  |  1.700e-01  |  1.300e-01  |  9.000e-02  |  1.000e-01  
+node max     |  4.359e+02  |  3.000e-01  |  9.000e-02  |  6.000e-02  |  2.330e+00  |  0.000e+00  |  1.000e+00  |  3.100e-01  |  4.400e-01  |  5.800e-01  
+node ave     |  2.202e+02  |  1.600e-01  |  9.000e-02  |  6.000e-02  |  1.500e+00  |  0.000e+00  |  5.850e-01  |  2.200e-01  |  2.650e-01  |  3.400e-01  
+
+...rCFD_run finished at Thu Feb 12 08:24:36 2026
+

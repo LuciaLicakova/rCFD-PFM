@@ -117,18 +117,18 @@
     (ti-menu-load-string "/solve/dual-time-iterate 1 60")
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"CFD_init_Oxy::libudf_cfd\"")
 
+    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
+                        \"CFD_write_energy::libudf_cfd\"
+                        \"CFD_write_gas_vol::libudf_cfd\"
+                        \"CFD_write_Oxy_mass::libudf_cfd\"
+                        \"\"")
+
     (ti-menu-load-string (format #f "/file/write-case-data ./~a_START_CFD_RUN.cas.h5 OK" ANSYS_Fluent_file))
 )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (CFD_5)     ;; run simulation w/o post-proc
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
-                        \"CFD_write_energy::libudf_cfd\"
-                        \"CFD_write_gas_vol::libudf_cfd\"
-                        \"CFD_write_Oxy_mass::libudf_cfd\"
-                        \"\"")
 
     (do  ((i  0 (+ i  1)))
         ((= i  number_of_CFD_episodes))
@@ -142,17 +142,11 @@
 (define (CFD_5_post)     ;; run simulation with post-proc
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
-                        \"CFD_write_energy::libudf_cfd\"
-                        \"CFD_write_gas_vol::libudf_cfd\"
-                        \"CFD_write_Oxy_mass::libudf_cfd\"
-                        \"\"")
-
     ;; graphics setting
     (ti-menu-load-string "/display/open-window 1")
     (ti-menu-load-string "/display/set-window 1")
 
-    (ti-menu-load-string "/display/set/picture/driver tiff")
+    (ti-menu-load-string "/display/set/picture/driver jpeg")
     (ti-menu-load-string "/display/set/picture/color-mode color")
     (ti-menu-load-string "/display/set/picture/invert-background? no")
     (ti-menu-load-string "/display/set/picture/invert-background? no")
@@ -304,10 +298,8 @@
         (ti-menu-load-string "/display/update-scene/select-geometry no yes cont-right-17")
 
         (ti-menu-load-string "/display/views/restore-view view-2x")
-        
-        (ti-menu-load-string "!rm temp1.tif")
-        (ti-menu-load-string "display/hardcopy temp1.tif")
-        (ti-menu-load-string (format #f "! convert temp1.tif ~a~04d.jpg &" img-1 i))
+
+        (ti-menu-load-string (format #f "display/hardcopy ~a~04d.jpg" img-1 i))
     )
 )
 

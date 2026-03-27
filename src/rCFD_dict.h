@@ -152,21 +152,9 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
         }
         else if(strcmp(property, "moving_geometry_on") == 0){
 
-            if(!((value == 0) || (value == 1))){
-
-                report_dict_invalid_value_i(rcfd, "solver", property, value);
-                return -1;
-            }
-
             rcfd->Solver_Dict->moving_geometry_on = value;
         }
         else if(strcmp(property, "grid_interface_shifts_on") == 0){
-
-            if(!((value == 0) || (value == 1))){
-
-                report_dict_invalid_value_i(rcfd, "solver", property, value);
-                return -1;
-            }
 
             rcfd->Solver_Dict->grid_interface_shifts_on = value;
         }

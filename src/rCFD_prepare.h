@@ -119,8 +119,6 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
 #if RP_NODE
 #define DEBUG_LOCAL 0
 
-    if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION) return -1;
-
 #if 1
     int     i_dim, i_face, i_cell, i_node, i_shift, i_layer = 0;
 
@@ -422,13 +420,6 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
 #if RP_NODE
 
 #define LOCAL_DEBUG 0
-
-    if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
-
-        report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                       "[%d] shift_from_displacement_fields: only available for RCFD_MODE_PREPARATION", myid);
-        return -1;
-    }
 
 #if 1
     int     i_dim, i_cell, i_cell2, i_nnb, i_node, i_shift;

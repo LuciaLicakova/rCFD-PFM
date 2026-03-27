@@ -948,9 +948,11 @@ short fluent_get_phase_id(rCFD_type *rcfd, const short i_phase)
 int fluent_get_partition_cell_id(int fluent_cell_id, int fluent_thread_id)
 {
 #if RP_NODE
-    if((fluent_thread_id < 0) || (fluent_thread_id > Fluent_Topo->max_fluent_cell_thread_id)) return -2;
+    if((fluent_thread_id < 0) || (fluent_thread_id > Fluent_Topo->max_fluent_cell_thread_id))
+        return -2;
 
-    if((fluent_cell_id < 0) || (fluent_cell_id > Fluent_Topo->max_fluent_cell_id)) return -3;
+    if((fluent_cell_id < 0) || (fluent_cell_id > Fluent_Topo->max_fluent_cell_id))
+        return -3;
 
     int i_thread    = Fluent_Topo->rcfd_cell_thread_id[fluent_thread_id];
     int i_cell      = Fluent_Topo->rcfd_cell_id[i_thread][fluent_cell_id];

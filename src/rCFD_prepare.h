@@ -315,7 +315,6 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
 
         // node-zero adapts global list and broadcasts it to all nodes
         {
-
             if(myid == 0){
 
                 list_of_c0 =      (int*)malloc   (global_shifts_count * sizeof(int));
@@ -390,7 +389,6 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
                 }
             }
         }
-
     }
 
     // free local vars

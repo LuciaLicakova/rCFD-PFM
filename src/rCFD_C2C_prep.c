@@ -123,7 +123,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
         i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
         if(i_cell > -1){
-            
+
             for(i_phase = 0; i_phase < phase_count; i_phase++){
 
                 double *cell_crossing_time = rcfd_get_cell_crossing_time(myrcfd,i_layer,i_phase);
@@ -183,8 +183,8 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
                 }
             }
         }
-
     }end_c_loop_int(i_fluent_cell, t)}
+
 
     /* 3. recommend recurrence time-step width */
     {

@@ -109,7 +109,7 @@ int prep_shift_add_to_interface_list(rCFD_type* rcfd, int c0, int node0, int c1,
  *
  * @param handle    pointer to previously created rCFD instance
  * @param interface_face_count the (already known) number of interface cells on local node
- * @param interface_face_coords_flattened the (to be filled, flattened) interface ghost cell coords 
+ * @param interface_face_coords_flattened the (to be filled, flattened) interface ghost cell coords
  * @return number of shifts created or -1 if called by host or error
  */
 int prep_shift_from_interfaces(rCFD_type* rcfd,

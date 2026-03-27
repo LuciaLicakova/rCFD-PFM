@@ -513,12 +513,12 @@ int rcfd_create_shifts_from_displacement_fields(void *handle)
  * @param handle    pointer to previously created rCFD instance
  * @param interface_face_count the number of (per partition) interface cells
  * @param interface_cell_id an array of indices for interface cells on local partition
- * @param interface_face_coords_flattened an array of coords for interface ghost cells on local partition 
+ * @param interface_face_coords_flattened an array of coords for interface ghost cells on local partition
  * @retval -1 Error
  * @retval 0 OK
  */
-int rcfd_shift_from_interfaces(void   *handle, 
-                               int     interface_face_count, 
+int rcfd_shift_from_interfaces(void   *handle,
+                               int     interface_face_count,
                                double *interface_face_coords_flattened)
 {
 #if RP_NODE
@@ -537,7 +537,7 @@ int rcfd_shift_from_interfaces(void   *handle,
         if(!rcfd->Solver_Dict->grid_interface_shifts_on) return 0;
 
         int interface_shift_count = prep_shift_from_interfaces(rcfd,
-                                                               interface_face_count, 
+                                                               interface_face_count,
                                                                interface_face_coords_flattened);
 
         int error_flag = PRF_GILOW1(interface_shift_count);
@@ -554,7 +554,7 @@ int rcfd_shift_from_interfaces(void   *handle,
             if(global_interface_shift_count > 0){
 
                 report_info0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                             "rcfd_shift_from_interfaces: created %d interface shifts", 
+                             "rcfd_shift_from_interfaces: created %d interface shifts",
                              global_interface_shift_count);
             }
         }

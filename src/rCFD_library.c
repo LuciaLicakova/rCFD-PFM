@@ -514,7 +514,6 @@ int rcfd_create_shifts_from_displacement_fields(void *handle)
  *
  * @param handle    pointer to previously created rCFD instance
  * @param interface_face_count the number of (per partition) interface cells
- * @param interface_cell_id an array of indices for interface cells on local partition
  * @param interface_face_coords_flattened an array of coords for interface ghost cells on local partition
  * @retval -1 Error
  * @retval 0 OK

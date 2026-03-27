@@ -427,7 +427,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
     rCFD_type   *rcfd = (rCFD_type*)myrcfd;
 
     int         n_time = N_TIME - g_start_timestep;
-    int         i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_fluent_thread;
+    int         i_phase, i_phase_fluent, i_cell, i_fluent_cell;
     int         phase_count = rcfd_get_phase_count(myrcfd);
     int         initialized_tracer_count = 0;
 
@@ -467,7 +467,6 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
             PP_USER_REAL(p, p_invalid)      = 0.0;
 
             t = P_CELL_THREAD(p);
-            i_fluent_thread = THREAD_ID(t);
             i_fluent_cell = P_CELL(p);
 
             if(C_PART(i_fluent_cell, t) != myid){

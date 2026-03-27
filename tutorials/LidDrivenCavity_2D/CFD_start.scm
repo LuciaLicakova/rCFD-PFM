@@ -1,26 +1,17 @@
-;; (C)  2026
-;;  Stefan Pirker
-;;  Particulate Flow Modelling
-;;  Johannes Kepler University, Linz, Austria
-;;  www.particulate-flow.at
-
+;; (C) 2026
+;; Stefan Pirker
+;; Particulate Flow Modelling
+;; Johannes Kepler University, Linz, Austria
+;; www.particulate-flow.at
 
 (define ANSYS_Fluent_dir    "./ansys_fluent")
-
-(define ANSYS_Fluent_file  "LidDrivenCavity_2D")   ; w/o _INIT
-
+(define ANSYS_Fluent_file   "LidDrivenCavity_2D")   ; w/o _INIT
 (define CFD_user_src_dir    "./user_src")
-
 (define number_of_CFD_episodes      600)    ; sums up to 1min start-up time
-
 (define simulation_timestep_width   0.01)
-
 (define timesteps_per_CFD_episode   10)
-
 (define CFD_post_dir "CFD_start")
-
 (define img-1 "cfd_start_")
-
 (define i 0)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -38,10 +29,10 @@
 
     (ti-menu-load-string "!rm -r libudf_cfd")
 
-    (ti-menu-load-string "/define/user-defined/compiled-functions compile 
-                        \"libudf_cfd\" yes 
-                        \"CFD_user.c\" 
-                        \"\" 
+    (ti-menu-load-string "/define/user-defined/compiled-functions compile
+                        \"libudf_cfd\" yes
+                        \"CFD_user.c\"
+                        \"\"
                         \"\"")
 
     (ti-menu-load-string "!rm CFD_user.c")
@@ -57,25 +48,24 @@
 
     ;(ti-menu-load-string "/solve/initialize/set-defaults k 0.0005" )
     (ti-menu-load-string "/solve/initialize/initialize-flow" )
-)
+)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (CFD_5)     ;; run simulation w/o postprocessing
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
+    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
                         \"CFD_write_energy::libudf_cfd\"
                          \"\"")
 
-        ;(ti-menu-load-string (format #f "/solve/set/time-step ~d" 0.001)) 
-        ;(ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" 10))
+    ;(ti-menu-load-string (format #f "/solve/set/time-step ~d" 0.001))
+    ;(ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" 10))
 
     (do  ((i  0 (+ i  1)))
         ((= i  number_of_CFD_episodes))
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width))
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" timesteps_per_CFD_episode))
-
     )
 )
 
@@ -85,7 +75,6 @@
 
     (ti-menu-load-string (format #f "/file/write-case-data ./~a_START.cas.h5 OK" ANSYS_Fluent_file))
 )
-
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (CFD_7)     ;; clean-up folder
@@ -113,7 +102,7 @@
     (CFD_2)
     (CFD_3)
     ;(CFD_4)
-    (CFD_5) 
+    (CFD_5)
     (CFD_6)
     (CFD_7)
 )

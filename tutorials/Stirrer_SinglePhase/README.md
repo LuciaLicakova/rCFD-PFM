@@ -11,7 +11,7 @@
 
 ## 1. Spin-up CFD simulation
 
-- (optional)edit **cfd_start.scm** and adapt the stirrer's rotation speed (default 40 rpm)
+- (optional) edit **cfd_start.scm** and adapt the stirrer's rotation speed (default 40 rpm)
 - start Ansys/fluent e.g. by **fluent 3ddp -t32 &** from this folder (with -t32 indicating the number of compute nodes)
 - from the file menu read the scheme **cfd_start.scm**
 - type into fluent console (cfd_1), followed by (cfd_2), ..., (cfd_7); or simply **(cfd_start)**

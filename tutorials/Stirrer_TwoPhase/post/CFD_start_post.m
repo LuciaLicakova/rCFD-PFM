@@ -1,4 +1,4 @@
-% 2026 
+% 2026
 % Stefan Pirker
 % Department of particulate flow modelling
 % Linz, Austria

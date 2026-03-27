@@ -223,7 +223,7 @@ double** rcfd_get_cell_vof          (void *handle, int i_layer, int i_frame); //
 double** rcfd_get_cell_user         (void *handle, int i_layer);              // [i_cell][i_user]
 double** rcfd_get_cell_rec_user     (void *handle, int i_layer, int i_frame); // [i_cell][i_rec_user]
 double   rcfd_get_probe_value       (void *handle, int i_probe);
-double   rcfd_cell2point_distance   (void *handle, int i_layer, int cell_id, double* point_x);
+double   rcfd_cell2point_distance   (void *handle, int i_layer, int cell_id, double *point_x);
 // for preparation mode
 double** rcfd_get_cell_cfd_displ_diff   (void *handle, int i_layer, int i_phase); // [i_cell][i_dim]
 double* rcfd_get_cell_local_diffusion   (void *handle, int i_layer, int i_phase); // [i_cell]

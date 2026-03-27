@@ -1160,7 +1160,8 @@ void rCFD_create_shifts_from_grid_interfaces(void* myrcfd)
     int interface_face_count = fluent_get_interface_face_count(myrcfd);
     int global_interface_face_count = PRF_GISUM1(interface_face_count);
 
-    if(global_interface_face_count == 0) return;
+    if(global_interface_face_count == 0)
+        return;
 
     double  *interface_face_coords_flattened = NULL;
 
@@ -1175,7 +1176,7 @@ void rCFD_create_shifts_from_grid_interfaces(void* myrcfd)
 
     if(DEBUG_LOCAL){
 
-        Message("\n[%2d] rCFD_create_shifts_from_grid_interfaces: interface face node/global %d/%d",
+        Message("\n[%d] rCFD_create_shifts_from_grid_interfaces: interface face node/global %d/%d",
             myid, interface_face_count, global_interface_face_count);
     }
 

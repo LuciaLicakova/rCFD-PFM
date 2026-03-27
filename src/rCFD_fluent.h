@@ -1065,7 +1065,7 @@ int fluent_get_interface_face_count(void* handle)
 
         if(THREAD_ID(ct0) != THREAD_ID(ct1)){ // also true for interior face patches
 
-            interface_face_count ++;
+            interface_face_count++;
         }
 
     }end_f_loop_int(i_fluent_face, t)}}

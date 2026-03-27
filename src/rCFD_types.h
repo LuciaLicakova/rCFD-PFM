@@ -79,9 +79,10 @@ typedef struct Solver_Dict_struct
                                                      fields (instead of tracers;
                                                      only used in preparation mode):
                                                      `0` (off), `1` (on) */
-    short   moving_geometry_on;     /**< switch on/off moving geometries: 0 (off), 1 (on) */
-    short   grid_interface_shifts_on;           /**< switch on/off create shifts at
-                                                     grid interfaces: 0 (off), 1 (on) */
+    short   moving_geometry_on;         /**< switch on/off moving geometries:
+                                             `0` (off), `1` (on) */
+    short   grid_interface_shifts_on;   /**< switch on/off cell-to-cell shift generation
+                                             at grid interfaces: `0` (off), `1` (on) */
 
     /* sub-model params */
 

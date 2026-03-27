@@ -92,7 +92,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 #if RP_NODE
 
 #if 1   /* local vars */
-    int     i_layer, i_phase, i_cell, i_fluent_cell, i_thread;
+    int     i_layer, i_phase, i_cell, i_fluent_cell;
     int     phase_count = rcfd_get_phase_count(myrcfd);
     int     time_steps_per_monitoring_interval, number_of_monitoring_steps;
     double  v_mag, dt_cross_min_global;
@@ -120,8 +120,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
     /* 2. set C.average_velocity, C.crossing_time, dt_cross_min/max */
     thread_loop_c(t,d){ begin_c_loop_int(i_fluent_cell, t){
 
-        i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(t)];
-        i_cell = Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell];
+        i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
         if(i_cell > -1){
             
@@ -428,7 +427,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
     rCFD_type   *rcfd = (rCFD_type*)myrcfd;
 
     int         n_time = N_TIME - g_start_timestep;
-    int         i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_fluent_thread;
+    int         i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_fluent_thread;
     int         phase_count = rcfd_get_phase_count(myrcfd);
     int         initialized_tracer_count = 0;
 
@@ -477,8 +476,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
                      "rcfd_init_tracers: exterior start cell");
             }
 
-            i_thread = Fluent_Topo->rcfd_cell_thread_id[i_fluent_thread];
-            i_cell = Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell];
+            i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
             PP_USER_REAL(p, p_c0) = (double)i_cell;
             PP_USER_REAL(p, p_node0) = (double)myid;
@@ -579,7 +577,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
     if(strcmp(p->injection->name, "rcfd_tracer") == 0){
 
 #if 1  /*local vars */
-        int     i_thread, i_cell, i_phase, i_phase_fluent, i_shift, i_layer = 0;
+        int     i_cell, i_phase, i_phase_fluent, i_shift, i_layer = 0;
         double  rand_real = 0., time_ratio, random_walk_velocity, v_mag = -1.0;
 
         Thread  *t_phase = NULL;
@@ -607,8 +605,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
             }
 
-            i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(t)];
-            i_cell = Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell];
+            i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
         }
 
         /* 3. Initialize Tracers */
@@ -1443,7 +1440,7 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
 #if RP_NODE
     if(rcfd_is_local_diffusion_on(myrcfd)){
 
-        int     i_phase, i_cell, i_fluent_cell, i_thread;
+        int     i_phase, i_cell, i_fluent_cell;
         int     i_layer = 0;
         int     int_cell_count  = rcfd_get_int_cell_count(myrcfd, i_layer);
         int     phase_count = rcfd_get_phase_count(myrcfd);
@@ -1469,11 +1466,9 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
                     if((t_phase != NULL) &&
                        (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {    // needed for sliding mesh
 
-                        i_thread =  Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(t)];
-
                         begin_c_loop_int(i_fluent_cell, t){
 
-                            i_cell = Fluent_Topo->rcfd_cell_id[i_thread][i_fluent_cell];
+                            i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
                             if(i_cell > -1){
 

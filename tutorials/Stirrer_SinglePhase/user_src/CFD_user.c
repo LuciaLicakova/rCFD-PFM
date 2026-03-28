@@ -1,43 +1,39 @@
-#include "udf.h"
+/******************************************************************************
+ * @copyright   (C) 2026
+ *              Particulate Flow Modelling,
+ *              Johannes Kepler University, Linz, Austria
+ * @website     www.particulate-flow.at
+ * @authors     Stefan Pirker
+ *****************************************************************************/
 
+#include "udf.h"
 #include <stdio.h>
 
-/* (C)  2025/26
-    Stefan Pirker
-    Particulate Flow Modelling
-    Johannes Kepler University, Linz, Austria
-    www.particulate-flow.at
-*/  
-
 #if RP_NODE
-static int Startup_energy_monitor_initialized = 0;
-static int Mix_ind_initialized = 0;
-static int dmean_initialized =   0;
+static int startup_energy_monitor_initialized = 0;
+static int mix_ind_initialized = 0;
+static int dmean_initialized = 0;
 
 static double dmean_mix_z0 = 0.0;
 static double dmean_mix_r0 = 0.0;
 #endif
 
-/*************************************************************************************/
+/*****************************************************************************/
 DEFINE_EXECUTE_AT_END(CFD_write_startup_energy)
-/*************************************************************************************/
+/*****************************************************************************/
 {
 #if RP_NODE
 
-#if 1
+    int     i_cell;
 
-    int       i_cell;
+    double  resolved_energy, unresolved_energy, vel_mag;
+    double  vel[3];
 
-    double    resolved_energy, unresolved_energy, vel_mag;
-    double    vel[3];
+    Domain  *d = Get_Domain(1);
+    Thread  *t = NULL;
 
-    Domain    *d = Get_Domain(1);
-    Thread    *t = NULL;
-
-    FILE      *f_out = NULL;
-    char      filename[80] = "CFD_startup_energy.out";
-
-#endif
+    FILE    *f_out = NULL;
+    char    filename[80] = "CFD_startup_energy.out";
 
     // calc total kinetic energy (resolved and unresolved)
     {
@@ -64,11 +60,10 @@ DEFINE_EXECUTE_AT_END(CFD_write_startup_energy)
 
         // open file
         {
-            if(Startup_energy_monitor_initialized == 0){
+            if(startup_energy_monitor_initialized == 0){
 
                 f_out = fopen(filename, "w");
-
-                Startup_energy_monitor_initialized = 1;
+                startup_energy_monitor_initialized = 1;
             }
             else{
 
@@ -77,8 +72,7 @@ DEFINE_EXECUTE_AT_END(CFD_write_startup_energy)
 
             if(f_out == NULL){
 
-                Message0("\nERROR: Could not open %s", filename);
-
+                Message0("\nERROR: Failed to open %s", filename);
                 return;
             }
         }
@@ -88,7 +82,7 @@ DEFINE_EXECUTE_AT_END(CFD_write_startup_energy)
         fclose(f_out);
     }
 
-    Message0("\nCFD_write_startup_energy\n"); 
+    Message0("\nCFD_write_startup_energy\n");
 
 #endif
 }
@@ -100,19 +94,18 @@ DEFINE_EXECUTE_AT_END(CFD_write_mixing_indices)
 {
 #if RP_NODE
 
-#if 1
+    int     i_cell;
 
-    int       i_cell;
+    double  mass, mass_mix_z, mass_mix_r;
+    double  mean_mix_z, mean_mix_r;
+    double  dmean_mix_z, dmean_mix_r;
+    double  mix_ind_z, mix_ind_r;
 
-    double    mass, mass_mix_z, mass_mix_r, mean_mix_z, mean_mix_r, dmean_mix_z, dmean_mix_r, mix_ind_z, mix_ind_r;
+    Domain  *d = Get_Domain(1);
+    Thread  *t = NULL;
 
-    Domain    *d = Get_Domain(1);
-    Thread    *t = NULL;
-
-    FILE      *f_out = NULL;
-    char      filename[80] = "CFD_mix_ind.out";
-
-#endif
+    FILE    *f_out = NULL;
+    char    filename[80] = "CFD_mix_ind.out";
 
     // calc mean concs
     {
@@ -174,21 +167,19 @@ DEFINE_EXECUTE_AT_END(CFD_write_mixing_indices)
 
         // open file
         {
-            if(Mix_ind_initialized == 0){
+            if(mix_ind_initialized == 0){
 
                 f_out = fopen(filename, "w");
-
-                Mix_ind_initialized = 1;
+                mix_ind_initialized = 1;
             }
             else{
 
                 f_out = fopen(filename, "a");
             }
-                
+
             if(f_out == NULL){
 
-                Message0("\nERROR: Could not open %s", filename);
-
+                Message0("\nERROR: Failed to open %s", filename);
                 return;
             }
         }
@@ -201,7 +192,7 @@ DEFINE_EXECUTE_AT_END(CFD_write_mixing_indices)
         fclose(f_out);
     }
 
-    Message0("\nCFD_write_mixing_indices\n"); 
+    Message0("\nCFD_write_mixing_indices\n");
 
 #endif
 }

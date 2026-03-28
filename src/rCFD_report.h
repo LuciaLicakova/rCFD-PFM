@@ -591,6 +591,43 @@ void report_print(rCFD_type* rcfd, const char *format, ...)
 }
 
 /**
+ * @brief Write a message to the node0 report output stream, if priority is equal to @ref RCFD_REPORT_TRACE
+ * @param rcfd      pointer to rCFD instance
+ * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
+ * @param format    string that contains the text to be written; it may contain
+ *                  format specifiers that are replaced by the values specified
+ *                  in subsequent additional arguments and formatted as requested
+ */
+void report_trace0(rCFD_type* rcfd, int category, const char *format, ...)
+{
+    if (myid != 0) return;
+    rcfd->Report->number_of_reports[category][RCFD_REPORT_TRACE]++;
+    if (rcfd->Report->priority > RCFD_REPORT_TRACE) return;
+    va_list args;
+    va_start(args, format);
+    report_write_line0(rcfd, RCFD_REPORT_TRACE, vform(format, args));
+    va_end(args);
+}
+
+/**
+ * @brief Write a message to the report output stream, if priority is equal to @ref RCFD_REPORT_TRACE
+ * @param rcfd      pointer to rCFD instance
+ * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)
+ * @param format    string that contains the text to be written; it may contain
+ *                  format specifiers that are replaced by the values specified
+ *                  in subsequent additional arguments and formatted as requested
+ */
+void report_trace(rCFD_type* rcfd, int category, const char *format, ...)
+{
+    rcfd->Report->number_of_reports[category][RCFD_REPORT_TRACE]++;
+    if (rcfd->Report->priority > RCFD_REPORT_TRACE) return;
+    va_list args;
+    va_start(args, format);
+    report_write_line(rcfd, RCFD_REPORT_TRACE, vform(format, args));
+    va_end(args);
+}
+
+/**
  * @brief Write a message to the node0 report output stream, if priority is less or equal to @ref RCFD_REPORT_DEBUG
  * @param rcfd      pointer to rCFD instance
  * @param category  code section category, indicating message origin (cf. @ref rcfd_report_category)

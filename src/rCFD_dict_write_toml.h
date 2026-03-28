@@ -111,6 +111,7 @@ void write_solver_dict_toml(rCFD_type *rcfd, FILE *out)
         WRITE_DICT_PROPERTY_B(out, Solver_Dict, interpolation_on);
         WRITE_DICT_PROPERTY_B(out, Solver_Dict, shifts_from_displacement_fields_on);
         WRITE_DICT_PROPERTY_B(out, Solver_Dict, moving_geometry_on);
+        WRITE_DICT_PROPERTY_B(out, Solver_Dict, grid_interface_shifts_on);
 
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, max_number_of_cells_per_time_step);
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, time_steps_per_monitoring_interval);
@@ -129,6 +130,7 @@ void write_solver_dict_toml(rCFD_type *rcfd, FILE *out)
         WRITE_DICT_PROPERTY_R(out, Solver_Dict, face_swap_max_per_loop);
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, face_swap_max_loops);
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, local_diff_format);
+        WRITE_DICT_PROPERTY_R(out, Solver_Dict, grid_interface_shift_weight);
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, number_of_drift_loops);
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, balance_correction_update);
         WRITE_DICT_PROPERTY_B(out, Solver_Dict, control_conc_sum_on);

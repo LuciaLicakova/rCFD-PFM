@@ -26,33 +26,33 @@
 
 #if DEBUG_INTERPOLATION
 
-    // in case of DEBUG_INTERPOLATION intermediate fields (displacement, errors) are written to UDMIs
+// in case of DEBUG_INTERPOLATION intermediate fields (displacement, errors) are written to UDMIs
 
-    enum{               // rCFD_user_vars
+enum{               // rCFD_user_vars
 
-        u_cal_x,        // 0
-        u_cal_y,
-        u_cal_z,
-        u_cal_dx,
-        u_cal_dy,
-        u_cal_dz,
+    u_cal_x,        // 0
+    u_cal_y,
+    u_cal_z,
+    u_cal_dx,
+    u_cal_dy,
+    u_cal_dz,
 
-        u_c2c0_x,       // 6
-        u_c2c0_y,
-        u_c2c0_z,
-        u_c2c0_dx,
-        u_c2c0_dy,
-        u_c2c0_dz,
+    u_c2c0_x,       // 6
+    u_c2c0_y,
+    u_c2c0_z,
+    u_c2c0_dx,
+    u_c2c0_dy,
+    u_c2c0_dz,
 
-        u_c2c1_x,       // 12
-        u_c2c1_y,
-        u_c2c1_z,
-        u_c2c1_dx,
-        u_c2c1_dy,
-        u_c2c1_dz,
+    u_c2c1_x,       // 12
+    u_c2c1_y,
+    u_c2c1_z,
+    u_c2c1_dx,
+    u_c2c1_dy,
+    u_c2c1_dz,
 
-        number_of_rCFD_user_vars
-    };
+    number_of_rCFD_user_vars
+};
 
 #endif // DEBUG_INTERPOLATION
 
@@ -75,10 +75,9 @@ int fluent_to_vtk_cell_type(int fluent_cell_type, int *cell_node_ids);
 short fluent_get_phase_id(rCFD_type *rcfd, const short i_phase);
 void  fluent_set_vof     (rCFD_type *rcfd);
 
-int  fluent_get_interface_face_count (void   *handle);
-void fluent_get_interface_face_coords(void   *handle,
-                                      int     interface_face_count, 
-                                      double *interface_face_coords_flattened);
+int  fluent_get_interface_face_count();
+void fluent_get_interface_face_centers(double *interface_face_centers,
+                                       int     interface_face_count);
 
 void fluent_debug_test_displacement(double **test_displ, int post);
 
@@ -146,9 +145,9 @@ void fluent_debug_test_displacement(double **test_displ, int post)
  *        ANSYS Fluent mesh information, used to translate Fluent grid cells to
  *        rCFD grid cells (used in prep and run mode) by
  *        rCFD_cell_id = Fluent_Topo->rcfd_cell_id[fluent_cell_thread_id][fluent_cell_id]
- *        - multiple Fluent cell threads are collected into one global rCFD cell thread with 
+ *        - multiple Fluent cell threads are collected into one global rCFD cell thread with
  *          continuous counting [0, ..., (cell_count - 1)]
- *        - interface ghost cells are omitted (in that case 
+ *        - interface ghost cells are omitted (in that case
  *          global_cell_id[fluent_cell_thread_id][fluent_cell_id] = -1)
  */
 void fluent_init_topo()
@@ -174,9 +173,9 @@ void fluent_init_topo()
 
     Fluent_Topo = (Fluent_Topo_type*)malloc(sizeof(Fluent_Topo_type));
 
-    /* strategy: 
-    
-        (1) create data struct Fluent_Topo->rcfd_cell_id[fluent_cell_thread_id][fluent_cell_id] 
+    /* strategy:
+
+        (1) create data struct Fluent_Topo->rcfd_cell_id[fluent_cell_thread_id][fluent_cell_id]
             and cell_valid[fluent_cell_thread_id][fluent_cell_id]
         (2) fill cell_valid by face loop
         (3) correct rcfd_cell_id
@@ -307,7 +306,7 @@ void fluent_init_topo()
             i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(t)];
 
             begin_c_loop_all(i_fluent_cell, t){
-                
+
                 if(cell_valid[i_thread][i_fluent_cell]){
 
                     if(C_PART(i_fluent_cell, t) == myid){
@@ -333,7 +332,7 @@ void fluent_init_topo()
             i_thread = Fluent_Topo->rcfd_cell_thread_id[THREAD_ID(t)];
 
             begin_c_loop_all(i_fluent_cell, t){
-                
+
                 if(cell_valid[i_thread][i_fluent_cell]){
 
                     if(C_PART(i_fluent_cell, t) != myid){
@@ -540,7 +539,7 @@ void fluent_init_cells(void *handle, const short i_layer)
                         i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
                         if(i_cell > -1){
-                            
+
                             C_CENTROID(x, i_fluent_cell, t);
 
                             for(i_dim = 0; i_dim < 3; ++i_dim){
@@ -949,9 +948,11 @@ short fluent_get_phase_id(rCFD_type *rcfd, const short i_phase)
 int fluent_get_partition_cell_id(int fluent_cell_id, int fluent_thread_id)
 {
 #if RP_NODE
-    if((fluent_thread_id < 0) || (fluent_thread_id > Fluent_Topo->max_fluent_cell_thread_id)) return -2;
+    if((fluent_thread_id < 0) || (fluent_thread_id > Fluent_Topo->max_fluent_cell_thread_id))
+        return -2;
 
-    if((fluent_cell_id < 0) || (fluent_cell_id > Fluent_Topo->max_fluent_cell_id)) return -3;
+    if((fluent_cell_id < 0) || (fluent_cell_id > Fluent_Topo->max_fluent_cell_id))
+        return -3;
 
     int i_thread    = Fluent_Topo->rcfd_cell_thread_id[fluent_thread_id];
     int i_cell      = Fluent_Topo->rcfd_cell_id[i_thread][fluent_cell_id];
@@ -1046,10 +1047,9 @@ void fluent_set_vof(rCFD_type *rcfd)
 /**
  * @brief gets number of (per partition) fluent grid interface faces (each one connecting a pair of interface cells)
  *
- * @param handle    pointer to previously created rCFD instance
  * @return the number of interface faces
  */
-int fluent_get_interface_face_count(void* handle)
+int fluent_get_interface_face_count()
 {
     int interface_face_count = 0;
 #if RP_NODE
@@ -1065,7 +1065,7 @@ int fluent_get_interface_face_count(void* handle)
 
         if(THREAD_ID(ct0) != THREAD_ID(ct1)){ // also true for interior face patches
 
-            interface_face_count ++;
+            interface_face_count++;
         }
 
     }end_f_loop_int(i_fluent_face, t)}}
@@ -1074,15 +1074,13 @@ int fluent_get_interface_face_count(void* handle)
 }
 
 /**
- * @brief fills array of (per partition) interface face coords
+ * @brief fills array of (process-local) interface face center coordinates
  *
- * @param handle    pointer to previously created rCFD instance
- * @param interface_face_count the (already known) number of interface faces on local node
- * @param interface_face_coords_flattened the (to be filled, flattened) interface face coords on local node
+ * @param interface_face_centers    (flattened) array of interface (process-local) face coords to be filled
+ * @param interface_face_count      (process-local) number of interface faces
  */
-void fluent_get_interface_face_coords(void   *handle,
-                                      int     interface_face_count, 
-                                      double *interface_face_coords_flattened)
+void fluent_get_interface_face_centers(double *interface_face_centers,
+                                       int     interface_face_count)
 {
 #if RP_NODE
     if(interface_face_count <= 0) return;
@@ -1105,7 +1103,7 @@ void fluent_get_interface_face_coords(void   *handle,
 
             for(i_dim = 0; i_dim < 3; i_dim++){
 
-                interface_face_coords_flattened[3 * i_interface_face + i_dim] = xf[i_dim];
+                interface_face_centers[3 * i_interface_face + i_dim] = xf[i_dim];
             }
 
             i_interface_face++;

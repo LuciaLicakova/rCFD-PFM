@@ -1,28 +1,18 @@
-;; (C)  2026
-;;  Stefan Pirker
-;;  Particulate Flow Modelling
-;;  Johannes Kepler University, Linz, Austria
-;;  www.particulate-flow.at
-
+;; (C) 2026
+;; Stefan Pirker
+;; Particulate Flow Modelling
+;; Johannes Kepler University, Linz, Austria
+;; www.particulate-flow.at
 
 (define ANSYS_Fluent_dir    "./ansys_fluent")
-
-(define ANSYS_Fluent_file   "Stirrer_TwoPhase")    ; w/o _START
-
+(define ANSYS_Fluent_file   "Stirrer_TwoPhase") ; w/o _START
 (define CFD_user_src_dir    "./user_src")
-
-(define number_of_CFD_episodes      200)    ; sums up to 10s
-
+(define number_of_CFD_episodes      200)        ; sums up to 10s
 (define simulation_timestep_width   0.0025)
-
 (define timesteps_per_CFD_episode   20)
-
 (define post_on 1)
-
-(define CFD_post_dir    "CFD_reference")
-
+(define CFD_post_dir "CFD_reference")
 (define img-1 "CFD_Oxy_")
-
 (define i 0)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -41,10 +31,10 @@
 
     (ti-menu-load-string "!rm -r libudf_cfd")
 
-    (ti-menu-load-string "/define/user-defined/compiled-functions compile 
-                        \"libudf_cfd\" yes 
-                        \"CFD_user.c\" 
-                        \"\" 
+    (ti-menu-load-string "/define/user-defined/compiled-functions compile
+                        \"libudf_cfd\" yes
+                        \"CFD_user.c\"
+                        \"\"
                         \"\"")
 
     (ti-menu-load-string "!rm CFD_user.c")
@@ -61,13 +51,14 @@
     (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_cfd\"")
 
     (ti-menu-load-string (format #f "/file/read-data ./~a_START.dat.h5 OK" ANSYS_Fluent_file))
-)
+)
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (CFD_4)     ;; specific setting (additional eqns, define regions and patch spec fields)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
     ;; set Oxy UDSI
-    (ti-menu-load-string "/define/user-defined/user-defined-scalars 
+    (ti-menu-load-string "/define/user-defined/user-defined-scalars
         1 no no
         phase-1 yes \"mass flow rate\" \"default\"")
 
@@ -77,13 +68,13 @@
         0 constant 1e-5
         -1
         no")
-        
+
     (ti-menu-load-string "/solve/set/discretization-scheme/
         uds-0 0")
-    
+
     ;; set source terms
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"CFD_define_BC_gas::libudf_cfd\"")
-    
+
     (ti-menu-load-string "/define/boundary-conditions/set
         fluid
         4 21 ()
@@ -96,7 +87,7 @@
             0
             1 no yes \"CFD_Oxy_source::libudf_cfd\"
             q"
-    )   
+    )
 
     (ti-menu-load-string "/define/boundary-conditions/set
         fluid
@@ -107,17 +98,17 @@
             1 no yes \"CFD_gas_sink::libudf_cfd\"
             0
             0
-            0 
+            0
             q"
     )
 
     ;; init Oxy UDSI
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"CFD_init_Oxy::libudf_cfd\"")
-    (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
+    (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width))
     (ti-menu-load-string "/solve/dual-time-iterate 1 60")
     (ti-menu-load-string "/define/user-defined/execute-on-demand \"CFD_init_Oxy::libudf_cfd\"")
 
-    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end 
+    (ti-menu-load-string "/define/user-defined/function-hooks/execute-at-end
                         \"CFD_write_energy::libudf_cfd\"
                         \"CFD_write_gas_vol::libudf_cfd\"
                         \"CFD_write_Oxy_mass::libudf_cfd\"
@@ -133,11 +124,11 @@
     (do  ((i  0 (+ i  1)))
         ((= i  number_of_CFD_episodes))
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width))
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" timesteps_per_CFD_episode))
-
     )
 )
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (CFD_5_post)     ;; run simulation with post-proc
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -161,7 +152,7 @@
         options faces? yes q
         surfaces-list 6 7 ()
         coloring uniform face \"dark gray\" q")
-        
+
     (ti-menu-load-string "/display/objects/create
         mesh
         mesh-z-edge
@@ -235,11 +226,11 @@
     (do  ((i  0 (+ i  1)))
         ((= i  number_of_CFD_episodes))
 
-        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width)) 
+        (ti-menu-load-string (format #f "/solve/set/time-step ~d" simulation_timestep_width))
         (ti-menu-load-string (format #f "/solve/dual-time-iterate ~d 30" timesteps_per_CFD_episode))
-        
+
         (ti-menu-load-string "/display/set/overlays no")
-        
+
         (ti-menu-load-string "/display/objects/display mesh-z")
         (ti-menu-load-string "/display/update-scene/select-geometry yes mesh-z-6 no no")
         (ti-menu-load-string "/display/update-scene/display yes yes yes yes no no no no no 60 60 60 0")
@@ -247,7 +238,7 @@
         (ti-menu-load-string "/display/update-scene/select-geometry yes mesh-z-7 no no")
         (ti-menu-load-string "/display/update-scene/display yes yes yes yes no no no no no 60 60 60 0")
         (ti-menu-load-string "/display/update-scene/select-geometry no yes mesh-z-7")
-        
+
         (ti-menu-load-string "/display/set/overlays yes")
 
         (ti-menu-load-string "/display/objects/display mesh-z-edge")
@@ -310,7 +301,6 @@
     (ti-menu-load-string (format #f "/file/write-case-data ./~a_END_CFD_RUN.cas.h5 OK" ANSYS_Fluent_file))
 )
 
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define (CFD_7)     ;; clean-up folder
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -339,7 +329,7 @@
     (CFD_2)
     (CFD_3)
     (CFD_4)
-    (if (= post_on 1) (CFD_5_post) (CFD_5)) 
+    (if (= post_on 1) (CFD_5_post) (CFD_5))
     (CFD_6)
     (CFD_7)
 )

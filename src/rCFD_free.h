@@ -648,9 +648,9 @@ void free_all(rCFD_type *rcfd)
 
     free_rec(rcfd);
 
-    free_c2c_prep(rcfd);
-
     free_c2c_interface(rcfd);
+
+    free_c2c_prep(rcfd);
 
     free_dump_dict(rcfd);
 

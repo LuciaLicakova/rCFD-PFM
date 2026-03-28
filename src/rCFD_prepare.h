@@ -107,19 +107,17 @@ int prep_shift_add_to_interface_list(rCFD_type* rcfd, int c0, int node0, int c1,
 /**
  * @brief creates per-node lists of cell-to-cell shifts across grid interfaces (only RCFD_MODE_PREPARATION)
  *
- * @param handle    pointer to previously created rCFD instance
- * @param interface_face_count the (already known) number of interface cells on local node
- * @param interface_face_coords_flattened the (to be filled, flattened) interface ghost cell coords 
+ * @param handle                    pointer to previously created rCFD instance
+ * @param interface_face_centers    (flattened) array of (process-local) interface face center coordinates
+ * @param interface_face_count      number of (process-local) interface faces
  * @return number of shifts created or -1 if called by host or error
  */
 int prep_shift_from_interfaces(rCFD_type* rcfd,
-                               int     interface_face_count,
-                               double *interface_face_coords_flattened)
+                               double *interface_face_centers,
+                               int     interface_face_count)
 {
 #if RP_NODE
 #define DEBUG_LOCAL 0
-
-    if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION) return -1;
 
 #if 1
     int     i_dim, i_face, i_cell, i_node, i_shift, i_layer = 0;
@@ -170,7 +168,7 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
         {
             for(i_dim = 0; i_dim < 3; i_dim++){
 
-                face_coords[i_dim] = interface_face_coords_flattened[3 * i_face + i_dim];
+                face_coords[i_dim] = interface_face_centers[3 * i_face + i_dim];
             }
 
             min_dist_sq = 1e10;
@@ -317,7 +315,6 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
 
         // node-zero adapts global list and broadcasts it to all nodes
         {
-
             if(myid == 0){
 
                 list_of_c0 =      (int*)malloc   (global_shifts_count * sizeof(int));
@@ -392,7 +389,6 @@ int prep_shift_from_interfaces(rCFD_type* rcfd,
                 }
             }
         }
-
     }
 
     // free local vars
@@ -422,13 +418,6 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
 #if RP_NODE
 
 #define LOCAL_DEBUG 0
-
-    if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
-
-        report_warning(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                       "[%d] shift_from_displacement_fields: only available for RCFD_MODE_PREPARATION", myid);
-        return -1;
-    }
 
 #if 1
     int     i_dim, i_cell, i_cell2, i_nnb, i_node, i_shift;
@@ -1241,7 +1230,7 @@ double calc_projection_accuracy(const double *vec_c0_cal,
     double proj_pos[3] = {0.0, 0.0, 0.0};
     double weight;
 
-    //assume the weights sum up to 1, otherwise we would have to divide by weight
+    // assume the weights sum up to 1, otherwise we would have to divide by weight
     for(i_shift = 0; i_shift < new_shifts_count; i_shift++){
 
         for(i_dim = 0; i_dim < 3; i_dim++){
@@ -3209,8 +3198,8 @@ int prep_write_rec_user(rCFD_type *rcfd)
 
             for(i_rec_user = 0; i_rec_user < rec_user_count; i_rec_user++){
 
-                 fprintf(f_out, "%e ", _C(i_layer).rec_user[0][i_cell][i_rec_user]);
-             }
+                fprintf(f_out, "%e ", _C(i_layer).rec_user[0][i_cell][i_rec_user]);
+            }
 
             fprintf(f_out, "\n");
         }

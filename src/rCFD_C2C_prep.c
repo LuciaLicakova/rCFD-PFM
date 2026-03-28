@@ -1049,8 +1049,6 @@ void rCFD_reset_displacement_fields(rCFD_type *rcfd)
                 }
             }
         }end_c_loop(i_fluent_cell, t)}
-
-        rcfd_update_partition_bounding_box(myrcfd, i_layer);
     }
 
     if((local_diff_on) &&

@@ -452,7 +452,7 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
 
 #endif
 
-    // allocate and init local vars, set valid_shifts_count to zero
+    // allocate and init local vars, set valid_shifts_count to zero, event. update bounding box
     {
         shift_initialize_lists(rcfd, &prim_shifts_not_found);
         shift_initialize_lists(rcfd, &global_prim_shifts_not_found);
@@ -476,6 +476,11 @@ int prep_shift_from_displacement_fields(rCFD_type* rcfd, int i_layer, int i_phas
         w0 = 1.0; // weight of prim shifts is always one
 
         rcfd->C2C_Prep[i_phase].valid_shifts_count = 0; // list should be empty before we start creating shifts
+
+        if(rcfd->Solver_Dict->moving_geometry_on){
+
+            topo_init_bounding_box(rcfd, i_layer);
+        }
     }
 
     // look for primary shift (i.e. nearest {c0 <> x_displ(c1)} pairing) on myid

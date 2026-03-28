@@ -423,26 +423,6 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
 }
 
 /**
- * @brief updates per-partition bounding box coords (needed for moving_geometry_on)
- *
- * @param handle    pointer to previously created rCFD instance
- * @retval -1 Error
- * @retval 0 OK
- */
-int rcfd_update_partition_bounding_box(void *handle, int i_layer)
-{
-#if RP_NODE
-    if(!handle) return -1;
-
-    rCFD_type *rcfd = (rCFD_type*)handle;
-
-    topo_init_bounding_box(rcfd, i_layer);
-
-    return 0;
-#endif
-    return -1;
-}
-/**
  * @brief generate primary cell-to-cell shifts from continuous displacement fields,
  *        additional shifts may be generated after this function has succeeded by
  *        calling rcfd_interpolate_shifts()

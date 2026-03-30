@@ -15,17 +15,16 @@ FS = 16;
 MS = 10;
 LW = 1;
 
-%%  Load data from exp
+%% Load data
 
-data_CFD = importdata('./rCFD/rCFD_mix_ind.out',' ');
-%data_CFD = importdata('../rCFD_mix_ind.out',' ');
+data_rCFD = importdata('./rCFD/rCFD_mix_ind.out',' ');
 
-[n_CFD, n_tmp] = size(data_CFD)
-%% CFD post mix_ind
+[n_CFD, n_tmp] = size(data_rCFD)
+%% rCFD post mix_ind
 
 figure(1);
 
-plot(data_CFD(:,1)-data_CFD(1,1), data_CFD(:,2),'r-','LineWidth', 2*LW)
+plot(data_rCFD(:,1)-data_rCFD(1,1), data_rCFD(:,2),'r-','LineWidth', 2*LW)
 grid on;
 hold on;
 
@@ -38,18 +37,19 @@ ax.YLabel.FontSize = 16;
 ax.XLabel.FontSize = 16;
 ax.Title.FontSize = 16;
 
-%%  Load data from exp
+print(gcf, './rCFD/rCFD_mix_ind.jpg', '-djpeg');
 
-data_CFD = importdata('./rCFD/rCFD_mass.out',' ');
-%data_CFD = importdata('../rCFD_mass.out',' ');
+%% Load data
 
-[n_CFD, n_tmp] = size(data_CFD)
+data_rCFD = importdata('./rCFD/rCFD_mass.out',' ');
 
-%% CFD post mix_ind
+[n_CFD, n_tmp] = size(data_rCFD)
+
+%% CFD post mass
 
 figure(2);
 
-plot(data_CFD(:,1)-data_CFD(1,1), data_CFD(:,2),'r-','LineWidth', 2*LW)
+plot(data_rCFD(:,1)-data_rCFD(1,1), data_rCFD(:,2),'r-','LineWidth', 2*LW)
 grid on;
 hold on;
 
@@ -61,3 +61,6 @@ ax.FontSize = 14;
 ax.YLabel.FontSize = 16;
 ax.XLabel.FontSize = 16;
 ax.Title.FontSize = 16;
+
+print(gcf, './rCFD/rCFD_mass.jpg', '-djpeg');
+

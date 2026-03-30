@@ -15,7 +15,7 @@ FS = 16;
 MS = 10;
 LW = 1;
 
-%%  Load data from exp
+%% Load data
 
 data_CFD = importdata('./CFD_reference/CFD_mix_ind.out',' ');
 
@@ -38,3 +38,6 @@ ax.FontSize = 14;
 ax.YLabel.FontSize = 16;
 ax.XLabel.FontSize = 16;
 ax.Title.FontSize = 16;
+
+print(gcf, './CFD_reference/CFD_mix_ind.jpg', '-djpeg');
+

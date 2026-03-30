@@ -41,5 +41,5 @@ ax.YLabel.FontSize = 16;
 ax.XLabel.FontSize = 16;
 ax.Title.FontSize = 16;
 
-print(gcf, './CFD/CFD_Oxy.jpg', '-djpeg');
+print(gcf, './CFD_reference/CFD_Oxy.jpg', '-djpeg');
 

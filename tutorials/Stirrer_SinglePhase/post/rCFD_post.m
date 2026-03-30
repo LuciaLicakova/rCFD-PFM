@@ -24,10 +24,10 @@ data_rCFD = importdata('./rCFD/rCFD_mix_ind.out',' ');
 
 figure(1);
 
-plot(data_rCFD(:,1)-data_rCFD(1,1), data_rCFD(:,2),'k-','LineWidth', 2*LW)
+plot(data_rCFD(:,1)-data_rCFD(1,1), data_rCFD(:,2),'r-','LineWidth', 2*LW)
 grid on;
 hold on;
-plot(data_rCFD(:,1)-data_rCFD(1,1), data_rCFD(:,3),'k--','LineWidth', 2*LW)
+plot(data_rCFD(:,1)-data_rCFD(1,1), data_rCFD(:,3),'r--','LineWidth', 2*LW)
 
 title('Mixing Performance','FontSize',1.2*FS,'Color','black','FontWeight','bold');
 ylabel('mixing index (.)','Color','black','FontSize',FS);

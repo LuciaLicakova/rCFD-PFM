@@ -697,6 +697,8 @@ int rcfd_write_shifts(void *handle)
                              stored_C2C_count, i_state, i_frame, i_phase, i_layer);
             }
 
+            rcfd->C2C_Interface->valid_shifts_count = 0;
+
             rcfd->Solver->current_frame++;
         }
 

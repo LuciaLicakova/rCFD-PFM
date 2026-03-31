@@ -1989,7 +1989,6 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
         }
 
         rcfd->C2C_Prep[i_phase].valid_shifts_count = 0;
-        rcfd->C2C_Interface->valid_shifts_count = 0;
 
         fclose(f_out);
     }

@@ -1258,13 +1258,13 @@ HTML_EXTRA_STYLESHEET  = ../third-party/doxygen-awesome-css/doxygen-awesome.css 
 # files will be copied as-is; there are no commands or markers available.
 # This tag requires that the tag GENERATE_HTML is set to YES.
 
-HTML_EXTRA_FILES       = ../tutorials/LidDrivenCavity_2D/reference/CFD_CoG.jpg \
-                         ../tutorials/LidDrivenCavity_2D/reference/CFD_mix_0010.jpg \
-                         ../tutorials/LidDrivenCavity_2D/reference/CFD_mix_ind.jpg \
-                         ../tutorials/LidDrivenCavity_2D/reference/CFD_start_energy.jpg \
-                         ../tutorials/LidDrivenCavity_2D/reference/rCFD_CoG.jpg \
-                         ../tutorials/LidDrivenCavity_2D/reference/rCFD_mix_0010.jpg \
-                         ../tutorials/LidDrivenCavity_2D/reference/rCFD_mix_ind.jpg
+HTML_EXTRA_FILES       = ../tutorials/lid_driven_cavity_2d/reference/CFD_CoG.jpg \
+                         ../tutorials/lid_driven_cavity_2d/reference/CFD_mix_0010.jpg \
+                         ../tutorials/lid_driven_cavity_2d/reference/CFD_mix_ind.jpg \
+                         ../tutorials/lid_driven_cavity_2d/reference/CFD_start_energy.jpg \
+                         ../tutorials/lid_driven_cavity_2d/reference/rCFD_CoG.jpg \
+                         ../tutorials/lid_driven_cavity_2d/reference/rCFD_mix_0010.jpg \
+                         ../tutorials/lid_driven_cavity_2d/reference/rCFD_mix_ind.jpg
 
 # The HTML_COLORSTYLE_HUE tag controls the color of the HTML output. Doxygen
 # will adjust the colors in the style sheet and background images according to

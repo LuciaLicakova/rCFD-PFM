@@ -1,4 +1,4 @@
-# LidDrivenCavity_2D Tutorial
+# Lid Driven Cavity 2D Tutorial
 (tested with ANSYS Fluent 2023 R2 and rCFD develop 26.03 on Linux)
 
 ## Contents

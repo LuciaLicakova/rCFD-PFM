@@ -1,4 +1,4 @@
-# FluidizedBedMix Tutorial
+# Fluidized Bed Mixing Tutorial
 (tested with ANSYS Fluent 2023 R2 and rCFD develop 26.03 on Linux)
 
 ## Contents

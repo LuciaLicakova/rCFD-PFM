@@ -2468,7 +2468,7 @@ int prep_set_local_diffusivity(rCFD_type *rcfd)
     int phase_count = rcfd->Solver_Dict->number_of_phases;
     int cell_count = _CELL_DICT(i_layer).number_of_cells;
 
-    int timestep_size = rcfd->Solver_Dict->global_time_step;
+    double timestep_size = rcfd->Solver_Dict->global_time_step;
 
     double diff_local;
 

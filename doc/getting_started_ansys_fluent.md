@@ -22,13 +22,13 @@ Let's start with a quick examination of the files and folders in the rCFD projec
 
 While **doc** contains documentation, **src** comprises the rCFD source code and **tutorials** hosts a set of example cases
 (/tests and /third-party are not important at this point).
-For instance, **tutorials/LidDrivenCavity_2D** serves as working directory for all associated (CFD and rCFD based) lid driven cavity simulations.
+For instance, **tutorials/lid_driven_cavity_2d** serves as working directory for all associated (CFD and rCFD based) lid driven cavity simulations.
 In the frame of this tutorial we will use the commercial software ANSYS Fluent to run all the conventional CFD simulations.
 
 
 ### 1. CFD Start-up Simulation {#tutorial1}
 
-We now take a closer look at the **tutorials/LidDrivenCavity_2D** folder which contains four sub-folders
+We now take a closer look at the **tutorials/lid_driven_cavity_2d** folder which contains four sub-folders
 (note that this folder structure is common to all tutorials)
 
 - /ansys_fluent
@@ -201,7 +201,7 @@ In a last step, the working directory is cleaned up by
 Note that any monitors (in our case **CFD_start_energy.out**) will be stored into **post/CFD_start**.
 Finally, this monitor can be visualized by the MATLAB post-processing script **post/CFD_start_post.m** yielding a figure like this
 
-<img src="../tutorials/LidDrivenCavity_2D/reference/CFD_start_energy.jpg" width="600" onerror="this.onerror=null; this.src='CFD_start_energy.jpg';">
+<img src="../tutorials/lid_driven_cavity_2d/reference/CFD_start_energy.jpg" width="600" onerror="this.onerror=null; this.src='CFD_start_energy.jpg';">
 
 For the sake of comparison, a corresponding pre-calculated sample monitor file is provided in the **reference** folder.
 
@@ -210,7 +210,7 @@ of the collective scheme command `(CFD_start)` defined in the scheme file.
 
 As a result, the folder structure is extended to
 
-- /tutorials/LidDrivenCavity_2D
+- /tutorials/lid_driven_cavity_2d
     - /ansys_fluent
     - /libudf_cfd
     - /reference
@@ -230,15 +230,15 @@ At this point you can safely close ANSYS Fluent.
     - center of gravity coordinates *CFD_CoG.out* will be stored into  ./post/CFD
     - animation snap-shots will be stored into                         ./post/CFD (200 files),  
       example snapshot for time-step 10...  
-    <img src="../tutorials/LidDrivenCavity_2D/reference/CFD_mix_0010.jpg" width="600" onerror="this.onerror=null; this.src='CFD_mix_0010.jpg';">
+    <img src="../tutorials/lid_driven_cavity_2d/reference/CFD_mix_0010.jpg" width="600" onerror="this.onerror=null; this.src='CFD_mix_0010.jpg';">
     - ANSYS Fluent transcript file *fluent_#data_#_#.trn* will be stored into ./post/CFD
     - two new files **LidDrivenCavity_2D_END_CFD_RUN.cas/dat.h5** will be stored into ./anysys_fluent
 
 - post-process the CFD mixing simulation by running the Matlab code **CFD_reference.m** in the **post** folder
 
     - you should get two figures like this ...  
-    <img src="../tutorials/LidDrivenCavity_2D/reference/CFD_CoG.jpg" width="600" onerror="this.onerror=null; this.src='CFD_CoG.jpg';">
-    <img src="../tutorials/LidDrivenCavity_2D/reference/CFD_mix_ind.jpg" width="600" onerror="this.onerror=null; this.src='CFD_mix_ind.jpg';">
+    <img src="../tutorials/lid_driven_cavity_2d/reference/CFD_CoG.jpg" width="600" onerror="this.onerror=null; this.src='CFD_CoG.jpg';">
+    <img src="../tutorials/lid_driven_cavity_2d/reference/CFD_mix_ind.jpg" width="600" onerror="this.onerror=null; this.src='CFD_mix_ind.jpg';">
 
 - close **ANSYS Fluent**
 - for your convenience, sample output (i.e. CFD_mix_ind.out, CFD_CoG.out, CFD_mix_ind.out, CFD_mix_ind.jpg as well as one snap-shot CFD_mix_0010.jpg)
@@ -381,7 +381,7 @@ are written by `(rCFD_p6)` before the recurrence path and the recurrence matrix 
 Finally, all rCFD variable are freed by `(rCFD_p8)` and the working directory is cleaned up by `(rCFD_p9)`.
 At this point the resulting folder structure reads
 
-- /tutorials/LidDrivenCavity_2D
+- /tutorials/lid_driven_cavity_2d
     - /ansys_fluent
     - /data
         - /c2c
@@ -431,15 +431,15 @@ the resulting ANSYS Fluent files, free all rCFD memory and clean up the working 
 Finally, all results of the rCFD simulation run are stored into **post/rCFD** and can be post-processed by **rCFD_post.m**.
 Sample output include
 
-<img src="../tutorials/LidDrivenCavity_2D/reference/rCFD_mix_0010.jpg" width="600" onerror="this.onerror=null; this.src='rCFD_mix_0010.jpg';">
+<img src="../tutorials/lid_driven_cavity_2d/reference/rCFD_mix_0010.jpg" width="600" onerror="this.onerror=null; this.src='rCFD_mix_0010.jpg';">
 
-<img src="../tutorials/LidDrivenCavity_2D/reference/rCFD_CoG.jpg" width="600" onerror="this.onerror=null; this.src='rCFD_CoG.jpg';">
+<img src="../tutorials/lid_driven_cavity_2d/reference/rCFD_CoG.jpg" width="600" onerror="this.onerror=null; this.src='rCFD_CoG.jpg';">
 
-<img src="../tutorials/LidDrivenCavity_2D/reference/rCFD_mix_ind.jpg" width="600" onerror="this.onerror=null; this.src='rCFD_mix_ind.jpg';">
+<img src="../tutorials/lid_driven_cavity_2d/reference/rCFD_mix_ind.jpg" width="600" onerror="this.onerror=null; this.src='rCFD_mix_ind.jpg';">
 
 The final folder structure reads
  
-- /tutorials/LidDrivenCavity_2D
+- /tutorials/lid_driven_cavity_2d
     - /ansys_fluent
     - /data
         - /c2c

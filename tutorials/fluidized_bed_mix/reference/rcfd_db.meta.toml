@@ -1,8 +1,8 @@
 metadata_version = 1.0
 
 [general]
-source = "rCFD 25.06.0"
-created_at = 2026-03-04T21:47:16
+source = "rCFD 26.03.0"
+created_at = 2026-03-30T21:47:16
 
 [[database]]
 partitions = 4

@@ -422,7 +422,7 @@ int rcfd_set_displacement_fields(void *handle, int i_layer, int i_phase, double 
     return -1;
 }
 
-/*
+/**
  * @brief generate primary cell-to-cell shifts from continuous displacement fields,
  *        additional shifts may be generated after this function has succeeded by
  *        calling rcfd_interpolate_shifts()

@@ -7,6 +7,7 @@
 *.cxxflags
 *.files
 *.includes
+*.so
 # CMake
 CMakeLists.txt.user
 CMakeCache.txt

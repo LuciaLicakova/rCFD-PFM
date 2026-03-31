@@ -79,7 +79,10 @@ typedef struct Solver_Dict_struct
                                                      fields (instead of tracers;
                                                      only used in preparation mode):
                                                      `0` (off), `1` (on) */
-    short   moving_geometry_on;     /**< switch on/off moving geometries: 0 (off), 1 (on) */
+    short   moving_geometry_on;         /**< switch on/off moving geometries:
+                                             `0` (off), `1` (on) */
+    short   grid_interface_shifts_on;   /**< switch on/off cell-to-cell shift generation
+                                             at grid interfaces: `0` (off), `1` (on) */
 
     /* sub-model params */
 
@@ -119,6 +122,7 @@ typedef struct Solver_Dict_struct
     short   local_diff_format;      /**< [local diffusion format](@ref rcfd_local_diffusion_format):
                                          use either the viscosity of the carrier fluid or the
                                          diffusion of the transported scalar */
+    double  grid_interface_shift_weight; /**< weight associated to shifts at grid interfaces: range ]0..1] */
 
     short   number_of_drift_loops;  /**< number of loops for applying data drifting */
 
@@ -1024,6 +1028,8 @@ typedef struct rCFD_struct
     Prep_Dict_type      *Prep_Dict;
 
     C2C_Shift_type      *C2C_Prep;          // only RCFD_MODE_PREPARATION, [i_phase]
+
+    C2C_Shift_type      *C2C_Interface;     // only RCFD_MODE_PREPARATION
 
     C2C_type            ****C2C;            // only RCFD_MODE_RUN, [i_state, i_phase, i_frame, i_layer]
 

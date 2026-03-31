@@ -69,6 +69,7 @@
         rcfd->Solver_Dict->interpolation_on =          0;
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
         rcfd->Solver_Dict->moving_geometry_on =        0;
+        rcfd->Solver_Dict->grid_interface_shifts_on =  1;
 
         rcfd->Solver_Dict->max_number_of_cells_per_time_step = 10;
 
@@ -88,9 +89,10 @@
 
         rcfd->Solver_Dict->max_fill_loops =   10;
 
-        rcfd->Solver_Dict->face_swap_max_per_loop =   (1./8.);
-        rcfd->Solver_Dict->face_swap_max_loops =      4;
-        rcfd->Solver_Dict->local_diff_format =        RCFD_LOCAL_DIFF_VISCOSITY_BASED;
+        rcfd->Solver_Dict->face_swap_max_per_loop =      (1./8.);
+        rcfd->Solver_Dict->face_swap_max_loops =         4;
+        rcfd->Solver_Dict->local_diff_format =           RCFD_LOCAL_DIFF_VISCOSITY_BASED;
+        rcfd->Solver_Dict->grid_interface_shift_weight = 0.5;
 
         rcfd->Solver_Dict->number_of_drift_loops =    1;
 
@@ -152,7 +154,7 @@
         strcpy(rcfd->File_Dict->rec_user_filename,              "./data/user/rec_user");
         strcpy(rcfd->File_Dict->Jump_filename,                  "./data/rec/jump");
         strcpy(rcfd->File_Dict->Matrix_filename,                "./data/rec/matrix");
-        strcpy(rcfd->File_Dict->Balance_filename,               "./post/balance_monitor.out");
+        strcpy(rcfd->File_Dict->Balance_filename,               "./rCFD_balance.out");
         strcpy(rcfd->File_Dict->Rec_Frames_filename,            "./post/rec_frames_monitor.out");
         strcpy(rcfd->File_Dict->Topo_filename,                  "./data/topo/topo");
         strcpy(rcfd->File_Dict->Dump_filename,                  "./post/dump");

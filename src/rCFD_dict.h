@@ -154,6 +154,10 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->moving_geometry_on = value;
         }
+        else if(strcmp(property, "grid_interface_shifts_on") == 0){
+
+            rcfd->Solver_Dict->grid_interface_shifts_on = value;
+        }
         else if(strcmp(property, "max_number_of_cells_per_time_step") == 0){
 
             rcfd->Solver_Dict->max_number_of_cells_per_time_step = value;
@@ -1109,6 +1113,16 @@ int set_solver_dict_property_r(void *handle, const char *property, double value)
         else if(strcmp(property, "face_swap_max_per_loop") == 0){
 
             rcfd->Solver_Dict->face_swap_max_per_loop = value;
+        }
+        else if(strcmp(property, "grid_interface_shift_weight") == 0){
+
+            if((value <= 0.0) || (value > 1.0)){
+
+                report_dict_invalid_value_r(rcfd, "solver", property, value);
+                return -1;
+            }
+
+            rcfd->Solver_Dict->grid_interface_shift_weight = value;
         }
         else{
 

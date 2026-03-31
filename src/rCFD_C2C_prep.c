@@ -92,7 +92,7 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
 #if RP_NODE
 
 #if 1   /* local vars */
-    int     i_layer, i_phase, i_cell, i_fluent_cell, i_thread;
+    int     i_layer, i_phase, i_cell, i_fluent_cell;
     int     phase_count = rcfd_get_phase_count(myrcfd);
     int     time_steps_per_monitoring_interval, number_of_monitoring_steps;
     double  v_mag, dt_cross_min_global;
@@ -120,68 +120,71 @@ DEFINE_EXECUTE_AT_END(rCFD_analyse_CFD)
     /* 2. set C.average_velocity, C.crossing_time, dt_cross_min/max */
     thread_loop_c(t,d){ begin_c_loop_int(i_fluent_cell, t){
 
-        i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-        i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+        i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
-        for(i_phase = 0; i_phase < phase_count; i_phase++){
+        if(i_cell > -1){
 
-            double *cell_crossing_time = rcfd_get_cell_crossing_time(myrcfd,i_layer,i_phase);
+            for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-            /* 2.1. set t_phase */
-            {
-                if(phase_count == 1){
+                double *cell_crossing_time = rcfd_get_cell_crossing_time(myrcfd,i_layer,i_phase);
 
-                    t_phase = t;
-                }
-                else if(THREAD_SUB_THREAD(t,i_phase) != NULL) {
+                /* 2.1. set t_phase */
+                {
+                    if(phase_count == 1){
 
-                    t_phase = THREAD_SUB_THREAD(t,i_phase);
-                }
-                else{
+                        t_phase = t;
+                    }
+                    else if(THREAD_SUB_THREAD(t,i_phase) != NULL) {
 
-                    rcfd_report0(myrcfd, RCFD_REPORT_ERROR,
-                                 "rCFD_analyse_CFD: THREAD_SUB_THREAD(t,i_phase) == NULL");
-                    return;
-                }
-            }
+                        t_phase = THREAD_SUB_THREAD(t,i_phase);
+                    }
+                    else{
 
-            /* 2.2. set C.average_velocity, C.crossing_time */
-            {
-                double *cell_ave_velocity =  rcfd_get_cell_ave_velocity(myrcfd,i_layer,i_phase);
-
-                v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
-                              C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
-                              C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
-
-                number_of_monitoring_steps = rcfd->Solver->analyse_CFD_counter;
-
-                cell_ave_velocity[i_cell] = ((double)number_of_monitoring_steps * cell_ave_velocity[i_cell] + v_mag) /
-                    (double)(number_of_monitoring_steps + 1);
-
-                if(cell_ave_velocity[i_cell] > 0.0){
-
-                    cell_crossing_time[i_cell] = _C(i_layer).grid_spacing[i_cell]/cell_ave_velocity[i_cell];
-                }
-                else{
-
-                    cell_crossing_time[i_cell] = 1.0e10; /* something large */
-                }
-            }
-
-            /* 2.3 set dt_cross_min/max */
-            {
-                if((dt_cross_max[i_phase] < cell_crossing_time[i_cell]) && (cell_crossing_time[i_cell] < 1.e10)){
-
-                    dt_cross_max[i_phase] = cell_crossing_time[i_cell];
+                        rcfd_report0(myrcfd, RCFD_REPORT_ERROR,
+                                     "rCFD_analyse_CFD: THREAD_SUB_THREAD(t,i_phase) == NULL");
+                        return;
+                    }
                 }
 
-                if(dt_cross_min[i_phase] > cell_crossing_time[i_cell]){
+                /* 2.2. set C.average_velocity, C.crossing_time */
+                {
+                    double *cell_ave_velocity =  rcfd_get_cell_ave_velocity(myrcfd,i_layer,i_phase);
 
-                    dt_cross_min[i_phase] = cell_crossing_time[i_cell];
+                    v_mag = sqrt( C_U(i_fluent_cell, t_phase) * C_U(i_fluent_cell, t_phase) +
+                                  C_V(i_fluent_cell, t_phase) * C_V(i_fluent_cell, t_phase) +
+                                  C_W(i_fluent_cell, t_phase) * C_W(i_fluent_cell, t_phase) );
+
+                    number_of_monitoring_steps = rcfd->Solver->analyse_CFD_counter;
+
+                    cell_ave_velocity[i_cell] = ((double)number_of_monitoring_steps * cell_ave_velocity[i_cell] + v_mag) /
+                        (double)(number_of_monitoring_steps + 1);
+
+                    if(cell_ave_velocity[i_cell] > 0.0){
+
+                        cell_crossing_time[i_cell] = _C(i_layer).grid_spacing[i_cell]/cell_ave_velocity[i_cell];
+                    }
+                    else{
+
+                        cell_crossing_time[i_cell] = 1.0e10; /* something large */
+                    }
+                }
+
+                /* 2.3 set dt_cross_min/max */
+                {
+                    if((dt_cross_max[i_phase] < cell_crossing_time[i_cell]) && (cell_crossing_time[i_cell] < 1.e10)){
+
+                        dt_cross_max[i_phase] = cell_crossing_time[i_cell];
+                    }
+
+                    if(dt_cross_min[i_phase] > cell_crossing_time[i_cell]){
+
+                        dt_cross_min[i_phase] = cell_crossing_time[i_cell];
+                    }
                 }
             }
         }
     }end_c_loop_int(i_fluent_cell, t)}
+
 
     /* 3. recommend recurrence time-step width */
     {
@@ -424,7 +427,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
     rCFD_type   *rcfd = (rCFD_type*)myrcfd;
 
     int         n_time = N_TIME - g_start_timestep;
-    int         i_phase, i_phase_fluent, i_cell, i_fluent_cell, i_thread, i_fluent_thread;
+    int         i_phase, i_phase_fluent, i_cell, i_fluent_cell;
     int         phase_count = rcfd_get_phase_count(myrcfd);
     int         initialized_tracer_count = 0;
 
@@ -464,7 +467,6 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
             PP_USER_REAL(p, p_invalid)      = 0.0;
 
             t = P_CELL_THREAD(p);
-            i_fluent_thread = THREAD_ID(t);
             i_fluent_cell = P_CELL(p);
 
             if(C_PART(i_fluent_cell, t) != myid){
@@ -473,8 +475,7 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
                      "rcfd_init_tracers: exterior start cell");
             }
 
-            i_thread = Fluent_Topo->global_cell_thread_id[i_fluent_thread];
-            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+            i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
             PP_USER_REAL(p, p_c0) = (double)i_cell;
             PP_USER_REAL(p, p_node0) = (double)myid;
@@ -575,7 +576,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
     if(strcmp(p->injection->name, "rcfd_tracer") == 0){
 
 #if 1  /*local vars */
-        int     i_thread, i_cell, i_phase, i_phase_fluent, i_shift, i_layer = 0;
+        int     i_cell, i_phase, i_phase_fluent, i_shift, i_layer = 0;
         double  rand_real = 0., time_ratio, random_walk_velocity, v_mag = -1.0;
 
         Thread  *t_phase = NULL;
@@ -603,8 +604,7 @@ DEFINE_DPM_SCALAR_UPDATE(rCFD_update_Tracers,i_fluent_cell,t,initialize,p)
                 t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
             }
 
-            i_thread = Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+            i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
         }
 
         /* 3. Initialize Tracers */
@@ -1147,6 +1147,46 @@ void rCFD_update_displacement_fields(rCFD_type *rcfd)
 }
 
 /**
+ * @brief darns grid interfaces by connecting interfaces cells by cell-to-cell shifts
+ * @param rcfd  pointer to previously created rCFD instance
+ */
+void rCFD_create_shifts_from_grid_interfaces()
+{
+#if RP_NODE
+#define DEBUG_LOCAL 0
+
+    int interface_face_count = fluent_get_interface_face_count();
+    int global_interface_face_count = PRF_GISUM1(interface_face_count);
+
+    if(global_interface_face_count == 0)
+        return;
+
+    double  *interface_face_centers = NULL;
+
+    if(interface_face_count > 0){
+
+        interface_face_centers = malloc(3 * interface_face_count * sizeof(double));
+    }
+
+    fluent_get_interface_face_centers(interface_face_centers, interface_face_count);
+
+    if(DEBUG_LOCAL){
+
+        Message("\n[%d] rCFD_create_shifts_from_grid_interfaces: interface face node/global %d/%d",
+            myid, interface_face_count, global_interface_face_count);
+    }
+
+    rcfd_create_shifts_from_interfaces(myrcfd,
+                                       interface_face_centers,
+                                       interface_face_count);
+
+    free(interface_face_centers);
+
+#undef DEBUG_LOCAL
+#endif
+}
+
+/**
  * @brief Define the boundary condition as a fixed gradient by using the boundary
  *          cell C0 for each boundary face.
  */
@@ -1395,7 +1435,7 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
 #if RP_NODE
     if(rcfd_is_local_diffusion_on(myrcfd)){
 
-        int     i_phase, i_cell, i_fluent_cell, i_thread;
+        int     i_phase, i_cell, i_fluent_cell;
         int     i_layer = 0;
         int     int_cell_count  = rcfd_get_int_cell_count(myrcfd, i_layer);
         int     phase_count = rcfd_get_phase_count(myrcfd);
@@ -1421,13 +1461,14 @@ double **rCFD_update_local_diffusion(rCFD_type* rcfd)
                     if((t_phase != NULL) &&
                        (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {    // needed for sliding mesh
 
-                        i_thread =  Fluent_Topo->global_cell_thread_id[THREAD_ID(t)];
-
                         begin_c_loop_int(i_fluent_cell, t){
 
-                            i_cell = Fluent_Topo->global_cell_id[i_thread][i_fluent_cell];
+                            i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
-                            diffusion[i_phase][i_cell] = C_MU_EFF(i_fluent_cell, t_phase) / C_R(i_fluent_cell, t_phase);
+                            if(i_cell > -1){
+
+                                diffusion[i_phase][i_cell] = C_MU_EFF(i_fluent_cell, t_phase) / C_R(i_fluent_cell, t_phase);
+                            }
 
                         }end_c_loop_int(i_fluent_cell, t)
                     }
@@ -1581,6 +1622,8 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
                 rcfd_create_shifts_from_displacement_fields(myrcfd);
 
                 rcfd_interpolate_shifts(myrcfd);
+
+                rCFD_create_shifts_from_grid_interfaces();
             }
         }
         // else tracer based shifts ...

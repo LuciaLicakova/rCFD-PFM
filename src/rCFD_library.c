@@ -215,8 +215,6 @@ void rcfd_run(void *handle)
 
     for(i_run = 0; i_run < rcfd->Solver_Dict->number_of_runs; i_run++){
 
-        report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN, "rcfd_run: i_run = %d", i_run);
-
         /* Update state, layer and frame */
         {
             run_update_state(rcfd);
@@ -476,10 +474,74 @@ int rcfd_create_shifts_from_displacement_fields(void *handle)
         }
         else{
 
-            if(myid == 0)
-                report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
-                             "rcfd_create_shifts_from_displacement_fields: shifts_from_displacement_fields_on is turned off");
+            report_error0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                          "rcfd_create_shifts_from_displacement_fields:"
+                          " shifts_from_displacement_fields_on is turned off");
             return -1;
+        }
+
+        return 0;
+    }
+#endif // RP_NODE
+
+    return -1;
+}
+
+/**
+ * @brief create cell-to-cell shifts for grid interfaces (in order to prevent information locks)
+ *
+ * @param handle                    pointer to previously created rCFD instance
+ * @param interface_face_centers    (flattened) array of (process-local) coordinates for interface face centers
+ * @param interface_face_count      (process-local) number of interface face centers
+ * @retval -1 Error
+ * @retval 0 OK
+ */
+int rcfd_create_shifts_from_interfaces(void   *handle,
+                                       double *interface_face_centers,
+                                       int     interface_face_count)
+{
+#if RP_NODE
+    if(handle){
+
+        rCFD_type *rcfd = (rCFD_type*)handle;
+
+        if(rcfd->Solver_Dict->mode != RCFD_MODE_PREPARATION){
+
+            report_error(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "[%d] rcfd_create_shifts_from_interfaces:"
+                         " creation of shifts only possible in preparation mode", myid);
+            return -1;
+        }
+
+        if(!rcfd->Solver_Dict->grid_interface_shifts_on){
+
+            report_error0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                          "rcfd_create_shifts_from_interfaces:"
+                          " grid_interface_shifts_on is turned off");
+            return -1;
+        }
+
+        int interface_shift_count = prep_shift_from_interfaces(rcfd,
+                                                               interface_face_centers,
+                                                               interface_face_count);
+
+        int error_flag = PRF_GILOW1(interface_shift_count);
+
+        if(error_flag < 0){
+
+            report_error0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                         "rcfd_create_shifts_from_interfaces: failed to create interface shifts");
+        }
+        else{
+
+            int global_interface_shift_count = PRF_GISUM1(interface_shift_count);
+
+            if(global_interface_shift_count > 0){
+
+                report_info0(rcfd, RCFD_REPORT_CATEGORY_CREATE_SHIFT,
+                             "rcfd_create_shifts_from_interfaces: created %d interface shifts",
+                             global_interface_shift_count);
+            }
         }
 
         return 0;

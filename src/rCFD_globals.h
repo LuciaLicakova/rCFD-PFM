@@ -15,6 +15,7 @@
 typedef struct Fluent_Topo_struct Fluent_Topo_type;
 
 static void *myrcfd = NULL;
+#if RP_NODE
 static Fluent_Topo_type *Fluent_Topo = NULL;
-
+#endif
 #endif

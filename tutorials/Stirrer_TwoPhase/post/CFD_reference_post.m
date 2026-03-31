@@ -15,10 +15,9 @@ FS = 16;
 MS = 10;
 LW = 1;
 
-%%  Load data from exp
+%% Load data
 
 data_CFD = importdata('./CFD_reference/CFD_Oxy.out',' ');
-%data_CFD = importdata('../CFD_Oxy.out',' ');
 
 [n_CFD, n_tmp] = size(data_CFD)
 %% CFD top
@@ -35,9 +34,12 @@ hold on;
 title('CFD Oxygen Dissolution','FontSize',1.2*FS,'Color','black','FontWeight','bold');
 ylabel('oxygen conc (ppm)','Color','black','FontSize',FS);
 xlabel('Time (s)','FontSize',FS);
-%legend({'vertical','radial'},'FontSize',14, 'Location','northwest');
+
 ax = gca;
 ax.FontSize = 14;
 ax.YLabel.FontSize = 16;
 ax.XLabel.FontSize = 16;
 ax.Title.FontSize = 16;
+
+print(gcf, './CFD_reference/CFD_Oxy.jpg', '-djpeg');
+

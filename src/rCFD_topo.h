@@ -1057,7 +1057,7 @@ void topo_init_bounding_box(rCFD_type *rcfd, const short i_layer)
         }
     }
 
-    report_debug(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+    report_trace(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                  "[%d] local bounding box min/max (%e %e %e)/(%e %e %e)",
                  myid,
                  x_min_node[0], x_min_node[1], x_min_node[2],

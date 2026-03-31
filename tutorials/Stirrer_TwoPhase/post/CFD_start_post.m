@@ -15,10 +15,9 @@ FS = 16;
 MS = 10;
 LW = 1;
 
-%%  Load data
+%% Load data
 
 data_CFD = importdata('./CFD_start/CFD_start_energy.out',' ');
-%data_CFD = importdata('../CFD_start_energy.out',' ');
 
 [n_CFD, n_tmp] = size(data_CFD)
 %% CFD top
@@ -52,11 +51,13 @@ ax.FontSize = 14;
 ax.YLabel.FontSize = 16;
 ax.XLabel.FontSize = 16;
 ax.Title.FontSize = 16;
-%%  Load data
+
+print(gcf, './CFD_start/CFD_start_energies.jpg', '-djpeg');
+
+%% Load data
 clear data_CFD;
 
 data_CFD = importdata('./CFD_start/CFD_start_gas_volume.out',' ');
-%data_CFD = importdata('../CFD_start_gas_volume.out',' ');
 
 [n_CFD, n_tmp] = size(data_CFD)
 %% CFD top
@@ -84,3 +85,6 @@ ax.FontSize = 14;
 ax.YLabel.FontSize = 16;
 ax.XLabel.FontSize = 16;
 ax.Title.FontSize = 16;
+
+print(gcf, './CFD_start/CFD_start_gas_volume.jpg', '-djpeg');
+

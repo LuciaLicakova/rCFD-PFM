@@ -69,6 +69,7 @@ static const char* solver_dict_property_i[] =
     "interpolation_on",
     "shifts_from_displacement_fields_on",
     "moving_geometry_on",
+    "grid_interface_shifts_on",
     "max_number_of_cells_per_time_step",
     "time_steps_per_monitoring_interval",
     "single_phase_vof",
@@ -90,6 +91,7 @@ static const char* solver_dict_property_r[] =
     "vof_cutoff_limit",
     "global_time_step",
     "face_swap_max_per_loop",
+    "grid_interface_shift_weight"
 };
 
 #if RP_NODE
@@ -278,8 +280,8 @@ int read_config_toml(rCFD_type *rcfd, const char *filename)
 
     if(!fp){
 
-        report_info(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                    "[%d] Failed to open config file: %s", myid, filename);
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                     "Failed to open config file: %s", filename);
         return -1;
     }
 
@@ -288,8 +290,8 @@ int read_config_toml(rCFD_type *rcfd, const char *filename)
 
     if(!result.ok){
 
-        report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                     "[%d] Failed to parse config file: %s", myid, result.errmsg);
+        report_error0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                      "Failed to parse config file: %s", result.errmsg);
         return -1;
     }
 

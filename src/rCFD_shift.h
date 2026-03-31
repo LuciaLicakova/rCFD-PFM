@@ -1593,7 +1593,7 @@ void shift_get_int_ext_count(rCFD_type *rcfd, int i_state, int i_phase, int *int
 #if RP_NODE
     int i_shift, i_int_shifts = 0, i_ext_shifts = 0;
 
-    int shifts_count, node0, node1;
+    int shifts_count, interface_shifts_count, node0, node1;
 
     if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
@@ -1603,6 +1603,23 @@ void shift_get_int_ext_count(rCFD_type *rcfd, int i_state, int i_phase, int *int
 
             node0 = rcfd->C2C_Prep[i_phase].node0[i_shift];
             node1 = rcfd->C2C_Prep[i_phase].node1[i_shift];
+
+            if(node0 == node1){
+
+                i_int_shifts++;
+            }
+            else{
+
+                i_ext_shifts++;
+            }
+        }
+
+        interface_shifts_count = rcfd->C2C_Interface->valid_shifts_count;
+
+        for(i_shift = 0; i_shift < interface_shifts_count; i_shift++){
+
+            node0 = rcfd->C2C_Interface->node0[i_shift];
+            node1 = rcfd->C2C_Interface->node1[i_shift];
 
             if(node0 == node1){
 
@@ -1638,13 +1655,77 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 #if 1   /* local vars */
     int     i_shift;
     int     stored_shifts_count = 0, shifts_count, int_shifts_count = 0, ext_shifts_count = 0;
+    int     interface_shifts_count, global_interface_shifts_count;
     int     file_type = rcfd->Solver->c2c_file_type;
     int     shift_format = rcfd->Solver->c2c_shift_format;
     int     *c0 = NULL, *c1 = NULL, *node0 = NULL, *node1 = NULL;
-    double  *w0 = NULL;
+    int     *c0_interface = NULL, *c1_interface = NULL, *node0_interface = NULL, *node1_interface = NULL;
+    double  *w0 = NULL, *w0_interface = NULL;
     FILE    *f_out = NULL;
     char    file_name[80];
 #endif
+
+    /* adjust w0's such that they sum up to one for each cell */
+    {
+        int i_cell, i_layer = 0;
+        int c1_id;
+        int int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
+
+        double *cell_w0 = malloc(int_cell_count * sizeof(double));
+
+        for(i_cell = 0; i_cell < int_cell_count; i_cell++){
+
+            cell_w0[i_cell] = 0.0;
+        }
+
+        shifts_count = rcfd->C2C_Prep[i_phase].valid_shifts_count;
+
+        for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+            c1_id = rcfd->C2C_Prep[i_phase].c1[i_shift];
+
+            if((c1_id > -1) &&(c1_id < int_cell_count)){
+
+                cell_w0[c1_id]+= rcfd->C2C_Prep[i_phase].w0[i_shift];
+            }
+        }
+
+        interface_shifts_count = rcfd->C2C_Interface->valid_shifts_count;
+
+        for(i_shift = 0; i_shift < interface_shifts_count; i_shift++){
+
+            c1_id = rcfd->C2C_Interface->c1[i_shift];
+
+            if((c1_id > -1) &&(c1_id < int_cell_count)){
+
+                cell_w0[c1_id]+= rcfd->C2C_Interface->w0[i_shift];
+            }
+        }
+
+        for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+            c1_id = rcfd->C2C_Prep[i_phase].c1[i_shift];
+
+            if((c1_id > -1) &&(c1_id < int_cell_count)&&
+               (cell_w0[c1_id] > 0.0)){
+
+                rcfd->C2C_Prep[i_phase].w0[i_shift] /= cell_w0[c1_id];
+            }
+        }
+
+        for(i_shift = 0; i_shift < interface_shifts_count; i_shift++){
+
+            c1_id = rcfd->C2C_Interface->c1[i_shift];
+
+            if((c1_id > -1) &&(c1_id < int_cell_count)&&
+               (cell_w0[c1_id] > 0.0)){
+
+                rcfd->C2C_Interface->w0[i_shift] /= cell_w0[c1_id];
+            }
+        }
+
+        free(cell_w0);
+    }
 
     /* open f_out */
     {
@@ -1679,10 +1760,27 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
         shifts_count = rcfd->C2C_Prep[i_phase].valid_shifts_count;
 
+        c0_interface =    rcfd->C2C_Interface->c0;     // c0 points to array of int
+        node0_interface = rcfd->C2C_Interface->node0;
+        c1_interface =    rcfd->C2C_Interface->c1;
+        node1_interface = rcfd->C2C_Interface->node1;
+        w0_interface =    rcfd->C2C_Interface->w0;
+
+        interface_shifts_count = rcfd->C2C_Interface->valid_shifts_count;
+        global_interface_shifts_count = PRF_GISUM1(interface_shifts_count);
+
         switch(file_type){
 
             case RCFD_FILE_ASCII:
             {
+                if(global_interface_shifts_count > 0){
+
+                    report_warning0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
+                                    "shift_write: interface shifts are only supported for binary files");
+
+                    rcfd->C2C_Interface->valid_shifts_count = 0;
+                }
+
                 switch(shift_format){
 
                     case RCFD_SHIFT_C0_N0_C1_N1_W0:
@@ -1814,6 +1912,20 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
                             }
                         }
 
+                        for(i_shift = 0; i_shift < interface_shifts_count; i_shift++){
+
+                            if(node0_interface[i_shift] == node1_interface[i_shift]){
+
+                                w0_char = (unsigned char)(w0_interface[i_shift] * 255.0);
+
+                                if(w0_char == 0) w0_char = 1;
+
+                                fwrite(&c0_interface[i_shift], sizeof(c0_interface[i_shift]), 1, f_out);
+                                fwrite(&c1_interface[i_shift], sizeof(c1_interface[i_shift]), 1, f_out);
+                                fwrite(&w0_char,               sizeof(w0_char),               1, f_out);
+                            }
+                        }
+
                         // write inter-node shifts
                         for(i_shift = 0; i_shift < shifts_count; i_shift++){
 
@@ -1835,7 +1947,27 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
                             }
                         }
 
-                        stored_shifts_count = shifts_count;
+                        for(i_shift = 0; i_shift < interface_shifts_count; i_shift++){
+
+                            if(node0_interface[i_shift] != node1_interface[i_shift]){
+
+                                w0_char = (unsigned char)(w0_interface[i_shift] * 255.0);
+
+                                if(w0_char == 0) w0_char = 1;
+
+                                fwrite(&c0_interface[i_shift], sizeof(c0_interface[i_shift]), 1, f_out);
+                                if(shift_format == RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR){
+                                    node0_char = (unsigned char)node0_interface[i_shift];
+                                    fwrite(&node0_char, sizeof(node0_char), 1, f_out);
+                                }else{
+                                    fwrite(&node0_interface[i_shift], sizeof(node0_interface[i_shift]), 1, f_out);
+                                }
+                                fwrite(&c1_interface[i_shift], sizeof(c1_interface[i_shift]), 1, f_out);
+                                fwrite(&w0_char,               sizeof(w0_char),               1, f_out);
+                            }
+                        }
+
+                        stored_shifts_count = shifts_count + interface_shifts_count;
 
                         break;
                     }
@@ -1843,7 +1975,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
                     default:
                     {
                         report_error0(rcfd, RCFD_REPORT_CATEGORY_WRITE_SHIFT,
-                                     "shift_write: binary file type is only supports"
+                                     "shift_write: binary file type only supports"
                                      " shift format RCFD_SHIFT_C0_N0_C1_W0CHAR and"
                                      " RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR");
                         break;
@@ -1857,6 +1989,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
         }
 
         rcfd->C2C_Prep[i_phase].valid_shifts_count = 0;
+        rcfd->C2C_Interface->valid_shifts_count = 0;
 
         fclose(f_out);
     }

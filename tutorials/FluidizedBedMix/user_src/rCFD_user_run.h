@@ -429,7 +429,7 @@ void user_post(void *handle)
 
             if((i_cell > 0) && (i_cell < int_cell_count)){
 
-                C_UDMI(i_fluent_cell, t, UDMI_solid_conc_vof) = data_solid[i_cell][SOLID_MIX] * cell_vof[i_cell][solid];
+                C_UDMI(i_fluent_cell, t, UDMI_solid_conc_vof) = data_solid[i_cell][SOLID_MIX] * cell_vof[i_cell][SOLID];
                 C_UDMI(i_fluent_cell, t, UDMI_sec_gas_conc)   = data_gas  [i_cell][GAS_MIX];
                 C_UDMI(i_fluent_cell, t, UDMI_solid_vof)      = cell_vof  [i_cell][SOLID];
             }

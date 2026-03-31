@@ -15,10 +15,9 @@ FS = 16;
 MS = 10;
 LW = 1;
 
-%%  Load data from exp
+%% Load data
 
 data_CFD = importdata('./CFD_start/CFD_startup_energy.out',' ');
-%data_CFD = importdata('../CFD_startup_energy.out',' ');
 
 [n_CFD, n_tmp] = size(data_CFD)
 %% CFD top
@@ -47,3 +46,6 @@ ax.FontSize = 14;
 ax.YLabel.FontSize = 16;
 ax.XLabel.FontSize = 16;
 ax.Title.FontSize = 16;
+
+print(gcf, './CFD_start/CFD_start_energy.jpg', '-djpeg');
+

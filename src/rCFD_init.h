@@ -69,6 +69,7 @@ rCFD_type* init_rcfd(MPI_Comm comm, const char *config_filename)
     rcfd->Dump_Dict     = NULL;
     rcfd->Prep_Dict     = NULL;
     rcfd->C2C_Prep      = NULL;
+    rcfd->C2C_Interface = NULL;
     rcfd->C2C           = NULL;
     rcfd->Topo          = NULL;
     rcfd->Norms         = NULL;
@@ -965,6 +966,21 @@ void init_c2c_prep(rCFD_type *rcfd)
         }
 
         default_c2c_prep(rcfd);
+    }
+
+#endif
+}
+
+void init_c2c_interface(rCFD_type *rcfd)
+{
+#if RP_NODE
+    rcfd->C2C_Interface = NULL;
+
+    if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
+
+        rcfd->C2C_Interface = malloc(sizeof(C2C_Shift_type));
+
+        shift_initialize_lists(rcfd, rcfd->C2C_Interface);
     }
 
 #endif
@@ -2201,6 +2217,7 @@ void init_all(rCFD_type *rcfd, int mode)
     /* 12. C2Cs */
     /* only used in preparation mode */
     init_c2c_prep(rcfd);
+    init_c2c_interface(rcfd);
 
     /* 13. Rec */
     init_rec(rcfd);

@@ -1,5 +1,5 @@
 # FluidizedBedMix Tutorial
-(tested with ANSYS Fluent 2023 R2 and rCFD develop 2026.03 on Linux)
+(tested with ANSYS Fluent 2023 R2 and rCFD develop 26.03 on Linux)
 
 ## Contents
 
@@ -18,7 +18,7 @@
     - CFD user code will be compiled into **./libudf_cfd**
     - spin-up monitor **CFD_start_energy.out** will be stored into ./post/CFD_start
     - ANSYS/fluent transcript file **fluent_#date_#_#.trn** will be stored into  ./post/CFD_start
-    - two new files **FluidizedBedMix_START.cas/dat.h5** will be stored into ./anysys_fluent
+    - two new files **FluidizedBedMix_START.cas/dat.h5** will be stored into ./ansys_fluent
 
 - post-process the CFD spin-up by running the Matlab code **./post/CFD_start_post.m**
 
@@ -26,8 +26,8 @@
     ![start-up energies](./reference/CFD_start_energy.jpg)  
 
 - close **ANSYS/fluent**
-- for your convenience, sample output (i.e. CFD_start_energy.out
-together with the corresponding figure CFD_start_energy.jpg) 
+- for comparison purposes, sample output (i.e. CFD_start_energy.out together with
+the corresponding figure CFD_start_energy.jpg)
 is provided in ./reference
 
 ## 2. Run CFD reference simulation (optional)
@@ -42,7 +42,7 @@ is provided in ./reference
       example snapshot for time-step 100...  
     ![CFD_mix_snap](./reference/CFD_Mix_0100.jpg)
     - ANSYS/fluent transcript file *fluent_#data_#_#.trn* will be stored into ./post/CFD
-    - two new files *FluidizedBedMix_END_CFD_RUN.cas/dat.h5* will be stored into ./anysys_fluent
+    - two new files *FluidizedBedMix_END_CFD_RUN.cas/dat.h5* will be stored into ./ansys_fluent
 
 - post-process the CFD mixing simulation by running the Matlab code **./post/CFD_reference.m**
 
@@ -51,7 +51,8 @@ is provided in ./reference
     ![CFD_mix](./reference/CFD_mix_ind.jpg)  
 
 - close **Ansys/fluent**
-- for your convenience, sample output (i.e. CFD_mix_ind.out, CFD_mass.out, CFD_mix_ind.jpg, CFD_mass.jpg as well as one snap-shot CFD_mix_00100.jpg) 
+- for comparison purposes, sample output (i.e. CFD_mix_ind.out, CFD_mass.out,
+CFD_mix_ind.jpg, CFD_mass.jpg as well as one snap-shot CFD_mix_00100.jpg) 
 is provided in ./reference
 
 ## 3. Create rCFD database
@@ -60,7 +61,7 @@ is provided in ./reference
 - from the file menu read the scheme **rcfd_prep.scm**
 - type into fluent console (rcfd_p1), followed by (rcfd_p2), ..., (rcfd_p9); or simply **(rcfd_prep)**
 
-    - rCFD code will be sompiled into ./libudf_rcfd_prep
+    - rCFD code will be compiled into ./libudf_rcfd_prep
     - cell-to-cell shifts will be stored into    ./data/C2C        (8 files, i.e. two per-phase files for each node)
     - recurrence information will be stored into ./data/rec        (3 files, i.e jump, jump_diff, rec_matrix)
     - norm fields will be stored into            ./data/tmp        (2 files)
@@ -69,10 +70,10 @@ is provided in ./reference
     - rCFD.prep.trn will be stored into          ./data
     - fluent_#data_#_#.trn will be stored into   ./data
     - rcfd_db.meta.toml will be stored into      ./data
-    - two new files *FluidizedBedMix_START_rCFD_PREP.cas/dat.h5* will be stored into ./anysys_fluent
+    - two new files *FluidizedBedMix_START_rCFD_PREP.cas/dat.h5* will be stored into ./ansys_fluent
 
 - close **Ansys/fluent**
-- for your convenience, sample output (i.e. rCFD_prep.trn and rcfd_db.meta.toml) is provided in ./reference
+- for comparison purposes, sample output (i.e. rCFD_prep.trn and rcfd_db.meta.toml) is provided in ./reference
 
 ## 4. Run rCFD simulation
 
@@ -82,7 +83,7 @@ which significantly accelerates the subsequent rCFD simulations
 - from the file menu read the scheme **rcfd_run.scm**
 - type into fluent console (rcfd_r1), followed by (rcfd_r2), ..., (rcfd_r8); or simply **(rcfd_run)**
 
-    - rCFD code will be sompiled into ./libudf_rcfd_run
+    - rCFD code will be compiled into ./libudf_rcfd_run
     - rCFD_run.trn transcript will be stored into                             ./post/rCFD
     - for post_on = 1, animation snap-shots will be stored into               ./post/rCFD  (500 files),  
       example snapshot for time-step 10...  
@@ -91,7 +92,7 @@ which significantly accelerates the subsequent rCFD simulations
     - rCFD_balance.out will be stored into                                    ./post/rCFD
     - rCFD_mix_ind.out will be stored into                                    ./post/rCFD
     - rCFD_mass.out will be stored into                                       ./post/rCFD
-    - two new files *FluidizedBedMix_END_rCFD_RUN.cas/dat.h5* will be stored into ./anysys_fluent
+    - two new files *FluidizedBedMix_END_rCFD_RUN.cas/dat.h5* will be stored into ./ansys_fluent
 
 - post-process the rCFD gas dissolution simulation by running the Matlab code **./post/rCFD_post.m**
 
@@ -100,8 +101,8 @@ which significantly accelerates the subsequent rCFD simulations
     ![rCFD_mix](./reference/rCFD_mix_ind.jpg)  
 
 - close **Ansys/fluent**
-- for your convenience, sample output (i.e. rCFD_mix_ind.out, rCFD_mix_ind.jpg,
- rCFD_CoG.out, rCFD_CoG.jpg, rCFD_balance.out as well as one snap-shot rCFD_Mix_0100.jpg and rCFD_run.trn) 
+- for comparison purposes, sample output (i.e. rCFD_mix_ind.out, rCFD_mix_ind.jpg, rCFD_CoG.out,
+rCFD_CoG.jpg, rCFD_balance.out as well as one snap-shot rCFD_Mix_0100.jpg and rCFD_run.trn)
 is provided in ./reference
 
 ## License

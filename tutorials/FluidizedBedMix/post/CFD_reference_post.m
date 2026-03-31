@@ -15,10 +15,9 @@ FS = 16;
 MS = 10;
 LW = 1;
 
-%%  Load data from exp
+%% Load data
 
 data_CFD = importdata('./CFD_reference/CFD_mix_ind.out',' ');
-%data_CFD = importdata('../CFD_mix_ind.out',' ');
 
 [n_CFD, n_tmp] = size(data_CFD)
 %% CFD post mix_ind
@@ -38,14 +37,15 @@ ax.YLabel.FontSize = 16;
 ax.XLabel.FontSize = 16;
 ax.Title.FontSize = 16;
 
-%%  Load data from exp
+print(gcf, './CFD_reference/CFD_mix_ind.jpg', '-djpeg');
+
+%% Load data
 
 data_CFD = importdata('./CFD_reference/CFD_mass.out',' ');
-%data_CFD = importdata('../CFD_mass.out',' ');
 
 [n_CFD, n_tmp] = size(data_CFD)
 
-%% CFD post mix_ind
+%% CFD post mass
 
 figure(2);
 
@@ -61,3 +61,6 @@ ax.FontSize = 14;
 ax.YLabel.FontSize = 16;
 ax.XLabel.FontSize = 16;
 ax.Title.FontSize = 16;
+
+print(gcf, './CFD_reference/CFD_mass.jpg', '-djpeg');
+

@@ -235,7 +235,6 @@
     (ti-menu-load-string (format #f "!mv ./*.jpg ~a" rCFD_post_dir))
     (ti-menu-load-string (format #f "!mv ./*.trn ~a" rCFD_post_dir))
     (ti-menu-load-string (format #f "!mv ./*.out ~a" rCFD_post_dir))
-    (ti-menu-load-string (format #f "!mv  ./post/rCFD_balance.out ~a" rCFD_post_dir))
 
     (ti-menu-load-string "!mv  ./*.h5 ./ansys_fluent/")
 

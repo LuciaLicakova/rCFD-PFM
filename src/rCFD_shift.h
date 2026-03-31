@@ -1684,7 +1684,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
             c1_id = rcfd->C2C_Prep[i_phase].c1[i_shift];
 
-            if((c1_id > -1) &&(c1_id < int_cell_count)){
+            if((c1_id > -1) && (c1_id < int_cell_count)){
 
                 cell_w0[c1_id]+= rcfd->C2C_Prep[i_phase].w0[i_shift];
             }
@@ -1696,7 +1696,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
             c1_id = rcfd->C2C_Interface->c1[i_shift];
 
-            if((c1_id > -1) &&(c1_id < int_cell_count)){
+            if((c1_id > -1) && (c1_id < int_cell_count)){
 
                 cell_w0[c1_id]+= rcfd->C2C_Interface->w0[i_shift];
             }
@@ -1706,7 +1706,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
             c1_id = rcfd->C2C_Prep[i_phase].c1[i_shift];
 
-            if((c1_id > -1) &&(c1_id < int_cell_count)&&
+            if((c1_id > -1) && (c1_id < int_cell_count) &&
                (cell_w0[c1_id] > 0.0)){
 
                 rcfd->C2C_Prep[i_phase].w0[i_shift] /= cell_w0[c1_id];
@@ -1717,7 +1717,7 @@ int shift_write(rCFD_type* rcfd, int i_state, int i_frame, int i_phase, int i_la
 
             c1_id = rcfd->C2C_Interface->c1[i_shift];
 
-            if((c1_id > -1) &&(c1_id < int_cell_count)&&
+            if((c1_id > -1) && (c1_id < int_cell_count) &&
                (cell_w0[c1_id] > 0.0)){
 
                 rcfd->C2C_Interface->w0[i_shift] /= cell_w0[c1_id];

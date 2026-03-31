@@ -1,5 +1,5 @@
 # Stirrer_TwoPhase Tutorial
-(tested with ANSYS Fluent 2023 R2 and rCFD develop 2026.01 on Linux)
+(tested with ANSYS Fluent 2023 R2 and rCFD develop 26.03 on Linux)
 
 ## Contents
 
@@ -18,7 +18,7 @@
     - CFD user code will be compiled into **./libudf_cfd**
     - spin-up monitors **CFD_start_energies.out** and **CFD_start_gas_volume.out** will be stored into ./post/CFD_start
     - ANSYS/fluent transcript file **fluent_#date_#_#.trn** will be stored into  ./post/CFD_start
-    - two new files **Stirrer_TwoPhase_START.cas/dat.h5** will be stored into ./anysys_fluent
+    - two new files **Stirrer_TwoPhase_START.cas/dat.h5** will be stored into ./ansys_fluent
 
 - post-process the CFD spin-up by running the Matlab code **./post/CFD_start_post.m**
 
@@ -27,7 +27,7 @@
     ![start-up energies](./reference/CFD_start_gas_volume.jpg)
 
 - close **ANSYS/fluent**
-- for your convenience, sample output (i.e. CFD_start_energy.out and CFD_start_gas_volume.out 
+- for comparison purposes, sample output (i.e. CFD_start_energy.out and CFD_start_gas_volume.out 
 as well as the corresponding figures CFD_start_energy.jpg and CFD_start_gas_volume.jpg) 
 is provided in ./reference
 
@@ -42,7 +42,7 @@ is provided in ./reference
     - example snapshot for time-step 10...  
     ![CFD_Oxy](./reference/CFD_Oxy_0010.jpg)
     - ANSYS/fluent transcript file *fluent_#data_#_#.trn* will be stored into ./post/CFD
-    - two new files *Stirrer_TwoPhase_END_CFD_RUN.cas/dat.h5* will be stored into ./anysys_fluent
+    - two new files *Stirrer_TwoPhase_END_CFD_RUN.cas/dat.h5* will be stored into ./ansys_fluent
 
 - post-process the CFD oxygen dissolution simulation by running the Matlab code **./post/CFD_post.m**
 
@@ -50,7 +50,7 @@ is provided in ./reference
     ![CFD_Oxy](./reference/CFD_Oxy.jpg)
 
 - close **Ansys/fluent**
-- for your convenience, sample output (i.e. CFD_Oxy.out, CFD_Oxy.jpg as well as one snap-shot CFD_Oxy_0010.jpg) 
+- for comparison purposes, sample output (i.e. CFD_Oxy.out, CFD_Oxy.jpg as well as one snap-shot CFD_Oxy_0010.jpg) 
 is provided in ./reference
 
 ## 3. Create rCFD database
@@ -59,7 +59,7 @@ is provided in ./reference
 - from the file menu read the scheme **rcfd_prep.scm**
 - type into fluent console (rcfd_p1), followed by (rcfd_p2), ..., (rcfd_p9); or simply **(rcfd_prep)**
 
-    - rCFD code will be sompiled into ./libudf_rcfd_prep
+    - rCFD code will be compiled into ./libudf_rcfd_prep
     - cell-to-cell shifts will be stored into    ./data/C2C        (32 files, i.e.one file for each node)
     - local_diff fields will be stored into      ./data/local_diff (32 files)
     - recurrence information will be stored into ./data/rec        ( 3 files, i.e jump, jump_diff, rec_matrix)
@@ -68,10 +68,10 @@ is provided in ./reference
     - rCFD.prep.trn will be stored into          ./data
     - fluent_#data_#_#.trn will be stored into   ./data
     - rcfd_db.meta.toml will be stored into      ./data
-    - two new files *Stirrer_TwoPhase_START_rCFD_PREP.cas/dat.h5* will be stored into ./anysys_fluent
+    - two new files *Stirrer_TwoPhase_START_rCFD_PREP.cas/dat.h5* will be stored into ./ansys_fluent
 
 - close **Ansys/fluent**
-- for your convenience, sample output (i.e. rCFD_prep.trn and rcfd_db.meta.toml) is provided in ./reference
+- for comparison purposes, sample output (i.e. rCFD_prep.trn and rcfd_db.meta.toml) is provided in ./reference
 
 ## Run rCFD simulation
 
@@ -81,7 +81,7 @@ which significantly accelerates the subsequent rCFD simulations
 - from the file menu read the scheme **rcfd_run.scm**
 - type into fluent console (rcfd_r1), followed by (rcfd_r2), ..., (rcfd_r8); or simply **(rcfd_run)**
 
-    - rCFD code will be sompiled into ./libudf_rcfd_run
+    - rCFD code will be compiled into ./libudf_rcfd_run
     - rCFD_run.trn transcript will be stored into                             ./post/rCFD
     - for post_on = 1, animation snap-shots will be stored into               ./post/rCFD  (200 files)
     - example snapshot for time-step 10...  
@@ -89,7 +89,7 @@ which significantly accelerates the subsequent rCFD simulations
     - ANSYS/fluent transcript file *fluent_#data_#_#.trn* will be stored into ./post/rCFD
     - rCFD_balance.out will be stored into                                    ./post/rCFD
     - rCFD_Oxy.out will be stored into                                        ./post/rCFD
-    - two new files *Stirrer_TwoPhase_END_rCFD_RUN.cas/dat.h5* will be stored into ./anysys_fluent
+    - two new files *Stirrer_TwoPhase_END_rCFD_RUN.cas/dat.h5* will be stored into ./ansys_fluent
 
 - post-process the rCFD gas dissolution simulation by running the Matlab code **./post/rCFD_post.m**
 
@@ -97,7 +97,7 @@ which significantly accelerates the subsequent rCFD simulations
     ![rCFD_Oxy](./reference/rCFD_Oxy.jpg)
 
 - close **Ansys/fluent**
-- for your convenience, sample output (i.e. rCFD_Oxy.out, rCFD_Oxy.jpg, rCFD_balance.out as well as one snap-shot rCFD_Oxy_0010.jpg) 
+- for comparison purposes, sample output (i.e. rCFD_Oxy.out, rCFD_Oxy.jpg, rCFD_balance.out as well as one snap-shot rCFD_Oxy_0010.jpg) 
 is provided in ./reference
 
 ## License

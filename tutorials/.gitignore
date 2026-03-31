@@ -1,4 +1,5 @@
 *.log
+*.trn
 *.autosave
 cleanup-*
 libudf_*/

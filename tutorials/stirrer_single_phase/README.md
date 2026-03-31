@@ -64,12 +64,13 @@ is provided in ./reference
     - recurrence information will be stored into ./data/rec        ( 3 files, i.e jump, jump_diff, rec_matrix)
     - norm fields will be stored into            ./data/tmp        (32 files)
     - topo files will be stored into             ./data/topo       (32 files)
-    - rCFD.prep.trn will be stored into          ./data
+    - rCFD_prep.trn will be stored into          ./data
     - fluent_#data_#_#.trn will be stored into   ./data
+    - rcfd_db.meta.toml will be stored into      ./data
     - two new files *Stirrer_SinglePhase_START_rCFD_PREP.cas/dat.h5* will be stored into ./ansys_fluent
 
 - close **Ansys/fluent**
-- for comparison purposes, sample output (i.e. rCFD_prep.trn) is provided in ./reference
+- for comparison purposes, sample output (i.e. rcfd_db.meta.toml) is provided in ./reference
 
 ## Run rCFD simulation
 

@@ -67,13 +67,13 @@ is provided in ./reference
     - norm fields will be stored into            ./data/tmp        (2 files)
     - topo files will be stored into             ./data/topo       (2 files)
     - vof files will be stored into              ./data/topo       (8 files, i.e. two per-phase files for each node)
-    - rCFD.prep.trn will be stored into          ./data
+    - rCFD_prep.trn will be stored into          ./data
     - fluent_#data_#_#.trn will be stored into   ./data
     - rcfd_db.meta.toml will be stored into      ./data
     - two new files *FluidizedBedMix_START_rCFD_PREP.cas/dat.h5* will be stored into ./ansys_fluent
 
 - close **Ansys/fluent**
-- for comparison purposes, sample output (i.e. rCFD_prep.trn and rcfd_db.meta.toml) is provided in ./reference
+- for comparison purposes, sample output (i.e. rcfd_db.meta.toml) is provided in ./reference
 
 ## 4. Run rCFD simulation
 
@@ -102,7 +102,7 @@ which significantly accelerates the subsequent rCFD simulations
 
 - close **Ansys/fluent**
 - for comparison purposes, sample output (i.e. rCFD_mix_ind.out, rCFD_mix_ind.jpg, rCFD_CoG.out,
-rCFD_CoG.jpg, rCFD_balance.out as well as one snap-shot rCFD_Mix_0100.jpg and rCFD_run.trn)
+rCFD_CoG.jpg, rCFD_balance.out as well as one snap-shot rCFD_Mix_0100.jpg)
 is provided in ./reference
 
 ## License

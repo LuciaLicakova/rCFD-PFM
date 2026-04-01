@@ -2174,75 +2174,75 @@ void init_c2c(rCFD_type *rcfd)
 
 void init_all(rCFD_type *rcfd, int mode)
 {
-    /* 1. Create directories and define file names */
+    /* Create directories and define file names */
     init_file_dict(rcfd, mode);
 
-    /* 2. Solver_Dict */
+    /* Solver_Dict */
     init_solver_dict(rcfd, mode);
 
-    /* 3. Solver */
+    /* Solver */
     init_solver(rcfd);
 
-    /* 4. Phase_Dict */
+    /* Phase_Dict */
     init_phase_dict(rcfd);
 
-    /* 5. Prep_Dict */
+    /* Prep_Dict */
     /* only used in preparation mode */
     init_prep_dict(rcfd);
 
-    /* 6. Norm_Dict */
+    /* Norm_Dict */
     /* only used in preparation mode */
     init_norm_dict(rcfd);
 
-    /* 7. Rec_Dict */
+    /* Rec_Dict */
     init_rec_dict(rcfd);
 
-    /* 8. Data_Dict */
+    /* Data_Dict */
     /* only used in run mode */
     init_data_dict(rcfd);
 
-    /* 9. Balance_Dict */
+    /* Balance_Dict */
     /* only used in run mode */
     init_balance_dict(rcfd);
 
-    /* 10. Topo_Dict */
+    /* Topo_Dict */
     init_topo_dict(rcfd);
 
-    /* 11. Topo */
+    /* Topo */
     init_topo(rcfd);
 
-    /* 11. Dump_Dict */
+    /* Dump_Dict */
     init_dump_dict(rcfd);
 
-    /* 12. C2Cs */
+    /* C2Cs */
     /* only used in preparation mode */
     init_c2c_prep(rcfd);
     init_c2c_interface(rcfd);
 
-    /* 13. Rec */
+    /* Rec */
     init_rec(rcfd);
 
-    /* 14. Norms */
+    /* Norms */
     init_norms(rcfd);
 
-    /* 15. Balance (first initialization) */
+    /* Balance (first initialization) */
     /* only used in run mode */
     init_balance(rcfd);
 
-    /* 16. Initialize data fields and update balances */
+    /* Initialize data fields and update balances */
     /* only used in run mode */
     init_data(rcfd);
 
-    /* 17. Initialize layers */
+    /* Initialize layers */
 #if MULTI_LAYER_IMPLEMENTATION_COMPLETE
     /* only used in run mode (preparation mode uses only base layer) */
     init_coarse_grid_layers(rcfd);
 #endif
 
-    /* 18. Parallel grid communication */
+    /* Parallel grid communication */
     init_parallel_comm(rcfd);
 
-    /* 19. Initialize C2C shifts */
+    /* Initialize C2C shifts */
     /* only used in run mode */
     init_c2c(rcfd);
 

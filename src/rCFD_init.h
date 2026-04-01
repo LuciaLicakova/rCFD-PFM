@@ -2247,9 +2247,11 @@ void init_all(rCFD_type *rcfd, int mode)
     init_c2c(rcfd);
 
     free_config_toml(rcfd);
-#if 1
-    write_config_toml(rcfd, "config_out.toml");
-#endif
+
+    if(rcfd->Solver_Dict->write_config_to_file_on){
+
+        write_config_toml(rcfd, "config_out.toml");
+    }
 
     rcfd->initialized   = 1;
 }

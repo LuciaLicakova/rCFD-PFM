@@ -93,6 +93,7 @@ void write_solver_dict_toml(rCFD_type *rcfd, FILE *out)
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, report_priority);
         WRITE_DICT_PROPERTY_B(out, Solver_Dict, profiling_on);
         WRITE_DICT_PROPERTY_B(out, Solver_Dict, multifile_output_on);
+        WRITE_DICT_PROPERTY_B(out, Solver_Dict, write_config_to_file_on);
 
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, number_of_frames);
         WRITE_DICT_PROPERTY_I(out, Solver_Dict, number_of_states);

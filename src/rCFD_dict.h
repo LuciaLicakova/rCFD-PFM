@@ -56,6 +56,10 @@ int set_solver_dict_property_i(void *handle, const char *property, int value)
 
             rcfd->Solver_Dict->multifile_output_on = value;
         }
+        else if(strcmp(property, "write_config_to_file_on") == 0){
+
+            rcfd->Solver_Dict->write_config_to_file_on = value;
+        }
         else if(strcmp(property, "number_of_frames") == 0){
 
             if(value < 1){

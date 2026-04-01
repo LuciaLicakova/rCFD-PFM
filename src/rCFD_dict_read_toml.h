@@ -53,6 +53,7 @@ static const char* solver_dict_property_i[] =
 {
     "profiling_on",
     "multifile_output_on",
+    "write_config_to_file_on",
     "number_of_frames",
     "number_of_states",
     "number_of_phases",

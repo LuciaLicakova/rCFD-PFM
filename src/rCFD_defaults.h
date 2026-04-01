@@ -47,8 +47,9 @@
     {
         rcfd->Solver_Dict->report_priority =  RCFD_REPORT_WARNING;
 
-        rcfd->Solver_Dict->profiling_on =         1;
-        rcfd->Solver_Dict->multifile_output_on =  0;
+        rcfd->Solver_Dict->profiling_on             = 1;
+        rcfd->Solver_Dict->multifile_output_on      = 0;
+        rcfd->Solver_Dict->write_config_to_file_on  = 0;
 
         rcfd->Solver_Dict->mode = RCFD_MODE_RUN;
 

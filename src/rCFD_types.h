@@ -42,6 +42,9 @@ typedef struct Solver_Dict_struct
 
     short   multifile_output_on;    /**< flag indicating on/off status of multifile output */
 
+    short   write_config_to_file_on;    /**< write all configuration settings to
+                                             config_out.toml after initialization */
+
     /* main characteristics */
 
     short   mode;

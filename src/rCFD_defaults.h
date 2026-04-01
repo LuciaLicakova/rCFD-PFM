@@ -14,6 +14,7 @@
 #include "rCFD.h"
 #include "rCFD_macros.h"
 #include "rCFD_types.h"
+#include "rCFD_shift.h"
 
 #include <time.h>
 #include <stdio.h>
@@ -28,7 +29,7 @@
         rcfd->Report->fflush_on         = 1;
         rcfd->Report->file_is_open      = 0;
         rcfd->Report->file0_is_open     = 0;
-        rcfd->Report->priority          = RCFD_REPORT_NOTSET;
+        rcfd->Report->priority          = RCFD_REPORT_INFO;
         rcfd->Report->report_file       = NULL;
 #if !defined(RCFD_LIB_MPI)
         rcfd->Report->report_file0      = NULL;
@@ -39,7 +40,6 @@
         memset(rcfd->Report->number_of_reports[0], 0, RCFD_REPORT_CATEGORY_MAX * RCFD_REPORT_MAX * sizeof(int));
         memset(rcfd->Report->timers, 0, RCFD_TIMER_MAX * sizeof(Timer_type*));
     }
-
 
     /* A. default Dicts */
 
@@ -55,7 +55,6 @@
         rcfd->Solver_Dict->number_of_frames =     1;
         rcfd->Solver_Dict->number_of_states =     1;
         rcfd->Solver_Dict->number_of_phases =     1;
-        rcfd->Solver_Dict->number_of_islands =    1;
         rcfd->Solver_Dict->number_of_layers =     1;
         rcfd->Solver_Dict->number_of_runs =       1;
 
@@ -67,9 +66,10 @@
         rcfd->Solver_Dict->data_binarization_on =      0;
         rcfd->Solver_Dict->data_drifting_on =          0;
         rcfd->Solver_Dict->balance_correction_on =     1;
-        rcfd->Solver_Dict->on_the_fly_post_on =        1;
         rcfd->Solver_Dict->interpolation_on =          0;
         rcfd->Solver_Dict->shifts_from_displacement_fields_on = 0;
+        rcfd->Solver_Dict->moving_geometry_on =        0;
+        rcfd->Solver_Dict->grid_interface_shifts_on =  1;
 
         rcfd->Solver_Dict->max_number_of_cells_per_time_step = 10;
 
@@ -85,21 +85,21 @@
         rcfd->Solver_Dict->max_number_of_children =            100;
         rcfd->Solver_Dict->number_redist_loops_per_layer =     5;
 
-        rcfd->Solver_Dict->C2C_loading_reduction =    1;
-
         rcfd->Solver_Dict->global_time_step = 1.0;
 
         rcfd->Solver_Dict->max_fill_loops =   10;
 
-        rcfd->Solver_Dict->face_swap_max_per_loop =   (1./8.);
-        rcfd->Solver_Dict->face_swap_min =            (1./64.);
-        rcfd->Solver_Dict->face_swap_max_loops =      4;
-        rcfd->Solver_Dict->local_diff_format =        RCFD_LOCAL_DIFF_VISCOSITY_BASED;
+        rcfd->Solver_Dict->face_swap_max_per_loop =      (1./8.);
+        rcfd->Solver_Dict->face_swap_max_loops =         4;
+        rcfd->Solver_Dict->local_diff_format =           RCFD_LOCAL_DIFF_VISCOSITY_BASED;
+        rcfd->Solver_Dict->grid_interface_shift_weight = 0.5;
 
         rcfd->Solver_Dict->number_of_drift_loops =    1;
 
         rcfd->Solver_Dict->balance_correction_update = 1;
         rcfd->Solver_Dict->control_conc_sum_on = 1;
+
+        rcfd->Solver_Dict->max_phase_data_count = 1;
     }
 
     void default_File_Dict(rCFD_type* rcfd)
@@ -126,6 +126,7 @@
         strcpy(rcfd->File_Dict->user_sub_dir,       "user");
         strcpy(rcfd->File_Dict->post_dir,           "post");
 
+        rcfd->File_Dict->metadata_filename              = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->tracer_start_position_filename = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->C2C_filename                   = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Prep_Transscript_filename      = (char*)malloc(32*sizeof(char));
@@ -142,6 +143,7 @@
         rcfd->File_Dict->Dump_filename                  = (char*)malloc(32*sizeof(char));
         rcfd->File_Dict->Probe_filename                 = (char*)malloc(32*sizeof(char));
 
+        strcpy(rcfd->File_Dict->metadata_filename,              "./data/rcfd_db.meta.toml");
         strcpy(rcfd->File_Dict->tracer_start_position_filename, "./data/tmp/tracer_start_pos.inj");
         strcpy(rcfd->File_Dict->C2C_filename,                   "./data/c2c/c2c");
         strcpy(rcfd->File_Dict->Prep_Transscript_filename,      "./rCFD_prep.trn");
@@ -152,7 +154,7 @@
         strcpy(rcfd->File_Dict->rec_user_filename,              "./data/user/rec_user");
         strcpy(rcfd->File_Dict->Jump_filename,                  "./data/rec/jump");
         strcpy(rcfd->File_Dict->Matrix_filename,                "./data/rec/matrix");
-        strcpy(rcfd->File_Dict->Balance_filename,               "./post/balance_monitor.out");
+        strcpy(rcfd->File_Dict->Balance_filename,               "./rCFD_balance.out");
         strcpy(rcfd->File_Dict->Rec_Frames_filename,            "./post/rec_frames_monitor.out");
         strcpy(rcfd->File_Dict->Topo_filename,                  "./data/topo/topo");
         strcpy(rcfd->File_Dict->Dump_filename,                  "./post/dump");
@@ -171,8 +173,6 @@
             rcfd->Phase_Dict[i_phase].number_of_concentration_data = 1;
 
             rcfd->Phase_Dict[i_phase].time_step = rcfd->Solver_Dict->global_time_step;
-
-            rcfd->Phase_Dict[i_phase].shift_probability = 1.0;
 
             rcfd->Phase_Dict[i_phase].density = 1.0;
 
@@ -197,66 +197,55 @@
 #endif
     }
 
-    void default_Tracer_Dict(rCFD_type* rcfd)
+    void default_Prep_Dict(rCFD_type* rcfd)
     {
 #if RP_NODE
 
-        rcfd->Tracer_Dict->format = RCFD_TRACER_FORCE_GUIDED;
+        // start tracers
+        rcfd->Prep_Dict->tracer_format = RCFD_TRACER_FORCE_GUIDED;
 
-        rcfd->Tracer_Dict->number_of_Tracers_per_cell = 1;
+        rcfd->Prep_Dict->tracers_per_cell_count = 1;
 
-        rcfd->Tracer_Dict->region_of_interest_exists = 0;
+        rcfd->Prep_Dict->tracer_region_of_interest_exists = 0;
 
-        rcfd->Tracer_Dict->ROI_x_min = 0.0;
-        rcfd->Tracer_Dict->ROI_x_max = 0.0;
-        rcfd->Tracer_Dict->ROI_y_min = 0.0;
-        rcfd->Tracer_Dict->ROI_y_max = 0.0;
-        rcfd->Tracer_Dict->ROI_z_min = 0.0;
-        rcfd->Tracer_Dict->ROI_z_max = 0.0;
+        rcfd->Prep_Dict->tracer_ROI_x_min = 0.0;
+        rcfd->Prep_Dict->tracer_ROI_x_max = 0.0;
+        rcfd->Prep_Dict->tracer_ROI_y_min = 0.0;
+        rcfd->Prep_Dict->tracer_ROI_y_max = 0.0;
+        rcfd->Prep_Dict->tracer_ROI_z_min = 0.0;
+        rcfd->Prep_Dict->tracer_ROI_z_max = 0.0;
 
-        rcfd->Tracer_Dict->coarse_graining = 1;
+        rcfd->Prep_Dict->tracer_coarse_graining = 1;
 
-        int i_phase;
+        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 0){
 
-        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+            int i_phase;
+            int phase_count = rcfd->Solver_Dict->number_of_phases;
 
-            rcfd->Tracer_Dict->random_walk[i_phase] = 0;
-            rcfd->Tracer_Dict->random_walk_velocity_ratio[i_phase] = 0.1;
+            memset(rcfd->Prep_Dict->tracer_random_walk_on, 0, phase_count * sizeof(int));
+
+            for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+                rcfd->Prep_Dict->tracer_random_walk_velocity_ratio[i_phase] = 0.1;
+            }
         }
 
-        rcfd->Tracer_Dict->C2C_format = RCFD_SHIFT_C0_N0_C1_N1_W0;
+        rcfd->Prep_Dict->tracer_reverse_direction_on = 0;
+        rcfd->Prep_Dict->tracer_splitting_on = 1;
+        // ... end tracers
 
-        rcfd->Tracer_Dict->reverse_direction_on = 0;
+        // start interpolation_on
+        rcfd->Prep_Dict->interpolation_format = RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS;
 
-        rcfd->Tracer_Dict->splitting_on = 1;
+        rcfd->Prep_Dict->interpolation_max_number_of_aligned_neigh_cells = 100;
 
-        rcfd->Tracer_Dict->avoid_information_lock_cells_on = 0;
+        rcfd->Prep_Dict->interpolation_pruning_on =               0;
+        rcfd->Prep_Dict->interpolation_min_shifts_after_pruning = 2;
+        rcfd->Prep_Dict->interpolation_pruning_weight =           0.05;
 
-        rcfd->Tracer_Dict->conservative_cross_partition_shifts_on = 0;
+        rcfd->Prep_Dict->interpolation_multiply_shift_weights_with_vof_on = 1;
+        // ... end interpolation
 
-#endif
-    }
-
-    void default_Calibration_Dict(rCFD_type* rcfd)
-    {
-#if RP_NODE
-        rcfd->Calibration_Dict->format = RCFD_INTERP_NEAREST_ALIGNED_NEIGHBOR_CELLS;
-
-        rcfd->Calibration_Dict->max_number_of_aligned_neigh_cells = 100;
-
-        rcfd->Calibration_Dict->calibration_parallel_on = 1;
-
-        rcfd->Calibration_Dict->calibration_pruning_on = 0;
-
-        rcfd->Calibration_Dict->calibration_min_shifts_after_pruning = 2;
-
-        rcfd->Calibration_Dict->calibration_pruning_weight = 0.05;
-
-        rcfd->Calibration_Dict->multiply_shift_weights_with_vof_on = 1;
-
-        rcfd->Calibration_Dict->small = 1.0e-6;
-
-        rcfd->Calibration_Dict->great = 1.0e10;
 #endif
     }
 
@@ -493,33 +482,39 @@
 
     void default_Solver(rCFD_type* rcfd)
     {
-        rcfd->Solver->current_state = 0;
-
+#if RP_NODE
+        rcfd->Solver->current_state =  0;
         rcfd->Solver->upcoming_state = 0;
+        rcfd->Solver->current_layer =  0;
+        rcfd->Solver->current_frame =  0;
+        rcfd->Solver->prev_frame =     0;
 
-        rcfd->Solver->current_layer = 0;
+        rcfd->Solver->analyse_CFD_counter =       0;
+        rcfd->Solver->shifts_ready2write =        0;
+        rcfd->Solver->tracer_monitoring_started = 0;
+        rcfd->Solver->displ_reset_counter =       0;
 
-        rcfd->Solver->analyse_CFD_counter = 0;
-
-        rcfd->Solver->displ_reset_counter = 0;
+        rcfd->Solver->c2c_shift_format = (compute_node_count > 256) ? RCFD_SHIFT_C0_N0_C1_W0CHAR : RCFD_SHIFT_C0_N0CHAR_C1_W0CHAR;
+        rcfd->Solver->c2c_file_type =  RCFD_FILE_BINARY;
+        rcfd->Solver->c2c_shift_type_count = 2;
+        rcfd->Solver->total_shift_read_count = 0;
 
         rcfd->Solver->global_run_counter = 0;
-
-        rcfd->Solver->timestep_width = (double*)malloc(rcfd->Solver_Dict->number_of_layers * sizeof(double));
-
-        int i_layer;
-
-        for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
-
-            rcfd->Solver->timestep_width[i_layer] = rcfd->Solver_Dict->global_time_step * (1 << i_layer);//pow(2.0, (double) i_layer);
-        }
-
         rcfd->Solver->global_time = 0.0;
 
+        if(rcfd->Solver->timestep_width != NULL){
+
+            int i_layer;
+
+            for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+
+                rcfd->Solver->timestep_width[i_layer] = rcfd->Solver_Dict->global_time_step * (1 << i_layer); //pow(2.0, (double) i_layer);
+            }
+        }
+
         rcfd->Solver->balance_file_opened = 0;
-
         rcfd->Solver->rec_frames_monitor_file_opened = 0;
-
+#endif
     }
 
     void default_Topo(rCFD_type* rcfd)
@@ -537,38 +532,35 @@
 
 #if 1   // local vars
 
-        int     i_layer, i_phase, i_cell, i_frame, i_user, i_rec_user, i_data, i_tmp, i_dim;
+        int     i_phase, i_cell, i_frame, i_rec_user, i_tmp;
 
+        int     i_layer = 0;
+
+        int     cell_count =     _CELL_DICT(i_layer).number_of_cells;
+        int     int_cell_count = _CELL_DICT(i_layer).number_of_int_cells;
+        int     phase_count = rcfd->Solver_Dict->number_of_phases;
+        int     data_count;
+        int     max_phase_data_count = rcfd->Solver_Dict->max_phase_data_count;
+        int     user_count =     _CELL_DICT(i_layer).number_of_user_vars;
+        int     rec_user_count = _CELL_DICT(i_layer).number_of_rec_user_vars;
+        int     frame_count = rcfd->Solver_Dict->number_of_frames;
 #endif
 
-        i_layer = 0;
-
-        // Note: user must have set _C(i_layer).x, _C(i_layer).volume
-
+        // Note: _C(i_layer).x, _C(i_layer).volume must have been set already
         // Note: neigh_cells will be set later
 
-        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+        for(i_cell = 0; i_cell < cell_count; i_cell++){
 
             _C(i_layer).grid_spacing[i_cell] = pow(_C(i_layer).volume[i_cell], (1.0/3.0));
         }
 
-        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+        memset(_C(i_layer).average_velocity[0], 0, phase_count * cell_count * sizeof(double));
+        memset(_C(i_layer).crossing_time   [0], 0, phase_count * cell_count * sizeof(double));
 
-            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+        memset(_C(i_layer).hit_by_other_cell, 0, cell_count * sizeof(short));
 
-                _C(i_layer).average_velocity[i_phase][i_cell] =  0.0;
-                _C(i_layer).crossing_time[i_phase][i_cell] =     0.0;
-            }
-        }
-
-        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-            _C(i_layer).hit_by_other_cell[i_cell] = 0;
-            _C(i_layer).island_id[i_cell] = 0;
-
-            _C(i_layer).weight_after_shift[i_cell] = 0.0;
-            _C(i_layer).weight_after_swap[i_cell] =  0.0;
-        }
+        memset(_C(i_layer).weight_after_shift, 0, cell_count * sizeof(double));
+        memset(_C(i_layer).weight_after_swap,  0, cell_count * sizeof(double));
 
         if(_C(i_layer).vof != NULL){
 
@@ -577,14 +569,14 @@
                 i_frame = 0;
                 i_phase = 0;
 
-                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+                for(i_cell = 0; i_cell < cell_count; i_cell++){
 
                     _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
                 }
 
-                for(i_phase = 1; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+                for(i_phase = 1; i_phase < phase_count; i_phase++){
 
-                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+                    for(i_cell = 0; i_cell < cell_count; i_cell++){
 
                         _C(i_layer).vof[i_frame][i_cell][i_phase] = 0.0;
                     }
@@ -598,7 +590,7 @@
 
                     for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+                        for(i_cell = 0; i_cell < cell_count; i_cell++){
 
                             _C(i_layer).vof[i_frame][i_cell][i_phase] = 1.0;
                         }
@@ -606,7 +598,7 @@
                 }
                 else{   // multi-phase or single-phase with vof
 
-                    int     i_state, i_tmp;
+                    int     i_state;
                     short   vof_file_exists = 1;
                     FILE    *f_in = NULL;
                     char    file_name[80];
@@ -623,7 +615,7 @@
 
                             for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+                                for(i_cell = 0; i_cell < cell_count; i_cell++){
 
                                     if(i_phase == 0){
 
@@ -645,14 +637,17 @@
 
                                 fscanf(f_in,"%d\n", &i_tmp);
 
-                                if(i_tmp != _CELL_DICT(i_layer).number_of_cells){
+                                if(i_tmp != cell_count){
 
                                     report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                                                 "[%d] default_Cell: _C(i_layer).vof: i_tmp != _CELL_DICT(i_layer).number_of_cells ...", myid);
+                                                 "[%d] default_Cell: _C(i_layer).vof: i_tmp != cell_count ...", myid);
+
+                                    fclose(f_in);
+
                                     return;
                                 }
 
-                                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+                                for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
                                     fscanf(f_in,"%le\n", &_C(i_layer).vof[i_frame][i_cell][i_phase]);
 
@@ -681,30 +676,23 @@
             }
         }
 
-        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+        for(i_phase = 0; i_phase < phase_count; i_phase++){
 
-            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+            data_count = rcfd->Phase_Dict[i_phase].number_of_data;
 
-                for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-                    _C(i_layer).data[i_phase][i_cell][i_data] =      0.0;
-                    _C(i_layer).data_shift[i_phase][i_cell][i_data] = 0.0;
-                    _C(i_layer).data_swap[i_phase][i_cell][i_data] =     0.0;
-                }
-            }
+            memset(_C(i_layer).data[i_phase][0], 0, cell_count * data_count * sizeof(double));
         }
+
+        memset(_C(i_layer).data_shift[0], 0, cell_count * max_phase_data_count * sizeof(double));
+        memset(_C(i_layer).data_swap [0], 0, cell_count * max_phase_data_count * sizeof(double));
+
+        memset(_C(i_layer).data_shift_updated, 0, cell_count * sizeof(short));
 
         if(rcfd->Solver_Dict->local_diff_on){
 
             if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
-                for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                        _C(i_layer).local_diff[0][i_phase][i_cell] = 0.0;
-                    }
-                }
+                memset(_C(i_layer).local_diff[0][0], 0, phase_count * cell_count * sizeof(double));
             }
             else{   // run mode
 
@@ -713,7 +701,7 @@
                 FILE    *f_local_diff = NULL;
 
                 // read _C(i_layer).local_diff
-                for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+                for(i_phase = 0; i_phase < phase_count; i_phase++){
 
                     // open & check file
                     {
@@ -733,19 +721,22 @@
                         }
                     }
 
-                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                    for(i_frame = 0; i_frame < frame_count; i_frame++){
 
                         fscanf(f_local_diff, "%d \n", &i_tmp);
 
-                        if(i_tmp != _CELL_DICT(i_layer).number_of_cells){
+                        if(i_tmp != int_cell_count){
 
                             report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
                                          "[%d] default_Cell_L0: number of cells in %s does not match _Cell.Dict (%d %d - %d)",
-                                         myid, local_diff_filename, i_tmp, _CELL_DICT(i_layer).number_of_cells, i_frame);
+                                         myid, local_diff_filename, i_tmp, int_cell_count, i_frame);
+
+                            fclose(f_local_diff);
+
                             return;
                         }
 
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
+                        for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
                             fscanf(f_local_diff, "%le \n", &_C(i_layer).local_diff[i_frame][i_phase][i_cell]);
 
@@ -765,67 +756,31 @@
 
         if(_C(i_layer).drift_exchange != NULL){
 
-            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                _C(i_layer).drift_exchange[i_cell] = 0.0;
-            }
+            memset(_C(i_layer).drift_exchange, 0, cell_count * sizeof(double));
         }
 
         if(_C(i_layer).cfd_displ != NULL){
 
-            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                    for(i_dim = 0; i_dim < 3; i_dim++){
-
-                        _C(i_layer).cfd_displ[i_phase][i_cell][i_dim] = 0.0;
-                    }
-                }
-            }
+            memset(_C(i_layer).cfd_displ[0][0], 0, 3 * phase_count * cell_count * sizeof(double));
         }
 
-        if(_C(i_layer).cfd_diff != NULL){
+        if(_C(i_layer).cfd_displ_diff != NULL){
 
-            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                    for(i_dim = 0; i_dim < 6; i_dim++){
-
-                        _C(i_layer).cfd_diff[i_phase][i_cell][i_dim] = 0.0;
-                    }
-                }
-            }
+            memset(_C(i_layer).cfd_displ_diff[0][0], 0, 6 * phase_count * cell_count * sizeof(double));
         }
 
-        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-            _C(i_layer).tmp[i_cell] = 0.0;
-        }
+        memset(_C(i_layer).tmp, 0, cell_count * sizeof(double));
 
         if(_C(i_layer).user != NULL){
 
-            for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                for(i_user = 0; i_user < _CELL_DICT(i_layer).number_of_user_vars; i_user++){
-
-                    _C(i_layer).user[i_cell][i_user] = 0.0;
-                }
-            }
+            memset(_C(i_layer).user[0], 0, cell_count * user_count * sizeof(double));
         }
 
         if(_C(i_layer).rec_user != NULL){
 
             if(rcfd->Solver_Dict->mode == RCFD_MODE_PREPARATION){
 
-                for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                    for(i_rec_user = 0; i_rec_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_rec_user++){
-
-                        _C(i_layer).rec_user[0][i_cell][i_rec_user] = 0.0;
-                    }
-                }
+                memset(_C(i_layer).rec_user[0][0], 0, cell_count * rec_user_count * sizeof(double));
             }
             else{   // run mode
 
@@ -833,16 +788,7 @@
                 char    file_name[80];
 
                 // first initialization
-                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
-
-                    for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_cells; i_cell++){
-
-                        for(i_rec_user = 0; i_rec_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_rec_user++){
-
-                            _C(i_layer).rec_user[i_frame][i_cell][i_rec_user] = 0.0;
-                        }
-                    }
-                }
+                memset(_C(i_layer).rec_user[0][0], 0, frame_count * cell_count * rec_user_count * sizeof(double));
 
                 // open file
                 {
@@ -860,20 +806,23 @@
 
                 // read rec_user field
                 {
-                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                    for(i_frame = 0; i_frame < frame_count; i_frame++){
 
                         fscanf(f_in, "%d\n", &i_tmp);
 
-                        if(i_tmp != _CELL_DICT(i_layer).number_of_int_cells){
+                        if(i_tmp != int_cell_count){
 
                             report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
-                                         "[%d] default_Cell_L0: number of rec_user variables != _CELL_DICT(i_layer).number_of_int_cells", myid);
+                                         "[%d] default_Cell_L0: number of rec_user variables != int_cell_count", myid);
+
+                            fclose(f_in);
+
                             return;
                         }
 
-                        for(i_cell = 0; i_cell < _CELL_DICT(i_layer).number_of_int_cells; i_cell++){
+                        for(i_cell = 0; i_cell < int_cell_count; i_cell++){
 
-                            for(i_rec_user = 0; i_rec_user < _CELL_DICT(i_layer).number_of_rec_user_vars; i_rec_user++){
+                            for(i_rec_user = 0; i_rec_user < rec_user_count; i_rec_user++){
 
                                 fscanf(f_in, "%lf ", &_C(i_layer).rec_user[i_frame][i_cell][i_rec_user]);
                             }
@@ -918,40 +867,65 @@
 #endif
     }
 
-    void default_Tracer(rCFD_type* rcfd)
+    void default_c2c_prep(rCFD_type* rcfd)
     {
 #if RP_NODE
-        rcfd->Tracer->allocated =     0;
-        rcfd->Tracer->initialized =   0;
-        rcfd->Tracer->ready2write =   0;
-        rcfd->Tracer->monitoring_started  = 0;
-
-        rcfd->Tracer->frame_counter =     0;
-
-        int     i_phase;
+        int i_phase, i_shift, i_dim;
+        int shifts_count;
 
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-            rcfd->Tracer->monitor_counter[i_phase] =  0;
+            shifts_count = rcfd->C2C_Prep[i_phase].shifts_count; // already set by shift_allocate_lists
 
-            rcfd->Tracer->number_of_shifts[i_phase] = 0;
+            rcfd->C2C_Prep[i_phase].valid_shifts_count = 0;
 
-            rcfd->Tracer->shifts[i_phase] = NULL;
+            for(i_shift = 0; i_shift < shifts_count; i_shift++){
+
+                rcfd->C2C_Prep[i_phase].c0      [i_shift] = -1;
+                rcfd->C2C_Prep[i_phase].node0   [i_shift] = -1;
+                rcfd->C2C_Prep[i_phase].c1      [i_shift] = -1;
+                rcfd->C2C_Prep[i_phase].node1   [i_shift] = -1;
+                rcfd->C2C_Prep[i_phase].w0      [i_shift] = 0.0;
+                rcfd->C2C_Prep[i_phase].dist_sq [i_shift] = 0.0;
+
+                for(i_dim = 0; i_dim < 3; i_dim++){
+
+                    rcfd->C2C_Prep[i_phase].c0_coords[i_shift][i_dim] = 0.0;
+                    rcfd->C2C_Prep[i_phase].displ    [i_shift][i_dim] = 0.0;
+                }
+            }
         }
+#endif
+    }
 
-        if(rcfd->Solver_Dict->shifts_from_displacement_fields_on == 1){
+    void default_c2c(rCFD_type* rcfd)
+    {
+#if RP_NODE
+        int i_state, i_phase, i_frame, i_layer;
 
-            int i_layer = 0;
+        for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
 
             for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                // each cell is hit only once and then max. three additional C2Cs are added by calibration
-                rcfd->Tracer->number_of_shifts[i_phase] = 4 * _CELL_DICT(i_layer).number_of_int_cells;
+                for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
 
-                rcfd->Tracer->shifts[i_phase] = (C2C_shift_type*)malloc(rcfd->Tracer->number_of_shifts[i_phase] * sizeof(C2C_shift_type));
+                    for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+
+                        rcfd->C2C[i_state][i_phase][i_frame][i_layer].waterproof_shifts =        0;
+                        rcfd->C2C[i_state][i_phase][i_frame][i_layer].invalid_shifts_exist =     1;
+                        rcfd->C2C[i_state][i_phase][i_frame][i_layer].shift_weights_add_to_one = 0;
+                        rcfd->C2C[i_state][i_phase][i_frame][i_layer].c1_is_interior_cell =      1;
+
+                        shift_initialize_lists(rcfd, &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts    );
+                        shift_initialize_lists(rcfd, &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in );
+                        shift_initialize_lists(rcfd, &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out);
+
+                        memset(rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_to_node_count, 0, compute_node_count * sizeof(int));
+
+                        rcfd->C2C[i_state][i_phase][i_frame][i_layer].out2in = NULL;
+                    }
+                }
             }
-
-            rcfd->Tracer->allocated = 1;
         }
 #endif
     }
@@ -965,73 +939,70 @@
 
     void default_Rec(rCFD_type* rcfd)
     {
-        int i_state, i_state2, i_island, i_frame;
+#if RP_NODE
+        int i_state, i_state2, i_frame;
 
-        int number_of_jump_files = 0;
+        int jump_file_count = 0;
+        int state_count = rcfd->Solver_Dict->number_of_states;
+        int frame_count = rcfd->Solver_Dict->number_of_frames;
+        int current_frame;
 
-        rcfd->Rec->global_frame = 0;
+        char    filename[80];
+        FILE    *fi = NULL;
 
-        rcfd->Rec->prev_global_frame = 0;
-
-#ifdef RCFD_LIB_ISLANDS
-        for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
-
-            rcfd->Rec->global_frame_of_island[i_island] = 0;
-
-            rcfd->Rec->prev_global_frame_of_island[i_island] = 0;
-        }
-#endif
-
-        rcfd->Rec->frame_in_sequence = 0;
-
-        rcfd->Rec->sequence_length = rcfd->Rec_Dict->min_seq_length;
-
+        rcfd->Rec->frame_in_sequence =    0;
+        rcfd->Rec->sequence_length =      rcfd->Rec_Dict->min_seq_length;
         rcfd->Rec->jumped_at_last_frame = 0;
 
-        for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
+        for(i_state = 0; i_state < state_count; i_state++){
 
-            for(i_state2 = 0; i_state2 < rcfd->Solver_Dict->number_of_states; i_state2++){
+            for(i_state2 = 0; i_state2 < state_count; i_state2++){
 
-                for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
+                for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                    rcfd->Rec->jumps[i_state][i_state2][i_frame] = -1;
+                }
 
-                        rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame] = -1;
-                    }
+                if(myid == 0){
 
-#if RP_HOST
-                    char    filename[40];
-                    FILE    *fi;
-
-                    sprintf(filename,"%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state2, i_island);
+                    sprintf(filename,"%s_%d_%d_%d", rcfd->File_Dict->Jump_filename, i_state, i_state2, 0);
 
                     fi = fopen(filename, "r");
 
                     if(fi != NULL){
 
-                        for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                        for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                            fscanf(fi, "%d \n", &rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame]);
+                            fscanf(fi, "%d \n", &rcfd->Rec->jumps[i_state][i_state2][i_frame]);
                         }
 
                         fclose(fi);
 
-                        number_of_jump_files++;
-                    }
-#endif
-                    for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+                        for(i_frame = 0; i_frame < frame_count; i_frame++){
 
-                        host_to_node_int_1(rcfd->Rec->jumps[i_state][i_state2][i_island][i_frame]);
+                            current_frame = rcfd->Rec->jumps[i_state][i_state2][i_frame];
+
+                            if((current_frame < 0) ||
+                               (current_frame >= frame_count)){
+
+                                report_error(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                                    "[%d] default_rec: jump file %s contains invalid frame %d",
+                                    myid, rcfd->File_Dict->Jump_filename, current_frame);
+                            }
+                        }
+
+                        jump_file_count++;
                     }
                 }
+
+                PRF_BCAST_INT(&rcfd->Rec->jumps[i_state][i_state2][0], frame_count, 0);
             }
         }
 
-        host_to_node_int_1(number_of_jump_files);
-
-        /* Message & Transcript */
-        report_print0(rcfd, "\n...default_Rec: Read %d jump files from %s",
-                      number_of_jump_files, rcfd->File_Dict->Jump_filename);
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                     "default_rec: read %d jump files from %s",
+                     jump_file_count, rcfd->File_Dict->Jump_filename);
+#endif
     }
 
 #endif

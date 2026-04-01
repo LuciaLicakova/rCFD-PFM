@@ -13,11 +13,11 @@
 
 #include "rCFD_types.h"
 #include "rCFD_macros.h"
+#include "rCFD_shift.h"
 
 void free_report(rCFD_type *rcfd);
 void free_parallel(rCFD_type *rcfd);
 void free_user(rCFD_type *rcfd);
-
 
 void free_rcfd(rCFD_type *rcfd)
 {
@@ -28,113 +28,177 @@ void free_rcfd(rCFD_type *rcfd)
     free(rcfd);
 }
 
-void free_shift(rCFD_type *rcfd)
+void free_lists_of_shift(rCFD_type *rcfd, C2C_Shift_type *shifts)
 {
 #if RP_NODE
-    if(rcfd->C2Cs != NULL){
 
-        int i_state, i_phase, i_frame, i_node, i_layer;
+    if(shifts != NULL){
 
-        for(i_state = 0; i_state < rcfd->Solver_Dict->number_of_states; i_state++){
+        free(shifts->c0);
+        free(shifts->node0);
+        free(shifts->node0char);
+        free(shifts->c1);
+        free(shifts->node1);
+        free(shifts->w0);
+        free(shifts->w0char);
+        free(shifts->dist_sq);
 
-            if(rcfd->C2Cs[i_state] != NULL){
+        free_r_2d(shifts->c0_coords);
+        free_r_2d(shifts->displ);
+    }
 
-                for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
+#endif
+}
 
-                    if(rcfd->C2Cs[i_state][i_phase] != NULL){
+void free_c2c_prep(rCFD_type *rcfd)
+{
+#if RP_NODE
 
-                        for(i_frame = 0; i_frame < rcfd->Solver_Dict->number_of_frames; i_frame++){
+    if(rcfd->C2C_Prep != NULL){
 
-                            free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts);
-                            free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_in);
-                            free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_out);
+        int i_phase;
 
-                            if(rcfd->C2Cs[i_state][i_phase][i_frame].shifts != NULL){
+        for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
-                                for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+            free_lists_of_shift(rcfd, &rcfd->C2C_Prep[i_phase]);
+        }
 
-                                    free(rcfd->C2Cs[i_state][i_phase][i_frame].shifts[i_layer]);
+        free(rcfd->C2C_Prep);
+
+        rcfd->C2C_Prep = NULL;
+    }
+#endif
+}
+
+void free_c2c_interface(rCFD_type *rcfd)
+{
+#if RP_NODE
+
+    if(rcfd->C2C_Interface != NULL){
+
+        free_lists_of_shift(rcfd, rcfd->C2C_Interface);
+
+        free(rcfd->C2C_Interface);
+
+        rcfd->C2C_Interface = NULL;
+    }
+#endif
+}
+
+void free_c2c(rCFD_type *rcfd)
+{
+#if RP_NODE
+
+    if(rcfd->C2C != NULL){
+
+        int i_state, i_phase, i_frame, i_layer;
+
+        int state_count =  rcfd->Solver_Dict->number_of_states;
+        int phase_count =  rcfd->Solver_Dict->number_of_phases;
+        int frame_count =  rcfd->Solver_Dict->number_of_frames;
+        int layer_count =  rcfd->Solver_Dict->number_of_layers;
+
+        for(i_state = 0; i_state < state_count; i_state++){
+
+            if(rcfd->C2C[i_state] != NULL){
+
+                for(i_phase = 0; i_phase < phase_count; i_phase++){
+
+                    if(rcfd->C2C[i_state][i_phase] != NULL){
+
+                        for(i_frame = 0; i_frame < frame_count; i_frame++){
+
+                            if(rcfd->C2C[i_state][i_phase][i_frame] != NULL){
+
+                                for(i_layer = 0; i_layer < layer_count; i_layer++){
+
+                                    free_lists_of_shift(rcfd, &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts);
+                                    free_lists_of_shift(rcfd, &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_in);
+                                    free_lists_of_shift(rcfd, &rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_out);
+
+                                    free(rcfd->C2C[i_state][i_phase][i_frame][i_layer].shifts_to_node_count);
+                                    free(rcfd->C2C[i_state][i_phase][i_frame][i_layer].out2in);
                                 }
 
-                                free(rcfd->C2Cs[i_state][i_phase][i_frame].shifts);
-                            }
-
-                            if(rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in != NULL){
-
-                                for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
-
-                                    free(rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in[i_layer]);
-                                }
-
-                                free(rcfd->C2Cs[i_state][i_phase][i_frame].shifts_in);
-                            }
-
-                            if(rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out != NULL){
-
-                                for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
-
-                                    free(rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out[i_layer]);
-                                }
-
-                                free(rcfd->C2Cs[i_state][i_phase][i_frame].shifts_out);
-                            }
-
-                            free_i_2d(rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets);
-                            free_i_2d(rcfd->C2Cs[i_state][i_phase][i_frame].island_offsets_in);
-
-                            if(myid == 0){
-
-                                if(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_to_node_zero != NULL){
-
-                                    for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
-
-                                        free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_to_node_zero[i_layer]);
-                                    }
-
-                                    free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_to_node_zero);
-                                }
-
-                                if(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_from_node_zero != NULL){
-
-                                    for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
-
-                                        free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_from_node_zero[i_layer]);
-                                    }
-
-                                    free(rcfd->C2Cs[i_state][i_phase][i_frame].number_of_shifts_from_node_zero);
-                                }
-
-                                if(rcfd->C2Cs[i_state][i_phase][i_frame].in2out != NULL){
-
-                                    for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
-
-                                        if(rcfd->C2Cs[i_state][i_phase][i_frame].in2out[i_layer] != NULL){
-
-                                            for(i_node = 0; i_node < compute_node_count; i_node++){
-
-                                                free(rcfd->C2Cs[i_state][i_phase][i_frame].in2out[i_layer][i_node]);
-                                            }
-
-                                            free(rcfd->C2Cs[i_state][i_phase][i_frame].in2out[i_layer]);
-                                        }
-                                    }
-
-                                    free(rcfd->C2Cs[i_state][i_phase][i_frame].in2out);
-                                }
+                                free(rcfd->C2C[i_state][i_phase][i_frame]);
                             }
                         }
 
-                        free(rcfd->C2Cs[i_state][i_phase]);
+                        free(rcfd->C2C[i_state][i_phase]);
                     }
                 }
 
-                free(rcfd->C2Cs[i_state]);
+                free(rcfd->C2C[i_state]);
             }
         }
 
-        free(rcfd->C2Cs);
-        rcfd->C2Cs = NULL;
+        free(rcfd->C2C);
+        rcfd->C2C = NULL;
     }
+#endif
+}
+
+void free_parallel_comm(rCFD_type *rcfd)
+{
+#if RP_NODE
+
+    int i_layer;
+
+    if(rcfd->Parallel->MPI_Topo->MPI_Cell != NULL){
+
+        for(i_layer = 0; i_layer < rcfd->Solver_Dict->number_of_layers; i_layer++){
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].number_of_ext_cells_per_node != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].number_of_ext_cells_per_node);
+            }
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].number_of_host_cells_per_node != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].number_of_host_cells_per_node);
+            }
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].host_of_cell != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].host_of_cell);
+            }
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].host_of_ext_cells != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].host_of_ext_cells);
+            }
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].hosting_cell_index != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].hosting_cell_index);
+            }
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].host2ext_index != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].host2ext_index);
+            }
+
+            if(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].data != NULL){
+
+                free(rcfd->Parallel->MPI_Topo->MPI_Cell[i_layer].data);
+            }
+        }
+
+        free(rcfd->Parallel->MPI_Topo->MPI_Cell);
+    }
+
+    free(rcfd->Parallel->MPI_Topo);
+
+    free(rcfd->Parallel->transfer_data_in );
+    free(rcfd->Parallel->transfer_data_out);
+#endif
+}
+
+void free_parallel(rCFD_type *rcfd)
+{
+#if RP_NODE
+    free(rcfd->Parallel);
+    rcfd->Parallel = NULL;
 #endif
 }
 
@@ -143,18 +207,11 @@ void free_balance(rCFD_type *rcfd)
 #if RP_NODE
     if(rcfd->Balance != NULL){
 
-        int i_phase, i_data;
+        int i_phase;
 
         for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
 
             if(rcfd->Balance[i_phase] != NULL){
-
-                for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
-
-                    free_r_2d(rcfd->Balance[i_phase][i_data].node2node_flux);
-
-                    free_r_2d(rcfd->Balance[i_phase][i_data].node2node_data_flux);
-                }
 
                 free(rcfd->Balance[i_phase]);
             }
@@ -183,44 +240,11 @@ void free_rec(rCFD_type *rcfd)
 {
     if(rcfd->Rec != NULL){
 
-#ifdef RCFD_LIB_ISLANDS
-        free(rcfd->Rec->global_frame_of_island);
-
-        free(rcfd->Rec->prev_global_frame_of_island);
-#endif
-
-        free_i_4d(rcfd->Rec->jumps);
+        free_i_3d(rcfd->Rec->jumps);
 
         free(rcfd->Rec);
         rcfd->Rec = NULL;
     }
-}
-
-void free_tracer(rCFD_type *rcfd)
-{
-#if RP_NODE
-    if(rcfd->Tracer != NULL){
-
-        free(rcfd->Tracer->monitor_counter);
-
-        free(rcfd->Tracer->number_of_shifts);
-
-        if(rcfd->Tracer->shifts != NULL){
-
-            int i_phase;
-
-            for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-                free(rcfd->Tracer->shifts[i_phase]);
-            }
-
-            free(rcfd->Tracer->shifts);
-        }
-
-        free(rcfd->Tracer);
-        rcfd->Tracer = NULL;
-    }
-#endif
 }
 
 void free_topo(rCFD_type *rcfd)
@@ -268,10 +292,7 @@ void free_topo(rCFD_type *rcfd)
 
                 free(_C(i_layer).hit_by_other_cell);
 
-                free(_C(i_layer).island_id);
-
                 free(_C(i_layer).weight_after_shift);
-
                 free(_C(i_layer).weight_after_swap);
 
                 free_r_3d(_C(i_layer).vof);
@@ -288,33 +309,17 @@ void free_topo(rCFD_type *rcfd)
                     free(_C(i_layer).data);
                 }
 
-                if(_C(i_layer).data_shift != NULL){
+                free_r_2d(_C(i_layer).data_shift);
+                free_r_2d(_C(i_layer).data_swap);
 
-                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-                        free_r_2d(_C(i_layer).data_shift[i_phase]);
-                    }
-
-                    free(_C(i_layer).data_shift);
-                }
-
-                if(_C(i_layer).data_swap != NULL){
-
-                    for(i_phase = 0; i_phase < rcfd->Solver_Dict->number_of_phases; i_phase++){
-
-                        free_r_2d(_C(i_layer).data_swap[i_phase]);
-                    }
-
-                    free(_C(i_layer).data_swap);
-                }
+                free(_C(i_layer).data_shift_updated);
 
                 free_r_3d(_C(i_layer).local_diff);
 
                 free(_C(i_layer).drift_exchange);
 
                 free_r_3d(_C(i_layer).cfd_displ);
-
-                free_r_3d(_C(i_layer).cfd_diff);
+                free_r_3d(_C(i_layer).cfd_displ_diff);
 
                 free(_C(i_layer).tmp);
 
@@ -497,27 +502,18 @@ void free_norm_dict(rCFD_type *rcfd)
 #endif
 }
 
-void free_calibration_dict(rCFD_type *rcfd)
+void free_prep_dict(rCFD_type *rcfd)
 {
 #if RP_NODE
-    free(rcfd->Calibration_Dict);
-    rcfd->Calibration_Dict = NULL;
-#endif
-}
+    if(rcfd->Prep_Dict != NULL){
 
-void free_tracer_dict(rCFD_type *rcfd)
-{
-#if RP_NODE
-    if(rcfd->Tracer_Dict){
-        free(rcfd->Tracer_Dict->random_walk);
+        free(rcfd->Prep_Dict->tracer_random_walk_on);
+        free(rcfd->Prep_Dict->tracer_random_walk_velocity_ratio);
 
-        free(rcfd->Tracer_Dict->random_walk_velocity_ratio);
-
-        free(rcfd->Tracer_Dict);
-        rcfd->Tracer_Dict = NULL;
+        free(rcfd->Prep_Dict);
+        rcfd->Prep_Dict = NULL;
     }
 #endif
-
 }
 
 void free_phase_dict(rCFD_type *rcfd)
@@ -540,6 +536,7 @@ void free_phase_dict(rCFD_type *rcfd)
 
 void free_solver(rCFD_type *rcfd)
 {
+#if RP_NODE
     if(rcfd->Solver != NULL){
 
         free(rcfd->Solver->timestep_width);
@@ -547,6 +544,7 @@ void free_solver(rCFD_type *rcfd)
         free(rcfd->Solver);
         rcfd->Solver = NULL;
     }
+#endif
 }
 
 void free_file_dict(rCFD_type *rcfd)
@@ -565,6 +563,7 @@ void free_file_dict(rCFD_type *rcfd)
         free(rcfd->File_Dict->user_sub_dir);
         free(rcfd->File_Dict->post_dir);
 
+        free(rcfd->File_Dict->metadata_filename);
         free(rcfd->File_Dict->tracer_start_position_filename);
         free(rcfd->File_Dict->C2C_filename);
         free(rcfd->File_Dict->Prep_Transscript_filename);
@@ -629,26 +628,19 @@ void free_report(rCFD_type *rcfd)
     }
 }
 
-void free_parallel(rCFD_type *rcfd)
-{
-    free(rcfd->Parallel);
-    rcfd->Parallel = NULL;
-}
-
 void free_user(rCFD_type *rcfd)
 {
     free(rcfd->rCFD_UDF);
     rcfd->rCFD_UDF = NULL;
 }
 
-
 void free_all(rCFD_type *rcfd)
 {
     rcfd->initialized   = 0;
 
-    free_shift(rcfd);
+    free_c2c(rcfd);
 
-    parallel_free_all(rcfd);
+    free_parallel_comm(rcfd);
 
     free_balance(rcfd);
 
@@ -656,7 +648,9 @@ void free_all(rCFD_type *rcfd)
 
     free_rec(rcfd);
 
-    free_tracer(rcfd);
+    free_c2c_interface(rcfd);
+
+    free_c2c_prep(rcfd);
 
     free_dump_dict(rcfd);
 
@@ -672,9 +666,7 @@ void free_all(rCFD_type *rcfd)
 
     free_norm_dict(rcfd);
 
-    free_calibration_dict(rcfd);
-
-    free_tracer_dict(rcfd);
+    free_prep_dict(rcfd);
 
     free_phase_dict(rcfd);
 

@@ -22,8 +22,10 @@
 
         report_stop_timer(rcfd, RCFD_TIMER_INIT);
 
-        report_print0(rcfd, "\n...post_init_all");
-
+        report_info0(rcfd, RCFD_REPORT_CATEGORY_INITIALIZE,
+                     "post_init_all in %.3e %s",
+                     report_get_timer_total(rcfd, RCFD_TIMER_INIT),
+                     report_get_time_unit_name(rcfd));
 #endif
     }
 
@@ -42,21 +44,20 @@
 
         report_stop_timer(rcfd, RCFD_TIMER_READ_SHIFT);
 
-        // Message & transcript
-        report_print0(rcfd, "\n...post_shift_read");
-
         if(rcfd->Solver_Dict->profiling_on){
 
-            report_print0(rcfd, "   --> Read %d C2Cs from %s in %.3e %s",
-                          rcfd->Solver->total_number_of_C2Cs_read,
+            report_info0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                          "post_read_shift: read %d C2Cs from %s in %.3e %s",
+                          rcfd->Solver->total_shift_read_count,
                           rcfd->File_Dict->C2C_filename,
                           report_get_timer_total(rcfd, RCFD_TIMER_READ_SHIFT),
                           report_get_time_unit_name(rcfd));
         }
         else{
 
-            report_print0(rcfd, "   --> Read %d C2Cs from %s",
-                          rcfd->Solver->total_number_of_C2Cs_read,
+            report_info0(rcfd, RCFD_REPORT_CATEGORY_READ_DB,
+                          "post_read_shift: read %d C2Cs from %s",
+                          rcfd->Solver->total_shift_read_count,
                           rcfd->File_Dict->C2C_filename);
         }
 
@@ -69,13 +70,12 @@
 
         report_stop_timer(rcfd, RCFD_TIMER_RUN);
 
-        // Message & transcript
-        report_print0(rcfd, "\n...post_run");
-
         if(rcfd->Solver_Dict->profiling_on){
 
             double global_time_all = PRF_GRHIGH1(report_get_timer_total(rcfd, RCFD_TIMER_GLOBAL));
-            report_print0(rcfd, "   --> global run counter %d (of %d), global time %e and global compute time %.3e %s",
+
+            report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                          "post_run: global run counter %d (of %d), global time %e and global compute time %.3e %s",
                           rcfd->Solver->global_run_counter,
                           rcfd->Solver_Dict->number_of_runs,
                           rcfd->Solver_Dict->global_time_step * rcfd->Solver->global_run_counter,
@@ -84,7 +84,8 @@
         }
         else{
 
-            report_print0(rcfd, "   --> global run counter %d (of %d), global time %.3e",
+            report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN,
+                          "post_run: global run counter %d (of %d), global time %.3e",
                           rcfd->Solver->global_run_counter,
                           rcfd->Solver_Dict->number_of_runs,
                           rcfd->Solver_Dict->global_time_step * rcfd->Solver->global_run_counter);
@@ -96,16 +97,7 @@
     void post_run_update_frame(rCFD_type* rcfd)
     {
 #if RP_NODE
-
-#if 1   // local vars
-
-#ifdef RCFD_LIB_ISLANDS
-        int     i_island;
-#endif
-
         FILE    *f_out = NULL;
-
-#endif
 
         report_stop_timer(rcfd, RCFD_TIMER_RUN_UPDATE);
 
@@ -128,14 +120,7 @@
 
             if(f_out){
 
-#ifdef RCFD_LIB_ISLANDS
-                for(i_island = 0; i_island < rcfd->Solver_Dict->number_of_islands; i_island++){
-
-                    fprintf(f_out, "%d ", rcfd->Rec->global_frame_of_island[i_island]);
-                }
-#else
-                fprintf(f_out, "%d ", rcfd->Rec->global_frame);
-#endif
+                fprintf(f_out, "%d ", rcfd->Solver->current_frame);
 
                 fprintf(f_out, "\n");
 
@@ -145,7 +130,7 @@
 
         report_info0(rcfd, RCFD_REPORT_CATEGORY_RUN_UPDATE,
                      "post_run_update_frame: global_run_counter %d, i_frame %d, i_state %d",
-                     rcfd->Solver->global_run_counter, rcfd->Rec->global_frame, rcfd->Solver->current_state);
+                     rcfd->Solver->global_run_counter, rcfd->Solver->current_frame, rcfd->Solver->current_state);
 
 #endif
     }
@@ -192,7 +177,6 @@
             for(i_data = 0; i_data < rcfd->Phase_Dict[i_phase].number_of_data; i_data++){
 
                 if( (rcfd->Balance_Dict[i_phase][i_data].write_balance_to_file) &&
-
                     ((rcfd->Solver->global_run_counter % rcfd->Balance_Dict[i_phase][i_data].write_balance_to_file_interval) == 0)){
 
                     // open file

@@ -48,7 +48,7 @@ void pointy_hexagon_corner(const double *center, double size, int i, double *cor
 }
 void test_poly_topo_set_file_dict(void *handle)
 {
-    rcfd_set_dict_property_s(handle, "File_Dict", -1, -1, -1, "working_dir", "./working/dir/test");
+    rcfd_set_dict_property_s(handle, "File_Dict", -1, -1, -1, "working_dir", "./results/modules");
 }
 void test_poly_topo_set_cell_dict(void *handle, const short i_layer)
 {
@@ -131,7 +131,7 @@ void test_poly_topo_init_nodes(void *handle, const short i_layer)
         double  **node_x  = rcfd_get_node(handle, i_layer);
         double hexcenter[2] = {0.0};
         double hexcorners[MY_HEX_NODE_COUNT][2];
-        
+
         MPI_Comm_rank(MPI_COMM_WORLD, &myid);
 
         if(!node_x){

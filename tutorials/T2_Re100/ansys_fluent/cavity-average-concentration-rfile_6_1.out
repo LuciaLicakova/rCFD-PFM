@@ -1,0 +1,9 @@
+"cavity-average-concentration-rfile"
+"Time Step" "cavity-average-concentration etc.."
+("Time Step" "cavity-average-concentration" "flow-time")
+0 0 0
+1 0 0.005
+2 0 0.01
+3 0 0.015
+4 0 0.02
+5 0 0.025

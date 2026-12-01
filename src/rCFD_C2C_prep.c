@@ -466,8 +466,8 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
             PP_USER_REAL(p, p_start_time)   = CURRENT_TIME - CURRENT_TIMESTEP;
             PP_USER_REAL(p, p_invalid)      = 0.0;
 
-            t = P_CELL_THREAD(p);
-            i_fluent_cell = P_CELL(p);
+            t = PP_CELL_THREAD(p);
+            i_fluent_cell = PP_CELL(p);
 
             if(C_PART(i_fluent_cell, t) != myid){
 
@@ -489,8 +489,8 @@ DEFINE_DPM_INJECTION_INIT(rcfd_init_tracers,I)
 
                 if(rcfd_is_vof_on(myrcfd)){
 
-                    c = P_CELL(p);
-                    t = P_CELL_THREAD(p);
+                    c = PP_CELL(p);
+                    t = PP_CELL_THREAD(p);
 
                     i_phase_fluent = fluent_get_phase_id(rcfd, i_phase);
                     t_phase = THREAD_SUB_THREAD(t, i_phase_fluent);
@@ -829,8 +829,8 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
 
             case RCFD_TRACER_FORCE_GUIDED:
             {
-                Thread* t = P_CELL_THREAD(p);
-                cell_t  c = P_CELL(p);
+                Thread* t = PP_CELL_THREAD(p);
+                cell_t  c = PP_CELL(p);
 
                 if(phase_count == 1){
 
@@ -852,8 +852,8 @@ DEFINE_DPM_BODY_FORCE(rCFD_guide_Tracers,p,i)
             }
             case RCFD_TRACER_VELOCITY_GUIDED:
             {
-                Thread* t = P_CELL_THREAD(p);
-                cell_t  c = P_CELL(p);
+                Thread* t = PP_CELL_THREAD(p);
+                cell_t  c = PP_CELL(p);
 
                 if(phase_count == 1){
 

@@ -1614,15 +1614,10 @@ DEFINE_EXECUTE_AT_END(rCFD_execute_at_end)
         }
 
         if(rcfd_is_shifts_from_displacement_fields_on(myrcfd)){
-
             rCFD_update_displacement_fields(rcfd);
-
             if(rcfd->Solver->displ_reset_counter > 1){
-
                 rcfd_create_shifts_from_displacement_fields(myrcfd);
-
                 rcfd_interpolate_shifts(myrcfd);
-
                 rCFD_create_shifts_from_grid_interfaces();
             }
         }

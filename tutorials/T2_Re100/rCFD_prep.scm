@@ -9,7 +9,7 @@
 (define rCFD_src_dir            "../../src")
 (define rCFD_third_party_dir    "../../third-party")
 (define rCFD_user_src_dir       "./user_src")
-(define number_of_monitoring_episodes     3)      ; should be 203 sums up to 5 s
+(define number_of_monitoring_episodes     203)      ; should be 203 sums up to 5 s
 (define simulation_timestep_width         0.005)
 (define monitoring_timesteps_per_episode  5)
 (define i 0)
@@ -62,8 +62,8 @@
     (ti-menu-load-string "/define/user-defined/user-defined-node-memory 2 q" )
 
     ;(ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_cfd\"")
-
-    (ti-menu-load-string "/define/user-defined/compiled-functions load \"C:/Users/lucia/Downloads/Ansys/rCFD/rCFD-PFM/tutorials/T2_Re100/libudf_rcfd_prep\"")
+    (ti-menu-load-string "/define/user-defined/compiled-functions load \"libudf_rcfd_prep\"")
+    ;(ti-menu-load-string "/define/user-defined/compiled-functions load \"C:/Users/lucia/Downloads/Ansys/rCFD/rCFD-PFM/tutorials/T2_Re100/libudf_rcfd_prep\"")
 
     (ti-menu-load-string (format #f "/file/read-data ./~a_START.dat.h5" ANSYS_Fluent_file))
 

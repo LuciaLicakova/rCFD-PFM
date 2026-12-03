@@ -1430,54 +1430,60 @@ double *rCFD_update_norms(rCFD_type* rcfd)
  * @return pointer to an allocated 2D array ([i_phase][i_cell]) containing the updated local diffusion values for each phase
  *     or NULL if not set by CFD-solver
  */
+
+ // the #else preserves the original behaviour for all other tutorials that do not define our T2-specific macro
 double **rCFD_update_local_diffusion(rCFD_type* rcfd)
 {
 #if RP_NODE
-    if(rcfd_is_local_diffusion_on(myrcfd)){
+    if(rcfd_is_local_diffusion_on(rcfd)){
+        int i_layer = 0;
+        int phase_count = rcfd_get_phase_count(rcfd);
+        int local_diff_format = rcfd_get_local_diffusion_format(rcfd);
+        double **diffusion = NULL;
 
-        int     i_phase, i_cell, i_fluent_cell;
-        int     i_layer = 0;
-        int     int_cell_count  = rcfd_get_int_cell_count(myrcfd, i_layer);
-        int     phase_count = rcfd_get_phase_count(myrcfd);
-        int     local_diff_format = rcfd_get_local_diffusion_format(myrcfd);
-        double  **diffusion = NULL;
-
-        Domain  *d = Get_Domain(1);
-        Thread  *t = NULL, *t_phase = NULL;
-
-        // transfer fluent C_MU_EFF to temporal _C_local_diff field (sub-grid momentum diffusion)
         if(local_diff_format == RCFD_LOCAL_DIFF_VISCOSITY_BASED){
+#ifdef RCFD_USER_MOLECULAR_DIFFUSIVITY
+            int i_phase, i_cell;
+            int cell_count = rcfd_get_cell_count(rcfd, i_layer);
 
             diffusion = malloc(phase_count * sizeof(double*));
 
             for(i_phase = 0; i_phase < phase_count; i_phase++){
+                diffusion[i_phase] = malloc(cell_count * sizeof(double));
 
-                diffusion[i_phase] = malloc(int_cell_count * sizeof(double*));
+                for(i_cell = 0; i_cell < cell_count; i_cell++){
+                    diffusion[i_phase][i_cell] = 2.0 * RCFD_USER_MOLECULAR_DIFFUSIVITY;
+                }
+            }
+#else
+            int i_phase, i_cell, i_fluent_cell;
+            int int_cell_count = rcfd_get_int_cell_count(rcfd, i_layer);
+            Domain *d = Get_Domain(1);
+            Thread *t = NULL, *t_phase = NULL;
+
+            diffusion = malloc(phase_count * sizeof(double*));
+
+            for(i_phase = 0; i_phase < phase_count; i_phase++){
+                diffusion[i_phase] = malloc(int_cell_count * sizeof(double));
 
                 thread_loop_c(t,d){if(FLUID_CELL_THREAD_P(t)){
-
                     t_phase = (phase_count > 1) ? THREAD_SUB_THREAD(t, i_phase) : t;
 
-                    if((t_phase != NULL) &&
-                       (THREAD_STORAGE( t_phase, SV_VOF) != NULL)) {    // needed for sliding mesh
-
+                    if((t_phase != NULL) && (THREAD_STORAGE(t_phase, SV_VOF) != NULL)){
                         begin_c_loop_int(i_fluent_cell, t){
-
                             i_cell = fluent_get_partition_cell_id(i_fluent_cell, THREAD_ID(t));
 
                             if(i_cell > -1){
-
                                 diffusion[i_phase][i_cell] = C_MU_EFF(i_fluent_cell, t_phase) / C_R(i_fluent_cell, t_phase);
                             }
-
                         }end_c_loop_int(i_fluent_cell, t)
                     }
                 }}
             }
+#endif
         }
-        else{ // RCFD_LOCAL_DIFF_FIELD_BASED
-
-            diffusion = NULL; // diff set in rCFD_prep.h
+        else{
+            diffusion = NULL;
         }
 
         return diffusion;

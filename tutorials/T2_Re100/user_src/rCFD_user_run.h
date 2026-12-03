@@ -30,6 +30,7 @@ void user_set_solver_dict(void *handle)
     rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "data_convection_on", 1);
     rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "face_swap_diffusion_on", 1);
     rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "local_diff_on", 1);
+    rcfd_set_dict_property_s(handle, "Solver_Dict", -1, -1, -1, "local_diff_format", "viscosity_based");
     rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "balance_correction_on", 0);
     rcfd_set_dict_property_i(handle, "Solver_Dict", -1, -1, -1, "control_conc_sum_on", 0);
 }
@@ -56,7 +57,7 @@ void user_set_data_dict(void *handle)
 }
 
 /******************************************************************************
- * initialise tracer: 1 in cavity, 0 in ducts
+ * initialise tracer: 1 in the cavity, 0 in both ducts (from the 30.11. slides)
  *****************************************************************************/
 
 void user_init_data(void *handle, const short i_layer)
@@ -79,13 +80,17 @@ void user_init_data(void *handle, const short i_layer)
         double y = cell_center[i_cell][1];
         double z = cell_center[i_cell][2];
 
-        if(x >= 0.0 && x <= 0.1 &&
-           y >= 0.0 && y <= 0.05 &&
-           z >= 0.0 && z <= 0.05){
-            cell_data[i_cell][TRACER] = 1.0;
+        int in_inlet = (z > 0.05 && z <= 0.15 &&
+            (x - 0.035)*(x - 0.035) + (y - 0.025)*(y - 0.025) <= 0.005*0.005);
+
+        int in_outlet = (z > 0.05 && z <= 0.15 &&
+            (x - 0.065)*(x - 0.065) + (y - 0.025)*(y - 0.025) <= 0.005*0.005);
+
+        if(in_inlet || in_outlet){
+            cell_data[i_cell][TRACER] = 0.0;
         }
         else{
-            cell_data[i_cell][TRACER] = 0.0;
+            cell_data[i_cell][TRACER] = 1.0;
         }
     }
 
